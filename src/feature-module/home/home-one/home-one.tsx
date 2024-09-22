@@ -19,6 +19,8 @@ import Header from "../../common/header";
 import BASE_URL from '../../../config';
 import { toast, ToastContainer } from 'react-toastify';
 import axios from 'axios';
+
+import 'react-toastify/dist/ReactToastify.css';
 const HomeOne = () => {
   const routes = all_routes;
   const testimonials = testimonialsData;
@@ -44,7 +46,7 @@ useEffect(() => {
 
 const fetchCars = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/cars`);
+    const response = await axios.get(`${BASE_URL}/api/client/cars`);
     setCars(response.data);
   } catch (error) {
     console.error("There was an error fetching the cars!", error);
@@ -173,6 +175,8 @@ const fetchCars = async () => {
     <Header />
       {/* Banner */}
       <section className="banner-section banner-slider">
+       <ToastContainer position="top-right" autoClose={5000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover />
+
         <div className="container">
           <div className="home-banner">
             <div className="row align-items-center">

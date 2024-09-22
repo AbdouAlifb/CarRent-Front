@@ -3,13 +3,45 @@ import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
 import { CornerDownLeft } from "react-feather";
 import { all_routes } from "../router/all_routes";
+// import { AuthService } from '../../core/services/authService';
+import { useAuth } from '../../core/context/AuthContext';
+
+import { toast, ToastContainer } from 'react-toastify';
+import { useNavigate } from "react-router-dom";
+import 'react-toastify/dist/ReactToastify.css';
 
 const routes = all_routes;
 const SignUp = () => {
   const [isToggle, setIsToggle] = useState(false);
+  const [clientname, setClientname] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const { register } = useAuth();
+  
+  const navigate = useNavigate();  
+
+  console.log("Attempting to register:", { clientname, email, password });
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault(); // Prevent default form submission
+    try {
+      await register(clientname, email, password);
+      toast.success('Registration successful!');
+      navigate('/index'); // Redirect to desired route
+      console.log('Registration data:', { clientname, email, password });
+      // Optionally, reset form fields
+      setClientname('');
+      setEmail('');
+      setPassword('');
+    } catch (error: any) {
+      console.error('Registration failed:', error);
+      toast.error(error.message || 'Registration failed!');
+    }
+  };
 
   return (
     <div>
+       <ToastContainer position="top-right" autoClose={5000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover />
       <div className="main-wrapper login-body">
         {/* Header */}
         <header className="log-header">
@@ -38,7 +70,7 @@ const SignUp = () => {
                 <p className="account-subtitle">
                   We will send a confirmation code to your email.
                 </p>
-                <form >
+                <form onSubmit={handleRegister} >
                   <div className="input-block">
                     <label className="form-label">
                       Username <span className="text-danger">*</span>
@@ -47,6 +79,8 @@ const SignUp = () => {
                       type="text"
                       className="form-control"
                       placeholder=""
+                      value={clientname}
+                      onChange={(e) => setClientname(e.target.value)}
                     />
                   </div>
                   <div className="input-block">
@@ -57,6 +91,8 @@ const SignUp = () => {
                       type="email"
                       className="form-control"
                       placeholder=""
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                     />
                   </div>
                   <div className="input-block">
@@ -71,6 +107,8 @@ const SignUp = () => {
                         type={isToggle ? "text" : "password"}
                         className="form-control pass-input"
                         placeholder=""
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
                       />
                       <span
                         className={`fas toggle-password ${
@@ -79,12 +117,11 @@ const SignUp = () => {
                       />
                     </div>
                   </div>
-                  <Link
-                    to={routes.homeOne}
-                    className="btn btn-outline-light w-100 btn-size mt-1"
-                  >
-                    Sign Up
-                  </Link>
+                  
+                    <button type="submit" className="btn btn-outline-light w-100 btn-size mt-1">
+                      Sign Up
+                    </button>
+               
                   <div className="login-or">
                     <span className="or-line" />
                     <span className="span-or">

@@ -65,7 +65,7 @@ const Listinglist = () => {
 
   const fetchCars = async () => {
     try {
-      const response = await axios.get(`${BASE_URL}/api/cars`);
+      const response = await axios.get(`${BASE_URL}/api/client/cars`);
       setCars(response.data);
     } catch (error) {
       console.error("There was an error fetching the cars!", error);

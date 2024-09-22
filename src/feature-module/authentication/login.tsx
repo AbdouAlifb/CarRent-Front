@@ -3,14 +3,42 @@ import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { CornerDownLeft } from 'react-feather';
 import { all_routes } from "../router/all_routes";
+// import { AuthService } from '../../core/services/authService';
+import { useAuth } from '../../core/context/AuthContext';
+import { toast, ToastContainer } from 'react-toastify';
+import { useNavigate } from "react-router-dom";
+import 'react-toastify/dist/ReactToastify.css';
 
 const routes = all_routes
 const Login = () => {
-
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isToggle, setIsToggle] = useState(false);
+  const { login } = useAuth(); 
+  const navigate = useNavigate();
+
+
+  const handleLogin = async (event: React.FormEvent) => {
+    event.preventDefault();
+    try {
+      await login(email, password);
+      toast.success('Logged in successfully!');
+      navigate('/index'); // Redirect to desired route
+      // Optionally, reset form fields
+      setEmail('');
+      setPassword('');
+    } catch (error: any) {
+      console.error('Login failed:', error);
+      toast.error(`Login failed: ${error.message || 'Server error'}`);
+    }
+  };
+
+
 
   return (
     <div className="main-wrapper login-body">
+       <ToastContainer position="top-right" autoClose={5000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover />
+
       {/* Header */}
       <header className="log-header">
         <Link to={routes.homeOne}>
@@ -38,12 +66,18 @@ const Login = () => {
               <p className="account-subtitle">
                 We will send a confirmation code to your email.
               </p>
-              <form>
+              <form onSubmit={handleLogin} >
                 <div className="input-block">
                   <label className="form-label">
                     Email <span className="text-danger">*</span>
                   </label>
-                  <input type="email" className="form-control" placeholder="" />
+                  <input 
+                  type="email" 
+                  className="form-control" 
+                  placeholder="" 
+                   value={email}
+                   onChange={(e) => setEmail(e.target.value)}
+                  />
                 </div>
                 <div className="input-block">
                   <label className="form-label">
@@ -57,6 +91,8 @@ const Login = () => {
                         type={isToggle ? "text" : "password"}
                         className="form-control pass-input"
                         placeholder=""
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
                       />
                       <span
                         className={`fas toggle-password ${
@@ -77,12 +113,9 @@ const Login = () => {
                     <span className="checkmark" />
                   </label>
                 </div>
-                <Link
-                  to={routes.homeOne}
-                  className="btn btn-outline-light w-100 btn-size mt-1"
-                >
+                <button type="submit" className="btn btn-outline-light w-100 btn-size mt-1">
                   Sign In
-                </Link>
+                </button>
                 <div className="login-or">
                   <span className="or-line" />
                   <span className="span-or-log">

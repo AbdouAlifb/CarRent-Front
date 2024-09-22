@@ -14,7 +14,7 @@ import '../src/style/scss/main.scss'
 import './../src/index.css'
 import '../src/style/icons/boxicons/css/boxicons.min.css'
 import { base_path } from "./environment";
-
+import { AuthProvider } from './core/context/AuthContext';
 
 
 const rootElement = document.getElementById('root');
@@ -23,9 +23,11 @@ if (rootElement) {
   root.render(
     <React.StrictMode>
       <Provider store={store} >
+      <AuthProvider>
         <BrowserRouter basename={base_path}>
           <Feature />
         </BrowserRouter>
+        </AuthProvider>
       </Provider>
     </React.StrictMode>
   );

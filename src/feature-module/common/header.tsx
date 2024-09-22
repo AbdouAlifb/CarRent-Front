@@ -4,7 +4,7 @@ import { all_routes } from "../router/all_routes";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { useDispatch, useSelector } from "react-redux";
 import { set_is_mobile_sidebar } from "../../core/data/redux/action";
-
+import { useAuth } from "../../core/context/AuthContext"; 
 const Header = () => {
   const routes = all_routes;
   const location = useLocation();
@@ -22,6 +22,17 @@ const Header = () => {
   const mobileSubmenus = () => {
     setMobileSubmenu(!mobileSubmenu);
   };
+
+
+    // Destructure the authentication state and methods
+    const { isAuthenticated, client, logout } = useAuth();
+
+    // Handler for logout
+    const handleLogout = () => {
+      logout();
+      // Optionally, navigate to a specific route after logout
+    };
+  
 
   return (
     <>
@@ -428,23 +439,46 @@ const Header = () => {
                 </li>
               </ul>
             </div>
-            <ul className="nav header-navbar-rht">
-              <li className="nav-item">
-                <Link className="nav-link header-login" to={routes.login}>
-                  <span>
-                    <i className="fa-regular fa-user" />
-                  </span>
-                  Sign In
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link header-reg" to={routes.register}>
-                  <span>
-                    <i className="fa-solid fa-lock" />
-                  </span>
-                  Sign Up
-                </Link>
-              </li>
+            <ul className="navbar-nav ms-auto">
+              {isAuthenticated && client ? (
+                <>
+                  {/* Welcome Message */}
+                  <li className="nav-item d-flex align-items-center me-3">
+                    <i className="fa-regular fa-user me-2" aria-hidden="true"></i>
+                    <span className="navbar-text">Welcome, {client.clientname}</span>
+                  </li>
+                  
+                  {/* Logout Button */}
+                  <li className="nav-item">
+                    <button
+                      className="btn btn-outline-danger"
+                      onClick={handleLogout}
+                      aria-label="Logout"
+                    >
+                      <i className="fa-solid fa-sign-out-alt me-2" aria-hidden="true"></i>
+                      Logout
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <>
+                  {/* Sign In Button */}
+                  <li className="nav-item me-2">
+                    <Link className="btn btn-primary" to={routes.login}>
+                      <i className="fa-regular fa-user me-2" aria-hidden="true"></i>
+                      Sign In
+                    </Link>
+                  </li>
+                  
+                  {/* Sign Up Button */}
+                  <li className="nav-item">
+                    <Link className="btn btn-success" to={routes.register}>
+                      <i className="fa-solid fa-lock me-2" aria-hidden="true"></i>
+                      Sign Up
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </nav>
         </div>
