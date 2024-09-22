@@ -33,7 +33,7 @@
   font-size: 14px;
 }
 div.p-datepicker table td.p-datepicker-today > span {
-  background: #ffa633;
+  background: #C09465;
   color: #fff;
 }
 .p-calendar.p-component input {
@@ -403,7 +403,7 @@ button.p-paginator-element:hover {
   width: auto;
 }
 .bg-primary {
-  background: #ffa633 !important;
+  background: #C09465 !important;
 }
 .banner-img-slider .slick-slider button.slick-prev {
   right: 61px;
@@ -754,7 +754,7 @@ ul.slick-dots li button:before {
 .popular-cartype-slider .slick-slider button.slick-next:hover,
 .rental-deal-slider .slick-slider button.slick-next:hover,
 .rental-deal-slider .slick-slider button.slick-prev:hover {
-  background-color: #ffa633;
+  background-color: #C09465;
 }
 .popular-cartype-slider .slick-slider button.slick-arrow:hover:before,
 .rental-deal-slider .slick-slider button.slick-arrow:hover:before,
@@ -873,7 +873,7 @@ ul.slick-dots li button:before {
     padding: 10px 17px;
 }
 .btn-view-custom:hover{
-  background-color: #FFA633;
+  background-color: #C09465;
     border: 2px solid #FF9307;
     color: #ffffff;
     box-shadow: inset 0 50px 0 0 #FF9307;
