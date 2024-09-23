@@ -42,6 +42,7 @@ const AllRoutes = () => {
   return (
     <>
       <Routes>
+        
         <Route
             path="/"
             element={<Navigate to={routes.homeOne} />}

@@ -471,8 +471,8 @@ const Header = () => {
                   </li>
                   
                   {/* Sign Up Button */}
-                  <li className="nav-item">
-                    <Link className="btn btn-success" to={routes.register}>
+                  <li className="nav-item me-2">
+                    <Link className="btn btn-secondary" to={routes.register}>
                       <i className="fa-solid fa-lock me-2" aria-hidden="true"></i>
                       Sign Up
                     </Link>

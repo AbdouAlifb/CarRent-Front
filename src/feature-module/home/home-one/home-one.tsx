@@ -19,14 +19,19 @@ import Header from "../../common/header";
 import BASE_URL from '../../../config';
 import { toast, ToastContainer } from 'react-toastify';
 import axios from 'axios';
-
+import { useAuth } from '../../../core/context/AuthContext';
 import 'react-toastify/dist/ReactToastify.css';
+import { useNavigate } from 'react-router-dom';
 const HomeOne = () => {
   const routes = all_routes;
   const testimonials = testimonialsData;
   const [selectedItems, setSelectedItems] = useState(Array(10).fill(false));
   const [date1, setDate1] = useState(null);
   const [date2, setDate2] = useState(null);
+
+  const { isAuthenticated } = useAuth(); // Access authentication status
+  const navigate = useNavigate(); // For programmatic navigation
+
   const onChange = (time: Dayjs, timeString: string) => {
     console.log(time, timeString);
   };
@@ -53,6 +58,21 @@ const fetchCars = async () => {
     toast.error("Failed to load cars.");
   }
 };
+
+//handle auth when clicking on rent now 
+// Handler for "Rent Now" button
+const handleRentNow = (carId: string) => {
+  console.log("Car ID for future use:", carId); // Placeholder for future logic
+
+  if (isAuthenticated) {
+    // Redirect to /pages/aboutUs if authenticated
+    navigate('/pages/aboutUs', { state: { carId } }); // Example of passing carId in state
+  } else {
+    // Redirect to /authentication/login if not authenticated
+    navigate('/authentication/login');
+  }
+};
+
   const settings = {
     dots: false,
     nav: true,
@@ -663,7 +683,20 @@ const fetchCars = async () => {
                               </h6>
                             </div>
                           </div>
-                          <div className="listing-button">
+                          <div className="mt-3">
+                            <div className="listing-button">
+                              <button
+                                className="btn btn-order w-100"
+                                
+                                onClick={() => handleRentNow(car.id)}
+                              >
+                                <i className="feather icon-calendar me-2" ></i>
+                                Rent Now
+                              </button>
+                            </div>
+                          </div>
+                          
+                           {/* <div className="listing-button">
                             <Link
                               to={routes.listingDetails}
                               className="btn btn-order"
@@ -673,7 +706,9 @@ const fetchCars = async () => {
                               </span>
                               Rent Now
                             </Link>
-                          </div>
+                 
+                          </div>  */}
+                         
                         </div>
                       </div>
                     </div>

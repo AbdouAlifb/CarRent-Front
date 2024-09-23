@@ -49,9 +49,14 @@ class AuthServiceClass {
     }
   }
 
-  async resetPassword(token: string, password: string) {
+  async resetPassword(clientId: string, token: string, password: string) {
     try {
-      const response = await axios.post(`${BASE_URL}/api/client/auth/reset-password`, { token, password });
+      const response = await axios.post(`${BASE_URL}/api/client/auth/reset-password`, {
+        clientId,
+        token,
+          password
+          
+         });
       return response.data;
     } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Error resetting password');
