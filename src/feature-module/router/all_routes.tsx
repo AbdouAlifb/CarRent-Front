@@ -72,5 +72,6 @@ export const all_routes = {
   listingGrid: "/listings/listing-grid",
   listingList: "/listings/listing-list",
   listingDetails: "/listings/listing-details",
+  // listingDetails: "/listings/listing-details/:id",
   listingMap: "/listings/listing-map",
 };

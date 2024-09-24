@@ -552,7 +552,7 @@ const handleRentNow = (carId: string) => {
                       <div className="listing-item">
                         <div className="listing-img">
                           {car.images && car.images.length > 0 ? (
-                            <Link to={routes.listingDetails}>
+                            <Link to={`${routes.listingDetails}/${car._id}`}>
                               <img
                                 src={`${BASE_URL}/api/uploads/${car.images[0]}`} // Fetching the first image dynamically
                                 className="img-fluid"

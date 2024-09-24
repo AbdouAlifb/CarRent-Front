@@ -15,9 +15,29 @@ import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
-
+import { useParams } from 'react-router-dom';
+import axios from 'axios';
+import BASE_URL from '../../config';
 const listingDetails = () => {
   const routes = all_routes;
+  // cars fetching 
+  const { id } = useParams(); // This will get the id from the URL
+  const [car, setCar] = useState(null);
+
+  useEffect(() => {
+    const fetchCarDetails = async () => {
+      try {
+        const response = await axios.get(`${BASE_URL}/api/client/cars/${id}`);
+        setCar(response.data);
+
+      } catch (error) {
+        console.error('Failed to fetch car details:', error);
+      }
+    };
+
+    fetchCarDetails();
+  }, [id]);
+
   const [date1, setDate1] = useState(null);
   const bigImgSliderRef = useRef(null);
   const thumbnailSliderRef = useRef(null);
@@ -146,7 +166,7 @@ const settings2 = {
 };
   return (
     <div className="main-wrapper">
-      <Breadcrumbs title="Chevrolet Camaro" subtitle="Listings" />
+      <Breadcrumbs title= {car?.name} subtitle="Listings" />
       <>
         {/* Detail Page Head*/}
         <section className="product-detail-head">

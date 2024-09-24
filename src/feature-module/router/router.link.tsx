@@ -100,7 +100,10 @@ export const listingroutes = [
     element: <Listingslist />,
   },
   {
-    path: routes.listingDetails,
+ 
+    path: `${all_routes.listingDetails}/:id`,
+
+
     element: <ListingDetails />,
   },
   {

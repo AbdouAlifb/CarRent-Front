@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation  } from "react-router-dom";
 import { breadcrumbs } from "../../core/data/interface/interface";
 import { all_routes } from "../router/all_routes";
 
@@ -8,6 +8,7 @@ const Breadcrumbs = (props: breadcrumbs) => {
   const location = useLocation();
   let addButton = null;
   if (
+    location.pathname.startsWith(all_routes.listingDetails) ||
     location.pathname === routes.listingGrid ||
     location.pathname === routes.listingList ||
     location.pathname === routes.listingMap ||
