@@ -20,30 +20,23 @@ import axios from 'axios';
 import BASE_URL from '../../config';
 const listingDetails = () => {
   const routes = all_routes;
-  // cars fetching 
   const { id } = useParams(); // This will get the id from the URL
   const [car, setCar] = useState(null);
 
-  useEffect(() => {
-    const fetchCarDetails = async () => {
-      try {
-        const response = await axios.get(`${BASE_URL}/api/client/cars/${id}`);
-        setCar(response.data);
 
-      } catch (error) {
-        console.error('Failed to fetch car details:', error);
-      }
-    };
 
-    fetchCarDetails();
-  }, [id]);
 
+  
   const [date1, setDate1] = useState(null);
   const bigImgSliderRef = useRef(null);
   const thumbnailSliderRef = useRef(null);
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [selectedLocation1, setSelectedLocation1] = useState(null);
   const [date2, setDate2] = useState(null);
+
+ 
+
+
   const types = [
     { name: " Newyork Office - 78, 10th street Laplace USA" },
     { name: "Newyork Office - 12, 5th street USA" },
@@ -130,16 +123,26 @@ const listingDetails = () => {
     setCurrentIndex(index);
     setOpen(true);
   };
-  const [nav1, setNav1] = useState(null);
-  const [nav2, setNav2] = useState(null);
-  const sliderRef1 = useRef(null);
-  const sliderRef2 = useRef(null);
+  // const [nav1, setNav1] = useState(null);
+  // const [nav2, setNav2] = useState(null);
+  // const sliderRef1 = useRef(null);
+  // const sliderRef2 = useRef(null);
 
+  // useEffect(() => {
+  //     setNav1(sliderRef1.current);
+  //     setNav2(sliderRef2.current);
+  // }, []);
+  const slider1 = useRef(null);
+  const slider2 = useRef(null);
+  
+  // const [nav1, setNav1] = useState(null);
+  const [nav2, setNav2] = useState(null);
+  
   useEffect(() => {
-      setNav1(sliderRef1.current);
-      setNav2(sliderRef2.current);
+    // setNav1(slider1.current);
+    setNav2(slider2.current);
   }, []);
- 
+  
   const settings1 = {
     dots: false,
     arrows: true,
@@ -147,23 +150,55 @@ const listingDetails = () => {
     speed: 500,
     slidesToShow: 1,
     slidesToScroll: 1,
-    asNavFor: nav2 || undefined, // Link to the second slider
-    ref: (slider: any) => (sliderRef1.current = slider), // Assign the slider ref
-   
-};
+    autoplay: true,             // Enable autoplay
+    autoplaySpeed: 3000,        // Time between slides in milliseconds (e.g., 3000ms = 3 seconds)
+    pauseOnHover: true,         // Optional: Pause autoplay on hover
+  };
+  
 
-const settings2 = {
-    dots: false,
-    arrows: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    focusOnSelect: true,
-    asNavFor: nav1 || undefined, // Link to the first slider
-    ref: (slider: any) => (sliderRef2.current = slider), // Assign the slider ref
+// const settings2 = {
+//     dots: false,
+//     arrows: false,
+//     infinite: true,
+//     speed: 500,
+//     slidesToShow: 3,
+//     slidesToScroll: 1,
+//     focusOnSelect: true,
+//     asNavFor: nav1 , // Link to the first slider
+//     // ref: (slider: any) => (sliderRef2.current = slider), // Assign the slider ref
    
-};
+// };
+
+
+
+/// car fetching 
+
+
+useEffect(() => {
+  const fetchCarDetails = async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/api/client/cars/${id}`);
+      setCar(response.data);
+    } catch (error) {
+      console.error('Failed to fetch car details:', error);
+    }
+  };
+
+  fetchCarDetails();
+}, [id]);
+
+useEffect(() => {
+  console.log("car data ", car);
+}, [car]);
+
+// **Add this conditional check**
+if (!car) {
+  return <div>Loading...</div>;
+}
+
+
+
+
   return (
     <div className="main-wrapper">
       <Breadcrumbs title= {car?.name} subtitle="Listings" />
@@ -183,11 +218,11 @@ const settings2 = {
                             alt="img"
                           />
                         </span>
-                        Sedan
+                        {car?.brand}
                       </div>
                     </li>
                     <li>
-                      <span className="year">2023</span>
+                      <span className="year">2024</span>
                     </li>
                     <li className="ratings">
                       <i className="fas fa-star filled" />
@@ -201,11 +236,11 @@ const settings2 = {
                     </li>
                   </ul>
                   <div className="camaro-info">
-                    <h3>Chevrolet Camaro</h3>
+                    <h3>{car?.name}</h3>
                     <div className="camaro-location">
                       <div className="camaro-location-inner">
                         <i className="bx bx-map" />
-                        <span>Location : Miami St, Destin, FL 32550, USA </span>
+                        <span>{car?.location}</span>
                       </div>
                       <div className="camaro-location-inner">
                         <i className="bx bx-show" />
@@ -224,11 +259,11 @@ const settings2 = {
                   <i className="bx bx-calendar-edit" />
                   Total Booking : 300
                 </span>
-                <Link to="#">
+                {/* <Link to="#">
                   {" "}
                   <i className="bx bx-git-compare" />
                   Compare
-                </Link>
+                </Link> */}
               </div>
             </div>
           </div>
@@ -263,60 +298,48 @@ const settings2 = {
                   </ul>
                 </div>
 
-               
-                  <div className="slider detail-bigimg">
-                  <Slider {...settings1}>
-                    <div className="product-img">
-                    <ImageWithBasePath src="assets/img/cars/slider-01.jpg" alt="Slider" />
-                    </div>
-                    <div className="product-img">
-                    <ImageWithBasePath src="assets/img/cars/slider-02.jpg" alt="Slider" />
-                    </div>
-                    <div className="product-img">
-                    <ImageWithBasePath src="assets/img/cars/slider-03.jpg" alt="Slider" />
-                    </div>
-                    <div className="product-img">
-                    <ImageWithBasePath src="assets/img/cars/slider-04.jpg" alt="Slider" />
-                    </div>
-                    <div className="product-img">
-                    <ImageWithBasePath src="assets/img/cars/slider-05.jpg" alt="Slider" />
-                    </div>
-                    </Slider>
-                  </div>
-                  <div className="slider slider-nav-thumbnails">
-                  <Slider {...settings2}>
-                    <div>
-                    <ImageWithBasePath
-                        src="assets/img/cars/slider-thum-01.jpg"
-                        alt="product image"
-                      />
-                    </div>
-                    <div>
-                    <ImageWithBasePath
-                        src="assets/img/cars/slider-thum-02.jpg"
-                        alt="product image"
-                      />
-                    </div>
-                    <div>
-                    <ImageWithBasePath
-                        src="assets/img/cars/slider-thum-03.jpg"
-                        alt="product image"
-                      />
-                    </div>
-                    <div>
-                    <ImageWithBasePath
-                        src="assets/img/cars/slider-thum-04.jpg"
-                        alt="product image"
-                      />
-                    </div>
-                    <div>
-                    <ImageWithBasePath
-                        src="assets/img/cars/slider-thum-05.jpg"
-                        alt="product image"
-                      />
-                    </div>
-                    </Slider>
-                  </div>
+                <div className="slider detail-bigimg">
+                <Slider
+                  {...settings1}
+                  ref={slider1}
+                  asNavFor={nav2}
+                >
+                  {car.images?.length > 0 ? (
+                    car.images.map((image, index) => (
+                      <div key={index} className="product-img">
+                        <img
+                          src={`${BASE_URL}/api/uploads/${image}`}
+                          alt={`Car Image ${index + 1}`}
+                          className="img-fluid"
+                        />
+                      </div>
+                    ))
+                  ) : (
+                    <div>No Images Available</div>
+                  )}
+                </Slider>
+              </div>
+{/* <div className="slider slider-nav-thumbnails">
+  <Slider
+    {...settings2}
+    ref={slider2}
+  >
+    {car.images?.length > 0 ? (
+      car.images.map((image, index) => (
+        <div key={index}>
+          <img
+            src={`${BASE_URL}/api/uploads/${image}`}
+            alt={`Thumbnail ${index + 1}`}
+            className="img-fluid"
+          />
+        </div>
+      ))
+    ) : (
+      <div>No Thumbnails Available</div>
+    )}
+  </Slider>
+</div> */}
+
                
               </div>
               <>
