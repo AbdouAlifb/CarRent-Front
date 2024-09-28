@@ -102,24 +102,37 @@ const handleSubmit = async (e) => {
   }
 };
 
+const [ratingsData, setRatingsData] = useState([]);
+
+useEffect(() => {
+  const fetchRatings = async () => {
+    try {
+      const response = await axiosInstance.get(`/api/cars/${id}/ratings`);
+      setRatingsData(response.data);
+    } catch (error) {
+      console.error('Failed to fetch ratings:', error);
+    }
+  };
+
+  fetchRatings();
+}, [id]); // 'id' should be the car's ID
+
+const [averageRatings, setAverageRatings] = useState(null);
+
+useEffect(() => {
+  const fetchAverageRatings = async () => {
+    try {
+      const response = await axiosInstance.get(`/api/cars/${id}/average-ratings`);
+      setAverageRatings(response.data);
+    } catch (error) {
+      console.error('Error fetching average ratings:', error);
+    }
+  };
+
+  fetchAverageRatings();
+}, [id]);
 
 
-// const [ratingsData, setRatingsData] = useState([]);
-
-// useEffect(() => {
-//   const fetchRatings = async () => {
-//     try {
-//       const response = await axios.get(`${BASE_URL}/api/cars/${id}/ratings`);
-//       setRatingsData(response.data);
-//     } catch (error) {
-//       console.error('Failed to fetch ratings:', error);
-//     }
-//   };
-
-//   fetchRatings();
-// }, [id]);
-
-  
   const [date1, setDate1] = useState(null);
   const bigImgSliderRef = useRef(null);
   const thumbnailSliderRef = useRef(null);
@@ -1018,251 +1031,151 @@ if (!car) {
                 {/* /Policies */}
 
                 {/* Reviews */}
-                <div className="review-sec listing-review">
-                  <div className="review-header">
-                    <h4>Reviews</h4>
-                  </div>
-                  <div className="rating-wrapper">
-                    <div className="rating-wraps">
-                      <h2>
-                        4.5<span>/5</span>
-                      </h2>
-                      <h6>Based on 256 Reviews</h6>
-                    </div>
-                    <div className="rating-progress">
-                      <div className="progress-info">
-                        <h6>Service</h6>
-                        <div className="progress" role="progressbar">
-                          <div
-                            className="progress-bar bg-primary"
-                            style={{ width: "70%" }}
-                          />
-                        </div>
-                        <div className="progress-percent">4.6</div>
-                      </div>
-                      <div className="progress-info">
-                        <h6>Car Condition</h6>
-                        <div className="progress" role="progressbar">
-                          <div
-                            className="progress-bar bg-primary"
-                            style={{ width: "85%" }}
-                          />
-                        </div>
-                        <div className="progress-percent">4.8</div>
-                      </div>
-                      <div className="progress-info">
-                        <h6>Value for Money</h6>
-                        <div className="progress" role="progressbar">
-                          <div
-                            className="progress-bar bg-primary"
-                            style={{ width: "60%" }}
-                          />
-                        </div>
-                        <div className="progress-percent">3.0</div>
-                      </div>
-                      <div className="progress-info">
-                        <h6>Car Performance</h6>
-                        <div className="progress" role="progressbar">
-                          <div
-                            className="progress-bar bg-primary"
-                            style={{ width: "65%" }}
-                          />
-                        </div>
-                        <div className="progress-percent">4.5</div>
-                      </div>
-                      <div className="progress-info">
-                        <h6>Cleanliness</h6>
-                        <div className="progress" role="progressbar">
-                          <div
-                            className="progress-bar bg-primary"
-                            style={{ width: "90%" }}
-                          />
-                        </div>
-                        <div className="progress-percent">4.8</div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="review-card">
-                    <div className="review-head">
-                      <h6>Showing 3 guest reviews</h6>
-                    </div>
-                    <ul>
-                      <li>
-                        <div className="review-wraps">
-                          <div className="review-header-group">
-                            <div className="review-widget-header">
-                              <span className="review-widget-img">
-                                <ImageWithBasePath
-                                  src="assets/img/profiles/avatar-01.jpg"
-                                  className="img-fluid"
-                                  alt="User"
-                                />
-                              </span>
-                              <div className="review-design">
-                                <h6>Johnson</h6>
-                                <p>02 Jan 2023</p>
+                {averageRatings && (
+  <div className="review-sec listing-review">
+    <div className="review-header">
+      <h4>Reviews</h4>
+    </div>
+    <div className="rating-wrapper">
+      <div className="rating-wraps">
+        <h2>
+          {averageRatings.averageRating.toFixed(1)}
+          <span>/5</span>
+        </h2>
+        <h6>Based on {averageRatings.totalReviews} Reviews</h6>
+      </div>
+      <div className="rating-progress">
+        <div className="progress-info">
+          <h6>Service</h6>
+          <div className="progress" role="progressbar">
+            <div
+              className="progress-bar bg-primary"
+              style={{ width: `${(averageRatings.service / 5) * 100}%` }}
+            />
+          </div>
+          <div className="progress-percent">{averageRatings.service.toFixed(1)}</div>
+        </div>
+        <div className="progress-info">
+          <h6>Car Condition</h6>
+          <div className="progress" role="progressbar">
+            <div
+              className="progress-bar bg-primary"
+              style={{ width: `${(averageRatings.carCondition / 5) * 100}%` }}
+            />
+          </div>
+          <div className="progress-percent">{averageRatings.carCondition.toFixed(1)}</div>
+        </div>
+        <div className="progress-info">
+          <h6>Value for Money</h6>
+          <div className="progress" role="progressbar">
+            <div
+              className="progress-bar bg-primary"
+              style={{ width: `${(averageRatings.valueForMoney / 5) * 100}%` }}
+            />
+          </div>
+          <div className="progress-percent">{averageRatings.valueForMoney.toFixed(1)}</div>
+        </div>
+        <div className="progress-info">
+          <h6>Car Performance</h6>
+          <div className="progress" role="progressbar">
+            <div
+              className="progress-bar bg-primary"
+              style={{ width: `${(averageRatings.carPerformance / 5) * 100}%` }}
+            />
+          </div>
+          <div className="progress-percent">{averageRatings.carPerformance.toFixed(1)}</div>
+        </div>
+        <div className="progress-info">
+          <h6>Cleanliness</h6>
+          <div className="progress" role="progressbar">
+            <div
+              className="progress-bar bg-primary"
+              style={{ width: `${(averageRatings.cleanliness / 5) * 100}%` }}
+            />
+          </div>
+          <div className="progress-percent">{averageRatings.cleanliness.toFixed(1)}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
+  <div className="review-sec listing-review">
+                  
+                            <div className="review-card">
+                              <div className="review-head">
+                                <h6>Showing guest reviews</h6>
                               </div>
-                            </div>
-                            <div className="reviewbox-list-rating">
-                              <p>
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <span> (5.0)</span>
-                              </p>
-                            </div>
-                          </div>
-                          <p>
-                            It was popularised in the 1960s with the release of
-                            Letraset sheets containing Lorem Ipsum passages, and
-                            more recently with desktop publishing software like
-                            Aldus PageMaker including versions of Lorem Ipsum.It
-                            was popularised in the 1960s{" "}
-                          </p>
-                          <div className="review-reply">
-                            <Link className="btn" to="#">
-                              <i className="fa-solid fa-reply" />
-                              Reply
-                            </Link>
-                            <div className="review-action">
-                              <Link to="#">
-                                <i className="fa-regular fa-thumbs-up" />
-                                10
-                              </Link>
-                              <Link to="#">
-                                <i className="fa-regular fa-thumbs-down" />
-                                12
-                              </Link>
-                              <Link to="#">
-                                <i className="fa-regular fa-heart" />
-                                15
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                        <ul>
-                          <li>
-                            <div className="review-wraps">
-                              <div className="review-header-group">
-                                <div className="review-widget-header">
-                                  <span className="review-widget-img">
-                                    <ImageWithBasePath
-                                      src="assets/img/profiles/avatar-01.jpg"
-                                      className="img-fluid"
-                                      alt="User"
-                                    />
-                                  </span>
-                                  <div className="review-design">
-                                    <h6>Johnson</h6>
-                                    <p>02 Jan 2023</p>
-                                  </div>
-                                </div>
-                                <div className="reviewbox-list-rating">
-                                  <p>
-                                    <i className="fas fa-star filled" />
-                                    <i className="fas fa-star filled" />
-                                    <i className="fas fa-star filled" />
-                                    <i className="fas fa-star filled" />
-                                    <i className="fas fa-star filled" />
-                                    <span> (5.0)</span>
-                                  </p>
-                                </div>
+                              <ul>
+                                {ratingsData.map((rating) => (
+                                  <li key={rating._id}>
+                                    <div className="review-wraps wrap-card">
+                                      <div className="review-header-group">
+                                        <div className="review-widget-header">
+                                        
+                                          <div className="review-design">
+                                            <h6>{rating.clientId.clientname}</h6>
+                                            <p>
+                                              Reviewed{' '}
+                                              {new Date(rating.createdAt).toLocaleDateString('en-US', {
+                                                year: 'numeric',
+                                                month: 'long',
+                                                day: 'numeric',
+                                              })}
+                                            </p>
+                                          </div>
+                                        </div>
+                                        <div className="reviewbox-list-rating">
+                                          <p>
+                                            {[...Array(5)].map((_, index) => {
+                                              // const ratingValue = index + 1;
+                                              const difference = rating.averageRating - index;
+
+                                              let starClass = 'far fa-star'; // Default to empty star
+
+                                              if (difference >= 1) {
+                                                // Full star
+                                                starClass = 'fas fa-star filled';
+                                              } else if (difference >= 0.5) {
+                                                // Half star
+                                                starClass = 'fas fa-star-half-alt filled';
+                                              }
+
+                                              return <i key={index} className={starClass} />;
+                                            })}
+                                            <span> ({rating.averageRating.toFixed(1)})</span>
+                                          </p>
                               </div>
-                              <p>
-                                It was popularised in the 1960s with the release
-                                of Letraset sheets containing Lorem Ipsum
-                                passages, and more recently with desktop
-                                publishing software like Aldus PageMaker
-                                including versions of Lorem Ipsum.It was
-                                popularised in the 1960s{" "}
-                              </p>
-                              <div className="review-reply">
-                                <Link className="btn" to="#">
-                                  <i className="fa-solid fa-reply" />
-                                  Reply
+
+                            </div>
+                            <p>{rating.comment}</p>
+                            {/* <div className="review-reply">
+                              <Link className="btn" to="#">
+                                <i className="fa-solid fa-reply" />
+                                Reply
+                              </Link>
+                              <div className="review-action">
+                                <Link to="#">
+                                  <i className="fa-regular fa-thumbs-up" />
+                                  10
                                 </Link>
-                                <div className="review-action">
-                                  <Link to="#">
-                                    <i className="fa-regular fa-thumbs-up" />
-                                    10
-                                  </Link>
-                                  <Link to="#">
-                                    <i className="fa-regular fa-thumbs-down" />
-                                    12
-                                  </Link>
-                                  <Link to="#">
-                                    <i className="fa-regular fa-heart" />
-                                    15
-                                  </Link>
-                                </div>
+                                <Link to="#">
+                                  <i className="fa-regular fa-thumbs-down" />
+                                  12
+                                </Link>
+                                <Link to="#">
+                                  <i className="fa-regular fa-heart" />
+                                  15
+                                </Link>
                               </div>
-                            </div>
-                          </li>
-                        </ul>
-                      </li>
-                      <li>
-                        <div className="review-wraps wrap-card">
-                          <div className="review-header-group">
-                            <div className="review-widget-header">
-                              <span className="review-widget-img">
-                                <ImageWithBasePath
-                                  src="assets/img/profiles/avatar-02.jpg"
-                                  className="img-fluid"
-                                  alt="User"
-                                />
-                              </span>
-                              <div className="review-design">
-                                <h6>Casandra</h6>
-                                <p>Reviewed 25 March 2024</p>
-                              </div>
-                            </div>
-                            <div className="reviewbox-list-rating">
-                              <p>
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <span> (5.0)</span>
-                              </p>
-                            </div>
+                            </div> */}
                           </div>
-                          <p>
-                            It was popularised in the 1960s with the release of
-                            Letraset sheets containing Lorem Ipsum passages, and
-                            more recently with desktop publishing software like
-                            Aldus PageMaker including versions of Lorem Ipsum.It
-                            was popularised in the 1960s with the elease of
-                            Letraset sheets containing Lorem Ipsum passages, and
-                            more recently with desktop publishing software like
-                            Aldus Page Maker including versions of Lorem Ipsum.
-                          </p>
-                          <div className="review-reply">
-                            <Link className="btn" to="#">
-                              <i className="fa-solid fa-reply" />
-                              Reply
-                            </Link>
-                            <div className="review-action">
-                              <Link to="#">
-                                <i className="fa-regular fa-thumbs-up" />
-                                10
-                              </Link>
-                              <Link to="#">
-                                <i className="fa-regular fa-thumbs-down" />
-                                12
-                              </Link>
-                              <Link to="#">
-                                <i className="fa-regular fa-heart" />
-                                15
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                      </li>
+                        </li>
+                      ))}
                     </ul>
-                  </div>
+
+                
+                </div>
                 </div>
                 {/* /Reviews */}
               
