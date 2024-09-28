@@ -3,7 +3,7 @@ import Breadcrumbs from "../common/breadcrumbs";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
 import { Calendar } from "primereact/calendar";
-
+import { toast, ToastContainer } from 'react-toastify';
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -18,13 +18,106 @@ import "yet-another-react-lightbox/styles.css";
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import BASE_URL from '../../config';
+import axiosInstance from '../../core/services/axiosInstance';
+import { useAuth } from "../../core/context/AuthContext"; 
+
 const listingDetails = () => {
   const routes = all_routes;
   const { id } = useParams(); // This will get the id from the URL
   const [car, setCar] = useState(null);
 
+  // const token = localStorage.getItem('token'); // Adjust based on your auth implementation
+  const { isAuthenticated } = useAuth();
 
 
+// ratting logic 
+const [ratings, setRatings] = useState({
+  service: 0,
+  carCondition: 0,
+  valueForMoney: 0,
+  carPerformance: 0,
+  cleanliness: 0,
+});
+
+const [comment, setComment] = useState('');
+
+const handleRatingChange = (factor, value) => {
+  const numericValue = Number(value);
+  console.log(`Rating change for ${factor}:`, numericValue);
+  setRatings((prevRatings) => ({
+    ...prevRatings,
+    [factor]: numericValue,
+  }));
+};
+
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  // Validate that all ratings are provided
+  const allRatingsProvided = Object.values(ratings).every((value) => value > 0);
+  console.log("rating data : " , ratings);  
+  if (!allRatingsProvided) {
+    alert('Please provide ratings for all factors.');
+    return;
+  }
+
+  try {
+    // No need to retrieve the token manually or include headers
+    const response = await axiosInstance.post(
+      `/api/cars/${id}/ratings`,
+      {
+        ...ratings,
+        comment,
+      }
+    );
+
+    if (response.status === 201) {
+      toast.success('Rating submitted successfully!');
+      // Optionally reset the form or fetch updated ratings
+      setRatings({
+        service: 0,
+        carCondition: 0,
+        valueForMoney: 0,
+        carPerformance: 0,
+        cleanliness: 0,
+      });
+      setComment('');
+    } else {
+      // Handle unexpected status codes
+      alert(`Unexpected response status: ${response.status}`);
+    }
+  } catch (error) {
+    // Enhanced error logging
+    if (error.response) {
+      console.error('Failed to submit rating:', error.response.data);
+      alert(`Failed to submit rating: ${error.response.data.message || error.response.statusText}`);
+    } else if (error.request) {
+      console.error('No response received:', error.request);
+      alert('Failed to submit rating: No response from server.');
+    } else {
+      console.error('Error setting up request:', error.message);
+      alert(`Failed to submit rating: ${error.message}`);
+    }
+  }
+};
+
+
+
+// const [ratingsData, setRatingsData] = useState([]);
+
+// useEffect(() => {
+//   const fetchRatings = async () => {
+//     try {
+//       const response = await axios.get(`${BASE_URL}/api/cars/${id}/ratings`);
+//       setRatingsData(response.data);
+//     } catch (error) {
+//       console.error('Failed to fetch ratings:', error);
+//     }
+//   };
+
+//   fetchRatings();
+// }, [id]);
 
   
   const [date1, setDate1] = useState(null);
@@ -201,6 +294,8 @@ if (!car) {
 
   return (
     <div className="main-wrapper">
+      <ToastContainer />
+
       <Breadcrumbs title= {car?.name} subtitle="Listings" />
       <>
         {/* Detail Page Head*/}
@@ -921,6 +1016,7 @@ if (!car) {
                   </div>
                 </div>
                 {/* /Policies */}
+
                 {/* Reviews */}
                 <div className="review-sec listing-review">
                   <div className="review-header">
@@ -931,7 +1027,6 @@ if (!car) {
                       <h2>
                         4.5<span>/5</span>
                       </h2>
-                      <p>Excellent</p>
                       <h6>Based on 256 Reviews</h6>
                     </div>
                     <div className="rating-progress">
@@ -946,7 +1041,7 @@ if (!car) {
                         <div className="progress-percent">4.6</div>
                       </div>
                       <div className="progress-info">
-                        <h6>Location</h6>
+                        <h6>Car Condition</h6>
                         <div className="progress" role="progressbar">
                           <div
                             className="progress-bar bg-primary"
@@ -966,7 +1061,7 @@ if (!car) {
                         <div className="progress-percent">3.0</div>
                       </div>
                       <div className="progress-info">
-                        <h6>Facilities</h6>
+                        <h6>Car Performance</h6>
                         <div className="progress" role="progressbar">
                           <div
                             className="progress-bar bg-primary"
@@ -1170,98 +1265,100 @@ if (!car) {
                   </div>
                 </div>
                 {/* /Reviews */}
-                {/* Leave a Reply */}
+              
+
+                {isAuthenticated ? (
+
                 <div className="review-sec leave-reply-form mb-0">
+                  {/* Leave a Reply */} 
+                  
                   <div className="review-header">
                     <h4>Leave a Reply</h4>
                   </div>
                   <div className="review-list-rating">
                     <div className="row">
                       <div className="col-xl-4 col-md-6">
-                        <div className="set-rating">
-                          <p>Service</p>
-                          <div className="rating-selection">
-                            <input
-                              type="checkbox"
-                              id="service1"
-                              defaultValue={1}
-                            />
-                            <label htmlFor="service1" />
-                            <input
-                              type="checkbox"
-                              id="service2"
-                              defaultValue={2}
-                            />
-                            <label htmlFor="service2" />
-                            <input
-                              type="checkbox"
-                              id="service3"
-                              defaultValue={3}
-                            />
-                            <label htmlFor="service3" />
-                            <input
-                              type="checkbox"
-                              id="service4"
-                              defaultValue={4}
-                            />
-                            <label htmlFor="service4" />
-                            <input
-                              type="checkbox"
-                              id="service5"
-                              defaultValue={5}
-                            />
-                            <label htmlFor="service5" />
+                        {/* Example for Service */}
+                          <div className="set-rating">
+                            <p>Service</p>
+                            <div className="rating-selection">
+                              {[5,4,3,2,1].map((value) => (
+                                <React.Fragment key={`service-${value}`}>
+                                <input
+                                  type="radio"
+                                  id={`service${value}`}
+                                  name="service"
+                                  value={value}
+                                  checked={ratings.service === value}
+                                  onChange={() => handleRatingChange('service', value)}
+                                />
+                                <label htmlFor={`service${value}`} />
+                              </React.Fragment>
+                              
+                              ))}
+                            </div>
                           </div>
-                        </div>
+
                       </div>
                       <div className="col-xl-4 col-md-6">
                         <div className="set-rating">
-                          <p>Location</p>
+                          <p>Car Condition</p>
                           <div className="rating-selection">
-                            <input type="checkbox" id="loc1" defaultValue={1} />
-                            <label htmlFor="loc1" />
-                            <input type="checkbox" id="loc2" defaultValue={2} />
-                            <label htmlFor="loc2" />
-                            <input type="checkbox" id="loc3" defaultValue={3} />
-                            <label htmlFor="loc3" />
-                            <input type="checkbox" id="loc4" defaultValue={4} />
-                            <label htmlFor="loc4" />
-                            <input type="checkbox" id="loc5" defaultValue={5} />
-                            <label htmlFor="loc5" />
+                            {[5,4,3,2,1].map((value) => (
+                              <React.Fragment key={`carCondition-${value}`}>
+                                <input
+                                  type="radio"
+                                  id={`carCondition${value}`}
+                                  name="carCondition"
+                                  value={value}
+                                  checked={ratings.carCondition === value}
+                                  onChange={() => handleRatingChange('carCondition', value)}
+                                />
+                                <label htmlFor={`carCondition${value}`} />
+                              </React.Fragment>
+                            ))}
                           </div>
                         </div>
                       </div>
-                      <div className="col-xl-4 col-md-6">
-                        <div className="set-rating">
-                          <p>Facilities</p>
-                          <div className="rating-selection">
-                            <input type="checkbox" id="fac1" defaultValue={1} />
-                            <label htmlFor="fac1" />
-                            <input type="checkbox" id="fac2" defaultValue={2} />
-                            <label htmlFor="fac2" />
-                            <input type="checkbox" id="fac3" defaultValue={3} />
-                            <label htmlFor="fac3" />
-                            <input type="checkbox" id="fac4" defaultValue={4} />
-                            <label htmlFor="fac4" />
-                            <input type="checkbox" id="fac5" defaultValue={5} />
-                            <label htmlFor="fac5" />
-                          </div>
-                        </div>
-                      </div>
+
                       <div className="col-xl-4 col-md-6">
                         <div className="set-rating">
                           <p>Value for Money</p>
                           <div className="rating-selection">
-                            <input type="checkbox" id="val1" defaultValue={1} />
-                            <label htmlFor="val1" />
-                            <input type="checkbox" id="val2" defaultValue={2} />
-                            <label htmlFor="val2" />
-                            <input type="checkbox" id="val3" defaultValue={3} />
-                            <label htmlFor="val3" />
-                            <input type="checkbox" id="val4" defaultValue={4} />
-                            <label htmlFor="val4" />
-                            <input type="checkbox" id="val5" defaultValue={5} />
-                            <label htmlFor="val5" />
+                            {[5,4,3,2,1].map((value) => (
+                              <React.Fragment key={`valueForMoney-${value}`}>
+                                <input
+                                  type="radio"
+                                  id={`valueForMoney${value}`}
+                                  name="valueForMoney"
+                                  value={value}
+                                  checked={ratings.valueForMoney === value}
+                                  onChange={() => handleRatingChange('valueForMoney', value)}
+                                />
+                                <label htmlFor={`valueForMoney${value}`} />
+                              </React.Fragment>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="col-xl-4 col-md-6">
+                        <div className="set-rating">
+                          <p>Car Performance</p>
+                          <div className="rating-selection">
+                            {[5,4,3,2,1].map((value) => (
+                              <React.Fragment key={`carPerformance-${value}`}>
+                                <input
+                                  type="radio"
+                                  id={`carPerformance${value}`}
+                                  name="carPerformance"
+                                  value={value}
+                                  checked={ratings.carPerformance === value}
+                                  onChange={() => handleRatingChange('carPerformance', value)}
+                                />
+                                <label htmlFor={`carPerformance${value}`} />
+                              </React.Fragment>
+                            ))}
                           </div>
                         </div>
                       </div>
@@ -1269,39 +1366,23 @@ if (!car) {
                         <div className="set-rating">
                           <p>Cleanliness</p>
                           <div className="rating-selection">
-                            <input
-                              type="checkbox"
-                              id="clean1"
-                              defaultValue={1}
-                            />
-                            <label htmlFor="clean1" />
-                            <input
-                              type="checkbox"
-                              id="clean2"
-                              defaultValue={2}
-                            />
-                            <label htmlFor="clean2" />
-                            <input
-                              type="checkbox"
-                              id="clean3"
-                              defaultValue={3}
-                            />
-                            <label htmlFor="clean3" />
-                            <input
-                              type="checkbox"
-                              id="clean4"
-                              defaultValue={4}
-                            />
-                            <label htmlFor="clean4" />
-                            <input
-                              type="checkbox"
-                              id="clean5"
-                              defaultValue={5}
-                            />
-                            <label htmlFor="clean5" />
+                            {[5,4,3,2,1].map((value) => (
+                              <React.Fragment key={`cleanliness-${value}`}>
+                                <input
+                                  type="radio"
+                                  id={`cleanliness${value}`}
+                                  name="cleanliness"
+                                  value={value}
+                                  checked={ratings.cleanliness === value}
+                                  onChange={() => handleRatingChange('cleanliness', value)}
+                                />
+                                <label htmlFor={`cleanliness${value}`} />
+                              </React.Fragment>
+                            ))}
                           </div>
                         </div>
                       </div>
+
                     </div>
                   </div>
                   <div className="card-body">
@@ -1309,45 +1390,24 @@ if (!car) {
                       <ul>
                         <li className="review-box feedbackbox mb-0">
                           <div className="review-details">
-                            <form className="#">
+                            <form className="#" 
+                            onSubmit={handleSubmit} >
                               <div className="row">
-                                <div className="col-lg-6">
-                                  <div className="input-block">
-                                    <label>
-                                      Full Name{" "}
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                    />
-                                  </div>
-                                </div>
-                                <div className="col-lg-6">
-                                  <div className="input-block">
-                                    <label>
-                                      Email Address{" "}
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="email"
-                                      className="form-control"
-                                    />
-                                  </div>
-                                </div>
                                 <div className="col-lg-12">
                                   <div className="input-block">
                                     <label>Comments </label>
                                     <textarea
-                                      rows={4}
-                                      className="form-control"
-                                      defaultValue={""}
-                                    />
+                                            rows={4}
+                                            className="form-control"
+                                            value={comment}
+                                            onChange={(e) => setComment(e.target.value)}
+                                          />
+
                                   </div>
                                 </div>
                               </div>
                               <div className="submit-btn text-end">
-                                <button
+                              <button
                                   className="btn btn-primary submit-review"
                                   type="submit"
                                 >
@@ -1361,7 +1421,15 @@ if (!car) {
                       </ul>
                     </div>
                   </div>
+                  
                 </div>
+                  ) : (
+                    <div className="review-sec leave-reply-form mb-0 blur-section">
+                      <div className="review-header">
+                        <h4>Please log in to leave a review</h4>
+                      </div>
+                    </div>
+                    )}
                 {/* /Leave a Reply */}
               </>
             </div>
