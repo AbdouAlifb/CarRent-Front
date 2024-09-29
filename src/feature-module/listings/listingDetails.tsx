@@ -40,6 +40,9 @@ const [ratings, setRatings] = useState({
 });
 
 const [comment, setComment] = useState('');
+const [ratingsData, setRatingsData] = useState([]);
+const [averageRatings, setAverageRatings] = useState(null);
+
 
 const handleRatingChange = (factor, value) => {
   const numericValue = Number(value);
@@ -50,6 +53,10 @@ const handleRatingChange = (factor, value) => {
   }));
 };
 
+useEffect(() => {
+  fetchRatings();
+  fetchAverageRatings();
+}, [id]);
 
 const handleSubmit = async (e) => {
   e.preventDefault();
@@ -83,6 +90,9 @@ const handleSubmit = async (e) => {
         cleanliness: 0,
       });
       setComment('');
+      fetchRatings();
+      fetchAverageRatings();
+
     } else {
       // Handle unexpected status codes
       alert(`Unexpected response status: ${response.status}`);
@@ -102,36 +112,42 @@ const handleSubmit = async (e) => {
   }
 };
 
-const [ratingsData, setRatingsData] = useState([]);
+// Define fetchRatings function
+const fetchRatings = async () => {
+  try {
+    const response = await axiosInstance.get(`/api/cars/${id}/ratings`);
+    setRatingsData(response.data);
+  } catch (error) {
+    console.error('Failed to fetch ratings:', error);
+  }
+};
 
+// Define fetchAverageRatings function
+const fetchAverageRatings = async () => {
+  try {
+    const response = await axiosInstance.get(`/api/cars/${id}/average-ratings`);
+    setAverageRatings(response.data);
+  } catch (error) {
+    console.error('Error fetching average ratings:', error);
+  }
+};
+
+// useEffect to fetch ratings when component mounts or id changes
 useEffect(() => {
-  const fetchRatings = async () => {
-    try {
-      const response = await axiosInstance.get(`/api/cars/${id}/ratings`);
-      setRatingsData(response.data);
-    } catch (error) {
-      console.error('Failed to fetch ratings:', error);
-    }
-  };
-
   fetchRatings();
-}, [id]); // 'id' should be the car's ID
-
-const [averageRatings, setAverageRatings] = useState(null);
-
-useEffect(() => {
-  const fetchAverageRatings = async () => {
-    try {
-      const response = await axiosInstance.get(`/api/cars/${id}/average-ratings`);
-      setAverageRatings(response.data);
-    } catch (error) {
-      console.error('Error fetching average ratings:', error);
-    }
-  };
-
   fetchAverageRatings();
 }, [id]);
 
+// reviews pagination 
+const [currentPage, setCurrentPage] = useState(1);
+const reviewsPerPage = 5;
+
+const totalReviews = ratingsData.length;
+const totalPages = Math.ceil(totalReviews / reviewsPerPage);
+
+const indexOfLastReview = currentPage * reviewsPerPage;
+const indexOfFirstReview = indexOfLastReview - reviewsPerPage;
+const currentReviews = ratingsData.slice(indexOfFirstReview, indexOfLastReview);
 
   const [date1, setDate1] = useState(null);
   const bigImgSliderRef = useRef(null);
@@ -1032,151 +1048,168 @@ if (!car) {
 
                 {/* Reviews */}
                 {averageRatings && (
-  <div className="review-sec listing-review">
-    <div className="review-header">
-      <h4>Reviews</h4>
-    </div>
-    <div className="rating-wrapper">
-      <div className="rating-wraps">
-        <h2>
-          {averageRatings.averageRating.toFixed(1)}
-          <span>/5</span>
-        </h2>
-        <h6>Based on {averageRatings.totalReviews} Reviews</h6>
-      </div>
-      <div className="rating-progress">
-        <div className="progress-info">
-          <h6>Service</h6>
-          <div className="progress" role="progressbar">
-            <div
-              className="progress-bar bg-primary"
-              style={{ width: `${(averageRatings.service / 5) * 100}%` }}
-            />
-          </div>
-          <div className="progress-percent">{averageRatings.service.toFixed(1)}</div>
-        </div>
-        <div className="progress-info">
-          <h6>Car Condition</h6>
-          <div className="progress" role="progressbar">
-            <div
-              className="progress-bar bg-primary"
-              style={{ width: `${(averageRatings.carCondition / 5) * 100}%` }}
-            />
-          </div>
-          <div className="progress-percent">{averageRatings.carCondition.toFixed(1)}</div>
-        </div>
-        <div className="progress-info">
-          <h6>Value for Money</h6>
-          <div className="progress" role="progressbar">
-            <div
-              className="progress-bar bg-primary"
-              style={{ width: `${(averageRatings.valueForMoney / 5) * 100}%` }}
-            />
-          </div>
-          <div className="progress-percent">{averageRatings.valueForMoney.toFixed(1)}</div>
-        </div>
-        <div className="progress-info">
-          <h6>Car Performance</h6>
-          <div className="progress" role="progressbar">
-            <div
-              className="progress-bar bg-primary"
-              style={{ width: `${(averageRatings.carPerformance / 5) * 100}%` }}
-            />
-          </div>
-          <div className="progress-percent">{averageRatings.carPerformance.toFixed(1)}</div>
-        </div>
-        <div className="progress-info">
-          <h6>Cleanliness</h6>
-          <div className="progress" role="progressbar">
-            <div
-              className="progress-bar bg-primary"
-              style={{ width: `${(averageRatings.cleanliness / 5) * 100}%` }}
-            />
-          </div>
-          <div className="progress-percent">{averageRatings.cleanliness.toFixed(1)}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-)}
-
-  <div className="review-sec listing-review">
-                  
-                            <div className="review-card">
-                              <div className="review-head">
-                                <h6>Showing guest reviews</h6>
-                              </div>
-                              <ul>
-                                {ratingsData.map((rating) => (
-                                  <li key={rating._id}>
-                                    <div className="review-wraps wrap-card">
-                                      <div className="review-header-group">
-                                        <div className="review-widget-header">
-                                        
-                                          <div className="review-design">
-                                            <h6>{rating.clientId.clientname}</h6>
-                                            <p>
-                                              Reviewed{' '}
-                                              {new Date(rating.createdAt).toLocaleDateString('en-US', {
-                                                year: 'numeric',
-                                                month: 'long',
-                                                day: 'numeric',
-                                              })}
-                                            </p>
-                                          </div>
-                                        </div>
-                                        <div className="reviewbox-list-rating">
-                                          <p>
-                                            {[...Array(5)].map((_, index) => {
-                                              // const ratingValue = index + 1;
-                                              const difference = rating.averageRating - index;
-
-                                              let starClass = 'far fa-star'; // Default to empty star
-
-                                              if (difference >= 1) {
-                                                // Full star
-                                                starClass = 'fas fa-star filled';
-                                              } else if (difference >= 0.5) {
-                                                // Half star
-                                                starClass = 'fas fa-star-half-alt filled';
-                                              }
-
-                                              return <i key={index} className={starClass} />;
-                                            })}
-                                            <span> ({rating.averageRating.toFixed(1)})</span>
-                                          </p>
-                              </div>
-
-                            </div>
-                            <p>{rating.comment}</p>
-                            {/* <div className="review-reply">
-                              <Link className="btn" to="#">
-                                <i className="fa-solid fa-reply" />
-                                Reply
-                              </Link>
-                              <div className="review-action">
-                                <Link to="#">
-                                  <i className="fa-regular fa-thumbs-up" />
-                                  10
-                                </Link>
-                                <Link to="#">
-                                  <i className="fa-regular fa-thumbs-down" />
-                                  12
-                                </Link>
-                                <Link to="#">
-                                  <i className="fa-regular fa-heart" />
-                                  15
-                                </Link>
-                              </div>
-                            </div> */}
+                  <div className="review-sec listing-review">
+                    <div className="review-header">
+                      <h4>Reviews</h4>
+                    </div>
+                    <div className="rating-wrapper">
+                      <div className="rating-wraps">
+                        <h2>
+                          {averageRatings.averageRating.toFixed(1)}
+                          <span>/5</span>
+                        </h2>
+                        <h6>Based on {averageRatings.totalReviews} Reviews</h6>
+                      </div>
+                      <div className="rating-progress">
+                        <div className="progress-info">
+                          <h6>Service</h6>
+                          <div className="progress" role="progressbar">
+                            <div
+                              className="progress-bar bg-primary"
+                              style={{ width: `${(averageRatings.service / 5) * 100}%` }}
+                            />
                           </div>
-                        </li>
-                      ))}
-                    </ul>
+                          <div className="progress-percent">{averageRatings.service.toFixed(1)}</div>
+                        </div>
+                        <div className="progress-info">
+                          <h6>Car Condition</h6>
+                          <div className="progress" role="progressbar">
+                            <div
+                              className="progress-bar bg-primary"
+                              style={{ width: `${(averageRatings.carCondition / 5) * 100}%` }}
+                            />
+                          </div>
+                          <div className="progress-percent">{averageRatings.carCondition.toFixed(1)}</div>
+                        </div>
+                        <div className="progress-info">
+                          <h6>Value for Money</h6>
+                          <div className="progress" role="progressbar">
+                            <div
+                              className="progress-bar bg-primary"
+                              style={{ width: `${(averageRatings.valueForMoney / 5) * 100}%` }}
+                            />
+                          </div>
+                          <div className="progress-percent">{averageRatings.valueForMoney.toFixed(1)}</div>
+                        </div>
+                        <div className="progress-info">
+                          <h6>Car Performance</h6>
+                          <div className="progress" role="progressbar">
+                            <div
+                              className="progress-bar bg-primary"
+                              style={{ width: `${(averageRatings.carPerformance / 5) * 100}%` }}
+                            />
+                          </div>
+                          <div className="progress-percent">{averageRatings.carPerformance.toFixed(1)}</div>
+                        </div>
+                        <div className="progress-info">
+                          <h6>Cleanliness</h6>
+                          <div className="progress" role="progressbar">
+                            <div
+                              className="progress-bar bg-primary"
+                              style={{ width: `${(averageRatings.cleanliness / 5) * 100}%` }}
+                            />
+                          </div>
+                          <div className="progress-percent">{averageRatings.cleanliness.toFixed(1)}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
-                
-                </div>
-                </div>
+<div className="review-sec listing-review">
+      <div className="review-card">
+        <div className="review-head">
+          <h6>Showing guest reviews</h6>
+        </div>
+        {totalReviews === 0 ? (
+          <p>No reviews yet. Be the first to review this car!</p>
+        ) : (
+          <>
+            <ul>
+              {currentReviews.map((rating) => (
+                <li key={rating._id}>
+                  <div className="review-wraps wrap-card">
+                    <div className="review-header-group">
+                      <div className="review-widget-header">
+                        <div className="review-design">
+                          <h6>{rating.clientId.clientname}</h6>
+                          <p>
+                            Reviewed{' '}
+                            {new Date(rating.createdAt).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric',
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="reviewbox-list-rating">
+                        <p>
+                          {[...Array(5)].map((_, index) => {
+                            const difference = rating.averageRating - index;
+                            let starClass = 'far fa-star';
+
+                            if (difference >= 1) {
+                              starClass = 'fas fa-star filled';
+                            } else if (difference >= 0.5) {
+                              starClass = 'fas fa-star-half-alt filled';
+                            }
+
+                            return <i key={index} className={starClass} />;
+                          })}
+                          <span> ({rating.averageRating.toFixed(1)})</span>
+                        </p>
+                      </div>
+                    </div>
+                    <p>{rating.comment}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="pagination-wrapper">
+                <ul className="pagination">
+                  <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
+                    <button
+                      className="btn btn-primary"
+                      onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                    >
+                      Prev
+                    </button>&nbsp;
+                  </li>
+                  {[...Array(totalPages)].map((_, index) => {
+                    const pageNumber = index + 1;
+                    return (
+                      <li
+                        key={pageNumber}
+                        className={`page-item ${currentPage === pageNumber ? 'active' : ''}`}
+                      >
+                        <button
+                          className="btn btn-primaryy" 
+                          onClick={() => setCurrentPage(pageNumber)}
+                        >
+                          {pageNumber}
+                        </button>&nbsp;
+                      </li>
+                    );
+                  })}
+                  <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
+                    <button
+                      className="btn btn-primary"
+                      onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                    >
+                      Next
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      </div>
                 {/* /Reviews */}
               
 

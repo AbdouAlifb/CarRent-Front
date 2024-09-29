@@ -22,6 +22,8 @@ import axios from 'axios';
 import { useAuth } from '../../../core/context/AuthContext';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
+import axiosInstance from '../../../core/services/axiosInstance';
+import 'react-toastify/dist/ReactToastify.css';
 const HomeOne = () => {
   const routes = all_routes;
   const testimonials = testimonialsData;
@@ -31,6 +33,13 @@ const HomeOne = () => {
 
   const { isAuthenticated } = useAuth(); // Access authentication status
   const navigate = useNavigate(); // For programmatic navigation
+
+
+  const [cars, setCars] = useState([]);
+  const [wishlistCars, setWishlistCars] = useState([]);
+
+  const [wishlist, setWishlist] = useState([]);
+  console.log(wishlistCars);
 
   const onChange = (time: Dayjs, timeString: string) => {
     console.log(time, timeString);
@@ -43,7 +52,9 @@ const HomeOne = () => {
     });
   };
 // car fetching logic 
-const [cars, setCars] = useState([]);
+
+
+
 
 useEffect(() => {
   fetchCars();
@@ -72,7 +83,54 @@ const handleRentNow = (carId: string) => {
     navigate('/authentication/login');
   }
 };
+useEffect(() => {
+  if (isAuthenticated) {
+    const fetchWishlistCars = async () => {
+      try {
+        const response = await axiosInstance.get('/api/wishlist');
+        setWishlistCars(response.data);
+        // Store wishlist car IDs for easy lookup
+        setWishlist(response.data.map((car) => car._id));
+      } catch (error) {
+        console.error('Error fetching wishlist cars:', error);
+      }
+    };
 
+    fetchWishlistCars();
+  } else {
+    // Clear wishlist data if not authenticated
+    setWishlistCars([]);
+    setWishlist([]);
+  }
+}, [isAuthenticated]);
+
+const handleWishlistClick = async (carId) => {
+  if (!isAuthenticated) {
+    // Redirect to register page
+    navigate('/authentication/register');
+    return;
+  }
+
+  try {
+    if (wishlist.includes(carId)) {
+      // Remove from wishlist
+      await axiosInstance.delete(`/api/wishlist/${carId}`);
+      setWishlist((prevWishlist) => prevWishlist.filter((id) => id !== carId));
+      toast.error('Removed from the WishList successfully!');
+
+
+    } else {
+      // Add to wishlist
+      await axiosInstance.post(`/api/wishlist/${carId}`);
+      setWishlist((prevWishlist) => [...prevWishlist, carId]);
+      toast.success('Added to the WishList successfully!');
+
+
+    }
+  } catch (error) {
+    console.error('Error updating wishlist:', error);
+  }
+};
   const settings = {
     dots: false,
     nav: true,
@@ -190,14 +248,18 @@ const handleRentNow = (carId: string) => {
   useEffect(() => {
     AOS.init({ duration: 1200, once: true });
   }, []);
+
+  
   return (
     <>
     <Header />
       {/* Banner */}
+
       <section className="banner-section banner-slider">
-       <ToastContainer position="top-right" autoClose={5000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover />
 
         <div className="container">
+       <ToastContainer  />
+
           <div className="home-banner">
             <div className="row align-items-center">
               <div className="col-lg-6" data-aos="fade-down">
@@ -349,7 +411,7 @@ const handleRentNow = (carId: string) => {
       </div>
       {/* /Search */}
       {/* services */}
-      <section className="section services">
+      {/* <section className="section services">
         <div className="service-right">
           <ImageWithBasePath
             src="assets/img/bg/service-right.svg"
@@ -357,17 +419,17 @@ const handleRentNow = (carId: string) => {
             alt="services right"
           />
         </div>
-        <div className="container">
+        <div className="container"> */}
           {/* Heading title*/}
-          <div className="section-heading" data-aos="fade-down">
+          {/* <div className="section-heading" data-aos="fade-down">
             <h2>How It Works</h2>
             <p>
               Booking a car rental is a straightforward process that typically
               involves the following steps
             </p>
-          </div>
+          </div> */}
           {/* /Heading title */}
-          <div className="services-work">
+          {/* <div className="services-work">
             <div className="row">
               <div
                 className="col-lg-4 col-md-4 col-12 d-flex"
@@ -440,7 +502,7 @@ const handleRentNow = (carId: string) => {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
       {/* /services */}
       {/* Popular Services */}
       <section className="section popular-services popular-explore">
@@ -448,10 +510,10 @@ const handleRentNow = (carId: string) => {
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
             <h2>Explore Most Popular Cars</h2>
-            <p>
+            {/* <p>
               Lorem Ipsum has been the industry standard dummy text ever since
               the 1500s,
-            </p>
+            </p> */}
           </div>
           {/* /Heading title */}
           {/* car logos  */}
@@ -562,10 +624,13 @@ const handleRentNow = (carId: string) => {
                           ) : (
                             <div>No Image Available</div>
                           )}
-                          <div className="fav-item justify-content-end" key={3} onClick={() => handleItemClick(3)}>
-                            <Link to="#" className={`fav-icon ${selectedItems[3] ? 'selected' : ''}`}>
+                         <div className="fav-item justify-content-end">
+                            <button
+                              className={`fav-icon ${wishlist.includes(car._id) ? 'selected' : ''}`}
+                              onClick={() => handleWishlistClick(car._id)}
+                            >
                               <i className="feather icon-heart" />
-                            </Link>
+                            </button>
                           </div>
                           <span className="featured-text">
                             {car.name}
@@ -590,14 +655,29 @@ const handleRentNow = (carId: string) => {
 
                                 </Link>
                               </h3>
+                              {/*  */}
                               <div className="list-rating">
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star" />
-                                <span>(4.0) 150 Reviews</span>
+                                {Array.from({ length: 5 }, (_, index) => {
+                                  // const ratingValue = index + 1;
+                                  const difference = car.averageRating - index;
+
+                                  let starClass = 'far fa-star'; // Empty star
+
+                                  if (difference >= 1) {
+                                    // Full star
+                                    starClass = 'fas fa-star filled';
+                                  } else if (difference >= 0.5) {
+                                    // Half star
+                                    starClass = 'fas fa-star-half-alt filled';
+                                  }
+
+                                  return <i key={index} className={starClass} />;
+                                })}
+                                <span>
+                                  ({car.averageRating}) {car.totalReviews} Reviews
+                                </span>
                               </div>
+
                             </div>
                             <div className="list-km">
                               <span className="km-count">
@@ -715,7 +795,7 @@ const handleRentNow = (carId: string) => {
                     {/* /col */}
                   </>
                    ))}
-                  <ToastContainer />
+   
 
                   {/* car card ends hhhheh */}
               </div>

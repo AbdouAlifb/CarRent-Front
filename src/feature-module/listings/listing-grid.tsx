@@ -1309,7 +1309,7 @@ const fetchCars = async () => {
                           {car.images && car.images.length > 0 ? (
                             car.images.map((image, index) => (
                               <div key={index} className="slide-images">
-                                <Link to={`/cars/${car._id}`}>
+                                <Link to={`${routes.listingDetails}/${car._id}`}>
                                   <img
                                     src={`${BASE_URL}/api/uploads/${image}`} // Using dynamic path for images
                                     className="img-fluid"
@@ -1354,13 +1354,26 @@ const fetchCars = async () => {
                             </Link>
                           </h3>
                           <div className="list-rating">
-                            <i className="fas fa-star filled" />
-                            <i className="fas fa-star filled" />
-                            <i className="fas fa-star filled" />
-                            <i className="fas fa-star filled" />
-                            <i className="fas fa-star" />
-                            <span>(4.0) 138 Reviews</span>
-                          </div>
+                                {Array.from({ length: 5 }, (_, index) => {
+                                  // const ratingValue = index + 1;
+                                  const difference = car.averageRating - index;
+
+                                  let starClass = 'far fa-star'; // Empty star
+
+                                  if (difference >= 1) {
+                                    // Full star
+                                    starClass = 'fas fa-star filled';
+                                  } else if (difference >= 0.5) {
+                                    // Half star
+                                    starClass = 'fas fa-star-half-alt filled';
+                                  }
+
+                                  return <i key={index} className={starClass} />;
+                                })}
+                                <span>
+                                  ({car.averageRating}) {car.totalReviews} Reviews
+                                </span>
+                              </div>
                         </div>
                         {/* <div className="list-km">
                           <span className="km-count">

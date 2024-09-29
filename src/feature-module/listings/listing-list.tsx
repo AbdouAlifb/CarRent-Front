@@ -1477,7 +1477,7 @@ const Listinglist = () => {
                             <Slider {...settings}>
                               {car.images && car.images.length > 0 ? car.images.map((image, index) => (
                                 <div key={index} className="slide-images">
-                                  <Link to={`/cars/${car._id}`}>
+                                  <Link to={`${routes.listingDetails}/${car._id}`}>
                                     <img
                                       src={`${BASE_URL}/api/uploads/${image}`} // Updated to use the correct path
                                       className="img-fluid"
