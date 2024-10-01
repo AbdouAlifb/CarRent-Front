@@ -440,46 +440,71 @@ const Header = () => {
               </ul>
             </div>
             <ul className="navbar-nav ms-auto">
-              {isAuthenticated && client ? (
-                <>
-                  {/* Welcome Message */}
-                  <li className="nav-item d-flex align-items-center me-3">
-                    <i className="fa-regular fa-user me-2" aria-hidden="true"></i>
-                    <span className="navbar-text">Welcome, {client.clientname}</span>
-                  </li>
-                  
-                  {/* Logout Button */}
-                  <li className="nav-item">
-                    <button
-                      className="btn btn-outline-danger"
-                      onClick={handleLogout}
-                      aria-label="Logout"
-                    >
-                      <i className="fa-solid fa-sign-out-alt me-2" aria-hidden="true"></i>
-                      Logout
-                    </button>
-                  </li>
-                </>
-              ) : (
-                <>
-                  {/* Sign In Button */}
-                  <li className="nav-item me-2">
-                    <Link className="btn btn-primary" to={routes.login}>
-                      <i className="fa-regular fa-user me-2" aria-hidden="true"></i>
-                      Sign In
-                    </Link>
-                  </li>
-                  
-                  {/* Sign Up Button */}
-                  <li className="nav-item me-2">
-                    <Link className="btn btn-secondary" to={routes.register}>
-                      <i className="fa-solid fa-lock me-2" aria-hidden="true"></i>
-                      Sign Up
-                    </Link>
-                  </li>
-                </>
-              )}
-            </ul>
+  {isAuthenticated && client ? (
+    <>
+      {/* User Icon with Dropdown */}
+      <li className="nav-item dropdown">
+        <a
+          className="nav-link dropdown-toggle d-flex align-items-center"
+          href="#"
+          id="userDropdown"
+          role="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          <i className="fa-regular fa-user me-2" aria-hidden="true"></i>
+          <span>{client.clientname}</span>
+        </a>
+        <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+          <li>
+            <Link className="dropdown-item" to="/user/user-wishlist">
+              <i className="fa-solid fa-heart me-2"></i>Wishlist
+            </Link>
+          </li>
+          <li>
+            <Link className="dropdown-item" to="/user/user-dashboard">
+              <i className="fa-solid fa-tachometer-alt me-2"></i>Dashboard
+            </Link>
+          </li>
+          <li>
+            <Link className="dropdown-item" to="/user/user-reviews">
+              <i className="fa-solid fa-star me-2"></i>Reviews
+            </Link>
+          </li>
+          <li>
+            <Link className="dropdown-item" to="/user/user-messages">
+              <i className="fa-solid fa-envelope me-2"></i>Messages
+            </Link>
+          </li>
+          <li><hr className="dropdown-divider" /></li>
+          <li>
+            <button className="dropdown-item" onClick={handleLogout}>
+              <i className="fa-solid fa-sign-out-alt me-2"></i>Logout
+            </button>
+          </li>
+        </ul>
+      </li>
+    </>
+  ) : (
+    <>
+      {/* Sign In Button */}
+      <li className="nav-item me-2">
+        <Link className="btn btn-primary" to={routes.login}>
+          <i className="fa-regular fa-user me-2" aria-hidden="true"></i>
+          Sign In
+        </Link>
+      </li>
+      {/* Sign Up Button */}
+      <li className="nav-item me-2">
+        <Link className="btn btn-secondary" to={routes.register}>
+          <i className="fa-solid fa-lock me-2" aria-hidden="true"></i>
+          Sign Up
+        </Link>
+      </li>
+    </>
+  )}
+</ul>
+
           </nav>
         </div>
       </header>

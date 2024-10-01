@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Aos from "aos";
+// import Aos from "aos";
 import Breadcrumbs from "../common/breadcrumbs";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
@@ -7,163 +7,123 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import "primereact/resources/primereact.css";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
-import { userReviewData } from "../../core/data/json/user_review";
+// import { userReviewData } from "../../core/data/json/user_review";
 import DashboardMenu from "./common/dashboard-menu";
+// import axios from 'axios';
+import { Rating } from './types'; 
+import {toast , ToastContainer} from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import BASE_URL from '../../config';
+import { useAuth } from '../../core/context/AuthContext'; 
+import axiosInstance from '../../core/services/axiosInstance';
 
+// import axios from 'axios';
 const UserReview = () => {
-  const carName = (res: any) => {
-    return (
-      <div className="table-avatar">
-        <Link to="#" className="avatar avatar-lg flex-shrink-0">
-          <ImageWithBasePath
-            className="avatar-img"
-            src={res.img}
-            alt="Booking"
-          />
-        </Link>
-        <div className="table-head-name flex-grow-1">
-          <Link to="#">{res.carName}</Link>
-          <p>{res.deliveryStatus}</p>
-        </div>
-      </div>
-    );
-  };
-  const checkbox = () => {
-    return (
-      <label className="custom_check w-100">
-        <input type="checkbox" name="username" />
-        <span className="checkmark" />
-      </label>
-    );
-  };
-
-  const action = () => {
-    return (
-      <div className="dropdown dropdown-action">
-        <Link
-          to="#"
-          className="dropdown-toggle"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-        >
-          <i className="fas fa-ellipsis-vertical"></i>
-        </Link>
-        <div className="dropdown-menu dropdown-menu-end">
-          <Link className="dropdown-item" to="#">
-            <i className="feather icon-eye me-2"></i> View
-          </Link>
-          <Link
-            className="dropdown-item"
-            to="#"
-            data-bs-toggle="modal"
-            data-bs-target="#delete_modal"
-          >
-            <i className="feather icon-trash-2 me-2"></i> Delete
-          </Link>
-        </div>
-      </div>
-    );
-  };
-  const rating = (res:any) => {
-    return (
-      <div className="review-rating">
-        <i className="fas fa-star filled"></i>
-        <i className="fas fa-star filled"></i>
-        <i className="fas fa-star filled"></i>
-        <i className="fas fa-star filled"></i>
-        {res?.rating == "(4.5)" ? (
-          <i className="fas fa-star-half-stroke filled"></i>
-        ) : (
-          <i className="fas fa-star filled"></i>
-        )}
-        <span>{res.rating}</span>
-      </div>
-    );
-  };
-  const [userReview, setUserReview] = useState([]);
+  const [userReviews, setUserReviews] = useState<Rating[]>([]);
+  const [loading, setLoading] = useState<boolean>(true); // Correctly define the state variable for loading
+  const [error, setError] = useState<string | null>(null); // Correctly define the state variable for error
+  const { isAuthenticated} = useAuth(); 
 
   useEffect(() => {
-    Aos.init({ duration: 1200, once: true });
-    userReviewData.getReviewMedium().then((data: any) => setUserReview(data));
-  }, []);
+    const fetchReviews = async () => {
+      //  if (!isAuthenticated) {
+      //   setError("You must be logged in to view this data.");
+      //   setLoading(false);
+      //   return;
+      // }
+
+      try {
+        const response = await axiosInstance.get(`/api/ratings/client`);
+        setUserReviews(response.data);
+      } catch (error) {
+        console.error("Failed to fetch reviews:", error);
+        setError("Failed to fetch reviews.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchReviews();
+  }, [isAuthenticated]);
+
+  const renderCarImage = (rowData) => (
+    <div className="table-avatar">
+        <Link to={`/cars/${rowData.carId._id}`} className="avatar avatar-lg flex-shrink-0">
+            <img
+                // className="avatar-img"
+                width="20%  "
+                src={`${BASE_URL}/api/uploads/${rowData.carId.images[0]}`}
+                alt={`Image of ${rowData.carId.name}`}
+            />
+        </Link>
+    </div>
+);
+
+const renderCarName = (rowData) => (
+    <div className="table-head-name flex-grow-1">
+        {/* <Link to={`/cars/${rowData.carId._id}`}> */}
+            {rowData.carId.name}
+        {/* </Link> */}
+    </div>
+);
+
+  const renderRating = (rowData: Rating) => (
+      <div className="review-rating">
+          {[...Array(Math.floor(rowData.averageRating))].map((_, i) => (
+              <i key={i} className="fas fa-star filled"></i>
+          ))}
+          {rowData.averageRating % 1 >= 0.5 && <i className="fas fa-star-half-stroke filled"></i>}
+          <span>{rowData.averageRating.toFixed(1)}</span>
+      </div>
+  );
+
+  const renderReview = (rowData: Rating) => (
+      <p>{rowData.comment}</p>
+  );
+
+  const renderAction = (rowData: Rating) => (
+      <div>
+          <button
+              onClick={() => handleDeleteReview(rowData._id)}
+              className="btn btn-danger btn-sm"
+          >
+              Delete
+          </button>
+      </div>
+  );
+
+  const handleDeleteReview = async (reviewId: string) => {
+    if (!window.confirm("Are you sure you want to delete this review?")) return;
+
+    try {
+      await axiosInstance.delete(`/api/ratings/${reviewId}`); // Ensure this endpoint exists
+        setUserReviews(prevReviews => prevReviews.filter(review => review._id !== reviewId));
+        toast.success("Review deleted successfully!");
+    } catch (error) {
+        console.error("Failed to delete review:", error);
+        toast.error("Failed to delete review.");
+    }
+  };
+
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>Error: {error}</div>;
+
+  // useEffect(() => {
+  //   Aos.init({ duration: 1200, once: true });
+  //   userReviewData.getReviewMedium().then((data: any) => setUserReview(data));
+  // }, []);
+
   return (
     <>
+       <ToastContainer  />
+
       <Breadcrumbs title="User Review" subtitle="User Review" />
+      {/* <ToastContainer  /> */}
+
       <DashboardMenu />
       <div className="content">
         <div className="container">
-          {/* Sort By */}
-          <div className="row">
-            <div className="col-lg-12">
-              <div className="sorting-info">
-                <div className="row">
-                  <div className="col-md-12">
-                    <div className="filter-group">
-                      <div className="sort-week sort">
-                        <div className="dropdown dropdown-action">
-                          <Link
-                            to="#"
-                            className="dropdown-toggle"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                          >
-                            This Week <i className="fas fa-chevron-down" />
-                          </Link>
-                          <div className="dropdown-menu dropdown-menu-end">
-                            <Link className="dropdown-item" to="#">
-                              This Week
-                            </Link>
-                            <Link className="dropdown-item" to="#">
-                              This Month
-                            </Link>
-                            <Link className="dropdown-item" to="#">
-                              Last 30 Days
-                            </Link>
-                            <Link
-                              className="dropdown-item"
-                              to="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#custom_date"
-                            >
-                              Custom
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sort-relevance sort">
-                        <div className="dropdown dropdown-action">
-                          <Link
-                            to="#"
-                            className="dropdown-toggle"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                          >
-                            Sort By Relevance{" "}
-                            <i className="fas fa-chevron-down" />
-                          </Link>
-                          <div className="dropdown-menu dropdown-menu-end">
-                            <Link className="dropdown-item" to="#">
-                              Sort By Relevance
-                            </Link>
-                            <Link className="dropdown-item" to="#">
-                              Sort By Ascending
-                            </Link>
-                            <Link className="dropdown-item" to="#">
-                              Sort By Descending
-                            </Link>
-                            <Link className="dropdown-item" to="#">
-                              Sort By Alphabet
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          {/* Sort By */}
+          
           <div className="row">
             {/* Reviews */}
             <div className="col-lg-12 d-flex">
@@ -172,7 +132,7 @@ const UserReview = () => {
                   <div className="row align-items-center">
                     <div className="col-md-5">
                       <h4>
-                        All Reviews <span>40</span>
+                        All Reviews 
                       </h4>
                     </div>
                     <div className="col-md-7 text-md-end">
@@ -190,32 +150,20 @@ const UserReview = () => {
                 <div className="card-body">
                   <div className="table-responsive dashboard-table">
                     <DataTable
-                      className="table datatable"
-                      value={userReview}
-                      paginator
-                      rows={10}
-                      rowsPerPageOptions={[10, 25, 50]}
-                      currentPageReportTemplate="{first}"
-                    >
-                      <Column body={checkbox} header={checkbox}></Column>
-                      <Column
-                        field="carName"
-                        header="Car Name"
-                        body={carName}
-                      ></Column>
-                      <Column field="rentalType" header="Rental Type"></Column>
-                      <Column field="review" header="Review"></Column>
-                      <Column
-                        field="rating"
-                        header="Ratings"
-                        body={rating}
-                      ></Column>
-                      <Column
-                        field="action"
-                        header="Action"
-                        body={action}
-                      ></Column>
-                    </DataTable>
+                          value={userReviews}
+                          paginator
+                          rows={10}
+                          rowsPerPageOptions={[10, 25, 50]}
+                          currentPageReportTemplate="{first} to {last} of {totalRecords}"
+                          emptyMessage="You haven't made any reviews yet."
+                      >
+                       <Column field="carImage" header="Car Image" body={renderCarImage}></Column>
+                      <Column field="carName" header="Car Name" body={renderCarName}></Column>
+                      {/* <Column field="rentalType" header="Rental Type" ></Column> */}
+                      <Column field="review" header="Comment" body={renderReview}></Column>
+                      <Column field="averageRating" header="Ratings" body={renderRating}></Column>
+                      <Column field="action" header="Action" body={renderAction}></Column>
+                  </DataTable>
                   </div>
                 </div>
               </div>

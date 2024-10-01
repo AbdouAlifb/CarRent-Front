@@ -62,7 +62,7 @@ const DashboardMenu = () => {
                     <span>Messages</span>
                   </Link>
                 </li>
-                <li>
+                {/* <li>
                   <Link to={routes.userWallet} className={isLinkActive(routes.userWallet) ? "active" : ""}>
                     <ImageWithBasePath
                       src="assets/img/icons/wallet-icon.svg"
@@ -70,7 +70,7 @@ const DashboardMenu = () => {
                     />
                     <span>My Wallet</span>
                   </Link>
-                </li>
+                </li> */}
                 <li>
                   <Link to={routes.userPayment} className={isLinkActive(routes.userPayment) ? "active" : ""}>
                     <ImageWithBasePath
