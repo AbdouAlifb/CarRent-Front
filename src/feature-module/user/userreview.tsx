@@ -47,11 +47,23 @@ const UserReview = () => {
   }, [isAuthenticated]);
 
   const renderCarImage = (rowData) => (
-    <div className="table-avatar">
+    <div style={{
+      width: '170px', // Adjusted width for better visibility
+      height: '80px', // Increased height to avoid cutting off the image
+      overflow: 'hidden', // Hides anything outside this container
+      display: 'flex',
+      justifyContent: 'center', // Centers the image horizontally
+      alignItems: 'center' // Centers the image vertically
+  }}>
         <Link to={`/cars/${rowData.carId._id}`} className="avatar avatar-lg flex-shrink-0">
             <img
                 // className="avatar-img"
-                width="20%  "
+                style={{
+                  width: '100%', // Ensures the image width fills the container
+                  height: 'auto', // Adjusts height automatically to maintain aspect ratio
+                  minWidth: '120px', // Minimum width to cover the container
+                  objectFit: 'contain', // Ensures the entire image is visible, might add letterboxing
+              }}
                 src={`${BASE_URL}/api/uploads/${rowData.carId.images[0]}`}
                 alt={`Image of ${rowData.carId.name}`}
             />
@@ -152,8 +164,8 @@ const renderCarName = (rowData) => (
                     <DataTable
                           value={userReviews}
                           paginator
-                          rows={10}
-                          rowsPerPageOptions={[10, 25, 50]}
+                          rows={5}
+                          rowsPerPageOptions={[5 , 10, 25, 50]}
                           currentPageReportTemplate="{first} to {last} of {totalRecords}"
                           emptyMessage="You haven't made any reviews yet."
                       >
