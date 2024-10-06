@@ -1,7 +1,7 @@
 # Car Rental 
 
 ## Project Overview
-This Car Rental System is a proprietary software solution developed by Open Lluna. It is designed to streamline the operations of car rental agencies by managing vehicle inventory, reservations, and customer interactions through an intuitive interface. This system includes features tailored to optimize efficiency and user experience in the car rental industry.
+This Car Rental System is a proprietary software solution developed by Open Lluna.
 
 ## Legal Notice
 This software and its contents are the intellectual property of Open Lluna. The codebase is proprietary and is not open-source. Unauthorized use, reproduction, modification, or distribution of the software, in whole or in part, without the express written permission of Open Lluna, is strictly prohibited.
