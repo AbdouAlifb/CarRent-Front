@@ -6,6 +6,8 @@ export const all_routes = {
   homeTwo: "/index-2",
   homeThree: "/index-3",
 
+  agency:"/agency",
+
   // auth routes
   register: "/authentication/register",
   login: "/authentication/login",

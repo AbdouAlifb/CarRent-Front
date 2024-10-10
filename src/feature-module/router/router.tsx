@@ -12,7 +12,7 @@ import Header from "../common/header";
 import Footer from "../common/footer";
 import Progress from "../common/progressbar";
 import { all_routes } from "./all_routes";
-
+// import { agencyroutes } from "./agencyroutes";  
 const AllRoutes = () => {
   const routes =all_routes
   const HeaderLayout = () => (
@@ -51,6 +51,7 @@ const AllRoutes = () => {
           {publicRoutes.map((route, idx) => (
             <Route path={route.path} element={route.element} key={idx} />
           ))}
+         
         </Route>
         <Route path={"/pages"} element={<PageLayout />}>
           {pageroutes.map((route, idx) => (

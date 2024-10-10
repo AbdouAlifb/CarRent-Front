@@ -6,9 +6,12 @@ import { all_routes } from "../router/all_routes";
 const Breadcrumbs = (props: breadcrumbs) => {
   const routes = all_routes;
   const location = useLocation();
+  const agencyPattern = `/pages/${routes.agency}/:agencyName`;
   let addButton = null;
   if (
     location.pathname.startsWith(all_routes.listingDetails) ||
+    location.pathname.startsWith(all_routes.agency) ||
+    location.pathname === agencyPattern||
     location.pathname === routes.listingGrid ||
     location.pathname === routes.listingList ||
     location.pathname === routes.listingMap ||

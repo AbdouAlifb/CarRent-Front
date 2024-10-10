@@ -57,6 +57,7 @@ import BookingCancelledCalendar from "../user/booking.cancelled-calendar";
 import BookingInprogressCalendar from "../user/booking-inprogress-calendar";
 import BookingUpcomingCalendar from "../user/booking-upcoming-calendar";
 import ListingMap from "../listings/listing-map";
+import Agency from "../agency/agency";
 // import BookingCalendar from "../user/bookings-calendar";
 
 const routes = all_routes;
@@ -118,6 +119,10 @@ export const pageroutes = [
     element: <AboutUs />,
   },
   {
+    path: 'agency/:agencyName',
+    element: <Agency />,
+  },
+  {
     path: routes.pricing,
     element: <Pricing />,
   },
@@ -177,6 +182,7 @@ export const pageroutes = [
     path: routes.bookingSuccess,
     element: <BookingSuccess />,
   },
+
 ];
 
 export const blogroutes = [
@@ -192,6 +198,19 @@ export const blogroutes = [
     path: `${all_routes.blogDetails}/:blogId`,  // Extending the base path with a parameter
     element: <BlogDetails />,
   },
+ 
+];
+
+// agency route 
+export const agencyroutes = [
+  {
+    path: `${all_routes.agency}/:agencyName`,
+    element: <Agency />,
+  },
+  // {
+  //   path: `${all_routes.agency}`,
+  //   element: <AgencyList />, // Or handle this in the Agency component
+  // },
 ];
 
 export const authenticationRoute = [
