@@ -131,12 +131,12 @@ export const pageroutes = [
     element: <Faq />,
   },
   {
-    path: routes.gallery,
-    element: <Gallerys />,
+    path: 'booking-checkout/:carId',
+    element: <BookingCheckout />,
   },
   {
-    path: routes.bookingCheckout,
-    element: <BookingCheckout />,
+    path: 'booking-checkout/:carId',
+    element: <Gallerys />,
   },
   {
     path: routes.booking,

@@ -310,7 +310,6 @@ const Agency = () => {
                               {car.name}
                             </span>
                           </div>
-
                           <div className="listing-content">
                             <div className="listing-features d-flex align-items-end justify-content-between">
                               <div className="list-rating">

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import Breadcrumbs from "../common/breadcrumbs";
 import { Calendar } from "primereact/calendar";
@@ -6,6 +7,9 @@ import { TimePicker } from "antd";
 import type { Dayjs } from "dayjs";
 import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
+import BASE_URL from '../../config';
+import axios from 'axios';
+import { useParams } from 'react-router-dom';
 
 const BookingCheckout = () => {
   const routes = all_routes;
@@ -21,7 +25,28 @@ const BookingCheckout = () => {
   const navigatePath = ()=> {
     navigate(routes.bookingAddon);
   }
+ 
 
+  const { carId } = useParams(); // Update this line
+  const [car, setCar] = useState(null);
+  useEffect(() => {
+    const fetchCarDetails = async () => {
+      try {
+        const response = await axios.get(`${BASE_URL}/api/client/cars/${carId}`);
+        setCar(response.data);
+      } catch (error) {
+        console.error('Failed to fetch car details:', error);
+      }
+    };
+  
+    if (carId) {
+      fetchCarDetails();
+    }
+  }, [carId]);
+  console.log(car);
+  if (!car) {
+    return <div>Loading...</div>; // Or any loading indicator you prefer
+  }
   return (
     <div>
       <Breadcrumbs title="Checkout" subtitle="Checkout" />
@@ -100,18 +125,25 @@ const BookingCheckout = () => {
                       <div className="booking-sidebar-body">
                         <div className="booking-car-detail">
                           <span className="car-img">
-                            <ImageWithBasePath
-                              src="assets/img/car-list-4.jpg"
-                              className="img-fluid"
-                              alt="Car"
-                            />
+                            {car.images && car.images.length > 0 ? (
+                              <Link to={`${routes.listingDetails}/${car._id}`}>
+                                <img
+                                  src={`${BASE_URL}/api/uploads/${car.images[0]}`} // Fetching the first image dynamically
+                                  className="img-fluid"
+                                  alt={car.name}
+                                />
+                              </Link>
+                            ) : (
+                              <div>No Image Available</div>
+                            )}
                           </span>
                           <div className="care-more-info">
-                            <h5>Chevrolet Camaro</h5>
-                            <p>Miami St, Destin, FL 32550, USA</p>
-                            <Link to={routes.listingDetails}>View Car Details</Link>
+                            <h5>{car.name}</h5>
+                            <p>{car.location}</p> {/* Update this line if you have location data */}
+                            <Link to={`${routes.listingDetails}/${car._id}`}>View Car Details</Link>
                           </div>
                         </div>
+
                         <div className="booking-vehicle-rates">
                           <ul>
                             <li>
@@ -123,31 +155,16 @@ const BookingCheckout = () => {
                                   (This does not include fuel)
                                 </span>
                               </div>
-                              <h5>+ $300</h5>
+                              <h5>{car.pricePerDay} MAD </h5>
                             </li>
-                            <li>
-                              <h6>Door delivery &amp; Pickup</h6>
-                              <h5>+ $60</h5>
-                            </li>
-                            <li>
-                              <h6>Trip Protection Fees</h6>
-                              <h5>+ $25</h5>
-                            </li>
-                            <li>
-                              <h6>Convenience Fees</h6>
-                              <h5>+ $2</h5>
-                            </li>
-                            <li>
-                              <h6>Tax</h6>
-                              <h5>+ $2</h5>
-                            </li>
-                            <li>
+                            
+                            {/* <li>
                               <h6>Refundable Deposit</h6>
                               <h5>+$1200</h5>
-                            </li>
+                            </li> */}
                             <li className="total-rate">
                               <h6>Subtotal</h6>
-                              <h5>+$1604</h5>
+                              <h5>{car.pricePerDay} MAD </h5>
                             </li>
                           </ul>
                         </div>

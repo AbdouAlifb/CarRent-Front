@@ -76,13 +76,15 @@ const handleRentNow = (carId: string) => {
   console.log("Car ID for future use:", carId); // Placeholder for future logic
 
   if (isAuthenticated) {
-    // Redirect to /pages/aboutUs if authenticated
-    navigate('/pages/aboutUs', { state: { carId } }); // Example of passing carId in state
+    
+    navigate(`/pages/booking-checkout/${carId}`);
+// Example of passing carId in state
   } else {
     // Redirect to /authentication/login if not authenticated
     navigate('/authentication/login');
   }
 };
+
 useEffect(() => {
   if (isAuthenticated) {
     const fetchWishlistCars = async () => {
@@ -768,7 +770,7 @@ const handleWishlistClick = async (carId) => {
                               <button
                                 className="btn btn-order w-100"
                                 
-                                onClick={() => handleRentNow(car.id)}
+                                onClick={() => handleRentNow(car._id)}
                               >
                                 <i className="feather icon-calendar me-2" ></i>
                                 Rent Now
