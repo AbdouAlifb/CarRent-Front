@@ -41,6 +41,8 @@ const AllRoutes = () => {
 
   return (
     <>
+   
+
       <Routes>
         
         <Route
@@ -80,6 +82,8 @@ const AllRoutes = () => {
         </Route>
           
       </Routes>
+
+
     </>
   );
 };

@@ -1,53 +1,135 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect,  useContext } from "react";
 
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import Breadcrumbs from "../common/breadcrumbs";
 import { Calendar } from "primereact/calendar";
 import { TimePicker } from "antd";
-import type { Dayjs } from "dayjs";
+// import type { Dayjs } from "dayjs";
 import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
-
+import { ReservationContext } from './ReservationContext';
 const BookingCheckout = () => {
   const routes = all_routes;
-
-  const [date1, setDate1] = useState();
-  const [date2, setDate2] = useState();
-  const onChange = (time: Dayjs, timeString: string) => {
-    console.log(time, timeString);
-  };
-
   const navigate = useNavigate();
+  const { carId } = useParams();
+  const context = useContext(ReservationContext);
 
-  const navigatePath = ()=> {
-    navigate(routes.bookingAddon);
+  if (!context) {
+    throw new Error('ReservationContext must be used within a ReservationProvider');
   }
- 
 
-  const { carId } = useParams(); // Update this line
-  const [car, setCar] = useState(null);
+  const { reservationData, setReservationData } = context;
+  // Fetch car details (if not already fetched)
   useEffect(() => {
-    const fetchCarDetails = async () => {
-      try {
-        const response = await axios.get(`${BASE_URL}/api/client/cars/${carId}`);
-        setCar(response.data);
-      } catch (error) {
-        console.error('Failed to fetch car details:', error);
+    if (!reservationData.car) {
+      const fetchCarDetails = async () => {
+        try {
+          const response = await axios.get(`${BASE_URL}/api/client/cars/${carId}`);
+          setReservationData((prevData) => ({
+            ...prevData,
+            car: response.data,
+          }));
+        } catch (error) {
+          console.error('Failed to fetch car details:', error);
+        }
+      };
+
+      if (carId) {
+        fetchCarDetails();
+      }
+    }
+  }, [carId, reservationData.car, setReservationData]);
+  // Calculate total price
+  useEffect(() => {
+    const calculateTotalPrice = () => {
+      const { startDate, returnDate, car } = reservationData;
+      if (startDate && returnDate && car) {
+        const start = new Date(startDate);
+        const end = new Date(returnDate);
+
+        if (end >= start) {
+          const timeDiff = end.getTime() - start.getTime();
+          const dayDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+          const total = dayDiff * car.pricePerDay;
+          setReservationData((prevData) => ({
+            ...prevData,
+            totalPrice: total,
+          }));
+        } else {
+          setReservationData((prevData) => ({
+            ...prevData,
+            totalPrice: 0,
+          }));
+        }
+      } else {
+        setReservationData((prevData) => ({
+          ...prevData,
+          totalPrice: 0,
+        }));
       }
     };
-  
-    if (carId) {
-      fetchCarDetails();
-    }
-  }, [carId]);
-  console.log(car);
-  if (!car) {
-    return <div>Loading...</div>; // Or any loading indicator you prefer
+
+    calculateTotalPrice();
+  }, [reservationData.startDate, reservationData.returnDate, reservationData.car, setReservationData]);
+
+  if (!reservationData.car) {
+    return <div>Loading...</div>;
   }
+
+  // Handler functions
+  const handleRentalTypeChange = (value: string) => {
+    setReservationData((prevData) => ({
+      ...prevData,
+      rentalType: value,
+    }));
+  };
+
+  const handleSameReturnLocationChange = (value: boolean) => {
+    setReservationData((prevData) => ({
+      ...prevData,
+      sameReturnLocation: value,
+    }));
+  };
+
+  const handleDeliveryLocationChange = (value: string) => {
+    setReservationData((prevData) => ({
+      ...prevData,
+      deliveryLocation: value,
+    }));
+  };
+
+  const handleReturnLocationChange = (value: string) => {
+    setReservationData((prevData) => ({
+      ...prevData,
+      returnLocation: value,
+    }));
+  };
+
+  const handleStartDateChange = (value: Date) => {
+    setReservationData((prevData) => ({
+      ...prevData,
+      startDate: value,
+    }));
+  };
+
+  const handleReturnDateChange = (value: Date) => {
+    setReservationData((prevData) => ({
+      ...prevData,
+      returnDate: value,
+    }));
+  };
+
+  const navigatePath = () => {
+    navigate(routes.bookingDetail);
+  };
+console.log(" reservation data stored " , reservationData);
+
   return (
+    <ReservationContext.Provider value={{ reservationData, setReservationData }}>
     <div>
       <Breadcrumbs title="Checkout" subtitle="Checkout" />
       <div className="booking-new-module">
@@ -125,12 +207,12 @@ const BookingCheckout = () => {
                       <div className="booking-sidebar-body">
                         <div className="booking-car-detail">
                           <span className="car-img">
-                            {car.images && car.images.length > 0 ? (
-                              <Link to={`${routes.listingDetails}/${car._id}`}>
+                            {reservationData.car.images && reservationData.car.images.length > 0 ? (
+                              <Link to={`${routes.listingDetails}/${reservationData.car._id}`}>
                                 <img
-                                  src={`${BASE_URL}/api/uploads/${car.images[0]}`} // Fetching the first image dynamically
+                                  src={`${BASE_URL}/api/uploads/${reservationData.car.images[0]}`} // Fetching the first image dynamically
                                   className="img-fluid"
-                                  alt={car.name}
+                                  alt={reservationData.car.name}
                                 />
                               </Link>
                             ) : (
@@ -138,9 +220,9 @@ const BookingCheckout = () => {
                             )}
                           </span>
                           <div className="care-more-info">
-                            <h5>{car.name}</h5>
-                            <p>{car.location}</p> {/* Update this line if you have location data */}
-                            <Link to={`${routes.listingDetails}/${car._id}`}>View Car Details</Link>
+                            <h5>{reservationData.car.name}</h5>
+                            <p>{reservationData.car.location}</p> {/* Update this line if you have location data */}
+                            <Link to={`${routes.listingDetails}/${reservationData.car._id}`}>View Car Details</Link>
                           </div>
                         </div>
 
@@ -155,7 +237,7 @@ const BookingCheckout = () => {
                                   (This does not include fuel)
                                 </span>
                               </div>
-                              <h5>{car.pricePerDay} MAD </h5>
+                              <h5>{reservationData.car.pricePerDay} MAD </h5>
                             </li>
                             
                             {/* <li>
@@ -164,7 +246,7 @@ const BookingCheckout = () => {
                             </li> */}
                             <li className="total-rate">
                               <h6>Subtotal</h6>
-                              <h5>{car.pricePerDay} MAD </h5>
+                              <h5>{reservationData.car.pricePerDay} MAD </h5>
                             </li>
                           </ul>
                         </div>
@@ -198,282 +280,314 @@ const BookingCheckout = () => {
                         </form>
                       </div>
                     </div>
+                    {/* total price display */}
                     <div className="total-rate-card">
                       <div className="vehicle-total-price">
                         <h5>Estimated Total</h5>
-                        <span>$3541</span>
+                        <span>
+                          {reservationData.totalPrice > 0
+                            ? `$${reservationData.totalPrice.toFixed(2)}`
+                            : 'Please select valid dates'}
+                        </span>
                       </div>
                     </div>
+
                   </div>
                 </div>
               </div>
               <div className="col-lg-8">
                 <div className="booking-information-main">
+                  {/* rent form  */}
                   <form>
-                    <div className="booking-information-card">
-                      <div className="booking-info-head">
-                        <span>
-                          <i className="bx bxs-car-garage" />
-                        </span>
-                        <h5>Rental Type</h5>
-                      </div>
-                      <div className="booking-info-body">
-                        <ul className="booking-radio-btns">
-                          <li>
-                            <label className="booking_custom_check">
-                              <input
-                                type="radio"
-                                name="rent_type"
-                                id="location_delivery"
-                                defaultChecked
-                              />
-                              <span className="booking_checkmark">
-                                <span className="checked-title">Delivery</span>
-                              </span>
-                            </label>
-                          </li>
-                          <li>
-                            <label className="booking_custom_check">
-                              <input
-                                type="radio"
-                                name="rent_type"
-                                id="location_pickup"
-                              />
-                              <span className="booking_checkmark">
-                                <span className="checked-title">
-                                  Self Pickup
-                                </span>
-                              </span>
-                            </label>
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
-                    <div className="booking-information-card delivery-location">
-                      <div className="booking-info-head">
-                        <span>
-                          <i className="bx bxs-car-garage" />
-                        </span>
-                        <h5>Location</h5>
-                      </div>
-                      <div className="booking-info-body">
-                        <div className="form-custom">
-                          <label className="form-label">
-                            Delivery Location
-                          </label>
-                          <div className="d-flex align-items-center">
-                            <input
-                              type="text"
-                              className="form-control mb-0"
-                              placeholder="Add Location"
-                            />
-                            <Link
-                              to="#"
-                              className="btn btn-secondary location-btn d-flex align-items-center"
-                            >
-                              <i className="bx bx-current-location me-2" />
-                              Current Location
-                            </Link>
-                          </div>
-                        </div>
-                        <div className="input-block m-0">
-                          <label className="custom_check d-inline-flex location-check">
-                            <span>Return to same location</span>
-                            <input type="checkbox" name="remeber" />
-                            <span className="checkmark" />
-                          </label>
-                        </div>
-                        <div className="form-custom">
-                          <label className="form-label">Return Location</label>
-                          <div className="d-flex align-items-center">
-                            <input
-                              type="text"
-                              className="form-control mb-0"
-                              placeholder="Add Location"
-                            />
-                            <Link
-                              to="#"
-                              className="btn btn-secondary location-btn d-flex align-items-center"
-                            >
-                              <i className="bx bx-current-location me-2" />
-                              Current Location
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="booking-information-card pickup-location">
-                      <div className="booking-info-head">
-                        <span>
-                          <i className="bx bxs-car-garage" />
-                        </span>
-                        <h5>Location</h5>
-                      </div>
-                      <div className="booking-info-body">
-                        <div className="form-custom">
-                          <label className="form-label">Pickup Location</label>
-                          <div className="d-flex align-items-center">
-                            <input
-                              type="text"
-                              className="form-control mb-0"
-                              defaultValue="Newyork Office - 78, 10th street Laplace USA"
-                            />
-                          </div>
-                        </div>
-                        <div className="input-block m-0">
-                          <label className="custom_check d-inline-flex location-check">
-                            <span>Return to same location</span>
-                            <input type="checkbox" name="remeber" />
-                            <span className="checkmark" />
-                          </label>
-                        </div>
-                        <div className="form-custom">
-                          <label className="form-label">Return Location</label>
-                          <div className="d-flex align-items-center">
-                            <input
-                              type="text"
-                              className="form-control mb-0"
-                              defaultValue="Newyork Office - 78, 10th street Laplace USA"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="booking-information-card booking-type-card">
-                      <div className="booking-info-head">
-                        <span>
-                          <i className="bx bxs-location-plus" />
-                        </span>
-                        <h5>Booking type &amp; Time</h5>
-                      </div>
-                      <div className="booking-info-body">
-                        <ul className="booking-radio-btns">
-                          <li>
-                            <label className="booking_custom_check">
-                              <input type="radio" name="booking_type" />
-                              <span className="booking_checkmark">
-                                <span className="checked-title">Hourly</span>
-                              </span>
-                            </label>
-                          </li>
-                          <li>
-                            <label className="booking_custom_check">
-                              <input
-                                type="radio"
-                                name="booking_type"
-                                defaultChecked
-                              />
-                              <span className="booking_checkmark">
-                                <span className="checked-title">
-                                  Day (8 Hrs)
-                                </span>
-                              </span>
-                            </label>
-                          </li>
-                          <li>
-                            <label className="booking_custom_check">
-                              <input type="radio" name="booking_type" />
-                              <span className="booking_checkmark">
-                                <span className="checked-title">Weekly</span>
-                              </span>
-                            </label>
-                          </li>
-                          <li>
-                            <label className="booking_custom_check">
-                              <input type="radio" name="booking_type" />
-                              <span className="booking_checkmark">
-                                <span className="checked-title">Monthly</span>
-                              </span>
-                            </label>
-                          </li>
-                        </ul>
-                        <div className="booking-timings">
-                          <div className="row">
-                            <div className="col-md-6">
-                              <div className="input-block date-widget">
-                                <label className="form-label">Start Date</label>
-                                <div className="group-img">
-                                  <Calendar
-                                    className="datetimepicker bg-custom"
-                                    value={date1}
-                                    onChange={(e) => setDate1(e.value)}
-                                    placeholder="Choose Date"
-                                  />
-                                  <span className="input-cal-icon">
-                                    <i className="bx bx-calendar" />
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="col-md-6">
-                              <div className="input-block time-widge">
-                                <label className="form-label">Start Time</label>
-                                <div className="group-img style-custom">
-                                  <TimePicker
-                                    placeholder="Choose Time"
-                                    className="form-control timepicker"
-                                    onChange={onChange}
-                                  />
-                                  <span className="input-cal-icon">
-                                    <i className="bx bx-time" />
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="col-md-6">
-                              <div className="input-block date-widget">
-                                <label className="form-label">
-                                  Return Date
-                                </label>
-                                <div className="group-img">
-                                  <Calendar
-                                    className="datetimepicker bg-custom"
-                                    value={date2}
-                                    onChange={(e) => setDate2(e.value)}
-                                    placeholder="Choose Date"
-                                  />
-                                  <span className="input-cal-icon">
-                                    <i className="bx bx-calendar" />
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="col-md-6">
-                              <div className="input-block time-widge">
-                                <label className="form-label">
-                                  Return Time
-                                </label>
-                                <div className="group-img style-custom">
-                                  <TimePicker 
-                                    placeholder="Choose Time"
-                                    className="form-control timepicker"
-                                    onChange={onChange}
-                                  />
-                                  <span className="input-cal-icon">
-                                    <i className="bx bx-time" />
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="booking-info-btns d-flex justify-content-end">
-                      <Link
-                        to={routes.listingDetails}
-                        className="btn btn-secondary"
-                      >
-                        Back to Car details
-                      </Link>
-                      <button onClick={navigatePath}
-                        className="btn btn-primary continue-book-btn"
-                        type="button"
-                      >
-                        Continue Booking
-                      </button>
-                    </div>
-                  </form>
+      {/* Rental Type Selection */}
+      <div className="booking-information-card">
+        <div className="booking-info-head">
+          <span>
+            <i className="bx bxs-car-garage" />
+          </span>
+          <h5>Rental Type</h5>
+        </div>
+        <div className="booking-info-body">
+          <ul className="booking-radio-btns">
+            <li>
+              <label className="booking_custom_check">
+                <input
+                  type="radio"
+                  name="rent_type"
+                  id="location_delivery"
+                  value="delivery"
+                  checked={reservationData.rentalType === 'delivery'}
+                  onChange={(e) => handleRentalTypeChange(e.target.value)}
+                />
+                <span className="booking_checkmark">
+                  <span className="checked-title">Delivery</span>
+                </span>
+              </label>
+            </li>
+            <li>
+              <label className="booking_custom_check">
+                <input
+                  type="radio"
+                  name="rent_type"
+                  id="location_pickup"
+                  value="pickup"
+                  checked={reservationData.rentalType === 'pickup'}
+                  onChange={(e) => handleRentalTypeChange(e.target.value)}
+                />
+                <span className="booking_checkmark">
+                  <span className="checked-title">Self Pickup</span>
+                </span>
+              </label>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* Delivery Location Section */}
+      {reservationData.rentalType === 'delivery' && (
+        <div className="booking-information-card delivery-location">
+          <div className="booking-info-head">
+            <span>
+              <i className="bx bxs-car-garage" />
+            </span>
+            <h5>Location</h5>
+          </div>
+          <div className="booking-info-body">
+            {/* Delivery Location Input */}
+            <div className="form-custom">
+              <label className="form-label">Delivery Location</label>
+              <div className="d-flex align-items-center">
+                <input
+                  type="text"
+                  className="form-control mb-0"
+                  placeholder="Add Delivery Location"
+                  value={reservationData.deliveryLocation}
+                  onChange={(e) => handleDeliveryLocationChange(e.target.value)}
+                />
+                <Link
+                  to="#"
+                  className="btn btn-secondary location-btn d-flex align-items-center"
+                >
+                  <i className="bx bx-current-location me-2" />
+                  Current Location
+                </Link>
+              </div>
+            </div>
+
+            {/* Return to Same Location Checkbox */}
+            <div className="input-block m-0">
+              <label className="custom_check d-inline-flex location-check">
+                <span>Return to same location</span>
+                <input
+                  type="checkbox"
+                  name="return_same_location"
+                  checked={reservationData.sameReturnLocation}
+                  onChange={(e) => handleSameReturnLocationChange(e.target.checked)}
+                />
+                <span className="checkmark" />
+              </label>
+            </div>
+
+            {/* Return Location Input */}
+            {!reservationData.sameReturnLocation && (
+              <div className="form-custom">
+                <label className="form-label">Return Location</label>
+                <div className="d-flex align-items-center">
+                  <input
+                    type="text"
+                    className="form-control mb-0"
+                    placeholder="Add Return Location"
+                    value={reservationData.returnLocation}
+                    onChange={(e) => handleReturnLocationChange(e.target.value)}
+                  />
+                  <Link
+                    to="#"
+                    className="btn btn-secondary location-btn d-flex align-items-center"
+                  >
+                    <i className="bx bx-current-location me-2" />
+                    Current Location
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Pickup Location Section */}
+      {reservationData.rentalType === 'pickup' && (
+        <div className="booking-information-card pickup-location">
+          <div className="booking-info-head">
+            <span>
+              <i className="bx bxs-car-garage" />
+            </span>
+            <h5>Location</h5>
+          </div>
+          <div className="booking-info-body">
+            {/* Pickup Location (Car's Location) */}
+            <div className="form-custom">
+              <label className="form-label">Pickup Location</label>
+              <div className="d-flex align-items-center">
+                <input
+                  type="text"
+                  className="form-control mb-0"
+                  value={reservationData.car.location}
+                  readOnly
+                />
+              </div>
+            </div>
+
+            {/* Return to Same Location Checkbox */}
+            <div className="input-block m-0">
+              <label className="custom_check d-inline-flex location-check">
+                <span>Return to same location</span>
+                <input
+                  type="checkbox"
+                  name="return_same_location"
+                  checked={reservationData.sameReturnLocation}
+                  onChange={(e) => handleSameReturnLocationChange(e.target.checked)}
+                />
+                <span className="checkmark" />
+              </label>
+            </div>
+
+            {/* Return Location Input */}
+            {!reservationData.sameReturnLocation && (
+              <div className="form-custom">
+                <label className="form-label">Return Location</label>
+                <div className="d-flex align-items-center">
+                  <input
+                    type="text"
+                    className="form-control mb-0"
+                    placeholder="Add Return Location"
+                    value={reservationData.returnLocation}
+                    onChange={(e) => handleReturnLocationChange(e.target.value)}
+                  />
+                  <Link
+                    to="#"
+                    className="btn btn-secondary location-btn d-flex align-items-center"
+                  >
+                    <i className="bx bx-current-location me-2" />
+                    Current Location
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Booking Date & Time Section */}
+      <div className="booking-information-card booking-type-card">
+        <div className="booking-info-head">
+          <span>
+            <i className="bx bxs-location-plus" />
+          </span>
+          <h5>Booking Date &amp; Time</h5>
+        </div>
+        <div className="booking-info-body">
+          <div className="booking-timings">
+            <div className="row">
+              {/* Start Date */}
+              <div className="col-md-6">
+                <div className="input-block date-widget">
+                  <label className="form-label">Start Date</label>
+                  <div className="group-img">
+                    <Calendar
+                      className="datetimepicker bg-custom"
+                      value={reservationData.startDate}
+                      onChange={(e) => handleStartDateChange(e.value)}
+                      placeholder="Choose Date"
+                    />
+                    <span className="input-cal-icon">
+                      <i className="bx bx-calendar" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Start Time */}
+              <div className="col-md-6">
+                <div className="input-block time-widge">
+                  <label className="form-label">Start Time</label>
+                  <div className="group-img style-custom">
+                    <TimePicker
+                      placeholder="Choose Time"
+                      className="form-control timepicker"
+                      // onChange={(e) => {/* Handle time change if needed */}}
+                    />
+                    <span className="input-cal-icon">
+                      <i className="bx bx-time" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Return Date */}
+              <div className="col-md-6">
+                <div className="input-block date-widget">
+                  <label className="form-label">Return Date</label>
+                  <div className="group-img">
+                    <Calendar
+                      className="datetimepicker bg-custom"
+                      value={reservationData.returnDate}
+                      onChange={(e) => handleReturnDateChange(e.value)}
+                      placeholder="Choose Date"
+                    />
+                    <span className="input-cal-icon">
+                      <i className="bx bx-calendar" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Return Time */}
+              <div className="col-md-6">
+                <div className="input-block time-widge">
+                  <label className="form-label">Return Time</label>
+                  <div className="group-img style-custom">
+                    <TimePicker
+                      placeholder="Choose Time"
+                      className="form-control timepicker"
+                      // onChange={(e) => {/* Handle time change if needed */}}
+                    />
+                    <span className="input-cal-icon">
+                      <i className="bx bx-time" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Estimated Total Price */}
+      <div className="total-rate-card">
+        <div className="vehicle-total-price">
+          <h5>Estimated Total</h5>
+          <span>
+            {reservationData.totalPrice > 0
+              ? `$${reservationData.totalPrice.toFixed(2)}`
+              : 'Please select valid dates'}
+          </span>
+        </div>
+      </div>
+
+      {/* Navigation Buttons */}
+      <div className="booking-info-btns d-flex justify-content-end">
+        <Link to={routes.listingDetails} className="btn btn-secondary">
+          Back to Car details
+        </Link>
+        <button
+          onClick={navigatePath}
+          className="btn btn-primary continue-book-btn"
+          type="button"
+        >
+          Continue Booking
+        </button>
+      </div>
+    </form>
                 </div>
               </div>
             </div>
@@ -481,6 +595,7 @@ const BookingCheckout = () => {
         </div>
       </div>
     </div>
+    </ReservationContext.Provider>
   );
 };
 

@@ -1,26 +1,88 @@
-import React, { useState } from "react";
+import React, { useContext} from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import Breadcrumbs from "../common/breadcrumbs";
 import { Dropdown } from "primereact/dropdown";
 import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
+import BASE_URL from '../../config';
+import { ReservationContext } from './ReservationContext';
 
 const BookingDetail = () => {
   const routes = all_routes;
+  const { reservationData, setReservationData } = useContext(ReservationContext);
 
-  const [selectedPersons, setSelectedPersons] = useState(null);
-  const [selectedCountry, setSelectedCountry] = useState(null);
+  if (!reservationData.car) {
+    return <div>Loading...</div>;
+  }
+  const handleFirstNameChange = (value: string) => {
+    setReservationData((prevData) => ({ ...prevData, firstName: value }));
+  };
 
-  const persons = [
-    { name: "2 Adults, 1 Child" },
-    { name: "5 Adults, 2 Child" },
-  ];
-  const country = [{ name: "USA" }, { name: "UK" }];
+  const handleLastNameChange = (value: string) => {
+    setReservationData((prevData) => ({ ...prevData, lastName: value }));
+  };
+
+  const handleAddressChange = (value: string) => {
+    setReservationData((prevData) => ({ ...prevData, address: value }));
+  };
+  interface CountryOption {
+    name: string;
+    code: string;
+  }
+  
+  const handleCountryChange = (value: CountryOption) => {
+    setReservationData((prevData) => ({
+      ...prevData,
+      country: value,
+    }));
+  };
+  
+
+  const handleCityChange = (value: string) => {
+    setReservationData((prevData) => ({ ...prevData, city: value }));
+  };
+
+  const handleEmailChange = (value: string) => {
+    setReservationData((prevData) => ({ ...prevData, email: value }));
+  };
+
+  const handlePhoneNumberChange = (value: string) => {
+    setReservationData((prevData) => ({ ...prevData, phoneNumber: value }));
+  };
+
+  const handleAdditionalInfoChange = (value: string) => {
+    setReservationData((prevData) => ({ ...prevData, additionalInfo: value }));
+  };
+
+  const handleDrivingLicenceNumberChange = (value: string) => {
+    setReservationData((prevData) => ({ ...prevData, drivingLicenceNumber: value }));
+  };
+
+  const handleDrivingLicenceDocumentChange = (file: File | null) => {
+    setReservationData((prevData) => ({ ...prevData, drivingLicenceDocument: file }));
+  };
+
+  const handleTermsAcceptedChange = (value: boolean) => {
+    setReservationData((prevData) => ({ ...prevData, termsAccepted: value }));
+  };
   const navigate = useNavigate();
 
-  const navigatePath = () => {
-    navigate(routes.bookingPayment);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Perform any validation if necessary
+
+    // Navigate to the payment page
+    navigate(routes.paymentPage); // Update with your actual payment page route
   };
+  // const [selectedCountry, setSelectedCountry] = useState(null);
+
+console.log("final reservation data "  , reservationData);
+  const country = [{ name: "USA" }, { name: "UK" }];
+
+  // const navigatePath = () => {
+  //   navigate(routes.bookingPayment);
+  // };
 
   return (
     <div>
@@ -93,168 +155,98 @@ const BookingDetail = () => {
               <div className="col-lg-4 theiaStickySidebar">
                 <div className="booking-sidebar">
                   <div className="booking-sidebar-card">
-                    <div className="booking-sidebar-head">
-                      <h5>Car Details</h5>
-                    </div>
-                    <div className="booking-sidebar-body">
-                      <div className="booking-car-detail">
-                        <span className="car-img">
-                          <ImageWithBasePath
-                            src="assets/img/car-list-4.jpg"
-                            className="img-fluid"
-                            alt="Car"
-                          />
-                        </span>
-                        <div className="care-more-info">
-                          <h5>Chevrolet Camaro</h5>
-                          <p>Miami St, Destin, FL 32550, USA</p>
-                          <Link to={routes.listingDetails}>
-                            View Car Details
-                          </Link>
-                        </div>
-                      </div>
-                      <div className="booking-vehicle-rates">
-                        <ul>
-                          <li>
-                            <div className="rental-charge">
-                              <h6>
-                                Rental Charges Rate <span> (1 day )</span>
-                              </h6>
-                              <span className="text-danger">
-                                (This does not include fuel)
-                              </span>
-                            </div>
-                            <h5>+ $300</h5>
-                          </li>
-                          <li>
-                            <h6>Door delivery &amp; Pickup</h6>
-                            <h5>+ $60</h5>
-                          </li>
-                          <li>
-                            <h6>Trip Protection Fees</h6>
-                            <h5>+ $25</h5>
-                          </li>
-                          <li>
-                            <h6>Convenience Fees</h6>
-                            <h5>+ $2</h5>
-                          </li>
-                          <li>
-                            <h6>Tax</h6>
-                            <h5>+ $2</h5>
-                          </li>
-                          <li>
-                            <h6>Refundable Deposit</h6>
-                            <h5>+$1200</h5>
-                          </li>
-                          <li className="total-rate">
-                            <h6>Subtotal</h6>
-                            <h5>+$1604</h5>
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
+                  <div className="booking-sidebar-head">
+                    <h5>Car Details</h5>
                   </div>
-                  <div className="booking-sidebar-card">
-                    <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
-                      <h5>Location &amp; Time</h5>
-                      <Link
-                        to={routes.bookingCheckout}
-                        className="d-flex align-items-center"
-                      >
-                        <i className="bx bx-edit-alt me-2" />
-                        Edit
-                      </Link>
+                  <div className="booking-sidebar-body">
+                    <div className="booking-car-detail">
+                      <span className="car-img">
+                        {reservationData.car.images && reservationData.car.images.length > 0 ? (
+                          <Link to={`${routes.listingDetails}/${reservationData.car._id}`}>
+                            <img
+                              src={`${BASE_URL}/api/uploads/${reservationData.car.images[0]}`} // Fetching the first image dynamically
+                              className="img-fluid"
+                              alt={reservationData.car.name}
+                            />
+                          </Link>
+                        ) : (
+                          <div>No Image Available</div>
+                        )}
+                      </span>
+                      <div className="care-more-info">
+                        <h5>{reservationData.car.name}</h5>
+                        <p>{reservationData.car.location}</p>
+                        <Link to={`${routes.listingDetails}/${reservationData.car._id}`}>View Car Details</Link>
+                      </div>
                     </div>
-                    <div className="booking-sidebar-body">
-                      <ul className="location-address-info">
-                        <li>
-                          <h6>Booking Type</h6>
-                          <p>Delivery</p>
-                        </li>
-                        <li>
-                          <h6>Rental Type</h6>
-                          <p>Days</p>
-                        </li>
-                        <li>
-                          <h6>Delivery Location &amp; time</h6>
-                          <p>1230 E Springs Rd, Los Angeles, CA, USA</p>
-                          <p>04/18/2024 - 14:00</p>
-                        </li>
-                        <li>
-                          <h6>Booking Type</h6>
-                          <p>
-                            Norwegian Caribbean Cruise Los Angeles, CA 90025
-                          </p>
-                          <p>04/27/2024 - 03:00</p>
+                    <div className="booking-vehicle-rates">
+                      <ul>
+                        <li className="total-rate">
+                          <h6>Subtotal</h6>
+                          <h5>{reservationData.totalPrice} MAD</h5>
                         </li>
                       </ul>
                     </div>
                   </div>
-                  <div className="booking-sidebar-card">
-                    <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
-                      <h5>Add-ons</h5>
-                      <Link
-                        to={routes.bookingAddon}
-                        className="d-flex align-items-center"
-                      >
-                        <i className="bx bx-edit-alt me-2" />
-                        Edit
-                      </Link>
-                    </div>
-                    <div className="booking-sidebar-body">
-                      <div className="booking-vehicle-rates">
-                        <ul className="mt-0">
-                          <li>
-                            <h6>GPS Navigation Systems</h6>
-                            <h5> $25</h5>
-                          </li>
-                          <li>
-                            <h6>Trip Protection Fees</h6>
-                            <h5> $25</h5>
-                          </li>
-                          <li>
-                            <h6>Convenience Fees</h6>
-                            <h5> $50</h5>
-                          </li>
-                          <li className="total-rate">
-                            <h6>Add-ons Charges Rate</h6>
-                            <h5>$1200</h5>
-                          </li>
-                        </ul>
-                      </div>
-                      <div className="book-our-drivers">
-                        <h4 className="title-head">Driver</h4>
-                        <ul className="acting-driver-list">
-                          <li className="d-block">
-                            <div className="driver-profile-info">
-                              <span className="driver-profile">
-                                <ImageWithBasePath
-                                  src="assets/img/drivers/driver-02.jpg"
-                                  alt="Img"
-                                />
-                              </span>
-                              <div className="driver-name">
-                                <h5>Ruban</h5>
-                                <ul>
-                                  <li>No of Rides Completed : 32</li>
-                                  <li>Age : 36</li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="change-driver">
-                              <Link
-                                to="#"
-                                className="btn btn-secondary d-inline-flex align-items-center"
-                              >
-                                <i className="bx bx-check-circle me-2" />
-                                Change Driver
-                              </Link>
-                            </div>
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
+                </div>
+                <div className="booking-sidebar-card">
+                  <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
+                    <h5>Location &amp; Time</h5>
+                    <Link
+                      to={`${routes.bookingCheckout}/${reservationData.car._id}`}
+                      className="d-flex align-items-center"
+                    >
+                      <i className="bx bx-edit-alt me-2" />
+                      Edit
+                    </Link>
                   </div>
+                  <div className="booking-sidebar-body">
+                    <ul className="location-address-info">
+                      <li>
+                        <h6>Rental Type</h6>
+                        <p>{reservationData.rentalType === 'delivery' ? 'Delivery' : 'Self Pickup'}</p>
+                      </li>
+
+                      {reservationData.rentalType === 'delivery' ? (
+                        <>
+                          <li>
+                            <h6>Delivery Location &amp; Time</h6>
+                            <p>{reservationData.deliveryLocation}</p>
+                            <p>{reservationData.startDate?.toLocaleDateString()} - {reservationData.startTime || 'Time not set'}</p>
+                          </li>
+                          <li>
+                            <h6>Return Location &amp; Time</h6>
+                            <p>
+                              {reservationData.sameReturnLocation
+                                ? reservationData.deliveryLocation
+                                : reservationData.returnLocation}
+                            </p>
+                            <p>{reservationData.returnDate?.toLocaleDateString()} - {reservationData.returnTime || 'Time not set'}</p>
+                          </li>
+                        </>
+                      ) : (
+                        <>
+                          <li>
+                            <h6>Pickup Location &amp; Time</h6>
+                            <p>{reservationData.car.location}</p>
+                            <p>{reservationData.startDate?.toLocaleDateString()} - {reservationData.startTime || 'Time not set'}</p>
+                          </li>
+                          <li>
+                            <h6>Return Location &amp; Time</h6>
+                            <p>
+                              {reservationData.sameReturnLocation
+                                ? reservationData.car.location
+                                : reservationData.returnLocation}
+                            </p>
+                            <p>{reservationData.returnDate?.toLocaleDateString()} - {reservationData.returnTime || 'Time not set'}</p>
+                          </li>
+                        </>
+                      )}
+                    </ul>
+                  </div>
+                </div>
+
+                  
                   <div className="booking-sidebar-card">
                     <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
                       <h5>Coupon</h5>
@@ -295,15 +287,17 @@ const BookingDetail = () => {
                   <div className="total-rate-card">
                     <div className="vehicle-total-price">
                       <h5>Estimated Total</h5>
-                      <span>$3541</span>
+                      <span>{reservationData.totalPrice} MAD</span>
                     </div>
                   </div>
                 </div>
               </div>
               <div className="col-lg-8">
                 <div className="booking-information-main">
-                  <form>
-                    <div className="booking-information-card">
+                      {/* reservation form starts  */}
+                      <form onSubmit={handleSubmit}>
+                      <div className="booking-information-card">
+
                       <div className="booking-info-head justify-content-between">
                         <div className="d-flex align-items-center">
                           <span>
@@ -311,7 +305,7 @@ const BookingDetail = () => {
                           </span>
                           <h5>Billing Info</h5>
                         </div>
-                        <div className="d-flex align-items-center">
+                        {/* <div className="d-flex align-items-center">
                           <h6>Returning customer?</h6>
                           <Link
                             to="#"
@@ -322,172 +316,158 @@ const BookingDetail = () => {
                             <i className="bx bx-user me-2" />
                             Sign In
                           </Link>
-                        </div>
+                        </div> */}
                       </div>
                       <div className="booking-info-body">
                         <div className="row">
+                          {/* First Name */}
                           <div className="col-md-6">
                             <div className="input-block">
                               <label className="form-label">
-                                First Name{" "}
-                                <span className="text-danger"> *</span>
+                                First Name <span className="text-danger"> *</span>
                               </label>
                               <input
                                 type="text"
                                 className="form-control"
                                 placeholder="Enter First Name"
+                                value={reservationData.firstName}
+                                onChange={(e) => handleFirstNameChange(e.target.value)}
                               />
                             </div>
                           </div>
+
+                          {/* Last Name */}
                           <div className="col-md-6">
                             <div className="input-block">
                               <label className="form-label">
-                                Last Name{" "}
-                                <span className="text-danger"> *</span>
+                                Last Name <span className="text-danger"> *</span>
                               </label>
                               <input
                                 type="text"
                                 className="form-control"
                                 placeholder="Enter Last Name"
+                                value={reservationData.lastName}
+                                onChange={(e) => handleLastNameChange(e.target.value)}
                               />
                             </div>
                           </div>
-                          <div className="col-md-6">
-                            <div className="input-block">
-                              <label className="form-label">
-                                No of Persons{" "}
-                                <span className="text-danger"> *</span>
-                              </label>
-                              <Dropdown
-                                value={selectedPersons}
-                                onChange={(e) => setSelectedPersons(e.value)}
-                                options={persons}
-                                optionLabel="name"
-                                placeholder="2 Adults, 1 Child"
-                                className="w-100"
-                              />
-                            </div>
-                          </div>
-                          <div className="col-md-6">
-                            <div className="input-block">
-                              <label className="form-label">Company</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter Company Name"
-                              />
-                            </div>
-                          </div>
+
+                          {/* Address */}
                           <div className="col-md-12">
                             <div className="input-block">
                               <label className="form-label">
-                                Street Address{" "}
-                                <span className="text-danger"> *</span>
+                                Address <span className="text-danger"> *</span>
                               </label>
                               <input
                                 type="text"
                                 className="form-control"
                                 placeholder="Enter Address"
+                                value={reservationData.address}
+                                onChange={(e) => handleAddressChange(e.target.value)}
                               />
                             </div>
                           </div>
-                          <div className="col-md-4">
+
+                          {/* Country */}
+                          <div className="col-md-6">
                             <div className="input-block">
                               <label className="form-label">
                                 Country <span className="text-danger"> *</span>
                               </label>
                               <Dropdown
-                                value={selectedCountry}
-                                onChange={(e) => setSelectedCountry(e.value)}
-                                options={country}
+                                value={reservationData.country}
+                                onChange={(e) => handleCountryChange(e.value)}
+                                options={country} // Replace with your country options array
                                 optionLabel="name"
                                 placeholder="Country"
                                 className="w-100"
                               />
                             </div>
                           </div>
-                          <div className="col-md-4">
+
+                          {/* City */}
+                          <div className="col-md-6">
                             <div className="input-block">
                               <label className="form-label">
-                                Enter City{" "}
-                                <span className="text-danger"> *</span>
+                                City <span className="text-danger"> *</span>
                               </label>
                               <input
                                 type="text"
                                 className="form-control"
                                 placeholder="City"
+                                value={reservationData.city}
+                                onChange={(e) => handleCityChange(e.target.value)}
                               />
                             </div>
                           </div>
-                          <div className="col-md-4">
-                            <div className="input-block">
-                              <label className="form-label">
-                                Pincode <span className="text-danger"> *</span>
-                              </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter Pincode"
-                              />
-                            </div>
-                          </div>
+
+                          {/* Email Address */}
                           <div className="col-md-6">
                             <div className="input-block">
                               <label className="form-label">
-                                Email Address{" "}
-                                <span className="text-danger"> *</span>
+                                Email Address <span className="text-danger"> *</span>
                               </label>
                               <input
-                                type="text"
+                                type="email"
                                 className="form-control"
                                 placeholder="Enter Email"
+                                value={reservationData.email}
+                                onChange={(e) => handleEmailChange(e.target.value)}
                               />
                             </div>
                           </div>
+
+                          {/* Phone Number */}
                           <div className="col-md-6">
                             <div className="input-block">
                               <label className="form-label">
-                                Phone Number{" "}
-                                <span className="text-danger"> *</span>
+                                Phone Number <span className="text-danger"> *</span>
                               </label>
                               <input
-                                type="text"
+                                type="tel"
                                 className="form-control"
                                 placeholder="Enter Phone Number"
+                                value={reservationData.phoneNumber}
+                                onChange={(e) => handlePhoneNumberChange(e.target.value)}
                               />
                             </div>
                           </div>
+
+                          {/* Additional Information */}
                           <div className="col-md-12">
                             <div className="input-block">
-                              <label className="form-label">
-                                Additional Information
-                              </label>
+                              <label className="form-label">Additional Information</label>
                               <textarea
                                 className="form-control"
                                 placeholder="Enter Additional Information"
                                 rows={5}
-                                defaultValue={""}
+                                value={reservationData.additionalInfo}
+                                onChange={(e) => handleAdditionalInfoChange(e.target.value)}
                               />
                             </div>
                           </div>
+
+                          {/* Driving Licence Number */}
                           <div className="col-md-12">
                             <div className="input-block">
                               <label className="form-label">
-                                Driving Licence Number{" "}
-                                <span className="text-danger"> *</span>
+                                Driving Licence Number <span className="text-danger"> *</span>
                               </label>
                               <input
                                 type="text"
                                 className="form-control"
                                 placeholder="Enter Driving Licence Number"
+                                value={reservationData.drivingLicenceNumber}
+                                onChange={(e) => handleDrivingLicenceNumberChange(e.target.value)}
                               />
                             </div>
                           </div>
+
+                          {/* Upload Document */}
                           <div className="col-md-12">
                             <div className="input-block">
                               <label className="form-label">
-                                Upload Document{" "}
-                                <span className="text-danger"> *</span>
+                                Upload Document <span className="text-danger"> *</span>
                               </label>
                               <div className="profile-uploader">
                                 <span className="drag-upload-btn">
@@ -497,23 +477,37 @@ const BookingDetail = () => {
                                   </span>
                                   or Drag Photo
                                 </span>
-                                <input type="file" multiple id="image_sign" />
-                                <div id="frames" />
+                                <input
+                                  type="file"
+                                  accept=".jpg,.jpeg,.png"
+                                  onChange={(e) =>
+                                    handleDrivingLicenceDocumentChange(e.target.files?.[0] || null)
+                                  }
+                                />
+                                {reservationData.drivingLicenceDocument && (
+                                  <div>{reservationData.drivingLicenceDocument.name}</div>
+                                )}
                               </div>
                               <p className="img-size-info">
-                                The maximum photo size is 4MB. Formats: jpeg,
-                                jpg, png.{" "}
+                                The maximum photo size is 4MB. Formats: jpeg, jpg, png.
                               </p>
                             </div>
                           </div>
+
+                          {/* Terms and Conditions */}
                           <div className="col-md-12">
                             <div className="input-block m-0">
                               <label className="custom_check d-inline-flex location-check m-0">
                                 <span>
                                   I have Read and Accept Terms &amp; Conditions
-                                </span>{" "}
-                                <span className="text-danger"> *</span>
-                                <input type="checkbox" name="remeber" />
+                                  <span className="text-danger"> *</span>
+                                </span>
+                                <input
+                                  type="checkbox"
+                                  name="termsAccepted"
+                                  checked={reservationData.termsAccepted}
+                                  onChange={(e) => handleTermsAcceptedChange(e.target.checked)}
+                                />
                                 <span className="checkmark" />
                               </label>
                             </div>
@@ -521,22 +515,19 @@ const BookingDetail = () => {
                         </div>
                       </div>
                     </div>
+
+                    {/* Navigation Buttons */}
                     <div className="booking-info-btns d-flex justify-content-end">
-                      <Link
-                        to={routes.bookingAddon}
-                        className="btn btn-secondary"
-                      >
+                      <Link to={routes.bookingCheckout} className="btn btn-secondary">
                         Back to Add-ons
                       </Link>
-                      <button
-                        onClick={navigatePath}
-                        className="btn btn-primary continue-book-btn"
-                        type="submit"
-                      >
-                        Confirm &amp; Pay Now
-                      </button>
+                      <Link to={routes.bookingPayment} className="btn btn-primary continue-book-btn">
+                      Confirm &amp; Pay Now
+                      </Link>
+                    
                     </div>
-                  </form>
+                  </form>   
+
                 </div>
               </div>
             </div>

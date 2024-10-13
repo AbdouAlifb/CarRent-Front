@@ -16,7 +16,7 @@ import '../src/style/icons/boxicons/css/boxicons.min.css'
 import { base_path } from "./environment";
 import { AuthProvider } from './core/context/AuthContext';
 
-
+import { ReservationProvider } from './feature-module/booking/ReservationContext';
 const rootElement = document.getElementById('root');
 if (rootElement) {
   const root = ReactDOM.createRoot(rootElement);
@@ -24,9 +24,13 @@ if (rootElement) {
     <React.StrictMode>
       <Provider store={store} >
       <AuthProvider>
-        <BrowserRouter basename={base_path}>
-          <Feature />
-        </BrowserRouter>
+          <ReservationProvider>
+            <BrowserRouter basename={base_path}>
+              
+                <Feature />
+            </BrowserRouter>
+          </ReservationProvider>
+
         </AuthProvider>
       </Provider>
     </React.StrictMode>

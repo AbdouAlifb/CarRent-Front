@@ -1,16 +1,63 @@
-import React from "react";
+import React , {useContext} from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import Breadcrumbs from "../common/breadcrumbs";
 import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
-
+import { ReservationContext } from './ReservationContext';
+import BASE_URL from '../../config';
+import axios from 'axios';
 const BookingPayment = () => {
   const routes = all_routes;
   const navigate = useNavigate();
+  const { reservationData } = useContext(ReservationContext);
 
-  const navigatePath = () => {
-    navigate(routes.bookingSuccess);
+  const handlePayment = async () => {
+    try {
+      const formData = new FormData();
+  
+      // Append individual fields to formData
+      formData.append('car', reservationData.car._id); // Send the car ID
+      formData.append('rentalType', reservationData.rentalType);
+      formData.append('sameReturnLocation', reservationData.sameReturnLocation.toString());
+      formData.append('startDate', reservationData.startDate.toISOString());
+      formData.append('returnDate', reservationData.returnDate.toISOString());
+      formData.append('totalPrice', reservationData.totalPrice.toString());
+      formData.append('deliveryLocation', reservationData.deliveryLocation);
+      formData.append('returnLocation', reservationData.returnLocation);
+      formData.append('firstName', reservationData.firstName);
+      formData.append('lastName', reservationData.lastName);
+      formData.append('address', reservationData.address);
+      formData.append('country', reservationData.country.name); // Adjust based on how 'country' is stored
+      formData.append('city', reservationData.city);
+      formData.append('email', reservationData.email);
+      formData.append('phoneNumber', reservationData.phoneNumber);
+      formData.append('additionalInfo', reservationData.additionalInfo);
+      formData.append('drivingLicenceNumber', reservationData.drivingLicenceNumber);
+      formData.append('termsAccepted', reservationData.termsAccepted.toString());
+  console.log("data form sent " , formData) ;
+      if (reservationData.drivingLicenceDocument) {
+        formData.append('drivingLicenceDocument', reservationData.drivingLicenceDocument);
+      }
+  
+      // Send the formData with axios
+      const response = await axios.post(`${BASE_URL}/api/reservations`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+  
+      if (response.data.success) {
+        // Navigate to the booking success page
+        navigate(routes.bookingSuccess);
+      } else {
+        // Handle error
+        console.error('Error creating reservation:', response.data.message);
+      }
+    } catch (error) {
+      console.error('Error creating reservation:', error);
+    }
   };
+  
 
   return (
     <div>
@@ -306,11 +353,11 @@ const BookingPayment = () => {
                         Back to billing info
                       </Link>
                       <button
-                        onClick={navigatePath}
+                        onClick={handlePayment} 
                         className="btn btn-primary continue-book-btn"
                         type="button"
                       >
-                        Pay $4700 &amp; Place Reservation
+                        Pay {reservationData.totalPrice} &amp; Place Reservation
                       </button>
                     </div>
                   </form>

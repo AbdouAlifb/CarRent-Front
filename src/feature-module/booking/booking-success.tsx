@@ -1,15 +1,82 @@
-import React from 'react'
+import React ,{useContext} from 'react'
 import ImageWithBasePath from '../../core/data/img/ImageWithBasePath'
 import Breadcrumbs from '../common/breadcrumbs'
-import { Link } from "react-router-dom";
+// import { Link } from "react-router-dom";
+// import { all_routes } from "../router/all_routes";
+import BASE_URL from '../../config';
+import { differenceInDays } from 'date-fns'; 
+import { ReservationContext } from './ReservationContext';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 const BookingSuccess = () => {
+  // const routes = all_routes;
+  const { reservationData} = useContext(ReservationContext);
+
+  if (!reservationData.car) {
+    return <div>Loading...</div>;
+  }
+  console.log("the data coming : " , reservationData ) ; 
+
+  const startDate = new Date(reservationData.startDate);
+  const returnDate = new Date(reservationData.returnDate);
+  const numberOfDays = differenceInDays(returnDate, startDate) || 1;
+
+  const handlePrint = () => {
+    console.log('handlePrint called');
+    const input = document.getElementById('invoice');
+    if (input) {
+      html2canvas(input, { useCORS: true }).then((canvas) => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'pt', 'a4');
+
+        // Add logo
+        const logo = new Image();
+        logo.src = '/assets/img/logo.png'; // Adjust the path to your logo
+        logo.onload = () => {
+          pdf.addImage(logo, 'PNG', 50, 20, 100, 50); // Adjust the position and size
+          pdf.setFontSize(20);
+          pdf.text('Invoice', 50, 100); // Add a title
+
+          // Add the captured content
+          const imgProps = pdf.getImageProperties(imgData);
+          const pdfWidth = pdf.internal.pageSize.getWidth();
+          const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+          pdf.addImage(imgData, 'PNG', 0, 150, pdfWidth, pdfHeight - 150);
+
+          pdf.save('invoice.pdf');
+        };
+
+        logo.onerror = (error) => {
+          console.error('Error loading logo image:', error);
+          // Proceed without logo
+          pdf.setFontSize(20);
+          pdf.text('Invoice', 50, 50); // Adjust position since no logo
+
+          // Add the captured content
+          const imgProps = pdf.getImageProperties(imgData);
+          const pdfWidth = pdf.internal.pageSize.getWidth();
+          const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+          pdf.addImage(imgData, 'PNG', 0, 100, pdfWidth, pdfHeight - 100);
+
+          pdf.save('invoice.pdf');
+        };
+      }).catch((error) => {
+        console.error('Error generating PDF:', error);
+      });
+    } else {
+      console.error('Invoice element not found');
+    }
+  };
+  
   return (
-    <div>
+    <div >
       <Breadcrumbs title="Checkout" subtitle="Checkout" />
          {/* Booking Success */}
-      <div className="booking-new-module">
-        <div className="container">
+      <div className="booking-new-module" >
+        <div className="container" >
           <div className="booking-wizard-head">
             <div className="row align-items-center">
               <div className="col-xl-4 col-lg-3">
@@ -46,29 +113,38 @@ const BookingSuccess = () => {
               </div>
             </div>
           </div>
-          <div className="booking-card">
+          <div className="booking-card" id="invoice">
             <div className="success-book">
               <span className="success-icon">
                 <i className="fa-solid fa-check-double" />
               </span>
               <h5>Thank you! Your Order has been Recieved</h5>
-              <h5 className="order-no">Order Number : <span>#123456</span></h5>
             </div>
             <div className="booking-header">
-              <div className="booking-img-wrap">
-                <div className="book-img">
-                  <ImageWithBasePath src="assets/img/cars/car-05.jpg" alt="img" />
-                </div>
-                <div className="book-info">
-                  <h6>Chevrolet Camaro</h6>
-                  <p><i className="feather icon-map-pin" /> Location : Miami St, Destin, FL 32550, USA</p>
-                </div>
+            <div className="booking-img-wrap">
+              <div className="book-img">
+                {reservationData.car.images && reservationData.car.images.length > 0 ? (
+                  <img
+                    src={`${BASE_URL}/api/uploads/${reservationData.car.images[0]}`}
+                    alt="Car"
+                  />
+                ) : (
+                  <img src="/assets/img/car-placeholder.jpg" alt="Car" />
+                )}
               </div>
-              <div className="book-amount">
-                <p>Total Amount</p>
-                <h6>$4700</h6>
+              <div className="book-info">
+                <h6>{reservationData.car.name}</h6>
+                <p>
+                  <i className="feather icon-map-pin" /> Location: {reservationData.car.location}
+                </p>
               </div>
             </div>
+            <div className="book-amount">
+              <p>Total Amount</p>
+              <h6>{reservationData.totalPrice} MAD</h6>
+            </div>
+          </div>
+
             <div className="row">
               {/* Car Pricing */}
               <div className="col-lg-6 col-md-6 d-flex">
@@ -80,36 +156,36 @@ const BookingSuccess = () => {
                     <ul className="pricing-lists">
                       <li>
                         <div>
-                          <p>Doorstep delivery <span>(1 day )</span></p>
-                          <p className="text-danger">(This does not include fuel)</p>
+                          <p>
+                            Price per day <span>({numberOfDays} days)</span>
+                          </p>
+                          <p className="text-danger">
+                            {reservationData.car.pricePerDay} MAD per day
+                          </p>
                         </div>
-                        <span> + $60</span>
                       </li>
                       <li>
-                        <p>Trip Protection Fees</p>
-                        <span> + $25</span>
-                      </li>
-                      <li>
-                        <p>Convenience Fees</p>
-                        <span> + $2</span>
-                      </li>
-                      <li>
-                        <p>Tax</p>
-                        <span> + $2</span>
-                      </li>
-                      <li>
-                        <p>Refundable Deposit</p>
-                        <span> +$1200</span>
+                        <div>
+                          <p>
+                            Number of days <span>({numberOfDays} days)</span>
+                          </p>
+                          <p className="text-danger">
+                            {reservationData.car.pricePerDay * numberOfDays} MAD
+                          </p>
+                        </div>
                       </li>
                       <li className="total">
                         <p>Subtotal</p>
-                        <span>+$1604</span>
+                        <span>{reservationData.totalPrice} MAD</span>
                       </li>
                     </ul>
                   </div>
                 </div>
               </div>
               {/* /Car Pricing */}
+
+              {/* /Car Pricing */}
+              {/* Location & Time */}
               {/* Location & Time */}
               <div className="col-lg-6 col-md-6 d-flex">
                 <div className="book-card flex-fill">
@@ -119,86 +195,36 @@ const BookingSuccess = () => {
                   <div className="book-body">
                     <ul className="location-lists">
                       <li>
-                        <h6>Booking Type</h6>
-                        <p>Self Pickup</p>
-                      </li>
-                      <li>
                         <h6>Rental Type</h6>
-                        <p>Hourly</p>
+                        <p>{reservationData.rentalType === 'pickup' ? 'Self Pickup' : 'Delivery'}</p>
                       </li>
                       <li>
                         <h6>Pickup</h6>
-                        <p>1230 E Springs Rd, Los Angeles, CA, USA</p>
-                        <p>04/18/2024 - 14:00</p>
+                        <p>
+                          {reservationData.rentalType === 'pickup'
+                            ? reservationData.car.location
+                            : reservationData.deliveryLocation}
+                        </p>
+                        <p>{new Date(reservationData.startDate).toLocaleString()}</p>
                       </li>
                       <li>
                         <h6>Return</h6>
-                        <p>1230 E Springs Rd, Los Angeles, CA, USA</p>
-                        <p>04/18/2024 - 14:00</p>
+                        <p>
+                          {reservationData.sameReturnLocation
+                            ? reservationData.rentalType === 'pickup'
+                              ? reservationData.car.location
+                              : reservationData.deliveryLocation
+                            : reservationData.returnLocation}
+                        </p>
+                        <p>{new Date(reservationData.returnDate).toLocaleString()}</p>
                       </li>
                     </ul>
                   </div>
                 </div>
               </div>
+
               {/* /Location & Time */}
-              {/* Add-ons Pricing */}
-              <div className="col-lg-6 col-md-6 d-flex">
-                <div className="book-card flex-fill">
-                  <div className="book-head">
-                    <h6>Add-ons Pricing</h6>
-                  </div>
-                  <div className="book-body">
-                    <ul className="pricing-lists">
-                      <li>
-                        <p>GPS Navigation Systems</p>
-                        <span>  $25</span>
-                      </li>
-                      <li>
-                        <p>Wi-Fi Hotspot</p>
-                        <span> $25</span>
-                      </li>
-                      <li>
-                        <p>Child Safety Seats</p>
-                        <span>$50</span>
-                      </li>
-                      <li className="total">
-                        <p>Add-ons Charges Rate</p>
-                        <span>$100</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-              {/* /Add-ons Pricing */}
-              {/* Driver Details */}
-              <div className="col-lg-6 col-md-6 d-flex">
-                <div className="book-card flex-fill">
-                  <div className="book-head">
-                    <h6>Driver Details</h6>
-                  </div>
-                  <div className="book-body">
-                    <ul className="location-lists">
-                      <li>
-                        <h6>Driver Type</h6>
-                        <p>Self Driving</p>
-                      </li>
-                    </ul>
-                    <div className="driver-info">
-                      <span>
-                        <ImageWithBasePath src="assets/img/user.jpg" alt="img" />
-                      </span>
-                      <div className="driver-name">
-                        <h6>Ruban</h6>
-                        <ul>
-                          <li>No of Rides Completed : 32</li>
-                          <li>Age : 36</li>
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {/* /Driver Details */}
+              
               {/* Billing Information */}
               <div className="col-lg-6 col-md-6 d-flex">
                 <div className="book-card flex-fill">
@@ -207,16 +233,16 @@ const BookingSuccess = () => {
                   </div>
                   <div className="book-body">
                     <ul className="billing-lists">
-                      <li>Darren Jurel</li>
-                      <li>Mak Infotech</li>
-                      <li>1230 E Springs Rd, Los Angeles, CA, USA</li>
-                      <li>+1 124554 45445</li>
-                      <li>dj@example.com</li>
+                      <li>{`${reservationData.firstName} ${reservationData.lastName}`}</li>
+                      <li>{reservationData.address}</li>
+                      <li>{`${reservationData.city}, ${reservationData.country}`}</li>
+                      <li>{reservationData.phoneNumber}</li>
+                      <li>{reservationData.email}</li>
                     </ul>
                   </div>
                 </div>
               </div>
-              {/* /Billing Information */}
+
               {/* Payment  Details */}
               <div className="col-lg-6 col-md-6 d-flex">
                 <div className="book-card flex-fill">
@@ -257,13 +283,17 @@ const BookingSuccess = () => {
             </div>
           </div>
           <div className="print-btn text-center">
-            <Link to="#" className="btn btn-secondary">Print Order</Link>
+            <button onClick={handlePrint} className="btn btn-secondary">
+              Print Order
+            </button>
           </div>
+
         </div>
       </div>
       {/* /Booking Success */}
-
+     
     </div>
+    
   )
 }
 
