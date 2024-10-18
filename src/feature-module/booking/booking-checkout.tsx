@@ -3,7 +3,7 @@ import React, { useEffect,  useContext } from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import Breadcrumbs from "../common/breadcrumbs";
 import { Calendar } from "primereact/calendar";
-import { TimePicker } from "antd";
+// import { TimePicker } from "antd";
 // import type { Dayjs } from "dayjs";
 import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
@@ -286,7 +286,7 @@ console.log(" reservation data stored " , reservationData);
                         <h5>Estimated Total</h5>
                         <span>
                           {reservationData.totalPrice > 0
-                            ? `$${reservationData.totalPrice.toFixed(2)}`
+                            ? `${reservationData.totalPrice.toFixed(2)} MAD`
                             : 'Please select valid dates'}
                         </span>
                       </div>
@@ -507,21 +507,21 @@ console.log(" reservation data stored " , reservationData);
               </div>
 
               {/* Start Time */}
-              <div className="col-md-6">
+              {/* <div className="col-md-6">
                 <div className="input-block time-widge">
                   <label className="form-label">Start Time</label>
                   <div className="group-img style-custom">
                     <TimePicker
                       placeholder="Choose Time"
                       className="form-control timepicker"
-                      // onChange={(e) => {/* Handle time change if needed */}}
+                    
                     />
                     <span className="input-cal-icon">
                       <i className="bx bx-time" />
                     </span>
                   </div>
                 </div>
-              </div>
+              </div> */}
 
               {/* Return Date */}
               <div className="col-md-6">
@@ -542,28 +542,28 @@ console.log(" reservation data stored " , reservationData);
               </div>
 
               {/* Return Time */}
-              <div className="col-md-6">
+              {/* <div className="col-md-6">
                 <div className="input-block time-widge">
                   <label className="form-label">Return Time</label>
                   <div className="group-img style-custom">
                     <TimePicker
                       placeholder="Choose Time"
                       className="form-control timepicker"
-                      // onChange={(e) => {/* Handle time change if needed */}}
+                 
                     />
                     <span className="input-cal-icon">
                       <i className="bx bx-time" />
                     </span>
                   </div>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
       </div>
 
       {/* Estimated Total Price */}
-      <div className="total-rate-card">
+      {/* <div className="total-rate-card">
         <div className="vehicle-total-price">
           <h5>Estimated Total</h5>
           <span>
@@ -572,7 +572,7 @@ console.log(" reservation data stored " , reservationData);
               : 'Please select valid dates'}
           </span>
         </div>
-      </div>
+      </div> */}
 
       {/* Navigation Buttons */}
       <div className="booking-info-btns d-flex justify-content-end">

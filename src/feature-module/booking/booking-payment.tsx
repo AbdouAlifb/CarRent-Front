@@ -6,17 +6,21 @@ import { all_routes } from "../router/all_routes";
 import { ReservationContext } from './ReservationContext';
 import BASE_URL from '../../config';
 import axios from 'axios';
+import { useAuth } from "../../core/context/AuthContext"; 
+
 const BookingPayment = () => {
   const routes = all_routes;
   const navigate = useNavigate();
   const { reservationData } = useContext(ReservationContext);
-
+  const { client} = useAuth();
+  console.log("client id " , client?.clientId) ;
   const handlePayment = async () => {
     try {
       const formData = new FormData();
   
       // Append individual fields to formData
       formData.append('car', reservationData.car._id); // Send the car ID
+      formData.append('client', client?.clientId); 
       formData.append('rentalType', reservationData.rentalType);
       formData.append('sameReturnLocation', reservationData.sameReturnLocation.toString());
       formData.append('startDate', reservationData.startDate.toISOString());

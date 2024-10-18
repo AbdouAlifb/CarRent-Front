@@ -78,7 +78,7 @@ const BookingDetail = () => {
   // const [selectedCountry, setSelectedCountry] = useState(null);
 
 console.log("final reservation data "  , reservationData);
-  const country = [{ name: "USA" }, { name: "UK" }];
+  const country = [{ name: "Morroco" }, { name: "France" } ,{ name: "Spain" }];
 
   // const navigatePath = () => {
   //   navigate(routes.bookingPayment);
