@@ -13,7 +13,7 @@ import dayjs from "dayjs";
 import { TimePicker } from "antd";
 import ImageWithBasePath from "../../../core/data/img/ImageWithBasePath";
 import { all_routes } from "../../router/all_routes";
-import { testimonialsData } from "../../../core/data/json/testimonials_data";
+
 import Footer from "../../common/footer";
 import Header from "../../common/header";
 import BASE_URL from '../../../config';
@@ -26,7 +26,7 @@ import axiosInstance from '../../../core/services/axiosInstance';
 import 'react-toastify/dist/ReactToastify.css';
 const HomeOne = () => {
   const routes = all_routes;
-  const testimonials = testimonialsData;
+
   const [selectedItems, setSelectedItems] = useState(Array(10).fill(false));
   const [date1, setDate1] = useState(null);
   const [date2, setDate2] = useState(null);
@@ -169,83 +169,15 @@ const handleWishlistClick = async (carId) => {
     ],
    
   };
-  const imgslideroption = {
-    dots: true,
-    nav: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    responsive: [
-      {
-        breakpoint: 1000,
-        settings: {
-          slidesToShow: 3,
-        },
-      },
-      {
-        breakpoint: 700,
-        settings: {
-          slidesToShow: 2,
-        },
-      },
-      {
-        breakpoint: 550,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
-      {
-        breakpoint: 0,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
-    ],
-  };
-  const rentalslideroption = {
-    dots: false,
-    nav: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    responsive: [
-      {
-        breakpoint: 1000,
-        settings: {
-          slidesToShow: 3,
-        },
-      },
-      {
-        breakpoint: 700,
-        settings: {
-          slidesToShow: 2,
-        },
-      },
-      {
-        breakpoint: 550,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
-      {
-        breakpoint: 0,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
-    ],
-  };
   
-  const setting = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 2,
-    slidesToScroll: 1,
-    nav: false,
-  };
+  // const setting = {
+  //   dots: true,
+  //   infinite: true,
+  //   speed: 500,
+  //   slidesToShow: 2,
+  //   slidesToScroll: 1,
+  //   nav: false,
+  // };
 
   useEffect(() => {
     AOS.init({ duration: 1200, once: true });
@@ -1119,7 +1051,7 @@ const handleWishlistClick = async (carId) => {
                         alt="Popular Cartypes"
                       />
                     </div>
-                    <h6>Crossover</h6>
+                    <h6>Dacia</h6>
                     <p>35 Cars</p>
                   </div>
                 </div>
@@ -1132,7 +1064,7 @@ const handleWishlistClick = async (carId) => {
                         alt="Popular Cartypes"
                       />
                     </div>
-                    <h6>Sports Coupe</h6>
+                    <h6>BMW</h6>
                     <p>45 Cars</p>
                   </div>
                 </div>
@@ -1145,7 +1077,7 @@ const handleWishlistClick = async (carId) => {
                         alt="Popular Cartypes"
                       />
                     </div>
-                    <h6>Sedan</h6>
+                    <h6>Range Rover</h6>
                     <p>15 Cars</p>
                   </div>
                 </div>
@@ -1162,19 +1094,7 @@ const handleWishlistClick = async (carId) => {
                     <p>17 Cars</p>
                   </div>
                 </div>
-                <div className="listing-owl-item">
-                  <div className="listing-owl-group">
-                    <div className="listing-owl-img">
-                      <ImageWithBasePath
-                        src="assets/img/cars/mp-vehicle-05.png"
-                        className="img-fluid"
-                        alt="Popular Cartypes"
-                      />
-                    </div>
-                    <h6>Family MPV</h6>
-                    <p>24 Cars</p>
-                  </div>
-                </div>
+               
                 <div className="listing-owl-item">
                   <div className="listing-owl-group">
                     <div className="listing-owl-img">
@@ -1351,531 +1271,8 @@ const handleWishlistClick = async (carId) => {
       </section>
       {/* /Facts By The Numbers */}
       {/* Rental deals */}
-      <section className="section popular-services">
-        <div className="container">
-          {/* Heading title*/}
-          <div className="section-heading" data-aos="fade-down">
-            <h2>Recommended Car Rental deals</h2>
-            <p>
-            Here are some versatile options that cater to different needs
-            </p>
-          </div>
-          {/* /Heading title */}
-          <div className="row">
-            <div className="popular-slider-group">
-              <div className=" rental-deal-slider ">
-              <Slider {...rentalslideroption} className="rental-slider">
-                {/* owl carousel item */}
-                <div className="rental-car-item">
-                  <div className="listing-item mb-0">
-                    <div className="listing-img">
-                      <Link to={routes.listingDetails}>
-                        <img
-                          src="assets/img/cars/rental-car-01.jpg"
-                          className="img-fluid"
-                          alt="Toyota"
-                        />
-                      </Link>
-                      <div className="fav-item justify-content-end"  key={55}
-                        onClick={() => handleItemClick(55)}>
-                        <Link to="#" className={`fav-icon ${
-                          selectedItems[55] ? 'selected' : ''
-                        }`} >
-                          <i className="feather  icon-heart" /> 
-                        </Link>
-                      </div>
-                    </div>
-                    <div className="listing-content">
-                      <div className="listing-features">
-                        <div className="fav-item-rental">
-                          <div className="featured-text">
-                            $400<span>/day</span>
-                          </div>
-                        </div>
-                        <div className="list-rating">
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <span>(5.0)</span>
-                        </div>
-                        <h3 className="listing-title">
-                          <Link to={routes.listingDetails}>
-                            BMW 640 XI Gran Turismo
-                          </Link>
-                        </h3>
-                      </div>
-                      <div className="listing-details-group">
-                        <ul>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-01.svg"
-                                alt="Auto"
-                              />
-                            </span>
-                            <p>Auto</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-02.svg"
-                                alt="10 KM"
-                              />
-                            </span>
-                            <p>10 KM</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-03.svg"
-                                alt="Petrol"
-                              />
-                            </span>
-                            <p>Diesel</p>
-                          </li>
-                        </ul>
-                        <ul>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-04.svg"
-                                alt="Power"
-                              />
-                            </span>
-                            <p>Power</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-07.svg"
-                                alt={2018}
-                              />
-                            </span>
-                            <p>AC</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-06.svg"
-                                alt="Persons"
-                              />
-                            </span>
-                            <p>5 Persons</p>
-                          </li>
-                        </ul>
-                      </div>
-                      <div className="listing-button">
-                        <Link
-                          to={routes.listingDetails}
-                          className="btn btn-order"
-                        >
-                          <span>
-                            <i className="feather icon-calendar me-2" />
-                          </span>
-                          Rent Now
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* /owl carousel item */}
-                {/* owl carousel item */}
-                <div className="rental-car-item">
-                  <div className="listing-item mb-0">
-                    <div className="listing-img">
-                      <Link to={routes.listingDetails}>
-                        <img
-                          src="assets/img/cars/rental-car-02.jpg"
-                          className="img-fluid"
-                          alt="Toyota"
-                        />
-                      </Link>
-                      <div className="fav-item justify-content-end"  key={56}
-                        onClick={() => handleItemClick(56)}>
-                        <Link to="#" className={`fav-icon ${
-                          selectedItems[56] ? 'selected' : ''
-                        }`}>
-                          <i className="feather  icon-heart" /> 
-                        </Link>
-                      </div>
-                    </div>
-                    <div className="listing-content">
-                      <div className="listing-features">
-                        <div className="fav-item-rental">
-                          <div className="featured-text">
-                            $210<span>/day</span>
-                          </div>
-                        </div>
-                        <div className="list-rating">
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <span>(5.0)</span>
-                        </div>
-                        <h3 className="listing-title">
-                          <Link to={routes.listingDetails}>
-                            Camz Ferrari Portofino M
-                          </Link>
-                        </h3>
-                      </div>
-                      <div className="listing-details-group">
-                        <ul>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-01.svg"
-                                alt="Auto"
-                              />
-                            </span>
-                            <p>Auto</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-02.svg"
-                                alt="10 KM"
-                              />
-                            </span>
-                            <p>30 KM</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-03.svg"
-                                alt="Petrol"
-                              />
-                            </span>
-                            <p>Diesel</p>
-                          </li>
-                        </ul>
-                        <ul>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-04.svg"
-                                alt="Power"
-                              />
-                            </span>
-                            <p>Power</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-07.svg"
-                                alt={2018}
-                              />
-                            </span>
-                            <p>AC</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-06.svg"
-                                alt="Persons"
-                              />
-                            </span>
-                            <p>5 Persons</p>
-                          </li>
-                        </ul>
-                      </div>
-                      <div className="listing-button">
-                        <Link
-                          to={routes.listingDetails}
-                          className="btn btn-order"
-                        >
-                          <span>
-                            <i className="feather icon-calendar me-2" />
-                          </span>
-                          Rent Now
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* /owl carousel item */}
-                {/* owl carousel item */}
-                <div className="rental-car-item">
-                  <div className="listing-item mb-0">
-                    <div className="listing-img">
-                      <div className="img-slider listing-page-slider">
-                      <Slider {...imgslideroption}>
-                        <div className="slide-images">
-                          <Link to={routes.listingDetails}>
-                            <img
-                              src="assets/img/cars/rental-car-03.jpg"
-                              className="img-fluid"
-                              alt="Toyota"
-                            />
-                          </Link>
-                        </div>
-                        <div className="slide-images">
-                          <Link to={routes.listingDetails}>
-                            <img
-                              src="assets/img/cars/rental-car-03-slider1.jpg"
-                              className="img-fluid"
-                              alt="Toyota"
-                            />
-                          </Link>
-                        </div>
-                        <div className="slide-images">
-                          <Link to={routes.listingDetails}>
-                            <img
-                              src="assets/img/cars/rental-car-03-slider2.jpg"
-                              className="img-fluid"
-                              alt="Toyota"
-                            />
-                          </Link>
-                        </div>
-                        <div className="slide-images">
-                          <Link to={routes.listingDetails}>
-                            <img
-                              src="assets/img/cars/rental-car-03-slider3.jpg"
-                              className="img-fluid"
-                              alt="Toyota"
-                            />
-                          </Link>
-                        </div>
-                        </Slider>
-                      </div>
-                      <div className="fav-item justify-content-end"  key={57}
-                        onClick={() => handleItemClick(57)}>
-                        <Link to="#" className={`fav-icon ${
-                          selectedItems[57] ? 'selected' : ''
-                        }`}>
-                          <i className="feather  icon-heart" /> 
-                        </Link>
-                      </div>
-                    </div>
-                    <div className="listing-content">
-                      <div className="listing-features">
-                        <div className="fav-item-rental">
-                          <div className="featured-text">
-                            $380<span>/day</span>
-                          </div>
-                        </div>
-                        <div className="list-rating">
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <span>(5.0)</span>
-                        </div>
-                        <h3 className="listing-title">
-                          <Link to={routes.listingDetails}>Mercedes-Benz</Link>
-                        </h3>
-                      </div>
-                      <div className="listing-details-group">
-                        <ul>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-01.svg"
-                                alt="Auto"
-                              />
-                            </span>
-                            <p>Auto</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-02.svg"
-                                alt="10 KM"
-                              />
-                            </span>
-                            <p>30 KM</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-03.svg"
-                                alt="Petrol"
-                              />
-                            </span>
-                            <p>Diesel</p>
-                          </li>
-                        </ul>
-                        <ul>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-04.svg"
-                                alt="Power"
-                              />
-                            </span>
-                            <p>Power</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-07.svg"
-                                alt={2018}
-                              />
-                            </span>
-                            <p>AC</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-06.svg"
-                                alt="Persons"
-                              />
-                            </span>
-                            <p>5 Persons</p>
-                          </li>
-                        </ul>
-                      </div>
-                      <div className="listing-button">
-                        <Link
-                          to={routes.listingDetails}
-                          className="btn btn-order"
-                        >
-                          <span>
-                            <i className="feather icon-calendar me-2" />
-                          </span>
-                          Rent Now
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* /owl carousel item */}
-                {/* owl carousel item */}
-                <div className="rental-car-item">
-                  <div className="listing-item mb-0">
-                    <div className="listing-img">
-                      <Link to={routes.listingDetails}>
-                        <img
-                          src="assets/img/cars/rental-car-04.jpg"
-                          className="img-fluid"
-                          alt="Toyota"
-                        />
-                      </Link>
-                      <div className="fav-item justify-content-end"  key={58}
-                        onClick={() => handleItemClick(58)}>
-                        <Link to="#" className={`fav-icon ${
-                          selectedItems[58] ? 'selected' : ''
-                        }`}>
-                          <i className="feather  icon-heart" /> 
-                        </Link>
-                      </div>
-                    </div>
-                    <div className="listing-content">
-                      <div className="listing-features">
-                        <div className="fav-item-rental">
-                          <span className="featured-text">$250/day</span>
-                        </div>
-                        <div className="list-rating">
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <i className="fas fa-star filled" />
-                          <span>(4.5)</span>
-                        </div>
-                        <h3 className="listing-title">
-                          <Link to={routes.listingDetails}>Range Rover</Link>
-                        </h3>
-                      </div>
-                      <div className="listing-details-group">
-                        <ul>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-01.svg"
-                                alt="Auto"
-                              />
-                            </span>
-                            <p>Auto</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-02.svg"
-                                alt="10 KM"
-                              />
-                            </span>
-                            <p>28 KM</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-03.svg"
-                                alt="Petrol"
-                              />
-                            </span>
-                            <p>Petrol</p>
-                          </li>
-                        </ul>
-                        <ul>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-04.svg"
-                                alt="Power"
-                              />
-                            </span>
-                            <p>Power</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-07.svg"
-                                alt={2018}
-                              />
-                            </span>
-                            <p>AC</p>
-                          </li>
-                          <li>
-                            <span>
-                              <img
-                                src="assets/img/icons/car-parts-06.svg"
-                                alt="Persons"
-                              />
-                            </span>
-                            <p>5 Persons</p>
-                          </li>
-                        </ul>
-                      </div>
-                      <div className="listing-button">
-                        <Link
-                          to={routes.listingDetails}
-                          className="btn btn-order"
-                        >
-                          <span>
-                            <i className="feather icon-calendar me-2" />
-                          </span>
-                          Rent Now
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* /owl carousel item */}
-                </Slider>
-              </div>
-            </div>
-          </div>
-
-          {/* View More */}
-          <div className="view-all text-center" data-aos="fade-down">
-            <Link
-              to={routes.listingGrid}
-              className="btn btn-view d-inline-flex align-items-center"
-            >
-              Go to all Cars{" "}
-              <span>
-                <i className="feather icon-arrow-right ms-2" />
-              </span>
-            </Link>
-          </div>
-          {/* View More */}
-        </div>
-      </section>
+   
+                     
       {/* /Rental deals */}
       {/* Why Choose Us */}
       <section className="section why-choose popular-explore">
@@ -1890,10 +1287,10 @@ const handleWishlistClick = async (carId) => {
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
             <h2>Why Choose Us</h2>
-            <p>
+            {/* <p>
               Lorem Ipsum has been the industry standard dummy text ever since
               the 1500s,
-            </p>
+            </p> */}
           </div>
           {/* /Heading title */}
           <div className="why-choose-group">
@@ -1911,11 +1308,9 @@ const handleWishlistClick = async (carId) => {
                       />
                     </div>
                     <div className="choose-content">
-                      <h4>Easy &amp; Fast Booking</h4>
+                      <h4>Effortless  &amp; Transparent Booking</h4>
                       <p>
-                        Completely carinate e business testing process whereas
-                        fully researched customer service. Globally extensive
-                        content with quality.
+                      Book your car effortlessly with a clear, upfront process—no hidden fees or surprises.
                       </p>
                     </div>
                   </div>
@@ -1934,11 +1329,9 @@ const handleWishlistClick = async (carId) => {
                       />
                     </div>
                     <div className="choose-content">
-                      <h4>Many Pickup Location</h4>
+                      <h4> Convenient Pickup Locations</h4>
                       <p>
-                        Enthusiastically magnetic initiatives with
-                        cross-platform sources. Dynamically target testing
-                        procedures through effective.
+                      Choose from a vast network of pickup points, making rentals accessible wherever you are.
                       </p>
                     </div>
                   </div>
@@ -1957,10 +1350,9 @@ const handleWishlistClick = async (carId) => {
                       />
                     </div>
                     <div className="choose-content">
-                      <h4>Customer Satisfaction</h4>
+                      <h4>Customer Satisfaction  &amp;  Trust   </h4>
                       <p>
-                        Globally user centric method interactive. Seamlessly
-                        revolutionize unique portals corporate collaboration.
+                      Enjoy a secure, transparent rental experience with responsive support and trusted reviews.
                       </p>
                     </div>
                   </div>
@@ -1972,65 +1364,7 @@ const handleWishlistClick = async (carId) => {
       </section>
       {/* /Why Choose Us */}
       {/* About us Testimonials */}
-      <section className="section about-testimonial testimonials-section">
-        <div className="container">
-          {/* Heading title*/}
-          <div className="section-heading" data-aos="fade-down">
-            <h2 className="title text-white">What People say about us? </h2>
-            <p className="description text-white">
-            Discover what our customers have think about us
-            </p>
-          </div>
-          {/* /Heading title */}
-          <div className="owl-carousel about-testimonials testimonial-group mb-0 owl-theme">
-            {/* /Carousel Item  */}
-            {/* Carousel Item */}
-            <Slider {...setting}>
-              {testimonials.map((testimonial) => (
-                <div key={testimonial.id} className="testimonial-item d-flex">
-                  <div className="card flex-fill">
-                    <div className="card-body">
-                      <div className="quotes-head" />
-                      <div className="review-box">
-                        <div className="review-profile">
-                          <div className="review-img">
-                            <ImageWithBasePath
-                              src={testimonial.image}
-                              className="img-fluid"
-                              alt="img"
-                            />
-                          </div>
-                        </div>
-                        <div className="review-details">
-                          <h6>{testimonial.name}</h6>
-                          <div className="list-rating">
-                            <div className="list-rating-star">
-                              {[...Array(Math.floor(testimonial.rating))].map(
-                                (_, i) => (
-                                  <i key={i} className="fas fa-star filled" />
-                                )
-                              )}
-                            </div>
-                            <p>
-                              <span>({testimonial.rating})</span>
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <p>{testimonial.review}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </Slider>
-
-            {/* /Carousel Item  */}
-            {/* Carousel Item */}
-
-            {/* /Carousel Item  */}
-          </div>
-        </div>
-      </section>
+      
       {/* About us Testimonials */}
       {/* FAQ  */}
       <section className="section faq-section bg-light-primary">
@@ -2038,7 +1372,7 @@ const handleWishlistClick = async (carId) => {
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
             <h2>Frequently Asked Questions </h2>
-            <p>Find answers to your questions from our previous answers</p>
+            {/* <p>Find answers to your questions from our previous answers</p> */}
           </div>
           {/* /Heading title */}
           <div className="faq-info">
@@ -2186,327 +1520,19 @@ const handleWishlistClick = async (carId) => {
         </div>
       </section>
       {/* /FAQ */}
-      {/* Pricing Plan */}
-      <section className="pricing-section pricing-page pricing-section-bottom">
-        <div className="container">
-          {/* Heading title*/}
-          <div className="section-heading" data-aos="fade-down">
-            <h2>Transparent Pricing For you</h2>
-            <p>Choose a package that suits you</p>
-          </div>
-          {/* /Heading title */}
-          {/* Plan Selected */}
-          <div className="plan-selected" data-aos="fade-down">
-            <h4>Monthly</h4>
-            <div className="status-toggle me-2 ms-2">
-              <input
-                id="list-rating_1"
-                className="px-4 check"
-                type="checkbox"
-              />
-              <label
-                htmlFor="list-rating_1"
-                className="px-4 checktoggle checkbox-bg"
-              >
-                checkbox
-              </label>
-            </div>
-            <h4>Annually</h4>
-          </div>
-          {/* /Plan Selected */}
-          <div className="row">
-            <div
-              className="col-lg-3 d-flex col-md-6 col-12"
-              data-aos="fade-down"
-            >
-              <div className="price-card price-selected flex-fill">
-                <div className="price-head">
-                  <h2>Save more with Good Plans</h2>
-                  <p>
-                    Choose a plan and get onboard in Minutes, then get $100 with
-                    next payment
-                  </p>
-                </div>
-                <div className="price-body">
-                  <ImageWithBasePath
-                    className="img-fluid"
-                    src="assets/img/price-plan.png"
-                    alt="Price Plan"
-                  />
-                </div>
-              </div>
-            </div>
-            <>
-              <div
-                className="col-lg-3 d-flex col-md-6 col-12"
-                data-aos="fade-down"
-              >
-                <div className="price-card flex-fill">
-                  <div className="price-head">
-                    <div className="price-level">
-                      <h6>Basic Rental </h6>
-                      <p>For the basics</p>
-                    </div>
-                    <h4>$49</h4>
-                    <span>Per user per month</span>
-                  </div>
-                  <div className="price-details">
-                    <ul>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        50% Downpayment
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        Insurance not Included
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        Doorstep delivery
-                      </li>
-                      <li className="price-uncheck">
-                        <span>
-                          <i className="fa-regular fa-circle-xmark" />
-                        </span>
-                        Safe &amp; Sanitized
-                      </li>
-                      <li className="price-uncheck">
-                        <span>
-                          <i className="fa-regular fa-circle-xmark" />
-                        </span>
-                        No Long term Commitment
-                      </li>
-                      <li className="price-uncheck">
-                        <span>
-                          <i className="fa-regular fa-circle-xmark" />
-                        </span>
-                        Refundable deposit has to pay
-                      </li>
-                      <li className="price-uncheck">
-                        <span>
-                          <i className="fa-regular fa-circle-xmark" />
-                        </span>
-                        No Flexible timing &amp; extension
-                      </li>
-                    </ul>
-                    <Link to={routes.login} className="btn viewdetails-btn">
-                      Buy Package
-                    </Link>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="col-lg-3 d-flex col-md-6 col-12"
-                data-aos="fade-down"
-              >
-                <div className="price-card flex-fill active">
-                  <div className="price-head">
-                    <div className="price-level price-level-popular">
-                      <h6>Recommended</h6>
-                      <p>For the Users</p>
-                    </div>
-                    <h4>$95</h4>
-                    <span>Per user per month</span>
-                  </div>
-                  <div className="price-details">
-                    <ul>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        50% Downpayment
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        Insurance not Included
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        Doorstep delivery
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        Safe &amp; Sanitized
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        Long term Commitment 1 month
-                      </li>
-                      <li className="price-uncheck">
-                        <span>
-                          <i className="fa-regular fa-circle-xmark" />
-                        </span>
-                        Refundable deposit has to pay
-                      </li>
-                      <li className="price-uncheck">
-                        <span>
-                          <i className="fa-regular fa-circle-xmark" />
-                        </span>
-                        No Flexible timing &amp; extension
-                      </li>
-                    </ul>
-                    <Link
-                      to={routes.login}
-                      className="btn viewdetails-btn btn-popular"
-                    >
-                      Buy Package
-                    </Link>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="col-lg-3 d-flex col-md-6 col-12"
-                data-aos="fade-down"
-              >
-                <div className="price-card flex-fill">
-                  <div className="price-head">
-                    <div className="price-level">
-                      <h6>Pro</h6>
-                      <p>For the Pro</p>
-                    </div>
-                    <h4>$154</h4>
-                    <span>Per user per month</span>
-                  </div>
-                  <div className="price-details">
-                    <ul>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        50% Downpayment
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        Insurance not Included
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        Doorstep delivery
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        Safe &amp; Sanitized
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        Long term Commitment 1 month
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        No Refundable deposit
-                      </li>
-                      <li className="price-check">
-                        <span>
-                          <i className="fa-regular fa-circle-check" />
-                        </span>
-                        No Flexible timing &amp; extension
-                      </li>
-                    </ul>
-                    <Link to={routes.login} className="btn viewdetails-btn">
-                      Buy Package
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </>
-          </div>
-          {/* App Available */}
-          <div className="user-app-group">
-            <div className="app-left">
-              <ImageWithBasePath
-                src="assets/img/bg/app-left.png"
-                className="img-fluid"
-                alt="App Available"
-              />
-            </div>
-            <div className="app-right">
-              <ImageWithBasePath
-                src="assets/img/bg/app-right.png"
-                className="img-fluid"
-                alt="App Available"
-              />
-            </div>
-            <div className="row">
-              <div className="col-lg-7">
-                <div className="userapp-heading">
-                  <h2 data-aos="fade-down">
-                    Dreamsrental User Friendly App Available
-                  </h2>
-                  <p data-aos="fade-down">
-                    Appropriately monetize one-to-one interfaces rather than
-                    cutting-edge Competently disinte rmediate backward.
-                  </p>
-                  <div className="download-btn">
-                    <div className="app-avilable" data-aos="fade-down">
-                      <Link to="#">
-                        <ImageWithBasePath
-                          src="assets/img/play-store.svg"
-                          alt="PlayStore"
-                        />
-                      </Link>
-                    </div>
-                    <div className="app-avilable" data-aos="fade-down">
-                      <Link to="#">
-                        <ImageWithBasePath
-                          src="assets/img/apple.svg"
-                          alt="AppStore"
-                        />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-5 d-none d-lg-block">
-                <div className="car-holder">
-                  <ImageWithBasePath
-                    className="app-car img-fluid"
-                    src="assets/img/app-car.png"
-                    alt="App Available"
-                    data-aos="fade-down"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-          {/* /App Available */}
-        </div>
-      </section>
+      
       {/* /Pricing Plan */}
       <>
         {/* Blog Section */}
-        <section className="blog-section news-section pt-0">
-          <div className="container">
+        {/* <section className="blog-section news-section pt-0">
+          <div className="container"> */}
             {/* Heading title*/}
-            <div className="section-heading" data-aos="fade-down">
+            {/* <div className="section-heading" data-aos="fade-down">
               <h2>News &amp; Insights For You</h2>
               <p>This blog post provides valuable insights into the benefits</p>
-            </div>
+            </div> */}
             {/* /Heading title */}
-            <div className="row">
+            {/* <div className="row">
               <div className="col-lg-4 col-md-6 d-lg-flex">
                 <div className="blog grid-blog">
                   <div className="blog-image">
@@ -2660,7 +1686,7 @@ const handleWishlistClick = async (carId) => {
               data-aos="fade-down"
             >
               <Link
-                to={routes.blogDetails}
+                to={routes.blogList}
                 className="btn btn-view-custom d-inline-flex align-items-center"
               >
                 View all Blogs{" "}
@@ -2669,8 +1695,8 @@ const handleWishlistClick = async (carId) => {
                 </span>
               </Link>
             </div>
-          </div>
-        </section>
+          </div> */}
+        {/* </section> */}
         {/* /Blog Section */}
       </>
       <Footer/>
