@@ -74,10 +74,10 @@ const AboutUs = () => {
           <div className="row align-items-center">
             <div className="col-lg-6" data-aos="fade-down">
               <div className="about-img">
-                <div className="about-exp">
-                  <span>12+ years of experiences</span>
+                <div className="about-exp" style={{ paddingRight: "50px", display: "inline-block" }}>
+                <span >Rent Smarter. Drive Happier.</span>
                 </div>
-                <div className="abt-img">
+                <div className="abt-img" >
                   <ImageWithBasePath
                     src="assets/img/about-us.png"
                     className="img-fluid"
@@ -89,37 +89,34 @@ const AboutUs = () => {
             <div className="col-lg-6" data-aos="fade-down">
               <div className="about-content">
                 <h6>ABOUT OUR COMPANY</h6>
-                <h2>Best Solution For Cleaning Services</h2>
+                <h2>Your Trusted Marketplace for Car Rentals</h2>
                 <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit,
-                  eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
-                  enim minim veniam, quis nostrud exercitation ullamco laboris
-                  nisi esse cillum dolore eu fugiat nulla pariatur. Excepteur
-                  sint occaecat cupidatat non proident, sunt in culpa qui
-                  officia deserunt mollit anim id est laborum.
+                  We are transforming the car rental experience by offering a transparent, 
+                  user-friendly platform that connects renters with trusted vehicle providers. 
+                  Our mission is to make car rentals as easy and accessible as booking a place to stay.
                 </p>
                 <p>
-                  Sed ut perspiciatis unde omnis iste natus error sit voluptatem
-                  accusantium doloremque laudantium, totam rem aperiam, eaque
-                  ipsa quae ab illo inventore veritatis et quasi architecto
-                  beatae vitae dicta sunt explicabo.
+                  At our core, we believe in seamless transactions, honest communication, and 
+                  empowering users with a broad selection of vehicles tailored to their specific needs, 
+                  wherever they may be.
                 </p>
                 <div className="row">
                   <div className="col-md-6">
                     <ul>
-                      <li>At vero et accusamus iusto dignissimos</li>
-                      <li>At vero et accusamus iusto dignissimos</li>
+                      <li>Transparent pricing with no hidden fees</li>
+                      <li>Flexible pickup and drop-off options</li>
                     </ul>
                   </div>
                   <div className="col-md-6">
                     <ul>
-                      <li>Nam libero tempore, cum soluta nobis</li>
-                      <li>Nam libero tempore, cum soluta nobis</li>
+                      <li>24/7 customer support for peace of mind</li>
+                      <li>Customer-reviewed and verified rentals</li>
                     </ul>
                   </div>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       </section>

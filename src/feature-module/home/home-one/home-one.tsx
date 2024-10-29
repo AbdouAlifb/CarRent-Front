@@ -209,11 +209,8 @@ const handleWishlistClick = async (carId) => {
                   Dream Car for Rental
                 </h1>
                 <p>
-                  Experience the ultimate in comfort, performance, and
-                  sophistication with our luxury car rentals. From sleek sedans
-                  and stylish coupes to spacious SUVs and elegant convertibles,
-                  we offer a range of premium vehicles to suit your preferences
-                  and lifestyle.
+                Effortless rentals, endless choices. Find your perfect ride with ease and transparency on 
+                our platform. Discover a wide range of vehicles, flexible options, and a seamless booking experience built just for you
                 </p>
                 <div className="view-all">
                   <Link
