@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import CountUp from "react-countup";
-import Slider from "react-slick";
+// import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Breadcrumbs from "../common/breadcrumbs";
@@ -9,60 +9,12 @@ import Aos from "aos";
 import { Link } from "react-router-dom";
 
 const AboutUs = () => {
-  const testimonials = [
-    {
-      id: 1,
-      name: "Rabien Ustoc",
-      image: "/assets/img/profiles/avatar-02.jpg",
-      rating: 5.0,
-      review:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-    },
-    {
-      id: 2,
-      name: "Valerie L. Ellis",
-      image: "/assets/img/profiles/avatar-03.jpg",
-      rating: 5.0,
-      review:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-    },
-    {
-      id: 3,
-      name: "Laverne Marier",
-      image: "/assets/img/profiles/avatar-04.jpg",
-      rating: 5.0,
-      review:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-    },
-    {
-      id: 4,
-      name: "Sydney Salmons",
-      image: "/assets/img/profiles/avatar-06.jpg",
-      rating: 5.0,
-      review:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-    },
-    {
-      id: 5,
-      name: "Lucas Moquin",
-      image: "/assets/img/profiles/avatar-07.jpg",
-      rating: 5.0,
-      review:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-    },
-    // Add more testimonials as needed
-  ];
+  
 
-  const settings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 2,
-    slidesToScroll: 1,
-  };
   useEffect(() => {
     Aos.init({ duration: 1200, once: true });
   }, []);
+
   return (
     <>
       {/* Breadscrumb Section */}
@@ -135,8 +87,7 @@ const AboutUs = () => {
           <div className="section-heading" data-aos="fade-down">
             <h2>How It Works</h2>
             <p>
-              Lorem Ipsum has been the industry standard dummy text ever since
-              the 1500s,
+         
             </p>
           </div>
           {/* /Heading title */}
@@ -152,11 +103,9 @@ const AboutUs = () => {
                     />
                   </div>
                   <div className="services-content">
-                    <h3>1. Choose Locations</h3>
+                    <h3>1. Choose Your Car</h3>
                     <p>
-                      Lorem Ipsum is simply dummy text of the printing and
-                      typesetting industry. Lorem Ipsum has been the industry
-                      standard dummy text ever since the 1500s,
+                     Amoung all the choices we have chose the car you Love
                     </p>
                   </div>
                 </div>
@@ -171,11 +120,9 @@ const AboutUs = () => {
                     />
                   </div>
                   <div className="services-content">
-                    <h3>2. Pick-Up Locations</h3>
+                    <h3>2. Pick-Up Location</h3>
                     <p>
-                      Lorem Ipsum is simply dummy text of the printing and
-                      typesetting industry. Lorem Ipsum has been the industry
-                      standard dummy text ever since the 1500s,
+                     Book Your car and chose from where you would like to pick it up
                     </p>
                   </div>
                 </div>
@@ -190,15 +137,14 @@ const AboutUs = () => {
                     />
                   </div>
                   <div className="services-content">
-                    <h3>3. Book your Car</h3>
+                    <h3>3. Enjoy Your Holidays </h3>
                     <p>
-                      Lorem Ipsum is simply dummy text of the printing and
-                      typesetting industry. Lorem Ipsum has been the industry
-                      standard dummy text ever since the 1500s,
+                     Complete Your Booking and ride safe 
                     </p>
                   </div>
                 </div>
               </div>
+              
             </div>
           </div>
         </div>
@@ -225,8 +171,7 @@ const AboutUs = () => {
           <div className="section-heading" data-aos="fade-down">
             <h2 className="title text-white">Facts By The Numbers</h2>
             <p className="description text-white">
-              Lorem Ipsum has been the industry standard dummy text ever since
-              the 1500s,
+            
             </p>
           </div>
           {/* /Heading title */}
@@ -360,10 +305,7 @@ const AboutUs = () => {
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
             <h2>Why Choose Us</h2>
-            <p>
-              Lorem Ipsum has been the industry standard dummy text ever since
-              the 1500s,
-            </p>
+           
           </div>
           {/* /Heading title */}
           <div className="why-choose-group">
@@ -381,11 +323,9 @@ const AboutUs = () => {
                       />
                     </div>
                     <div className="choose-content">
-                      <h4>Easy &amp; Fast Booking</h4>
+                    <h4>Effortless  &amp; Transparent Booking</h4>
                       <p>
-                        Completely carinate e business testing process whereas
-                        fully researched customer service. Globally extensive
-                        content with quality.
+                      Book your car effortlessly with a clear, upfront process—no hidden fees or surprises.
                       </p>
                     </div>
                   </div>
@@ -404,11 +344,9 @@ const AboutUs = () => {
                       />
                     </div>
                     <div className="choose-content">
-                      <h4>Many Pickup Location</h4>
+                    <h4> Convenient Pickup Locations</h4>
                       <p>
-                        Enthusiastically magnetic initiatives with
-                        cross-platform sources. Dynamically target testing
-                        procedures through effective.
+                      Choose from a vast network of pickup points, making rentals accessible wherever you are.
                       </p>
                     </div>
                   </div>
@@ -427,10 +365,9 @@ const AboutUs = () => {
                       />
                     </div>
                     <div className="choose-content">
-                      <h4>Customer Satisfaction</h4>
+                    <h4>Customer Satisfaction  &amp;  Trust   </h4>
                       <p>
-                        Globally user centric method interactive. Seamlessly
-                        revolutionize unique portals corporate collaboration.
+                      Enjoy a secure, transparent rental experience with responsive support and trusted reviews.
                       </p>
                     </div>
                   </div>
@@ -442,21 +379,21 @@ const AboutUs = () => {
       </section>
       {/* /Why Choose Us */}
       {/* About us Testimonials */}
-      <section className="section about-testimonial testimonials-section">
-        <div className="container">
+      {/* <section className="section about-testimonial testimonials-section">
+        <div className="container"> */}
           {/* Heading title*/}
-          <div className="section-heading" data-aos="fade-down">
+          {/* <div className="section-heading" data-aos="fade-down">
             <h2 className="title text-white">What People say about us? </h2>
             <p className="description text-white">
               Lorem Ipsum has been the industrys standard dummy text ever since
               the 1500s,
             </p>
-          </div>
+          </div> */}
           {/* /Heading title */}
-          <div className="owl-carousel about-testimonials testimonial-group mb-0 owl-theme">
+          {/* <div className="owl-carousel about-testimonials testimonial-group mb-0 owl-theme"> */}
             {/* /Carousel Item  */}
             {/* Carousel Item */}
-            <Slider {...settings}>
+            {/* <Slider {...settings}>
               {testimonials.map((testimonial) => (
                 <div key={testimonial.id} className="testimonial-item d-flex">
                   <div className="card flex-fill">
@@ -493,15 +430,15 @@ const AboutUs = () => {
                   </div>
                 </div>
               ))}
-            </Slider>
+            </Slider> */}
 
             {/* /Carousel Item  */}
             {/* Carousel Item */}
 
             {/* /Carousel Item  */}
-          </div>
+          {/* </div>
         </div>
-      </section>
+      </section> */}
       {/* About us Testimonials */}
       <>
         {/* FAQ  */}

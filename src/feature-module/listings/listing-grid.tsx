@@ -3,8 +3,7 @@ import Breadcrumbs from "../common/breadcrumbs";
 import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Dropdown } from "primereact/dropdown";
-import { Calendar } from "primereact/calendar";
-import { TimePicker } from "antd";
+
 import Sliders from "rc-slider";
 import "rc-slider/assets/index.css";
 import "slick-carousel/slick/slick.css";
@@ -14,13 +13,13 @@ import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
 import { toast, ToastContainer } from 'react-toastify';
 import axios from 'axios';
-
+import SearchSection from "../common/search";
+import { useLocation } from 'react-router-dom';
 const ListingGrid = () => {
   const routes = all_routes;
   const [selectedNumber, setSelectedNumber] = useState(null);
   const [selectedSort, setSelectedSort] = useState(null);
-  const [date1, setDate1] = useState();
-  const [date2, setDate2] = useState();
+
   const [activeHearts, setActiveHearts] = useState({
     heart1: false,
     heart2: false,
@@ -32,23 +31,50 @@ const ListingGrid = () => {
     heart8: false,
     heart9: false,
   });
+// availability check 
+const location = useLocation();
+const queryParams = new URLSearchParams(location.search);
+const city = queryParams.get('city');
+const startDate = queryParams.get('startDate');
+const returnDate = queryParams.get('returnDate');
 
-// car fetching logic 
 const [cars, setCars] = useState([]);
 
 useEffect(() => {
-  fetchCars();
-}, []);
+  if (city) {
+    fetchAvailableCars(city, startDate, returnDate);
+  } else {
+    fetchAllCars(); // Fetch all cars if no city is selected
+  }
+}, [city, startDate, returnDate]);
 
-const fetchCars = async () => {
+
+const fetchAvailableCars = async (city, startDate, returnDate) => {
+  try {
+    const params = { city };
+    if (startDate) params.startDate = startDate;
+    if (returnDate) params.returnDate = returnDate;
+
+    const response = await axios.get(`${BASE_URL}/api/client/available-cars`, {
+      params,
+    });
+    setCars(response.data);
+    console.log("available ", response.data);
+  } catch (error) {
+    toast.error('Error fetching available cars:', error);
+  }
+};
+
+const fetchAllCars = async () => {
   try {
     const response = await axios.get(`${BASE_URL}/api/client/cars`);
     setCars(response.data);
   } catch (error) {
-    console.error("There was an error fetching the cars!", error);
-    toast.error("Failed to load cars.");
+    toast.error('There was an error fetching the cars!', error);
+    // Handle error appropriately
   }
 };
+
 
   const toggleLike = (key: string) => {
     setActiveHearts((prevState:any) => ({...prevState,[key]: !prevState[key]}));
@@ -71,10 +97,6 @@ const fetchCars = async () => {
     { name: "Distance" },
     { name: "Popularity" },
   ];
-
-  const onChange = (time: Dayjs, timeString: string) => {
-    console.log(time, timeString);
-  };
 
   const settings1 = {
     dots: true,
@@ -117,104 +139,8 @@ const fetchCars = async () => {
       <Breadcrumbs title="Car Listings" subtitle="Listings" />
       {/* Search */}
       <div className="section-search page-search">
-        <div className="container">
-          <div className="search-box-banner">
-            <form >
-              <ul className="align-items-center">
-                <li className="column-group-main">
-                  <div className="input-block">
-                    <label>Pickup Location</label>
-                    <div className="group-img">
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter City, Airport, or Address"
-                      />
-                      <span>
-                        <i className="feather icon-map-pin" />
-                      </span>
-                    </div>
-                  </div>
-                </li>
-                <li className="column-group-main">
-                  <div className="input-block">
-                    <label>Pickup Date</label>
-                  </div>
-                  <div className="input-block-wrapp">
-                    <div className="input-block date-widget">
-                      <div className="group-img">
-                        <Calendar
-                          className="datetimepicker bg-custom"
-                          value={date1}
-                          onChange={(e:any) => setDate1(e.value)}
-                          placeholder="Choose Date"
-                        />
-                        <span>
-                          <i className="feather icon-calendar" />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="input-block time-widge">
-                      <div className="group-img">
-                        <TimePicker
-                          placeholder="Choose Time"
-                          className="form-control timepicker"
-                          onChange={onChange}
-                        />
-                        <span>
-                          <i className="feather icon-clock" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-                <li className="column-group-main">
-                  <div className="input-block">
-                    <label>Return Date</label>
-                  </div>
-                  <div className="input-block-wrapp">
-                    <div className="input-block date-widge">
-                      <div className="group-img">
-                        <Calendar
-                          className="datetimepicker bg-custom"
-                          value={date2}
-                          onChange={(e:any) => setDate2(e.value)}
-                          placeholder="Choose Date"
-                        />
-                        <span>
-                          <i className="feather icon-calendar" />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="input-block time-widge">
-                      <div className="group-img">
-                        <TimePicker
-                          placeholder="Choose Time"
-                          className="form-control timepicker"
-                          onChange={onChange}
-                        />
-                        <span>
-                          <i className="feather icon-clock" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-                <li className="column-group-last">
-                  <div className="input-block">
-                    <div className="search-btn">
-                      <button className="btn search-button" type="submit">
-                        {" "}
-                        <i className="fa fa-search" aria-hidden="true" />
-                        Search
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              </ul>
-            </form>
-          </div>
-        </div>
+      <SearchSection />
+        
       </div>
       {/* /Search */}
       {/* Sort By */}
@@ -1299,7 +1225,8 @@ const fetchCars = async () => {
             <div className="col-lg-9">
               <div className="row">
                 {/*  car card  */}
-                {cars.map((car) => (
+                {cars.length > 0 ? (  
+                  cars.map((car) => (
                 <div   key={car._id}className="col-xxl-4 col-lg-6 col-md-6 col-12">
                
                   <div className="listing-item">
@@ -1476,7 +1403,13 @@ const fetchCars = async () => {
                   </div>
                   
                 </div>
-                  ))}
+                  ))
+                ) : (
+                  <div className="no-results">
+                    <p>No cars available for the selected criteria.</p>
+                    <p>Please adjust your search parameters.</p>
+                  </div>
+                )}
                   <ToastContainer />
                 {/* /col */}
                 

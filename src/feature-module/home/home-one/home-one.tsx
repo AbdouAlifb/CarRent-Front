@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { Calendar } from "primereact/calendar";
 import CountUp from "react-countup";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Slider from "react-slick";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import type { Dayjs } from "dayjs";
-import dayjs from "dayjs";
-import { TimePicker } from "antd";
+// import type { Dayjs } from "dayjs";
+// import dayjs from "dayjs";
+// import { TimePicker } from "antd";
 import ImageWithBasePath from "../../../core/data/img/ImageWithBasePath";
 import { all_routes } from "../../router/all_routes";
 
@@ -24,12 +23,13 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../core/services/axiosInstance';
 import 'react-toastify/dist/ReactToastify.css';
+import SearchSection from "../../common/search";
+
 const HomeOne = () => {
   const routes = all_routes;
 
   const [selectedItems, setSelectedItems] = useState(Array(10).fill(false));
-  const [date1, setDate1] = useState(null);
-  const [date2, setDate2] = useState(null);
+
 
   const { isAuthenticated } = useAuth(); // Access authentication status
   const navigate = useNavigate(); // For programmatic navigation
@@ -41,9 +41,9 @@ const HomeOne = () => {
   const [wishlist, setWishlist] = useState([]);
   console.log(wishlistCars);
 
-  const onChange = (time: Dayjs, timeString: string) => {
-    console.log(time, timeString);
-  };
+  // const onChange = (time: Dayjs, timeString: string) => {
+  //   console.log(time, timeString);
+  // };
   const handleItemClick = (index: number) => {
     setSelectedItems((prevSelectedItems) => {
       const updatedSelectedItems = [...prevSelectedItems];
@@ -170,14 +170,7 @@ const handleWishlistClick = async (carId) => {
    
   };
   
-  // const setting = {
-  //   dots: true,
-  //   infinite: true,
-  //   speed: 500,
-  //   slidesToShow: 2,
-  //   slidesToScroll: 1,
-  //   nav: false,
-  // };
+
 
   useEffect(() => {
     AOS.init({ duration: 1200, once: true });
@@ -192,6 +185,7 @@ const handleWishlistClick = async (carId) => {
       <section className="banner-section banner-slider">
 
         <div className="container">
+          
        <ToastContainer  />
 
           <div className="home-banner">
@@ -240,211 +234,17 @@ const handleWishlistClick = async (carId) => {
       {/* /Banner */}
       {/* Search */}
       <div className="section-search">
-        <div className="container">
-          <div className="search-box-banner">
-            <form>
-              <ul className="align-items-center">
-                <li className="column-group-main">
-                  <div className="input-block">
-                    <label>Pickup Location</label>
-                    <div className="group-img">
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter City, Airport, or Address"
-                      />
-                      <span>
-                        <i className="feather icon-map-pin" />
-                      </span>
-                    </div>
-                  </div>
-                </li>
-                <li className="column-group-main">
-                  <div className="input-block">
-                    <label>Pickup Date</label>
-                  </div>
-                  <div className="input-block-wrapp">
-                    <div className="input-block date-widget">
-                      <div className="group-img">
-                        <Calendar
-                          value={date1}
-                          onChange={(e) => setDate1(e.value)}
-                          placeholder="04/11/2023"
-                        />
-                        {/* <input type="text" className="form-control datetimepicker" placeholder="04/11/2023" /> */}
-                        <span>
-                          <i className="feather icon-calendar"></i>
-                        </span>
-                      </div>
-                    </div>
-                    <div className="input-block time-widge">
-                      <div className="group-img">
-                        <TimePicker
-                          placeholder="11:00 AM"
-                          className="form-control timepicker"
-                          onChange={onChange}
-                          defaultValue={dayjs("00:00:00", "HH:mm:ss")}
-                        />
-                        <span>
-                          <i className="feather icon-clock"></i>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-                <li className="column-group-main">
-                  <div className="input-block">
-                    <label>Return Date</label>
-                  </div>
-                  <div className="input-block-wrapp">
-                    <div className="input-block date-widge">
-                      <div className="group-img">
-                        <Calendar
-                          value={date2}
-                          onChange={(e) => setDate2(e.value)}
-                          placeholder="04/11/2023"
-                        />
-                        <span>
-                          <i className="feather icon-calendar" />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="input-block time-widge">
-                      <div className="group-img">
-                        <TimePicker
-                          placeholder="11:00 AM"
-                          className="form-control timepicker"
-                          onChange={onChange}
-                          defaultValue={dayjs("00:00:00", "HH:mm:ss")}
-                        />
-                        <span>
-                          <i className="feather icon-clock"></i>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-                <li className="column-group-last">
-                  <div className="input-block">
-                    <div className="search-btn">
-                      <button className="btn search-button" type="submit">
-                        {" "}
-                        <i className="fa fa-search" aria-hidden="true" />
-                        Search
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              </ul>
-            </form>
-          </div>
-        </div>
+        <SearchSection />
+    
       </div>
-      {/* /Search */}
-      {/* services */}
-      {/* <section className="section services">
-        <div className="service-right">
-          <ImageWithBasePath
-            src="assets/img/bg/service-right.svg"
-            className="img-fluid"
-            alt="services right"
-          />
-        </div>
-        <div className="container"> */}
-          {/* Heading title*/}
-          {/* <div className="section-heading" data-aos="fade-down">
-            <h2>How It Works</h2>
-            <p>
-              Booking a car rental is a straightforward process that typically
-              involves the following steps
-            </p>
-          </div> */}
-          {/* /Heading title */}
-          {/* <div className="services-work">
-            <div className="row">
-              <div
-                className="col-lg-4 col-md-4 col-12 d-flex"
-                data-aos="fade-down"
-              >
-                <div className="services-group service-date flex-fill">
-                  <div className="services-icon border-secondary">
-                    <ImageWithBasePath
-                      className="icon-img bg-secondary"
-                      src="assets/img/icons/services-icon-01.svg"
-                      alt="Choose Locations"
-                    />
-                  </div>
-                  <div className="services-content">
-                    <h3>1. Choose Date & Locations</h3>
-                    <p>
-                      Determine the date & location for your car rental.
-                      Consider factors such as your travel itinerary,
-                      pickup/drop-off locations (e.g., airport, city center),
-                      and duration of rental.
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="col-lg-4 col-md-4 col-12  d-flex"
-                data-aos="fade-down"
-              >
-                <div className="services-group service-loc flex-fill">
-                  <div className="services-icon border-warning">
-                    <ImageWithBasePath
-                      className="icon-img bg-warning"
-                      src="assets/img/icons/services-icon-02.svg"
-                      alt="Choose Locations"
-                    />
-                  </div>
-                  <div className="services-content">
-                    <h3>2. Pick-Up Locations</h3>
-                    <p>
-                      Check the availability of your desired vehicle type for
-                      your chosen dates and location. Ensure that the rental
-                      rates, taxes, fees, and any additional charges.
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="col-lg-4 col-md-4 col-12 d-flex"
-                data-aos="fade-down"
-              >
-                <div className="services-group service-book flex-fill">
-                  <div className="services-icon border-dark">
-                    <ImageWithBasePath
-                      className="icon-img bg-dark"
-                      src="assets/img/icons/services-icon-03.svg"
-                      alt="Choose Locations"
-                    />
-                  </div>
-                  <div className="services-content">
-                    <h3>3. Book your Car</h3>
-                    <p>
-                      Once you`&lsquo;`ve found car rental option, proceed to
-                      make a reservation. Provide the required information,
-                      including your details, driver`&lsquo;`s license, contact
-                      info, and payment details.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section> */}
-      {/* /services */}
+        
       {/* Popular Services */}
       <section className="section popular-services popular-explore">
         <div className="container">
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
             <h2>Explore Most Popular Cars</h2>
-            {/* <p>
-              Lorem Ipsum has been the industry standard dummy text ever since
-              the 1500s,
-            </p> */}
+          
           </div>
           {/* /Heading title */}
           {/* car logos  */}

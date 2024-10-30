@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Breadcrumbs from "../common/breadcrumbs";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Dropdown } from "primereact/dropdown";
-import { Calendar } from "primereact/calendar";
-import { TimePicker } from "antd";
+
 import { Link } from "react-router-dom";
 import Sliders from "rc-slider";
 import "rc-slider/assets/index.css";
@@ -14,12 +13,13 @@ import Slider from "react-slick";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
 import { toast, ToastContainer } from 'react-toastify';
+import SearchSection from "../common/search";
+
 const Listinglist = () => {
   const routes = all_routes;
   const [selectedNumber, setSelectedNumber] = useState(null);
   const [selectedSort, setSelectedSort] = useState(null);
-  const [date1, setDate1] = useState();
-  const [date2, setDate2] = useState();
+
  
   // const [activeHearts, setActiveHearts] = useState({
   //   heart1: false,
@@ -53,9 +53,7 @@ const Listinglist = () => {
     { name: "Popularity" },
   ];
 
-  const onChange = (time: Dayjs, timeString: string) => {
-    console.log(time, timeString);
-  };
+
   // car fetching logic 
   const [cars, setCars] = useState([]);
 
@@ -114,104 +112,8 @@ const Listinglist = () => {
       <Breadcrumbs title="Car Listings" subtitle="Listings" />
       {/* Search */}
       <div className="section-search page-search">
-        <div className="container">
-          <div className="search-box-banner">
-            <form >
-              <ul className="align-items-center">
-                <li className="column-group-main">
-                  <div className="input-block">
-                    <label>Pickup Location</label>
-                    <div className="group-img">
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter City, Airport, or Address"
-                      />
-                      <span>
-                        <i className="feather icon-map-pin" />
-                      </span>
-                    </div>
-                  </div>
-                </li>
-                <li className="column-group-main">
-                  <div className="input-block">
-                    <label>Pickup Date</label>
-                  </div>
-                  <div className="input-block-wrapp">
-                    <div className="input-block date-widget">
-                      <div className="group-img">
-                        <Calendar
-                          className="datetimepicker bg-custom"
-                          value={date1}
-                          onChange={(e) => setDate1(e.value)}
-                          placeholder="Choose Date"
-                        />
-                        <span>
-                          <i className="feather icon-calendar" />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="input-block time-widge">
-                      <div className="group-img">
-                        <TimePicker
-                          placeholder="Choose Time"
-                          className="form-control timepicker"
-                          onChange={onChange}
-                        />
-                        <span>
-                          <i className="feather icon-clock" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-                <li className="column-group-main">
-                  <div className="input-block">
-                    <label>Return Date</label>
-                  </div>
-                  <div className="input-block-wrapp">
-                    <div className="input-block date-widge">
-                      <div className="group-img">
-                        <Calendar
-                          className="datetimepicker bg-custom"
-                          value={date2}
-                          onChange={(e) => setDate2(e.value)}
-                          placeholder="Choose Date"
-                        />
-                        <span>
-                          <i className="feather icon-calendar" />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="input-block time-widge">
-                      <div className="group-img">
-                        <TimePicker
-                          placeholder="Choose Time"
-                          className="form-control timepicker"
-                          onChange={onChange}
-                        />
-                        <span>
-                          <i className="feather icon-clock" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-                <li className="column-group-last">
-                  <div className="input-block">
-                    <div className="search-btn">
-                      <button className="btn search-button" type="submit">
-                        {" "}
-                        <i className="fa fa-search" aria-hidden="true" />
-                        Search
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              </ul>
-            </form>
-          </div>
-        </div>
+      <SearchSection />
+        
       </div>
       {/* /Search */}
       {/* Sort By */}
@@ -1279,195 +1181,7 @@ const Listinglist = () => {
             </div>
             <div className="col-xl-9 col-lg-8 col-sm-12 col-12">
               <div className="row">
-                {/* <div className="listview-car">
-                  <div className="card">
-                    <div className="blog-widget d-flex">
-                      <div className="blog-img">
-                        <div className="img-slider listing-page-slider">
-                          <Slider {...settings}>
-                            <div className="slide-images">
-                              <Link to={routes.listingDetails}>
-                                <ImageWithBasePath
-                                  src="assets/img/car-list-1.jpg"
-                                  className="img-fluid"
-                                  alt="Toyota"
-                                />
-                              </Link>
-                            </div>
-                            <div className="slide-images">
-                              <Link to={routes.listingDetails}>
-                                <ImageWithBasePath
-                                  src="assets/img/car-list-1.jpg"
-                                  className="img-fluid"
-                                  alt="Toyota"
-                                />
-                              </Link>
-                            </div>
-                            <div className="slide-images">
-                              <Link to={routes.listingDetails}>
-                                <ImageWithBasePath
-                                  src="assets/img/car-list-1.jpg"
-                                  className="img-fluid"
-                                  alt="Toyota"
-                                />
-                              </Link>
-                            </div>
-                            <div className="slide-images">
-                              <Link to={routes.listingDetails}>
-                                <ImageWithBasePath
-                                  src="assets/img/car-list-1.jpg"
-                                  className="img-fluid"
-                                  alt="Toyota"
-                                />
-                              </Link>
-                            </div>
-                          </Slider>
-                        </div>
-                        <div className="fav-item justify-content-end">
-                          <span className="img-count">
-                            <i className="feather icon-image" />
-                            04
-                          </span>
-                          <Link
-                            to="#"
-                            className={`fav-icon ${activeHearts.heart1 ? "selected" : ""}`}
-                            onClick={() => toggleLike("heart1")}
-                          >
-                            <i className="feather icon-heart" />
-                          </Link>
-                        </div>
-                      </div>
-                      <div className="bloglist-content w-100">
-                        <div className="card-body">
-                          <div className="blog-list-head d-flex">
-                            <div className="blog-list-title">
-                              <h3>
-                                <Link to={routes.listingDetails}>
-                                  Ferrari 458 MM Special
-                                </Link>
-                              </h3>
-                              <h6>
-                                Category : <span>Ferrarai</span>
-                              </h6>
-                            </div>
-                            <div className="blog-list-rate">
-                              <div className="list-rating">
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star" />
-                                <span>180 Reviews</span>
-                              </div>
-                              <h6>
-                                $160<span>/ Day</span>
-                              </h6>
-                            </div>
-                          </div>
-                          <div className="listing-details-group">
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-01.svg"
-                                    alt="Auto"
-                                  />
-                                </span>
-                                <p>Auto</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-02.svg"
-                                    alt="10 KM"
-                                  />
-                                </span>
-                                <p>10 KM</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-03.svg"
-                                    alt="Petrol"
-                                  />
-                                </span>
-                                <p>Diesel</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-04.svg"
-                                    alt="Power"
-                                  />
-                                </span>
-                                <p>Power</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-06.svg"
-                                    alt="Persons"
-                                  />
-                                </span>
-                                <p>5 Persons</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt={2018}
-                                  />
-                                </span>
-                                <p>2022</p>
-                              </li>
-                            </ul>
-                          </div>
-                          <div className="blog-list-head list-head-bottom d-flex">
-                            <div className="blog-list-title">
-                              <div className="title-bottom">
-                                <div className="car-list-icon">
-                                  <ImageWithBasePath
-                                    src="assets/img/profiles/avatar-14.jpg"
-                                    alt="user"
-                                  />
-                                </div>
-                                <div className="address-info">
-                                  <h6>
-                                    <i className="feather icon-map-pin" />
-                                    Amsterdam, Netherland
-                                  </h6>
-                                </div>
-                                <div className="list-km">
-                                  <span className="km-count">
-                                    <ImageWithBasePath
-                                      src="assets/img/icons/map-pin.svg"
-                                      alt="author"
-                                    />
-                                    3.2m
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="listing-button">
-                              <Link
-                                to={routes.listingDetails}
-                                className="btn btn-order"
-                              >
-                                <span>
-                                  <i className="feather icon-calendar me-2" />
-                                </span>
-                                Rent Now
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="feature-text">
-                        <span className="bg-danger">Featured</span>
-                      </div>
-                    </div>
-                  </div>
-                </div> */}
+                
                 <div className="listview-car">
                   {cars.map((car) => (
                     <div key={car._id} className="card">

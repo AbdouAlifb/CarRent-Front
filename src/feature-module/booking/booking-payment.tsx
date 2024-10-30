@@ -7,6 +7,8 @@ import { ReservationContext } from './ReservationContext';
 import BASE_URL from '../../config';
 import axios from 'axios';
 import { useAuth } from "../../core/context/AuthContext"; 
+import { toast } from "react-toastify";
+import { ToastContainer } from 'react-toastify';
 
 const BookingPayment = () => {
   const routes = all_routes;
@@ -38,7 +40,7 @@ const BookingPayment = () => {
       formData.append('additionalInfo', reservationData.additionalInfo);
       formData.append('drivingLicenceNumber', reservationData.drivingLicenceNumber);
       formData.append('termsAccepted', reservationData.termsAccepted.toString());
-  console.log("data form sent " , formData) ;
+      console.log("data form sent " , formData) ;
       if (reservationData.drivingLicenceDocument) {
         formData.append('drivingLicenceDocument', reservationData.drivingLicenceDocument);
       }
@@ -53,18 +55,22 @@ const BookingPayment = () => {
       if (response.data.success) {
         // Navigate to the booking success page
         navigate(routes.bookingSuccess);
+        toast.success('Reservation Sent succefully ', response.data.message);
+
       } else {
         // Handle error
-        console.error('Error creating reservation:', response.data.message);
+        toast.error('Error creating reservation:', response.data.message);
       }
     } catch (error) {
-      console.error('Error creating reservation:', error);
+      toast.error('Error creating reservation:', error);
     }
   };
   
 
   return (
     <div>
+      <ToastContainer/>
+
       <Breadcrumbs title="Checkout" subtitle="Checkout" />
       <div className="booking-new-module">
         <div className="container">

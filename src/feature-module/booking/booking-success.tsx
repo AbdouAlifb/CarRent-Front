@@ -8,6 +8,7 @@ import { differenceInDays } from 'date-fns';
 import { ReservationContext } from './ReservationContext';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { ToastContainer } from 'react-toastify';
 
 const BookingSuccess = () => {
   // const routes = all_routes;
@@ -73,6 +74,8 @@ const BookingSuccess = () => {
   
   return (
     <div >
+      <ToastContainer/>
+
       <Breadcrumbs title="Checkout" subtitle="Checkout" />
          {/* Booking Success */}
       <div className="booking-new-module" >
