@@ -46,37 +46,45 @@ const UserReview = () => {
     fetchReviews();
   }, [isAuthenticated]);
 
-  const renderCarImage = (rowData) => (
-    <div style={{
-      width: '170px', // Adjusted width for better visibility
-      height: '80px', // Increased height to avoid cutting off the image
-      overflow: 'hidden', // Hides anything outside this container
-      display: 'flex',
-      justifyContent: 'center', // Centers the image horizontally
-      alignItems: 'center' // Centers the image vertically
-  }}>
+  const renderCarImage = (rowData) => {
+    if (!rowData.carId || !rowData.carId._id || !rowData.carId.images || rowData.carId.images.length === 0) {
+      return <p>No image available</p>; // Fallback if car or image data is missing
+    }
+  
+    return (
+      <div style={{
+        width: '170px', 
+        height: '80px', 
+        overflow: 'hidden', 
+        display: 'flex',
+        justifyContent: 'center', 
+        alignItems: 'center' 
+      }}>
         <Link to={`/cars/${rowData.carId._id}`} className="avatar avatar-lg flex-shrink-0">
-            <img
-                // className="avatar-img"
-                style={{
-                  width: '100%', // Ensures the image width fills the container
-                  height: 'auto', // Adjusts height automatically to maintain aspect ratio
-                  minWidth: '120px', // Minimum width to cover the container
-                  objectFit: 'contain', // Ensures the entire image is visible, might add letterboxing
-              }}
-                src={`${BASE_URL}/api/uploads/${rowData.carId.images[0]}`}
-                alt={`Image of ${rowData.carId.name}`}
-            />
+          <img
+            style={{
+              width: '100%', 
+              height: 'auto', 
+              minWidth: '120px', 
+              objectFit: 'contain'
+            }}
+            src={`${BASE_URL}/api/uploads/${rowData.carId.images[0]}`}
+            alt={`Image of ${rowData.carId.name}`}
+          />
         </Link>
-    </div>
-);
+      </div>
+    );
+  };
+  
 
 const renderCarName = (rowData) => (
-    <div className="table-head-name flex-grow-1">
-        {/* <Link to={`/cars/${rowData.carId._id}`}> */}
-            {rowData.carId.name}
-        {/* </Link> */}
-    </div>
+  <div className="table-head-name flex-grow-1">
+    {rowData.carId && rowData.carId.name ? (
+      rowData.carId.name
+    ) : (
+      <p>Car name unavailable</p>
+    )}
+  </div>
 );
 
   const renderRating = (rowData: Rating) => (

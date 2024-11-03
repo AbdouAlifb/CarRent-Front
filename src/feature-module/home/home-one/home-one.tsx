@@ -55,7 +55,6 @@ const HomeOne = () => {
 
 
 
-
 useEffect(() => {
   fetchCars();
 }, []);
@@ -63,12 +62,15 @@ useEffect(() => {
 const fetchCars = async () => {
   try {
     const response = await axios.get(`${BASE_URL}/api/client/cars`);
-    setCars(response.data);
+    // Access the cars array in the response
+    setCars(response.data.cars);
+    console.log("cars", response.data.cars);
   } catch (error) {
     console.error("There was an error fetching the cars!", error);
     toast.error("Failed to load cars.");
   }
 };
+
 
 //handle auth when clicking on rent now 
 // Handler for "Rent Now" button
@@ -333,10 +335,13 @@ const handleWishlistClick = async (carId) => {
             <div className="tab-pane active" id="Carmazda">
               <div className="row">
                 {/*  car card start */}
-                {cars.map((car) => (
+                {cars.length > 0 ? (  
+                  
+                cars.map((car) => (
 
                   <>
                     {/* col */}
+                    
                     <div
                      key={car._id}
                       className="col-lg-4 col-md-6 col-12"
@@ -525,7 +530,13 @@ const handleWishlistClick = async (carId) => {
                     </div>
                     {/* /col */}
                   </>
-                   ))}
+                      ))
+                    ) : (
+                      <div className="no-results">
+                        <p>No cars available for the selected criteria.</p>
+                        <p>Please adjust your search parameters.</p>
+                      </div>
+                    )}
    
 
                   {/* car card ends hhhheh */}

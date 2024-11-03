@@ -3,6 +3,7 @@ import Breadcrumbs from "../common/breadcrumbs";
 import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Dropdown } from "primereact/dropdown";
+import axiosInstance from '../../core/services/axiosInstance';
 
 import Sliders from "rc-slider";
 import "rc-slider/assets/index.css";
@@ -14,24 +15,27 @@ import BASE_URL from '../../config';
 import { toast, ToastContainer } from 'react-toastify';
 import axios from 'axios';
 import SearchSection from "../common/search";
-import { useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../core/context/AuthContext';
+  import { useLocation } from 'react-router-dom';
 const ListingGrid = () => {
-  const routes = all_routes;
-  const [selectedNumber, setSelectedNumber] = useState(null);
-  const [selectedSort, setSelectedSort] = useState(null);
+  const navigate = useNavigate(); // For programmatic navigation
+  const routes = all_routes;  
+  const [hoveredPage, setHoveredPage] = useState<number | null>(null);
+  // const [selectedNumber, setSelectedNumber] = useState(null);
+const { isAuthenticated } = useAuth(); 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [carsPerPage, setCarsPerPage] = useState(5);
+  const [totalPages, setTotalPages] = useState(1);
 
-  const [activeHearts, setActiveHearts] = useState({
-    heart1: false,
-    heart2: false,
-    heart3: false,
-    heart4: false,
-    heart5: false,
-    heart6: false,
-    heart7: false,
-    heart8: false,
-    heart9: false,
-  });
-// availability check 
+  const [selectedSort, setSelectedSort] = useState('createdAt');
+  const [sortOrder, setSortOrder] = useState('desc');
+  const [selectedFuelType, setSelectedFuelType] = useState('');
+  const [minPrice] = useState('');
+  const [maxPrice] = useState('');
+
+  
+
 const location = useLocation();
 const queryParams = new URLSearchParams(location.search);
 const city = queryParams.get('city');
@@ -44,59 +48,111 @@ useEffect(() => {
   if (city) {
     fetchAvailableCars(city, startDate, returnDate);
   } else {
-    fetchAllCars(); // Fetch all cars if no city is selected
+    fetchAllCars();
   }
-}, [city, startDate, returnDate]);
-
+}, [
+  city,
+  startDate,
+  returnDate,
+  currentPage,
+  carsPerPage,
+  selectedSort,
+  sortOrder,
+  selectedFuelType,
+  minPrice,
+  maxPrice,
+]);
 
 const fetchAvailableCars = async (city, startDate, returnDate) => {
   try {
-    const params = { city };
+    const params = {
+      city,
+      page: currentPage,
+      limit: carsPerPage,
+      sortBy: selectedSort,
+      order: sortOrder,
+    };
+
     if (startDate) params.startDate = startDate;
     if (returnDate) params.returnDate = returnDate;
+    if (selectedFuelType) {
+      params.fuelType = selectedFuelType;
+    }
+    if (minPrice !== '') {
+      params.minPrice = minPrice;
+    }
+    if (maxPrice !== '') {
+      params.maxPrice = maxPrice;
+    }
 
-    const response = await axios.get(`${BASE_URL}/api/client/available-cars`, {
-      params,
-    });
-    setCars(response.data);
-    console.log("available ", response.data);
+    const response = await axios.get(`${BASE_URL}/api/client/available-cars`, { params });
+    setCars(response.data.cars);
+    setTotalPages(response.data.totalPages);
   } catch (error) {
-    toast.error('Error fetching available cars:', error);
+    toast.error('Error fetching available cars');
   }
 };
+
 
 const fetchAllCars = async () => {
   try {
-    const response = await axios.get(`${BASE_URL}/api/client/cars`);
-    setCars(response.data);
+    const params = {
+      page: currentPage,
+      limit: carsPerPage,
+      sortBy: selectedSort,
+      order: sortOrder,
+    };
+
+    if (selectedFuelType) {
+      params.fuelType = selectedFuelType;
+    }
+    if (minPrice !== '') {
+      params.minPrice = minPrice;
+    }
+    if (maxPrice !== '') {
+      params.maxPrice = maxPrice;
+    }
+
+    const response = await axios.get(`${BASE_URL}/api/client/cars`, { params });
+    setCars(response.data.cars);
+    setTotalPages(response.data.totalPages);
   } catch (error) {
-    toast.error('There was an error fetching the cars!', error);
-    // Handle error appropriately
+    toast.error('There was an error fetching the cars!');
   }
 };
 
 
-  const toggleLike = (key: string) => {
-    setActiveHearts((prevState:any) => ({...prevState,[key]: !prevState[key]}));
-  };
+const handleRentNow = (carId: string) => {
+  console.log("Car ID for future use:", carId); // Placeholder for future logic
 
-  const number = [
-    { name: "5" },
-    { name: "10" },
-    { name: "15" },
-    { name: "20" },
-    { name: "25" },
-    { name: "30" },
+  if (isAuthenticated) {
+    
+    navigate(`/pages/booking-checkout/${carId}`);
+// Example of passing carId in state
+  } else {
+    // Redirect to /authentication/login if not authenticated
+    navigate('/authentication/login');
+  }
+};
+
+
+
+  const numberOptions = [
+    { label: "5", value: 5 },
+    { label: "10", value: 10 },
+    { label: "15", value: 15 },
+    { label: "20", value: 20 },
+    { label: "25", value: 25 },
+    { label: "30", value: 30 },
   ];
-  const sort = [
-    { name: "Newest" },
-    { name: "Relevance" },
-    { name: "Low to High" },
-    { name: "High to Low" },
-    { name: "Best Rated" },
-    { name: "Distance" },
-    { name: "Popularity" },
+  const sortOptions = [
+    { label: "Newest", value: { sortBy: 'createdAt', order: 'desc' } },
+    { label: "Cheapest", value: { sortBy: 'pricePerDay', order: 'asc' } },
+    { label: "Low to High", value: { sortBy: 'pricePerDay', order: 'asc' } },
+    { label: "High to Low", value: { sortBy: 'pricePerDay', order: 'desc' } },
+    { label: "Best Rated", value: { sortBy: 'averageRating', order: 'desc' } },
   ];
+  
 
   const settings1 = {
     dots: true,
@@ -133,7 +189,58 @@ const fetchAllCars = async () => {
       },
     ],
   };
+  const [wishlistCars, setWishlistCars] = useState([]);
 
+  const [wishlist, setWishlist] = useState([]);
+  console.log(wishlistCars);
+useEffect(() => {
+  if (isAuthenticated) {
+    const fetchWishlistCars = async () => {
+      try {
+        const response = await axiosInstance.get('/api/wishlist');
+        setWishlistCars(response.data);
+        // Store wishlist car IDs for easy lookup
+        setWishlist(response.data.map((car) => car._id));
+      } catch (error) {
+        console.error('Error fetching wishlist cars:', error);
+      }
+    };
+
+    fetchWishlistCars();
+  } else {
+    // Clear wishlist data if not authenticated
+    setWishlistCars([]);
+    setWishlist([]);
+  }
+}, [isAuthenticated]);
+
+const handleWishlistClick = async (carId) => {
+  if (!isAuthenticated) {
+    // Redirect to register page
+    navigate('/authentication/register');
+    return;
+  }
+
+  try {
+    if (wishlist.includes(carId)) {
+      // Remove from wishlist
+      await axiosInstance.delete(`/api/wishlist/${carId}`);
+      setWishlist((prevWishlist) => prevWishlist.filter((id) => id !== carId));
+      toast.error('Removed from the WishList successfully!');
+
+
+    } else {
+      // Add to wishlist
+      await axiosInstance.post(`/api/wishlist/${carId}`);
+      setWishlist((prevWishlist) => [...prevWishlist, carId]);
+      toast.success('Added to the WishList successfully!');
+
+
+    }
+  } catch (error) {
+    console.error('Error updating wishlist:', error);
+  }
+};
   return (
     <div className="listing-page">
       <Breadcrumbs title="Car Listings" subtitle="Listings" />
@@ -151,7 +258,7 @@ const fetchAllCars = async () => {
               <div className="row d-flex align-items-center">
                 <div className="col-xl-4 col-lg-3 col-sm-12 col-12">
                   <div className="count-search">
-                    <p>Showing 1-9 of 154 Cars</p>
+                    <p>Showing 154 Car</p>
                   </div>
                 </div>
                 <div className="col-xl-8 col-lg-9 col-sm-12 col-12">
@@ -161,12 +268,15 @@ const fetchAllCars = async () => {
                         <li>
                           <span className="sortbytitle">Show : </span>
                           <div className="sorting-select select-one">
-                            <Dropdown
-                              value={selectedNumber}
-                              onChange={(e:any) => setSelectedNumber(e.value)}
-                              options={number}
-                              optionLabel="name"
-                              placeholder="5"
+                          <Dropdown
+                              value={carsPerPage}
+                              onChange={(e) => {
+                                setCarsPerPage(e.value);
+                                setCurrentPage(1); // Reset to first page when changing items per page
+                              }}
+                              options={numberOptions}
+                              optionLabel="label"
+                              placeholder="Show"
                             />
                           </div>
                         </li>
@@ -174,13 +284,17 @@ const fetchAllCars = async () => {
                           <span className="sortbytitle">Sort By </span>
                           <div className="sorting-select select-two">
                             <Dropdown
-                              value={selectedSort}
-                              onChange={(e:any) => setSelectedSort(e.value)}
-                              options={sort}
-                              optionLabel="name"
-                              placeholder="Newest"
-                              className="w-100"
-                            />
+                                value={selectedSort}
+                                onChange={(e) => {
+                                  setSelectedSort(e.value.sortBy);
+                                  setSortOrder(e.value.order);
+                                  setCurrentPage(1); // Reset to first page on sort change
+                                }}
+                                options={sortOptions}
+                                optionLabel="label"
+                                placeholder="Sort By"
+                              />
+
                           </div>
                         </li>
                       </ul>
@@ -197,11 +311,7 @@ const fetchAllCars = async () => {
                             <i className="feather icon-list" />
                           </Link>
                         </li>
-                        <li>
-                          <Link to="listing-map.html">
-                            <i className="feather icon-map-pin" />
-                          </Link>
-                        </li>
+                       
                       </ul>
                     </div>
                   </div>
@@ -223,118 +333,11 @@ const fetchAllCars = async () => {
                     <h3>What Are You Looking For</h3>
                   </div>
                   <div className="product-search">
-                    <div className="form-custom">
-                      <input
-                        type="text"
-                        className="form-control"
-                        id="member_search1"
-                        
-                      />
-                      <span>
-                        <ImageWithBasePath
-                          src="assets/img/icons/search.svg"
-                          alt="img"
-                        />
-                      </span>
-                    </div>
+                    
                   </div>
-                  <div className="product-availability">
-                    <h6>Availability</h6>
-                    <div className="status-toggle">
-                      <input
-                        id="mobile_notifications"
-                        className="check"
-                        type="checkbox"
-                        defaultChecked
-                      />
-                      <label
-                        htmlFor="mobile_notifications"
-                        className="checktoggle"
-                      >
-                        checkbox
-                      </label>
-                    </div>
-                  </div>
+                
                   <div className="accord-list">
-                    <div className="accordion" id="accordionMain1">
-                      <div className="card-header-new" id="headingOne">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapseOne"
-                            aria-expanded="true"
-                            aria-controls="collapseOne"
-                          >
-                            Car Brand
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapseOne"
-                        className="collapse show"
-                        aria-labelledby="headingOne"
-                        data-bs-parent="#accordionExample1"
-                      >
-                        <div className="card-body-chat">
-                          <div className="row">
-                            <div className="col-md-12">
-                              <div id="checkBoxes1">
-                                <div className="selectBox-cont">
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Tesla
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Ford
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Mercediz Benz
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Audi
-                                  </label>
-                                  {/* View All */}
-                                  <div className="view-content">
-                                    <div className="viewall-One">
-                                      <label className="custom_check w-100">
-                                        <input
-                                          type="checkbox"
-                                          name="username"
-                                        />
-                                        <span className="checkmark" /> Kia
-                                      </label>
-                                      <label className="custom_check w-100">
-                                        <input
-                                          type="checkbox"
-                                          name="username"
-                                        />
-                                        <span className="checkmark" /> Honda
-                                      </label>
-                                      <label className="custom_check w-100">
-                                        <input
-                                          type="checkbox"
-                                          name="username"
-                                        />
-                                        <span className="checkmark" /> Toyota
-                                      </label>
-                                    </div>
-                                  </div>
-                                  {/* /View All */}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    
                     <div className="accordion" id="accordionMain2">
                       <div className="card-header-new" id="headingTwo">
                         <h6 className="filter-title">
@@ -406,72 +409,7 @@ const fetchAllCars = async () => {
                         </div>
                       </div>
                     </div>
-                    <div className="accordion" id="accordionMain3">
-                      <div className="card-header-new" id="headingYear">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapseYear"
-                            aria-expanded="true"
-                            aria-controls="collapseYear"
-                          >
-                            Year
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapseYear"
-                        className="collapse"
-                        aria-labelledby="headingYear"
-                        data-bs-parent="#accordionExample2"
-                      >
-                        <div className="card-body-chat">
-                          <div id="checkBoxes02">
-                            <div className="selectBox-cont">
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> 2024
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> 2022
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> 2021
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> 2020
-                              </label>
-                              {/* View All */}
-                              <div className="view-content">
-                                <div className="viewall-One">
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> 2019
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> 2018
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> 2019
-                                  </label>
-                                </div>
-                              </div>
-                              {/* /View All */}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    
                     <div className="accordion" id="accordionMain04">
                       <div className="card-header-new" id="headingfuel">
                         <h6 className="filter-title">
@@ -503,408 +441,45 @@ const fetchAllCars = async () => {
                                 <div className="input-selection">
                                   <input
                                     type="radio"
-                                    name="color"
-                                    id="petrol"
-                                    defaultValue="red"
-                                    defaultChecked
+                                    name="fuelType"
+                                    id="Electric"
+                                    value="Electric"
+                                    onChange={(e) => setSelectedFuelType(e.target.value)}
                                   />
-                                  <label htmlFor="petrol">Petrol</label>
+                                  <label htmlFor="Electric">Electric</label>
                                 </div>
                               </li>
                               <li>
                                 <div className="input-selection">
                                   <input
                                     type="radio"
-                                    name="color"
-                                    id="diesel"
-                                    defaultValue="red"
-                                    defaultChecked
+                                    name="fuelType"
+                                    id="Hybrid"
+                                    value="Hybrid"
+                                    onChange={(e) => setSelectedFuelType(e.target.value)}
                                   />
-                                  <label htmlFor="diesel">Diesel</label>
+                                  <label htmlFor="Hybrid">Hybrid</label>
                                 </div>
                               </li>
                               <li>
                                 <div className="input-selection">
                                   <input
                                     type="radio"
-                                    name="color"
-                                    id="electric"
-                                    defaultValue="red"
-                                    defaultChecked
+                                    name="fuelType"
+                                    id="Diesel"
+                                    value="Diesel"
+                                    onChange={(e) => setSelectedFuelType(e.target.value)}
                                   />
-                                  <label htmlFor="electric">Electric</label>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="color"
-                                    id="cng"
-                                    defaultValue="red"
-                                    defaultChecked
-                                  />
-                                  <label htmlFor="cng">CNG</label>
+                                  <label htmlFor="Diesel">Diesel</label>
                                 </div>
                               </li>
                             </ul>
+
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div className="accordion" id="accordionMain5">
-                      <div className="card-header-new" id="headingmileage">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapsemileage"
-                            aria-expanded="true"
-                            aria-controls="collapsemileage"
-                          >
-                            Mileage
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapsemileage"
-                        className="collapse"
-                        aria-labelledby="headingmileage"
-                        data-bs-parent="#accordionExample2"
-                      >
-                        <div className="card-body-chat">
-                          <div className="fuel-list">
-                            <ul>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="mileage"
-                                    id="limited"
-                                    defaultValue="red"
-                                    defaultChecked
-                                  />
-                                  <label htmlFor="limited">Limited</label>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="mileage"
-                                    id="unlimited"
-                                    defaultValue="red"
-                                    defaultChecked
-                                  />
-                                  <label htmlFor="unlimited">Unlimited</label>
-                                </div>
-                              </li>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="accordion" id="accordionMain6">
-                      <div className="card-header-new" id="headingrental">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapserental"
-                            aria-expanded="true"
-                            aria-controls="collapserental"
-                          >
-                            Rental Type
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapserental"
-                        className="collapse"
-                        aria-labelledby="headingrental"
-                        data-bs-parent="#accordionExample2"
-                      >
-                        <div className="card-body-chat">
-                          <div className="fuel-list">
-                            <ul>
-                              <li>
-                                <div className="input-selection">
-                                  <input type="radio" name="any" id="any" />
-                                  <label htmlFor="any">Any</label>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="day"
-                                    id="day"
-                                    defaultChecked
-                                  />
-                                  <label htmlFor="day">Per Day</label>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="hour"
-                                    id="hour"
-                                    defaultChecked
-                                  />
-                                  <label htmlFor="hour">Per Hour</label>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-selection">
-                                  <input type="radio" name="week" id="week" />
-                                  <label htmlFor="week">Per Week</label>
-                                </div>
-                              </li>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="accordion" id="accordionMain06">
-                      <div className="card-header-new" id="headingspec">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapsespec"
-                            aria-expanded="true"
-                            aria-controls="collapsespec"
-                          >
-                            Car Specifications
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapsespec"
-                        className="collapse"
-                        aria-labelledby="headingspec"
-                        data-bs-parent="#accordionExample2"
-                      >
-                        <div className="card-body-chat">
-                          <div id="checkBoxes20">
-                            <div className="selectBox-cont">
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> Air Conditioners
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> Keyless
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> Panoramic
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> Bluetooth
-                              </label>
-                              {/* View All */}
-                              <div className="view-content">
-                                <div className="viewall-One">
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Aux
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Top Window
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Speakers
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Automatic
-                                    Window
-                                  </label>
-                                </div>
-                              </div>
-                              {/* /View All */}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="accordion" id="accordionMain7">
-                      <div className="card-header-new" id="headingColor">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapseColor"
-                            aria-expanded="true"
-                            aria-controls="collapseColor"
-                          >
-                            Colors
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapseColor"
-                        className="collapse"
-                        aria-labelledby="headingColor"
-                        data-bs-parent="#accordionExample2"
-                      >
-                        <div className="card-body-chat">
-                          <div className="theme-colorsset">
-                            <ul>
-                              <li>
-                                <div className="input-themeselects">
-                                  <input
-                                    type="radio"
-                                    name="color"
-                                    id="greenColor"
-                                    defaultValue="red"
-                                    defaultChecked
-                                  />
-                                  <label
-                                    htmlFor="greenColor"
-                                    className="green-clr"
-                                  />
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-themeselects">
-                                  <input
-                                    type="radio"
-                                    name="color"
-                                    id="yellowColor"
-                                    defaultValue="yellow"
-                                  />
-                                  <label
-                                    htmlFor="yellowColor"
-                                    className="yellow-clr"
-                                  />
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-themeselects">
-                                  <input
-                                    type="radio"
-                                    name="color"
-                                    id="brownColor"
-                                    defaultValue="blue"
-                                  />
-                                  <label
-                                    htmlFor="brownColor"
-                                    className="brown-clr"
-                                  />
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-themeselects">
-                                  <input
-                                    type="radio"
-                                    name="color"
-                                    id="blackColor"
-                                    defaultValue="green"
-                                  />
-                                  <label
-                                    htmlFor="blackColor"
-                                    className="black-clr"
-                                  />
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-themeselects">
-                                  <input
-                                    type="radio"
-                                    name="color"
-                                    id="redColor"
-                                    defaultValue="red"
-                                    defaultChecked
-                                  />
-                                  <label
-                                    htmlFor="redColor"
-                                    className="red-clr"
-                                  />
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-themeselects">
-                                  <input
-                                    type="radio"
-                                    name="color"
-                                    id="grayColor"
-                                    defaultValue="blue"
-                                  />
-                                  <label
-                                    htmlFor="grayColor"
-                                    className="gray-clr"
-                                  />
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-themeselects">
-                                  <input
-                                    type="radio"
-                                    name="color"
-                                    id="gray100Color"
-                                    defaultValue="green"
-                                  />
-                                  <label
-                                    htmlFor="gray100Color"
-                                    className="gray100-clr"
-                                  />
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-themeselects">
-                                  <input
-                                    type="radio"
-                                    name="color"
-                                    id="blueColor"
-                                    defaultValue="yellow"
-                                  />
-                                  <label
-                                    htmlFor="blueColor"
-                                    className="blue-clr"
-                                  />
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-themeselects">
-                                  <input
-                                    type="radio"
-                                    name="color"
-                                    id="whiteColor"
-                                    defaultValue="yellow"
-                                  />
-                                  <label
-                                    htmlFor="whiteColor"
-                                    className="white-clr"
-                                  />
-                                </div>
-                              </li>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    
                     <div className="accordion" id="accordionMain8">
                       <div className="card-header-new" id="headingThree">
                         <h6 className="filter-title">
@@ -1052,143 +627,8 @@ const fetchAllCars = async () => {
                         </div>
                       </div>
                     </div>
-                    <div className="accordion" id="accordionMain10">
-                      <div className="card-header-new" id="headingFive">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapseFive"
-                            aria-expanded="true"
-                            aria-controls="collapseFive"
-                          >
-                            Rating
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapseFive"
-                        className="collapse"
-                        aria-labelledby="headingFive"
-                        data-bs-parent="#accordionExample5"
-                      >
-                        <div className="card-body-chat">
-                          <div id="checkBoxes4">
-                            <div className="selectBox-cont">
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="category" />
-                                <span className="checkmark" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <span className="rating-count">5.0</span>
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="category" />
-                                <span className="checkmark" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star" />
-                                <span className="rating-count">4.0</span>
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="category" />
-                                <span className="checkmark" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star" />
-                                <i className="fas fa-star" />
-                                <span className="rating-count">3.0</span>
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="category" />
-                                <span className="checkmark" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star" />
-                                <i className="fas fa-star" />
-                                <i className="fas fa-star" />
-                                <span className="rating-count">2.0</span>
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star" />
-                                <i className="fas fa-star" />
-                                <i className="fas fa-star" />
-                                <i className="fas fa-star" />
-                                <span className="rating-count">1.0</span>
-                              </label>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="accordion" id="accordionMain11">
-                      <div className="card-header-new" id="headingSix">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapseSix"
-                            aria-expanded="true"
-                            aria-controls="collapseSix"
-                          >
-                            Customer Recommendation
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapseSix"
-                        className="collapse"
-                        aria-labelledby="headingSix"
-                        data-bs-parent="#accordionExample6"
-                      >
-                        <div className="card-body-chat">
-                          <div id="checkBoxes5">
-                            <div className="selectBox-cont">
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="category" />
-                                <span className="checkmark" /> 70% &amp; up
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="category" />
-                                <span className="checkmark" /> 60% &amp; up
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="category" />
-                                <span className="checkmark" /> 50% &amp; up
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="category" />
-                                <span className="checkmark" /> 40% &amp; up
-                              </label>
-                              <div className="viewall-Two">
-                                <label className="custom_check w-100">
-                                  <input type="checkbox" name="username" />
-                                  <span className="checkmark" />
-                                  30% &amp; up
-                                </label>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    
+                    
                   </div>
                   <button
                     type="submit"
@@ -1252,17 +692,16 @@ const fetchAllCars = async () => {
                       </div>
 
                       <div className="fav-item justify-content-end">
-                        <span className="img-count">
+                        {/* <span className="img-count">
                           <i className="feather icon-image" />
                           04
-                        </span>
-                        <Link
-                          to="#"
-                          className={`fav-icon ${activeHearts.heart1 ? "selected" : ""}`}
-                          onClick={() => toggleLike("heart1")}
-                        >
-                          <i className="feather icon-heart" />
-                        </Link>
+                        </span> */}
+                        <button
+                              className={`fav-icon ${wishlist.includes(car._id) ? 'selected' : ''}`}
+                              onClick={() => handleWishlistClick(car._id)}
+                            >
+                              <i className="feather icon-heart" />
+                            </button>
                       </div>
                       <span className="featured-text">{car.name}</span>
                     </div>
@@ -1386,16 +825,15 @@ const fetchAllCars = async () => {
                         </div>
                       </div>
                       <div className="listing-button">
-                        <Link
-                          to={routes.listingDetails}
-                          className="btn btn-order"
-                        >
-                          <span>
-                            <i className="feather icon-calendar me-2" />
-                          </span>
-                          Rent Now
-                        </Link>
-                      </div>
+                              <button
+                                className="btn btn-order w-100"
+                                
+                                onClick={() => handleRentNow(car._id)}
+                              >
+                                <i className="feather icon-calendar me-2" ></i>
+                                Rent Now
+                              </button>
+                            </div>
                     </div>
                     <div className="feature-text">
                       <span className="bg-danger">Featured</span>
@@ -1441,45 +879,83 @@ const fetchAllCars = async () => {
 
 
               {/*Pagination*/}
+              {/* Pagination */}
               <div className="blog-pagination">
                 <nav>
-                  <ul className="pagination page-item justify-content-center">
-                    <li className="previtem">
-                      <Link className="page-link" to="#">
-                        <i className="fas fa-regular fa-arrow-left me-2" /> Prev
-                      </Link>
-                    </li>
-                    <li className="justify-content-center pagination-center">
-                      <div className="page-group">
-                        <ul>
-                          <li className="page-item">
-                            <Link className="page-link" to="#">
-                              1
-                            </Link>
-                          </li>
-                          <li className="page-item">
-                            <Link className="active page-link" to="#">
-                              2{" "}
-                              <span className="visually-hidden">(current)</span>
-                            </Link>
-                          </li>
-                          <li className="page-item">
-                            <Link className="page-link" to="#">
-                              3
-                            </Link>
-                          </li>
-                        </ul>
-                      </div>
-                    </li>
-                    <li className="nextlink">
-                      <Link className="page-link" to="#">
-                        Next{" "}
-                        <i className="fas fa-regular fa-arrow-right ms-2" />
-                      </Link>
-                    </li>
-                  </ul>
+                ;
+
+<ul className="pagination page-item justify-content-center">
+  <li className={`previtem ${currentPage === 1 ? 'disabled' : ''}`}>
+    <Link
+      to={`?page=${Math.max(currentPage - 1, 1)}`}
+      className="page-link"
+      style={{ color: '#C09465' }}
+      onClick={(e) => {
+        e.preventDefault(); // Prevent default link behavior if you handle page change with a function
+        setCurrentPage((prev) => Math.max(prev - 1, 1));
+      }}
+    >
+      <i className="fas fa-regular fa-arrow-left me-2" /> Prev
+    </Link>
+  </li>&nbsp;
+
+  {Array.from({ length: totalPages }, (_, index) => {
+    const pageNum = index + 1;
+    const isActive = currentPage === pageNum;  
+     const isHovered = hoveredPage === pageNum;
+
+    return (
+      <li 
+  key={pageNum} 
+  className={`page-item ${isActive ? 'active' : ''}`} 
+  style={{ margin: '0 5px' }} // Adds horizontal space between buttons
+>
+  <Link
+    to={`?page=${pageNum}`}
+    className="page-link"
+    style={{
+      color: isActive ? 'white' : isHovered ? 'white' : '#127384',
+      backgroundColor: isActive ? '#127384' : isHovered ? '#127384' : 'white',
+      padding: '8px 12px', // Optional: Adjust padding for button size
+      borderRadius: '4px', // Optional: Border radius for rounded corners
+      border: isActive ? '2px solid #127384 ' : '1px solid #ced4da', // Active border style
+      display: 'inline-block',
+      transition: 'background-color 0.3s ease', // Smooth background transition on hover
+    }}
+    onMouseEnter={() => setHoveredPage(pageNum)}
+    onMouseLeave={() => setHoveredPage(null)}
+    onClick={(e) => {
+      e.preventDefault();
+      setCurrentPage(pageNum);
+    }}
+  >
+    {pageNum}
+  </Link>
+</li>
+
+    );
+  })}
+&nbsp;
+  <li className={`nextlink ${currentPage === totalPages ? 'disabled' : ''}`}>
+    
+    <Link
+      to={`?page=${Math.min(currentPage + 1, totalPages)}`}
+      className="page-link"
+      style={{ color: '#C09465' }}
+      onClick={(e) => {
+        e.preventDefault(); // Prevent default link behavior if you handle page change with a function
+        setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+      }}
+    >
+      Next <i className="fas fa-regular fa-arrow-right ms-2" />
+    </Link>
+  </li>
+</ul>
+
                 </nav>
               </div>
+              {/* /Pagination */}
+
               {/*/Pagination*/}
             </div>
           </div>
