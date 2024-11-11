@@ -1,9 +1,29 @@
+# Build Stage
+FROM node:18 AS build
 
-FROM node:18-alpine
 WORKDIR /app
+
+# Install dependencies
 COPY package*.json ./
 RUN npm install
+
+# Copy source code
 COPY . .
+
+# Build the app
 RUN npm run build
-EXPOSE 3000
-CMD ["npm", "start"]
+
+# Production Stage
+FROM nginx:alpine
+
+# Copy built files from build stage
+COPY --from=build /app/build /usr/share/nginx/html
+
+# Copy custom Nginx configuration
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Expose port 80
+EXPOSE 80
+
+# Start Nginx server
+CMD ["nginx", "-g", "daemon off;"]
