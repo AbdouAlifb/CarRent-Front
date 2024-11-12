@@ -80,6 +80,7 @@ const AllRoutes = () => {
             <Route path={route.path} element={route.element} key={idx} />
           ))}
         </Route>
+        <Route path="/sitemap.xml" element={<Navigate to="/sitemap.xml" replace />} />
           
       </Routes>
 
