@@ -11,10 +11,10 @@ import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import Header from "../common/header";
 import Footer from "../common/footer";
 import Progress from "../common/progressbar";
-import { all_routes } from "./all_routes";
+// import { all_routes } from "./all_routes";
 // import { agencyroutes } from "./agencyroutes";  
 const AllRoutes = () => {
-  const routes =all_routes
+  // const routes =all_routes
   const HeaderLayout = () => (
     <>
       <Outlet />
@@ -45,16 +45,12 @@ const AllRoutes = () => {
 
       <Routes>
         
-        <Route
-            path="/"
-            element={<Navigate to={routes.homeOne} />}
-          />
-        <Route path={"/"} element={<HeaderLayout />}>
-          {publicRoutes.map((route, idx) => (
-            <Route path={route.path} element={route.element} key={idx} />
-          ))}
-         
-        </Route>
+        
+        <Route path="/" element={<HeaderLayout />}>
+        {publicRoutes.map((route, idx) => (
+          <Route path={route.path} element={route.element} key={idx} />
+        ))}
+      </Route>
         <Route path={"/pages"} element={<PageLayout />}>
           {pageroutes.map((route, idx) => (
             <Route path={route.path} element={route.element} key={idx} />

@@ -2,7 +2,7 @@
 
 export const all_routes = {
   // home routes
-  homeOne: "/index",
+  homeOne: "/",
   homeTwo: "/index-2",
   homeThree: "/index-3",
 
@@ -67,7 +67,7 @@ export const all_routes = {
   // blog routes
 
   blogGrid: "/blog/blog-grid",
-  blogList: "/blog/blog-list",
+  blogList: "/blog",
   blogDetails: "/blog/blog-details",
 
   // listing routes

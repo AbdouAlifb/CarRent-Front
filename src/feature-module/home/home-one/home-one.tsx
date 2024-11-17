@@ -24,7 +24,7 @@ import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../core/services/axiosInstance';
 import 'react-toastify/dist/ReactToastify.css';
 import SearchSection from "../../common/search";
-
+import { Helmet } from 'react-helmet';
 const HomeOne = () => {
   const routes = all_routes;
 
@@ -181,9 +181,14 @@ const handleWishlistClick = async (carId) => {
   
   return (
     <>
+    
     <Header />
       {/* Banner */}
-
+      <Helmet>
+        <title>Top Multi-Car Rental Deals - Affordable & Convenient | CarDND</title>
+        <meta name="description" content="Discover the best car rental options at CardND. Affordable rates, flexible rentals, and a wide variety of cars to meet all your travel needs." />
+        <link rel="canonical" href="https://cardnd.com/" />
+      </Helmet>
       <section className="banner-section banner-slider">
 
         <div className="container">

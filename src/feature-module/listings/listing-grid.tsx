@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Dropdown } from "primereact/dropdown";
 import axiosInstance from '../../core/services/axiosInstance';
-
+import { Helmet } from 'react-helmet';
 import Sliders from "rc-slider";
 import "rc-slider/assets/index.css";
 import "slick-carousel/slick/slick.css";
@@ -245,6 +245,11 @@ const handleWishlistClick = async (carId) => {
     <div className="listing-page">
       <Breadcrumbs title="Car Listings" subtitle="Listings" />
       {/* Search */}
+      <Helmet>
+        <title>Browse Car Rentals - Find Your Perfect Ride | CarDND</title>
+        <meta name="description" content="Explore our extensive car rental fleet in an easy-to-view grid layout. Find your perfect ride today at CardND!" />
+        <link rel="canonical" href="https://cardnd.com/listings/listing-grid" />
+      </Helmet>
       <div className="section-search page-search">
       <SearchSection />
         

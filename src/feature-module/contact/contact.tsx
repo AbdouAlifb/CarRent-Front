@@ -11,7 +11,7 @@ import { toast, ToastContainer } from "react-toastify";
 import axios from 'axios';
 import BASE_URL from '../../config';
 import 'react-toastify/dist/ReactToastify.css';
-
+import { Helmet } from 'react-helmet';
 const Contact = () => {
   const data = useSelector((state: ContactUs) => state.contactdata);
 
@@ -55,7 +55,11 @@ const Contact = () => {
       <Header />
       <Breadcrumbs title="Contact us" subtitle="Pages" />
       <ToastContainer />
-
+      <Helmet>
+        <title>Contact CarDND - Get Support and Rental Assistance Now</title>
+        <meta name="description" content="Need assistance with your car rental? Contact CardND for fast support and expert help with your rental queries and reservations." />
+        <link rel="canonical" href="https://cardnd.com/contact-us" />
+      </Helmet>
       <section className="contact-section">
         <div className="container">
           <div className="contact-info-area">

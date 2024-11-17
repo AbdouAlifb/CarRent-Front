@@ -7,6 +7,7 @@ import "slick-carousel/slick/slick-theme.css";
 import Breadcrumbs from "../common/breadcrumbs";
 import Aos from "aos";
 import { Link } from "react-router-dom";
+import { Helmet } from 'react-helmet';
 
 const AboutUs = () => {
   
@@ -21,6 +22,11 @@ const AboutUs = () => {
       <Breadcrumbs title="Page" subtitle="About Us" />
       {/* /Breadscrumb Section */}
       {/* About */}
+      <Helmet>
+        <title>About CarDND - Leading Car Rental Services in Your City</title>
+        <meta name="description" content="Learn about CardND, your trusted partner for car rentals. Discover our mission, services, and how we make car renting hassle-free." />
+        <link rel="canonical" href="https://cardnd.com/aboutUs" />
+      </Helmet>
       <section className="section about-sec">
         <div className="container">
           <div className="row align-items-center">

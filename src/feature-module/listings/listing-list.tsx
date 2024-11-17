@@ -18,7 +18,7 @@ import SearchSection from "../common/search";
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../core/context/AuthContext';
 import { useLocation } from 'react-router-dom';
-
+import { Helmet } from 'react-helmet';
 const Listinglist = () => {
 const { isAuthenticated } = useAuth(); 
   const navigate = useNavigate(); // For programmatic navigation
@@ -247,7 +247,11 @@ const handleWishlistClick = async (carId) => {
       {/* Search */}
       <div className="section-search page-search">
       <SearchSection />
-        
+      <Helmet>
+        <title>Explore Rental Cars - Detailed Listings | CardND</title>
+        <meta name="description" content="View detailed listings of available rental cars at CardND. Filter by type, price, and more to find your ideal rental quickly." />
+        <link rel="canonical" href="https://cardnd.com/listings/listing-list" />
+      </Helmet>
       </div>
       {/* /Search */}
       {/* Sort By */}

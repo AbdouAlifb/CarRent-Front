@@ -9,14 +9,17 @@ import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
 import axios from 'axios';
-import { useParams } from 'react-router-dom';
+import { useParams ,useLocation } from 'react-router-dom';
 import { ReservationContext } from './ReservationContext';
 const BookingCheckout = () => {
   const routes = all_routes;
   const navigate = useNavigate();
   const { carId } = useParams();
   const context = useContext(ReservationContext);
-
+  const location = useLocation();
+  const { startDate, returnDate } = location.state || {};
+  console.log(startDate,returnDate);
+  
   if (!context) {
     throw new Error('ReservationContext must be used within a ReservationProvider');
   }

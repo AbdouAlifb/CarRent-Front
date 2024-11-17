@@ -6,7 +6,7 @@ import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
 import { ToastContainer } from 'react-toastify';
 import axios from 'axios';
-
+import { Helmet } from 'react-helmet';
 const routes = all_routes;
 const BlogList = () => {
   const [blogs, setBlogs] = useState([]);
@@ -36,6 +36,11 @@ const BlogList = () => {
     <>
       <div className="main-wrapper">
         <Breadcrumbs title="Blog List" subtitle="Blogs" />
+        <Helmet>
+          <title>CarDND Blog - Expert Tips & Guides on Car Rentals</title>
+          <meta name="description" content="Stay informed with CardND's blog. Get the latest tips, industry news, and guides to make the most of your car rental experience." />
+          <link rel="canonical" href="https://cardnd.com/blog" />
+        </Helmet>
         {/* Blog List*/}
         <div className="blog-section">
           <div className="container">

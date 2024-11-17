@@ -9,26 +9,76 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Aos from "aos";
 import { all_routes } from "../router/all_routes";
-import { Dropdown } from "primereact/dropdown";
-import { TimePicker } from "antd";
-import type { Dayjs } from "dayjs";
-import dayjs from "dayjs";
-import Lightbox from "yet-another-react-lightbox";
+// import { Dropdown } from "primereact/dropdown";
 import "yet-another-react-lightbox/styles.css";
 import { useParams } from 'react-router-dom';
-import axios from 'axios';
 import BASE_URL from '../../config';
 import axiosInstance from '../../core/services/axiosInstance';
 import { useAuth } from "../../core/context/AuthContext"; 
+import { useNavigate } from 'react-router-dom';
+import { Modal } from 'react-bootstrap';
+import axios from 'axios';
 
 const listingDetails = () => {
   const routes = all_routes;
   const { id } = useParams(); // This will get the id from the URL
   const [car, setCar] = useState(null);
+  const navigate = useNavigate(); 
+
+  const [date1, setDate1] = useState(null); // Pickup date
+  const [date2, setDate2] = useState(null); // Return date
+
+// Modal state
+  const [showModal, setShowModal] = useState(false);
+  const [modalMessage, setModalMessage] = useState('');
+
 
   // const token = localStorage.getItem('token'); // Adjust based on your auth implementation
   const { isAuthenticated } = useAuth();
 
+  const handleRentNow = async (carId) => {
+    console.log('handleRentNow called with carId:', carId);
+  
+    if (!date1 || !date2) {
+      console.log('Dates not selected');
+      setModalMessage('Please select both pickup and return dates.');
+      setShowModal(true);
+      return;
+    }
+  
+    if (date1 > date2) {
+      console.log('Invalid date range');
+      setModalMessage('Return date must be after pickup date.');
+      setShowModal(true);
+      return;
+    }
+  
+    try {
+      console.log('Checking availability...');
+      const response = await axios.get(`${BASE_URL}/api/client/check-availability/${carId}`, {
+        params: {
+          startDate: date1.toISOString(),
+          returnDate: date2.toISOString(),
+        },
+      });
+  
+      console.log('Availability response:', response.data);
+  
+      if (response.data.available) {
+        console.log('Car is available. Navigating to checkout...');
+        navigate(`/pages/booking-checkout/${carId}`);
+      } else {
+        console.log('Car is not available.');
+        setModalMessage('The car is not available for the selected dates. Please choose different dates.');
+        setShowModal(true);
+      }
+    } catch (error) {
+      console.error('Error checking car availability:', error);
+      setModalMessage('An error occurred while checking availability. Please try again later.');
+      setShowModal(true);
+    }
+  };
+  
 
 // ratting logic 
 const [ratings, setRatings] = useState({
@@ -149,88 +199,26 @@ const indexOfLastReview = currentPage * reviewsPerPage;
 const indexOfFirstReview = indexOfLastReview - reviewsPerPage;
 const currentReviews = ratingsData.slice(indexOfFirstReview, indexOfLastReview);
 
-  const [date1, setDate1] = useState(null);
+
   const bigImgSliderRef = useRef(null);
   const thumbnailSliderRef = useRef(null);
-  const [selectedLocation, setSelectedLocation] = useState(null);
-  const [selectedLocation1, setSelectedLocation1] = useState(null);
-  const [date2, setDate2] = useState(null);
+  // const [selectedLocation, setSelectedLocation] = useState(null);
+  // const [selectedLocation1, setSelectedLocation1] = useState(null);
+
 
  
 
 
-  const types = [
-    { name: " Newyork Office - 78, 10th street Laplace USA" },
-    { name: "Newyork Office - 12, 5th street USA" },
-  ];
-  const Location = [
-    { name: " Newyork Office - 78, 10th street Laplace USA" },
-    { name: "Newyork Office - 12, 5th street USA" },
-  ];
-  const onChange = (time: Dayjs, timeString: string) => {
-    console.log(time, timeString);
-  };
-  const [selectedItems, setSelectedItems] = useState(Array(10).fill(false));
-  const handleItemClick = (index: number) => {
-    setSelectedItems((prevSelectedItems) => {
-      const updatedSelectedItems = [...prevSelectedItems];
-      updatedSelectedItems[index] = !updatedSelectedItems[index];
-      return updatedSelectedItems;
-    });
-  };
-  const [open, setOpen] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const images = [
-    {
-      thumb: "assets/img/gallery/gallery-thumb-01.jpg",
-      big: "/react/template/assets/img/gallery/gallery-big-01.jpg",
-    },
-    {
-      thumb: "assets/img/gallery/gallery-thumb-02.jpg",
-      big: "/react/template/assets/img/gallery/gallery-big-02.jpg",
-    },
-    {
-      thumb: "assets/img/gallery/gallery-thumb-03.jpg",
-      big: "/react/template/assets/img/gallery/gallery-big-03.jpg",
-    },
-    {
-      thumb: "assets/img/gallery/gallery-thumb-04.jpg",
-      big: "/react/template/assets/img/gallery/gallery-big-04.jpg",
-    },
-  ];
+  // const types = [
+  //   { name: " Newyork Office - 78, 10th street Laplace USA" },
+  //   { name: "Newyork Office - 12, 5th street USA" },
+  // ];
+  // const Location = [
+  //   { name: " Newyork Office - 78, 10th street Laplace USA" },
+  //   { name: "Newyork Office - 12, 5th street USA" },
+  // ];
+
  
-  const settings = {
-    dots: false,
-    autoplay: false,
-    slidesToShow: 3,
-    speed: 500,
-    responsive: [
-      {
-        breakpoint: 992,
-        settings: {
-          slidesToShow: 3,
-        },
-      },
-      {
-        breakpoint: 800,
-        settings: {
-          slidesToShow: 3,
-        },
-      },
-      {
-        breakpoint: 776,
-        settings: {
-          slidesToShow: 2,
-        },
-      },
-      {
-        breakpoint: 567,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
-    ],
-  };
 
   useEffect(() => {
     if (bigImgSliderRef.current && thumbnailSliderRef.current) {
@@ -241,19 +229,7 @@ const currentReviews = ratingsData.slice(indexOfFirstReview, indexOfLastReview);
   useEffect(() => {
     Aos.init({ duration: 1200, once: true });
   }, []);
-  const openLightbox = (index) => {
-    setCurrentIndex(index);
-    setOpen(true);
-  };
-  // const [nav1, setNav1] = useState(null);
-  // const [nav2, setNav2] = useState(null);
-  // const sliderRef1 = useRef(null);
-  // const sliderRef2 = useRef(null);
 
-  // useEffect(() => {
-  //     setNav1(sliderRef1.current);
-  //     setNav2(sliderRef2.current);
-  // }, []);
   const slider1 = useRef(null);
   const slider2 = useRef(null);
   
@@ -278,22 +254,6 @@ const currentReviews = ratingsData.slice(indexOfFirstReview, indexOfLastReview);
   };
   
 
-// const settings2 = {
-//     dots: false,
-//     arrows: false,
-//     infinite: true,
-//     speed: 500,
-//     slidesToShow: 3,
-//     slidesToScroll: 1,
-//     focusOnSelect: true,
-//     asNavFor: nav1 , // Link to the first slider
-//     // ref: (slider: any) => (sliderRef2.current = slider), // Assign the slider ref
-   
-// };
-
-
-
-/// car fetching 
 
 
 useEffect(() => {
@@ -443,28 +403,6 @@ if (!car) {
                   )}
                 </Slider>
               </div>
-{/* <div className="slider slider-nav-thumbnails">
-  <Slider
-    {...settings2}
-    ref={slider2}
-  >
-    {car.images?.length > 0 ? (
-      car.images.map((image, index) => (
-        <div key={index}>
-          <img
-            src={`${BASE_URL}/api/uploads/${image}`}
-            alt={`Thumbnail ${index + 1}`}
-            className="img-fluid"
-          />
-        </div>
-      ))
-    ) : (
-      <div>No Thumbnails Available</div>
-    )}
-  </Slider>
-</div> */}
-
-               
               </div>
               <>
                 <div className="review-sec pb-0">
@@ -571,47 +509,10 @@ if (!car) {
                   </div>
                   <div className="description-list">
                     <p>
-                      Lorem Ipsum is simply dummy text of the printing and
-                      typesetting industry. Lorem Ipsum has been the
-                      industry`&apos;`s standard dummy text ever since the
-                      1500s, when an unknown printer took a galley of type and
-                      scrambled it to make a type specimen book. It has survived
-                      not only five centuries, but also the leap into electronic
-                      typesetting, remaining essentially unchanged.
+                    {car?.description}
                     </p>
-                    <p>
-                      It was popularised in the 1960s with the release of
-                      Letraset sheets containing Lorem Ipsum passages, and more
-                      recently with desktop publishing software like Aldus
-                      PageMaker including versions of Lorem Ipsum.It was
-                      popularised in the 1960s with the release of Letraset
-                      sheets containing Lorem Ipsum passages, and more recently
-                      with desktop publishing software like Aldus PageMaker
-                      including versions of Lorem Ipsum.
-                    </p>
-                    <p>
-                      It was popularised in the 1960s with the release of
-                      Letraset sheets containing Lorem Ipsum passages, and more
-                      recently with desktop publishing software like Aldus
-                      PageMaker including versions of Lorem Ipsum.
-                    </p>
-                    <div className="read-more">
-                      <div className="more-text">
-                        <p>
-                          It was popularised in the 1960s with the release of
-                          Letraset sheets containing Lorem Ipsum passages, and
-                          more recently with desktop publishing software like
-                          Aldus PageMaker including versions of Lorem Ipsum.It
-                          was popularised in the 1960s with the release of
-                          Letraset sheets containing Lorem Ipsum passages, and
-                          more recently with desktop publishing software like
-                          Aldus PageMaker including versions of Lorem Ipsum.
-                        </p>
-                      </div>
-                      <Link to="#" className="more-link">
-                        Show More
-                      </Link>
-                    </div>
+                    
+                    
                   </div>
                 </div>
                 {/* /Listing Section */}
@@ -683,18 +584,7 @@ if (!car) {
                             <h6>16 Km</h6>
                           </div>
                         </div>
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-6.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>Drivetrian </span>
-                            <h6>Front Wheel</h6>
-                          </div>
-                        </div>
+                        
                         <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
                           <div className="feature-img">
                             <ImageWithBasePath
@@ -719,18 +609,7 @@ if (!car) {
                             <h6> Air Condition</h6>
                           </div>
                         </div>
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-9.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>VIN </span>
-                            <h6> 45456444</h6>
-                          </div>
-                        </div>
+                       
                         <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
                           <div className="feature-img">
                             <ImageWithBasePath
@@ -743,30 +622,8 @@ if (!car) {
                             <h6> 4 Doors</h6>
                           </div>
                         </div>
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-11.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>Brake </span>
-                            <h6> ABS</h6>
-                          </div>
-                        </div>
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-12.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>Engine (Hp) </span>
-                            <h6> 3,000</h6>
-                          </div>
-                        </div>
+                        
+                      
                       </div>
                     </div>
                   </div>
@@ -867,51 +724,9 @@ if (!car) {
                   </div>
                 </div>
                 {/* /Car Features */}
-                {/* Gallery */}
-                <div className="review-sec mb-0 pb-0">
-                  <div className="review-header">
-                    <h4>Gallery</h4>
-                  </div>
-                  <div className="gallery-list">
-                    <div className="d-flex">
-                      <Lightbox
-                        open={open}
-                        close={() => setOpen(false)}
-                        slides={images.map((image) => ({ src: image.big }))}
-                        index={currentIndex}
-                        onIndexChange={(index) => setCurrentIndex(index)}
-                      />
-                      {images.map((image, index) => (
-                        <div key={index}>
-                          {" "}
-                          <ul>
-                            <li>
-                              <div className="gallery-widget">
-                                <Link
-                                  to="#"
-                                  data-fancybox="gallery"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    openLightbox(index);
-                                  }}
-                                >
-                                  <ImageWithBasePath
-                                    className="img-fluid"
-                                    alt="Image"
-                                    src={image.thumb}
-                                  />
-                                </Link>
-                              </div>
-                            </li>
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                {/* /Gallery */}
+             
                 {/* Video */}
-                <div className="review-sec mb-0">
+                {/* <div className="review-sec mb-0">
                   <div className="review-header">
                     <h4>Video</h4>
                   </div>
@@ -922,7 +737,7 @@ if (!car) {
                       height={350}
                     />
                   </div>
-                </div>
+                </div> */}
                 {/* /Video */}
                 {/* FAQ */}
                 <div className="review-sec faq-feature">
@@ -1387,20 +1202,10 @@ if (!car) {
                   </div>
                   <div className="price-list">
                     <div className="price-item">
-                      <p>Per day (8 Hours)</p>
-                      <h6>$300</h6>
+                      <p>Price Per Day </p>
+                      <h6>{car?.pricePerDay} MAD </h6>
                     </div>
-                    <div className="text-end">
-                      <Link
-                        to="#"
-                        data-bs-toggle="modal"
-                        data-bs-target="#fare_details"
-                        className="fare-link"
-                      >
-                        <i className="feather-file-text" />
-                        Fare Summary
-                      </Link>
-                    </div>
+                    
                   </div>
                 </div>
                 <div className="review-sec mt-0">
@@ -1408,85 +1213,13 @@ if (!car) {
                     <h4>Check Availability</h4>
                   </div>
                   <div className="location-content">
-                    <div className="delivery-tab">
-                      <ul className="nav">
-                        <li>
-                          <label
-                            className="booking_custom_check"
-                            data-bs-toggle="tab"
-                            data-bs-target="#delivery"
-                          >
-                            <input
-                              type="radio"
-                              name="rent_type"
-                              defaultChecked=""
-                            />
-                            <span className="booking_checkmark">
-                              <span className="checked-title">Delivery</span>
-                            </span>
-                          </label>
-                        </li>
-                        <li>
-                          <label
-                            className="booking_custom_check"
-                            data-bs-toggle="tab"
-                            data-bs-target="#pickup"
-                          >
-                            <input type="radio" name="rent_type" />
-                            <span className="booking_checkmark">
-                              <span className="checked-title">Self Pickup</span>
-                            </span>
-                          </label>
-                        </li>
-                      </ul>
-                    </div>
+                    
                     <div className="tab-content">
                       <div className="tab-pane fade active show" id="delivery">
-                        <form className="">
+                        <form onSubmit={(e) => e.preventDefault()}>
                           <ul>
-                            <li className="column-group-main">
-                              <div className="input-block">
-                                <label>Delivery Location</label>
-                                <div className="group-img">
-                                  <div className="form-wrap">
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      placeholder="45, 4th Avanue  Mark Street USA"
-                                    />
-                                    <span className="form-icon">
-                                      <i className="fa-solid fa-location-crosshairs" />
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                            </li>
-                            <li className="column-group-main">
-                              <div className="input-block">
-                                <label className="custom_check d-inline-flex location-check m-0">
-                                  <span>Return to same location</span>
-                                  <input type="checkbox" name="remeber" />
-                                  <span className="checkmark" />
-                                </label>
-                              </div>
-                            </li>
-                            <li className="column-group-main">
-                              <div className="input-block">
-                                <label>Return Location</label>
-                                <div className="group-img">
-                                  <div className="form-wrap">
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      placeholder="78, 10th street Laplace USA"
-                                    />
-                                    <span className="form-icon">
-                                      <i className="fa-solid fa-location-crosshairs" />
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                            </li>
+                            
+                          
                             <li className="column-group-main">
                               <div className="input-block m-0">
                                 <label>Pickup Date</label>
@@ -1500,35 +1233,14 @@ if (!car) {
                                         onChange={(e) => setDate1(e.value)}
                                         placeholder="04/11/2023"
                                       />
-                                      {/* <input
-                                      type="text"
-                                      className="form-control datetimepicker"
-                                      placeholder="04/11/2023"
-                                    /> */}
+                                    
                                       <span className="form-icon">
                                         <i className="fa-regular fa-calendar-days" />
                                       </span>
                                     </div>
                                   </div>
                                 </div>
-                                <div className="input-block">
-                                  <div className="group-img">
-                                    <div className="form-wrap">
-                                      <TimePicker
-                                        placeholder="11:00 AM"
-                                        className="form-control timepicker"
-                                        onChange={onChange}
-                                        defaultValue={dayjs(
-                                          "00:00:00",
-                                          "HH:mm:ss"
-                                        )}
-                                      />
-                                      <span className="form-icon">
-                                        <i className="fa-regular fa-clock" />
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
+                                
                               </div>
                             </li>
                             <li className="column-group-main">
@@ -1537,7 +1249,7 @@ if (!car) {
                                 <label>Return Date</label>
                               </div>
                               <div className="input-block-wrapp sidebar-form">
-                                <div className="input-block me-lg-2">
+                                <div className="input-block date-widget">
                                   <div className="group-img">
                                     <div className="form-wrap">
                                       <Calendar
@@ -1545,48 +1257,36 @@ if (!car) {
                                         onChange={(e) => setDate2(e.value)}
                                         placeholder="04/11/2023"
                                       />
-                                      {/* <input
-                                      type="text"
-                                      className="form-control datetimepicker"
-                                      placeholder="04/11/2023"
-                                    /> */}
+                                      
                                       <span className="form-icon">
                                         <i className="fa-regular fa-calendar-days" />
                                       </span>
                                     </div>
                                   </div>
                                 </div>
-                                <div className="input-block">
-                                  <div className="group-img">
-                                    <div className="form-wrap">
-                                      <TimePicker
-                                        placeholder="11:00 AM"
-                                        className="form-control timepicker"
-                                        onChange={onChange}
-                                        defaultValue={dayjs(
-                                          "00:00:00",
-                                          "HH:mm:ss"
-                                        )}
-                                      />
-                                      <span className="form-icon">
-                                        <i className="fa-regular fa-clock" />
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
+                                
                               </div>
                             </li>
                             <li className="column-group-last">
                               <div className="input-block mb-0">
                                 <div className="search-btn">
-                                  <Link
+                                  {/* <Link
                                     to={routes.bookingCheckout}
                                     className="btn btn-primary check-available w-100"
                                   >
                                     Book
-                                  </Link>
+                                  </Link> */}
+                                  <button
+                                    className="btn btn-primary check-available w-100"
+
+                                    
+                                    onClick={() => handleRentNow(car._id)}
+                                  >
+                                    <i className="feather icon-calendar me-2" ></i>
+                                    Rent Now
+                                  </button>
                                   <Link
-                                    to="#"
+                                    to="/contact-us"
                                     data-bs-toggle="modal"
                                     data-bs-target="#enquiry"
                                     className="btn btn-theme"
@@ -1600,97 +1300,24 @@ if (!car) {
                         </form>
                       </div>
                       <div className="tab-pane fade" id="pickup">
-                        <form className="">
+                      <div onSubmit={(e) => e.preventDefault()}>
                           <ul>
-                            <li className="column-group-main">
-                              <div className="input-block">
-                                <label>Delivery Location</label>
-                                <div className="group-img">
-                                  <Dropdown
-                                    value={selectedLocation1}
-                                    onChange={(e) =>
-                                      setSelectedLocation1(e.value)
-                                    }
-                                    options={Location}
-                                    optionLabel="name"
-                                    placeholder="Newyork Office - 78, 10th street Laplace USA"
-                                    className="w-100"
-                                  />
-                                </div>
-                              </div>
-                            </li>
-                            <li className="column-group-main">
-                              <div className="input-block">
-                                <label className="custom_check d-inline-flex location-check m-0">
-                                  <span>Return to same location</span>
-                                  <input type="checkbox" name="remeber" />
-                                  <span className="checkmark" />
-                                </label>
-                              </div>
-                            </li>
-                            <li className="column-group-main">
-                              <div className="input-block">
-                                <label>Delivery Location</label>
-                                <div className="group-img">
-                                  <Dropdown
-                                    value={selectedLocation}
-                                    onChange={(e) =>
-                                      setSelectedLocation(e.value)
-                                    }
-                                    options={types}
-                                    optionLabel="name"
-                                    placeholder="Newyork Office - 78, 10th street Laplace USA"
-                                    className="w-100"
-                                  />
-                                </div>
-                              </div>
-                            </li>
-                            <li className="column-group-main">
-                              <div className="input-block">
-                                <label>Return Location</label>
-                                <div className="group-img">
-                                  <div className="form-wrap">
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      placeholder="78, 10th street Laplace USA"
-                                    />
-                                    <span className="form-icon">
-                                      <i className="fa-solid fa-location-crosshairs" />
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                            </li>
                             <li className="column-group-main">
                               <div className="input-block m-0">
                                 <label>Pickup Date</label>
                               </div>
                               <div className="input-block-wrapp sidebar-form">
-                                <div className="input-block  me-lg-2">
+                                <div className="input-block me-lg-2">
                                   <div className="group-img">
                                     <div className="form-wrap">
-                                      <input
-                                        type="text"
-                                        className="form-control datetimepicker"
-                                        placeholder="04/11/2023"
+                                      <Calendar
+                                        value={date1}
+                                        onChange={(e) => setDate1(e.value)}
+                                        placeholder="Select Pickup Date"
+                                        minDate={new Date()}
                                       />
                                       <span className="form-icon">
                                         <i className="fa-regular fa-calendar-days" />
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div className="input-block">
-                                  <div className="group-img">
-                                    <div className="form-wrap">
-                                      <input
-                                        type="text"
-                                        className="form-control timepicker"
-                                        placeholder="11:00 AM"
-                                      />
-                                      <span className="form-icon">
-                                        <i className="fa-regular fa-clock" />
                                       </span>
                                     </div>
                                   </div>
@@ -1699,34 +1326,20 @@ if (!car) {
                             </li>
                             <li className="column-group-main">
                               <div className="input-block m-0">
-                                {" "}
                                 <label>Return Date</label>
                               </div>
                               <div className="input-block-wrapp sidebar-form">
-                                <div className="input-block me-2">
+                                <div className="input-block date-widget">
                                   <div className="group-img">
                                     <div className="form-wrap">
-                                      <input
-                                        type="text"
-                                        className="form-control datetimepicker"
-                                        placeholder="04/11/2023"
+                                      <Calendar
+                                        value={date2}
+                                        onChange={(e) => setDate2(e.value)}
+                                        placeholder="Select Return Date"
+                                        minDate={date1 || new Date()}
                                       />
                                       <span className="form-icon">
                                         <i className="fa-regular fa-calendar-days" />
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div className="input-block">
-                                  <div className="group-img">
-                                    <div className="form-wrap">
-                                      <input
-                                        type="text"
-                                        className="form-control timepicker"
-                                        placeholder="11:00 AM"
-                                      />
-                                      <span className="form-icon">
-                                        <i className="fa-regular fa-clock" />
                                       </span>
                                     </div>
                                   </div>
@@ -1736,14 +1349,16 @@ if (!car) {
                             <li className="column-group-last">
                               <div className="input-block mb-0">
                                 <div className="search-btn">
-                                  <Link
-                                    to={routes.bookingCheckout}
+                                  <button
                                     className="btn btn-primary check-available w-100"
+                                    type="button"
+                                    onClick={() => handleRentNow(car._id)}
                                   >
-                                    Book
-                                  </Link>
+                                    <i className="feather icon-calendar me-2"></i>
+                                    Rent Now
+                                  </button>
                                   <Link
-                                    to="#"
+                                    to="/contact-us"
                                     data-bs-toggle="modal"
                                     data-bs-target="#enquiry"
                                     className="btn btn-theme"
@@ -1754,68 +1369,13 @@ if (!car) {
                               </div>
                             </li>
                           </ul>
-                        </form>
+                        </div>
+
                       </div>
                     </div>
                   </div>
                 </div>
-                <div className="review-sec extra-service mt-0">
-                  <div className="review-header">
-                    <h4>Listing Owner Details</h4>
-                  </div>
-                  <div className="owner-detail">
-                    <div className="owner-img">
-                      <Link to="#">
-                        <ImageWithBasePath
-                          src="assets/img/profiles/avatar-07.jpg"
-                          alt="User"
-                        />
-                      </Link>
-                      <span className="badge-check">
-                        <ImageWithBasePath
-                          src="assets/img/icons/badge-check.svg"
-                          alt="User"
-                        />
-                      </span>
-                    </div>
-                    <div className="reviewbox-list-rating">
-                      <h5>
-                        <Link>Brooklyn Cars</Link>
-                      </h5>
-                      <p>
-                        <i className="fas fa-star filled" />
-                        <i className="fas fa-star filled" />
-                        <i className="fas fa-star filled" />
-                        <i className="fas fa-star filled" />
-                        <i className="fas fa-star filled" />
-                        <span> (5.0)</span>
-                      </p>
-                    </div>
-                  </div>
-                  <ul className="booking-list">
-                    <li>
-                      Email
-                      <span>info@example.com</span>
-                    </li>
-                    <li>
-                      Phone Number
-                      <span>+1 14XXX XXX78</span>
-                    </li>
-                    <li>
-                      Location
-                      <span>4635 Pheasant Ridge Road, City Hollywood, USA</span>
-                    </li>
-                  </ul>
-                  <div className="message-btn">
-                    <Link to="#" className="btn btn-order">
-                      Message to owner
-                    </Link>
-                    <Link to="#" className="chat-link">
-                      <i className="fa-brands fa-whatsapp" />
-                      Chat Via Whatsapp
-                    </Link>
-                  </div>
-                </div>
+               
                 <div className="review-sec share-car mt-0">
                   <div className="review-header">
                     <h4>View Car Location</h4>
@@ -1865,760 +1425,7 @@ if (!car) {
               </div>
             </div>
           </div>
-          <div className="row">
-            <div className="col-md-12">
-              <div className="details-car-grid">
-                <div className="details-slider-heading">
-                  <h3>You May be Interested in</h3>
-                </div>
-                <div className="rental-deal-slider details-car owl-carousel">
-                  <Slider {...settings}>
-                    <div className="rental-car-item">
-                      <div className="listing-item pb-0">
-                        <div className="listing-img">
-                          <Link to={routes.listingDetails}>
-                            <ImageWithBasePath
-                              src="assets/img/cars/car-03.jpg"
-                              className="img-fluid"
-                              alt="Audi"
-                            />
-                          </Link>
-                          <div
-                            className="fav-item justify-content-end"
-                            key={2}
-                            onClick={() => handleItemClick(2)}
-                          >
-                            <Link
-                              to="#"
-                              className={`fav-icon ${
-                                selectedItems[2] ? "selected" : ""
-                              }`}
-                            >
-                              <i className="feather icon-heart" />
-                            </Link>
-                          </div>
-                          <span className="featured-text">Audi</span>
-                        </div>
-                        <div className="listing-content">
-                          <div className="listing-features d-flex align-items-end justify-content-between">
-                            <div className="list-rating">
-                              <Link
-                                to="#"
-                                className="author-img"
-                              >
-                                <ImageWithBasePath
-                                  src="assets/img/profiles/avatar-03.jpg"
-                                  alt="author"
-                                />
-                              </Link>
-                              <h3 className="listing-title">
-                                <Link to={routes.listingDetails}>
-                                  Audi A3 2019 new
-                                </Link>
-                              </h3>
-                              <div className="list-rating">
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star" />
-                                <span>(4.0) 150 Reviews</span>
-                              </div>
-                            </div>
-                            <div className="list-km">
-                              <span className="km-count">
-                                <ImageWithBasePath
-                                  src="assets/img/icons/map-pin.svg"
-                                  alt="author"
-                                />
-                                3.5m
-                              </span>
-                            </div>
-                          </div>
-                          <div className="listing-details-group">
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt="Manual"
-                                  />
-                                </span>
-                                <p>Manual</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-02.svg"
-                                    alt="10 KM"
-                                  />
-                                </span>
-                                <p>10 KM</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-03.svg"
-                                    alt="Petrol"
-                                  />
-                                </span>
-                                <p>Petrol</p>
-                              </li>
-                            </ul>
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-04.svg"
-                                    alt="Power"
-                                  />
-                                </span>
-                                <p>Power</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt={2019}
-                                  />
-                                </span>
-                                <p>2019</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-06.svg"
-                                    alt="Persons"
-                                  />
-                                </span>
-                                <p>4 Persons</p>
-                              </li>
-                            </ul>
-                          </div>
-                          <div className="listing-location-details">
-                            <div className="listing-price">
-                              <span>
-                                <i className="feather-map-pin" />
-                              </span>
-                              Newyork, USA
-                            </div>
-                            <div className="listing-price">
-                              <h6>
-                                $45 <span>/ Day</span>
-                              </h6>
-                            </div>
-                          </div>
-                          <div className="listing-button">
-                            <Link
-                              to={routes.listingDetails}
-                              className="btn btn-order"
-                            >
-                              <span>
-                                <i className="feather-calendar me-2" />
-                              </span>
-                              Rent Now
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="rental-car-item">
-                      <div className="listing-item pb-0">
-                        <Link to={routes.listingDetails}>
-                          <ImageWithBasePath
-                            src="assets/img/cars/car-01.jpg"
-                            className="img-fluid"
-                            alt="Toyota"
-                          />
-                        </Link>
-                        <div className="listing-content">
-                          <div className="listing-features d-flex align-items-end justify-content-between">
-                            <div className="list-rating">
-                              <Link
-                                to="#"
-                                className="author-img"
-                              >
-                                <ImageWithBasePath
-                                  src="assets/img/profiles/avatar-04.jpg"
-                                  alt="author"
-                                />
-                              </Link>
-                              <h3 className="listing-title">
-                                <Link to={routes.listingDetails}>
-                                  Toyota Camry SE 350
-                                </Link>
-                              </h3>
-                              <div className="list-rating">
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star" />
-                                <span>(4.0) 138 Reviews</span>
-                              </div>
-                            </div>
-                            <div className="list-km">
-                              <span className="km-count">
-                                <ImageWithBasePath
-                                  src="assets/img/icons/map-pin.svg"
-                                  alt="author"
-                                />
-                                3.2m
-                              </span>
-                            </div>
-                          </div>
-                          <div className="listing-details-group">
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-01.svg"
-                                    alt="Auto"
-                                  />
-                                </span>
-                                <p>Auto</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-02.svg"
-                                    alt="10 KM"
-                                  />
-                                </span>
-                                <p>10 KM</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-03.svg"
-                                    alt="Petrol"
-                                  />
-                                </span>
-                                <p>Petrol</p>
-                              </li>
-                            </ul>
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-04.svg"
-                                    alt="Power"
-                                  />
-                                </span>
-                                <p>Power</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt={2018}
-                                  />
-                                </span>
-                                <p>2018</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-06.svg"
-                                    alt="Persons"
-                                  />
-                                </span>
-                                <p>5 Persons</p>
-                              </li>
-                            </ul>
-                          </div>
-                          <div className="listing-location-details">
-                            <div className="listing-price">
-                              <span>
-                                <i className="feather-map-pin" />
-                              </span>
-                              Washington
-                            </div>
-                            <div className="listing-price">
-                              <h6>
-                                $160 <span>/ Day</span>
-                              </h6>
-                            </div>
-                          </div>
-                          <div className="listing-button">
-                            <Link
-                              to={routes.listingDetails}
-                              className="btn btn-order"
-                            >
-                              <span>
-                                <i className="feather-calendar me-2" />
-                              </span>
-                              Rent Now
-                            </Link>
-                          </div>
-                        </div>
-                        <div className="feature-text">
-                          <span className="bg-danger">Featured</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="rental-car-item">
-                      <div className="listing-item pb-0">
-                        <div className="listing-img">
-                          <Link to={routes.listingDetails}>
-                            <ImageWithBasePath
-                              src="assets/img/cars/car-04.jpg"
-                              className="img-fluid"
-                              alt="Audi"
-                            />
-                          </Link>
-                          <div
-                            className="fav-item justify-content-end"
-                            key={3}
-                            onClick={() => handleItemClick(3)}
-                          >
-                            <Link
-                              to="#"
-                              className={`fav-icon ${
-                                selectedItems[3] ? "selected" : ""
-                              }`}
-                            >
-                              <i className="feather icon-heart" />
-                            </Link>
-                          </div>
-                          <span className="featured-text">Ferrai</span>
-                        </div>
-                        <div className="listing-content">
-                          <div className="listing-features d-flex align-items-end justify-content-between">
-                            <div className="list-rating">
-                              <Link
-                                to="#"
-                                className="author-img"
-                              >
-                                <ImageWithBasePath
-                                  src="assets/img/profiles/avatar-04.jpg"
-                                  alt="author"
-                                />
-                              </Link>
-                              <h3 className="listing-title">
-                                <Link to={routes.listingDetails}>
-                                  Ferrari 458 MM Speciale
-                                </Link>
-                              </h3>
-                              <div className="list-rating">
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star" />
-                                <span>(4.0) 160 Reviews</span>
-                              </div>
-                            </div>
-                            <div className="list-km">
-                              <span className="km-count">
-                                <ImageWithBasePath
-                                  src="assets/img/icons/map-pin.svg"
-                                  alt="author"
-                                />
-                                3.5m
-                              </span>
-                            </div>
-                          </div>
-                          <div className="listing-details-group">
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt="Manual"
-                                  />
-                                </span>
-                                <p>Manual</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-02.svg"
-                                    alt="14 KM"
-                                  />
-                                </span>
-                                <p>14 KM</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-03.svg"
-                                    alt="Diesel"
-                                  />
-                                </span>
-                                <p>Diesel</p>
-                              </li>
-                            </ul>
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-04.svg"
-                                    alt="Basic"
-                                  />
-                                </span>
-                                <p>Basic</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt={2022}
-                                  />
-                                </span>
-                                <p>2022</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-06.svg"
-                                    alt="Persons"
-                                  />
-                                </span>
-                                <p>5 Persons</p>
-                              </li>
-                            </ul>
-                          </div>
-                          <div className="listing-location-details">
-                            <div className="listing-price">
-                              <span>
-                                <i className="feather-map-pin" />
-                              </span>
-                              Newyork, USA
-                            </div>
-                            <div className="listing-price">
-                              <h6>
-                                $160 <span>/ Day</span>
-                              </h6>
-                            </div>
-                          </div>
-                          <div className="listing-button">
-                            <Link
-                              to={routes.listingDetails}
-                              className="btn btn-order"
-                            >
-                              <span>
-                                <i className="feather-calendar me-2" />
-                              </span>
-                              Rent Now
-                            </Link>
-                          </div>
-                        </div>
-                        <div className="feature-text">
-                          <span className="bg-danger">Featured</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="rental-car-item">
-                      <div className="listing-item pb-0">
-                        <div className="listing-img">
-                          <Link to={routes.listingDetails}>
-                            <ImageWithBasePath
-                              src="assets/img/cars/car-05.jpg"
-                              className="img-fluid"
-                              alt="Audi"
-                            />
-                          </Link>
-                          <div
-                            className="fav-item justify-content-end"
-                            key={4}
-                            onClick={() => handleItemClick(4)}
-                          >
-                            <Link
-                              to="#"
-                              className={`fav-icon ${
-                                selectedItems[4] ? "selected" : ""
-                              }`}
-                            >
-                              <i className="feather icon-heart" />
-                            </Link>
-                          </div>
-                          <span className="featured-text">Chevrolet</span>
-                        </div>
-                        <div className="listing-content">
-                          <div className="listing-features d-flex align-items-end justify-content-between">
-                            <div className="list-rating">
-                              <Link
-                                to="#"
-                                className="author-img"
-                              >
-                                <ImageWithBasePath
-                                  src="assets/img/profiles/avatar-05.jpg"
-                                  alt="author"
-                                />
-                              </Link>
-                              <h3 className="listing-title">
-                                <Link to={routes.listingDetails}>
-                                  2018 Chevrolet Camaro
-                                </Link>
-                              </h3>
-                              <div className="list-rating">
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <span>(5.0) 200 Reviews</span>
-                              </div>
-                            </div>
-                            <div className="list-km">
-                              <span className="km-count">
-                                <ImageWithBasePath
-                                  src="assets/img/icons/map-pin.svg"
-                                  alt="author"
-                                />
-                                4.5m
-                              </span>
-                            </div>
-                          </div>
-                          <div className="listing-details-group">
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt="Manual"
-                                  />
-                                </span>
-                                <p>Manual</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-02.svg"
-                                    alt="18 KM"
-                                  />
-                                </span>
-                                <p>18 KM</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-03.svg"
-                                    alt="Diesel"
-                                  />
-                                </span>
-                                <p>Diesel</p>
-                              </li>
-                            </ul>
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-04.svg"
-                                    alt="Power"
-                                  />
-                                </span>
-                                <p>Power</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt={2018}
-                                  />
-                                </span>
-                                <p>2018</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-06.svg"
-                                    alt="Persons"
-                                  />
-                                </span>
-                                <p>4 Persons</p>
-                              </li>
-                            </ul>
-                          </div>
-                          <div className="listing-location-details">
-                            <div className="listing-price">
-                              <span>
-                                <i className="feather-map-pin" />
-                              </span>
-                              Germany
-                            </div>
-                            <div className="listing-price">
-                              <h6>
-                                $36 <span>/ Day</span>
-                              </h6>
-                            </div>
-                          </div>
-                          <div className="listing-button">
-                            <Link
-                              to={routes.listingDetails}
-                              className="btn btn-order"
-                            >
-                              <span>
-                                <i className="feather-calendar me-2" />
-                              </span>
-                              Rent Now
-                            </Link>
-                          </div>
-                        </div>
-                        <div className="feature-text">
-                          <span className="bg-warning">Top Rated</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="rental-car-item">
-                      <div className="listing-item">
-                        <div className="listing-img">
-                          <Link to={routes.listingDetails}>
-                            <ImageWithBasePath
-                              src="assets/img/cars/car-06.jpg"
-                              className="img-fluid"
-                              alt="Audi"
-                            />
-                          </Link>
-                          <div
-                            className="fav-item justify-content-end"
-                            key={5}
-                            onClick={() => handleItemClick(5)}
-                          >
-                            <Link
-                              to="#"
-                              className={`fav-icon ${
-                                selectedItems[5] ? "selected" : ""
-                              }`}
-                            >
-                              <i className="feather icon-heart" />
-                            </Link>
-                          </div>
-                          <span className="featured-text">Acura</span>
-                        </div>
-                        <div className="listing-content">
-                          <div className="listing-features d-flex align-items-end justify-content-between">
-                            <div className="list-rating">
-                              <Link
-                                to="#"
-                                className="author-img"
-                              >
-                                <ImageWithBasePath
-                                  src="assets/img/profiles/avatar-06.jpg"
-                                  alt="author"
-                                />
-                              </Link>
-                              <h3 className="listing-title">
-                                <Link to={routes.listingDetails}>
-                                  Acura Sport Version
-                                </Link>
-                              </h3>
-                              <div className="list-rating">
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star filled" />
-                                <i className="fas fa-star" />
-                                <span>(4.0) 125 Reviews</span>
-                              </div>
-                            </div>
-                            <div className="list-km">
-                              <span className="km-count">
-                                <ImageWithBasePath
-                                  src="assets/img/icons/map-pin.svg"
-                                  alt="author"
-                                />
-                                3.2m
-                              </span>
-                            </div>
-                          </div>
-                          <div className="listing-details-group">
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-01.svg"
-                                    alt="Auto"
-                                  />
-                                </span>
-                                <p>Auto</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-02.svg"
-                                    alt="12 KM"
-                                  />
-                                </span>
-                                <p>12 KM</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-03.svg"
-                                    alt="Diesel"
-                                  />
-                                </span>
-                                <p>Diesel</p>
-                              </li>
-                            </ul>
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-04.svg"
-                                    alt="Power"
-                                  />
-                                </span>
-                                <p>Power</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt={2013}
-                                  />
-                                </span>
-                                <p>2013</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-06.svg"
-                                    alt="Persons"
-                                  />
-                                </span>
-                                <p>5 Persons</p>
-                              </li>
-                            </ul>
-                          </div>
-                          <div className="listing-location-details">
-                            <div className="listing-price">
-                              <span>
-                                <i className="feather-map-pin" />
-                              </span>
-                              Newyork, USA
-                            </div>
-                            <div className="listing-price">
-                              <h6>
-                                $30 <span>/ Day</span>
-                              </h6>
-                            </div>
-                          </div>
-                          <div className="listing-button">
-                            <Link
-                              to={routes.listingDetails}
-                              className="btn btn-order"
-                            >
-                              <span>
-                                <i className="feather-calendar me-2" />
-                              </span>
-                              Rent Now
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </Slider>
-                </div>
-              </div>
-            </div>
-          </div>
+          
         </div>
       </section>
 
@@ -2734,7 +1541,20 @@ if (!car) {
           </div>
         </div>
       </div>
+      <Modal show={showModal} onHide={() => setShowModal(false)}>
+  <Modal.Header closeButton>
+    <Modal.Title>Notification</Modal.Title>
+  </Modal.Header>
+  <Modal.Body>{modalMessage}</Modal.Body>
+  <Modal.Footer>
+    <button className="btn btn-primary" onClick={() => setShowModal(false)}>
+      Close
+    </button>
+  </Modal.Footer>
+</Modal>
+
     </div>
+    
   );
 };
 

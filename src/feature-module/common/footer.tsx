@@ -36,23 +36,17 @@ const Footer = () => {
                   <div className="col-lg-4 col-md-6">
                     {/* Footer Widget */}
                     <div className="footer-widget footer-menu">
-                      <h5 className="footer-title">About Company</h5>
+                      <h5 className="footer-title">Main Links</h5>
                       <ul>
                         <li>
-                          <Link to={routes.aboutUs}>Our Company</Link>
+                          <Link to={routes.aboutUs}>Abous Our Company</Link>
                         </li>
                         <li>
-                          <Link to="#">Shop Toyota</Link>
+                          <Link to="/contact-us">Contact Us</Link>
                         </li>
                         <li>
-                          <Link to="#">Dreamsrentals USA</Link>
-                        </li>
-                        <li>
-                          <Link to="#">Dreamsrentals Worldwide</Link>
-                        </li>
-                        <li>
-                          <Link to="#">Dreamsrental Category</Link>
-                        </li>										
+                          <Link to="/blog/blog-list">Our Blogs</Link>
+                        </li>				
                       </ul>
                     </div>
                     {/* /Footer Widget */}
@@ -60,23 +54,17 @@ const Footer = () => {
                   <div className="col-lg-4 col-md-6">
                     {/* Footer Widget */}
                     <div className="footer-widget footer-menu">
-                      <h5 className="footer-title">Vehicles Type</h5>
+                      <h5 className="footer-title">Vehicles </h5>
                       <ul>
                         <li>
-                          <Link to="#">All  Vehicles</Link>
+                          <Link to="/listings/listing-grid">All  Vehicles</Link>
                         </li>
                         <li>
-                          <Link to="#">SUVs</Link>
+                          <Link to="/listings/listing-grid">Vehicule Grid</Link>
                         </li>
                         <li>
-                          <Link to="#">Trucks</Link>
+                          <Link to="/listings/listing-list">Vehicule List</Link>
                         </li>
-                        <li>
-                          <Link to="#">Cars</Link>
-                        </li>
-                        <li>
-                          <Link to="#">Crossovers</Link>
-                        </li>								
                       </ul>
                     </div>
                     {/* /Footer Widget */}
@@ -87,20 +75,14 @@ const Footer = () => {
                       <h5 className="footer-title">Quick links</h5>
                       <ul>
                         <li>
-                          <Link to="#">My Account</Link>
+                          <Link to="/user/user-wishlist">My WishList</Link>
                         </li>
                         <li>
-                          <Link to="#">Champaigns</Link>
+                          <Link to="/user/user-reviews">My Reviews</Link>
                         </li>
                         <li>
-                          <Link to="#">Dreamsrental Dealers</Link>
+                          <Link to="/user/user-bookings">My Bookings</Link>
                         </li>
-                        <li>
-                          <Link to="#">Deals and Incentive</Link>
-                        </li>
-                        <li>
-                          <Link to="#">Financial Services</Link>
-                        </li>								
                       </ul>
                     </div>
                     {/* /Footer Widget */}
@@ -114,13 +96,13 @@ const Footer = () => {
                     <div className="footer-address">											
                       <span><i className="feather icon-phone-call" /></span>
                       <div className="addr-info">
-                        <Link to="tel:+1(888)7601940">+ 1 (888) 760 1940</Link>
+                        <Link to="tel:+1(888)7601940">+ 212 708-129950</Link>
                       </div>
                     </div>
                     <div className="footer-address">
                       <span><i className="feather icon-mail" /></span>
                       <div className="addr-info">
-                        <Link to="mailto:support@example.com">support@example.com</Link>
+                        <Link to="mailto:contact@openlluna.com">contact@openlluna.com</Link>
                       </div>
                     </div>
                     <div className="update-form">
@@ -138,9 +120,6 @@ const Footer = () => {
                       </li>
                       <li>
                         <Link to="#"><i className="fab fa-instagram fi-icon" /></Link>
-                      </li>
-                      <li>
-                        <Link to="#"><i className="fab fa-behance fi-icon" /></Link>
                       </li>
                       <li>
                         <Link to="#"><i className="fab fa-twitter fi-icon" /> </Link>
@@ -164,7 +143,7 @@ const Footer = () => {
               <div className="row align-items-center">
                 <div className="col-md-6">
                   <div className="copyright-text">
-                    <p>© 2024 Dreams Rent. All Rights Reserved.</p>
+                    <p>© 2024 CARDND  All Rights Reserved Made by <a href="https://openlluna.com/"  target="_blank" rel="noopener noreferrer">OPEN LLUNA</a>.</p>
                   </div>
                 </div>
                 <div className="col-md-6">
