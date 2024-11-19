@@ -77,6 +77,7 @@ const AllRoutes = () => {
           ))}
         </Route>
         <Route path="/sitemap.xml" element={<Navigate to="/sitemap.xml" replace />} />
+        <Route path="/robots.txt" element={<Navigate to="/robots.txt" replace />} />
           
       </Routes>
 

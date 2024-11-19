@@ -255,7 +255,7 @@ const handleWishlistClick = async (carId) => {
           </div>
           {/* /Heading title */}
           {/* car logos  */}
-          <div className="row justify-content-center">
+          {/* <div className="row justify-content-center">
             <div className="col-lg-12" data-aos="fade-down">
               <div className="listing-tabs-group">
                 <ul className="nav listing-buttons gap-3" data-bs-tabs="tabs">
@@ -333,7 +333,7 @@ const handleWishlistClick = async (carId) => {
                 </ul>
               </div>
             </div>
-          </div>
+          </div> */}
           {/* car logos  end  */}
 
           <div className="tab-content">
@@ -1197,15 +1197,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqOne"
                   aria-expanded="true"
                 >
-                  How old do I need to be to rent a car?
+                  How to book a car in Morocco?
                 </Link>
               </h4>
               <div id="faqOne" className="card-collapse collapse show">
                 <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                  do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                  Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris nisi ut aliquip ex ea commodo consequat.
+                Booking a car in Morocco is easy. Choose your car type, duration, compare prices, book with your preferred supplier, provide the required documents, sign the rental agreement, notify the pick up date and you’re done. Understand the car rental process, bring valid license, travel insurance, valid credit card to pay at gas stations and drive to different locations at fixed speed limits.
                 </p>
               </div>
             </div>
@@ -1217,15 +1214,46 @@ const handleWishlistClick = async (carId) => {
                   to="#faqTwo"
                   aria-expanded="false"
                 >
-                  What documents do I need to rent a car?
+             Can I change, extend or cancel my booking?
                 </Link>
               </h4>
               <div id="faqTwo" className="card-collapse collapse">
                 <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                  do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                  Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris nisi ut aliquip ex ea commodo consequat.
+                Yes, you can change, extend or cancel your booking, according to the car rental company’s terms and conditions you booked with. Please read the terms carefully before booking.
+                </p>
+              </div>
+            </div>
+            <div className="faq-card bg-white" data-aos="fade-down">
+              <h4 className="faq-title">
+                <Link
+                  className="collapsed"
+                  data-bs-toggle="collapse"
+                  to="#faqTwo"
+                  aria-expanded="false"
+                >
+          Is it safe to book a car in Morocco?
+                </Link>
+              </h4>
+              <div id="faqTwo" className="card-collapse collapse">
+                <p>
+                Yes, it’s safe to book a car in Morocco. But as with any travel destination, be cautious and secure your belongings, be aware of your surroundings. Follow local traffic rules and regulations.
+                </p>
+              </div>
+            </div>
+            <div className="faq-card bg-white" data-aos="fade-down">
+              <h4 className="faq-title">
+                <Link
+                  className="collapsed"
+                  data-bs-toggle="collapse"
+                  to="#faqTwo"
+                  aria-expanded="false"
+                >
+                How much?
+                </Link>
+              </h4>
+              <div id="faqTwo" className="card-collapse collapse">
+                <p>
+                The price to rent a car in Morocco depends on the car type, duration and location. But you can compare prices on our website and find the best offer.
                 </p>
               </div>
             </div>
@@ -1237,15 +1265,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqThree"
                   aria-expanded="false"
                 >
-                  What types of vehicles are available for rent?
+                  How old do I have to be to book a car in Morocco?
                 </Link>
               </h4>
               <div id="faqThree" className="card-collapse collapse">
                 <p>
-                  We offer a diverse fleet of vehicles to suit every need,
-                  including compact cars, sedans, SUVs and luxury vehicles. You
-                  can browse our selection online or contact us for assistance
-                  in choosing the right vehicle for you
+                In Morocco, you must be at least 21 years old to book a car. Some suppliers require 23. Check the car rental requirements for each company before booking. Understand the rental process, traffic rules and get ready to drive through the atlas mountains, sand dunes in a luxury car. International driving license may not be required.
                 </p>
               </div>
             </div>
@@ -1257,15 +1282,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqFour"
                   aria-expanded="false"
                 >
-                  Can I rent a car with a debit card?
+                 What kind of vehicle to choose for Morocco?
                 </Link>
               </h4>
               <div id="faqFour" className="card-collapse collapse">
                 <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                  do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                  Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris nisi ut aliquip ex ea commodo consequat.
+                Think about your travel needs and choose the right size vehicle to fit your group when traveling in Morocco. If your trip is a family holiday and space for luggage is a problem, consider renting a 7 seater or a van.
                 </p>
               </div>
             </div>
@@ -1277,15 +1299,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqFive"
                   aria-expanded="false"
                 >
-                  What is your fuel policy?
+                  Where can I buy additional insurance to reduce the excess?
                 </Link>
               </h4>
               <div id="faqFive" className="card-collapse collapse">
                 <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                  do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                  Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris nisi ut aliquip ex ea commodo consequat.
+                During the booking process you can buy additional insurance from us. You will have no personal risk. Please note that this insurance does not remove or reduce the security deposit that will be held on your credit card during the rental period.
                 </p>
               </div>
             </div>
@@ -1297,15 +1316,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqSix"
                   aria-expanded="false"
                 >
-                  Can I add additional drivers to my rental agreement?
+                What is collision damage waiver?
                 </Link>
               </h4>
               <div id="faqSix" className="card-collapse collapse">
                 <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                  do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                  Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris nisi ut aliquip ex ea commodo consequat.
+                If the loss or damage to the vehicle is not the driver or renter’s fault, the collision damage waiver/loss damage waiver with excess limits the customer’s liability.
                 </p>
               </div>
             </div>
@@ -1317,15 +1333,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqSeven"
                   aria-expanded="false"
                 >
-                  What happens if I return the car late?
+              How do I pay for my booking?
                 </Link>
               </h4>
               <div id="faqSeven" className="card-collapse collapse">
                 <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                  do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                  Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris nisi ut aliquip ex ea commodo consequat.
+                For online payments we accept Visa, Mastercard, American Express. Please note that the local supplier will ask you to leave a security deposit for the car when you pick up the car. This will show as a small amount (Excess + VAT) on the primary driver’s credit card as a block.
                 </p>
               </div>
             </div>

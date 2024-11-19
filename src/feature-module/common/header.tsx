@@ -23,6 +23,13 @@ const Header = () => {
     setMobileSubmenu(!mobileSubmenu);
   };
 
+  const [activeMenu, setActiveMenu] = useState("");
+
+  const handleMenuClick = (menuName) => {
+    setActiveMenu(menuName);
+    mobileSubmenus(); // Call the function if needed
+  };
+
 
     // Destructure the authentication state and methods
     const { isAuthenticated, client, logout } = useAuth();
@@ -83,9 +90,10 @@ const Header = () => {
               </div>
               <ul className="main-nav">
                 <li
-                  className={`has-submenu ${location.pathname.includes("index") ? "active" : ""}`}
+                  // className={`has-submenu ${location.pathname.includes("") ? "active" : ""}`}
+                  className={`has-submenu ${activeMenu === "Home" ? "active" : ""}`}
                 >
-                  <Link to={routes.homeOne} onClick={mobileSubmenus}>
+                  <Link to={routes.homeOne} onClick={handleMenuClick}>
                     Home 
                     
                   </Link>

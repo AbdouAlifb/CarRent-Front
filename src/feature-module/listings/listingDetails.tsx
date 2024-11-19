@@ -753,16 +753,12 @@ if (!car) {
                           to="#faqOne"
                           aria-expanded="false"
                         >
-                          How old do I need to be to rent a car?
+                       What are the speed limits in Morocco?
                         </Link>
                       </h4>
                       <div id="faqOne" className="card-collapse collapse">
                         <p>
-                          We offer a diverse fleet of vehicles to suit every
-                          need, including compact cars, sedans, SUVs and luxury
-                          vehicles. You can browse our selection online or
-                          contact us for assistance in choosing the right
-                          vehicle for you
+                        While driving urban areas, you are required to abide by the speed limit of 60 km/h whereas the speed limit outside the urban areas is 100 km/h. On highways, the speed limit is generally around 120 km/h
                         </p>
                       </div>
                     </div>
@@ -774,16 +770,13 @@ if (!car) {
                           to="#faqTwo"
                           aria-expanded="false"
                         >
-                          What documents do I need to rent a car?
+                          Do I need an International Driving Permit (IDP) to rent a car in Morocco?
+
                         </Link>
                       </h4>
                       <div id="faqTwo" className="card-collapse collapse">
                         <p>
-                          We offer a diverse fleet of vehicles to suit every
-                          need, including compact cars, sedans, SUVs and luxury
-                          vehicles. You can browse our selection online or
-                          contact us for assistance in choosing the right
-                          vehicle for you
+                        To rent a car in Morocco, you will need an International Driving Permit only if your driver’s license is in a non-roman alphabet.
                         </p>
                       </div>
                     </div>
@@ -816,16 +809,12 @@ if (!car) {
                           to="#faqFour"
                           aria-expanded="false"
                         >
-                          Can I rent a car with a debit card?
+                        Can I rent this car with a new driving license in Casablanca?
                         </Link>
                       </h4>
                       <div id="faqFour" className="card-collapse collapse">
                         <p>
-                          We offer a diverse fleet of vehicles to suit every
-                          need, including compact cars, sedans, SUVs and luxury
-                          vehicles. You can browse our selection online or
-                          contact us for assistance in choosing the right
-                          vehicle for you
+                        If you have a new driving license that &apos s less than six months old, please check with the car rental agent as the requirement varies based on the insurance policy of the respective car. Some are available for new driving license holders at a higher security deposit amount, with limited insurance coverage and liable for higher excess fee while others are only available with older licenses.
                         </p>
                       </div>
                     </div>
