@@ -1,4 +1,17 @@
 // src/core/services/authService.ts
+// This AuthService class provides methods for user authentication, including registration, login, 
+// password recovery, and session management. It uses axios for making HTTP requests to a backend API 
+// for handling authentication-related operations. The service stores the JWT token and user information 
+// in local storage to manage the user's session. Methods include:
+// - register: Registers a new client and stores the session.
+// - login: Authenticates an existing client and stores the session.
+// - forgotPassword: Sends a password reset request for the specified email.
+// - resetPassword: Resets the password using a client ID, token, and new password.
+// - logout: Logs out the client by clearing the session.
+// - setSession: Manages the JWT token in local storage and axios headers.
+// - setUser: Stores the client information in local storage.
+// - getUser: Retrieves the stored client information.
+// - removeUser: Removes the stored client information from local storage.
 import axios from 'axios';
 import BASE_URL from '../../config';
 import localStorageService from './localStorageService';

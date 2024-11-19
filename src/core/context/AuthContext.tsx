@@ -1,4 +1,9 @@
 // src/core/context/AuthContext.tsx
+// This file defines an AuthContext for managing user authentication state in a React application.
+// It provides methods for logging in, registering, and logging out users, along with storing 
+// the authenticated client's information. The AuthProvider component initializes the authentication 
+// state based on stored data and provides the authentication context to its children. 
+// A custom hook, `useAuth`, is also exported for easy access to the authentication context 
 import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
 import AuthService from '../services/authService'; // Adjust the import path if necessary
 
