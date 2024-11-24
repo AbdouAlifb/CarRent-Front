@@ -3,8 +3,8 @@
 export const all_routes = {
   // home routes
   homeOne: "/",
-  homeTwo: "/index-2",
-  homeThree: "/index-3",
+  homeTwo: "/Yacht",
+  homeThree: "/Motors",
 
   agency:"/agency",
 

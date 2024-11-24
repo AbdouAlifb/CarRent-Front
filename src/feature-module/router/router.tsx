@@ -44,8 +44,6 @@ const AllRoutes = () => {
    
 
       <Routes>
-        
-        
         <Route path="/" element={<HeaderLayout />}>
         {publicRoutes.map((route, idx) => (
           <Route path={route.path} element={route.element} key={idx} />

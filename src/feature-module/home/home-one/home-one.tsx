@@ -172,6 +172,20 @@ const handleWishlistClick = async (carId) => {
    
   };
   
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  const fetchCategories = async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/api/categories`);
+      setCategories(response.data);
+    } catch (error) {
+      console.error("Error fetching categories!", error);
+    }
+  };
 
 
   useEffect(() => {
@@ -244,7 +258,43 @@ const handleWishlistClick = async (carId) => {
         <SearchSection />
     
       </div>
-        
+      <section className="section popular-services popular-explore">
+      <div className="container">
+          <div className="section-heading" data-aos="fade-down">
+                <h2>Explore Our Cars Categories </h2>
+          </div>
+              <div className="row yacht-category-lists">
+              {categories.map((category) => (
+                <div key={category.id} className="custom-col">
+                  <div className="yacht-cat-grid">
+                    <div className="yatch-card-img">
+                      <Link to={routes.listingGrid}>
+                        {category.image && (
+                          <img
+                            src={`${BASE_URL}/${category.image}`}
+                            alt={category.name}
+                            className="img-fluid"
+                          />
+                        )}
+                      </Link>
+                    </div>
+                    <div className="card-content d-flex align-items-center justify-content-between">
+                      <div>
+                        <h4>
+                          <Link to={routes.listingGrid}>{category.name}</Link>
+                        </h4>
+                      </div>
+                      <Link to={routes.listingGrid} className="arrow-right">
+                        <i className="bx bx-right-arrow-alt" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              
+            </div>
+          </div>
+          </section>
       {/* Popular Services */}
       <section className="section popular-services popular-explore">
         <div className="container">

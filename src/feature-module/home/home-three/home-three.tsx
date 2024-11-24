@@ -4,13 +4,14 @@ import "slick-carousel/slick/slick-theme.css";
 import Slider from "react-slick";
 import ImageWithBasePath from "../../../core/data/img/ImageWithBasePath";
 import FooterThree from "./footer-three";
-import HeaderThree from "./header-three";
+// import HeaderThree from "./header-three";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import { Link } from "react-router-dom";
 import { all_routes } from "../../router/all_routes";
 import { Dropdown } from "primereact/dropdown";
 import CountUp from "react-countup";
+import Header from "../../common/header";
 
 const HomeThree = () => {
   const routes = all_routes;
@@ -186,7 +187,7 @@ const HomeThree = () => {
   }, []);
   return (
     <div className=" home-three">
-      <HeaderThree />
+      <Header />
       <>
         {/* Banner */}
         <section className="banner-section banner-slider">
