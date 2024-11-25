@@ -1,10 +1,13 @@
-import React, { useState } from "react";
+import React, { useState ,useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { useDispatch, useSelector } from "react-redux";
 import { set_is_mobile_sidebar } from "../../core/data/redux/action";
 import { useAuth } from "../../core/context/AuthContext"; 
+import axios from 'axios';
+import BASE_URL from '../../config';
+
 const Header = () => {
   const routes = all_routes;
   const location = useLocation();
@@ -41,6 +44,21 @@ const Header = () => {
     };
   
 
+    const [categories, setCategories] = useState([]);
+
+    useEffect(() => {
+      fetchCategories();
+    }, []);
+  
+    const fetchCategories = async () => {
+      try {
+        const response = await axios.get(`${BASE_URL}/api/categories`);
+        console.log('Categories response:', response.data);
+        setCategories(response.data);
+      } catch (error) {
+        console.error("Error fetching categories!", error);
+      }
+    };
   return (
     <>
       <header className="header">
@@ -99,15 +117,46 @@ const Header = () => {
                   </Link>
                   
                 </li>
-                <li
+                {/* <li
                   className={`has-submenu ${location.pathname.includes("listing") ? "active" : ""}`}
                 >
                   <Link to={routes.listingGrid}>
-                    Listings 
+                    Listings  <i className="fas fa-chevron-down" />
                   </Link>
                   
+                </li> */}
+                <li
+                  className={`has-submenu ${location.pathname.includes("listing") ? "active" : ""}`}
+                >
+                  <Link to="#">
+                    Listings <i className="fas fa-chevron-down" />
+                  </Link>
+                  <ul className="submenu">
+                    <li
+                      className={
+                        location.pathname.includes(routes.listingGrid)
+                          ? "active"
+                          : ""
+                      }
+                    >
+                      <Link to={routes.listingGrid}>All Listing</Link>
+                    </li>
+                    {categories.map((category) => (
+
+                    <li key={category.id} 
+                      className={
+                        location.pathname.includes(routes.listingList)
+                          ? "active"
+                          : ""
+                      }
+                    >
+
+                      <Link to={`${routes.listingGrid}/${category.slug}`}>{category?.name}</Link>
+                    </li>
+                       ))}
+                     
+                  </ul>
                 </li>
-              
                 <li
                   className={`has-submenu ${location.pathname.includes("pages") ? "active" : ""}`}
                 >

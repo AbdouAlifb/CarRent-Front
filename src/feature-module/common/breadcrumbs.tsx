@@ -12,7 +12,7 @@ const Breadcrumbs = (props: breadcrumbs) => {
     location.pathname.startsWith(all_routes.listingDetails) ||
     location.pathname.startsWith(all_routes.agency) ||
     location.pathname === agencyPattern||
-    location.pathname === routes.listingGrid ||
+    location.pathname.startsWith(all_routes.listingGrid) ||
     location.pathname === routes.listingList ||
     location.pathname === routes.listingMap ||
     location.pathname === routes.booking ||

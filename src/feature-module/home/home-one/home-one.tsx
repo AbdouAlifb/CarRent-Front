@@ -268,7 +268,7 @@ const handleWishlistClick = async (carId) => {
                 <div key={category.id} className="custom-col">
                   <div className="yacht-cat-grid">
                     <div className="yatch-card-img">
-                      <Link to={routes.listingGrid}>
+                      <Link to={`${routes.listingGrid}/${category.slug}`}>
                         {category.image && (
                           <img
                             src={`${BASE_URL}/${category.image}`}
@@ -281,7 +281,7 @@ const handleWishlistClick = async (carId) => {
                     <div className="card-content d-flex align-items-center justify-content-between">
                       <div>
                         <h4>
-                          <Link to={routes.listingGrid}>{category.name}</Link>
+                          <Link to={`${routes.listingGrid}/${category.slug}`}>{category.name}</Link>
                         </h4>
                       </div>
                       <Link to={routes.listingGrid} className="arrow-right">
@@ -431,15 +431,7 @@ const handleWishlistClick = async (carId) => {
                         <div className="listing-content">
                           <div className="listing-features d-flex align-items-end justify-content-between">
                             <div className="list-rating">
-                              <Link
-                                to="#"
-                                className="author-img"
-                              >
-                                <ImageWithBasePath
-                                  src="assets/img/profiles/avatar-03.jpg"
-                                  alt="author"
-                                />
-                              </Link>
+                             
                               <h3 className="listing-title">
                                 <Link to={routes.listingDetails}>
                                 {car.name}

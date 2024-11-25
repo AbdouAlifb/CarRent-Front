@@ -15,7 +15,7 @@ import './../src/index.css'
 import '../src/style/icons/boxicons/css/boxicons.min.css'
 import { base_path } from "./environment";
 import { AuthProvider } from './core/context/AuthContext';
-
+import ScrollToTop from './ScrollToTop';
 import { ReservationProvider } from './feature-module/booking/ReservationContext';
 const rootElement = document.getElementById('root');
 if (rootElement) {
@@ -27,7 +27,9 @@ if (rootElement) {
           <ReservationProvider>
             <BrowserRouter basename={base_path}>
               
+            <ScrollToTop>
                 <Feature />
+              </ScrollToTop>
             </BrowserRouter>
           </ReservationProvider>
 

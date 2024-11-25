@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // or useNavigate if using react-router-dom v6
 import { Calendar } from 'primereact/calendar';
 import { toast } from 'react-toastify';
-
+// import './style.css';
 const SearchSection = () => {
   const [city, setCity] = useState('');
   const [date1, setDate1] = useState(null);
@@ -106,27 +106,32 @@ const SearchSection = () => {
             <li className="column-group-main">
               <div className="input-block">
                 <label>Pickup Date</label>
-                <div className="group-img">
+                <div className="group-img"
+               >
                   <Calendar
                     value={date1}
                     onChange={(e) => setDate1(e.value)}
                     placeholder="Select Pickup Date"
+                    style={{ width: '100%' }} 
                     minDate={new Date()}
                   />
-                  <span>
+                  <span >
                     <i className="feather icon-calendar"></i>
                   </span>
                 </div>
               </div>
             </li>
+            
             <li className="column-group-main">
               <div className="input-block">
                 <label>Return Date</label>
-                <div className="group-img">
+                <div className="group-img" style={{ width: '100%' }} >
                   <Calendar
                     value={date2}
                     onChange={(e) => setDate2(e.value)}
                     placeholder="Select Return Date"
+                    style={{ width: '100%' }}
+                    inputStyle={{ width: '100%' }} 
                     minDate={date1 || new Date()}
                   />
                   <span>

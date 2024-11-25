@@ -103,6 +103,8 @@
         }
         input {
             background: $__light__hash;
+            width: 100%; 
+            box-sizing: border-box; 
             @include margin-padding(null, 12px 13px 12px 36px);
             color: $__gray_light;
                 @include respond-below(custom991) {
@@ -203,6 +205,19 @@
         @extend %display-flex-center;
         @include respond-below(custom767) {
             display: block;
+        }
+    }
+    .p-calendar {
+        width: 100%;
+    }
+    .p-calendar .p-inputtext {
+        background: $__light__hash;
+        width: 100%; 
+        box-sizing: border-box; 
+        padding: 12px 13px 12px 36px;
+        color: $__gray_light;
+        @include respond-below(custom991) {
+            padding: 10px 10px 10px 35px;
         }
     }
 }  

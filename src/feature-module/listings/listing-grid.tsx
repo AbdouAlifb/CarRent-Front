@@ -15,7 +15,7 @@ import BASE_URL from '../../config';
 import { toast, ToastContainer } from 'react-toastify';
 import axios from 'axios';
 import SearchSection from "../common/search";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate , useParams } from 'react-router-dom';
 import { useAuth } from '../../core/context/AuthContext';
   import { useLocation } from 'react-router-dom';
 const ListingGrid = () => {
@@ -23,7 +23,7 @@ const ListingGrid = () => {
   const routes = all_routes;  
   const [hoveredPage, setHoveredPage] = useState<number | null>(null);
   // const [selectedNumber, setSelectedNumber] = useState(null);
-const { isAuthenticated } = useAuth(); 
+  const { isAuthenticated } = useAuth(); 
   const [currentPage, setCurrentPage] = useState(1);
   const [carsPerPage, setCarsPerPage] = useState(5);
   const [totalPages, setTotalPages] = useState(1);
@@ -33,7 +33,7 @@ const { isAuthenticated } = useAuth();
   const [selectedFuelType, setSelectedFuelType] = useState('');
   const [minPrice] = useState('');
   const [maxPrice] = useState('');
-
+  const { categorySlug } = useParams();
   
 
 const location = useLocation();
@@ -47,13 +47,17 @@ const [cars, setCars] = useState([]);
 useEffect(() => {
   if (city) {
     fetchAvailableCars(city, startDate, returnDate);
-  } else {
+  }else if (categorySlug) {
+    fetchCarsByCategory(categorySlug);
+  }
+  else {
     fetchAllCars();
   }
 }, [
   city,
   startDate,
   returnDate,
+  categorySlug,
   currentPage,
   carsPerPage,
   selectedSort,
@@ -90,6 +94,29 @@ const fetchAvailableCars = async (city, startDate, returnDate) => {
     setTotalPages(response.data.totalPages);
   } catch (error) {
     toast.error('Error fetching available cars');
+  }
+};
+// fetch cars by category slog parametre 
+
+
+
+const fetchCarsByCategory = async (categorySlug) => {
+  try {
+    const params = {
+      page: currentPage,
+      limit: carsPerPage,
+      sortBy: selectedSort,
+      order: sortOrder,
+      ...(selectedFuelType && { fuelType: selectedFuelType }),
+      ...(minPrice && { minPrice }),
+      ...(maxPrice && { maxPrice }),
+    };
+
+    const response = await axios.get(`${BASE_URL}/api/category/${categorySlug}`, { params });
+    setCars(response.data.cars);
+    setTotalPages(response.data.totalPages);
+  } catch (error) {
+    toast.error('Error fetching cars by category');
   }
 };
 
@@ -670,7 +697,7 @@ const handleWishlistClick = async (carId) => {
             <div className="col-lg-9">
               <div className="row">
                 {/*  car card  */}
-                {cars.length > 0 ? (  
+                {cars && cars.length > 0 ? (  
                   cars.map((car) => (
                 <div   key={car._id}className="col-xxl-4 col-lg-6 col-md-6 col-12">
                
@@ -713,12 +740,7 @@ const handleWishlistClick = async (carId) => {
                     <div className="listing-content">
                       <div className="listing-features d-flex align-items-end justify-content-between">
                         <div className="list-rating">
-                          <Link to="#" className="author-img">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-04.jpg"
-                              alt="author"
-                            />
-                          </Link>
+                        
                           <h3 className="listing-title">
                             <Link to={routes.listingDetails}>
                               {car.name}

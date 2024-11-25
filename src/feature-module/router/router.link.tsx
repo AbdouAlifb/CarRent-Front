@@ -92,8 +92,12 @@ export const publicRoutes = [
 ];
 
 export const listingroutes = [
+  // {
+  //   path: routes.listingGrid,
+  //   element: <ListingGrid />,
+  // },
   {
-    path: routes.listingGrid,
+    path: `${routes.listingGrid}/:categorySlug?`, // Accept categorySlug as an optional parameter
     element: <ListingGrid />,
   },
   {
