@@ -1,0 +1,62 @@
+{
+    "nav":{
+        "home": "Home",
+        "listings": "Listings",
+        "allListings":"All Listings",
+        "aboutUs": "About Us",
+        "blog": "Blog",
+        "contact": "Contact",
+        "signUp": "Sign Up",
+        "signIn": "Sign In",
+        "wishlist": "Wishlist",
+        "dashboard": "Dashboard",
+        "reviews": "Reviews",
+        "messages": "Messages",
+        "logout": "Logout"
+    },
+    "contact": {
+      "title": "Contact us",
+      "successMessage": "Message sent successfully!",
+      "errorMessage": "Failed to send message.",
+      "formTitle": "Get in touch!",
+      "name": "Name",
+      "email": "Email Address",
+      "subject": "Subject",
+      "comments": "Comments",
+      "sending": "Sending...",
+      "sendButton": "Send Enquiry",
+      "pageTitle": "Contact CarDND - Get Support and Rental Assistance Now",
+      "pageDescription": "Need assistance with your car rental? Contact CardND for fast support and expert help with your rental queries and reservations.",
+      "contactData": [
+        {
+          "type": "phone",
+          "icon": "feather icon-phone-call",
+          "title": "Phone Number",
+          "link": "tel:(212)-708-129950",
+          "text": "(212)-708-129950"
+        },
+        {
+          "type": "email",
+          "icon": "feather icon-mail",
+          "title": "Email Address",
+          "link": "mailto:contact@openlluna.com",
+          "text": "contact@openlluna.com"
+        },
+        {
+          "type": "location",
+          "icon": "feather icon-map-pin",
+          "title": "Location",
+          "link": "#",
+          "text": "192 Mhamid, Marrakech, Morocco"
+        },
+        {
+          "type": "hours",
+          "icon": "feather icon-clock",
+          "title": "Opening Hours",
+          "link": "#",
+          "text": "Mon - Sat (10:00 AM - 05:30 PM)"
+        }
+      ]
+    }
+  }
+  

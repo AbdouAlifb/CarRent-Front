@@ -1,0 +1,61 @@
+{
+    "nav": {
+        "home": "Accueil",
+        "listings": "Annonces",
+        "allListings":"Toutes les annonces",
+        "aboutUs": "À propos de nous",
+        "blog": "Blog",
+        "contact": "Contact",
+        "signUp": "S'inscrire",
+        "signIn": "Se connecter",
+        "wishlist": "Liste de souhaits",
+        "dashboard": "Tableau de bord",
+        "reviews": "Avis",
+        "messages": "Messages",
+        "logout": "Se déconnecter"
+    },
+    "contact": {
+        "title": "Contactez-nous",
+        "successMessage": "Message envoyé avec succès !",
+        "errorMessage": "Échec de l'envoi du message.",
+        "formTitle": "Prenez contact avec nous !",
+        "name": "Nom",
+        "email": "Adresse email",
+        "subject": "Sujet",
+        "comments": "Commentaires",
+        "sending": "Envoi...",
+        "sendButton": "Envoyer la demande",
+        "pageTitle": "Contactez CarDND - Obtenez de l'assistance pour votre location de voiture maintenant",
+        "pageDescription": "Vous avez besoin d'aide pour votre location de voiture ? Contactez CardND pour un support rapide et une aide experte pour vos demandes et réservations.",
+        "contactData": [
+            {
+                "type": "phone",
+                "icon": "feather icon-phone-call",
+                "title": "Numéro de téléphone",
+                "link": "tel:(212)-708-129950",
+                "text": "(212)-708-129950"
+            },
+            {
+                "type": "email",
+                "icon": "feather icon-mail",
+                "title": "Adresse e-mail",
+                "link": "mailto:contact@openlluna.com",
+                "text": "contact@openlluna.com"
+            },
+            {
+                "type": "location",
+                "icon": "feather icon-map-pin",
+                "title": "Emplacement",
+                "link": "#",
+                "text": "192 Mhamid, Marrakech, Maroc"
+            },
+            {
+                "type": "hours",
+                "icon": "feather icon-clock",
+                "title": "Heures d'ouverture",
+                "link": "#",
+                "text": "Lun - Sam (10h00 - 17h30)"
+            }
+        ]
+    }
+}

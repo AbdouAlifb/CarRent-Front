@@ -2,18 +2,21 @@ import React, { useEffect , useState} from "react";
 import Breadcrumbs from "../common/breadcrumbs";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import { useSelector } from "react-redux";
-import { ContactUs } from "../../core/data/interface/interface";
+// import { useSelector } from "react-redux";
+// import { ContactUs } from "../../core/data/interface/interface";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
-import { Link } from "react-router-dom";
+// import { Link } from "react-router-dom";
 import Header from "../common/header";
 import { toast, ToastContainer } from "react-toastify";
 import axios from 'axios';
 import BASE_URL from '../../config';
 import 'react-toastify/dist/ReactToastify.css';
 import { Helmet } from 'react-helmet';
+import { useLanguage } from "../../core/context/LanguageContext";
+
 const Contact = () => {
-  const data = useSelector((state: ContactUs) => state.contactdata);
+  // const data = useSelector((state: ContactUs) => state.contactdata);
+  const { translations } = useLanguage(); 
 
   useEffect(() => {
     AOS.init({ duration: 1200, once: true });
@@ -53,36 +56,28 @@ const Contact = () => {
   return (
     <div className="main-wrapper">
       <Header />
-      <Breadcrumbs title="Contact us" subtitle="Pages" />
+      <Breadcrumbs title={translations.contact.title} subtitle="Pages" />
       <ToastContainer />
       <Helmet>
-        <title>Contact CarDND - Get Support and Rental Assistance Now</title>
-        <meta name="description" content="Need assistance with your car rental? Contact CardND for fast support and expert help with your rental queries and reservations." />
+        {/* <title>Contact CarDND - Get Support and Rental Assistance Now</title> */}
+        <title>{translations.contact.pageTitle}</title>
+
+        <meta name="description" content={translations.contact.description} />
         <link rel="canonical" href="https://cardnd.com/contact-us" />
       </Helmet>
       <section className="contact-section">
         <div className="container">
           <div className="contact-info-area">
             <div className="row">
-              {data.map((info: ContactUs, index: number) => (
-                <div
-                  key={index}
-                  className="col-lg-3 col-md-6 col-12 d-flex"
-                  data-aos="fade-down"
-                  data-aos-duration={1200}
-                  data-aos-delay="0.1"
-                >
-                  <div className="single-contact-info flex-fill">
-                    <span>
-                      <i className={info.icon} />
-                    </span>
+            {translations.contact.contactData.map((info, index) => (
+                <div key={index} className="col-lg-3 col-md-6 col-12">
+                  <div className="single-contact-info">
+                    <span><i className={info.icon} /></span>
                     <h3>{info.title}</h3>
                     {info.type === "phone" ? (
-                      <Link to={info.link}>{info.text}</Link>
+                      <a href={info.link}>{info.text}</a>
                     ) : (
-                      <p>
-                        <Link to={info.link}>{info.text}</Link>
-                      </p>
+                      <p><a href={info.link}>{info.text}</a></p>
                     )}
                   </div>
                 </div>
@@ -106,10 +101,10 @@ const Contact = () => {
               <div className="col-lg-6">
               <form onSubmit={handleSubmit}>
                 <div className="row">
-                  <h1>Get in touch!</h1>
+                  <h1>{translations.contact.formTitle}</h1>
                   <div className="col-md-12">
                     <div className="input-block">
-                      <label>Name <span className="text-danger">*</span></label>
+                      <label>{translations.contact.name} <span className="text-danger">*</span></label>
                       <input
                         type="text"
                         className="form-control"
@@ -121,7 +116,7 @@ const Contact = () => {
                   </div>
                   <div className="col-md-12">
                     <div className="input-block">
-                      <label>Email Address <span className="text-danger">*</span></label>
+                      <label>{translations.contact.email} <span className="text-danger">*</span></label>
                       <input
                         type="email"
                         className="form-control"
@@ -133,7 +128,7 @@ const Contact = () => {
                   </div>
                   <div className="col-md-12">
                     <div className="input-block">
-                      <label>Subject <span className="text-danger">*</span></label>
+                      <label>{translations.contact.subject} <span className="text-danger">*</span></label>
                       <input
                         type="text"
                         className="form-control"
@@ -145,7 +140,7 @@ const Contact = () => {
                   </div>
                   <div className="col-md-12">
                     <div className="input-block">
-                      <label>Comments <span className="text-danger">*</span></label>
+                      <label>{translations.contact.comments} <span className="text-danger">*</span></label>
                       <textarea
                         className="form-control"
                         rows="4"
@@ -157,7 +152,7 @@ const Contact = () => {
                   </div>
                 </div>
                 <button type="submit" className="btn contact-btn" disabled={loading}>
-                  {loading ? 'Sending...' : 'Send Enquiry'}
+                  {loading ? translations.contact.sending : translations.contact.sendButton}
                 </button>
               </form>
               </div>

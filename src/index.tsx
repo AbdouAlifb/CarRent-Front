@@ -17,6 +17,7 @@ import { base_path } from "./environment";
 import { AuthProvider } from './core/context/AuthContext';
 import ScrollToTop from './ScrollToTop';
 import { ReservationProvider } from './feature-module/booking/ReservationContext';
+import { LanguageProvider } from "./core/context/LanguageContext";
 const rootElement = document.getElementById('root');
 if (rootElement) {
   const root = ReactDOM.createRoot(rootElement);
@@ -24,6 +25,7 @@ if (rootElement) {
     <React.StrictMode>
       <Provider store={store} >
       <AuthProvider>
+      <LanguageProvider>
           <ReservationProvider>
             <BrowserRouter basename={base_path}>
               
@@ -32,7 +34,7 @@ if (rootElement) {
               </ScrollToTop>
             </BrowserRouter>
           </ReservationProvider>
-
+          </LanguageProvider>
         </AuthProvider>
       </Provider>
     </React.StrictMode>

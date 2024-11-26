@@ -2,9 +2,13 @@ import React from "react";
 import { Link, useLocation  } from "react-router-dom";
 import { breadcrumbs } from "../../core/data/interface/interface";
 import { all_routes } from "../router/all_routes";
+import { useLanguage } from "../../core/context/LanguageContext";
+
 
 const Breadcrumbs = (props: breadcrumbs) => {
   const routes = all_routes;
+  const { translations } = useLanguage(); 
+
   const location = useLocation();
   const agencyPattern = `/pages/${routes.agency}/:agencyName`;
   let addButton = null;
@@ -39,7 +43,7 @@ const Breadcrumbs = (props: breadcrumbs) => {
               <nav aria-label="breadcrumb" className="page-breadcrumb">
                 <ol className="breadcrumb">
                   <li className="breadcrumb-item">
-                    <Link to={routes.homeOne}>Home</Link>
+                    <Link to={routes.homeOne}>{translations.nav.home}</Link>
                   </li>
                   <li className="breadcrumb-item">
                     <Link to="#">{props.subtitle}</Link>
@@ -82,7 +86,7 @@ const Breadcrumbs = (props: breadcrumbs) => {
               <nav aria-label="breadcrumb" className="page-breadcrumb">
                 <ol className="breadcrumb">
                   <li className="breadcrumb-item">
-                    <Link to={routes.homeOne}>Home</Link>
+                    <Link to={routes.homeOne}>{}</Link>
                   </li>
                   <li className="breadcrumb-item active" aria-current="page">
                     {props.subtitle}
