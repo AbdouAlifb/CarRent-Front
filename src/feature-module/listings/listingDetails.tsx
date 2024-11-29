@@ -1531,16 +1531,16 @@ if (!car) {
         </div>
       </div>
       <Modal show={showModal} onHide={() => setShowModal(false)}>
-  <Modal.Header closeButton>
-    <Modal.Title>Notification</Modal.Title>
-  </Modal.Header>
-  <Modal.Body>{modalMessage}</Modal.Body>
-  <Modal.Footer>
-    <button className="btn btn-primary" onClick={() => setShowModal(false)}>
-      Close
-    </button>
-  </Modal.Footer>
-</Modal>
+        <Modal.Header closeButton>
+          <Modal.Title>Notification</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>{modalMessage}</Modal.Body>
+        <Modal.Footer>
+          <button className="btn btn-primary" onClick={() => setShowModal(false)}>
+            Close
+          </button>
+        </Modal.Footer>
+      </Modal>
 
     </div>
     
