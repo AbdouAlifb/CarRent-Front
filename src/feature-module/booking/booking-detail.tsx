@@ -6,7 +6,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
 import { ReservationContext } from './ReservationContext';
-
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const BookingDetail = () => {
   const routes = all_routes;
   const { reservationData, setReservationData } = useContext(ReservationContext);
@@ -14,6 +15,108 @@ const BookingDetail = () => {
   if (!reservationData.car) {
     return <div>Loading...</div>;
   }
+  const validateFields = () => {
+    const {
+      firstName,
+      lastName,
+      country,
+      city,
+      email,
+      phoneNumber,
+      termsAccepted,
+    } = reservationData;
+
+    if (!firstName) {
+      toast.error("Please enter your First Name", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return false;
+    }
+
+    if (!lastName) {
+      toast.error("Please enter your Last Name", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return false;
+    }
+
+    if (!country) {
+      toast.error("Please select your Country", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return false;
+    }
+
+    if (!city) {
+      toast.error("Please enter your City", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return false;
+    }
+
+    if (!email) {
+      toast.error("Please enter your Email Address", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return false;
+    }
+
+    if (!phoneNumber) {
+      toast.error("Please enter your Phone Number", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return false;
+    }
+
+    if (!termsAccepted) {
+      toast.error("You must accept the Terms & Conditions", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return false;
+    }
+
+    return true; // All validations passed
+  };
+  const handleConfirmAndPay = () => {
+    if (validateFields()) {
+      navigate(routes.bookingPayment); // Navigate if validation passes
+    }
+  };
   const handleFirstNameChange = (value: string) => {
     setReservationData((prevData) => ({ ...prevData, firstName: value }));
   };
@@ -22,9 +125,9 @@ const BookingDetail = () => {
     setReservationData((prevData) => ({ ...prevData, lastName: value }));
   };
 
-  const handleAddressChange = (value: string) => {
-    setReservationData((prevData) => ({ ...prevData, address: value }));
-  };
+  // const handleAddressChange = (value: string) => {
+  //   setReservationData((prevData) => ({ ...prevData, address: value }));
+  // };
   interface CountryOption {
     name: string;
     code: string;
@@ -50,17 +153,17 @@ const BookingDetail = () => {
     setReservationData((prevData) => ({ ...prevData, phoneNumber: value }));
   };
 
-  const handleAdditionalInfoChange = (value: string) => {
-    setReservationData((prevData) => ({ ...prevData, additionalInfo: value }));
-  };
+  // const handleAdditionalInfoChange = (value: string) => {
+  //   setReservationData((prevData) => ({ ...prevData, additionalInfo: value }));
+  // };
 
-  const handleDrivingLicenceNumberChange = (value: string) => {
-    setReservationData((prevData) => ({ ...prevData, drivingLicenceNumber: value }));
-  };
+  // const handleDrivingLicenceNumberChange = (value: string) => {
+  //   setReservationData((prevData) => ({ ...prevData, drivingLicenceNumber: value }));
+  // };
 
-  const handleDrivingLicenceDocumentChange = (file: File | null) => {
-    setReservationData((prevData) => ({ ...prevData, drivingLicenceDocument: file }));
-  };
+  // const handleDrivingLicenceDocumentChange = (file: File | null) => {
+  //   setReservationData((prevData) => ({ ...prevData, drivingLicenceDocument: file }));
+  // };
 
   const handleTermsAcceptedChange = (value: boolean) => {
     setReservationData((prevData) => ({ ...prevData, termsAccepted: value }));
@@ -87,6 +190,8 @@ console.log("final reservation data "  , reservationData);
   return (
     <div>
       <Breadcrumbs title="Checkout" subtitle="Checkout" />
+    <ToastContainer />
+
       <div className="booking-new-module">
         <div className="container">
           <div className="booking-wizard-head">
@@ -109,7 +214,7 @@ console.log("final reservation data "  , reservationData);
                       </span>
                       <h6>Location &amp; Time</h6>
                     </li>
-                    <li className="active activated">
+                    {/* <li className="active activated">
                       <span>
                         <ImageWithBasePath
                           src="assets/img/icons/booking-head-icon-02.svg"
@@ -117,7 +222,7 @@ console.log("final reservation data "  , reservationData);
                         />
                       </span>
                       <h6>Add-Ons</h6>
-                    </li>
+                    </li> */}
                     <li className="active">
                       <span>
                         <ImageWithBasePath
@@ -247,7 +352,7 @@ console.log("final reservation data "  , reservationData);
                 </div>
 
                   
-                  <div className="booking-sidebar-card">
+                  {/* <div className="booking-sidebar-card">
                     <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
                       <h5>Coupon</h5>
                       <Link to="#" className="coupon-view">
@@ -283,7 +388,7 @@ console.log("final reservation data "  , reservationData);
                         </span>
                       </form>
                     </div>
-                  </div>
+                  </div> */}
                   <div className="total-rate-card">
                     <div className="vehicle-total-price">
                       <h5>Estimated Total</h5>
@@ -332,6 +437,7 @@ console.log("final reservation data "  , reservationData);
                                 placeholder="Enter First Name"
                                 value={reservationData.firstName}
                                 onChange={(e) => handleFirstNameChange(e.target.value)}
+                                required
                               />
                             </div>
                           </div>
@@ -353,7 +459,7 @@ console.log("final reservation data "  , reservationData);
                           </div>
 
                           {/* Address */}
-                          <div className="col-md-12">
+                          {/* <div className="col-md-12">
                             <div className="input-block">
                               <label className="form-label">
                                 Address <span className="text-danger"> *</span>
@@ -366,7 +472,7 @@ console.log("final reservation data "  , reservationData);
                                 onChange={(e) => handleAddressChange(e.target.value)}
                               />
                             </div>
-                          </div>
+                          </div> */}
 
                           {/* Country */}
                           <div className="col-md-6">
@@ -434,7 +540,7 @@ console.log("final reservation data "  , reservationData);
                           </div>
 
                           {/* Additional Information */}
-                          <div className="col-md-12">
+                          {/* <div className="col-md-12">
                             <div className="input-block">
                               <label className="form-label">Additional Information</label>
                               <textarea
@@ -445,10 +551,10 @@ console.log("final reservation data "  , reservationData);
                                 onChange={(e) => handleAdditionalInfoChange(e.target.value)}
                               />
                             </div>
-                          </div>
+                          </div> */}
 
                           {/* Driving Licence Number */}
-                          <div className="col-md-12">
+                          {/* <div className="col-md-12">
                             <div className="input-block">
                               <label className="form-label">
                                 Driving Licence Number <span className="text-danger"> *</span>
@@ -461,10 +567,10 @@ console.log("final reservation data "  , reservationData);
                                 onChange={(e) => handleDrivingLicenceNumberChange(e.target.value)}
                               />
                             </div>
-                          </div>
+                          </div> */}
 
                           {/* Upload Document */}
-                          <div className="col-md-12">
+                          {/* <div className="col-md-12">
                             <div className="input-block">
                               <label className="form-label">
                                 Upload Document <span className="text-danger"> *</span>
@@ -492,7 +598,7 @@ console.log("final reservation data "  , reservationData);
                                 The maximum photo size is 4MB. Formats: jpeg, jpg, png.
                               </p>
                             </div>
-                          </div>
+                          </div> */}
 
                           {/* Terms and Conditions */}
                           <div className="col-md-12">
@@ -519,11 +625,15 @@ console.log("final reservation data "  , reservationData);
                     {/* Navigation Buttons */}
                     <div className="booking-info-btns d-flex justify-content-end">
                       <Link to={routes.bookingCheckout} className="btn btn-secondary">
-                        Back to Add-ons
+                        Back to Details 
                       </Link>
-                      <Link to={routes.bookingPayment} className="btn btn-primary continue-book-btn">
-                      Confirm &amp; Pay Now
-                      </Link>
+                      <button
+        onClick={handleConfirmAndPay}
+        className="btn btn-primary continue-book-btn"
+        type="button"
+      >
+        Confirm &amp; Pay Now
+      </button>
                     
                     </div>
                   </form>   

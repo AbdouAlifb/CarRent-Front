@@ -95,10 +95,10 @@ const BookingSuccess = () => {
                       <span><ImageWithBasePath src="assets/img/icons/booking-head-icon-01.svg" alt="Booking Icon" /></span>
                       <h6>Location &amp; Time</h6>
                     </li>
-                    <li className="active activated">
+                    {/* <li className="active activated">
                       <span><ImageWithBasePath src="assets/img/icons/booking-head-icon-02.svg" alt="Booking Icon" /></span>
                       <h6>Add-Ons</h6>
-                    </li>
+                    </li> */}
                     <li className="active activated">
                       <span><ImageWithBasePath src="assets/img/icons/booking-head-icon-03.svg" alt="Booking Icon" /></span>
                       <h6>Detail</h6>
