@@ -14,7 +14,7 @@ const Header = () => {
   const routes = all_routes;
   const location = useLocation();
 
-  const {translations, selectedLanguage, setSelectedLanguage } = useLanguage();
+  const { translations, selectedLanguage, setSelectedLanguage } = useLanguage();
 
 
 
@@ -135,7 +135,7 @@ const Header = () => {
                   className={`has-submenu ${location.pathname.includes("listing") ? "active" : ""}`}
                 >
                   <Link to="#">
-                  {translations.nav.listings} <i className="fas fa-chevron-down" />
+                    {translations.nav.listings} <i className="fas fa-chevron-down" />
                   </Link>
                   <ul className="submenu">
                     <li
@@ -167,7 +167,7 @@ const Header = () => {
                   className={`has-submenu ${location.pathname.includes("pages") ? "active" : ""}`}
                 >
                   <Link to={routes.aboutUs}>
-                  {translations.nav.aboutUs} 
+                    {translations.nav.aboutUs}
 
                   </Link>
                 </li>
@@ -177,7 +177,7 @@ const Header = () => {
                   className={`has-submenu ${location.pathname.includes("blog") ? "active" : ""}`}
                 >
                   <Link to={routes.blogList}>
-                  {translations.nav.blog} 
+                    {translations.nav.blog}
 
                   </Link>
 
@@ -242,34 +242,40 @@ const Header = () => {
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
 
 
-              <li className="dropdown" style={{ position: 'relative' }}>
+              <li className="dropdown" style={{ position: 'relative', marginRight:'8px' }}>
                 <a
                   href="#"
                   className="dropdown-toggle"
                   data-bs-toggle="dropdown"
                   aria-expanded="false"
-                  style={{ display: 'flex', alignItems: 'center', fontWeight: '600' }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    fontWeight: '600',
+                    padding: '8px 12px',
+                    borderRadius: '12px',
+                    background: 'linear-gradient(135deg, #f0f0f0, #e0e0e0)',
+                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                    color: '#333',
+                    textDecoration: 'none',
+                  }}
                 >
-                  <img
-                    src={`assets/img/translation/${selectedLanguage}.png`} // Dynamique en fonction de la langue
-                    alt="Flag"
-                    className="me-2"
-                    style={{ width: '50px', height: '37px' }}
-                  /> {/* Affiche le drapeau sélectionné */}
+                  <i
+                    className="fas fa-globe"
+                    style={{
+                      fontSize: '20px',
+                      color: 'black',
+                    }}
+                  ></i>
+
                 </a>
                 <ul className="dropdown-menu" style={{ minWidth: '200px' }}>
                   <li>
                     <a
                       className="dropdown-item"
                       onClick={() => setSelectedLanguage('en')} // Change la langue en anglais
-                      style={{ display: 'flex', alignItems: 'center', padding: '8px 12px' }}
+                      style={{ padding: '8px 12px', fontWeight: selectedLanguage === 'en' ? 'bold' : 'normal' }}
                     >
-                      <img
-                        src="assets/img/translation/en.png" // Affiche le drapeau anglais
-                        alt="English"
-                        className="me-2"
-                        style={{ marginRight: '8px', width: '20px', height: '15px' }}
-                      />
                       English
                     </a>
                   </li>
@@ -277,18 +283,11 @@ const Header = () => {
                     <a
                       className="dropdown-item"
                       onClick={() => setSelectedLanguage('fr')} // Change la langue en français
-                      style={{ display: 'flex', alignItems: 'center', padding: '8px 12px' }}
+                      style={{ padding: '8px 12px', fontWeight: selectedLanguage === 'fr' ? 'bold' : 'normal' }}
                     >
-                      <img
-                        src="assets/img/translation/fr.png" // Affiche le drapeau français
-                        alt="French"
-                        className="me-2"
-                        style={{ marginRight: '8px', width: '20px', height: '15px' }}
-                      />
                       Français
                     </a>
                   </li>
-                  {/* Ajoutez d'autres options de langue si nécessaire */}
                 </ul>
               </li>
 
