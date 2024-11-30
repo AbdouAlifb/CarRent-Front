@@ -229,11 +229,11 @@ console.log(conversations ,setCurrentConversationId) ;
                           >
                             {message.senderModel === 'user' && (
                               <div className="avatar flex-shrink-0">
-                                <img
-                                  src="assets/img/profiles/avatar-08.jpg"
-                                  alt="User Image"
-                                  className="avatar-img rounded-circle"
-                                />
+                               <ImageWithBasePath
+                            src="assets/img/profiles/support-avatar.png"
+                            alt="User Image"
+                            className="avatar-img rounded-circle"
+                          />
                               </div>
                             )}
                             <div className="media-body flex-grow-1">
