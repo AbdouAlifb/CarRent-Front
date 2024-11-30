@@ -14,6 +14,7 @@ export const all_routes = {
   forgotPassword: "/authentication/forgot-password",
   resetPassword: "/authentication/reset-password",
 
+
   // pages routes
   aboutUs: "/pages/aboutUs",
   pricing: "/pages/pricing",
@@ -29,6 +30,8 @@ export const all_routes = {
   error404: "/pages/error-404",
   error500: "/pages/error-500",
   contactUs: "/contact-us",
+  becamePartner: "/became-partner",
+
 
   // booking routes
   booking: "/pages/booking",

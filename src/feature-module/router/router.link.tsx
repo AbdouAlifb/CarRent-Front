@@ -50,6 +50,7 @@ import ComingSoon from "../pages/comingsoon/comingsoon";
 import UserWallet from "../user/wallet/userwallet";
 import PrivacyPolicy from "../pages/privacypolicy/privacypolicy";
 import AboutUs from "../pages/aboutus";
+import BecamePartner from "../pages/bacamepartner";
 import InvoiceDetails from "../booking/invoice";
 import BookingCalendar from "../user/bookings-calendar";
 import BookingCompleteCalendar from "../user/booking-complete-calendar";
@@ -89,7 +90,13 @@ export const publicRoutes = [
     path: routes.contactUs,
     element: <Contact />,
   },
+  {
+    path: routes.becamePartner,
+    element: <BecamePartner />,
+  },
+  
 ];
+
 
 export const listingroutes = [
   // {
@@ -122,6 +129,7 @@ export const pageroutes = [
     path: routes.aboutUs,
     element: <AboutUs />,
   },
+ 
   {
     path: 'agency/:agencyName',
     element: <Agency />,
@@ -134,6 +142,7 @@ export const pageroutes = [
     path: routes.faq,
     element: <Faq />,
   },
+  
   {
     path: 'booking-checkout/:carId',
     element: <BookingCheckout />,
