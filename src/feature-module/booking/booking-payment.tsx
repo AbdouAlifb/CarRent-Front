@@ -32,18 +32,18 @@ const BookingPayment = () => {
       formData.append('returnLocation', reservationData.returnLocation);
       formData.append('firstName', reservationData.firstName);
       formData.append('lastName', reservationData.lastName);
-      formData.append('address', reservationData.address);
+      // formData.append('address', reservationData.address);
       formData.append('country', reservationData.country.name); // Adjust based on how 'country' is stored
       formData.append('city', reservationData.city);
       formData.append('email', reservationData.email);
       formData.append('phoneNumber', reservationData.phoneNumber);
-      formData.append('additionalInfo', reservationData.additionalInfo);
-      formData.append('drivingLicenceNumber', reservationData.drivingLicenceNumber);
+      // formData.append('additionalInfo', reservationData.additionalInfo);
+      // formData.append('drivingLicenceNumber', reservationData.drivingLicenceNumber);
       formData.append('termsAccepted', reservationData.termsAccepted.toString());
       console.log("data form sent " , formData) ;
-      if (reservationData.drivingLicenceDocument) {
-        formData.append('drivingLicenceDocument', reservationData.drivingLicenceDocument);
-      }
+      // if (reservationData.drivingLicenceDocument) {
+      //   formData.append('drivingLicenceDocument', reservationData.drivingLicenceDocument);
+      // }
   
       // Send the formData with axios
       const response = await axios.post(`${BASE_URL}/api/reservations`, formData, {
@@ -56,7 +56,7 @@ const BookingPayment = () => {
         // Navigate to the booking success page
         navigate(routes.bookingSuccess);
         toast.success('Reservation Sent succefully ', response.data.message);
-
+    
       } else {
         // Handle error
         toast.error('Error creating reservation:', response.data.message);
@@ -94,7 +94,7 @@ const BookingPayment = () => {
                       </span>
                       <h6>Location &amp; Time</h6>
                     </li>
-                    <li className="active activated">
+                    {/* <li className="active activated">
                       <span>
                         <ImageWithBasePath
                           src="assets/img/icons/booking-head-icon-02.svg"
@@ -102,7 +102,7 @@ const BookingPayment = () => {
                         />
                       </span>
                       <h6>Add-Ons</h6>
-                    </li>
+                    </li>  */}
                     <li className="active activated">
                       <span>
                         <ImageWithBasePath

@@ -11,6 +11,9 @@ import BASE_URL from '../../config';
 import axios from 'axios';
 import { useParams ,useLocation } from 'react-router-dom';
 import { ReservationContext } from './ReservationContext';
+import { toast,ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 const BookingCheckout = () => {
   const routes = all_routes;
   const navigate = useNavigate();
@@ -49,6 +52,8 @@ const BookingCheckout = () => {
   useEffect(() => {
     const calculateTotalPrice = () => {
       const { startDate, returnDate, car } = reservationData;
+      
+  
       if (startDate && returnDate && car) {
         const start = new Date(startDate);
         const end = new Date(returnDate);
@@ -83,6 +88,38 @@ const BookingCheckout = () => {
     return <div>Loading...</div>;
   }
 
+  const handleButtonClick = () => {
+    const { startDate, returnDate } = reservationData;
+
+    // Check for missing dates
+    if (!startDate) {
+      toast.error("Please select a Start Date", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return; // Exit if start date is missing
+    }
+
+    if (!returnDate) {
+      toast.error("Please select a Return Date", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return; // Exit if return date is missing
+    }
+
+    // Proceed to navigate path if validation passes
+    navigatePath();
+  };
+
   // Handler functions
   const handleRentalTypeChange = (value: string) => {
     setReservationData((prevData) => ({
@@ -97,6 +134,7 @@ const BookingCheckout = () => {
       sameReturnLocation: value,
     }));
   };
+  const today = new Date();
 
   const handleDeliveryLocationChange = (value: string) => {
     setReservationData((prevData) => ({
@@ -134,6 +172,7 @@ console.log(" reservation data stored " , reservationData);
   return (
     <ReservationContext.Provider value={{ reservationData, setReservationData }}>
     <div>
+    <ToastContainer />
       <Breadcrumbs title="Checkout" subtitle="Checkout" />
       <div className="booking-new-module">
         <div className="container">
@@ -157,7 +196,7 @@ console.log(" reservation data stored " , reservationData);
                       </span>
                       <h6>Location &amp; Time</h6>
                     </li>
-                    <li>
+                    {/* <li>
                       <span>
                         <ImageWithBasePath
                           src="assets/img/icons/booking-head-icon-02.svg"
@@ -165,7 +204,7 @@ console.log(" reservation data stored " , reservationData);
                         />
                       </span>
                       <h6>Add-Ons</h6>
-                    </li>
+                    </li> */}
                     <li>
                       <span>
                         <ImageWithBasePath
@@ -501,6 +540,7 @@ console.log(" reservation data stored " , reservationData);
                       value={reservationData.startDate}
                       onChange={(e) => handleStartDateChange(e.value)}
                       placeholder="Choose Date"
+                      minDate={today}
                     />
                     <span className="input-cal-icon">
                       <i className="bx bx-calendar" />
@@ -536,6 +576,7 @@ console.log(" reservation data stored " , reservationData);
                       value={reservationData.returnDate}
                       onChange={(e) => handleReturnDateChange(e.value)}
                       placeholder="Choose Date"
+                      minDate={today}
                     />
                     <span className="input-cal-icon">
                       <i className="bx bx-calendar" />
@@ -579,11 +620,11 @@ console.log(" reservation data stored " , reservationData);
 
       {/* Navigation Buttons */}
       <div className="booking-info-btns d-flex justify-content-end">
-        <Link to={routes.listingDetails} className="btn btn-secondary">
+        <Link to={`${routes.listingDetails}/${reservationData.car._id}`} className="btn btn-secondary">
           Back to Car details
         </Link>
         <button
-          onClick={navigatePath}
+          onClick={handleButtonClick}
           className="btn btn-primary continue-book-btn"
           type="button"
         >

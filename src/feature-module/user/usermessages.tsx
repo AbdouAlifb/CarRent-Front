@@ -4,10 +4,14 @@ import Aos from "aos";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import DashboardMenu from "./common/dashboard-menu";
 import { Link } from "react-router-dom";
+import axiosInstance from '../../core/services/axiosInstance';
+import { useAuth } from '../../core/context/AuthContext';
+import BASE_URL from '../../config'; 
+import io from 'socket.io-client';
 
 const UserMessages = () => {
   const [openChat, setOpenChat] = useState(false);
-
+  const socket = io(BASE_URL);
   const chatOpen = () => {
     setOpenChat(!openChat);
   };
@@ -15,6 +19,114 @@ const UserMessages = () => {
   useEffect(() => {
     Aos.init({ duration: 1200, once: true });
   }, []);
+
+  // conversation setup 
+  const { isAuthenticated } = useAuth();
+  const [conversations, setConversations] = useState([]);
+  const [currentConversationId, setCurrentConversationId] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [newMessage, setNewMessage] = useState('');
+console.log(conversations ,setCurrentConversationId) ;
+
+  // Fetch conversations when the component mounts
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchConversations();
+    }
+  }, [isAuthenticated]);
+
+  // Fetch messages when a conversation is selected
+  const fetchConversations = async () => {
+    try {
+      const response = await axiosInstance.get('/api/conversations');
+      setConversations(response.data);
+    } catch (error) {
+      console.error('Error fetching conversations:', error);
+    }
+  };
+
+  // Handle incoming messages via Socket.IO
+  useEffect(() => {
+    socket.on('receive_message', (message) => {
+      if (message.conversation === currentConversationId) {
+        setMessages((prevMessages) => [...prevMessages, message]);
+      }
+    });
+
+    // Cleanup on component unmount
+    return () => {
+      socket.off('receive_message');
+    };
+  }, [currentConversationId]);
+ 
+  const fetchMessages = async (conversationId) => {
+    try {
+      const response = await axiosInstance.get(`/api/conversations/${conversationId}/messages`);
+      setMessages(response.data);
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+    }
+  };
+  console.log(fetchMessages)
+  const handleSendMessage = async () => {
+    if (newMessage.trim() === '') return;
+  
+    try {
+      const response = await axiosInstance.post(
+        `/api/conversations/${currentConversationId}/messages`,
+        { content: newMessage }
+      );
+      setMessages((prevMessages) => [...prevMessages, response.data]);
+      setNewMessage('');
+  
+      // Emit the message via Socket.IO
+      socket.emit('send_message', response.data);
+    } catch (error) {
+      console.error('Error sending message:', error);
+    }
+  };
+  const supportAgentId = '674a0f9552a1ed0414bfd586';
+  const startSupportConversation = async () => {
+    try {
+      console.log('Starting support conversation. Current conversations:', conversations);
+  
+      // Check if a conversation with support already exists
+      const existingConversation = conversations.find((conversation) =>
+        conversation.participants.some((participant) => {
+          const participantIdStr = participant.participant.toString();
+          return (
+            participant.participantModel === 'user' &&
+            participantIdStr === supportAgentId
+          );
+        })
+      );
+  
+      if (existingConversation) {
+        console.log('Found existing conversation:', existingConversation._id);
+        setCurrentConversationId(existingConversation._id);
+        // Fetch messages for the existing conversation
+        fetchMessages(existingConversation._id);
+      } else {
+        console.log('No existing conversation found. Creating new one.');
+        // Create a new conversation with the support team
+        const response = await axiosInstance.post('/api/conversations', {
+          participantModel: 'user',
+          participantId: supportAgentId,
+        });
+        // Fetch updated conversations
+        await fetchConversations();
+        setCurrentConversationId(response.data._id);
+        // Fetch messages for the new conversation
+        fetchMessages(response.data._id);
+      }
+    } catch (error) {
+      console.error(
+        'Error starting support conversation:',
+        error.response ? error.response.data : error.message
+      );
+    }
+  };
+  console.log(startSupportConversation)
   return (
     <>
       <Breadcrumbs title="User Message" subtitle="User Message" />
@@ -33,60 +145,22 @@ const UserMessages = () => {
                 <div className="chat-cont-left">
                   <div className="chat-header">
                     <span>Chats</span>
-                    <Link to="#" className="chat-compose">
-                      <i className="feather icon-plus-circle" />
-                    </Link>
+                   
                   </div>
-                  <form className="chat-search">
-                    <div className="input-group">
-                      <div className="input-group-prepend">
-                        <i className="fas fa-search" />
-                      </div>
-                      <input
-                        type="text"
-                        className="form-control rounded-pill"
-                        placeholder="Search"
-                      />
-                    </div>
-                  </form>
+                 
                   <div className="chat-users-list">
                     <div className="chat-scroll">
-                      <Link onClick={chatOpen}
+                      <Link
                         to="#"
-                        className="notify-block d-flex open-chat"
-                      >
-                        <div className="media-img-wrap flex-shrink-0">
-                          <div className="avatar avatar-away">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-08.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                        </div>
-                        <div className="media-body chat-custom flex-grow-1">
-                          <div>
-                            <div className="user-name">Mark Villiams</div>
-                            <div className="user-last-chat">
-                              Have you called them?
-                            </div>
-                          </div>
-                          <div>
-                            <div className="last-chat-time block">2 min</div>
-                            <div className="badge badge-success rounded-pill">
-                              15
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                      <Link onClick={chatOpen}
-                        to="#"
-                        className="notify-block read-chat active d-flex open-chat"
+                        className={`notify-block read-chat d-flex open-chat ${
+                          currentConversationId ? '' : 'active'
+                        }`}
+                        onClick={startSupportConversation}
                       >
                         <div className="media-img-wrap flex-shrink-0">
                           <div className="avatar avatar-online">
                             <ImageWithBasePath
-                              src="assets/img/profiles/avatar-09.jpg"
+                              src="assets/img/profiles/support-avatar.png"
                               alt="User Image"
                               className="avatar-img rounded-circle"
                             />
@@ -94,224 +168,17 @@ const UserMessages = () => {
                         </div>
                         <div className="media-body chat-custom flex-grow-1">
                           <div>
-                            <div className="user-name">Elizabeth Sosa</div>
-                            <div className="user-last-chat">
-                              I&apos;ll call you later
-                            </div>
+                            <div className="user-name">Support Team</div>
                           </div>
                           <div>
-                            <div className="last-chat-time block">8:01 PM</div>
-                          </div>
-                        </div>
-                      </Link>
-                      <Link onClick={chatOpen}
-                        to="#"
-                        className="notify-block d-flex open-chat"
-                      >
-                        <div className="media-img-wrap flex-shrink-0">
-                          <div className="avatar avatar-away">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-10.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                        </div>
-                        <div className="media-body chat-custom flex-grow-1">
-                          <div>
-                            <div className="user-name">Michael Howard</div>
-                            <div className="user-last-chat">Thank you</div>
-                          </div>
-                          <div>
-                            <div className="last-chat-time block">7:30 PM</div>
-                            <div className="badge badge-success rounded-pill">
-                              3
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                      <Link onClick={chatOpen}
-                        to="#"
-                        className="notify-block read-chat d-flex open-chat"
-                      >
-                        <div className="media-img-wrap flex-shrink-0">
-                          <div className="avatar avatar-online">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-11.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                        </div>
-                        <div className="media-body chat-custom flex-grow-1">
-                          <div>
-                            <div className="user-name">Horace Keene</div>
-                            <div className="user-last-chat">
-                              Have you called them?
-                            </div>
-                          </div>
-                          <div>
-                            <div className="last-chat-time block">
-                              5 Mins Ago
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                      <Link onClick={chatOpen}
-                        to="#"
-                        className="notify-block read-chat d-flex open-chat"
-                      >
-                        <div className="media-img-wrap flex-shrink-0">
-                          <div className="avatar avatar-offline">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-12.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                        </div>
-                        <div className="media-body chat-custom flex-grow-1">
-                          <div>
-                            <div className="user-name">Marvin Campbell</div>
-                            <div className="user-last-chat">
-                              Yesterday i completed the task
-                            </div>
-                          </div>
-                          <div>
-                            <div className="last-chat-time block">11:21 AM</div>
-                          </div>
-                        </div>
-                      </Link>
-                      <Link onClick={chatOpen}
-                        to="#"
-                        className="notify-block read-chat d-flex open-chat"
-                      >
-                        <div className="media-img-wrap flex-shrink-0">
-                          <div className="avatar avatar-online">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-13.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                        </div>
-                        <div className="media-body chat-custom flex-grow-1">
-                          <div>
-                            <div className="user-name">James Albert</div>
-                            <div className="user-last-chat">
-                              What is the major functionality?
-                            </div>
-                          </div>
-                          <div>
-                            <div className="last-chat-time block">10:05 AM</div>
-                          </div>
-                        </div>
-                      </Link>
-                      <Link onClick={chatOpen}
-                        to="#"
-                        className="notify-block read-chat d-flex open-chat"
-                      >
-                        <div className="media-img-wrap flex-shrink-0">
-                          <div className="avatar avatar-away">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-14.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                        </div>
-                        <div className="media-body chat-custom flex-grow-1">
-                          <div>
-                            <div className="user-name">Richard Ohare</div>
-                            <div className="user-last-chat">
-                              This has allowed me to showcase not only my
-                              technical skills
-                            </div>
-                          </div>
-                          <div>
-                            <div className="last-chat-time block">
-                              Yesterday
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                      <Link onClick={chatOpen}
-                        to="#" 
-                        className="notify-block read-chat d-flex open-chat"
-                      >
-                        <div className="media-img-wrap flex-shrink-0">
-                          <div className="avatar avatar-offline">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-15.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                        </div>
-                        <div className="media-body chat-custom flex-grow-1">
-                          <div>
-                            <div className="user-name">Paul Richard</div>
-                            <div className="user-last-chat">
-                              Let&apos;s talk briefly in the evening.
-                            </div>
-                          </div>
-                          <div>
-                            <div className="last-chat-time block">Sunday</div>
-                          </div>
-                        </div>
-                      </Link>
-                      <Link onClick={chatOpen}
-                        to="#"
-                        className="notify-block read-chat d-flex open-chat"
-                      >
-                        <div className="media-img-wrap flex-shrink-0">
-                          <div className="avatar avatar-online">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-07.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                        </div>
-                        <div className="media-body chat-custom flex-grow-1">
-                          <div>
-                            <div className="user-name">John Gibbs </div>
-                            <div className="user-last-chat">
-                              Do you have any collections? If so, what of?
-                            </div>
-                          </div>
-                          <div>
-                            <div className="last-chat-time block">Saturday</div>
-                          </div>
-                        </div>
-                      </Link>
-                      <Link onClick={chatOpen}
-                        to="#"
-                        className="notify-block read-chat d-flex open-chat"
-                      >
-                        <div className="media-img-wrap flex-shrink-0">
-                          <div className="avatar avatar-away">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-06.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                        </div>
-                        <div className="media-body chat-custom flex-grow-1">
-                          <div>
-                            <div className="user-name">Judy Mercer</div>
-                            <div className="user-last-chat">
-                              Connect the two modules with in 1 day.
-                            </div>
-                          </div>
-                          <div>
-                            <div className="last-chat-time block">Friday</div>
+                            <div className="last-chat-time block">Start a conversation</div>
                           </div>
                         </div>
                       </Link>
                     </div>
                   </div>
+
+
                 </div>
                 {/* /Chat Left */}
                 {/* Chat Right */}
@@ -327,15 +194,15 @@ const UserMessages = () => {
                     <div className="notify-block d-flex">
                       <div className="media-img-wrap flex-shrink-0">
                         <div className="avatar avatar-online">
-                          <ImageWithBasePath
-                            src="assets/img/profiles/avatar-08.jpg"
+                        <ImageWithBasePath
+                            src="assets/img/profiles/support-avatar.png"
                             alt="User Image"
                             className="avatar-img rounded-circle"
                           />
                         </div>
                       </div>
                       <div className="media-body flex-grow-1">
-                        <div className="user-name">Mark Villiams</div>
+                        <div className="user-name">Support team</div>
                         <div className="user-status">online</div>
                       </div>
                     </div>
@@ -347,299 +214,74 @@ const UserMessages = () => {
                       >
                         <i className="feather icon-phone" />
                       </Link>
-                      <Link
-                        to="#"
-                        data-bs-toggle="modal"
-                        data-bs-target="#video_call"
-                      >
-                        <i className="feather icon-video" />
-                      </Link>
-                      <Link to="#">
-                        <i className="feather icon-more-vertical" />
-                      </Link>
+                    
                     </div>
                   </div>
                   <div className="chat-body">
                     <div className="chat-scroll">
                       <ul className="list-unstyled">
-                        <li className="notify-block sent d-flex">
-                          <div className="media-body flex-grow-1">
-                            <div className="msg-box">
-                              <div>
-                                <p>Hello. What can I do for you?</p>
-                                <ul className="chat-msg-info">
-                                  <li>
-                                    <div className="chat-time">
-                                      <span>8:30 AM</span>
-                                    </div>
-                                  </li>
-                                </ul>
+                      {messages.map((message) => (
+                          <li
+                            key={message._id}
+                            className={`notify-block d-flex ${
+                              message.senderModel === 'client' ? 'sent' : 'received'
+                            }`}
+                          >
+                            {message.senderModel === 'user' && (
+                              <div className="avatar flex-shrink-0">
+                                <img
+                                  src="assets/img/profiles/avatar-08.jpg"
+                                  alt="User Image"
+                                  className="avatar-img rounded-circle"
+                                />
                               </div>
-                            </div>
-                          </div>
-                        </li>
-                        <li className="notify-block received d-flex">
-                          <div className="avatar flex-shrink-0">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-08.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                          <div className="media-body flex-grow-1">
-                            <div className="msg-box">
-                              <div>
-                                <p>I&apos;m just looking around.</p>
-                                <p>
-                                  Will you tell me something about yourself?
-                                </p>
-                                <ul className="chat-msg-info">
-                                  <li>
-                                    <div className="chat-time">
-                                      <span>8:35 AM</span>
-                                    </div>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="msg-box">
-                              <div>
-                                <p>Are you there? That time!</p>
-                                <ul className="chat-msg-info">
-                                  <li>
-                                    <div className="chat-time">
-                                      <span>8:40 AM</span>
-                                    </div>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="msg-box">
-                              <div>
-                                <div className="chat-msg-attachments">
-                                  <div className="chat-attachment">
-                                    <ImageWithBasePath
-                                      src="assets/img/chat-img-01.jpg"
-                                      alt="Attachment"
-                                    />
-                                    <Link
-                                      to="#"
-                                      className="chat-attach-download"
-                                    >
-                                      <i className="fas fa-download" />
-                                    </Link>
-                                  </div>
-                                  <div className="chat-attachment">
-                                    <ImageWithBasePath
-                                      src="assets/img/chat-img-02.jpg"
-                                      alt="Attachment"
-                                    />
-                                    <Link
-                                      to="#"
-                                      className="chat-attach-download"
-                                    >
-                                      <i className="fas fa-download" />
-                                    </Link>
-                                  </div>
-                                </div>
-                                <ul className="chat-msg-info">
-                                  <li>
-                                    <div className="chat-time">
-                                      <span>8:41 AM</span>
-                                    </div>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </li>
-                        <li className="notify-block sent d-flex">
-                          <div className="media-body flex-grow-1">
-                            <div className="msg-box">
-                              <div>
-                                <p>Where?</p>
-                                <ul className="chat-msg-info">
-                                  <li>
-                                    <div className="chat-time">
-                                      <span>8:42 AM</span>
-                                    </div>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="msg-box">
-                              <div>
-                                <p>
-                                  OK, my name is Limingqiang. I like singing,
-                                  playing basketballand so on.
-                                </p>
-                                <ul className="chat-msg-info">
-                                  <li>
-                                    <div className="chat-time">
-                                      <span>8:42 AM</span>
-                                    </div>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="msg-box">
-                              <div>
-                                <div className="chat-msg-attachments">
-                                  <div className="chat-attachment">
-                                    <ImageWithBasePath
-                                      src="assets/img/chat-img-03.jpg"
-                                      alt="Attachment"
-                                    />
-                                    <Link
-                                      to="#"
-                                      className="chat-attach-download"
-                                    >
-                                      <i className="fas fa-download" />
-                                    </Link>
-                                  </div>
-                                </div>
-                                <ul className="chat-msg-info">
-                                  <li>
-                                    <div className="chat-time">
-                                      <span>8:50 AM</span>
-                                    </div>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </li>
-                        <li className="notify-block received d-flex">
-                          <div className="avatar flex-shrink-0">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-08.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                          <div className="media-body flex-grow-1">
-                            <div className="msg-box">
-                              <div>
-                                <p>You wait for notice.</p>
-                                <p>Consectetuorem ipsum dolor sit?</p>
-                                <p>Ok?</p>
-                                <ul className="chat-msg-info">
-                                  <li>
-                                    <div className="chat-time">
-                                      <span>8:55 PM</span>
-                                    </div>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </li>
-                        <li className="chat-date">Today</li>
-                        <li className="notify-block received d-flex">
-                          <div className="avatar flex-shrink-0">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-08.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                          <div className="media-body flex-grow-1">
-                            <div className="msg-box">
-                              <div>
-                                <p>
-                                  Lorem ipsum dolor sit amet, consectetur
-                                  adipiscing elit,
-                                </p>
-                                <ul className="chat-msg-info">
-                                  <li>
-                                    <div className="chat-time">
-                                      <span>10:17 AM</span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <Link to="#">Edit</Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </li>
-                        <li className="notify-block sent d-flex">
-                          <div className="media-body flex-grow-1">
-                            <div className="msg-box">
-                              <div>
-                                <p>Lorem ipsum dollar sit</p>
-                                <div className="chat-msg-actions dropdown">
-                                  <Link
-                                    to="#"
-                                    data-bs-toggle="dropdown"
-                                    aria-haspopup="true"
-                                    aria-expanded="false"
-                                  >
-                                    <i className="fe fe-elipsis-v" />
-                                  </Link>
-                                  <div className="dropdown-menu dropdown-menu-end">
-                                    <Link className="dropdown-item" to="#">
-                                      Delete
-                                    </Link>
-                                  </div>
-                                </div>
-                                <ul className="chat-msg-info">
-                                  <li>
-                                    <div className="chat-time">
-                                      <span>10:19 AM</span>
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <Link to="#">Edit</Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </li>
-                        <li className="notify-block received d-flex">
-                          <div className="avatar flex-shrink-0">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-08.jpg"
-                              alt="User Image"
-                              className="avatar-img rounded-circle"
-                            />
-                          </div>
-                          <div className="media-body flex-grow-1">
-                            <div className="msg-box">
-                              <div>
-                                <div className="msg-typing">
-                                  <span />
-                                  <span />
-                                  <span />
+                            )}
+                            <div className="media-body flex-grow-1">
+                              <div className="msg-box">
+                                <div>
+                                  <p>{message.content}</p>
+                                  <ul className="chat-msg-info">
+                                    <li>
+                                      <div className="chat-time">
+                                        <span>
+                                          {new Date(message.createdAt).toLocaleTimeString()}
+                                        </span>
+                                      </div>
+                                    </li>
+                                  </ul>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        </li>
+                          </li>
+                        ))}
+                        
                       </ul>
                     </div>
                   </div>
                   <div className="chat-footer">
                     <div className="input-group">
-                      <div className="btn-file btn">
-                        <i className="fa fa-paperclip" />
-                        <input type="file" />
-                      </div>
                       <input
                         type="text"
                         className="input-msg-send form-control rounded-pill"
                         placeholder="Type something"
+                        value={newMessage}
+                        onChange={(e) => setNewMessage(e.target.value)}
+                        onKeyPress={(e) => {
+                          if (e.key === 'Enter') {
+                            handleSendMessage();
+                          }
+                        }}
                       />
                       <button
                         type="button"
                         className="btn msg-send-btn rounded-pill ms-2"
+                        onClick={handleSendMessage}
                       >
                         <i className="fa-solid fa-paper-plane" />
                       </button>
                     </div>
                   </div>
+
                 </div>
                 {/* /Chat Right */}
               </div>
