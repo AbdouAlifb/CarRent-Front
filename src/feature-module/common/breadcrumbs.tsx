@@ -27,6 +27,7 @@ const Breadcrumbs = (props: breadcrumbs) => {
     location.pathname === routes.termsConditions ||
     location.pathname === routes.privacyPolicy ||
     location.pathname === routes.aboutUs ||
+    location.pathname === routes.becamePartner ||
     location.pathname === routes.pricing ||
     location.pathname === routes.faq ||
     location.pathname === routes.gallery ||

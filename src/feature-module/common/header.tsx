@@ -170,6 +170,14 @@ const Header = () => {
                     {translations.nav.aboutUs}
 
                   </Link>
+
+                </li>
+                <li
+                  className={location.pathname.includes(routes.becamePartner) ? "active" : ""}
+                >
+                  <Link to={routes.becamePartner}>
+                    {translations.nav.becamePartner}
+                  </Link>
                 </li>
 
 
@@ -242,7 +250,7 @@ const Header = () => {
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
 
 
-              <li className="dropdown" style={{ position: 'relative', marginRight:'8px' }}>
+              <li className="dropdown" style={{ position: 'relative', marginRight: '8px' }}>
                 <a
                   href="#"
                   className="dropdown-toggle"
