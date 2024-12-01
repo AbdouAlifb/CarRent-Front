@@ -30,7 +30,7 @@ export const all_routes = {
   error404: "/pages/error-404",
   error500: "/pages/error-500",
   contactUs: "/contact-us",
-  becamePartner: "/became-partner",
+  becamePartner: "/join-us",
 
 
   // booking routes

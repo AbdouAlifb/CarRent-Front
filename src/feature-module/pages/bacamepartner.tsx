@@ -62,7 +62,7 @@ const BecamePartner = () => {
     <>
       <Header />
       {/* Breadscrumb Section */}
-      <Breadcrumbs title="Became Partner" subtitle="Pages" />
+      <Breadcrumbs title="Join Us" subtitle="Pages" />
       {/* /Breadscrumb Section */}
       {/* About */}
 
@@ -100,7 +100,7 @@ const BecamePartner = () => {
               <div className="about-content">
                 <div className="d-flex justify-content-end">
                   <Button variant="primary" onClick={() => setShowModal(true)}>
-                    Become Partner
+                   Join Us
                   </Button>
                 </div>
                 <h6>ABOUT OUR COMPANY</h6>
@@ -138,12 +138,12 @@ const BecamePartner = () => {
         {/* Modal */}
         <Modal show={showModal} onHide={() => setShowModal(false)}>
           <Modal.Header closeButton>
-            <Modal.Title>Become a Partner</Modal.Title>
+            <Modal.Title>Join Us Now </Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form>
               <Form.Group controlId="formManagerName" className="mb-3">
-                <Form.Label>Manager Name</Form.Label>
+                <Form.Label>Your Agency Manager Name </Form.Label>
                 <Form.Control
                   type="text"
                   placeholder="Enter manager name"
@@ -153,7 +153,7 @@ const BecamePartner = () => {
                 />
               </Form.Group>
               <Form.Group controlId="formEmail" className="mb-3">
-                <Form.Label>Email</Form.Label>
+                <Form.Label>Your Email</Form.Label>
                 <Form.Control
                   type="email"
                   placeholder="Enter Email"
@@ -163,7 +163,7 @@ const BecamePartner = () => {
                 />
               </Form.Group>
               <Form.Group controlId="formPhoneNumber" className="mb-3">
-                <Form.Label>Phone Number</Form.Label>
+                <Form.Label>You Phone Number</Form.Label>
                 <Form.Control
                   type="text"
                   placeholder="Enter phone number"
@@ -173,7 +173,7 @@ const BecamePartner = () => {
                 />
               </Form.Group>
               <Form.Group controlId="formCapacity" className="mb-3">
-                <Form.Label>Capacity</Form.Label>
+                <Form.Label>Capacity of Your Agency </Form.Label>
                 <Form.Control
                   type="number"
                   placeholder="Enter capacity"
@@ -183,7 +183,7 @@ const BecamePartner = () => {
                 />
               </Form.Group>
               <Form.Group controlId="formCity" className="mb-3">
-                <Form.Label>City</Form.Label>
+                <Form.Label>City Location</Form.Label>
                 <Form.Control
                   as="select"
                   name="city"
@@ -241,7 +241,7 @@ const BecamePartner = () => {
                 </Form.Control>
               </Form.Group>
               <Form.Group controlId="formAddress" className="mb-3">
-                <Form.Label>Address</Form.Label>
+                <Form.Label>Your Address</Form.Label>
                 <Form.Control
                   type="text"
                   placeholder="Enter address"
