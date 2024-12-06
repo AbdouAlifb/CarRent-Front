@@ -20,7 +20,7 @@ import { useAuth } from '../../core/context/AuthContext';
 import { useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 const Listinglist = () => {
-const { isAuthenticated } = useAuth(); 
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate(); // For programmatic navigation
   const routes = all_routes;
   const [hoveredPage, setHoveredPage] = useState<number | null>(null);
@@ -31,7 +31,11 @@ const { isAuthenticated } = useAuth();
 
   const [selectedSort, setSelectedSort] = useState('createdAt');
   const [sortOrder, setSortOrder] = useState('desc');
-  const [selectedFuelType, setSelectedFuelType] = useState('');
+  const [selectedFuelType, setSelectedFuelType] = useState(null);
+  const [selectedSeats, setSelectedSeats] = useState<number | null>(null);
+  const [selectedTransmission, setSelectedTransmission] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState(null);
   const [minPrice] = useState('');
   const [maxPrice] = useState('');
   const location = useLocation();
@@ -39,20 +43,20 @@ const { isAuthenticated } = useAuth();
   const city = queryParams.get('city');
   const startDate = queryParams.get('startDate');
   const returnDate = queryParams.get('returnDate');
- 
-const handleRentNow = (carId: string) => {
-  console.log("Car ID for future use:", carId); // Placeholder for future logic
 
-  if (isAuthenticated) {
-    
-    navigate(`/pages/booking-checkout/${carId}`);
-// Example of passing carId in state
-  } else {
-    // Redirect to /authentication/login if not authenticated
-    navigate('/authentication/login');
-  }
-};
- 
+  const handleRentNow = (carId: string) => {
+    console.log("Car ID for future use:", carId); // Placeholder for future logic
+
+    if (isAuthenticated) {
+
+      navigate(`/pages/booking-checkout/${carId}`);
+      // Example of passing carId in state
+    } else {
+      // Redirect to /authentication/login if not authenticated
+      navigate('/authentication/login');
+    }
+  };
+
 
 
   const numberOptions = [
@@ -74,6 +78,65 @@ const handleRentNow = (carId: string) => {
   // car fetching logic 
   const [cars, setCars] = useState([]);
 
+     // Fonction pour réinitialiser tous les filtres
+     const resetFilters = () => {
+      setSelectedCategory(null);
+      setSelectedSeats(null);
+      setSelectedFuelType(null);
+      setSelectedTransmission(null);
+    
+    };
+  
+  
+    const handleSeatChange = (seat: number) => {
+      // Mettre à jour selectedSeats pour ne garder qu'une seule valeur
+      setSelectedSeats(seat);
+      console.log(seat)
+  
+      // Appeler fetchAvailableCars après mise à jour de selectedSeats
+      if (city) {
+        fetchAvailableCars(city, startDate, returnDate);
+      } else {
+        fetchAllCars();
+      }
+    };
+  
+    const handleTransmissionChange = (transmission) => {
+      setSelectedTransmission(transmission);
+      console.log(transmission)
+  
+      // Appeler la fonction pour récupérer les voitures en fonction de la transmission sélectionnée
+      if (city) {
+        fetchAvailableCars(city, startDate, returnDate);
+      } else {
+        fetchAllCars();
+      }
+    };
+  
+    useEffect(() => {
+      // Récupérer toutes les catégories via l'API
+      const fetchCategories = async () => {
+        try {
+          const response = await axios.get(`${BASE_URL}/api/categories`);
+          setCategories(response.data); // On suppose que l'API renvoie une liste de catégories
+          console.log(response.data)
+        } catch (error) {
+          console.error('Error fetching categories', error);
+        }
+      };
+  
+      fetchCategories();
+    }, []);
+  
+    const handleCategoryChange = (categoryName) => {
+      setSelectedCategory(categoryName); // Mettre à jour la catégorie sélectionnée
+      if (city) {
+        fetchAvailableCars(city, startDate, returnDate);
+      } else {
+        fetchAllCars();
+      }
+    };
+
 
 
   useEffect(() => {
@@ -93,8 +156,11 @@ const handleRentNow = (carId: string) => {
     selectedFuelType,
     minPrice,
     maxPrice,
+    selectedSeats,
+    selectedTransmission,
+    selectedCategory
   ]);
-  
+
   const fetchAvailableCars = async (city, startDate, returnDate) => {
     try {
       const params = {
@@ -104,7 +170,21 @@ const handleRentNow = (carId: string) => {
         sortBy: selectedSort,
         order: sortOrder,
       };
-  
+
+      // Ajoutez le siège sélectionné au filtre si un siège est choisi
+      if (selectedSeats !== null) {
+        params.seats = selectedSeats; // Si un siège est sélectionné, l'ajouter directement
+      }
+      // Ajoutez le siège sélectionné au filtre si un siège est choisi
+      if (selectedTransmission !== null) {
+        params.transmission = selectedTransmission; // Si un siège est sélectionné, l'ajouter directement
+      }
+
+      if (selectedCategory !== null) {
+        params.category = selectedCategory; // Si un siège est sélectionné, l'ajouter directement
+      }
+
+
       if (startDate) params.startDate = startDate;
       if (returnDate) params.returnDate = returnDate;
       if (selectedFuelType) {
@@ -116,7 +196,7 @@ const handleRentNow = (carId: string) => {
       if (maxPrice !== '') {
         params.maxPrice = maxPrice;
       }
-  
+
       const response = await axios.get(`${BASE_URL}/api/client/available-cars`, { params });
       setCars(response.data.cars);
       setTotalPages(response.data.totalPages);
@@ -124,8 +204,8 @@ const handleRentNow = (carId: string) => {
       toast.error('Error fetching available cars');
     }
   };
-  
-  
+
+
   const fetchAllCars = async () => {
     try {
       const params = {
@@ -133,18 +213,13 @@ const handleRentNow = (carId: string) => {
         limit: carsPerPage,
         sortBy: selectedSort,
         order: sortOrder,
+        ...(selectedFuelType !== null  && { fuelType: selectedFuelType }),
+        ...(minPrice && { minPrice }),
+        ...(maxPrice && { maxPrice }),
+        ...(selectedSeats !== null && { seats: selectedSeats }),
+        ...(selectedTransmission !== null && { transmission: selectedTransmission }),
+        ...(selectedCategory !== null && { category: selectedCategory }),
       };
-  
-      if (selectedFuelType) {
-        params.fuelType = selectedFuelType;
-      }
-      if (minPrice !== '') {
-        params.minPrice = minPrice;
-      }
-      if (maxPrice !== '') {
-        params.maxPrice = maxPrice;
-      }
-  
       const response = await axios.get(`${BASE_URL}/api/client/cars`, { params });
       setCars(response.data.cars);
       setTotalPages(response.data.totalPages);
@@ -152,7 +227,7 @@ const handleRentNow = (carId: string) => {
       toast.error('There was an error fetching the cars!');
     }
   };
-  
+
 
   const settings = {
     dots: true,
@@ -193,65 +268,65 @@ const handleRentNow = (carId: string) => {
 
   const [wishlist, setWishlist] = useState([]);
   console.log(wishlistCars);
-useEffect(() => {
-  if (isAuthenticated) {
-    const fetchWishlistCars = async () => {
-      try {
-        const response = await axiosInstance.get('/api/wishlist');
-        setWishlistCars(response.data);
-        // Store wishlist car IDs for easy lookup
-        setWishlist(response.data.map((car) => car._id));
-      } catch (error) {
-        console.error('Error fetching wishlist cars:', error);
-      }
-    };
+  useEffect(() => {
+    if (isAuthenticated) {
+      const fetchWishlistCars = async () => {
+        try {
+          const response = await axiosInstance.get('/api/wishlist');
+          setWishlistCars(response.data);
+          // Store wishlist car IDs for easy lookup
+          setWishlist(response.data.map((car) => car._id));
+        } catch (error) {
+          console.error('Error fetching wishlist cars:', error);
+        }
+      };
 
-    fetchWishlistCars();
-  } else {
-    // Clear wishlist data if not authenticated
-    setWishlistCars([]);
-    setWishlist([]);
-  }
-}, [isAuthenticated]);
-
-const handleWishlistClick = async (carId) => {
-  if (!isAuthenticated) {
-    // Redirect to register page
-    navigate('/authentication/register');
-    return;
-  }
-
-  try {
-    if (wishlist.includes(carId)) {
-      // Remove from wishlist
-      await axiosInstance.delete(`/api/wishlist/${carId}`);
-      setWishlist((prevWishlist) => prevWishlist.filter((id) => id !== carId));
-      toast.error('Removed from the WishList successfully!');
-
-
+      fetchWishlistCars();
     } else {
-      // Add to wishlist
-      await axiosInstance.post(`/api/wishlist/${carId}`);
-      setWishlist((prevWishlist) => [...prevWishlist, carId]);
-      toast.success('Added to the WishList successfully!');
-
-
+      // Clear wishlist data if not authenticated
+      setWishlistCars([]);
+      setWishlist([]);
     }
-  } catch (error) {
-    console.error('Error updating wishlist:', error);
-  }
-};
+  }, [isAuthenticated]);
+
+  const handleWishlistClick = async (carId) => {
+    if (!isAuthenticated) {
+      // Redirect to register page
+      navigate('/authentication/register');
+      return;
+    }
+
+    try {
+      if (wishlist.includes(carId)) {
+        // Remove from wishlist
+        await axiosInstance.delete(`/api/wishlist/${carId}`);
+        setWishlist((prevWishlist) => prevWishlist.filter((id) => id !== carId));
+        toast.error('Removed from the WishList successfully!');
+
+
+      } else {
+        // Add to wishlist
+        await axiosInstance.post(`/api/wishlist/${carId}`);
+        setWishlist((prevWishlist) => [...prevWishlist, carId]);
+        toast.success('Added to the WishList successfully!');
+
+
+      }
+    } catch (error) {
+      console.error('Error updating wishlist:', error);
+    }
+  };
   return (
     <div className="listing-page">
       <Breadcrumbs title="Car Listings" subtitle="Listings" />
       {/* Search */}
       <div className="section-search page-search">
-      <SearchSection />
-      <Helmet>
-        <title>Explore Rental Cars - Detailed Listings | CardND</title>
-        <meta name="description" content="View detailed listings of available rental cars at CardND. Filter by type, price, and more to find your ideal rental quickly." />
-        <link rel="canonical" href="https://cardnd.com/listings/listing-list" />
-      </Helmet>
+        <SearchSection />
+        <Helmet>
+          <title>Explore Rental Cars - Detailed Listings | CardND</title>
+          <meta name="description" content="View detailed listings of available rental cars at CardND. Filter by type, price, and more to find your ideal rental quickly." />
+          <link rel="canonical" href="https://cardnd.com/listings/listing-list" />
+        </Helmet>
       </div>
       {/* /Search */}
       {/* Sort By */}
@@ -268,11 +343,11 @@ const handleWishlistClick = async (carId) => {
                 <div className="col-xl-8 col-lg-9 col-sm-12 col-12">
                   <div className="product-filter-group">
                     <div className="sortbyset">
-                    <ul className="d-flex">
+                      <ul className="d-flex">
                         <li>
                           <span className="sortbytitle">Show : </span>
                           <div className="sorting-select select-one">
-                          <Dropdown
+                            <Dropdown
                               value={carsPerPage}
                               onChange={(e) => {
                                 setCarsPerPage(e.value);
@@ -288,16 +363,16 @@ const handleWishlistClick = async (carId) => {
                           <span className="sortbytitle">Sort By </span>
                           <div className="sorting-select select-two">
                             <Dropdown
-                                value={selectedSort}
-                                onChange={(e) => {
-                                  setSelectedSort(e.value.sortBy);
-                                  setSortOrder(e.value.order);
-                                  setCurrentPage(1); // Reset to first page on sort change
-                                }}
-                                options={sortOptions}
-                                optionLabel="label"
-                                placeholder="Sort By"
-                              />
+                              value={selectedSort}
+                              onChange={(e) => {
+                                setSelectedSort(e.value.sortBy);
+                                setSortOrder(e.value.order);
+                                setCurrentPage(1); // Reset to first page on sort change
+                              }}
+                              options={sortOptions}
+                              optionLabel="label"
+                              placeholder="Sort By"
+                            />
 
                           </div>
                         </li>
@@ -315,7 +390,7 @@ const handleWishlistClick = async (carId) => {
                             <i className="feather icon-list" />
                           </Link>
                         </li>
-                      
+
                       </ul>
                     </div>
                   </div>
@@ -336,10 +411,11 @@ const handleWishlistClick = async (carId) => {
                   <div className="sidebar-heading">
                     <h3>What Are You Looking For</h3>
                   </div>
-                 
-                  
+
+
                   <div className="accord-list">
-                    
+
+
                     <div className="accordion" id="accordionMain2">
                       <div className="card-header-new" id="headingTwo">
                         <h6 className="filter-title">
@@ -365,54 +441,27 @@ const handleWishlistClick = async (carId) => {
                         data-bs-parent="#accordionExample2"
                       >
                         <div className="card-body-chat">
-                          <div id="checkBoxes2">
+                          <div id="categoryBoxes">
                             <div className="selectBox-cont">
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> Convertible (25)
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> Coupe (15)
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> Sedan (10)
-                              </label>
-                              <label className="custom_check w-100">
-                                <input type="checkbox" name="username" />
-                                <span className="checkmark" /> EV (5)
-                              </label>
-                              {/* View All */}
-                              <div className="view-content">
-                                <div className="viewall-One">
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Hatchback
-                                    (123)
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Luxury (06)
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> SUV (6)
-                                  </label>
-                                  <label className="custom_check w-100">
-                                    <input type="checkbox" name="username" />
-                                    <span className="checkmark" /> Wagon (5)
-                                  </label>
-                                </div>
-                              </div>
-                              {/* /View All */}
+                              {categories.map((category) => (
+                                <label key={category.name} className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="category"
+                                    value={category.name}
+                                    checked={selectedCategory === category.name}
+                                    onChange={() => handleCategoryChange(category.name)}
+                                  />
+                                  <span className="checkmark" /> {category.name}
+                                </label>
+                              ))}
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                    
-                    <div className="accordion" id="accordionMain4">
+
+                    <div className="accordion" id="accordionMain04">
                       <div className="card-header-new" id="headingfuel">
                         <h6 className="filter-title">
                           <Link
@@ -438,7 +487,7 @@ const handleWishlistClick = async (carId) => {
                       >
                         <div className="card-body-chat">
                           <div className="fuel-list">
-                          <ul>
+                            <ul>
                               <li>
                                 <div className="input-selection">
                                   <input
@@ -446,6 +495,7 @@ const handleWishlistClick = async (carId) => {
                                     name="fuelType"
                                     id="Electric"
                                     value="Electric"
+                                    checked={selectedFuelType === "Electric"}
                                     onChange={(e) => setSelectedFuelType(e.target.value)}
                                   />
                                   <label htmlFor="Electric">Electric</label>
@@ -458,6 +508,7 @@ const handleWishlistClick = async (carId) => {
                                     name="fuelType"
                                     id="Hybrid"
                                     value="Hybrid"
+                                    checked={selectedFuelType === "Hybrid"}
                                     onChange={(e) => setSelectedFuelType(e.target.value)}
                                   />
                                   <label htmlFor="Hybrid">Hybrid</label>
@@ -470,18 +521,19 @@ const handleWishlistClick = async (carId) => {
                                     name="fuelType"
                                     id="Diesel"
                                     value="Diesel"
+                                    checked={selectedFuelType === "Diesel"}
                                     onChange={(e) => setSelectedFuelType(e.target.value)}
                                   />
                                   <label htmlFor="Diesel">Diesel</label>
                                 </div>
                               </li>
                             </ul>
+
                           </div>
                         </div>
                       </div>
                     </div>
-                   
-                    
+
                     <div className="accordion" id="accordionMain8">
                       <div className="card-header-new" id="headingThree">
                         <h6 className="filter-title">
@@ -510,19 +562,43 @@ const handleWishlistClick = async (carId) => {
                           <div id="checkBoxes6">
                             <div className="selectBox-cont">
                               <label className="custom_check w-100">
-                                <input type="checkbox" name="bystatus" />
+                                <input
+                                  type="radio"
+                                  name="seats"
+                                  value={2}
+                                  checked={selectedSeats === 2}
+                                  onChange={() => handleSeatChange(2)}
+                                />
                                 <span className="checkmark" /> 2 Seater
                               </label>
                               <label className="custom_check w-100">
-                                <input type="checkbox" name="bystatus" />
+                                <input
+                                  type="radio"
+                                  name="seats"
+                                  value={4}
+                                  checked={selectedSeats === 4}
+                                  onChange={() => handleSeatChange(4)}
+                                />
                                 <span className="checkmark" /> 4 Seater
                               </label>
                               <label className="custom_check w-100">
-                                <input type="checkbox" name="bystatus" />
+                                <input
+                                  type="radio"
+                                  name="seats"
+                                  value={5}
+                                  checked={selectedSeats === 5}
+                                  onChange={() => handleSeatChange(5)}
+                                />
                                 <span className="checkmark" /> 5 Seater
                               </label>
                               <label className="custom_check w-100">
-                                <input type="checkbox" name="bystatus" />
+                                <input
+                                  type="radio"
+                                  name="seats"
+                                  value={7}
+                                  checked={selectedSeats === 7}
+                                  onChange={() => handleSeatChange(7)}
+                                />
                                 <span className="checkmark" /> 7 Seater
                               </label>
                             </div>
@@ -530,6 +606,10 @@ const handleWishlistClick = async (carId) => {
                         </div>
                       </div>
                     </div>
+
+
+                    {/* gg */}
+
                     <div className="accordion" id="accordionMain9">
                       <div className="card-header-new" id="headingFour">
                         <h6 className="filter-title">
@@ -566,7 +646,9 @@ const handleWishlistClick = async (carId) => {
                         </div>
                       </div>
                     </div>
-                    <div className="accordion" id="accordionMain04">
+
+
+                    <div className="accordion" id="accordionMain4">
                       <div className="card-header-new" id="headingtransmiss">
                         <h6 className="filter-title">
                           <Link
@@ -599,9 +681,11 @@ const handleWishlistClick = async (carId) => {
                                     type="radio"
                                     name="transmission"
                                     id="manual"
-                                    defaultChecked
+                                    value="manual"
+                                    checked={selectedTransmission === 'Manual'}
+                                    onChange={() => handleTransmissionChange('Manual')}
                                   />
-                                  <label htmlFor="manual">Manual </label>
+                                  <label htmlFor="manual">Manual</label>
                                 </div>
                               </li>
                               <li>
@@ -610,6 +694,9 @@ const handleWishlistClick = async (carId) => {
                                     type="radio"
                                     name="transmission"
                                     id="semi"
+                                    value="semi"
+                                    checked={selectedTransmission === 'Semi Automatic'}
+                                    onChange={() => handleTransmissionChange('Semi Automatic')}
                                   />
                                   <label htmlFor="semi">Semi Automatic</label>
                                 </div>
@@ -620,6 +707,9 @@ const handleWishlistClick = async (carId) => {
                                     type="radio"
                                     name="transmission"
                                     id="automatic"
+                                    value="automatic"
+                                    checked={selectedTransmission === 'Automatic'}
+                                    onChange={() => handleTransmissionChange('Automatic')}
                                   />
                                   <label htmlFor="automatic">Automatic</label>
                                 </div>
@@ -629,7 +719,9 @@ const handleWishlistClick = async (carId) => {
                         </div>
                       </div>
                     </div>
-                    
+
+
+
                   </div>
                   <button
                     type="submit"
@@ -640,15 +732,18 @@ const handleWishlistClick = async (carId) => {
                     </span>
                     Filter results
                   </button>
-                  <Link to="#" className="reset-filter">
+                  <Link to="#" className="reset-filter" onClick={resetFilters}>
                     Reset Filter
                   </Link>
                 </form>
               </div>
             </div>
+
+
+
             <div className="col-xl-9 col-lg-8 col-sm-12 col-12">
               <div className="row">
-                
+
                 <div className="listview-car">
                   {cars.map((car) => (
                     <div key={car._id} className="card">
@@ -707,51 +802,51 @@ const handleWishlistClick = async (carId) => {
                             </div>
                             <div className="listing-details-group">
                               <ul>
-                                <li> 
+                                <li>
                                   <span>
-                                      <ImageWithBasePath
-                                        src="assets/img/icons/car-parts-01.svg"
-                                        alt="Auto"
-                                        />
-                                      </span><p>{car.transmission}</p>
-                                  </li>
-                                  <li>
-                                    <span>
-                                        <ImageWithBasePath
-                                          src="assets/img/icons/car-parts-02.svg"
-                                          alt="10 KM"
-                                        />
-                                    </span>
-                                    <p>{car.mileage} km</p>
-                                  </li>
-                                  <li>
-                                    <span>
-                                        <ImageWithBasePath
-                                          src="assets/img/icons/car-parts-03.svg"
-                                          alt="Petrol"
-                                        />
-                                      </span>
-                                    <p>{car.fuelType}</p>
-                                  </li>
-                             
-                                  <li>
-                                    <span>
-                                      <ImageWithBasePath
-                                        src="assets/img/icons/car-parts-06.svg"
-                                        alt="Persons"
-                                      />
-                                    </span>
-                                    <p>{car.seats}</p>
-                                  </li>
-                                  <li>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-01.svg"
+                                      alt="Auto"
+                                    />
+                                  </span><p>{car.transmission}</p>
+                                </li>
+                                <li>
                                   <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt={2018}
-                                  />
-                                </span>
-                                   <p>{car.registrationYear}</p>
-                                    </li>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-02.svg"
+                                      alt="10 KM"
+                                    />
+                                  </span>
+                                  <p>{car.mileage} km</p>
+                                </li>
+                                <li>
+                                  <span>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-03.svg"
+                                      alt="Petrol"
+                                    />
+                                  </span>
+                                  <p>{car.fuelType}</p>
+                                </li>
+
+                                <li>
+                                  <span>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-06.svg"
+                                      alt="Persons"
+                                    />
+                                  </span>
+                                  <p>{car.seats}</p>
+                                </li>
+                                <li>
+                                  <span>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-05.svg"
+                                      alt={2018}
+                                    />
+                                  </span>
+                                  <p>{car.registrationYear}</p>
+                                </li>
                               </ul>
                             </div>
                             <div className="blog-list-head list-head-bottom d-flex">
@@ -772,14 +867,14 @@ const handleWishlistClick = async (carId) => {
                                 </div>
                               </div>
                               <div className="listing-button">
-                              <button
-                                className="btn btn-order w-100"
-                                
-                                onClick={() => handleRentNow(car._id)}
-                              >
-                                <i className="feather icon-calendar me-2" ></i>
-                                Rent Now
-                              </button>
+                                <button
+                                  className="btn btn-order w-100"
+
+                                  onClick={() => handleRentNow(car._id)}
+                                >
+                                  <i className="feather icon-calendar me-2" ></i>
+                                  Rent Now
+                                </button>
                               </div>
                             </div>
                           </div>
@@ -792,80 +887,80 @@ const handleWishlistClick = async (carId) => {
                   ))}
                   <ToastContainer />
                 </div>
-               
+
               </div>
-               {/* Pagination */}
-               <div className="blog-pagination">
+              {/* Pagination */}
+              <div className="blog-pagination">
                 <nav>
-                ;
+                  ;
 
-<ul className="pagination page-item justify-content-center">
-  <li className={`previtem ${currentPage === 1 ? 'disabled' : ''}`}>
-    <Link
-      to={`?page=${Math.max(currentPage - 1, 1)}`}
-      className="page-link"
-      style={{ color: '#C09465' }}
-      onClick={(e) => {
-        e.preventDefault(); // Prevent default link behavior if you handle page change with a function
-        setCurrentPage((prev) => Math.max(prev - 1, 1));
-      }}
-    >
-      <i className="fas fa-regular fa-arrow-left me-2" /> Prev
-    </Link>
-  </li>&nbsp;
+                  <ul className="pagination page-item justify-content-center">
+                    <li className={`previtem ${currentPage === 1 ? 'disabled' : ''}`}>
+                      <Link
+                        to={`?page=${Math.max(currentPage - 1, 1)}`}
+                        className="page-link"
+                        style={{ color: '#C09465' }}
+                        onClick={(e) => {
+                          e.preventDefault(); // Prevent default link behavior if you handle page change with a function
+                          setCurrentPage((prev) => Math.max(prev - 1, 1));
+                        }}
+                      >
+                        <i className="fas fa-regular fa-arrow-left me-2" /> Prev
+                      </Link>
+                    </li>&nbsp;
 
-  {Array.from({ length: totalPages }, (_, index) => {
-    const pageNum = index + 1;
-    const isActive = currentPage === pageNum;  
-     const isHovered = hoveredPage === pageNum;
+                    {Array.from({ length: totalPages }, (_, index) => {
+                      const pageNum = index + 1;
+                      const isActive = currentPage === pageNum;
+                      const isHovered = hoveredPage === pageNum;
 
-    return (
-      <li 
-  key={pageNum} 
-  className={`page-item ${isActive ? 'active' : ''}`} 
-  style={{ margin: '0 5px' }} // Adds horizontal space between buttons
->
-  <Link
-    to={`?page=${pageNum}`}
-    className="page-link"
-    style={{
-      color: isActive ? 'white' : isHovered ? 'white' : '#127384',
-      backgroundColor: isActive ? '#127384' : isHovered ? '#127384' : 'white',
-      padding: '8px 12px', // Optional: Adjust padding for button size
-      borderRadius: '4px', // Optional: Border radius for rounded corners
-      border: isActive ? '2px solid #127384 ' : '1px solid #ced4da', // Active border style
-      display: 'inline-block',
-      transition: 'background-color 0.3s ease', // Smooth background transition on hover
-    }}
-    onMouseEnter={() => setHoveredPage(pageNum)}
-    onMouseLeave={() => setHoveredPage(null)}
-    onClick={(e) => {
-      e.preventDefault();
-      setCurrentPage(pageNum);
-    }}
-  >
-    {pageNum}
-  </Link>
-</li>
+                      return (
+                        <li
+                          key={pageNum}
+                          className={`page-item ${isActive ? 'active' : ''}`}
+                          style={{ margin: '0 5px' }} // Adds horizontal space between buttons
+                        >
+                          <Link
+                            to={`?page=${pageNum}`}
+                            className="page-link"
+                            style={{
+                              color: isActive ? 'white' : isHovered ? 'white' : '#127384',
+                              backgroundColor: isActive ? '#127384' : isHovered ? '#127384' : 'white',
+                              padding: '8px 12px', // Optional: Adjust padding for button size
+                              borderRadius: '4px', // Optional: Border radius for rounded corners
+                              border: isActive ? '2px solid #127384 ' : '1px solid #ced4da', // Active border style
+                              display: 'inline-block',
+                              transition: 'background-color 0.3s ease', // Smooth background transition on hover
+                            }}
+                            onMouseEnter={() => setHoveredPage(pageNum)}
+                            onMouseLeave={() => setHoveredPage(null)}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setCurrentPage(pageNum);
+                            }}
+                          >
+                            {pageNum}
+                          </Link>
+                        </li>
 
-    );
-  })}
-&nbsp;
-  <li className={`nextlink ${currentPage === totalPages ? 'disabled' : ''}`}>
-    
-    <Link
-      to={`?page=${Math.min(currentPage + 1, totalPages)}`}
-      className="page-link"
-      style={{ color: '#C09465' }}
-      onClick={(e) => {
-        e.preventDefault(); // Prevent default link behavior if you handle page change with a function
-        setCurrentPage((prev) => Math.min(prev + 1, totalPages));
-      }}
-    >
-      Next <i className="fas fa-regular fa-arrow-right ms-2" />
-    </Link>
-  </li>
-</ul>
+                      );
+                    })}
+                    &nbsp;
+                    <li className={`nextlink ${currentPage === totalPages ? 'disabled' : ''}`}>
+
+                      <Link
+                        to={`?page=${Math.min(currentPage + 1, totalPages)}`}
+                        className="page-link"
+                        style={{ color: '#C09465' }}
+                        onClick={(e) => {
+                          e.preventDefault(); // Prevent default link behavior if you handle page change with a function
+                          setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+                        }}
+                      >
+                        Next <i className="fas fa-regular fa-arrow-right ms-2" />
+                      </Link>
+                    </li>
+                  </ul>
 
                 </nav>
               </div>
