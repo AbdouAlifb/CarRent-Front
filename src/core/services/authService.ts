@@ -96,7 +96,9 @@ class AuthServiceClass {
   }
 
   getUser(): Client | null {
-    return localStorageService.getItem<Client>('auth_client');
+    const client = localStorageService.getItem<Client>('auth_client');
+    console.log('Retrieved user:', client);
+    return client;
   }
 
   removeUser() {

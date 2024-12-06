@@ -1,17 +1,49 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, KeyboardEvent } from "react";
 import Breadcrumbs from "../common/breadcrumbs";
 import Aos from "aos";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import DashboardMenu from "./common/dashboard-menu";
 import { Link } from "react-router-dom";
-import axiosInstance from '../../core/services/axiosInstance';
-import { useAuth } from '../../core/context/AuthContext';
-import BASE_URL from '../../config'; 
-import io from 'socket.io-client';
+import axiosInstance from "../../core/services/axiosInstance";
+import { useAuth } from "../../core/context/AuthContext";
+import BASE_URL from "../../config";
+import io, { Socket } from "socket.io-client";
+import AuthService from "../../core/services/authService"
+import axios from 'axios';
+// Define types for Conversation and Message
+interface Conversation {
+  _id: string;
+  participants: {
+    participant: string;
+    participantModel: string;
+  }[];
+}
 
-const UserMessages = () => {
-  const [openChat, setOpenChat] = useState(false);
-  const socket = io(BASE_URL);
+interface Message {
+  _id: string;
+  content: string;
+  senderModel: string;
+  createdAt: string;
+  conversation: string;
+}
+interface FlaskResponse {
+  response: {
+    message: string;
+    details?: Record<string, any>; 
+    missing_details?: string[];   
+  };
+}
+
+
+const UserMessages: React.FC = () => {
+  const [openChat, setOpenChat] = useState<boolean>(false);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [newMessage, setNewMessage] = useState<string>("");
+  const { isAuthenticated } = useAuth();
+  const socket: Socket = io(BASE_URL);
+
   const chatOpen = () => {
     setOpenChat(!openChat);
   };
@@ -20,141 +52,203 @@ const UserMessages = () => {
     Aos.init({ duration: 1200, once: true });
   }, []);
 
-  // conversation setup 
-  const { isAuthenticated } = useAuth();
-  const [conversations, setConversations] = useState([]);
-  const [currentConversationId, setCurrentConversationId] = useState(null);
-  const [messages, setMessages] = useState([]);
-  const [newMessage, setNewMessage] = useState('');
-console.log(conversations ,setCurrentConversationId) ;
-
-  // Fetch conversations when the component mounts
   useEffect(() => {
     if (isAuthenticated) {
       fetchConversations();
     }
   }, [isAuthenticated]);
 
-  // Fetch messages when a conversation is selected
-  const fetchConversations = async () => {
-    try {
-      const response = await axiosInstance.get('/api/conversations');
-      setConversations(response.data);
-    } catch (error) {
-      console.error('Error fetching conversations:', error);
-    }
-  };
-
-  // Handle incoming messages via Socket.IO
   useEffect(() => {
-    socket.on('receive_message', (message) => {
+    socket.on("receive_message", (message: Message) => {
       if (message.conversation === currentConversationId) {
         setMessages((prevMessages) => [...prevMessages, message]);
       }
     });
 
-    // Cleanup on component unmount
     return () => {
-      socket.off('receive_message');
+      socket.off("receive_message");
     };
   }, [currentConversationId]);
- 
-  const fetchMessages = async (conversationId) => {
+
+  const fetchConversations = async () => {
     try {
-      const response = await axiosInstance.get(`/api/conversations/${conversationId}/messages`);
+      const response = await axiosInstance.get<Conversation[]>("/api/conversations");
+      setConversations(response.data);
+    } catch (error) {
+      console.error("Error fetching conversations:", error);
+    }
+  };
+
+  const fetchMessages = async (conversationId: string) => {
+    try {
+      const response = await axiosInstance.get<Message[]>(
+        `/api/conversations/${conversationId}/messages`
+      );
       setMessages(response.data);
     } catch (error) {
-      console.error('Error fetching messages:', error);
+      console.error("Error fetching messages:", error);
     }
   };
-  console.log(fetchMessages)
+
   const handleSendMessage = async () => {
-    if (newMessage.trim() === '') return;
-  
+    if (newMessage.trim() === "") return;
+
+    const userMessage: Message = {
+      _id: Date.now().toString(),
+      content: newMessage,
+      senderModel: "client",
+      createdAt: new Date().toISOString(),
+      conversation: currentConversationId ?? "",
+    };
+
+    setMessages((prevMessages) => [...prevMessages, userMessage]);
+    setNewMessage("");
+
     try {
-      const response = await axiosInstance.post(
-        `/api/conversations/${currentConversationId}/messages`,
-        { content: newMessage }
+      const response = await axiosInstance.post<FlaskResponse>(
+        "http://127.0.0.1:5000/process_reservation",
+        {
+          message: newMessage,
+        }
       );
-      setMessages((prevMessages) => [...prevMessages, response.data]);
-      setNewMessage('');
-  
-      // Emit the message via Socket.IO
-      socket.emit('send_message', response.data);
+
+      const flaskResponse = response.data;
+
+      if (flaskResponse.response) {
+        const { message, details, missing_details } = flaskResponse.response;
+
+        let systemMessageContent: string;
+
+        if (details) {
+          const client = AuthService.getUser();
+          console.log("Client Info:", client);
+          if (!client) {
+            systemMessageContent = "Please log in to proceed with the reservation.";
+            return;
+          }
+        
+          const clientId = client.clientId;
+        
+          try {
+            const response = await axiosInstance.post('/api/reservations/support/', {
+              clientId,
+              carName: details.car,
+              startDate: details.startDate,
+              returnDate: details.returnDate,
+              sameLocationReturn: details.sameReturnLocation,
+            });
+        
+            if (response.status === 201 && response.data.success) {
+              systemMessageContent = `Reservation successful! Your car is reserved from ${details.startDate} to ${details.returnDate}.`;
+            } else {
+              systemMessageContent = "The reservation was processed, but something seems off. Please contact support.";
+            }
+          } catch (error: unknown) {
+            if (axios.isAxiosError(error)) {
+              if (error.response) {
+                if (error.response.status === 404) {
+                  systemMessageContent = `The car "${details.car}" is not available. Please choose a different car.`;
+                } else if (error.response.status === 400) {
+                  systemMessageContent = "Invalid reservation dates. Please check your input and try again.";
+                } else {
+                  systemMessageContent = "An error occurred while processing your reservation. Please try again.";
+                }
+              } else if (error.request) {
+                systemMessageContent = "Could not connect to the server. Please check your network and try again.";
+              } else {
+                systemMessageContent = "An unexpected error occurred. Please try again.";
+              }
+            } else {
+              systemMessageContent = "A critical error occurred. Please contact support.";
+            }
+          }
+        }
+        
+        else if (missing_details) {
+          systemMessageContent = `${message}\n:\n- ${missing_details.join("\n- ")}`;
+
+        }
+        else {
+          systemMessageContent = message;
+        }
+
+        const systemMessage: Message = {
+          _id: Date.now().toString(),
+          content: systemMessageContent,
+          senderModel: "system",
+          createdAt: new Date().toISOString(),
+          conversation: currentConversationId ?? "",
+        };
+
+        setMessages((prevMessages) => [...prevMessages, systemMessage]);
+      }
+
+      socket.emit("send_message", userMessage);
+
     } catch (error) {
-      console.error('Error sending message:', error);
+      console.error("Error sending message:", error);
     }
   };
-  const supportAgentId = '674a0f9552a1ed0414bfd586';
+
+
+
+  const supportAgentId = "674a0f9552a1ed0414bfd586";
+
   const startSupportConversation = async () => {
     try {
-      console.log('Starting support conversation. Current conversations:', conversations);
-  
-      // Check if a conversation with support already exists
       const existingConversation = conversations.find((conversation) =>
-        conversation.participants.some((participant) => {
-          const participantIdStr = participant.participant.toString();
-          return (
-            participant.participantModel === 'user' &&
-            participantIdStr === supportAgentId
-          );
-        })
+        conversation.participants.some(
+          (participant) =>
+            participant.participantModel === "user" &&
+            participant.participant === supportAgentId
+        )
       );
-  
+
       if (existingConversation) {
-        console.log('Found existing conversation:', existingConversation._id);
         setCurrentConversationId(existingConversation._id);
-        // Fetch messages for the existing conversation
         fetchMessages(existingConversation._id);
       } else {
-        console.log('No existing conversation found. Creating new one.');
-        // Create a new conversation with the support team
-        const response = await axiosInstance.post('/api/conversations', {
-          participantModel: 'user',
+        const response = await axiosInstance.post<Conversation>("/api/conversations", {
+          participantModel: "user",
           participantId: supportAgentId,
         });
-        // Fetch updated conversations
-        await fetchConversations();
+        fetchConversations();
         setCurrentConversationId(response.data._id);
-        // Fetch messages for the new conversation
         fetchMessages(response.data._id);
       }
     } catch (error) {
-      console.error(
-        'Error starting support conversation:',
-        error.response ? error.response.data : error.message
-      );
+      console.error("Error starting support conversation:", error);
     }
   };
-  console.log(startSupportConversation)
+
+  const handleKeyPress = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      handleSendMessage();
+    }
+  };
+
   return (
     <>
       <Breadcrumbs title="User Message" subtitle="User Message" />
       <DashboardMenu />
       <div className="content content-chat top-space-chat">
         <div className="container">
-          {/* Content Header */}
           <div className="content-header">
             <h4>Messages</h4>
           </div>
-          {/* /Content Header */}
-          <div className={`row chat-window ${openChat ? 'chat-slide' : ''}`}>
+          <div className={`row chat-window ${openChat ? "chat-slide" : ""}`}>
             <div className="col-xl-12">
-              <div className={`chat-window ${openChat ? 'chat-slide' : ''}`}>
-                {/* Chat Left */}
+              <div className={`chat-window ${openChat ? "chat-slide" : ""}`}>
                 <div className="chat-cont-left">
                   <div className="chat-header">
                     <span>Chats</span>
-                   
                   </div>
-                 
                   <div className="chat-users-list">
                     <div className="chat-scroll">
                       <Link
                         to="#"
-                        className={`notify-block read-chat d-flex open-chat ${
-                          currentConversationId ? '' : 'active'
-                        }`}
+                        className={`notify-block read-chat d-flex open-chat ${currentConversationId ? "" : "active"
+                          }`}
                         onClick={startSupportConversation}
                       >
                         <div className="media-img-wrap flex-shrink-0">
@@ -177,24 +271,16 @@ console.log(conversations ,setCurrentConversationId) ;
                       </Link>
                     </div>
                   </div>
-
-
                 </div>
-                {/* /Chat Left */}
-                {/* Chat Right */}
                 <div className="chat-cont-right">
                   <div className="chat-header">
-                    <Link onClick={chatOpen}
-                      id="back_user_list"
-                      to="#"
-                      className="back-user-list"
-                    >
+                    <Link onClick={chatOpen} id="back_user_list" to="#" className="back-user-list">
                       <i className="feather icon-chevron-left" />
                     </Link>
                     <div className="notify-block d-flex">
                       <div className="media-img-wrap flex-shrink-0">
                         <div className="avatar avatar-online">
-                        <ImageWithBasePath
+                          <ImageWithBasePath
                             src="assets/img/profiles/support-avatar.png"
                             alt="User Image"
                             className="avatar-img rounded-circle"
@@ -206,34 +292,23 @@ console.log(conversations ,setCurrentConversationId) ;
                         <div className="user-status">online</div>
                       </div>
                     </div>
-                    <div className="chat-options">
-                      <Link
-                        to="#"
-                        data-bs-toggle="modal"
-                        data-bs-target="#voice_call"
-                      >
-                        <i className="feather icon-phone" />
-                      </Link>
-                    
-                    </div>
                   </div>
                   <div className="chat-body">
                     <div className="chat-scroll">
                       <ul className="list-unstyled">
-                      {messages.map((message) => (
+                        {messages.map((message) => (
                           <li
                             key={message._id}
-                            className={`notify-block d-flex ${
-                              message.senderModel === 'client' ? 'sent' : 'received'
-                            }`}
+                            className={`notify-block d-flex ${message.senderModel === "client" ? "sent" : "received"
+                              }`}
                           >
-                            {message.senderModel === 'user' && (
+                            {message.senderModel === "user" && (
                               <div className="avatar flex-shrink-0">
-                               <ImageWithBasePath
-                            src="assets/img/profiles/support-avatar.png"
-                            alt="User Image"
-                            className="avatar-img rounded-circle"
-                          />
+                                <ImageWithBasePath
+                                  src="assets/img/profiles/support-avatar.png"
+                                  alt="User Image"
+                                  className="avatar-img rounded-circle"
+                                />
                               </div>
                             )}
                             <div className="media-body flex-grow-1">
@@ -254,7 +329,6 @@ console.log(conversations ,setCurrentConversationId) ;
                             </div>
                           </li>
                         ))}
-                        
                       </ul>
                     </div>
                   </div>
@@ -266,11 +340,7 @@ console.log(conversations ,setCurrentConversationId) ;
                         placeholder="Type something"
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
-                        onKeyPress={(e) => {
-                          if (e.key === 'Enter') {
-                            handleSendMessage();
-                          }
-                        }}
+                        onKeyPress={handleKeyPress}
                       />
                       <button
                         type="button"
@@ -281,102 +351,12 @@ console.log(conversations ,setCurrentConversationId) ;
                       </button>
                     </div>
                   </div>
-
-                </div>
-                {/* /Chat Right */}
-              </div>
-            </div>
-          </div>
-          {/* /Row */}
-        </div>
-      </div>
-
-      {/* Voice Call Modal */}
-      <div className="modal fade call-modal" id="voice_call">
-        <div className="modal-dialog modal-dialog-centered" role="document">
-          <div className="modal-content">
-            <div className="modal-body">
-              {/* Outgoing Call */}
-              <div className="call-box incoming-box">
-                <div className="call-wrapper">
-                  <div className="call-inner">
-                    <div className="call-user">
-                      <ImageWithBasePath
-                        alt="User Image"
-                        src="assets/img/profiles/avatar-08.jpg"
-                        className="call-avatar"
-                      />
-                      <h4>Darren Elder</h4>
-                      <span>Connecting...</span>
-                    </div>
-                    <div className="call-items">
-                      <Link
-                        to="#"
-                        className="btn call-item call-end"
-                        data-bs-dismiss="modal"
-                        aria-label="Close"
-                      >
-                        <i className="feather icon-phone-off" />
-                      </Link>
-                      <Link
-                        to="#"
-                        className="btn call-item call-start"
-                      >
-                        <i className="feather icon-phone" />
-                      </Link>
-                    </div>
-                  </div>
                 </div>
               </div>
-              {/* Outgoing Call */}
             </div>
           </div>
         </div>
       </div>
-      {/* /Voice Call Modal */}
-      {/* Video Call Modal */}
-      <div className="modal fade call-modal" id="video_call">
-        <div className="modal-dialog modal-dialog-centered" role="document">
-          <div className="modal-content">
-            <div className="modal-body">
-              {/* Incoming Call */}
-              <div className="call-box incoming-box">
-                <div className="call-wrapper">
-                  <div className="call-inner">
-                    <div className="call-user">
-                      <ImageWithBasePath
-                        className="call-avatar"
-                        src="assets/img/profiles/avatar-08.jpg"
-                        alt="User Image"
-                      />
-                      <h4>Darren Elder</h4>
-                      <span>Calling ...</span>
-                    </div>
-                    <div className="call-items">
-                      <Link
-                        to="#"
-                        className="btn call-item call-end"
-                        data-bs-dismiss="modal"
-                        aria-label="Close"
-                      >
-                        <i className="feather icon-phone-off" />
-                      </Link>
-                      <Link
-                        to="#"
-                        className="btn call-item call-start"
-                      >
-                        <i className="feather icon-video" />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {/* /Incoming Call */}
-            </div>
-          </div>
-        </div>
-      </div>
-      {/* Video Call Modal */}
     </>
   );
 };
