@@ -1,63 +1,188 @@
 {
-    "nav":{
-        "home": "Home",
-        "listings": "Listings",
-        "allListings":"All Listings",
-        "aboutUs": "About Us",
-        "becamePartner":"Join Us",
-        "blog": "Blog",
-        "contact": "Contact",
-        "signUp": "Sign Up",
-        "signIn": "Sign In",
-        "wishlist": "Wishlist",
-        "dashboard": "Dashboard",
-        "reviews": "Reviews",
-        "messages": "Messages",
-        "logout": "Logout"
+  "nav": {
+    "home": "Home",
+    "listings": "Listings",
+    "allListings": "All Listings",
+    "aboutUs": "About Us",
+    "becamePartner": "Join Us",
+    "blog": "Blog",
+    "contact": "Contact",
+    "signUp": "Sign Up",
+    "signIn": "Sign In",
+    "wishlist": "Wishlist",
+    "dashboard": "Dashboard",
+    "reviews": "Reviews",
+    "messages": "Messages",
+    "logout": "Logout"
+  },
+  "contact": {
+    "title": "Contact us",
+    "successMessage": "Message sent successfully!",
+    "errorMessage": "Failed to send message.",
+    "formTitle": "Get in touch!",
+    "name": "Name",
+    "email": "Email Address",
+    "subject": "Subject",
+    "comments": "Comments",
+    "sending": "Sending...",
+    "sendButton": "Send Enquiry",
+    "pageTitle": "Contact CarDND - Get Support and Rental Assistance Now",
+    "pageDescription": "Need assistance with your car rental? Contact CardND for fast support and expert help with your rental queries and reservations.",
+    "contactData": [
+      {
+        "type": "phone",
+        "icon": "feather icon-phone-call",
+        "title": "Phone Number",
+        "link": "tel:(212)-708-129950",
+        "text": "(212)-708-129950"
+      },
+      {
+        "type": "email",
+        "icon": "feather icon-mail",
+        "title": "Email Address",
+        "link": "mailto:contact@openlluna.com",
+        "text": "contact@openlluna.com"
+      },
+      {
+        "type": "location",
+        "icon": "feather icon-map-pin",
+        "title": "Location",
+        "link": "#",
+        "text": "192 Mhamid, Marrakech, Morocco"
+      },
+      {
+        "type": "hours",
+        "icon": "feather icon-clock",
+        "title": "Opening Hours",
+        "link": "#",
+        "text": "Mon - Sat (10:00 AM - 05:30 PM)"
+      }
+    ]
+  },
+  "aboutUs": {
+    "breadcrumbs": {
+      "title": "Page",
+      "subtitle": "About Us"
     },
-    "contact": {
-      "title": "Contact us",
-      "successMessage": "Message sent successfully!",
-      "errorMessage": "Failed to send message.",
-      "formTitle": "Get in touch!",
-      "name": "Name",
-      "email": "Email Address",
-      "subject": "Subject",
-      "comments": "Comments",
-      "sending": "Sending...",
-      "sendButton": "Send Enquiry",
-      "pageTitle": "Contact CarDND - Get Support and Rental Assistance Now",
-      "pageDescription": "Need assistance with your car rental? Contact CardND for fast support and expert help with your rental queries and reservations.",
-      "contactData": [
+    "helmet": {
+      "title": "About CarDND - Leading Car Rental Services in Your City",
+      "description": "Learn about CarDND, your trusted partner for car rentals. Discover our mission, services, and how we make car renting hassle-free."
+    },
+    "about": {
+      "title": "ABOUT OUR COMPANY",
+      "subtitle": "Your Trusted Marketplace for Car Rentals",
+      "description": [
+        "We are transforming the car rental experience by offering a transparent, user-friendly platform that connects renters with trusted vehicle providers. Our mission is to make car rentals as easy and accessible as booking a place to stay.",
+        "At our core, we believe in seamless transactions, honest communication, and empowering users with a broad selection of vehicles tailored to their specific needs, wherever they may be."
+      ],
+      "tagline": "Rent Smarter. Drive Happier.",
+      "features": {
+        "left": [
+          "Transparent pricing with no hidden fees",
+          "Flexible pickup and drop-off options"
+        ],
+        "right": [
+          "24/7 customer support for peace of mind",
+          "Customer-reviewed and verified rentals"
+        ]
+      }
+    },
+    "howItWorks": {
+      "title": "How It Works",
+      "steps": [
         {
-          "type": "phone",
-          "icon": "feather icon-phone-call",
-          "title": "Phone Number",
-          "link": "tel:(212)-708-129950",
-          "text": "(212)-708-129950"
+          "title": "1. Choose Your Car",
+          "description": "Among all the choices we have, choose the car you love."
         },
         {
-          "type": "email",
-          "icon": "feather icon-mail",
-          "title": "Email Address",
-          "link": "mailto:contact@openlluna.com",
-          "text": "contact@openlluna.com"
+          "title": "2. Pick-Up Location",
+          "description": "Book your car and choose where you’d like to pick it up."
         },
         {
-          "type": "location",
-          "icon": "feather icon-map-pin",
-          "title": "Location",
-          "link": "#",
-          "text": "192 Mhamid, Marrakech, Morocco"
+          "title": "3. Enjoy Your Holidays",
+          "description": "Complete your booking and ride safely."
+        }
+      ]
+    },
+    "facts": {
+      "title": "Facts By The Numbers",
+      "data": [
+        {
+          "value": "16000K",
+          "description": "Happy Customers"
         },
         {
-          "type": "hours",
-          "icon": "feather icon-clock",
-          "title": "Opening Hours",
-          "link": "#",
-          "text": "Mon - Sat (10:00 AM - 05:30 PM)"
+          "value": "2547+",
+          "description": "Count of Cars"
+        },
+        {
+          "value": "625K+",
+          "description": "Car Center Solutions"
+        },
+        {
+          "value": "200K+",
+          "description": "Total Kilometers"
+        }
+      ]
+    },
+    "whyChooseUs": {
+      "title": "Why Choose Us",
+      "reasons": [
+        {
+          "title": "Effortless & Transparent Booking",
+          "description": "Book your car effortlessly with a clear, upfront process—no hidden fees or surprises."
+        },
+        {
+          "title": "Convenient Pickup Locations",
+          "description": "Choose from a vast network of pickup points, making rentals accessible wherever you are."
+        },
+        {
+          "title": "Customer Satisfaction & Trust",
+          "description": "Enjoy a secure, transparent rental experience with responsive support and trusted reviews."
+        }
+      ]
+    },
+    "faqs": {
+      "title": "Frequently Asked Questions",
+      "description": "Find answers to common questions about booking and renting cars in Morocco.",
+      "data": [
+        {
+          "question": "How to book a car in Morocco?",
+          "answer": "Booking a car in Morocco is easy. Choose your car type, duration, compare prices, book with your preferred supplier, provide the required documents, sign the rental agreement, notify the pick-up date and you’re done. Understand the car rental process, bring a valid license, travel insurance, a valid credit card to pay at gas stations, and drive to different locations at fixed speed limits."
+        },
+        {
+          "question": "Can I change, extend or cancel my booking?",
+          "answer": "Yes, you can change, extend, or cancel your booking, according to the car rental company’s terms and conditions you booked with. Please read the terms carefully before booking."
+        },
+        {
+          "question": "Is it safe to book a car in Morocco?",
+          "answer": "Yes, it’s safe to book a car in Morocco. But as with any travel destination, be cautious and secure your belongings, be aware of your surroundings. Follow local traffic rules and regulations."
+        },
+        {
+          "question": "How much?",
+          "answer": "The price to rent a car in Morocco depends on the car type, duration, and location. But you can compare prices on our website and find the best offer."
+        },
+        {
+          "question": "How old do I have to be to book a car in Morocco?",
+          "answer": "In Morocco, you must be at least 21 years old to book a car. Some suppliers require 23. Check the car rental requirements for each company before booking. Understand the rental process, traffic rules, and get ready to drive through the Atlas mountains, sand dunes in a luxury car. An international driving license may not be required."
+        },
+        {
+          "question": "What kind of vehicle to choose for Morocco?",
+          "answer": "Think about your travel needs and choose the right size vehicle to fit your group when traveling in Morocco. If your trip is a family holiday and space for luggage is a problem, consider renting a 7-seater or a van."
+        },
+        {
+          "question": "Where can I buy additional insurance to reduce the excess?",
+          "answer": "During the booking process, you can buy additional insurance from us. You will have no personal risk. Please note that this insurance does not remove or reduce the security deposit that will be held on your credit card during the rental period."
+        },
+        {
+          "question": "What is collision damage waiver?",
+          "answer": "If the loss or damage to the vehicle is not the driver or renter’s fault, the collision damage waiver/loss damage waiver with excess limits the customer’s liability."
+        },
+        {
+          "question": "How do I pay for my booking?",
+          "answer": "For online payments, we accept Visa, Mastercard, American Express. Please note that the local supplier will ask you to leave a security deposit for the car when you pick it up. This will show as a small amount (Excess + VAT) on the primary driver’s credit card as a block."
         }
       ]
     }
   }
-  
+}

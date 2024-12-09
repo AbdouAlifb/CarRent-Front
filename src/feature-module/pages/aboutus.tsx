@@ -8,9 +8,13 @@ import Breadcrumbs from "../common/breadcrumbs";
 import Aos from "aos";
 import { Link } from "react-router-dom";
 import { Helmet } from 'react-helmet';
+import { useLanguage } from "../../core/context/LanguageContext";
+
 
 const AboutUs = () => {
-  
+
+  const { translations } = useLanguage();
+
 
   useEffect(() => {
     Aos.init({ duration: 1200, once: true });
@@ -19,12 +23,12 @@ const AboutUs = () => {
   return (
     <>
       {/* Breadscrumb Section */}
-      <Breadcrumbs title="Page" subtitle="About Us" />
+      <Breadcrumbs title={translations.aboutUs.breadcrumbs.title} subtitle={translations.aboutUs.breadcrumbs.subtitle} />
       {/* /Breadscrumb Section */}
       {/* About */}
       <Helmet>
-        <title>About CarDND - Leading Car Rental Services in Your City</title>
-        <meta name="description" content="Learn about CardND, your trusted partner for car rentals. Discover our mission, services, and how we make car renting hassle-free." />
+        <title>{translations.aboutUs.helmet.title}</title>
+        <meta name="description" content={translations.aboutUs.breadcrumbs.description} />
         <link rel="canonical" href="https://cardnd.com/aboutUs" />
       </Helmet>
       <section className="section about-sec">
@@ -33,7 +37,7 @@ const AboutUs = () => {
             <div className="col-lg-6" data-aos="fade-down">
               <div className="about-img">
                 <div className="about-exp" style={{ paddingRight: "50px", display: "inline-block" }}>
-                <span >Rent Smarter. Drive Happier.</span>
+                  <span >{translations.aboutUs.about.tagline}</span>
                 </div>
                 <div className="abt-img" >
                   <ImageWithBasePath
@@ -46,29 +50,25 @@ const AboutUs = () => {
             </div>
             <div className="col-lg-6" data-aos="fade-down">
               <div className="about-content">
-                <h6>ABOUT OUR COMPANY</h6>
-                <h2>Your Trusted Marketplace for Car Rentals</h2>
+                <h6>{translations.aboutUs.about.title} </h6>
+                <h2>{translations.aboutUs.about.subtitle} </h2>
                 <p>
-                  We are transforming the car rental experience by offering a transparent, 
-                  user-friendly platform that connects renters with trusted vehicle providers. 
-                  Our mission is to make car rentals as easy and accessible as booking a place to stay.
+                  {translations.aboutUs.about.description[0]}
                 </p>
                 <p>
-                  At our core, we believe in seamless transactions, honest communication, and 
-                  empowering users with a broad selection of vehicles tailored to their specific needs, 
-                  wherever they may be.
+                  {translations.aboutUs.about.description[1]}
                 </p>
                 <div className="row">
                   <div className="col-md-6">
                     <ul>
-                      <li>Transparent pricing with no hidden fees</li>
-                      <li>Flexible pickup and drop-off options</li>
+                      <li>{translations.aboutUs.about.features.left[0]}</li>
+                      <li>{translations.aboutUs.about.features.left[1]}</li>
                     </ul>
                   </div>
                   <div className="col-md-6">
                     <ul>
-                      <li>24/7 customer support for peace of mind</li>
-                      <li>Customer-reviewed and verified rentals</li>
+                      <li>{translations.aboutUs.about.features.right[0]}</li>
+                      <li>{translations.aboutUs.about.features.right[1]}</li>
                     </ul>
                   </div>
                 </div>
@@ -91,9 +91,9 @@ const AboutUs = () => {
         <div className="container">
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
-            <h2>How It Works</h2>
+            <h2>{translations.aboutUs.howItWorks.title}</h2>
             <p>
-         
+
             </p>
           </div>
           {/* /Heading title */}
@@ -109,9 +109,9 @@ const AboutUs = () => {
                     />
                   </div>
                   <div className="services-content">
-                    <h3>1. Choose Your Car</h3>
+                    <h3>{translations.aboutUs.howItWorks.steps[0].title}</h3>
                     <p>
-                     Amoung all the choices we have chose the car you Love
+                      {translations.aboutUs.howItWorks.steps[0].description}
                     </p>
                   </div>
                 </div>
@@ -126,9 +126,9 @@ const AboutUs = () => {
                     />
                   </div>
                   <div className="services-content">
-                    <h3>2. Pick-Up Location</h3>
+                    <h3>{translations.aboutUs.howItWorks.steps[1].title}</h3>
                     <p>
-                     Book Your car and chose from where you would like to pick it up
+                      {translations.aboutUs.howItWorks.steps[1].description}
                     </p>
                   </div>
                 </div>
@@ -143,14 +143,14 @@ const AboutUs = () => {
                     />
                   </div>
                   <div className="services-content">
-                    <h3>3. Enjoy Your Holidays </h3>
+                    <h3>{translations.aboutUs.howItWorks.steps[2].title} </h3>
                     <p>
-                     Complete Your Booking and ride safe 
+                      {translations.aboutUs.howItWorks.steps[2].description}
                     </p>
                   </div>
                 </div>
               </div>
-              
+
             </div>
           </div>
         </div>
@@ -175,9 +175,9 @@ const AboutUs = () => {
         <div className="container">
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
-            <h2 className="title text-white">Facts By The Numbers</h2>
+            <h2 className="title text-white">{translations.aboutUs.facts.title}</h2>
             <p className="description text-white">
-            
+
             </p>
           </div>
           {/* /Heading title */}
@@ -205,7 +205,7 @@ const AboutUs = () => {
                         />
                         K<br />
                       </h4>
-                      <p> Happy Customer </p>
+                      <p> {translations.aboutUs.facts.data[0].description}</p>
                     </div>
                   </div>
                 </div>
@@ -232,7 +232,7 @@ const AboutUs = () => {
                         />
                         +<br />
                       </h4>
-                      <p>Count of Cars</p>
+                      <p>{translations.aboutUs.facts.data[1].description}</p>
                     </div>
                   </div>
                 </div>
@@ -260,7 +260,7 @@ const AboutUs = () => {
                         K+
                         <br />
                       </h4>
-                      <p>Car Center Solutions</p>
+                      <p>{translations.aboutUs.facts.data[2].description}</p>
                     </div>
                   </div>
                 </div>
@@ -288,7 +288,7 @@ const AboutUs = () => {
                         K+
                         <br />
                       </h4>
-                      <p>Total Kilometer</p>
+                      <p>{translations.aboutUs.facts.data[3].description}</p>
                     </div>
                   </div>
                 </div>
@@ -310,8 +310,8 @@ const AboutUs = () => {
         <div className="container">
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
-            <h2>Why Choose Us</h2>
-           
+            <h2>{translations.aboutUs.whyChooseUs.title}</h2>
+
           </div>
           {/* /Heading title */}
           <div className="why-choose-group">
@@ -329,9 +329,9 @@ const AboutUs = () => {
                       />
                     </div>
                     <div className="choose-content">
-                    <h4>Effortless  &amp; Transparent Booking</h4>
+                      <h4>{translations.aboutUs.whyChooseUs.reasons[0].title}</h4>
                       <p>
-                      Book your car effortlessly with a clear, upfront process—no hidden fees or surprises.
+                        {translations.aboutUs.whyChooseUs.reasons[0].description}
                       </p>
                     </div>
                   </div>
@@ -350,9 +350,9 @@ const AboutUs = () => {
                       />
                     </div>
                     <div className="choose-content">
-                    <h4> Convenient Pickup Locations</h4>
+                      <h4>{translations.aboutUs.whyChooseUs.reasons[1].title}</h4>
                       <p>
-                      Choose from a vast network of pickup points, making rentals accessible wherever you are.
+                        {translations.aboutUs.whyChooseUs.reasons[1].description}
                       </p>
                     </div>
                   </div>
@@ -371,9 +371,9 @@ const AboutUs = () => {
                       />
                     </div>
                     <div className="choose-content">
-                    <h4>Customer Satisfaction  &amp;  Trust   </h4>
+                      <h4>{translations.aboutUs.whyChooseUs.reasons[2].title}</h4>
                       <p>
-                      Enjoy a secure, transparent rental experience with responsive support and trusted reviews.
+                        {translations.aboutUs.whyChooseUs.reasons[2].description}
                       </p>
                     </div>
                   </div>
@@ -387,19 +387,19 @@ const AboutUs = () => {
       {/* About us Testimonials */}
       {/* <section className="section about-testimonial testimonials-section">
         <div className="container"> */}
-          {/* Heading title*/}
-          {/* <div className="section-heading" data-aos="fade-down">
+      {/* Heading title*/}
+      {/* <div className="section-heading" data-aos="fade-down">
             <h2 className="title text-white">What People say about us? </h2>
             <p className="description text-white">
               Lorem Ipsum has been the industrys standard dummy text ever since
               the 1500s,
             </p>
           </div> */}
-          {/* /Heading title */}
-          {/* <div className="owl-carousel about-testimonials testimonial-group mb-0 owl-theme"> */}
-            {/* /Carousel Item  */}
-            {/* Carousel Item */}
-            {/* <Slider {...settings}>
+      {/* /Heading title */}
+      {/* <div className="owl-carousel about-testimonials testimonial-group mb-0 owl-theme"> */}
+      {/* /Carousel Item  */}
+      {/* Carousel Item */}
+      {/* <Slider {...settings}>
               {testimonials.map((testimonial) => (
                 <div key={testimonial.id} className="testimonial-item d-flex">
                   <div className="card flex-fill">
@@ -438,11 +438,11 @@ const AboutUs = () => {
               ))}
             </Slider> */}
 
-            {/* /Carousel Item  */}
-            {/* Carousel Item */}
+      {/* /Carousel Item  */}
+      {/* Carousel Item */}
 
-            {/* /Carousel Item  */}
-          {/* </div>
+      {/* /Carousel Item  */}
+      {/* </div>
         </div>
       </section> */}
       {/* About us Testimonials */}
@@ -452,156 +452,182 @@ const AboutUs = () => {
           <div className="container">
             {/* Heading title*/}
             <div className="section-heading" data-aos="fade-down">
-              <h2>Frequently Asked Questions </h2>
+              <h2>{translations.aboutUs.faqs.title}</h2>
               <p>
-                Lorem Ipsum has been the industrys standard dummy text ever
-                since the 1500s,
+                {translations.aboutUs.faqs.description}
               </p>
             </div>
             {/* /Heading title */}
             <div className="faq-info">
               <div className="faq-card bg-white" data-aos="fade-down">
                 <h4 className="faq-title">
-                 <Link
+                  <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqOne"
+                    to="#faqOne"
                     aria-expanded="false"
                   >
-                    What is about rental car deals?
+                    {translations.aboutUs.faqs.data[0].question}
+
                   </Link>
                 </h4>
                 <div id="faqOne" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[0].answer}
+
                   </p>
                 </div>
               </div>
               <div className="faq-card bg-white" data-aos="fade-down">
                 <h4 className="faq-title">
-                 <Link
+                  <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqTwo"
+                    to="#faqTwo"
                     aria-expanded="false"
                   >
-                    In which areas do you operate?
+                    {translations.aboutUs.faqs.data[1].question}
+
                   </Link>
                 </h4>
                 <div id="faqTwo" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[1].answer}
+
                   </p>
                 </div>
               </div>
               <div className="faq-card bg-white" data-aos="fade-down">
                 <h4 className="faq-title">
-                 <Link
+                  <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqThree"
+                    to="#faqThree"
                     aria-expanded="false"
                   >
-                    Sed ut perspiciatis unde omnis iste natus error sit
-                    voluptatem accusantium doloremque laudantium?
+                    {translations.aboutUs.faqs.data[2].question}
+
                   </Link>
                 </h4>
                 <div id="faqThree" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[2].answer}
+
                   </p>
                 </div>
               </div>
               <div className="faq-card bg-white" data-aos="fade-down">
                 <h4 className="faq-title">
-                 <Link
+                  <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqFour"
+                    to="#faqFour"
                     aria-expanded="false"
                   >
-                    Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut
-                    odit aut fugit, sed quia?
+                    {translations.aboutUs.faqs.data[3].question}
+
                   </Link>
                 </h4>
                 <div id="faqFour" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[3].answer}
+
                   </p>
                 </div>
               </div>
               <div className="faq-card bg-white" data-aos="fade-down">
                 <h4 className="faq-title">
-                 <Link
+                  <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqFive"
+                    to="#faqFive"
                     aria-expanded="false"
                   >
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor?
+                    {translations.aboutUs.faqs.data[4].question}
+
                   </Link>
                 </h4>
                 <div id="faqFive" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[4].answer}
+
                   </p>
                 </div>
               </div>
               <div className="faq-card bg-white" data-aos="fade-down">
                 <h4 className="faq-title">
-                 <Link
+                  <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqSix"
+                    to="#faqSix"
                     aria-expanded="false"
                   >
-                    eque porro quisquam est, qui dolorem ipsum quia dolor sit
-                    amet, consectetur, adipisci velit?
+                    {translations.aboutUs.faqs.data[5].question}
+
                   </Link>
                 </h4>
                 <div id="faqSix" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[5].answer}
+
                   </p>
                 </div>
               </div>
               <div className="faq-card bg-white" data-aos="fade-down">
                 <h4 className="faq-title">
-                 <Link
+                  <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqSeven"
+                    to="#faqSeven"
                     aria-expanded="false"
                   >
-                    Nam libero tempore, cum soluta nobis est eligendi optio
-                    cumque nihil impedit quo minus id quod?
+                    {translations.aboutUs.faqs.data[6].question}
+
                   </Link>
                 </h4>
                 <div id="faqSeven" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[6].answer}
+
+                  </p>
+                </div>
+              </div>
+
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqEight"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[7].question}
+
+                  </Link>
+                </h4>
+                <div id="faqEight" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[7].answer}
+
+                  </p>
+                </div>
+              </div>
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqNine"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[8].question}
+
+                  </Link>
+                </h4>
+                <div id="faqNine" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[8].answer}
+
                   </p>
                 </div>
               </div>
