@@ -3,45 +3,61 @@ import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
 import { CornerDownLeft } from "react-feather";
 import { all_routes } from "../router/all_routes";
-// import { AuthService } from '../../core/services/authService';
 import { useAuth } from '../../core/context/AuthContext';
-
 import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
 
 const routes = all_routes;
+
 const SignUp = () => {
   const [isToggle, setIsToggle] = useState(false);
   const [clientname, setClientname] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { register } = useAuth();
-  
-  const navigate = useNavigate();  
+  const { register, login } = useAuth();
+  const [passwordError, setPasswordError] = useState('');
+  const navigate = useNavigate();
 
   console.log("Attempting to register:", { clientname, email, password });
 
+  // Regex pour valider le mot de passe
+  const passwordRegex = /^(?=.*[A-Z])(?=.*[0-9]).{8,}$/; // Au moins 8 caractères, une majuscule et un chiffre
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault(); // Prevent default form submission
+
+    // Vérifier si le mot de passe est valide
+    if (!passwordRegex.test(password)) {
+      setPasswordError("Le mot de passe doit contenir au moins 8 caractères, une lettre majuscule et un chiffre.");
+      return;
+    }
+
     try {
       await register(clientname, email, password);
       toast.success('Registration successful!');
-      navigate('/index'); // Redirect to desired route
       console.log('Registration data:', { clientname, email, password });
-      // Optionally, reset form fields
+      await login(email, password); // Assurez-vous que `login` est disponible dans `useAuth`
+      toast.success("Login successful!");
+      navigate('/index'); // Redirect to desired route
       setClientname('');
       setEmail('');
       setPassword('');
     } catch (error: any) {
       console.error('Registration failed:', error);
-      toast.error(error.message || 'Registration failed!');
+      if (error.response && error.response.data) {
+        // Show the error message returned from the server
+        toast.error(error.response.data.message || 'Registration failed!');
+      } else {
+        // General error message if no specific error returned
+        toast.error(error.message || 'Registration failed!');
+      }
     }
   };
 
   return (
     <div>
-       <ToastContainer position="top-right" autoClose={5000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover />
+      <ToastContainer position="top-right" autoClose={5000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover />
       <div className="main-wrapper login-body">
         {/* Header */}
         <header className="log-header">
@@ -70,15 +86,14 @@ const SignUp = () => {
                 <p className="account-subtitle">
                   We will send a confirmation code to your email.
                 </p>
-                <form onSubmit={handleRegister} >
+                <form onSubmit={handleRegister}>
                   <div className="input-block">
                     <label className="form-label">
-                      Username <span className="text-danger">*</span>
+                      Name <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
                       className="form-control"
-                      placeholder=""
                       value={clientname}
                       onChange={(e) => setClientname(e.target.value)}
                     />
@@ -90,7 +105,6 @@ const SignUp = () => {
                     <input
                       type="email"
                       className="form-control"
-                      placeholder=""
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                     />
@@ -99,29 +113,24 @@ const SignUp = () => {
                     <label className="form-label">
                       Password <span className="text-danger">*</span>
                     </label>
-                    <div
-                      className="pass-group"
-                      onClick={() => setIsToggle(!isToggle)}
-                    >
+                    <div className="pass-group" onClick={() => setIsToggle(!isToggle)}>
                       <input
                         type={isToggle ? "text" : "password"}
                         className="form-control pass-input"
-                        placeholder=""
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                       />
                       <span
-                        className={`fas toggle-password ${
-                          isToggle ? "fa-eye" : "fa-eye-slash"
-                        }`}
+                        className={`fas toggle-password ${isToggle ? "fa-eye" : "fa-eye-slash"}`}
                       />
                     </div>
+                    {passwordError && <p className="text-danger">{passwordError}</p>}
                   </div>
-                  
-                    <button type="submit" className="btn btn-outline-light w-100 btn-size mt-1">
-                      Sign Up
-                    </button>
-               
+
+                  <button type="submit" className="btn btn-outline-light w-100 btn-size mt-1">
+                    Sign Up
+                  </button>
+
                   <div className="login-or">
                     <span className="or-line" />
                     <span className="span-or">
@@ -161,8 +170,7 @@ const SignUp = () => {
                   </div>
                   {/* /Social Login */}
                   <div className="text-center dont-have">
-                    Already have an Account?{" "}
-                    <Link to={routes.login}>Sign In</Link>
+                    Already have an Account? <Link to={routes.login}>Sign In</Link>
                   </div>
                 </form>
               </div>
@@ -172,13 +180,11 @@ const SignUp = () => {
         {/* Footer */}
         <footer className="log-footer">
           <div className="container-fluid">
-            {/* Copyright */}
             <div className="copyright">
               <div className="copyright-text">
                 <p>© 2023 Dreams Rent. All Rights Reserved.</p>
               </div>
             </div>
-            {/* /Copyright */}
           </div>
         </footer>
         {/* /Footer */}
