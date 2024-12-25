@@ -19,6 +19,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../core/context/AuthContext';
 import { useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
+
 const Listinglist = () => {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate(); // For programmatic navigation
@@ -43,6 +44,7 @@ const Listinglist = () => {
   const city = queryParams.get('city');
   const startDate = queryParams.get('startDate');
   const returnDate = queryParams.get('returnDate');
+
 
   const handleRentNow = (carId: string) => {
     console.log("Car ID for future use:", carId); // Placeholder for future logic
@@ -78,64 +80,63 @@ const Listinglist = () => {
   // car fetching logic 
   const [cars, setCars] = useState([]);
 
-     // Fonction pour réinitialiser tous les filtres
-     const resetFilters = () => {
-      setSelectedCategory(null);
-      setSelectedSeats(null);
-      setSelectedFuelType(null);
-      setSelectedTransmission(null);
-    
-    };
-  
-  
-    const handleSeatChange = (seat: number) => {
-      // Mettre à jour selectedSeats pour ne garder qu'une seule valeur
-      setSelectedSeats(seat);
-      console.log(seat)
-  
-      // Appeler fetchAvailableCars après mise à jour de selectedSeats
-      if (city) {
-        fetchAvailableCars(city, startDate, returnDate);
-      } else {
-        fetchAllCars();
+  // Fonction pour réinitialiser tous les filtres
+  const resetFilters = () => {
+    setSelectedCategory(null);
+    setSelectedSeats(null);
+    setSelectedFuelType(null);
+    setSelectedTransmission(null);
+
+  };
+
+
+  const handleSeatChange = (seat: number) => {
+    // Mettre à jour selectedSeats pour ne garder qu'une seule valeur
+    setSelectedSeats(seat);
+
+    // Appeler fetchAvailableCars après mise à jour de selectedSeats
+    if (city) {
+      fetchAvailableCars(city, startDate, returnDate);
+    } else {
+      fetchAllCars();
+    }
+  };
+
+  const handleTransmissionChange = (transmission) => {
+    setSelectedTransmission(transmission);
+    console.log(transmission)
+
+    // Appeler la fonction pour récupérer les voitures en fonction de la transmission sélectionnée
+    if (city) {
+      fetchAvailableCars(city, startDate, returnDate);
+    } else {
+      fetchAllCars();
+    }
+  };
+
+  useEffect(() => {
+    // Récupérer toutes les catégories via l'API
+    const fetchCategories = async () => {
+      try {
+        const response = await axios.get(`${BASE_URL}/api/categories`);
+        setCategories(response.data); // On suppose que l'API renvoie une liste de catégories
+        console.log(response.data)
+      } catch (error) {
+        console.error('Error fetching categories', error);
       }
     };
-  
-    const handleTransmissionChange = (transmission) => {
-      setSelectedTransmission(transmission);
-      console.log(transmission)
-  
-      // Appeler la fonction pour récupérer les voitures en fonction de la transmission sélectionnée
-      if (city) {
-        fetchAvailableCars(city, startDate, returnDate);
-      } else {
-        fetchAllCars();
-      }
-    };
-  
-    useEffect(() => {
-      // Récupérer toutes les catégories via l'API
-      const fetchCategories = async () => {
-        try {
-          const response = await axios.get(`${BASE_URL}/api/categories`);
-          setCategories(response.data); // On suppose que l'API renvoie une liste de catégories
-          console.log(response.data)
-        } catch (error) {
-          console.error('Error fetching categories', error);
-        }
-      };
-  
-      fetchCategories();
-    }, []);
-  
-    const handleCategoryChange = (categoryName) => {
-      setSelectedCategory(categoryName); // Mettre à jour la catégorie sélectionnée
-      if (city) {
-        fetchAvailableCars(city, startDate, returnDate);
-      } else {
-        fetchAllCars();
-      }
-    };
+
+    fetchCategories();
+  }, []);
+
+  const handleCategoryChange = (categoryName) => {
+    setSelectedCategory(categoryName); // Mettre à jour la catégorie sélectionnée
+    if (city) {
+      fetchAvailableCars(city, startDate, returnDate);
+    } else {
+      fetchAllCars();
+    }
+  };
 
 
 
@@ -213,7 +214,7 @@ const Listinglist = () => {
         limit: carsPerPage,
         sortBy: selectedSort,
         order: sortOrder,
-        ...(selectedFuelType !== null  && { fuelType: selectedFuelType }),
+        ...(selectedFuelType !== null && { fuelType: selectedFuelType }),
         ...(minPrice && { minPrice }),
         ...(maxPrice && { maxPrice }),
         ...(selectedSeats !== null && { seats: selectedSeats }),
@@ -322,6 +323,7 @@ const Listinglist = () => {
       {/* Search */}
       <div className="section-search page-search">
         <SearchSection />
+
         <Helmet>
           <title>Explore Rental Cars - Detailed Listings | CardND</title>
           <meta name="description" content="View detailed listings of available rental cars at CardND. Filter by type, price, and more to find your ideal rental quickly." />
@@ -338,8 +340,12 @@ const Listinglist = () => {
                 <div className="col-xl-4 col-lg-3 col-sm-12 col-12">
                   <div className="count-search">
                     <p>Showing  154 Car</p>
+                 
                   </div>
+
+
                 </div>
+
                 <div className="col-xl-8 col-lg-9 col-sm-12 col-12">
                   <div className="product-filter-group">
                     <div className="sortbyset">
@@ -411,10 +417,7 @@ const Listinglist = () => {
                   <div className="sidebar-heading">
                     <h3>What Are You Looking For</h3>
                   </div>
-
-
                   <div className="accord-list">
-
 
                     <div className="accordion" id="accordionMain2">
                       <div className="card-header-new" id="headingTwo">

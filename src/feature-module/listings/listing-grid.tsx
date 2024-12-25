@@ -18,6 +18,9 @@ import SearchSection from "../common/search";
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../core/context/AuthContext';
 import { useLocation } from 'react-router-dom';
+
+import { Modal } from 'react-bootstrap';
+
 const ListingGrid = () => {
   const navigate = useNavigate(); // For programmatic navigation
   const routes = all_routes;
@@ -41,6 +44,29 @@ const ListingGrid = () => {
   const [maxPrice] = useState('');
   const { categorySlug } = useParams();
 
+  
+
+  const [isMobile, setIsMobile] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+
+  // Fonction pour détecter la taille de l'écran
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768); // Écran considéré comme "petit" si < 768px
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  // Gestion de l'ouverture et fermeture du modal
+  const handleShowModal = () => setShowModal(true);
+  const handleCloseModal = () => setShowModal(false);
+
 
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
@@ -50,20 +76,20 @@ const ListingGrid = () => {
 
   const [cars, setCars] = useState([]);
 
-   // Fonction pour réinitialiser tous les filtres
-   const resetFilters = () => {
+  // Fonction pour réinitialiser tous les filtres
+  const resetFilters = () => {
     setSelectedCategory(null);
     setSelectedSeats(null);
     setSelectedFuelType(null);
     setSelectedTransmission(null);
-  
+    handleCloseModal();
+
   };
 
 
-  const handleSeatChange = (seat: number) => {
+  const handleSeatChange = (seats) => {
     // Mettre à jour selectedSeats pour ne garder qu'une seule valeur
-    setSelectedSeats(seat);
-    console.log(seat)
+    setSelectedSeats(seats === "None" ? null : parseInt(seats));
 
     // Appeler fetchAvailableCars après mise à jour de selectedSeats
     if (city) {
@@ -73,12 +99,15 @@ const ListingGrid = () => {
     } else {
       fetchAllCars();
     }
+    handleCloseModal();
+
   };
 
   const handleTransmissionChange = (transmission) => {
-    setSelectedTransmission(transmission);
-    console.log(transmission)
+    // setSelectedTransmission(transmission);
+    // console.log(transmission)
 
+    setSelectedTransmission(transmission === "None" ? null : transmission);
     // Appeler la fonction pour récupérer les voitures en fonction de la transmission sélectionnée
     // Appeler fetchAvailableCars après mise à jour de selectedSeats
     if (city) {
@@ -88,6 +117,7 @@ const ListingGrid = () => {
     } else {
       fetchAllCars();
     }
+    handleCloseModal();
   };
 
   useEffect(() => {
@@ -106,7 +136,9 @@ const ListingGrid = () => {
   }, []);
 
   const handleCategoryChange = (categoryName) => {
-    setSelectedCategory(categoryName); // Mettre à jour la catégorie sélectionnée
+    // setSelectedCategory(categoryName); // Mettre à jour la catégorie sélectionnée
+    setSelectedCategory(categoryName === "None" ? null : categoryName);
+ 
     if (city) {
       fetchAvailableCars(city, startDate, returnDate);
     } else if (categorySlug) {
@@ -114,6 +146,7 @@ const ListingGrid = () => {
     } else {
       fetchAllCars();
     }
+    handleCloseModal();
   };
 
 
@@ -359,6 +392,7 @@ const ListingGrid = () => {
       console.error('Error updating wishlist:', error);
     }
   };
+
   return (
     <div className="listing-page">
       <Breadcrumbs title="Car Listings" subtitle="Listings" />
@@ -449,9 +483,21 @@ const ListingGrid = () => {
       <section className="section car-listing pt-0">
         <div className="container">
           <div className="row">
-            <div className="col-xl-3 col-lg-4 col-sm-12 col-12 theiaStickySidebar">
-              <div className="stickybar">
-                <form action="#" autoComplete="off" className="sidebar-form">
+             {/* Bouton pour ouvrir le modal */}
+             {isMobile && (
+        <div className="mobile-filter-button">
+          <button className="btn btn-primary w-100" onClick={handleShowModal}>
+            Filters
+          </button>
+        </div>
+      )}
+
+      <Modal show={showModal} onHide={handleCloseModal}>
+        <Modal.Header closeButton>
+          <Modal.Title>Filters</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+        <form action="#" autoComplete="off" className="sidebar-form">
                   <div className="sidebar-heading">
                     <h3>What Are You Looking For</h3>
                   </div>
@@ -461,7 +507,7 @@ const ListingGrid = () => {
 
                   <div className="accord-list">
 
-                  <div className="accordion" id="accordionMain2">
+                    <div className="accordion" id="accordionMain2">
                       <div className="card-header-new" id="headingTwo">
                         <h6 className="filter-title">
                           <Link
@@ -500,290 +546,737 @@ const ListingGrid = () => {
                                   <span className="checkmark" /> {category.name}
                                 </label>
                               ))}
+
+                              <div className="selectBox-cont">
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="category"
+                                    value="None"
+                                    checked={selectedCategory === null}
+                                    onChange={() => handleCategoryChange("None")}
+                                  />
+                                  <span className="checkmark" /> None
+                                </label>
+                                </div>
+                              </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="accordion" id="accordionMain04">
-                      <div className="card-header-new" id="headingfuel">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapsefuel"
-                            aria-expanded="true"
-                            aria-controls="collapsefuel"
-                          >
-                            Fuel Type
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapsefuel"
-                        className="collapse"
-                        aria-labelledby="headingfuel"
-                        data-bs-parent="#accordionExample2"
-                      >
-                        <div className="card-body-chat">
-                          <div className="fuel-list">
-                            <ul>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="fuelType"
-                                    id="Electric"
-                                    value="Electric"
-                                    checked={selectedFuelType === "Electric"}
-                                    onChange={(e) => setSelectedFuelType(e.target.value)}
-                                  />
-                                  <label htmlFor="Electric">Electric</label>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="fuelType"
-                                    id="Hybrid"
-                                    value="Hybrid"
-                                    checked={selectedFuelType === "Hybrid"}
-                                    onChange={(e) => setSelectedFuelType(e.target.value)}
-                                  />
-                                  <label htmlFor="Hybrid">Hybrid</label>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="fuelType"
-                                    id="Diesel"
-                                    value="Diesel"
-                                    checked={selectedFuelType === "Diesel"}
-                                    onChange={(e) => setSelectedFuelType(e.target.value)}
-                                  />
-                                  <label htmlFor="Diesel">Diesel</label>
-                                </div>
-                              </li>
-                            </ul>
-
-                          </div>
+                      <div className="accordion" id="accordionMain04">
+                        <div className="card-header-new" id="headingfuel">
+                          <h6 className="filter-title">
+                            <Link
+                              to="#"
+                              className="w-100 collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapsefuel"
+                              aria-expanded="true"
+                              aria-controls="collapsefuel"
+                            >
+                              Fuel Type
+                              <span className="float-end">
+                                <i className="fa-solid fa-chevron-down" />
+                              </span>
+                            </Link>
+                          </h6>
                         </div>
-                      </div>
-                    </div>
-                 
-                    <div className="accordion" id="accordionMain8">
-                      <div className="card-header-new" id="headingThree">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapseThree"
-                            aria-expanded="true"
-                            aria-controls="collapseThree"
-                          >
-                            Capacity
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapseThree"
-                        className="collapse"
-                        aria-labelledby="headingThree"
-                        data-bs-parent="#accordionExample3"
-                      >
-                        <div className="card-body-chat">
-                          <div id="checkBoxes6">
-                            <div className="selectBox-cont">
-                              <label className="custom_check w-100">
-                                <input
-                                  type="radio"
-                                  name="seats"
-                                  value={2}
-                                  checked={selectedSeats === 2}
-                                  onChange={() => handleSeatChange(2)}
-                                />
-                                <span className="checkmark" /> 2 Seater
-                              </label>
-                              <label className="custom_check w-100">
-                                <input
-                                  type="radio"
-                                  name="seats"
-                                  value={4}
-                                  checked={selectedSeats === 4}
-                                  onChange={() => handleSeatChange(4)}
-                                />
-                                <span className="checkmark" /> 4 Seater
-                              </label>
-                              <label className="custom_check w-100">
-                                <input
-                                  type="radio"
-                                  name="seats"
-                                  value={5}
-                                  checked={selectedSeats === 5}
-                                  onChange={() => handleSeatChange(5)}
-                                />
-                                <span className="checkmark" /> 5 Seater
-                              </label>
-                              <label className="custom_check w-100">
-                                <input
-                                  type="radio"
-                                  name="seats"
-                                  value={7}
-                                  checked={selectedSeats === 7}
-                                  onChange={() => handleSeatChange(7)}
-                                />
-                                <span className="checkmark" /> 7 Seater
-                              </label>
+                        <div
+                          id="collapsefuel"
+                          className="collapse"
+                          aria-labelledby="headingfuel"
+                          data-bs-parent="#accordionExample2"
+                        >
+                          <div className="card-body-chat">
+                            <div className="fuel-list">
+                              <ul>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="fuelType"
+                                      id="Electric"
+                                      value="Electric"
+                                      checked={selectedFuelType === "Electric"}
+                                      onChange={(e) => {setSelectedFuelType(e.target.value); handleCloseModal();}}
+                                    />
+                                    <label htmlFor="Electric">Electric</label>
+                                  </div>
+                                </li>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="fuelType"
+                                      id="Hybrid"
+                                      value="Hybrid"
+                                      checked={selectedFuelType === "Hybrid"}
+                                      onChange={(e) =>{ setSelectedFuelType(e.target.value);handleCloseModal();}}
+                                    />
+                                    <label htmlFor="Hybrid">Hybrid</label>
+                                  </div>
+                                </li>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="fuelType"
+                                      id="Diesel"
+                                      value="Diesel"
+                                      checked={selectedFuelType === "Diesel"}
+                                      onChange={(e) => {setSelectedFuelType(e.target.value);handleCloseModal();}}
+                                    />
+                                    <label htmlFor="Diesel">Diesel</label>
+                                  </div>
+                                </li>
+
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="fuelType"
+                                      id="NoneFuel"
+                                      value="None"
+                                      checked={selectedFuelType === null}
+                                      onChange={() => {setSelectedFuelType(null);handleCloseModal();}}
+                                    />
+                                    <label htmlFor="NoneFuel">None</label>
+                                  </div>
+                                </li>
+                              </ul>
+
                             </div>
                           </div>
                         </div>
                       </div>
-                    </div>
 
+                      <div className="accordion" id="accordionMain8">
+                        <div className="card-header-new" id="headingThree">
+                          <h6 className="filter-title">
+                            <Link
+                              to="#"
+                              className="w-100 collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapseThree"
+                              aria-expanded="true"
+                              aria-controls="collapseThree"
+                            >
+                              Capacity
+                              <span className="float-end">
+                                <i className="fa-solid fa-chevron-down" />
+                              </span>
+                            </Link>
+                          </h6>
+                        </div>
+                        <div
+                          id="collapseThree"
+                          className="collapse"
+                          aria-labelledby="headingThree"
+                          data-bs-parent="#accordionExample3"
+                        >
+                          <div className="card-body-chat">
+                            <div id="checkBoxes6">
+                              <div className="selectBox-cont">
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="seats"
+                                    value={2}
+                                    checked={selectedSeats === 2}
+                                    onChange={() => handleSeatChange(2)}
+                                  />
+                                  <span className="checkmark" /> 2 Seater
+                                </label>
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="seats"
+                                    value={4}
+                                    checked={selectedSeats === 4}
+                                    onChange={() => handleSeatChange(4)}
+                                  />
+                                  <span className="checkmark" /> 4 Seater
+                                </label>
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="seats"
+                                    value={5}
+                                    checked={selectedSeats === 5}
+                                    onChange={() => handleSeatChange(5)}
+                                  />
+                                  <span className="checkmark" /> 5 Seater
+                                </label>
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="seats"
+                                    value={7}
+                                    checked={selectedSeats === 7}
+                                    onChange={() => handleSeatChange(7)}
+                                  />
+                                  <span className="checkmark" /> 7 Seater
+                                </label>
 
-                    {/* gg */}
-
-                    <div className="accordion" id="accordionMain9">
-                      <div className="card-header-new" id="headingFour">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapseFour"
-                            aria-expanded="true"
-                            aria-controls="collapseFour"
-                          >
-                            Price
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapseFour"
-                        className="collapse"
-                        aria-labelledby="headingFour"
-                        data-bs-parent="#accordionExample4"
-                      >
-                        <div className="card-body-chat">
-                          <div className="filter-range">
-                            <Sliders
-                              className="input-range"
-                              min={0}
-                              max={100}
-                              defaultValue={[0, 50]}
-                            />
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="seats"
+                                    value="None"
+                                    checked={selectedSeats === null}
+                                    onChange={() => handleSeatChange("None")}
+                                  />
+                                  <span className="checkmark" /> None
+                                </label>
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
 
 
-                    <div className="accordion" id="accordionMain4">
-                      <div className="card-header-new" id="headingtransmiss">
-                        <h6 className="filter-title">
-                          <Link
-                            to="#"
-                            className="w-100 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapsetransmission"
-                            aria-expanded="true"
-                            aria-controls="collapsetransmission"
-                          >
-                            Transmission
-                            <span className="float-end">
-                              <i className="fa-solid fa-chevron-down" />
-                            </span>
-                          </Link>
-                        </h6>
-                      </div>
-                      <div
-                        id="collapsetransmission"
-                        className="collapse"
-                        aria-labelledby="headingtransmiss"
-                        data-bs-parent="#accordionExample2"
-                      >
-                        <div className="card-body-chat">
-                          <div className="fuel-list">
-                            <ul>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="transmission"
-                                    id="manual"
-                                    value="manual"
-                                    checked={selectedTransmission === 'Manual'}
-                                    onChange={() => handleTransmissionChange('Manual')}
-                                  />
-                                  <label htmlFor="manual">Manual</label>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="transmission"
-                                    id="semi"
-                                    value="semi"
-                                    checked={selectedTransmission === 'Semi Automatic'}
-                                    onChange={() => handleTransmissionChange('Semi Automatic')}
-                                  />
-                                  <label htmlFor="semi">Semi Automatic</label>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="input-selection">
-                                  <input
-                                    type="radio"
-                                    name="transmission"
-                                    id="automatic"
-                                    value="automatic"
-                                    checked={selectedTransmission === 'Automatic'}
-                                    onChange={() => handleTransmissionChange('Automatic')}
-                                  />
-                                  <label htmlFor="automatic">Automatic</label>
-                                </div>
-                              </li>
-                            </ul>
+                      {/* gg */}
+
+                      <div className="accordion" id="accordionMain9">
+                        <div className="card-header-new" id="headingFour">
+                          <h6 className="filter-title">
+                            <Link
+                              to="#"
+                              className="w-100 collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapseFour"
+                              aria-expanded="true"
+                              aria-controls="collapseFour"
+                            >
+                              Price
+                              <span className="float-end">
+                                <i className="fa-solid fa-chevron-down" />
+                              </span>
+                            </Link>
+                          </h6>
+                        </div>
+                        <div
+                          id="collapseFour"
+                          className="collapse"
+                          aria-labelledby="headingFour"
+                          data-bs-parent="#accordionExample4"
+                        >
+                          <div className="card-body-chat">
+                            <div className="filter-range">
+                              <Sliders
+                                className="input-range"
+                                min={0}
+                                max={100}
+                                defaultValue={[0, 50]}
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>
+
+
+                      <div className="accordion" id="accordionMain4">
+                        <div className="card-header-new" id="headingtransmiss">
+                          <h6 className="filter-title">
+                            <Link
+                              to="#"
+                              className="w-100 collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapsetransmission"
+                              aria-expanded="true"
+                              aria-controls="collapsetransmission"
+                            >
+                              Transmission
+                              <span className="float-end">
+                                <i className="fa-solid fa-chevron-down" />
+                              </span>
+                            </Link>
+                          </h6>
+                        </div>
+                        <div
+                          id="collapsetransmission"
+                          className="collapse"
+                          aria-labelledby="headingtransmiss"
+                          data-bs-parent="#accordionExample2"
+                        >
+                          <div className="card-body-chat">
+                            <div className="fuel-list">
+                              <ul>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="transmission"
+                                      id="manual"
+                                      value="manual"
+                                      checked={selectedTransmission === 'Manual'}
+                                      onChange={() => handleTransmissionChange('Manual')}
+                                    />
+                                    <label htmlFor="manual">Manual</label>
+                                  </div>
+                                </li>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="transmission"
+                                      id="semi"
+                                      value="semi"
+                                      checked={selectedTransmission === 'Semi Automatic'}
+                                      onChange={() => handleTransmissionChange('Semi Automatic')}
+                                    />
+                                    <label htmlFor="semi">Semi Automatic</label>
+                                  </div>
+                                </li>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="transmission"
+                                      id="automatic"
+                                      value="automatic"
+                                      checked={selectedTransmission === 'Automatic'}
+                                      onChange={() => handleTransmissionChange('Automatic')}
+                                    />
+                                    <label htmlFor="automatic">Automatic</label>
+                                  </div>
+                                </li>
+
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="transmission"
+                                      id="NoneTransmission"
+                                      value="None"
+                                      checked={selectedTransmission === null}
+                                      onChange={() => handleTransmissionChange("None")}
+                                    />
+                                    <label htmlFor="NoneTransmission">None</label>
+                                  </div>
+                                </li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+
+
                     </div>
+                    <button
+                      type="submit"
+                      className="d-inline-flex align-items-center justify-content-center btn w-100 btn-primary filter-btn"
+                      onClick={resetFilters}
+                    >
+                      <span>
+                        <i className="feather icon-filter me-2" />
+                      </span>
+                      Reset Filter
+                    </button>
+                    {/* <Link to="#" className="reset-filter" onClick={resetFilters}>
+                      Reset Filter
+                    </Link> */}
+                </form>
+        </Modal.Body>
+        <Modal.Footer>
+          <button className="btn btn-secondary" onClick={handleCloseModal}>
+            Close
+          </button>
+        </Modal.Footer>
+      </Modal>
 
-
+      {!isMobile && (
+            <div className="col-xl-3 col-lg-4 col-sm-12 col-12 theiaStickySidebar">
+              <div className="stickybar">
+              
+                <form action="#" autoComplete="off" className="sidebar-form">
+                  <div className="sidebar-heading">
+                    <h3>What Are You Looking For</h3>
+                  </div>
+                  <div className="product-search">
 
                   </div>
-                  <button
-                    type="submit"
-                    className="d-inline-flex align-items-center justify-content-center btn w-100 btn-primary filter-btn"
-                  >
-                    <span>
-                      <i className="feather icon-filter me-2" />
-                    </span>
-                    Filter results
-                  </button>
-                  <Link to="#" className="reset-filter" onClick={resetFilters}>
-                    Reset Filter
-                  </Link>
+
+                  <div className="accord-list">
+
+                    <div className="accordion" id="accordionMain2">
+                      <div className="card-header-new" id="headingTwo">
+                        <h6 className="filter-title">
+                          <Link
+                            to="#"
+                            className="w-100 collapsed"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapseTwo"
+                            aria-expanded="true"
+                            aria-controls="collapseTwo"
+                          >
+                            Car Category
+                            <span className="float-end">
+                              <i className="fa-solid fa-chevron-down" />
+                            </span>
+                          </Link>
+                        </h6>
+                      </div>
+                      <div
+                        id="collapseTwo"
+                        className="collapse"
+                        aria-labelledby="headingTwo"
+                        data-bs-parent="#accordionExample2"
+                      >
+                        <div className="card-body-chat">
+                          <div id="categoryBoxes">
+                            <div className="selectBox-cont">
+                              {categories.map((category) => (
+                                <label key={category.name} className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="category"
+                                    value={category.name}
+                                    checked={selectedCategory === category.name}
+                                    onChange={() => handleCategoryChange(category.name)}
+                                  />
+                                  <span className="checkmark" /> {category.name}
+                                </label>
+                              ))}
+
+                              <div className="selectBox-cont">
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="category"
+                                    value="None"
+                                    checked={selectedCategory === null}
+                                    onChange={() => handleCategoryChange("None")}
+                                  />
+                                  <span className="checkmark" /> None
+                                </label>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="accordion" id="accordionMain04">
+                        <div className="card-header-new" id="headingfuel">
+                          <h6 className="filter-title">
+                            <Link
+                              to="#"
+                              className="w-100 collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapsefuel"
+                              aria-expanded="true"
+                              aria-controls="collapsefuel"
+                            >
+                              Fuel Type
+                              <span className="float-end">
+                                <i className="fa-solid fa-chevron-down" />
+                              </span>
+                            </Link>
+                          </h6>
+                        </div>
+                        <div
+                          id="collapsefuel"
+                          className="collapse"
+                          aria-labelledby="headingfuel"
+                          data-bs-parent="#accordionExample2"
+                        >
+                          <div className="card-body-chat">
+                            <div className="fuel-list">
+                              <ul>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="fuelType"
+                                      id="Electric"
+                                      value="Electric"
+                                      checked={selectedFuelType === "Electric"}
+                                      onChange={(e) => setSelectedFuelType(e.target.value)}
+                                    />
+                                    <label htmlFor="Electric">Electric</label>
+                                  </div>
+                                </li>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="fuelType"
+                                      id="Hybrid"
+                                      value="Hybrid"
+                                      checked={selectedFuelType === "Hybrid"}
+                                      onChange={(e) => setSelectedFuelType(e.target.value)}
+                                    />
+                                    <label htmlFor="Hybrid">Hybrid</label>
+                                  </div>
+                                </li>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="fuelType"
+                                      id="Diesel"
+                                      value="Diesel"
+                                      checked={selectedFuelType === "Diesel"}
+                                      onChange={(e) => setSelectedFuelType(e.target.value)}
+                                    />
+                                    <label htmlFor="Diesel">Diesel</label>
+                                  </div>
+                                </li>
+
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="fuelType"
+                                      id="NoneFuel"
+                                      value="None"
+                                      checked={selectedFuelType === null}
+                                      onChange={() => setSelectedFuelType(null)}
+                                    />
+                                    <label htmlFor="NoneFuel">None</label>
+                                  </div>
+                                </li>
+                              </ul>
+
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="accordion" id="accordionMain8">
+                        <div className="card-header-new" id="headingThree">
+                          <h6 className="filter-title">
+                            <Link
+                              to="#"
+                              className="w-100 collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapseThree"
+                              aria-expanded="true"
+                              aria-controls="collapseThree"
+                            >
+                              Capacity
+                              <span className="float-end">
+                                <i className="fa-solid fa-chevron-down" />
+                              </span>
+                            </Link>
+                          </h6>
+                        </div>
+                        <div
+                          id="collapseThree"
+                          className="collapse"
+                          aria-labelledby="headingThree"
+                          data-bs-parent="#accordionExample3"
+                        >
+                          <div className="card-body-chat">
+                            <div id="checkBoxes6">
+                              <div className="selectBox-cont">
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="seats"
+                                    value={2}
+                                    checked={selectedSeats === 2}
+                                    onChange={() => handleSeatChange(2)}
+                                  />
+                                  <span className="checkmark" /> 2 Seater
+                                </label>
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="seats"
+                                    value={4}
+                                    checked={selectedSeats === 4}
+                                    onChange={() => handleSeatChange(4)}
+                                  />
+                                  <span className="checkmark" /> 4 Seater
+                                </label>
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="seats"
+                                    value={5}
+                                    checked={selectedSeats === 5}
+                                    onChange={() => handleSeatChange(5)}
+                                  />
+                                  <span className="checkmark" /> 5 Seater
+                                </label>
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="seats"
+                                    value={7}
+                                    checked={selectedSeats === 7}
+                                    onChange={() => handleSeatChange(7)}
+                                  />
+                                  <span className="checkmark" /> 7 Seater
+                                </label>
+
+                                <label className="custom_check w-100">
+                                  <input
+                                    type="radio"
+                                    name="seats"
+                                    value="None"
+                                    checked={selectedSeats === null}
+                                    onChange={() => handleSeatChange("None")}
+                                  />
+                                  <span className="checkmark" /> None
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+
+                      {/* gg */}
+
+                      <div className="accordion" id="accordionMain9">
+                        <div className="card-header-new" id="headingFour">
+                          <h6 className="filter-title">
+                            <Link
+                              to="#"
+                              className="w-100 collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapseFour"
+                              aria-expanded="true"
+                              aria-controls="collapseFour"
+                            >
+                              Price
+                              <span className="float-end">
+                                <i className="fa-solid fa-chevron-down" />
+                              </span>
+                            </Link>
+                          </h6>
+                        </div>
+                        <div
+                          id="collapseFour"
+                          className="collapse"
+                          aria-labelledby="headingFour"
+                          data-bs-parent="#accordionExample4"
+                        >
+                          <div className="card-body-chat">
+                            <div className="filter-range">
+                              <Sliders
+                                className="input-range"
+                                min={0}
+                                max={100}
+                                defaultValue={[0, 50]}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+
+                      <div className="accordion" id="accordionMain4">
+                        <div className="card-header-new" id="headingtransmiss">
+                          <h6 className="filter-title">
+                            <Link
+                              to="#"
+                              className="w-100 collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapsetransmission"
+                              aria-expanded="true"
+                              aria-controls="collapsetransmission"
+                            >
+                              Transmission
+                              <span className="float-end">
+                                <i className="fa-solid fa-chevron-down" />
+                              </span>
+                            </Link>
+                          </h6>
+                        </div>
+                        <div
+                          id="collapsetransmission"
+                          className="collapse"
+                          aria-labelledby="headingtransmiss"
+                          data-bs-parent="#accordionExample2"
+                        >
+                          <div className="card-body-chat">
+                            <div className="fuel-list">
+                              <ul>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="transmission"
+                                      id="manual"
+                                      value="manual"
+                                      checked={selectedTransmission === 'Manual'}
+                                      onChange={() => handleTransmissionChange('Manual')}
+                                    />
+                                    <label htmlFor="manual">Manual</label>
+                                  </div>
+                                </li>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="transmission"
+                                      id="semi"
+                                      value="semi"
+                                      checked={selectedTransmission === 'Semi Automatic'}
+                                      onChange={() => handleTransmissionChange('Semi Automatic')}
+                                    />
+                                    <label htmlFor="semi">Semi Automatic</label>
+                                  </div>
+                                </li>
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="transmission"
+                                      id="automatic"
+                                      value="automatic"
+                                      checked={selectedTransmission === 'Automatic'}
+                                      onChange={() => handleTransmissionChange('Automatic')}
+                                    />
+                                    <label htmlFor="automatic">Automatic</label>
+                                  </div>
+                                </li>
+
+                                <li>
+                                  <div className="input-selection">
+                                    <input
+                                      type="radio"
+                                      name="transmission"
+                                      id="NoneTransmission"
+                                      value="None"
+                                      checked={selectedTransmission === null}
+                                      onChange={() => handleTransmissionChange("None")}
+                                    />
+                                    <label htmlFor="NoneTransmission">None</label>
+                                  </div>
+                                </li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+
+
+                    </div>
+                    <button
+                      type="submit"
+                      className="d-inline-flex align-items-center justify-content-center btn w-100 btn-primary filter-btn"
+                    >
+                      <span>
+                        <i className="feather icon-filter me-2" />
+                      </span>
+                      Filter results
+                    </button>
+                    <Link to="#" className="reset-filter" onClick={resetFilters}>
+                      Reset Filter
+                    </Link>
                 </form>
               </div>
             </div>
-
+    )}
 
 
 

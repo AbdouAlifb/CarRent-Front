@@ -113,7 +113,7 @@ const SignUp = () => {
                     <label className="form-label">
                       Password <span className="text-danger">*</span>
                     </label>
-                    <div className="pass-group" onClick={() => setIsToggle(!isToggle)}>
+                    <div className="pass-group">
                       <input
                         type={isToggle ? "text" : "password"}
                         className="form-control pass-input"
@@ -122,6 +122,8 @@ const SignUp = () => {
                       />
                       <span
                         className={`fas toggle-password ${isToggle ? "fa-eye" : "fa-eye-slash"}`}
+                        onClick={() => setIsToggle(!isToggle)}
+                        style={{ cursor: "pointer" }}
                       />
                     </div>
                     {passwordError && <p className="text-danger">{passwordError}</p>}
