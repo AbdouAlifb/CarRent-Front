@@ -37,7 +37,7 @@ const SearchSection = () => {
   };
 
   return (
-    <div className="container">
+    <div className="container" style={{ marginTop: "20px" }}>
       <div className="search-box-banner">
         <form onSubmit={handleSubmit}>
           <ul className="align-items-center">

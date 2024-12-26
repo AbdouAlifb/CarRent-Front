@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState,useRef } from 'react';
 import Breadcrumbs from "../common/breadcrumbs";
 import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
@@ -43,6 +43,43 @@ const ListingGrid = () => {
   const [minPrice] = useState('');
   const [maxPrice] = useState('');
   const { categorySlug } = useParams();
+
+  const [isSticky, setIsSticky] = useState(false); // État pour fixer ou relâcher la barre
+    const searchBarRef = useRef(null); // Référence pour la barre de recherche
+    const initialOffset = useRef(0); // Stocke la position initiale
+  
+    useEffect(() => {
+      // Définit la position initiale après le rendu
+      const handleResize = () => {
+        if (searchBarRef.current) {
+          initialOffset.current = searchBarRef.current.offsetTop;
+        }
+      };
+      handleResize();
+  
+      // Ajouter un écouteur pour redimensionnement
+      window.addEventListener("resize", handleResize);
+  
+      return () => {
+        window.removeEventListener("resize", handleResize);
+      };
+    }, []);
+  
+    useEffect(() => {
+      const handleScroll = () => {
+        if (window.scrollY >= initialOffset.current) {
+          setIsSticky(true);
+        } else {
+          setIsSticky(false);
+        }
+      };
+  
+      window.addEventListener("scroll", handleScroll);
+  
+      return () => {
+        window.removeEventListener("scroll", handleScroll);
+      };
+    }, []);
 
   
 
@@ -402,10 +439,21 @@ const ListingGrid = () => {
         <meta name="description" content="Explore our extensive car rental fleet in an easy-to-view grid layout. Find your perfect ride today at CardND!" />
         <link rel="canonical" href="https://cardnd.com/listings/listing-grid" />
       </Helmet>
-      <div className="section-search page-search">
-        <SearchSection />
-
-      </div>
+      <div
+      ref={searchBarRef}
+      style={{
+        position: isSticky ? "fixed" : "relative",
+        top: isSticky ? 0 : "auto",
+        left: 0,
+        width: "100%",
+        zIndex: 1000,
+        backgroundColor: "white",
+        boxShadow: isSticky ? "0px 2px 5px rgba(0, 0, 0, 0.1)" : "none",
+        transition: "box-shadow 0.3s ease",
+      }}
+    >
+      <SearchSection />
+    </div>
       {/* /Search */}
       {/* Sort By */}
       <div className="sort-section">
