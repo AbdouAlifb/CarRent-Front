@@ -48,6 +48,24 @@ const HomeOne = () => {
   const searchBarRef = useRef(null); // Référence pour la barre de recherche
   const initialOffset = useRef(0); // Stocke la position initiale
 
+    
+const [isMobile, setIsMobile] = useState(false);
+
+// Fonction pour détecter la taille de l'écran
+useEffect(() => {
+  const handleResize = () => {
+    setIsMobile(window.innerWidth < 768); // Écran considéré comme "petit" si < 768px
+  };
+
+  handleResize();
+  window.addEventListener('resize', handleResize);
+
+  return () => {
+    window.removeEventListener('resize', handleResize);
+  };
+}, []);
+
+
   useEffect(() => {
     // Définit la position initiale après le rendu
     const handleResize = () => {
@@ -231,7 +249,6 @@ const handleWishlistClick = async (carId) => {
     AOS.init({ duration: 1200, once: true });
   }, []);
 
-  
   return (
     <>
     
@@ -242,12 +259,15 @@ const handleWishlistClick = async (carId) => {
         <meta name="description" content="Discover the best car rental options at CardND. Affordable rates, flexible rentals, and a wide variety of cars to meet all your travel needs." />
         <link rel="canonical" href="https://cardnd.com/" />
       </Helmet>
+          {!isMobile && (
+
       <section className="banner-section banner-slider">
 
         <div className="container">
           
        <ToastContainer  />
 
+   
           <div className="home-banner">
             <div className="row align-items-center">
               <div className="col-lg-6" data-aos="fade-down">
@@ -289,8 +309,10 @@ const handleWishlistClick = async (carId) => {
               </div>
             </div>
           </div>
+            
         </div>
       </section>
+       )}
       {/* /Banner */}
       {/* Search */}
       <div
