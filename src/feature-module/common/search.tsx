@@ -37,25 +37,70 @@ const SearchSection = () => {
   };
 
   return (
-    <div className="container" style={{ marginTop: "20px" }}>
-      <div className="search-box-banner">
-        <form onSubmit={handleSubmit}>
-          <ul className="align-items-center">
-            <li className="column-group-main">
-              <div className="input-block">
-                <label>Pickup City</label>
-                <div className="group-img">
-                  <select
-                    className="form-control"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Select a City
-                    </option>
-                    <option value="Casablanca">Casablanca</option>
-                    <option value="Rabat">Rabat</option>
-                    <option value="Fes">Fes</option>
+    <>
+      <style>{`
+    /* Style par défaut pour les labels */
+    .input-block label {
+      font-weight: bold;
+      margin-bottom: 5px;
+      display: block;
+      text-align: left; /* Par défaut, les labels sont alignés à gauche */
+    }
+
+    /* Centrer les labels uniquement sur petits écrans */
+    @media (max-width: 768px) {
+      .input-block label {
+        text-align: center; /* Centrage horizontal */
+        display: flex;
+        justify-content: center;
+        align-items: center; /* Centrage vertical */
+      }
+    }
+
+    /* Style par défaut pour le bouton */
+    .search-button {
+      background-color: #002211;
+      color: white;
+      border: none;
+      padding: 10px 20px; /* Ajuste l'espacement interne */
+      border-radius: 4px;
+      cursor: pointer;
+      display: block;
+      margin: 10px auto 0; /* Centre horizontalement */
+      width: auto; /* Prend seulement la largeur nécessaire */
+      text-align: center; /* Centre le texte */
+    }
+
+
+    /* Centrer le bouton au milieu de l'écran sur petits écrans */
+    @media (max-width: 768px) {
+      .search-button {
+        display: block;
+        margin: 20px auto; /* Centre horizontalement */
+        width: auto; /* Toujours prendre la largeur nécessaire */
+        max-width: 300px; /* Limite optionnelle si besoin */
+      }
+    }
+  `}</style>
+      <div className="container" style={{ marginTop: "20px" }}>
+        <div className="search-box-banner">
+          <form onSubmit={handleSubmit}>
+            <ul className="align-items-center">
+              <li className="column-group-main">
+                <div className="input-block">
+                  <label>Pickup City</label>
+                  <div className="group-img">
+                    <select
+                      className="form-control"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                    >
+                      <option value="" disabled>
+                        Select a City
+                      </option>
+                      <option value="Casablanca">Casablanca</option>
+                      <option value="Rabat">Rabat</option>
+                      <option value="Fes">Fes</option>
                       <option value="Marrakech">Marrakech</option>
                       <option value="Tangier">Tangier</option>
                       <option value="Agadir">Agadir</option>
@@ -98,59 +143,61 @@ const SearchSection = () => {
                       <option value="Fkih Ben Salah">Fkih Ben Salah</option>
                       <option value="Sidi Slimane">Sidi Slimane</option>
                       <option value="Tarfaya">Tarfaya</option>
-                    {/* Add other city options here */}
-                  </select>
+                      {/* Add other city options here */}
+                    </select>
+                  </div>
                 </div>
-              </div>
-            </li>
-            <li className="column-group-main">
-              <div className="input-block">
-                <label>Pickup Date</label>
-                <div className="group-img"
-               >
-                  <Calendar
-                    value={date1}
-                    onChange={(e) => setDate1(e.value)}
-                    placeholder="Select Pickup Date"
-                    style={{ width: '100%' }} 
-                    minDate={new Date()}
-                  />
-                  <span >
-                    <i className="feather icon-calendar"></i>
-                  </span>
+              </li>
+              <li className="column-group-main">
+                <div className="input-block">
+                  <label>Pickup Date</label>
+                  <div className="group-img" >
+                    <Calendar
+                      value={date1}
+                      onChange={(e) => setDate1(e.value)}
+                      placeholder="Select Pickup Date"
+                      style={{ width: '100%' }}
+                      inputStyle={{ width: '100%' }}
+                      minDate={new Date()}
+                    />
+                    <span >
+                      <i className="feather icon-calendar"></i>
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </li>
-            
-            <li className="column-group-main">
-              <div className="input-block">
-                <label>Return Date</label>
-                <div className="group-img" style={{ width: '100%' }} >
-                  <Calendar
-                    value={date2}
-                    onChange={(e) => setDate2(e.value)}
-                    placeholder="Select Return Date"
-                    style={{ width: '100%' }}
-                    inputStyle={{ width: '100%' }} 
-                    minDate={date1 || new Date()}
-                  />
-                  <span>
-                    <i className="feather icon-calendar"></i>
-                  </span>
+              </li>
+
+              <li className="column-group-main">
+                <div className="input-block">
+                  <label>Return Date</label>
+                  <div className="group-img"  >
+                    <Calendar
+                      value={date2}
+                      onChange={(e) => setDate2(e.value)}
+                      placeholder="Select Return Date"
+                      style={{ width: '100%' }}
+                      inputStyle={{ width: '100%' }}
+                      minDate={date1 || new Date()}
+                    />
+                    <span>
+                      <i className="feather icon-calendar"></i>
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </li>
-            <li className="column-group-last">
-              <div className="input-block">
-                <button className="btn search-button" type="submit">
-                  <i className="fa fa-search" aria-hidden="true" /> Search
-                </button>
-              </div>
-            </li>
-          </ul>
-        </form>
+              </li>
+              <li className="column-group-last">
+                <div className="input-block">
+                  <button className="btn search-button" type="submit">
+                    <i className="fa fa-search" aria-hidden="true" /> Search
+                  </button>
+                </div>
+              </li>
+            </ul>
+          </form>
+        </div>
       </div>
-    </div>
+    </>
+
   );
 };
 
