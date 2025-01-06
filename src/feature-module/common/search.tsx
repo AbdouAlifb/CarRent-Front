@@ -148,7 +148,7 @@ const SearchSection = () => {
                   </div>
                 </div>
               </li>
-              <li className="column-group-main">
+              <li className="column-group-main full width">
                 <div className="input-block">
                   <label>Pickup Date</label>
                   <div className="group-img" >

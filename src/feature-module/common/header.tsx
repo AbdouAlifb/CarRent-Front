@@ -80,14 +80,14 @@ const Header = () => {
               </Link>
               <Link to={routes.homeOne} className="navbar-brand logo">
                 <ImageWithBasePath
-                  src="assets/img/logo.svg"
+                  src="assets/img/logon.svg"
                   className="img-fluid"
                   alt="Logo"
                 />
               </Link>
               <Link to={routes.homeOne} className="navbar-brand logo-small">
                 <ImageWithBasePath
-                  src="assets/img/logo-small.png"
+                  src="assets/img/logo-smalln.png"
                   className="img-fluid"
                   alt="Logo"
                 />
@@ -97,7 +97,7 @@ const Header = () => {
               <div className="menu-header">
                 <Link to={routes.homeOne} className="menu-logo">
                   <ImageWithBasePath
-                    src="assets/img/logo.svg"
+                    src="assets/img/logo.png"
                     className="img-fluid"
                     alt="Logo"
                   />
