@@ -15,7 +15,7 @@ const FooterThree = () => {
           <div className="footer-contact footer-widget">
             <div className="footer-logo">
               <img
-                src="assets/img/logo.svg"
+                src="assets/img/logo.png"
                 className="img-fluid aos"
                 alt="logo"
               />

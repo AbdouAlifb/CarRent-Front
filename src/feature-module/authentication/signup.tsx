@@ -64,8 +64,10 @@ const SignUp = () => {
           <Link to={routes.homeOne}>
             <ImageWithBasePath
               className="img-fluid logo-dark"
-              src="assets/img/logo.svg"
+              src="assets/img/logo.png"
               alt="Logo"
+            width={130}
+
             />
           </Link>
         </header>
@@ -184,7 +186,8 @@ const SignUp = () => {
           <div className="container-fluid">
             <div className="copyright">
               <div className="copyright-text">
-                <p>© 2023 Dreams Rent. All Rights Reserved.</p>
+              <p>© 2025 CARDND  All Rights Reserved Made by <a href="https://openlluna.com/"  target="_blank" rel="noopener noreferrer">OPEN LLUNA</a>.</p>
+
               </div>
             </div>
           </div>

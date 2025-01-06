@@ -281,8 +281,10 @@ const UserPayment = () => {
                     <div className="col-md-6">
                       <div className="invoice-logo">
                         <ImageWithBasePath
-                          src="assets/img/logo.svg"
+                          src="assets/img/logo.png"
                           alt="logo"
+            width={130}
+
                         />
                       </div>
                     </div>
