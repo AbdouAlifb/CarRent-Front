@@ -25,6 +25,7 @@ import axiosInstance from '../../../core/services/axiosInstance';
 import 'react-toastify/dist/ReactToastify.css';
 import SearchSection from "../../common/search";
 import { Helmet } from 'react-helmet';
+
 const HomeOne = () => {
   const routes = all_routes;
 
@@ -330,43 +331,89 @@ const HomeOne = () => {
       >
         <SearchSection />
       </div>
-      <section className="section popular-services popular-explore">
-        <div className="container">
-          <div className="section-heading" data-aos="fade-down">
-            <h2>Explore Our Cars Categories </h2>
-          </div>
-          <div className="row yacht-category-lists">
-            {categories.map((category) => (
-              <div key={category.id} className="custom-col">
-                <div className="yacht-cat-grid">
-                  <div className="yatch-card-img">
-                    <Link to={`${routes.listingGrid}/${category.slug}`}>
-                      {category.image && (
-                        <img
-                          src={`${BASE_URL}/${category.image}`}
-                          alt={category.name}
-                          className="img-fluid"
-                        />
-                      )}
-                    </Link>
-                  </div>
-                  <div className="card-content d-flex align-items-center justify-content-between">
-                    <div>
-                      <h4>
-                        <Link to={`${routes.listingGrid}/${category.slug}`}>{category.name}</Link>
-                      </h4>
-                    </div>
-                    <Link to={routes.listingGrid} className="arrow-right">
-                      <i className="bx bx-right-arrow-alt" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
+      <section
+  className="section popular-services popular-explore"
+  style={{
+    marginTop: "20px",
+    paddingBottom: "40px",
+  }}
+>
+  <div className="container">
+    <div
+      className="section-heading"
+      data-aos="fade-down"
+      style={{
+        textAlign: "center",
+        marginBottom: "20px",
+      }}
+    >
+      <h2>Explore Our Cars Categories</h2>
+    </div>
 
+    {/* Catégories affichées 2 par 2 */}
+    <div
+      className="row yacht-category-lists"
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(2, 1fr)", // Deux colonnes
+        gap: "20px", // Espacement entre les éléments
+        alignItems: "start",
+      }}
+    >
+      {categories.map((category) => (
+        <div
+          key={category.id}
+          className="custom-col"
+          style={{
+            textAlign: "center",
+          }}
+        >
+          <div className="yacht-cat-grid">
+            <div className="yatch-card-img">
+              <Link to={`${routes.listingGrid}/${category.slug}`}>
+                {category.image && (
+                  <img
+                    src={`${BASE_URL}/${category.image}`}
+                    alt={category.name}
+                    className="img-fluid"
+                    style={{
+                      width: "100%",
+                      height: "auto",
+                      objectFit: "cover",
+                    }}
+                  />
+                )}
+              </Link>
+            </div>
+            <div
+              className="card-content d-flex align-items-center justify-content-between"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginTop: "10px",
+              }}
+            >
+              <div>
+                <h4>
+                  <Link to={`${routes.listingGrid}/${category.slug}`}>
+                    {category.name}
+                  </Link>
+                </h4>
+              </div>
+              <Link to={routes.listingGrid} className="arrow-right">
+                <i className="bx bx-right-arrow-alt" />
+              </Link>
+            </div>
           </div>
         </div>
-      </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+
+
       {/* Popular Services */}
       <section className="section popular-services popular-explore">
         <div className="container">
