@@ -1,4 +1,4 @@
-import React, { useEffect, useState,useRef  } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 
 import CountUp from "react-countup";
@@ -48,22 +48,22 @@ const HomeOne = () => {
   const searchBarRef = useRef(null); // Référence pour la barre de recherche
   const initialOffset = useRef(0); // Stocke la position initiale
 
-    
-const [isMobile, setIsMobile] = useState(false);
 
-// Fonction pour détecter la taille de l'écran
-useEffect(() => {
-  const handleResize = () => {
-    setIsMobile(window.innerWidth < 768); // Écran considéré comme "petit" si < 768px
-  };
+  const [isMobile, setIsMobile] = useState(false);
 
-  handleResize();
-  window.addEventListener('resize', handleResize);
+  // Fonction pour détecter la taille de l'écran
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768); // Écran considéré comme "petit" si < 768px
+    };
 
-  return () => {
-    window.removeEventListener('resize', handleResize);
-  };
-}, []);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
 
   useEffect(() => {
@@ -108,94 +108,94 @@ useEffect(() => {
       return updatedSelectedItems;
     });
   };
-// car fetching logic 
+  // car fetching logic 
 
 
 
-useEffect(() => {
-  fetchCars();
-}, []);
+  useEffect(() => {
+    fetchCars();
+  }, []);
 
-const fetchCars = async () => {
-  try {
-    const response = await axios.get(`${BASE_URL}/api/client/cars`);
-    // Access the cars array in the response
-    setCars(response.data.cars);
-    console.log("cars", response.data.cars);
-  } catch (error) {
-    console.error("There was an error fetching the cars!", error);
-    toast.error("Failed to load cars.");
-  }
-};
-
-
-//handle auth when clicking on rent now 
-// Handler for "Rent Now" button
-const handleRentNow = (carId: string) => {
-  console.log("Car ID for future use:", carId); // Placeholder for future logic
-
-  if (isAuthenticated) {
-    
-    navigate(`/pages/booking-checkout/${carId}`);
-// Example of passing carId in state
-  } else {
-    // Redirect to /authentication/login if not authenticated
-    navigate('/authentication/login');
-  }
-};
-
-useEffect(() => {
-  if (isAuthenticated) {
-    const fetchWishlistCars = async () => {
-      try {
-        const response = await axiosInstance.get('/api/wishlist');
-        setWishlistCars(response.data);
-        // Store wishlist car IDs for easy lookup
-        setWishlist(response.data.map((car) => car._id));
-      } catch (error) {
-        console.error('Error fetching wishlist cars:', error);
-      }
-    };
-
-    fetchWishlistCars();
-  } else {
-    // Clear wishlist data if not authenticated
-    setWishlistCars([]);
-    setWishlist([]);
-  }
-}, [isAuthenticated]);
-
-const handleWishlistClick = async (carId) => {
-  if (!isAuthenticated) {
-    // Redirect to register page
-    navigate('/authentication/register');
-    return;
-  }
-
-  try {
-    if (wishlist.includes(carId)) {
-      // Remove from wishlist
-      await axiosInstance.delete(`/api/wishlist/${carId}`);
-      setWishlist((prevWishlist) => prevWishlist.filter((id) => id !== carId));
-      toast.error('Removed from the WishList successfully!');
-
-
-    } else {
-      // Add to wishlist
-      await axiosInstance.post(`/api/wishlist/${carId}`);
-      setWishlist((prevWishlist) => [...prevWishlist, carId]);
-      toast.success('Added to the WishList successfully!');
-
-
+  const fetchCars = async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/api/client/cars`);
+      // Access the cars array in the response
+      setCars(response.data.cars);
+      console.log("cars", response.data.cars);
+    } catch (error) {
+      console.error("There was an error fetching the cars!", error);
+      toast.error("Failed to load cars.");
     }
-  } catch (error) {
-    console.error('Error updating wishlist:', error);
-  }
-};
+  };
+
+
+  //handle auth when clicking on rent now 
+  // Handler for "Rent Now" button
+  const handleRentNow = (carId: string) => {
+    console.log("Car ID for future use:", carId); // Placeholder for future logic
+
+    if (isAuthenticated) {
+
+      navigate(`/pages/booking-checkout/${carId}`);
+      // Example of passing carId in state
+    } else {
+      // Redirect to /authentication/login if not authenticated
+      navigate('/authentication/login');
+    }
+  };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      const fetchWishlistCars = async () => {
+        try {
+          const response = await axiosInstance.get('/api/wishlist');
+          setWishlistCars(response.data);
+          // Store wishlist car IDs for easy lookup
+          setWishlist(response.data.map((car) => car._id));
+        } catch (error) {
+          console.error('Error fetching wishlist cars:', error);
+        }
+      };
+
+      fetchWishlistCars();
+    } else {
+      // Clear wishlist data if not authenticated
+      setWishlistCars([]);
+      setWishlist([]);
+    }
+  }, [isAuthenticated]);
+
+  const handleWishlistClick = async (carId) => {
+    if (!isAuthenticated) {
+      // Redirect to register page
+      navigate('/authentication/register');
+      return;
+    }
+
+    try {
+      if (wishlist.includes(carId)) {
+        // Remove from wishlist
+        await axiosInstance.delete(`/api/wishlist/${carId}`);
+        setWishlist((prevWishlist) => prevWishlist.filter((id) => id !== carId));
+        toast.error('Removed from the WishList successfully!');
+
+
+      } else {
+        // Add to wishlist
+        await axiosInstance.post(`/api/wishlist/${carId}`);
+        setWishlist((prevWishlist) => [...prevWishlist, carId]);
+        toast.success('Added to the WishList successfully!');
+
+
+      }
+    } catch (error) {
+      console.error('Error updating wishlist:', error);
+    }
+  };
   const settings = {
     dots: false,
     nav: true,
-    
+
     speed: 500,
     slidesToShow: 5,
     slidesToScroll: 1,
@@ -224,11 +224,11 @@ const handleWishlistClick = async (carId) => {
           slidesToShow: 1,
         },
       },
-     
+
     ],
-   
+
   };
-  
+
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
@@ -251,129 +251,129 @@ const handleWishlistClick = async (carId) => {
 
   return (
     <>
-    
-    <Header />
+
+      <Header />
       {/* Banner */}
       <Helmet>
         <title>Top Multi-Car Rental Deals - Affordable & Convenient | CarDND</title>
         <meta name="description" content="Discover the best car rental options at CardND. Affordable rates, flexible rentals, and a wide variety of cars to meet all your travel needs." />
         <link rel="canonical" href="https://cardnd.com/" />
       </Helmet>
-          {!isMobile && (
+      {!isMobile && (
 
-      <section className="banner-section banner-slider">
+        <section className="banner-section banner-slider">
 
-        <div className="container">
-          
-       <ToastContainer  />
+          <div className="container">
 
-   
-          <div className="home-banner">
-            <div className="row align-items-center">
-              <div className="col-lg-6" data-aos="fade-down">
-                <p className="explore-text">
-                  {" "}
-                  <span>
-                    <i className="fa-solid fa-thumbs-up me-2"></i>
-                  </span>
-                  100% Trusted car rental platform in the World
-                </p>
-                <h1>
-                  <span>Find Your Best</span> <br />
-                  Dream Car for Rental
-                </h1>
-                <p>
-                Effortless rentals, endless choices. Find your perfect ride with ease and transparency on 
-                our platform. Discover a wide range of vehicles, flexible options, and a seamless booking experience built just for you
-                </p>
-                <div className="view-all">
-                  <Link
-                    to={routes.listingGrid}
-                    className="btn btn-view d-inline-flex align-items-center "
-                  >
-                    View all Cars{" "}
+            <ToastContainer />
+
+
+            <div className="home-banner">
+              <div className="row align-items-center">
+                <div className="col-lg-6" data-aos="fade-down">
+                  <p className="explore-text">
+                    {" "}
                     <span>
-                      <i className="feather icon-arrow-right ms-2" />
+                      <i className="fa-solid fa-thumbs-up me-2"></i>
                     </span>
-                  </Link>
+                    100% Trusted car rental platform in the World
+                  </p>
+                  <h1>
+                    <span>Find Your Best</span> <br />
+                    Dream Car for Rental
+                  </h1>
+                  <p>
+                    Effortless rentals, endless choices. Find your perfect ride with ease and transparency on
+                    our platform. Discover a wide range of vehicles, flexible options, and a seamless booking experience built just for you
+                  </p>
+                  <div className="view-all">
+                    <Link
+                      to={routes.listingGrid}
+                      className="btn btn-view d-inline-flex align-items-center "
+                    >
+                      View all Cars{" "}
+                      <span>
+                        <i className="feather icon-arrow-right ms-2" />
+                      </span>
+                    </Link>
+                  </div>
                 </div>
-              </div>
-              <div className="col-lg-6" data-aos="fade-down">
-                <div className="banner-imgs">
-                  <ImageWithBasePath
-                    src="assets/img/car-right.png"
-                    className="img-fluid aos"
-                    alt="bannerimage"
-                  />
+                <div className="col-lg-6" data-aos="fade-down">
+                  <div className="banner-imgs">
+                    <ImageWithBasePath
+                      src="assets/img/car-right.png"
+                      className="img-fluid aos"
+                      alt="bannerimage"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
+
           </div>
-            
-        </div>
-      </section>
-       )}
+        </section>
+      )}
       {/* /Banner */}
       {/* Search */}
       <div
-      ref={searchBarRef}
-      style={{
-        position: isSticky ? "fixed" : "relative",
-        top: isSticky ? 0 : "auto",
-        left: 0,
-        width: "100%",
-        zIndex: 1000,
-        backgroundColor: "white",
-        boxShadow: isSticky ? "0px 2px 5px rgba(0, 0, 0, 0.1)" : "none",
-        transition: "box-shadow 0.3s ease",
-      }}
-    >
-      <SearchSection />
-    </div>
+        ref={searchBarRef}
+        style={{
+          position: isSticky ? "fixed" : "relative",
+          top: isSticky ? 0 : "auto",
+          left: 0,
+          width: "100%",
+          zIndex: 900, // Z-index ajusté pour passer derrière la sidebar
+          backgroundColor: "white",
+          boxShadow: isSticky ? "0px 2px 5px rgba(0, 0, 0, 0.1)" : "none",
+          transition: "box-shadow 0.3s ease",
+        }}
+      >
+        <SearchSection />
+      </div>
       <section className="section popular-services popular-explore">
-      <div className="container">
+        <div className="container">
           <div className="section-heading" data-aos="fade-down">
-                <h2>Explore Our Cars Categories </h2>
+            <h2>Explore Our Cars Categories </h2>
           </div>
-              <div className="row yacht-category-lists">
-              {categories.map((category) => (
-                <div key={category.id} className="custom-col">
-                  <div className="yacht-cat-grid">
-                    <div className="yatch-card-img">
-                      <Link to={`${routes.listingGrid}/${category.slug}`}>
-                        {category.image && (
-                          <img
-                            src={`${BASE_URL}/${category.image}`}
-                            alt={category.name}
-                            className="img-fluid"
-                          />
-                        )}
-                      </Link>
+          <div className="row yacht-category-lists">
+            {categories.map((category) => (
+              <div key={category.id} className="custom-col">
+                <div className="yacht-cat-grid">
+                  <div className="yatch-card-img">
+                    <Link to={`${routes.listingGrid}/${category.slug}`}>
+                      {category.image && (
+                        <img
+                          src={`${BASE_URL}/${category.image}`}
+                          alt={category.name}
+                          className="img-fluid"
+                        />
+                      )}
+                    </Link>
+                  </div>
+                  <div className="card-content d-flex align-items-center justify-content-between">
+                    <div>
+                      <h4>
+                        <Link to={`${routes.listingGrid}/${category.slug}`}>{category.name}</Link>
+                      </h4>
                     </div>
-                    <div className="card-content d-flex align-items-center justify-content-between">
-                      <div>
-                        <h4>
-                          <Link to={`${routes.listingGrid}/${category.slug}`}>{category.name}</Link>
-                        </h4>
-                      </div>
-                      <Link to={routes.listingGrid} className="arrow-right">
-                        <i className="bx bx-right-arrow-alt" />
-                      </Link>
-                    </div>
+                    <Link to={routes.listingGrid} className="arrow-right">
+                      <i className="bx bx-right-arrow-alt" />
+                    </Link>
                   </div>
                 </div>
-              ))}
-              
-            </div>
+              </div>
+            ))}
+
           </div>
-          </section>
+        </div>
+      </section>
       {/* Popular Services */}
       <section className="section popular-services popular-explore">
         <div className="container">
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
             <h2>Explore Most Popular Cars</h2>
-          
+
           </div>
           {/* /Heading title */}
           {/* car logos  */}
@@ -462,176 +462,176 @@ const handleWishlistClick = async (carId) => {
             <div className="tab-pane active" id="Carmazda">
               <div className="row">
                 {/*  car card start */}
-                {cars.length > 0 ? (  
-                  
-                cars.map((car) => (
+                {cars.length > 0 ? (
 
-                  <>
-                    {/* col */}
-                    
-                    <div
-                     key={car._id}
-                      className="col-lg-4 col-md-6 col-12"
-                      data-aos="fade-down"
-                    >
-                      <div className="listing-item">
-                        <div className="listing-img">
-                          {car.images && car.images.length > 0 ? (
-                            <Link to={`${routes.listingDetails}/${car._id}`}>
-                              <img
-                                src={`${BASE_URL}/api/uploads/${car.images[0]}`} // Fetching the first image dynamically
-                                className="img-fluid"
-                                alt={car.name}
-                              />
-                            </Link>
-                          ) : (
-                            <div>No Image Available</div>
-                          )}
-                         <div className="fav-item justify-content-end">
-                            <button
-                              className={`fav-icon ${wishlist.includes(car._id) ? 'selected' : ''}`}
-                              onClick={() => handleWishlistClick(car._id)}
-                            >
-                              <i className="feather icon-heart" />
-                            </button>
-                          </div>
-                          <span className="featured-text">
-                            {car.name}
-                          </span>
-                        </div>
+                  cars.map((car) => (
 
-                        <div className="listing-content">
-                          <div className="listing-features d-flex align-items-end justify-content-between">
-                            <div className="list-rating">
-                             
-                              <h3 className="listing-title">
-                                <Link to={routes.listingDetails}>
-                                {car.name}
+                    <>
+                      {/* col */}
 
-                                </Link>
-                              </h3>
-                              {/*  */}
-                              <div className="list-rating">
-                                {Array.from({ length: 5 }, (_, index) => {
-                                  // const ratingValue = index + 1;
-                                  const difference = car.averageRating - index;
-
-                                  let starClass = 'far fa-star'; // Empty star
-
-                                  if (difference >= 1) {
-                                    // Full star
-                                    starClass = 'fas fa-star filled';
-                                  } else if (difference >= 0.5) {
-                                    // Half star
-                                    starClass = 'fas fa-star-half-alt filled';
-                                  }
-
-                                  return <i key={index} className={starClass} />;
-                                })}
-                                <span>
-                                  ({car.averageRating}) {car.totalReviews} Reviews
-                                </span>
-                              </div>
-
-                            </div>
-                            <div className="list-km">
-                              <span className="km-count">
-                                <ImageWithBasePath
-                                  src="assets/img/icons/map-pin.svg"
-                                  alt="author"
+                      <div
+                        key={car._id}
+                        className="col-lg-4 col-md-6 col-12"
+                        data-aos="fade-down"
+                      >
+                        <div className="listing-item">
+                          <div className="listing-img">
+                            {car.images && car.images.length > 0 ? (
+                              <Link to={`${routes.listingDetails}/${car._id}`}>
+                                <img
+                                  src={`${BASE_URL}/api/uploads/${car.images[0]}`} // Fetching the first image dynamically
+                                  className="img-fluid"
+                                  alt={car.name}
                                 />
-                                3.5m
-                              </span>
-                            </div>
-                          </div>
-                          <div className="listing-details-group">
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt="Manual"
-                                  />
-                                </span>
-                                <p>{car.transmission}</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-02.svg"
-                                    alt="10 KM"
-                                  />
-                                </span>
-                                <p>{car.mileage} KM</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-03.svg"
-                                    alt="Petrol"
-                                  />
-                                </span>
-                                <p>{car.fuelType}</p>
-                              </li>
-                            </ul>
-                            <ul>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-04.svg"
-                                    alt="Power"
-                                  />
-                                </span>
-                                <p>Power</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-05.svg"
-                                    alt={car.registrationYear}
-                                  />
-                                </span>
-                                <p>{car.registrationYear}</p>
-                              </li>
-                              <li>
-                                <span>
-                                  <ImageWithBasePath
-                                    src="assets/img/icons/car-parts-06.svg"
-                                    alt="Persons"
-                                  />
-                                </span>
-                                <p>{car.seats}Persons</p>
-                              </li>
-                            </ul>
-                          </div>
-                          <div className="listing-location-details">
-                            <div className="listing-price">
-                              <span>
-                                <i className="feather icon-map-pin" />
-                              </span>
-                              {car.city}
-
-                            </div>
-                            <div className="listing-price">
-                              <h6>
-                              MAD {car.pricePerDay}  <span>/ Day</span>
-                              </h6>
-                            </div>
-                          </div>
-                          <div className="mt-3">
-                            <div className="listing-button">
+                              </Link>
+                            ) : (
+                              <div>No Image Available</div>
+                            )}
+                            <div className="fav-item justify-content-end">
                               <button
-                                className="btn btn-order w-100"
-                                
-                                onClick={() => handleRentNow(car._id)}
+                                className={`fav-icon ${wishlist.includes(car._id) ? 'selected' : ''}`}
+                                onClick={() => handleWishlistClick(car._id)}
                               >
-                                <i className="feather icon-calendar me-2" ></i>
-                                Rent Now
+                                <i className="feather icon-heart" />
                               </button>
                             </div>
+                            <span className="featured-text">
+                              {car.name}
+                            </span>
                           </div>
-                          
-                           {/* <div className="listing-button">
+
+                          <div className="listing-content">
+                            <div className="listing-features d-flex align-items-end justify-content-between">
+                              <div className="list-rating">
+
+                                <h3 className="listing-title">
+                                  <Link to={routes.listingDetails}>
+                                    {car.name}
+
+                                  </Link>
+                                </h3>
+                                {/*  */}
+                                <div className="list-rating">
+                                  {Array.from({ length: 5 }, (_, index) => {
+                                    // const ratingValue = index + 1;
+                                    const difference = car.averageRating - index;
+
+                                    let starClass = 'far fa-star'; // Empty star
+
+                                    if (difference >= 1) {
+                                      // Full star
+                                      starClass = 'fas fa-star filled';
+                                    } else if (difference >= 0.5) {
+                                      // Half star
+                                      starClass = 'fas fa-star-half-alt filled';
+                                    }
+
+                                    return <i key={index} className={starClass} />;
+                                  })}
+                                  <span>
+                                    ({car.averageRating}) {car.totalReviews} Reviews
+                                  </span>
+                                </div>
+
+                              </div>
+                              <div className="list-km">
+                                <span className="km-count">
+                                  <ImageWithBasePath
+                                    src="assets/img/icons/map-pin.svg"
+                                    alt="author"
+                                  />
+                                  3.5m
+                                </span>
+                              </div>
+                            </div>
+                            <div className="listing-details-group">
+                              <ul>
+                                <li>
+                                  <span>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-05.svg"
+                                      alt="Manual"
+                                    />
+                                  </span>
+                                  <p>{car.transmission}</p>
+                                </li>
+                                <li>
+                                  <span>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-02.svg"
+                                      alt="10 KM"
+                                    />
+                                  </span>
+                                  <p>{car.mileage} KM</p>
+                                </li>
+                                <li>
+                                  <span>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-03.svg"
+                                      alt="Petrol"
+                                    />
+                                  </span>
+                                  <p>{car.fuelType}</p>
+                                </li>
+                              </ul>
+                              <ul>
+                                <li>
+                                  <span>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-04.svg"
+                                      alt="Power"
+                                    />
+                                  </span>
+                                  <p>Power</p>
+                                </li>
+                                <li>
+                                  <span>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-05.svg"
+                                      alt={car.registrationYear}
+                                    />
+                                  </span>
+                                  <p>{car.registrationYear}</p>
+                                </li>
+                                <li>
+                                  <span>
+                                    <ImageWithBasePath
+                                      src="assets/img/icons/car-parts-06.svg"
+                                      alt="Persons"
+                                    />
+                                  </span>
+                                  <p>{car.seats}Persons</p>
+                                </li>
+                              </ul>
+                            </div>
+                            <div className="listing-location-details">
+                              <div className="listing-price">
+                                <span>
+                                  <i className="feather icon-map-pin" />
+                                </span>
+                                {car.city}
+
+                              </div>
+                              <div className="listing-price">
+                                <h6>
+                                  MAD {car.pricePerDay}  <span>/ Day</span>
+                                </h6>
+                              </div>
+                            </div>
+                            <div className="mt-3">
+                              <div className="listing-button">
+                                <button
+                                  className="btn btn-order w-100"
+
+                                  onClick={() => handleRentNow(car._id)}
+                                >
+                                  <i className="feather icon-calendar me-2" ></i>
+                                  Rent Now
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* <div className="listing-button">
                             <Link
                               to={routes.listingDetails}
                               className="btn btn-order"
@@ -643,28 +643,28 @@ const handleWishlistClick = async (carId) => {
                             </Link>
                  
                           </div>  */}
-                         
+
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    {/* /col */}
-                  </>
-                      ))
-                    ) : (
-                      <div className="no-results">
-                        <p>No cars available for the selected criteria.</p>
-                        <p>Please adjust your search parameters.</p>
-                      </div>
-                    )}
-   
+                      {/* /col */}
+                    </>
+                  ))
+                ) : (
+                  <div className="no-results">
+                    <p>No cars available for the selected criteria.</p>
+                    <p>Please adjust your search parameters.</p>
+                  </div>
+                )}
 
-                  {/* car card ends hhhheh */}
+
+                {/* car card ends hhhheh */}
               </div>
             </div>
             <div className="tab-pane fade" id="Caraudi">
               <div className="row">
                 {/* col */}
-                
+
                 {/* col */}
                 <div className="col-lg-4 col-md-6 col-12" data-aos="fade-down">
                   <div className="listing-item">
@@ -684,9 +684,8 @@ const handleWishlistClick = async (carId) => {
                         <span className="featured-text">Chevrolet</span>
                         <Link
                           to="#"
-                          className={`fav-icon ${
-                            selectedItems[12] ? "selected" : ""
-                          }`}
+                          className={`fav-icon ${selectedItems[12] ? "selected" : ""
+                            }`}
                         >
                           <i className="feather icon-heart" />
                         </Link>
@@ -802,7 +801,7 @@ const handleWishlistClick = async (carId) => {
                   </div>
                 </div>
                 {/* /col */}
-                
+
                 {/* /col */}
               </div>
             </div>
@@ -827,9 +826,8 @@ const handleWishlistClick = async (carId) => {
                         <span className="featured-text">Toyota</span>
                         <Link
                           to="#"
-                          className={`fav-icon ${
-                            selectedItems[19] ? "selected" : ""
-                          }`}
+                          className={`fav-icon ${selectedItems[19] ? "selected" : ""
+                            }`}
                         >
                           <i className="feather icon-heart" />
                         </Link>
@@ -945,8 +943,8 @@ const handleWishlistClick = async (carId) => {
                   </div>
                 </div>
                 {/* /col */}
-                
-                
+
+
                 {/* /col */}
               </div>
             </div>
@@ -961,81 +959,81 @@ const handleWishlistClick = async (carId) => {
           <div className="section-heading" data-aos="fade-down">
             <h2>Most Popular Cartypes</h2>
             <p>
-            Most popular worldwide Car Category due to their reliability, affordability, and features.
+              Most popular worldwide Car Category due to their reliability, affordability, and features.
             </p>
           </div>
           {/* /Heading title */}
           <div className="row">
             <div className="popular-slider-group ">
               <div className="popular-cartype-slider">
-              <Slider {...settings} className="service-slider">
-                <div className="listing-owl-item">
-                  <div className="listing-owl-group">
-                    <div className="listing-owl-img">
-                      <ImageWithBasePath
-                        src="assets/img/cars/mp-vehicle-01.png"
-                        className="img-fluid"
-                        alt="Popular Cartypes"
-                      />
+                <Slider {...settings} className="service-slider">
+                  <div className="listing-owl-item">
+                    <div className="listing-owl-group">
+                      <div className="listing-owl-img">
+                        <ImageWithBasePath
+                          src="assets/img/cars/mp-vehicle-01.png"
+                          className="img-fluid"
+                          alt="Popular Cartypes"
+                        />
+                      </div>
+                      <h6>Dacia</h6>
+                      <p>35 Cars</p>
                     </div>
-                    <h6>Dacia</h6>
-                    <p>35 Cars</p>
                   </div>
-                </div>
-                <div className="listing-owl-item">
-                  <div className="listing-owl-group">
-                    <div className="listing-owl-img">
-                      <ImageWithBasePath
-                        src="assets/img/cars/mp-vehicle-02.png"
-                        className="img-fluid"
-                        alt="Popular Cartypes"
-                      />
+                  <div className="listing-owl-item">
+                    <div className="listing-owl-group">
+                      <div className="listing-owl-img">
+                        <ImageWithBasePath
+                          src="assets/img/cars/mp-vehicle-02.png"
+                          className="img-fluid"
+                          alt="Popular Cartypes"
+                        />
+                      </div>
+                      <h6>BMW</h6>
+                      <p>45 Cars</p>
                     </div>
-                    <h6>BMW</h6>
-                    <p>45 Cars</p>
                   </div>
-                </div>
-                <div className="listing-owl-item">
-                  <div className="listing-owl-group">
-                    <div className="listing-owl-img">
-                      <ImageWithBasePath
-                        src="assets/img/cars/mp-vehicle-03.png"
-                        className="img-fluid"
-                        alt="Popular Cartypes"
-                      />
+                  <div className="listing-owl-item">
+                    <div className="listing-owl-group">
+                      <div className="listing-owl-img">
+                        <ImageWithBasePath
+                          src="assets/img/cars/mp-vehicle-03.png"
+                          className="img-fluid"
+                          alt="Popular Cartypes"
+                        />
+                      </div>
+                      <h6>Range Rover</h6>
+                      <p>15 Cars</p>
                     </div>
-                    <h6>Range Rover</h6>
-                    <p>15 Cars</p>
                   </div>
-                </div>
-                <div className="listing-owl-item">
-                  <div className="listing-owl-group">
-                    <div className="listing-owl-img">
-                      <ImageWithBasePath
-                        src="assets/img/cars/mp-vehicle-04.png"
-                        className="img-fluid"
-                        alt="Popular Cartypes"
-                      />
+                  <div className="listing-owl-item">
+                    <div className="listing-owl-group">
+                      <div className="listing-owl-img">
+                        <ImageWithBasePath
+                          src="assets/img/cars/mp-vehicle-04.png"
+                          className="img-fluid"
+                          alt="Popular Cartypes"
+                        />
+                      </div>
+                      <h6>Pickup</h6>
+                      <p>17 Cars</p>
                     </div>
-                    <h6>Pickup</h6>
-                    <p>17 Cars</p>
                   </div>
-                </div>
-               
-                <div className="listing-owl-item">
-                  <div className="listing-owl-group">
-                    <div className="listing-owl-img">
-                      <ImageWithBasePath
-                        src="assets/img/cars/mp-vehicle-05.png"
-                        className="img-fluid"
-                        alt="Popular Cartypes"
-                      />
+
+                  <div className="listing-owl-item">
+                    <div className="listing-owl-group">
+                      <div className="listing-owl-img">
+                        <ImageWithBasePath
+                          src="assets/img/cars/mp-vehicle-05.png"
+                          className="img-fluid"
+                          alt="Popular Cartypes"
+                        />
+                      </div>
+                      <h6>Family MPV</h6>
+                      <p>24 Cars</p>
                     </div>
-                    <h6>Family MPV</h6>
-                    <p>24 Cars</p>
                   </div>
-                </div>
-              </Slider>
+                </Slider>
               </div>
             </div>
           </div>
@@ -1076,7 +1074,7 @@ const handleWishlistClick = async (carId) => {
           <div className="section-heading" data-aos="fade-down">
             <h2 className="title text-white">Facts By The Numbers</h2>
             <p className="description text-white">
-            Here are some dreamsrent interesting facts presented by the numbers
+              Here are some dreamsrent interesting facts presented by the numbers
             </p>
           </div>
           {/* /Heading title */}
@@ -1198,8 +1196,8 @@ const handleWishlistClick = async (carId) => {
       </section>
       {/* /Facts By The Numbers */}
       {/* Rental deals */}
-   
-                     
+
+
       {/* /Rental deals */}
       {/* Why Choose Us */}
       <section className="section why-choose popular-explore">
@@ -1237,7 +1235,7 @@ const handleWishlistClick = async (carId) => {
                     <div className="choose-content">
                       <h4>Effortless  &amp; Transparent Booking</h4>
                       <p>
-                      Book your car effortlessly with a clear, upfront process—no hidden fees or surprises.
+                        Book your car effortlessly with a clear, upfront process—no hidden fees or surprises.
                       </p>
                     </div>
                   </div>
@@ -1258,7 +1256,7 @@ const handleWishlistClick = async (carId) => {
                     <div className="choose-content">
                       <h4> Convenient Pickup Locations</h4>
                       <p>
-                      Choose from a vast network of pickup points, making rentals accessible wherever you are.
+                        Choose from a vast network of pickup points, making rentals accessible wherever you are.
                       </p>
                     </div>
                   </div>
@@ -1279,7 +1277,7 @@ const handleWishlistClick = async (carId) => {
                     <div className="choose-content">
                       <h4>Customer Satisfaction  &amp;  Trust   </h4>
                       <p>
-                      Enjoy a secure, transparent rental experience with responsive support and trusted reviews.
+                        Enjoy a secure, transparent rental experience with responsive support and trusted reviews.
                       </p>
                     </div>
                   </div>
@@ -1291,7 +1289,7 @@ const handleWishlistClick = async (carId) => {
       </section>
       {/* /Why Choose Us */}
       {/* About us Testimonials */}
-      
+
       {/* About us Testimonials */}
       {/* FAQ  */}
       <section className="section faq-section bg-light-primary">
@@ -1316,7 +1314,7 @@ const handleWishlistClick = async (carId) => {
               </h4>
               <div id="faqOne" className="card-collapse collapse show">
                 <p>
-                Booking a car in Morocco is easy. Choose your car type, duration, compare prices, book with your preferred supplier, provide the required documents, sign the rental agreement, notify the pick up date and you’re done. Understand the car rental process, bring valid license, travel insurance, valid credit card to pay at gas stations and drive to different locations at fixed speed limits.
+                  Booking a car in Morocco is easy. Choose your car type, duration, compare prices, book with your preferred supplier, provide the required documents, sign the rental agreement, notify the pick up date and you’re done. Understand the car rental process, bring valid license, travel insurance, valid credit card to pay at gas stations and drive to different locations at fixed speed limits.
                 </p>
               </div>
             </div>
@@ -1328,12 +1326,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqTwo"
                   aria-expanded="false"
                 >
-             Can I change, extend or cancel my booking?
+                  Can I change, extend or cancel my booking?
                 </Link>
               </h4>
               <div id="faqTwo" className="card-collapse collapse">
                 <p>
-                Yes, you can change, extend or cancel your booking, according to the car rental company’s terms and conditions you booked with. Please read the terms carefully before booking.
+                  Yes, you can change, extend or cancel your booking, according to the car rental company’s terms and conditions you booked with. Please read the terms carefully before booking.
                 </p>
               </div>
             </div>
@@ -1345,12 +1343,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqTwo"
                   aria-expanded="false"
                 >
-          Is it safe to book a car in Morocco?
+                  Is it safe to book a car in Morocco?
                 </Link>
               </h4>
               <div id="faqTwo" className="card-collapse collapse">
                 <p>
-                Yes, it’s safe to book a car in Morocco. But as with any travel destination, be cautious and secure your belongings, be aware of your surroundings. Follow local traffic rules and regulations.
+                  Yes, it’s safe to book a car in Morocco. But as with any travel destination, be cautious and secure your belongings, be aware of your surroundings. Follow local traffic rules and regulations.
                 </p>
               </div>
             </div>
@@ -1362,12 +1360,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqTwo"
                   aria-expanded="false"
                 >
-                How much?
+                  How much?
                 </Link>
               </h4>
               <div id="faqTwo" className="card-collapse collapse">
                 <p>
-                The price to rent a car in Morocco depends on the car type, duration and location. But you can compare prices on our website and find the best offer.
+                  The price to rent a car in Morocco depends on the car type, duration and location. But you can compare prices on our website and find the best offer.
                 </p>
               </div>
             </div>
@@ -1384,7 +1382,7 @@ const handleWishlistClick = async (carId) => {
               </h4>
               <div id="faqThree" className="card-collapse collapse">
                 <p>
-                In Morocco, you must be at least 21 years old to book a car. Some suppliers require 23. Check the car rental requirements for each company before booking. Understand the rental process, traffic rules and get ready to drive through the atlas mountains, sand dunes in a luxury car. International driving license may not be required.
+                  In Morocco, you must be at least 21 years old to book a car. Some suppliers require 23. Check the car rental requirements for each company before booking. Understand the rental process, traffic rules and get ready to drive through the atlas mountains, sand dunes in a luxury car. International driving license may not be required.
                 </p>
               </div>
             </div>
@@ -1396,12 +1394,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqFour"
                   aria-expanded="false"
                 >
-                 What kind of vehicle to choose for Morocco?
+                  What kind of vehicle to choose for Morocco?
                 </Link>
               </h4>
               <div id="faqFour" className="card-collapse collapse">
                 <p>
-                Think about your travel needs and choose the right size vehicle to fit your group when traveling in Morocco. If your trip is a family holiday and space for luggage is a problem, consider renting a 7 seater or a van.
+                  Think about your travel needs and choose the right size vehicle to fit your group when traveling in Morocco. If your trip is a family holiday and space for luggage is a problem, consider renting a 7 seater or a van.
                 </p>
               </div>
             </div>
@@ -1418,7 +1416,7 @@ const handleWishlistClick = async (carId) => {
               </h4>
               <div id="faqFive" className="card-collapse collapse">
                 <p>
-                During the booking process you can buy additional insurance from us. You will have no personal risk. Please note that this insurance does not remove or reduce the security deposit that will be held on your credit card during the rental period.
+                  During the booking process you can buy additional insurance from us. You will have no personal risk. Please note that this insurance does not remove or reduce the security deposit that will be held on your credit card during the rental period.
                 </p>
               </div>
             </div>
@@ -1430,12 +1428,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqSix"
                   aria-expanded="false"
                 >
-                What is collision damage waiver?
+                  What is collision damage waiver?
                 </Link>
               </h4>
               <div id="faqSix" className="card-collapse collapse">
                 <p>
-                If the loss or damage to the vehicle is not the driver or renter’s fault, the collision damage waiver/loss damage waiver with excess limits the customer’s liability.
+                  If the loss or damage to the vehicle is not the driver or renter’s fault, the collision damage waiver/loss damage waiver with excess limits the customer’s liability.
                 </p>
               </div>
             </div>
@@ -1447,12 +1445,12 @@ const handleWishlistClick = async (carId) => {
                   to="#faqSeven"
                   aria-expanded="false"
                 >
-              How do I pay for my booking?
+                  How do I pay for my booking?
                 </Link>
               </h4>
               <div id="faqSeven" className="card-collapse collapse">
                 <p>
-                For online payments we accept Visa, Mastercard, American Express. Please note that the local supplier will ask you to leave a security deposit for the car when you pick up the car. This will show as a small amount (Excess + VAT) on the primary driver’s credit card as a block.
+                  For online payments we accept Visa, Mastercard, American Express. Please note that the local supplier will ask you to leave a security deposit for the car when you pick up the car. This will show as a small amount (Excess + VAT) on the primary driver’s credit card as a block.
                 </p>
               </div>
             </div>
@@ -1460,19 +1458,19 @@ const handleWishlistClick = async (carId) => {
         </div>
       </section>
       {/* /FAQ */}
-      
+
       {/* /Pricing Plan */}
       <>
         {/* Blog Section */}
         {/* <section className="blog-section news-section pt-0">
           <div className="container"> */}
-            {/* Heading title*/}
-            {/* <div className="section-heading" data-aos="fade-down">
+        {/* Heading title*/}
+        {/* <div className="section-heading" data-aos="fade-down">
               <h2>News &amp; Insights For You</h2>
               <p>This blog post provides valuable insights into the benefits</p>
             </div> */}
-            {/* /Heading title */}
-            {/* <div className="row">
+        {/* /Heading title */}
+        {/* <div className="row">
               <div className="col-lg-4 col-md-6 d-lg-flex">
                 <div className="blog grid-blog">
                   <div className="blog-image">
@@ -1639,7 +1637,7 @@ const handleWishlistClick = async (carId) => {
         {/* </section> */}
         {/* /Blog Section */}
       </>
-      <Footer/>
+      <Footer />
     </>
   );
 };
