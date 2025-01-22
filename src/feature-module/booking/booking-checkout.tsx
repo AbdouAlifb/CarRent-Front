@@ -21,13 +21,23 @@ const BookingCheckout = () => {
   const context = useContext(ReservationContext);
   const location = useLocation();
   const { startDate, returnDate } = location.state || {};
-  console.log(startDate,returnDate);
+  console.log("date stored comming " , startDate,returnDate);
   
   if (!context) {
     throw new Error('ReservationContext must be used within a ReservationProvider');
   }
 
   const { reservationData, setReservationData } = context;
+  useEffect(() => {
+    if (startDate && returnDate) {
+      setReservationData((prev) => ({
+        ...prev,
+        startDate: new Date(startDate), // or parse differently if ISO string
+        returnDate: new Date(returnDate),
+      }));
+    }
+  }, [startDate, returnDate, setReservationData]);
+  
   // Fetch car details (if not already fetched)
   useEffect(() => {
     if (!reservationData.car) {

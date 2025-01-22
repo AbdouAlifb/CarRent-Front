@@ -15,6 +15,55 @@
         "messages": "Messages",
         "logout": "Se déconnecter"
     },
+    "joinUs": {
+    "breadcrumbs": {
+      "title": "Rejoignez-nous",
+      "subtitle": "Pages"
+    },
+    "helmet": {
+      "title": "Rejoignez CarDND - Votre révolution de location de voitures",
+      "description": "Découvrez CarDND : une plateforme transparente et conviviale qui révolutionne la location de voitures."
+    },
+    "form": {
+      "formTitle": "Rejoignez Notre Réseau",
+      "managerNameLabel": "Nom du directeur de votre agence",
+      "managerNamePlaceholder": "Entrez le nom du directeur",
+      "emailLabel": "Votre Email",
+      "selectCity": "Entrez Votre Ville",
+
+      "emailPlaceholder": "Entrez l'email",
+      "phoneNumberLabel": "Votre numéro de téléphone",
+      "phoneNumberPlaceholder": "Entrez le numéro de téléphone",
+      "capacityLabel": "Capacité de votre agence",
+      "capacityPlaceholder": "Entrez la capacité",
+      "addressLabel": "Votre adresse",
+      "addressPlaceholder": "Entrez l'adresse",
+      "buttons": {
+        "close": "Fermer",
+        "submit": "Soumettre"
+      }
+    },
+    "about": {
+      "tagline": "Louez plus intelligemment. Conduisez plus sereinement.",
+      "buttonText": "Rejoignez-nous",
+      "sectionTitle": "À PROPOS DE NOTRE ENTREPRISE",
+      "mainTitle": "Votre place de marché de confiance pour la location de voitures",
+      "description": [
+        "Nous transformons l'expérience de location de voitures en offrant une plateforme transparente et conviviale qui met en relation les locataires avec des fournisseurs de véhicules de confiance. Notre mission est de rendre la location de voitures aussi simple et accessible que la réservation d'un hébergement.",
+        "Au cœur de notre approche, nous croyons en des transactions fluides, une communication honnête et en l'autonomisation des utilisateurs grâce à une large sélection de véhicules adaptés à leurs besoins spécifiques, où qu'ils se trouvent."
+      ],
+      "features": {
+        "left": [
+          "Des tarifs transparents sans frais cachés",
+          "Des options flexibles de prise en charge et de restitution"
+        ],
+        "right": [
+          "Assistance client 24/7 pour votre tranquillité d'esprit",
+          "Véhicules vérifiés et évalués par nos clients"
+        ]
+      }
+    }
+  },
     "contact": {
         "title": "Contactez-nous",
         "successMessage": "Message envoyé avec succès !",
@@ -59,6 +108,7 @@
             }
         ]
     },
+    
     "aboutUs": {
         "breadcrumbs": {
             "title": "Page",
@@ -184,5 +234,24 @@
                 }
             ]
         }
+    },
+    "home": {
+    "helmet": {
+      "title": "Offres de location de voitures multi-marques - Abordables et pratiques | CarDND",
+      "description": "Découvrez les meilleures options de location chez CardND. Tarifs abordables, locations flexibles et un large choix de voitures pour tous vos besoins de voyage."
+    },
+    "banner": {
+      "exploreText": "Plateforme de location de voitures 100 % fiable dans le monde",
+      "heading": {
+        "line1": "Trouvez votre ",
+        "line2": "Meilleure Voiture de location "
+      },
+      "description": "Locations sans effort, choix illimités. Trouvez le véhicule parfait en toute simplicité et transparence sur notre plateforme. Découvrez un large éventail de véhicules, des options flexibles et une expérience de réservation fluide conçue pour vous.",
+      "buttonViewAll": "Voir toutes les voitures",
+      "imageAlt": "Image de bannière",
+      "carCategories" :"Explorez nos catégories" ,
+      "cars" :"Explorez nos Voitures" 
+      
     }
+  }
 }

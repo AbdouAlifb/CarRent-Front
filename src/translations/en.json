@@ -59,6 +59,57 @@
       }
     ]
   },
+  "joinUs": {
+    "breadcrumbs": {
+      "title": "Join Us",
+      "subtitle": "Pages"
+    },
+    "helmet": {
+      "title": "Join CarDND - Your Car Rental Revolution",
+      "description": "Discover CarDND: A transparent, user-friendly platform revolutionizing car rentals."
+    },
+
+    "form": {
+      "formTitle": "Join Our Network",
+      "managerNameLabel": "Your Agency Manager Name",
+      "managerNamePlaceholder": "Enter manager name",
+      "emailLabel": "Your Email",
+      "emailPlaceholder": "Enter Email",
+      "phoneNumberLabel": "Your Phone Number",
+      "phoneNumberPlaceholder": "Enter phone number",
+      "capacityLabel": "Capacity of Your Agency",
+      "selectCity": "Select A City",
+      "capacityPlaceholder": "Enter capacity",
+      "addressLabel": "Your Address",
+      "addressPlaceholder": "Enter address",
+      "buttons": {
+        "close": "Close",
+        "submit": "Submit"
+      }
+    },
+    "about": {
+      "tagline": "Rent Smarter. Drive Happier.",
+      "buttonText": "Join Us",
+      "sectionTitle": "ABOUT OUR COMPANY",
+      "mainTitle": "Your Trusted Marketplace for Car Rentals",
+      "description": [
+        "We are transforming the car rental experience by offering a transparent, user-friendly platform that connects renters with trusted vehicle providers. Our mission is to make car rentals as easy and accessible as booking a place to stay.",
+        "At our core, we believe in seamless transactions, honest communication, and empowering users with a broad selection of vehicles tailored to their specific needs, wherever they may be."
+      ],
+      "features": {
+        "left": [
+          "Transparent pricing with no hidden fees",
+          "Flexible pickup and drop-off options"
+        ],
+        "right": [
+          "24/7 customer support for peace of mind",
+          "Customer-reviewed and verified rentals"
+        ]
+      }
+    }
+    
+  },
+ 
   "aboutUs": {
     "breadcrumbs": {
       "title": "Page",
@@ -184,5 +235,24 @@
         }
       ]
     }
+  },
+  "home": {
+    "helmet": {
+      "title": "Top Multi-Car Rental Deals - Affordable & Convenient | CarDND",
+      "description": "Discover the best car rental options at CardND. Affordable rates, flexible rentals, and a wide variety of cars to meet all your travel needs."
+    },
+    "banner": {
+      "exploreText": "100% Trusted car rental platform in the World",
+      "heading": {
+        "line1": "Find Your Best",
+        "line2": "Dream Car for Rental"
+      },
+      "description": "Effortless rentals, endless choices. Find your perfect ride with ease and transparency on our platform. Discover a wide range of vehicles, flexible options, and a seamless booking experience built just for you.",
+      "buttonViewAll": "View all Cars",
+      "imageAlt": "Banner image",
+      "carCategories" :"Explore our categories" ,
+      "cars" :"Explore our Cars" 
+    }
   }
+  
 }

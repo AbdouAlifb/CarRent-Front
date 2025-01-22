@@ -66,7 +66,13 @@ const listingDetails = () => {
   
       if (response.data.available) {
         console.log('Car is available. Navigating to checkout...');
-        navigate(`/pages/booking-checkout/${carId}`);
+        navigate(`/pages/booking-checkout/${carId}`, {
+          state: {
+            startDate: date1,     // or date1.toISOString() if you prefer
+            returnDate: date2,    // or date2.toISOString()
+          },
+        });
+        
       } else {
         console.log('Car is not available.');
         setModalMessage('The car is not available for the selected dates. Please choose different dates.');
@@ -1220,7 +1226,8 @@ if (!car) {
                                       <Calendar
                                         value={date1}
                                         onChange={(e) => setDate1(e.value)}
-                                        placeholder="04/11/2023"
+                                        placeholder="Select Pickup Date"
+                                        minDate={new Date()}
                                       />
                                     
                                       <span className="form-icon">
@@ -1244,7 +1251,8 @@ if (!car) {
                                       <Calendar
                                         value={date2}
                                         onChange={(e) => setDate2(e.value)}
-                                        placeholder="04/11/2023"
+                                        placeholder="Select Return Date"
+                                        minDate={date1 || new Date()}
                                       />
                                       
                                       <span className="form-icon">

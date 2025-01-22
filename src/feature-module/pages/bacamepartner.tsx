@@ -14,8 +14,10 @@ import { Modal, Button, Form} from "react-bootstrap";
 import axios from 'axios';
 import { toast,ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { useLanguage } from "../../core/context/LanguageContext";
 
 const BecamePartner = () => {
+  const { translations } = useLanguage();
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({
     managerName: "",
@@ -60,17 +62,19 @@ const BecamePartner = () => {
 
   return (
     <>
-      <Header />
-      {/* Breadscrumb Section */}
-      <Breadcrumbs title="Join Us" subtitle="Pages" />
-      {/* /Breadscrumb Section */}
-      {/* About */}
-
+       <Header />
+      {/* Breadcrumb Section */}
+      <Breadcrumbs
+        title={translations.joinUs.breadcrumbs.title}
+        subtitle={translations.joinUs.breadcrumbs.subtitle}
+      />
+      {/* Helmet Meta Tags */}
       <Helmet>
-        <title>About CarDND - Leading Car Rental Services in Your City</title>
-        <meta name="description" content="Learn about CardND, your trusted partner for car rentals. Discover our mission, services, and how we make car renting hassle-free." />
-        <link rel="canonical" href="https://cardnd.com/aboutUs" />
+        <title>{translations.joinUs.helmet.title}</title>
+        <meta name="description" content={translations.joinUs.helmet.description} />
+        <link rel="canonical" href="https://cardnd.com/join-us" />
       </Helmet>
+
       <section className="section about-sec">
         <div className="container">
           <div className="row align-items-center">
@@ -78,8 +82,11 @@ const BecamePartner = () => {
             <div className="col-lg-6" data-aos="fade-down">
 
               <div className="about-img">
-                <div className="about-exp" style={{ paddingRight: "50px", display: "inline-block" }}>
-                  <span >Rent Smarter. Drive Happier.</span>
+                <div
+                  className="about-exp"
+                  style={{ paddingRight: "50px", display: "inline-block" }}
+                >
+                  <span>{translations.joinUs.about.tagline}</span>
                 </div>
                 <div>
                 </div>
@@ -95,95 +102,94 @@ const BecamePartner = () => {
 
 
             <div className="col-lg-6" data-aos="fade-down">
-
-
               <div className="about-content">
                 <div className="d-flex justify-content-end">
                   <Button variant="primary" onClick={() => setShowModal(true)}>
-                   Join Us
+                    {translations.joinUs.about.buttonText}
                   </Button>
                 </div>
-                <h6>ABOUT OUR COMPANY</h6>
-                <h2>Your Trusted Marketplace for Car Rentals</h2>
-                <p>
-                  We are transforming the car rental experience by offering a transparent,
-                  user-friendly platform that connects renters with trusted vehicle providers.
-                  Our mission is to make car rentals as easy and accessible as booking a place to stay.
-                </p>
-                <p>
-                  At our core, we believe in seamless transactions, honest communication, and
-                  empowering users with a broad selection of vehicles tailored to their specific needs,
-                  wherever they may be.
-                </p>
+                <h6>{translations.joinUs.about.sectionTitle}</h6>
+                <h2>{translations.joinUs.about.mainTitle}</h2>
+                {translations.joinUs.about.description.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
                 <div className="row">
                   <div className="col-md-6">
                     <ul>
-                      <li>Transparent pricing with no hidden fees</li>
-                      <li>Flexible pickup and drop-off options</li>
+                      {translations.joinUs.about.features.left.map((feature, index) => (
+                        <li key={index}>{feature}</li>
+                      ))}
                     </ul>
                   </div>
                   <div className="col-md-6">
                     <ul>
-                      <li>24/7 customer support for peace of mind</li>
-                      <li>Customer-reviewed and verified rentals</li>
+                      {translations.joinUs.about.features.right.map((feature, index) => (
+                        <li key={index}>{feature}</li>
+                      ))}
                     </ul>
                   </div>
                 </div>
               </div>
             </div>
-
-          </div>
+            </div>
         </div>
 
         {/* Modal */}
         <Modal show={showModal} onHide={() => setShowModal(false)}>
           <Modal.Header closeButton>
-            <Modal.Title>Join Us Now </Modal.Title>
+            <Modal.Title>{translations.joinUs.form.formTitle}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form>
-              <Form.Group controlId="formManagerName" className="mb-3">
-                <Form.Label>Your Agency Manager Name </Form.Label>
-                <Form.Control
-                  type="text"
-                  placeholder="Enter manager name"
-                  name="managerName"
-                  value={formData.managerName}
-                  onChange={handleInputChange}
-                />
-              </Form.Group>
-              <Form.Group controlId="formEmail" className="mb-3">
-                <Form.Label>Your Email</Form.Label>
-                <Form.Control
-                  type="email"
-                  placeholder="Enter Email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                />
-              </Form.Group>
-              <Form.Group controlId="formPhoneNumber" className="mb-3">
-                <Form.Label>You Phone Number</Form.Label>
-                <Form.Control
-                  type="text"
-                  placeholder="Enter phone number"
-                  name="phoneNumber"
-                  value={formData.phoneNumber}
-                  onChange={handleInputChange}
-                />
-              </Form.Group>
-              <Form.Group controlId="formCapacity" className="mb-3">
-                <Form.Label>Capacity of Your Agency </Form.Label>
-                <Form.Control
-                  type="number"
-                  placeholder="Enter capacity"
-                  name="capacity"
-                  value={formData.capacity}
-                  onChange={handleInputChange}
-                />
-              </Form.Group>
+            <Form.Group controlId="formManagerName" className="mb-3">
+            <Form.Label>
+              {translations.joinUs.form.managerNameLabel}
+            </Form.Label>
+            <Form.Control
+              type="text"
+              placeholder={translations.joinUs.form.managerNamePlaceholder}
+              name="managerName"
+              value={formData.managerName}
+              onChange={handleInputChange}
+            />
+          </Form.Group>
+
+            <Form.Group controlId="formEmail" className="mb-3">
+              <Form.Label>{translations.joinUs.form.emailLabel}</Form.Label>
+              <Form.Control
+                type="email"
+                placeholder={translations.joinUs.form.emailPlaceholder}
+                name="email"
+                value={formData.email}
+                onChange={handleInputChange}
+              />
+            </Form.Group>
+
+            <Form.Group controlId="formPhoneNumber" className="mb-3">
+              <Form.Label>
+                {translations.joinUs.form.phoneNumberLabel}
+              </Form.Label>
+              <Form.Control
+                type="text"
+                placeholder={translations.joinUs.form.phoneNumberPlaceholder}
+                name="phoneNumber"
+                value={formData.phoneNumber}
+                onChange={handleInputChange}
+              />
+            </Form.Group>
+
+            <Form.Group controlId="formCapacity" className="mb-3">
+              <Form.Label>{translations.joinUs.form.capacityLabel}</Form.Label>
+              <Form.Control
+                type="number"
+                placeholder={translations.joinUs.form.capacityPlaceholder}
+                name="capacity"
+                value={formData.capacity}
+                onChange={handleInputChange}
+              />
+            </Form.Group>
               <Form.Group controlId="formCity" className="mb-3">
-                <Form.Label>City Location</Form.Label>
+                <Form.Label>{translations.joinUs.form.selectCity}</Form.Label>
                 <Form.Control
                   as="select"
                   name="city"
@@ -191,7 +197,7 @@ const BecamePartner = () => {
                   onChange={handleInputChange}
                 >
                   <option value="" disabled>
-                    Select a City
+                  {translations.joinUs.form.selectCity}
                   </option>
                   <option value="Casablanca">Casablanca</option>
                   <option value="Rabat">Rabat</option>
@@ -253,13 +259,13 @@ const BecamePartner = () => {
             </Form>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowModal(false)}>
-              Close
-            </Button>
-            <Button variant="primary" onClick={handleSubmit}>
-              Submit
-            </Button>
-          </Modal.Footer>
+        <Button variant="secondary" onClick={() => setShowModal(false)}>
+          {translations.joinUs.form.buttons.close}
+        </Button>
+        <Button variant="primary" onClick={handleSubmit}>
+          {translations.joinUs.form.buttons.submit}
+        </Button>
+      </Modal.Footer>
         </Modal>
 
 
@@ -268,83 +274,6 @@ const BecamePartner = () => {
       </section>
       {/* /About */}
       {/* services */}
-      <section className="section services bg-light-primary">
-        <div className="service-right">
-          <ImageWithBasePath
-            src="assets/img/bg/service-right.svg"
-            className="img-fluid"
-            alt="services right"
-          />
-        </div>
-        <div className="container">
-          {/* Heading title*/}
-          <div className="section-heading" data-aos="fade-down">
-            <h2>How It Works</h2>
-            <p>
-
-            </p>
-          </div>
-          {/* /Heading title */}
-          <div className="services-work">
-            <div className="row">
-              <div className="col-lg-4 col-md-4 col-12" data-aos="fade-down">
-                <div className="services-group">
-                  <div className="services-icon border-secondary">
-                    <ImageWithBasePath
-                      className="icon-img bg-secondary"
-                      src="assets/img/icons/services-icon-01.svg"
-                      alt="Choose Locations"
-                    />
-                  </div>
-                  <div className="services-content">
-                    <h3>1. Choose Your Car</h3>
-                    <p>
-                      Amoung all the choices we have chose the car you Love
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-4 col-md-4 col-12" data-aos="fade-down">
-                <div className="services-group">
-                  <div className="services-icon border-warning">
-                    <ImageWithBasePath
-                      className="icon-img bg-warning"
-                      src="assets/img/icons/services-icon-01.svg"
-                      alt="Choose Locations"
-                    />
-                  </div>
-                  <div className="services-content">
-                    <h3>2. Pick-Up Location</h3>
-                    <p>
-                      Book Your car and chose from where you would like to pick it up
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-4 col-md-4 col-12" data-aos="fade-down">
-                <div className="services-group">
-                  <div className="services-icon border-dark">
-                    <ImageWithBasePath
-                      className="icon-img bg-dark"
-                      src="assets/img/icons/services-icon-01.svg"
-                      alt="Choose Locations"
-                    />
-                  </div>
-                  <div className="services-content">
-                    <h3>3. Enjoy Your Holidays </h3>
-                    <p>
-                      Complete Your Booking and ride safe
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
-      </section>
-      {/* /services */}
-
       <section className="section facts-number">
         <div className="facts-left">
           <ImageWithBasePath
@@ -363,7 +292,7 @@ const BecamePartner = () => {
         <div className="container">
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
-            <h2 className="title text-white">Facts By The Numbers</h2>
+            <h2 className="title text-white">{translations.aboutUs.facts.title}</h2>
             <p className="description text-white">
 
             </p>
@@ -393,7 +322,7 @@ const BecamePartner = () => {
                         />
                         K<br />
                       </h4>
-                      <p> Happy Customer </p>
+                      <p> {translations.aboutUs.facts.data[0].description}</p>
                     </div>
                   </div>
                 </div>
@@ -420,7 +349,7 @@ const BecamePartner = () => {
                         />
                         +<br />
                       </h4>
-                      <p>Count of Cars</p>
+                      <p>{translations.aboutUs.facts.data[1].description}</p>
                     </div>
                   </div>
                 </div>
@@ -448,7 +377,7 @@ const BecamePartner = () => {
                         K+
                         <br />
                       </h4>
-                      <p>Car Center Solutions</p>
+                      <p>{translations.aboutUs.facts.data[2].description}</p>
                     </div>
                   </div>
                 </div>
@@ -476,7 +405,7 @@ const BecamePartner = () => {
                         K+
                         <br />
                       </h4>
-                      <p>Total Kilometer</p>
+                      <p>{translations.aboutUs.facts.data[3].description}</p>
                     </div>
                   </div>
                 </div>
@@ -498,7 +427,7 @@ const BecamePartner = () => {
         <div className="container">
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
-            <h2>Why Choose Us</h2>
+            <h2>{translations.aboutUs.whyChooseUs.title}</h2>
 
           </div>
           {/* /Heading title */}
@@ -517,9 +446,9 @@ const BecamePartner = () => {
                       />
                     </div>
                     <div className="choose-content">
-                      <h4>Effortless  &amp; Transparent Booking</h4>
+                      <h4>{translations.aboutUs.whyChooseUs.reasons[0].title}</h4>
                       <p>
-                        Book your car effortlessly with a clear, upfront process—no hidden fees or surprises.
+                        {translations.aboutUs.whyChooseUs.reasons[0].description}
                       </p>
                     </div>
                   </div>
@@ -538,9 +467,9 @@ const BecamePartner = () => {
                       />
                     </div>
                     <div className="choose-content">
-                      <h4> Convenient Pickup Locations</h4>
+                      <h4>{translations.aboutUs.whyChooseUs.reasons[1].title}</h4>
                       <p>
-                        Choose from a vast network of pickup points, making rentals accessible wherever you are.
+                        {translations.aboutUs.whyChooseUs.reasons[1].description}
                       </p>
                     </div>
                   </div>
@@ -559,9 +488,9 @@ const BecamePartner = () => {
                       />
                     </div>
                     <div className="choose-content">
-                      <h4>Customer Satisfaction  &amp;  Trust   </h4>
+                      <h4>{translations.aboutUs.whyChooseUs.reasons[2].title}</h4>
                       <p>
-                        Enjoy a secure, transparent rental experience with responsive support and trusted reviews.
+                        {translations.aboutUs.whyChooseUs.reasons[2].description}
                       </p>
                     </div>
                   </div>
@@ -640,10 +569,9 @@ const BecamePartner = () => {
           <div className="container">
             {/* Heading title*/}
             <div className="section-heading" data-aos="fade-down">
-              <h2>Frequently Asked Questions </h2>
+              <h2>{translations.aboutUs.faqs.title}</h2>
               <p>
-                Lorem Ipsum has been the industrys standard dummy text ever
-                since the 1500s,
+                {translations.aboutUs.faqs.description}
               </p>
             </div>
             {/* /Heading title */}
@@ -653,18 +581,17 @@ const BecamePartner = () => {
                   <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqOne"
+                    to="#faqOne"
                     aria-expanded="false"
                   >
-                    What is about rental car deals?
+                    {translations.aboutUs.faqs.data[0].question}
+
                   </Link>
                 </h4>
                 <div id="faqOne" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[0].answer}
+
                   </p>
                 </div>
               </div>
@@ -673,18 +600,17 @@ const BecamePartner = () => {
                   <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqTwo"
+                    to="#faqTwo"
                     aria-expanded="false"
                   >
-                    In which areas do you operate?
+                    {translations.aboutUs.faqs.data[1].question}
+
                   </Link>
                 </h4>
                 <div id="faqTwo" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[1].answer}
+
                   </p>
                 </div>
               </div>
@@ -693,19 +619,17 @@ const BecamePartner = () => {
                   <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqThree"
+                    to="#faqThree"
                     aria-expanded="false"
                   >
-                    Sed ut perspiciatis unde omnis iste natus error sit
-                    voluptatem accusantium doloremque laudantium?
+                    {translations.aboutUs.faqs.data[2].question}
+
                   </Link>
                 </h4>
                 <div id="faqThree" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[2].answer}
+
                   </p>
                 </div>
               </div>
@@ -714,19 +638,17 @@ const BecamePartner = () => {
                   <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqFour"
+                    to="#faqFour"
                     aria-expanded="false"
                   >
-                    Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut
-                    odit aut fugit, sed quia?
+                    {translations.aboutUs.faqs.data[3].question}
+
                   </Link>
                 </h4>
                 <div id="faqFour" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[3].answer}
+
                   </p>
                 </div>
               </div>
@@ -735,19 +657,17 @@ const BecamePartner = () => {
                   <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqFive"
+                    to="#faqFive"
                     aria-expanded="false"
                   >
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor?
+                    {translations.aboutUs.faqs.data[4].question}
+
                   </Link>
                 </h4>
                 <div id="faqFive" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[4].answer}
+
                   </p>
                 </div>
               </div>
@@ -756,19 +676,17 @@ const BecamePartner = () => {
                   <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqSix"
+                    to="#faqSix"
                     aria-expanded="false"
                   >
-                    eque porro quisquam est, qui dolorem ipsum quia dolor sit
-                    amet, consectetur, adipisci velit?
+                    {translations.aboutUs.faqs.data[5].question}
+
                   </Link>
                 </h4>
                 <div id="faqSix" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[5].answer}
+
                   </p>
                 </div>
               </div>
@@ -777,29 +695,64 @@ const BecamePartner = () => {
                   <Link
                     className="collapsed"
                     data-bs-toggle="collapse"
-                    href="#faqSeven"
+                    to="#faqSeven"
                     aria-expanded="false"
                   >
-                    Nam libero tempore, cum soluta nobis est eligendi optio
-                    cumque nihil impedit quo minus id quod?
+                    {translations.aboutUs.faqs.data[6].question}
+
                   </Link>
                 </h4>
                 <div id="faqSeven" className="card-collapse collapse">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    {translations.aboutUs.faqs.data[6].answer}
+
+                  </p>
+                </div>
+              </div>
+
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqEight"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[7].question}
+
+                  </Link>
+                </h4>
+                <div id="faqEight" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[7].answer}
+
+                  </p>
+                </div>
+              </div>
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqNine"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[8].question}
+
+                  </Link>
+                </h4>
+                <div id="faqNine" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[8].answer}
+
                   </p>
                 </div>
               </div>
             </div>
           </div>
         </section>
+<ToastContainer />
 
-
-      {/* Toast pour afficher le message de succès ou d'erreur */}
-      <ToastContainer />
         {/* /FAQ */}
       </>
     </>

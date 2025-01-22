@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import CountUp from "react-countup";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import Slider from "react-slick";
+// import Slider from "react-slick";
 import AOS from "aos";
 import "aos/dist/aos.css";
 // import type { Dayjs } from "dayjs";
@@ -25,8 +25,13 @@ import axiosInstance from '../../../core/services/axiosInstance';
 import 'react-toastify/dist/ReactToastify.css';
 import SearchSection from "../../common/search";
 import { Helmet } from 'react-helmet';
+
+import { useLanguage } from "../../../core/context/LanguageContext";
+
 const HomeOne = () => {
   const routes = all_routes;
+  const { translations } = useLanguage();
+  
 
   const [selectedItems, setSelectedItems] = useState(Array(10).fill(false));
 
@@ -192,42 +197,42 @@ const handleWishlistClick = async (carId) => {
     console.error('Error updating wishlist:', error);
   }
 };
-  const settings = {
-    dots: false,
-    nav: true,
+  // const settings = {
+  //   dots: false,
+  //   nav: true,
     
-    speed: 500,
-    slidesToShow: 5,
-    slidesToScroll: 1,
-    responsive: [
-      {
-        breakpoint: 1200,
-        settings: {
-          slidesToShow: 5,
-        },
-      },
-      {
-        breakpoint: 767,
-        settings: {
-          slidesToShow: 3,
-        },
-      },
-      {
-        breakpoint: 992,
-        settings: {
-          slidesToShow: 3,
-        },
-      },
-      {
-        breakpoint: 567,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
+  //   speed: 500,
+  //   slidesToShow: 5,
+  //   slidesToScroll: 1,
+  //   responsive: [
+  //     {
+  //       breakpoint: 1200,
+  //       settings: {
+  //         slidesToShow: 5,
+  //       },
+  //     },
+  //     {
+  //       breakpoint: 767,
+  //       settings: {
+  //         slidesToShow: 3,
+  //       },
+  //     },
+  //     {
+  //       breakpoint: 992,
+  //       settings: {
+  //         slidesToShow: 3,
+  //       },
+  //     },
+  //     {
+  //       breakpoint: 567,
+  //       settings: {
+  //         slidesToShow: 1,
+  //       },
+  //     },
      
-    ],
+  //   ],
    
-  };
+  // };
   
   const [categories, setCategories] = useState([]);
 
@@ -256,63 +261,57 @@ const handleWishlistClick = async (carId) => {
     <Header />
       {/* Banner */}
       <Helmet>
-        <title>Top Multi-Car Rental Deals - Affordable & Convenient | CarDND</title>
-        <meta name="description" content="Discover the best car rental options at CardND. Affordable rates, flexible rentals, and a wide variety of cars to meet all your travel needs." />
+        <title>{translations.home.helmet.title}</title>
+        <meta name="description" content={translations.home.helmet.description} />
         <link rel="canonical" href="https://cardnd.com/" />
       </Helmet>
-          {!isMobile && (
-
-      <section className="banner-section banner-slider">
-
-        <div className="container">
-          
-       <ToastContainer  />
-
-   
-          <div className="home-banner">
-            <div className="row align-items-center">
-              <div className="col-lg-6" data-aos="fade-down">
-                <p className="explore-text">
-                  {" "}
-                  <span>
-                    <i className="fa-solid fa-thumbs-up me-2"></i>
-                  </span>
-                  100% Trusted car rental platform in the World
-                </p>
-                <h1>
-                  <span>Find Your Best</span> <br />
-                  Dream Car for Rental
-                </h1>
-                <p>
-                Effortless rentals, endless choices. Find your perfect ride with ease and transparency on 
-                our platform. Discover a wide range of vehicles, flexible options, and a seamless booking experience built just for you
-                </p>
-                <div className="view-all">
-                  <Link
-                    to={routes.listingGrid}
-                    className="btn btn-view d-inline-flex align-items-center "
-                  >
-                    View all Cars{" "}
+      {!isMobile && (
+        <section className="banner-section banner-slider">
+          <div className="container">
+            <ToastContainer />
+            <div className="home-banner">
+              <div className="row align-items-center">
+                {/* Left Column */}
+                <div className="col-lg-6" data-aos="fade-down">
+                  <p className="explore-text">
                     <span>
-                      <i className="feather icon-arrow-right ms-2" />
+                      <i className="fa-solid fa-thumbs-up me-2"></i>
                     </span>
-                  </Link>
+                    {translations.home.banner.exploreText}
+                  </p>
+                  <h1>
+                    <span>{translations.home.banner.heading.line1}</span> <br />
+                    {translations.home.banner.heading.line2}
+                  </h1>
+                  <p>
+                    {translations.home.banner.description}
+                  </p>
+                  <div className="view-all">
+                    <Link
+                      to={routes.listingGrid}
+                      className="btn btn-view d-inline-flex align-items-center"
+                    >
+                      {translations.home.banner.buttonViewAll}{" "}
+                      <span>
+                        <i className="feather icon-arrow-right ms-2" />
+                      </span>
+                    </Link>
+                  </div>
                 </div>
-              </div>
-              <div className="col-lg-6" data-aos="fade-down">
-                <div className="banner-imgs">
-                  <ImageWithBasePath
-                    src="assets/img/car-right.png"
-                    className="img-fluid aos"
-                    alt="bannerimage"
-                  />
+                {/* Right Column */}
+                <div className="col-lg-6" data-aos="fade-down">
+                  <div className="banner-imgs">
+                    <ImageWithBasePath
+                      src="assets/img/car-right.png"
+                      className="img-fluid aos"
+                      alt={translations.home.banner.imageAlt}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-            
-        </div>
-      </section>
+        </section>
        )}
       {/* /Banner */}
       {/* Search */}
@@ -335,7 +334,7 @@ const handleWishlistClick = async (carId) => {
 <section className="section popular-services popular-explore">
   <div className="container">
     <div className="section-heading" data-aos="fade-down">
-      <h2>Explore Our Cars Categories</h2>
+      <h2>{translations.home.banner.carCategories}</h2>
     </div>
     <div
       className="row yacht-category-lists"
@@ -404,7 +403,8 @@ const handleWishlistClick = async (carId) => {
         <div className="container">
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
-            <h2>Explore Most Popular Cars</h2>
+          <h2>{translations.home.banner.cars}</h2>
+
           
           </div>
           {/* /Heading title */}
@@ -693,12 +693,12 @@ const handleWishlistClick = async (carId) => {
                   {/* car card ends hhhheh */}
               </div>
             </div>
-            <div className="tab-pane fade" id="Caraudi">
+            {/* <div className="tab-pane fade" id="Caraudi">
               <div className="row">
                 {/* col */}
                 
                 {/* col */}
-                <div className="col-lg-4 col-md-6 col-12" data-aos="fade-down">
+                {/* <div className="col-lg-4 col-md-6 col-12" data-aos="fade-down">
                   <div className="listing-item">
                     <div className="listing-img">
                       <Link to={routes.listingDetails}>
@@ -832,12 +832,12 @@ const handleWishlistClick = async (carId) => {
                       </div>
                     </div>
                   </div>
-                </div>
+                </div> */}
                 {/* /col */}
                 
                 {/* /col */}
-              </div>
-            </div>
+              {/* </div>
+            </div>  */}
             <div className="tab-pane fade" id="Carhonda">
               <div className="row">
                 {/* col */}
@@ -987,17 +987,17 @@ const handleWishlistClick = async (carId) => {
       </section>
       {/* /Popular Services */}
       {/* Popular Cartypes */}
-      <section className="section popular-car-type">
-        <div className="container">
+      {/* <section className="section popular-car-type">
+        <div className="container"> */}
           {/* Heading title*/}
-          <div className="section-heading" data-aos="fade-down">
+          {/* <div className="section-heading" data-aos="fade-down">
             <h2>Most Popular Cartypes</h2>
             <p>
             Most popular worldwide Car Category due to their reliability, affordability, and features.
             </p>
-          </div>
+          </div> */}
           {/* /Heading title */}
-          <div className="row">
+          {/* <div className="row">
             <div className="popular-slider-group ">
               <div className="popular-cartype-slider">
               <Slider {...settings} className="service-slider">
@@ -1070,9 +1070,9 @@ const handleWishlistClick = async (carId) => {
               </Slider>
               </div>
             </div>
-          </div>
+          </div> */}
           {/* View More */}
-          <div className="view-all text-center" data-aos="fade-down">
+          {/* <div className="view-all text-center" data-aos="fade-down">
             <Link
               to={routes.listingGrid}
               className="btn btn-view d-inline-flex align-items-center"
@@ -1083,11 +1083,88 @@ const handleWishlistClick = async (carId) => {
               </span>
             </Link>
           </div>
-          {/* View More */}
-        </div>
-      </section>
+          View More */}
+        {/* </div>
+      </section> */}
       {/* /Popular Cartypes */}
       {/* Facts By The Numbers */}
+      <section className="section services bg-light-primary">
+        <div className="service-right">
+          <ImageWithBasePath
+            src="assets/img/bg/service-right.svg"
+            className="img-fluid"
+            alt="services right"
+          />
+        </div>
+        <div className="container">
+          {/* Heading title*/}
+          <div className="section-heading" data-aos="fade-down">
+            <h2>{translations.aboutUs.howItWorks.title}</h2>
+            <p>
+
+            </p>
+          </div>
+          {/* /Heading title */}
+          <div className="services-work">
+            <div className="row">
+              <div className="col-lg-4 col-md-4 col-12" data-aos="fade-down">
+                <div className="services-group">
+                  <div className="services-icon border-secondary">
+                    <ImageWithBasePath
+                      className="icon-img bg-secondary"
+                      src="assets/img/icons/services-icon-01.svg"
+                      alt="Choose Locations"
+                    />
+                  </div>
+                  <div className="services-content">
+                    <h3>{translations.aboutUs.howItWorks.steps[0].title}</h3>
+                    <p>
+                      {translations.aboutUs.howItWorks.steps[0].description}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="col-lg-4 col-md-4 col-12" data-aos="fade-down">
+                <div className="services-group">
+                  <div className="services-icon border-warning">
+                    <ImageWithBasePath
+                      className="icon-img bg-warning"
+                      src="assets/img/icons/services-icon-01.svg"
+                      alt="Choose Locations"
+                    />
+                  </div>
+                  <div className="services-content">
+                    <h3>{translations.aboutUs.howItWorks.steps[1].title}</h3>
+                    <p>
+                      {translations.aboutUs.howItWorks.steps[1].description}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="col-lg-4 col-md-4 col-12" data-aos="fade-down">
+                <div className="services-group">
+                  <div className="services-icon border-dark">
+                    <ImageWithBasePath
+                      className="icon-img bg-dark"
+                      src="assets/img/icons/services-icon-01.svg"
+                      alt="Choose Locations"
+                    />
+                  </div>
+                  <div className="services-content">
+                    <h3>{translations.aboutUs.howItWorks.steps[2].title} </h3>
+                    <p>
+                      {translations.aboutUs.howItWorks.steps[2].description}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+      {/* /services */}
+
       <section className="section facts-number">
         <div className="facts-left">
           <ImageWithBasePath
@@ -1106,9 +1183,9 @@ const handleWishlistClick = async (carId) => {
         <div className="container">
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
-            <h2 className="title text-white">Facts By The Numbers</h2>
+            <h2 className="title text-white">{translations.aboutUs.facts.title}</h2>
             <p className="description text-white">
-            Here are some dreamsrent interesting facts presented by the numbers
+
             </p>
           </div>
           {/* /Heading title */}
@@ -1136,7 +1213,7 @@ const handleWishlistClick = async (carId) => {
                         />
                         K<br />
                       </h4>
-                      <p> Happy Customer </p>
+                      <p> {translations.aboutUs.facts.data[0].description}</p>
                     </div>
                   </div>
                 </div>
@@ -1163,7 +1240,7 @@ const handleWishlistClick = async (carId) => {
                         />
                         +<br />
                       </h4>
-                      <p>Count of Cars</p>
+                      <p>{translations.aboutUs.facts.data[1].description}</p>
                     </div>
                   </div>
                 </div>
@@ -1191,7 +1268,7 @@ const handleWishlistClick = async (carId) => {
                         K+
                         <br />
                       </h4>
-                      <p>Car Center Solutions</p>
+                      <p>{translations.aboutUs.facts.data[2].description}</p>
                     </div>
                   </div>
                 </div>
@@ -1219,7 +1296,7 @@ const handleWishlistClick = async (carId) => {
                         K+
                         <br />
                       </h4>
-                      <p>Total Kilometer</p>
+                      <p>{translations.aboutUs.facts.data[3].description}</p>
                     </div>
                   </div>
                 </div>
@@ -1228,13 +1305,9 @@ const handleWishlistClick = async (carId) => {
           </div>
         </div>
       </section>
-      {/* /Facts By The Numbers */}
-      {/* Rental deals */}
-   
-                     
-      {/* /Rental deals */}
+
       {/* Why Choose Us */}
-      <section className="section why-choose popular-explore">
+      <section className="section why-choose">
         <div className="choose-left">
           <ImageWithBasePath
             src="assets/img/bg/choose-left.png"
@@ -1245,11 +1318,8 @@ const handleWishlistClick = async (carId) => {
         <div className="container">
           {/* Heading title*/}
           <div className="section-heading" data-aos="fade-down">
-            <h2>Why Choose Us</h2>
-            {/* <p>
-              Lorem Ipsum has been the industry standard dummy text ever since
-              the 1500s,
-            </p> */}
+            <h2>{translations.aboutUs.whyChooseUs.title}</h2>
+
           </div>
           {/* /Heading title */}
           <div className="why-choose-group">
@@ -1262,14 +1332,14 @@ const handleWishlistClick = async (carId) => {
                   <div className="card-body">
                     <div className="choose-img choose-black">
                       <ImageWithBasePath
-                        src="assets/img/icons/bx-selection.svg"
+                        src="assets/img/icons/bx-user-check.svg"
                         alt=""
                       />
                     </div>
                     <div className="choose-content">
-                      <h4>Effortless  &amp; Transparent Booking</h4>
+                      <h4>{translations.aboutUs.whyChooseUs.reasons[0].title}</h4>
                       <p>
-                      Book your car effortlessly with a clear, upfront process—no hidden fees or surprises.
+                        {translations.aboutUs.whyChooseUs.reasons[0].description}
                       </p>
                     </div>
                   </div>
@@ -1283,14 +1353,14 @@ const handleWishlistClick = async (carId) => {
                   <div className="card-body">
                     <div className="choose-img choose-secondary">
                       <ImageWithBasePath
-                        src="assets/img/icons/bx-crown.svg"
+                        src="assets/img/icons/bx-user-check.svg"
                         alt=""
                       />
                     </div>
                     <div className="choose-content">
-                      <h4> Convenient Pickup Locations</h4>
+                      <h4>{translations.aboutUs.whyChooseUs.reasons[1].title}</h4>
                       <p>
-                      Choose from a vast network of pickup points, making rentals accessible wherever you are.
+                        {translations.aboutUs.whyChooseUs.reasons[1].description}
                       </p>
                     </div>
                   </div>
@@ -1309,9 +1379,9 @@ const handleWishlistClick = async (carId) => {
                       />
                     </div>
                     <div className="choose-content">
-                      <h4>Customer Satisfaction  &amp;  Trust   </h4>
+                      <h4>{translations.aboutUs.whyChooseUs.reasons[2].title}</h4>
                       <p>
-                      Enjoy a secure, transparent rental experience with responsive support and trusted reviews.
+                        {translations.aboutUs.whyChooseUs.reasons[2].description}
                       </p>
                     </div>
                   </div>
@@ -1323,355 +1393,259 @@ const handleWishlistClick = async (carId) => {
       </section>
       {/* /Why Choose Us */}
       {/* About us Testimonials */}
-      
-      {/* About us Testimonials */}
-      {/* FAQ  */}
-      <section className="section faq-section bg-light-primary">
-        <div className="container">
-          {/* Heading title*/}
-          <div className="section-heading" data-aos="fade-down">
-            <h2>Frequently Asked Questions </h2>
-            {/* <p>Find answers to your questions from our previous answers</p> */}
-          </div>
-          {/* /Heading title */}
-          <div className="faq-info">
-            <div className="faq-card bg-white" data-aos="fade-down">
-              <h4 className="faq-title">
-                <Link
-                  className="collapseds"
-                  data-bs-toggle="collapse"
-                  to="#faqOne"
-                  aria-expanded="true"
-                >
-                  How to book a car in Morocco?
-                </Link>
-              </h4>
-              <div id="faqOne" className="card-collapse collapse show">
-                <p>
-                Booking a car in Morocco is easy. Choose your car type, duration, compare prices, book with your preferred supplier, provide the required documents, sign the rental agreement, notify the pick up date and you’re done. Understand the car rental process, bring valid license, travel insurance, valid credit card to pay at gas stations and drive to different locations at fixed speed limits.
-                </p>
-              </div>
-            </div>
-            <div className="faq-card bg-white" data-aos="fade-down">
-              <h4 className="faq-title">
-                <Link
-                  className="collapsed"
-                  data-bs-toggle="collapse"
-                  to="#faqTwo"
-                  aria-expanded="false"
-                >
-             Can I change, extend or cancel my booking?
-                </Link>
-              </h4>
-              <div id="faqTwo" className="card-collapse collapse">
-                <p>
-                Yes, you can change, extend or cancel your booking, according to the car rental company’s terms and conditions you booked with. Please read the terms carefully before booking.
-                </p>
-              </div>
-            </div>
-            <div className="faq-card bg-white" data-aos="fade-down">
-              <h4 className="faq-title">
-                <Link
-                  className="collapsed"
-                  data-bs-toggle="collapse"
-                  to="#faqTwo"
-                  aria-expanded="false"
-                >
-          Is it safe to book a car in Morocco?
-                </Link>
-              </h4>
-              <div id="faqTwo" className="card-collapse collapse">
-                <p>
-                Yes, it’s safe to book a car in Morocco. But as with any travel destination, be cautious and secure your belongings, be aware of your surroundings. Follow local traffic rules and regulations.
-                </p>
-              </div>
-            </div>
-            <div className="faq-card bg-white" data-aos="fade-down">
-              <h4 className="faq-title">
-                <Link
-                  className="collapsed"
-                  data-bs-toggle="collapse"
-                  to="#faqTwo"
-                  aria-expanded="false"
-                >
-                How much?
-                </Link>
-              </h4>
-              <div id="faqTwo" className="card-collapse collapse">
-                <p>
-                The price to rent a car in Morocco depends on the car type, duration and location. But you can compare prices on our website and find the best offer.
-                </p>
-              </div>
-            </div>
-            <div className="faq-card bg-white" data-aos="fade-down">
-              <h4 className="faq-title">
-                <Link
-                  className="collapsed"
-                  data-bs-toggle="collapse"
-                  to="#faqThree"
-                  aria-expanded="false"
-                >
-                  How old do I have to be to book a car in Morocco?
-                </Link>
-              </h4>
-              <div id="faqThree" className="card-collapse collapse">
-                <p>
-                In Morocco, you must be at least 21 years old to book a car. Some suppliers require 23. Check the car rental requirements for each company before booking. Understand the rental process, traffic rules and get ready to drive through the atlas mountains, sand dunes in a luxury car. International driving license may not be required.
-                </p>
-              </div>
-            </div>
-            <div className="faq-card bg-white" data-aos="fade-down">
-              <h4 className="faq-title">
-                <Link
-                  className="collapsed"
-                  data-bs-toggle="collapse"
-                  to="#faqFour"
-                  aria-expanded="false"
-                >
-                 What kind of vehicle to choose for Morocco?
-                </Link>
-              </h4>
-              <div id="faqFour" className="card-collapse collapse">
-                <p>
-                Think about your travel needs and choose the right size vehicle to fit your group when traveling in Morocco. If your trip is a family holiday and space for luggage is a problem, consider renting a 7 seater or a van.
-                </p>
-              </div>
-            </div>
-            <div className="faq-card bg-white" data-aos="fade-down">
-              <h4 className="faq-title">
-                <Link
-                  className="collapsed"
-                  data-bs-toggle="collapse"
-                  to="#faqFive"
-                  aria-expanded="false"
-                >
-                  Where can I buy additional insurance to reduce the excess?
-                </Link>
-              </h4>
-              <div id="faqFive" className="card-collapse collapse">
-                <p>
-                During the booking process you can buy additional insurance from us. You will have no personal risk. Please note that this insurance does not remove or reduce the security deposit that will be held on your credit card during the rental period.
-                </p>
-              </div>
-            </div>
-            <div className="faq-card bg-white" data-aos="fade-down">
-              <h4 className="faq-title">
-                <Link
-                  className="collapsed"
-                  data-bs-toggle="collapse"
-                  to="#faqSix"
-                  aria-expanded="false"
-                >
-                What is collision damage waiver?
-                </Link>
-              </h4>
-              <div id="faqSix" className="card-collapse collapse">
-                <p>
-                If the loss or damage to the vehicle is not the driver or renter’s fault, the collision damage waiver/loss damage waiver with excess limits the customer’s liability.
-                </p>
-              </div>
-            </div>
-            <div className="faq-card bg-white" data-aos="fade-down">
-              <h4 className="faq-title">
-                <Link
-                  className="collapsed"
-                  data-bs-toggle="collapse"
-                  to="#faqSeven"
-                  aria-expanded="false"
-                >
-              How do I pay for my booking?
-                </Link>
-              </h4>
-              <div id="faqSeven" className="card-collapse collapse">
-                <p>
-                For online payments we accept Visa, Mastercard, American Express. Please note that the local supplier will ask you to leave a security deposit for the car when you pick up the car. This will show as a small amount (Excess + VAT) on the primary driver’s credit card as a block.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      {/* /FAQ */}
-      
-      {/* /Pricing Plan */}
-      <>
-        {/* Blog Section */}
-        {/* <section className="blog-section news-section pt-0">
-          <div className="container"> */}
-            {/* Heading title*/}
-            {/* <div className="section-heading" data-aos="fade-down">
-              <h2>News &amp; Insights For You</h2>
-              <p>This blog post provides valuable insights into the benefits</p>
-            </div> */}
-            {/* /Heading title */}
-            {/* <div className="row">
-              <div className="col-lg-4 col-md-6 d-lg-flex">
-                <div className="blog grid-blog">
-                  <div className="blog-image">
-                    <Link to={routes.blogDetails}>
-                      <ImageWithBasePath
-                        className="img-fluid"
-                        src="assets/img/blog/blog-4.jpg"
-                        alt="Post Image"
-                      />
-                    </Link>
-                  </div>
-                  <div className="blog-content">
-                    <p className="blog-category">
-                      <Link to="#">
-                        <span>Journey</span>
-                      </Link>
-                    </p>
-                    <h3 className="blog-title">
-                      <Link to={routes.blogDetails}>
-                        The 2023 Ford F-150 Raptor – A First Look
-                      </Link>
-                    </h3>
-                    <p className="blog-description">
-                      Covers all aspects of the automotive industry with a focus
-                      on accessibility
-                    </p>
-                    <ul className="meta-item mb-0">
-                      <li>
-                        <div className="post-author">
-                          <div className="post-author-img">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-04.jpg"
-                              alt="author"
-                            />
-                          </div>
-                          <Link to="#">
-                            {" "}
-                            <span> Hellan </span>
-                          </Link>
-                        </div>
-                      </li>
-                      <li className="date-icon">
-                        <i className="fa-solid fa-calendar-days" />{" "}
-                        <span>October 6, 2022</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-4 col-md-6 d-lg-flex">
-                <div className="blog grid-blog">
-                  <div className="blog-image">
-                    <Link to={routes.blogDetails}>
-                      <ImageWithBasePath
-                        className="img-fluid"
-                        src="assets/img/blog/blog-3.jpg"
-                        alt="Post Image"
-                      />
-                    </Link>
-                  </div>
-                  <div className="blog-content">
-                    <p className="blog-category">
-                      <Link to="#">
-                        <span>Tour &amp; tip</span>
-                      </Link>
-                    </p>
-                    <h3 className="blog-title">
-                      <Link to={routes.blogDetails}>
-                        Tesla Model S: Top Secret Car Collector’s Garage
-                      </Link>
-                    </h3>
-                    <p className="blog-description">
-                      Catering to driving enthusiasts, Road &amp; Track provides
-                      engaging content on...
-                    </p>
-                    <ul className="meta-item mb-0">
-                      <li>
-                        <div className="post-author">
-                          <div className="post-author-img">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-13.jpg"
-                              alt="author"
-                            />
-                          </div>
-                          <Link to="#">
-                            {" "}
-                            <span> Alphonsa Daniel </span>
-                          </Link>
-                        </div>
-                      </li>
-                      <li className="date-icon">
-                        <i className="fa-solid fa-calendar-days" />{" "}
-                        <span>March 6, 2023</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-4 col-md-6 d-lg-flex">
-                <div className="blog grid-blog">
-                  <div className="blog-image">
-                    <Link to={routes.blogDetails}>
-                      <ImageWithBasePath
-                        className="img-fluid"
-                        src="assets/img/blog/blog-10.jpg"
-                        alt="Post Image"
-                      />
-                    </Link>
-                  </div>
-                  <div className="blog-content">
-                    <p className="blog-category">
-                      <Link to="#">
-                        <span>Updates</span>
-                      </Link>
-                    </p>
-                    <h3 className="blog-title">
-                      <Link to={routes.blogDetails}>
-                        Dedicated To Cars, Covering Everything
-                      </Link>
-                    </h3>
-                    <p className="blog-description">
-                      Known for its irreverent take on car culture, offers a mix
-                      of news, reviews...
-                    </p>
-                    <ul className="meta-item mb-0">
-                      <li>
-                        <div className="post-author">
-                          <div className="post-author-img">
-                            <ImageWithBasePath
-                              src="assets/img/profiles/avatar-13.jpg"
-                              alt="author"
-                            />
-                          </div>
-                          <Link to="#">
-                            {" "}
-                            <span> Hellan</span>
-                          </Link>
-                        </div>
-                      </li>
-                      <li className="date-icon">
-                        <i className="fa-solid fa-calendar-days" />{" "}
-                        <span>March 6, 2023</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div
-              className="view-all text-center aos-init aos-animate"
-              data-aos="fade-down"
-            >
-              <Link
-                to={routes.blogList}
-                className="btn btn-view-custom d-inline-flex align-items-center"
-              >
-                View all Blogs{" "}
-                <span>
-                  <i className="feather icon-arrow-right ms-2" />
-                </span>
-              </Link>
-            </div>
+      {/* <section className="section about-testimonial testimonials-section">
+        <div className="container"> */}
+      {/* Heading title*/}
+      {/* <div className="section-heading" data-aos="fade-down">
+            <h2 className="title text-white">What People say about us? </h2>
+            <p className="description text-white">
+              Lorem Ipsum has been the industrys standard dummy text ever since
+              the 1500s,
+            </p>
           </div> */}
-        {/* </section> */}
-        {/* /Blog Section */}
+      {/* /Heading title */}
+      {/* <div className="owl-carousel about-testimonials testimonial-group mb-0 owl-theme"> */}
+      {/* /Carousel Item  */}
+      {/* Carousel Item */}
+      {/* <Slider {...settings}>
+              {testimonials.map((testimonial) => (
+                <div key={testimonial.id} className="testimonial-item d-flex">
+                  <div className="card flex-fill">
+                    <div className="card-body">
+                      <div className="quotes-head" />
+                      <div className="review-box">
+                        <div className="review-profile">
+                          <div className="review-img">
+                            <ImageWithBasePath
+                              src={testimonial.image}
+                              className="img-fluid"
+                              alt="img"
+                            />
+                          </div>
+                        </div>
+                        <div className="review-details">
+                          <h6>{testimonial.name}</h6>
+                          <div className="list-rating">
+                            <div className="list-rating-star">
+                              {[...Array(Math.floor(testimonial.rating))].map(
+                                (_, i) => (
+                                  <i key={i} className="fas fa-star filled" />
+                                )
+                              )}
+                            </div>
+                            <p>
+                              <span>({testimonial.rating})</span>
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <p>{testimonial.review}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </Slider> */}
+
+      {/* /Carousel Item  */}
+      {/* Carousel Item */}
+
+      {/* /Carousel Item  */}
+      {/* </div>
+        </div>
+      </section> */}
+      {/* About us Testimonials */}
+      <>
+        {/* FAQ  */}
+        <section className="section faq-section bg-light-primary">
+          <div className="container">
+            {/* Heading title*/}
+            <div className="section-heading" data-aos="fade-down">
+              <h2>{translations.aboutUs.faqs.title}</h2>
+              <p>
+                {translations.aboutUs.faqs.description}
+              </p>
+            </div>
+            {/* /Heading title */}
+            <div className="faq-info">
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqOne"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[0].question}
+
+                  </Link>
+                </h4>
+                <div id="faqOne" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[0].answer}
+
+                  </p>
+                </div>
+              </div>
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqTwo"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[1].question}
+
+                  </Link>
+                </h4>
+                <div id="faqTwo" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[1].answer}
+
+                  </p>
+                </div>
+              </div>
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqThree"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[2].question}
+
+                  </Link>
+                </h4>
+                <div id="faqThree" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[2].answer}
+
+                  </p>
+                </div>
+              </div>
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqFour"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[3].question}
+
+                  </Link>
+                </h4>
+                <div id="faqFour" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[3].answer}
+
+                  </p>
+                </div>
+              </div>
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqFive"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[4].question}
+
+                  </Link>
+                </h4>
+                <div id="faqFive" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[4].answer}
+
+                  </p>
+                </div>
+              </div>
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqSix"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[5].question}
+
+                  </Link>
+                </h4>
+                <div id="faqSix" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[5].answer}
+
+                  </p>
+                </div>
+              </div>
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqSeven"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[6].question}
+
+                  </Link>
+                </h4>
+                <div id="faqSeven" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[6].answer}
+
+                  </p>
+                </div>
+              </div>
+
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqEight"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[7].question}
+
+                  </Link>
+                </h4>
+                <div id="faqEight" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[7].answer}
+
+                  </p>
+                </div>
+              </div>
+              <div className="faq-card bg-white" data-aos="fade-down">
+                <h4 className="faq-title">
+                  <Link
+                    className="collapsed"
+                    data-bs-toggle="collapse"
+                    to="#faqNine"
+                    aria-expanded="false"
+                  >
+                    {translations.aboutUs.faqs.data[8].question}
+
+                  </Link>
+                </h4>
+                <div id="faqNine" className="card-collapse collapse">
+                  <p>
+                    {translations.aboutUs.faqs.data[8].answer}
+
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        {/* /FAQ */}
+<Footer/>
+
       </>
-      <Footer/>
     </>
   );
 };
