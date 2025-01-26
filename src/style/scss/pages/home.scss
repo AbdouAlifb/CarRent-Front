@@ -67,12 +67,14 @@
             } 
     }    
 }
+
 .search-box-banner {
+    
     background: $__white;
     box-shadow: 0px 4px 24px rgb(225 225 225 / 25%);
     border-radius: 10px;
     @include margin-padding(null, 30px);        
-    z-index: 1;
+    z-index: 5;
     position: $__relative;
     margin: -35px auto auto;
     @include respond-below(custom1399) {
@@ -83,9 +85,20 @@
             max-width: 100%;
         }
         @include respond-below(custom767) {
-            padding: 20px;
+            // padding: 20px;
             max-width: 100%;
         }
+        @media (max-width: 768px) {
+            .search-box-banner {
+              z-index: 1; /* Lowest priority to ensure sidebar overlaps */
+              position: relative;
+            }
+          
+            .header-nav {
+              z-index: 20; /* Highest priority */
+            }
+          }
+          
     ul {
         list-style: none;
         margin: 0 -10px;

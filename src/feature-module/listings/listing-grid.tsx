@@ -319,7 +319,7 @@ const ListingGrid = () => {
       // Example of passing carId in state
     } else {
       // Redirect to /authentication/login if not authenticated
-      navigate('/authentication/login');
+      navigate('/authentication/login', { state: { from: `/pages/booking-checkout/${carId}` } });
     }
   };
 
@@ -429,8 +429,13 @@ const ListingGrid = () => {
       console.error('Error updating wishlist:', error);
     }
   };
-
-  return (
+    const [isSearchVisible, setSearchVisible] = useState(true);
+    const toggleSearchVisibility = () => {
+      setSearchVisible((prev) => !prev);
+    };
+    
+    return (
+    
     <div className="listing-page">
       <Breadcrumbs title="Car Listings" subtitle="Listings" />
       {/* Search */}
@@ -439,21 +444,67 @@ const ListingGrid = () => {
         <meta name="description" content="Explore our extensive car rental fleet in an easy-to-view grid layout. Find your perfect ride today at CardND!" />
         <link rel="canonical" href="https://cardnd.com/listings/listing-grid" />
       </Helmet>
-      <div
-      ref={searchBarRef}
-      style={{
-        position: isSticky ? "fixed" : "relative",
-        top: isSticky ? 0 : "auto",
-        left: 0,
-        width: "100%",
-        zIndex: 1000,
-        backgroundColor: "white",
-        boxShadow: isSticky ? "0px 2px 5px rgba(0, 0, 0, 0.1)" : "none",
-        transition: "box-shadow 0.3s ease",
-      }}
-    >
-      <SearchSection />
-    </div>
+        <div
+        ref={searchBarRef}
+        style={{
+          position: isSticky ? "fixed" : "relative",
+          top: isSticky ? 0 : "auto",
+        marginTop:  window.innerWidth <= 768 ? 80 : 0, 
+
+          left: 0,
+          width: "100%",
+          zIndex: window.innerWidth <= 768 ? 10 : 30,
+
+          backgroundColor: "white",
+          boxShadow: isSticky ? "0px 2px 5px rgba(0, 0, 0, 0.1)" : "none",
+          transition: "box-shadow 0.3s ease",
+          
+        }}
+      >
+      {isSearchVisible && (
+        <div
+          ref={searchBarRef}
+          style={{
+            position: isSticky ? "fixed" : "relative",
+            top: isSticky ? 0 : "auto",
+            marginTop: window.innerWidth <= 768 ? 80 : 0,
+            left: 0,
+            width: "100%",
+            zIndex: window.innerWidth <= 768 ? 10 : 30,
+            backgroundColor: "white",
+            boxShadow: isSticky ? "0px 2px 5px rgba(0, 0, 0, 0.1)" : "none",
+            transition: "box-shadow 0.3s ease",
+          }}
+        >
+          <SearchSection toggleSearchVisibility={toggleSearchVisibility} />
+        </div>
+      )}
+      </div>
+      {!isSearchVisible && (
+          <button
+            onClick={toggleSearchVisibility}
+            style={{
+              position: "fixed",
+              bottom: "50%",
+              right: 20,
+              width: 50,
+              height: 50,
+              backgroundColor: "#C09465",
+              border: "none",
+              borderRadius: "50%",
+              color: "white",
+              boxShadow: "0 4px 6px rgba(0, 0, 0, 0.2)",
+              fontSize: "20px",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 50, // Ensure it stays above other content
+            }}
+          >
+            🔍 {/* Search Icon */}
+          </button>
+        )}
       {/* /Search */}
       {/* Sort By */}
       <div className="sort-section">
@@ -485,6 +536,7 @@ const ListingGrid = () => {
                             />
                           </div>
                         </li>
+      
                         <li>
                           <span className="sortbytitle">Sort By </span>
                           <div className="sorting-select select-two">
@@ -499,8 +551,15 @@ const ListingGrid = () => {
                               optionLabel="label"
                               placeholder="Sort By"
                             />
-
+                            
                           </div>
+                          {isMobile && (
+                              <div className="mobile-filter-button">
+                                <button className="btn btn-primary w-100" onClick={handleShowModal}>
+                                  Filters
+                                </button>
+                              </div>
+                            )}
                         </li>
                       </ul>
                     </div>
@@ -532,19 +591,13 @@ const ListingGrid = () => {
         <div className="container">
           <div className="row">
              {/* Bouton pour ouvrir le modal */}
-             {isMobile && (
-        <div className="mobile-filter-button">
-          <button className="btn btn-primary w-100" onClick={handleShowModal}>
-            Filters
-          </button>
-        </div>
-      )}
-
-      <Modal show={showModal} onHide={handleCloseModal}>
-        <Modal.Header closeButton>
-          <Modal.Title>Filters</Modal.Title>
-        </Modal.Header>
+            
+<       Modal show={showModal} onHide={handleCloseModal}>
+          <Modal.Header closeButton>
+            <Modal.Title>Filters</Modal.Title>
+          </Modal.Header>
         <Modal.Body>
+        
         <form action="#" autoComplete="off" className="sidebar-form">
                   <div className="sidebar-heading">
                     <h3>What Are You Looking For</h3>

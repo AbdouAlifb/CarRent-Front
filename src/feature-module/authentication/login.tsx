@@ -6,7 +6,7 @@ import { all_routes } from "../router/all_routes";
 // import { AuthService } from '../../core/services/authService';
 import { useAuth } from '../../core/context/AuthContext';
 import { toast, ToastContainer } from 'react-toastify';
-import { useNavigate } from "react-router-dom";
+import { useNavigate ,useLocation } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
 
 const routes = all_routes
@@ -16,14 +16,16 @@ const Login = () => {
   const [isToggle, setIsToggle] = useState(false);
   const { login } = useAuth(); 
   const navigate = useNavigate();
-
+  const location = useLocation();
 
   const handleLogin = async (event: React.FormEvent) => {
     event.preventDefault();
     try {
       await login(email, password);
       toast.success('Logged in successfully!');
-      navigate('/index'); // Redirect to desired route
+      const redirectTo = location.state?.from || '/index';
+      
+      navigate(redirectTo);
       // Optionally, reset form fields
       setEmail('');
       setPassword('');
@@ -32,8 +34,9 @@ const Login = () => {
       toast.error(`Login failed: ${error.message || 'Server error'}`);
     }
   };
+  const redirectTo = location.state?.from || '/index';
 
-
+  console.log("routdirect" , redirectTo);  
 
   return (
     <div className="main-wrapper login-body">
@@ -153,8 +156,16 @@ const Login = () => {
                 </div>
                 {/* /Social Login */}
                 <div className="text-center dont-have">
-                   <Link to={routes.register}>Register</Link>
-                </div>
+                <Link
+                   to={{
+                    pathname: "/authentication/register",
+                    search: `?redirectTo=${encodeURIComponent(redirectTo)}`, // Pass as query parameter
+                  }}
+                >
+                  Register
+                </Link>
+              </div>
+
               </form>
             </div>
           </div>

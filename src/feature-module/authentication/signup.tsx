@@ -5,7 +5,7 @@ import { CornerDownLeft } from "react-feather";
 import { all_routes } from "../router/all_routes";
 import { useAuth } from '../../core/context/AuthContext';
 import { toast, ToastContainer } from 'react-toastify';
-import { useNavigate } from "react-router-dom";
+import { useNavigate,useLocation } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
 
 const routes = all_routes;
@@ -18,7 +18,12 @@ const SignUp = () => {
   const { register, login } = useAuth();
   const [passwordError, setPasswordError] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
 
+  const queryParams = new URLSearchParams(location.search);
+  const redirectTo = queryParams.get("redirectTo") || "/index";
+
+  console.log("routdirect" , redirectTo);  
   console.log("Attempting to register:", { clientname, email, password });
 
   // Regex pour valider le mot de passe
@@ -39,7 +44,7 @@ const SignUp = () => {
       console.log('Registration data:', { clientname, email, password });
       await login(email, password); // Assurez-vous que `login` est disponible dans `useAuth`
       toast.success("Login successful!");
-      navigate('/index'); // Redirect to desired route
+      navigate(redirectTo);
       setClientname('');
       setEmail('');
       setPassword('');

@@ -140,14 +140,15 @@ const handleRentNow = (carId: string) => {
   console.log("Car ID for future use:", carId); // Placeholder for future logic
 
   if (isAuthenticated) {
-    
+
     navigate(`/pages/booking-checkout/${carId}`);
-// Example of passing carId in state
+    // Example of passing carId in state
   } else {
     // Redirect to /authentication/login if not authenticated
-    navigate('/authentication/login');
+    navigate('/authentication/login', { state: { from: `/pages/booking-checkout/${carId}` } });
   }
 };
+
 
 useEffect(() => {
   if (isAuthenticated) {
@@ -197,42 +198,7 @@ const handleWishlistClick = async (carId) => {
     console.error('Error updating wishlist:', error);
   }
 };
-  // const settings = {
-  //   dots: false,
-  //   nav: true,
-    
-  //   speed: 500,
-  //   slidesToShow: 5,
-  //   slidesToScroll: 1,
-  //   responsive: [
-  //     {
-  //       breakpoint: 1200,
-  //       settings: {
-  //         slidesToShow: 5,
-  //       },
-  //     },
-  //     {
-  //       breakpoint: 767,
-  //       settings: {
-  //         slidesToShow: 3,
-  //       },
-  //     },
-  //     {
-  //       breakpoint: 992,
-  //       settings: {
-  //         slidesToShow: 3,
-  //       },
-  //     },
-  //     {
-  //       breakpoint: 567,
-  //       settings: {
-  //         slidesToShow: 1,
-  //       },
-  //     },
-     
-  //   ],
-   
-  // };
+
   
   const [categories, setCategories] = useState([]);
 
@@ -254,7 +220,10 @@ const handleWishlistClick = async (carId) => {
   useEffect(() => {
     AOS.init({ duration: 1200, once: true });
   }, []);
-
+   const [isSearchVisible, setSearchVisible] = useState(true);
+    const toggleSearchVisibility = () => {
+      setSearchVisible((prev) => !prev);
+    };
   return (
     <>
     
@@ -316,20 +285,66 @@ const handleWishlistClick = async (carId) => {
       {/* /Banner */}
       {/* Search */}
       <div
-      ref={searchBarRef}
-      style={{
-        position: isSticky ? "fixed" : "relative",
-        top: isSticky ? 0 : "auto",
-        left: 0,
-        width: "100%",
-        zIndex: 1000,
-        backgroundColor: "white",
-        boxShadow: isSticky ? "0px 2px 5px rgba(0, 0, 0, 0.1)" : "none",
-        transition: "box-shadow 0.3s ease",
-      }}
-    >
-      <SearchSection />
-    </div>
+        ref={searchBarRef}
+        style={{
+          position: isSticky ? "fixed" : "relative",
+          top: isSticky ? 0 : "auto",
+        marginTop:  window.innerWidth <= 768 ? 80 : 0, 
+
+          left: 0,
+          width: "100%",
+          zIndex: window.innerWidth <= 768 ? 10 : 30,
+
+          backgroundColor: "white",
+          boxShadow: isSticky ? "0px 2px 5px rgba(0, 0, 0, 0.1)" : "none",
+          transition: "box-shadow 0.3s ease",
+          
+        }}
+      >
+      {isSearchVisible && (
+        <div
+          ref={searchBarRef}
+          style={{
+            position: isSticky ? "fixed" : "relative",
+            top: isSticky ? 0 : "auto",
+            marginTop: window.innerWidth <= 768 ? 80 : 0,
+            left: 0,
+            width: "100%",
+            zIndex: window.innerWidth <= 768 ? 10 : 30,
+            backgroundColor: "white",
+            boxShadow: isSticky ? "0px 2px 5px rgba(0, 0, 0, 0.1)" : "none",
+            transition: "box-shadow 0.3s ease",
+          }}
+        >
+          <SearchSection toggleSearchVisibility={toggleSearchVisibility} />
+        </div>
+      )}
+      </div>
+      {!isSearchVisible && (
+          <button
+            onClick={toggleSearchVisibility}
+            style={{
+              position: "fixed",
+              bottom: "50%",
+              right: 20,
+              width: 50,
+              height: 50,
+              backgroundColor: "#C09465",
+              border: "none",
+              borderRadius: "50%",
+              color: "white",
+              boxShadow: "0 4px 6px rgba(0, 0, 0, 0.2)",
+              fontSize: "20px",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 50, // Ensure it stays above other content
+            }}
+          >
+            🔍 {/* Search Icon */}
+          </button>
+        )}
    
 <section className="section popular-services popular-explore">
   <div className="container">

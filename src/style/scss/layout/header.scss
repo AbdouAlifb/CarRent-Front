@@ -9,7 +9,7 @@
     left: 0;
     top: 0;
     width: 100%;
-    z-index: 999;
+    z-index: 20;
     @extend %animation-effect;
     &.fixed {
         background-color: $__white;
@@ -180,7 +180,7 @@
             left: 0;
             overflow-x: $__hidden;
             overflow-y: $__auto;
-            z-index: 11111;
+            z-index: 20;
             transform: translateX(-260px);
             transition: all 0.4s;
             background: $__gray__dark;
@@ -192,6 +192,8 @@
             align-items: center;
             height: 60px;
             padding: 0 20px;
+            z-index: 20;
+
             justify-content: space-between;
             -webkit-justify-content: space-between;
             -ms-flex-pack: space-between;
@@ -206,6 +208,7 @@
             }
             .menu-logo {
                 img {
+                    
                     @include respond-below(custom991) {
                         width: 160px;
                     }

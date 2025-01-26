@@ -97,7 +97,7 @@ const Header = () => {
               <div className="menu-header">
                 <Link to={routes.homeOne} className="menu-logo">
                   <ImageWithBasePath
-                    src="assets/img/logo.png"
+                    src="assets/img/logo-smalln.png"
                     className="img-fluid"
                     alt="Logo"
                   />

@@ -22,7 +22,12 @@ const BookingPayment = () => {
   
       // Append individual fields to formData
       formData.append('car', reservationData.car._id); // Send the car ID
-      formData.append('client', client?.clientId); 
+      if (client && client.clientId) {
+        formData.append('client', client.clientId);
+      } else {
+        // either skip or send an empty string:
+        formData.append('client', '');
+      }
       formData.append('rentalType', reservationData.rentalType);
       formData.append('sameReturnLocation', reservationData.sameReturnLocation.toString());
       formData.append('startDate', reservationData.startDate.toISOString());

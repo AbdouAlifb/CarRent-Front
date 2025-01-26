@@ -3,7 +3,11 @@ import { useNavigate } from 'react-router-dom'; // or useNavigate if using react
 import { Calendar } from 'primereact/calendar';
 import { toast } from 'react-toastify';
 // import './style.css';
-const SearchSection = () => {
+interface SearchSectionProps {
+  toggleSearchVisibility: () => void;
+}
+
+const SearchSection: React.FC<SearchSectionProps> = ({ toggleSearchVisibility }) => {
   const [city, setCity] = useState('');
   const [date1, setDate1] = useState(null);
   const [date2, setDate2] = useState(null);
@@ -80,10 +84,31 @@ const SearchSection = () => {
         width: auto; /* Toujours prendre la largeur nécessaire */
         max-width: 300px; /* Limite optionnelle si besoin */
       }
+ 
+ 
+}
+
     }
   `}</style>
-      <div className="container" style={{ marginTop: "20px" }}>
+      <div className="container"
+       style={{ marginTop: "20px" }}
+       >
+         
         <div className="search-box-banner">
+        <button
+        onClick={toggleSearchVisibility}
+        style={{
+          position: "absolute",
+          top: 10,
+          right: 10,
+          background: "transparent",
+          border: "none",
+          fontSize: "20px",
+          cursor: "pointer",
+        }}
+      >
+        &times; {/* X icon */}
+      </button>
           <form onSubmit={handleSubmit}>
             <ul className="align-items-center">
               <li className="column-group-main">
@@ -164,7 +189,9 @@ const SearchSection = () => {
                       <i className="feather icon-calendar"></i>
                     </span>
                   </div>
+                  
                 </div>
+                
               </li>
 
               <li className="column-group-main">

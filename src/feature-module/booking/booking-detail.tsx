@@ -1,20 +1,34 @@
-import React, { useContext} from "react";
+import React, { useContext ,useEffect} from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import Breadcrumbs from "../common/breadcrumbs";
 import { Dropdown } from "primereact/dropdown";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate  } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
 import { ReservationContext } from './ReservationContext';
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useAuth } from "../../core/context/AuthContext";
+
 const BookingDetail = () => {
   const routes = all_routes;
   const { reservationData, setReservationData } = useContext(ReservationContext);
-
+  const { isAuthenticated, client } = useAuth();
+  // const location = useLocation();
+  console.log("client data " , client)
   if (!reservationData.car) {
     return <div>Loading...</div>;
   }
+  useEffect(() => {
+    if (isAuthenticated && client) {
+      setReservationData((prev) => ({
+        ...prev,
+        firstName: client.clientname || '', // fallback if empty
+        email: client.email || prev.email,
+      }));
+    }
+  }, [isAuthenticated, client, setReservationData]);
+
   const validateFields = () => {
     const {
       firstName,
@@ -37,8 +51,12 @@ const BookingDetail = () => {
       });
       return false;
     }
+    if (!isAuthenticated && !lastName) {
+      toast.error('Please enter your Last Name', { position: 'top-right' });
+      return false;
+    }
 
-    if (!lastName) {
+    if (!isAuthenticated && !lastName) {
       toast.error("Please enter your Last Name", {
         position: "top-right",
         autoClose: 3000,
@@ -112,6 +130,7 @@ const BookingDetail = () => {
 
     return true; // All validations passed
   };
+  
   const handleConfirmAndPay = () => {
     if (validateFields()) {
       navigate(routes.bookingPayment); // Navigate if validation passes
@@ -186,7 +205,9 @@ console.log("final reservation data "  , reservationData);
   // const navigatePath = () => {
   //   navigate(routes.bookingPayment);
   // };
-
+  const handleLoginRedirect = () => {
+    navigate("/authentication/login", { state: { from: location.pathname } });
+  };
   return (
     <div>
       <Breadcrumbs title="Checkout" subtitle="Checkout" />
@@ -410,18 +431,18 @@ console.log("final reservation data "  , reservationData);
                           </span>
                           <h5>Billing Info</h5>
                         </div>
-                        {/* <div className="d-flex align-items-center">
+                        {!isAuthenticated || !client ? (
+                        <div className="d-flex align-items-center">
                           <h6>Returning customer?</h6>
-                          <Link
-                            to="#"
+                          <button
+                            onClick={handleLoginRedirect} // Use the redirect function
                             className="btn btn-secondary ms-3"
-                            data-bs-toggle="modal"
-                            data-bs-target="#sign_in_modal"
                           >
                             <i className="bx bx-user me-2" />
                             Sign In
-                          </Link>
-                        </div> */}
+                          </button>
+                        </div>
+                      ) : null}
                       </div>
                       <div className="booking-info-body">
                         <div className="row">
@@ -443,20 +464,22 @@ console.log("final reservation data "  , reservationData);
                           </div>
 
                           {/* Last Name */}
-                          <div className="col-md-6">
-                            <div className="input-block">
-                              <label className="form-label">
-                                Last Name <span className="text-danger"> *</span>
-                              </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter Last Name"
-                                value={reservationData.lastName}
-                                onChange={(e) => handleLastNameChange(e.target.value)}
-                              />
-                            </div>
-                          </div>
+                           {!isAuthenticated && (
+            <div className="col-md-6">
+              <div className="input-block">
+                <label className="form-label">
+                  Last Name <span className="text-danger"> *</span>
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Enter Last Name"
+                  value={reservationData.lastName}
+                  onChange={(e) => handleLastNameChange(e.target.value)}
+                />
+              </div>
+            </div>
+          )}
 
                           {/* Address */}
                           {/* <div className="col-md-12">
