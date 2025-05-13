@@ -95,16 +95,19 @@ const Header = () => {
             </div>
             <div className="main-menu-wrapper">
               <div className="menu-header">
-                <Link to={routes.homeOne} className="menu-logo">
-                  <ImageWithBasePath
-                    src="assets/img/logo-smalln.png"
-                    className="img-fluid"
-                    alt="Logo"
-                  />
-                </Link>
+              <Link to={routes.homeOne} className="menu-logo">
+                <ImageWithBasePath
+                  src="assets/img/logo.png"
+                  className="img-fluid"
+                  alt="Logo"
+                  style={{ height: '40px', maxHeight: '50px', width : "100px",  objectFit: 'contain' }}
+                />
+              </Link>
+
                 <Link
                   id="menu_close"
-                  className="menu-close"
+                  className="menu-close "
+                  
                   to="#"
                   onClick={handleClick}
                 >
@@ -131,38 +134,53 @@ const Header = () => {
                   </Link>
                   
                 </li> */}
-                <li
-                  className={`has-submenu ${location.pathname.includes("listing") ? "active" : ""}`}
-                >
-                  <Link to="#">
-                    {translations.nav.listings} <i className="fas fa-chevron-down" />
-                  </Link>
-                  <ul className="submenu">
-                    <li
-                      className={
-                        location.pathname.includes(routes.listingGrid)
-                          ? "active"
-                          : ""
-                      }
-                    >
-                      <Link to={routes.listingGrid}>{translations.nav.allListings} </Link>
-                    </li>
-                    {categories.map((category) => (
+               <li
+  className={`has-submenu d-none d-lg-flex ${location.pathname.includes("listing") ? "active" : ""}`}
+>
+  <Link to="#">
+    {translations.nav.listings} <i className="fas fa-chevron-down" />
+  </Link>
+  <ul className="submenu">
+    <li
+      className={
+        location.pathname.includes(routes.listingGrid)
+          ? "active"
+          : ""
+      }
+    >
+      <Link to={routes.listingGrid}>{translations.nav.allListings} </Link>
+    </li>
+    {categories.map((category) => (
+      <li key={category.id}>
+        <Link to={`${routes.listingGrid}/${category.slug}`}>{category?.name}</Link>
+      </li>
+    ))}
+  </ul>
+</li>
+<li className={`has-submenu d-lg-none ${location.pathname.includes("listing") ? "active" : ""}`}>
+  <a
+    href="#"
+    onClick={(e) => {
+      e.preventDefault(); // Prevent default link behavior
+      setActiveMenu(activeMenu === "listings" ? "" : "listings"); // Toggle submenu
+    }}
+  >
+    {translations.nav.listings} <i className="fas fa-chevron-down" />
+  </a>
+  {activeMenu === "listings" && (
+    <ul className="submenu">
+      <li>
+        <Link to={routes.listingGrid}>{translations.nav.allListings}</Link>
+      </li>
+      {categories.map((category) => (
+        <li key={category.id}>
+          <Link to={`${routes.listingGrid}/${category.slug}`}>{category?.name}</Link>
+        </li>
+      ))}
+    </ul>
+  )}
+</li>
 
-                      <li key={category.id}
-                        className={
-                          location.pathname.includes(routes.listingList)
-                            ? "active"
-                            : ""
-                        }
-                      >
-
-                        <Link to={`${routes.listingGrid}/${category.slug}`}>{category?.name}</Link>
-                      </li>
-                    ))}
-
-                  </ul>
-                </li>
                 <li
                   className={`has-submenu ${location.pathname.includes("pages") ? "active" : ""}`}
                 >
@@ -200,50 +218,48 @@ const Header = () => {
                 {!isAuthenticated && (
                   <>
                     <li className="login-link d-lg-none">
-                      <Link to={routes.register}>{translations.nav.signUp} </Link>
+                      <Link to={routes.register}>{translations.nav.signUp}</Link>
                     </li>
                     <li className="login-link d-lg-none">
                       <Link to={routes.login}>{translations.nav.signIn}</Link>
                     </li>
                   </>
                 )}
-                {/* Mobile-Only Authenticated User Menu */}
+
                 {isAuthenticated && (
-                  <li className="has-submenu d-lg-none">
-                    <a href="#" className="d-flex align-items-center">
-                      <i className="fa-regular fa-user me-2" aria-hidden="true"></i>
-                      <span>{client.clientname}</span>
-                    </a>
-                    <ul className="dropdown-menu">
-                      <li>
-                        <Link className="dropdown-item" to="/user/user-wishlist">
+                    <ul className="main-nav">
+                      {/* Wishlist */}
+                      <li className="has-submenu d-lg-none">
+                        <Link to="/user/user-wishlist" onClick={handleClick}>
                           <i className="fa-solid fa-heart me-2"></i>{translations.nav.wishlist}
                         </Link>
                       </li>
-                      <li>
-                        <Link className="dropdown-item" to="/user/user-dashboard">
-                          <i className="fa-solid fa-tachometer-alt me-2"></i>{translations.nav.dashboard}
-                        </Link>
-                      </li>
-                      <li>
-                        <Link className="dropdown-item" to="/user/user-reviews">
-                          <i className="fa-solid fa-star me-2"></i>{translations.nav.reviews}
-                        </Link>
-                      </li>
-                      <li>
-                        <Link className="dropdown-item" to="/user/user-messages">
+
+                      {/* Messages */}
+                      <li className="has-submenu d-lg-none">
+                        <Link to="/user/user-messages" onClick={handleClick}>
                           <i className="fa-solid fa-envelope me-2"></i>{translations.nav.messages}
                         </Link>
                       </li>
-                      <li><hr className="dropdown-divider" /></li>
-                      <li>
-                        <button className="dropdown-item" onClick={handleLogout}>
+
+                      {/* Logout */}
+                      <li className="has-submenu d-lg-none">
+                        <Link
+                          to="#"
+                          onClick={() => {
+                            handleLogout();
+                            handleClick(); // Close sidebar after logout
+                          }}
+                          style={{ textDecoration: "none" }}
+                        >
                           <i className="fa-solid fa-sign-out-alt me-2"></i>{translations.nav.logout}
-                        </button>
+                        </Link>
                       </li>
                     </ul>
-                  </li>
-                )}
+                  )}
+
+
+                
               </ul>
             </div>
 

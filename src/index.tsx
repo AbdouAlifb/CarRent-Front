@@ -18,12 +18,15 @@ import { AuthProvider } from './core/context/AuthContext';
 import ScrollToTop from './ScrollToTop';
 import { ReservationProvider } from './feature-module/booking/ReservationContext';
 import { LanguageProvider } from "./core/context/LanguageContext";
+import {GoogleOAuthProvider} from '@react-oauth/google';
 const rootElement = document.getElementById('root');
+
 if (rootElement) {
   const root = ReactDOM.createRoot(rootElement);
   root.render(
     <React.StrictMode>
       <Provider store={store} >
+        <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID!}>
       <AuthProvider>
       <LanguageProvider>
           <ReservationProvider>
@@ -36,6 +39,7 @@ if (rootElement) {
           </ReservationProvider>
           </LanguageProvider>
         </AuthProvider>
+        </GoogleOAuthProvider>
       </Provider>
     </React.StrictMode>
   );

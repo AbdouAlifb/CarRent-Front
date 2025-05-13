@@ -6,6 +6,8 @@
 // A custom hook, `useAuth`, is also exported for easy access to the authentication context 
 import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
 import AuthService from '../services/authService'; // Adjust the import path if necessary
+import axios from 'axios';
+import BASE_URL from '../../config';
 
 interface Client {
   clientId: string;
@@ -20,7 +22,10 @@ interface AuthContextProps {
   login: (email: string, password: string) => Promise<void>;
   register: (clientname: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  loginWithGoogle: (credential: string) => Promise<void>; 
 }
+
+
 
 // Provide default implementations that throw errors
 export const AuthContext = createContext<AuthContextProps>({
@@ -28,6 +33,9 @@ export const AuthContext = createContext<AuthContextProps>({
   client: null,
   login: async () => {
     throw new Error("AuthContext: `login` method not implemented.");
+  },
+  loginWithGoogle: async () => {
+    throw new Error('AuthContext: `loginWithGoogle` not implemented');
   },
   register: async () => {
     throw new Error("AuthContext: `register` method not implemented.");
@@ -64,6 +72,22 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setIsAuthenticated(true);
    
   };
+const loginWithGoogle = async (credential: string) => {
+  const res = await axios.post( 
+    `${BASE_URL}/api/client/auth/google`,         // NOTE: matches your Express mount
+    { credential },
+    { withCredentials: true }
+  );
+
+  const { token, client } = res.data;
+
+  /* Persist like email / pwd */
+  AuthService.setSession(token);       // sets default Axios header + jwt_token
+  AuthService.storeUser(client);       // NEW  ←─────────────
+
+  setClient(client);
+  setIsAuthenticated(true);
+};
 
   const logout = () => {
     AuthService.logout();
@@ -77,6 +101,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isAuthenticated,
         client,
         login,
+        loginWithGoogle,
         register,
         logout,
       }}

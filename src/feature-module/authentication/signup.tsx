@@ -7,15 +7,18 @@ import { useAuth } from '../../core/context/AuthContext';
 import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate,useLocation } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
+import {GoogleLogin} from '@react-oauth/google';
 
 const routes = all_routes;
 
 const SignUp = () => {
   const [isToggle, setIsToggle] = useState(false);
+  
   const [clientname, setClientname] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { register, login } = useAuth();
+  const { login,register, loginWithGoogle } = useAuth();
+  
   const [passwordError, setPasswordError] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
@@ -147,21 +150,15 @@ const SignUp = () => {
                     </span>
                   </div>
                   {/* Social Login */}
-                  <div className="social-login">
-                    <Link
-                      to="#"
-                      className="d-flex align-items-center justify-content-center input-block btn google-login w-100"
-                    >
-                      <span>
-                        <ImageWithBasePath
-                          src="assets/img/icons/google.svg"
-                          className="img-fluid"
-                          alt="Google"
-                        />
-                      </span>
-                      Log in with Google
-                    </Link>
-                  </div>
+                   <GoogleLogin
+                  onSuccess={credentialResponse => {
+                    loginWithGoogle(credentialResponse.credential!);
+                    toast.success('Logged in with Google');
+                    navigate(redirectTo);
+                  }}
+                  onError={() => toast.error('Google sign-in failed')}
+                />
+                  
                   <div className="social-login">
                     <Link
                       to="#"

@@ -218,7 +218,10 @@
             .menu-close {
                 font-size: 18px;
                 color: $__primarycolor;
-            }
+                display: flex; // Added to enable `justify-content`
+                justify-content: flex-end; // Corrected the syntax
+              }
+              
         }
         .main-nav {
             >li {
