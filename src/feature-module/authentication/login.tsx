@@ -10,7 +10,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate ,useLocation } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
 import {GoogleLogin} from '@react-oauth/google';
-import { useGoogleLogin } from '@react-oauth/google';
+// import { useGoogleLogin } from '@react-oauth/google';
 const routes = all_routes
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -40,14 +40,6 @@ const { login, loginWithGoogle } = useAuth();
 
   console.log("routdirect" , redirectTo);  
 
-const googleLogin = useGoogleLogin({
-  onSuccess: ({ credential }) => {
-    loginWithGoogle(credential!);
-    toast.success('Logged in with Google');
-    navigate(redirectTo);
-  },
-  onError: () => toast.error('Google sign-in failed'),
-});
 
   return (
     <div className="main-wrapper login-body">
@@ -144,22 +136,7 @@ const googleLogin = useGoogleLogin({
                   onError={() => toast.error('Google sign-in failed')}
                   
                 />
-                <div className="social-login">
-  <button
-    type="button"
-    onClick={() => googleLogin()}   // <-- just triggers popup
-    className="d-flex align-items-center justify-content-center input-block btn google-login w-100"
-  >
-    <span>
-      <ImageWithBasePath
-        src="assets/img/icons/google.svg"
-        className="img-fluid"
-        alt="Google"
-      />
-    </span>
-    Log in with Google
-  </button>
-</div>
+              
                 
                 {/* /Social Login */}
                 <div className="text-center dont-have">

@@ -361,7 +361,7 @@ console.log(" reservation data stored " , reservationData);
         </div>
         <div className="booking-info-body">
           <ul className="booking-radio-btns">
-            <li>
+            {/* <li>
               <label className="booking_custom_check">
                 <input
                   type="radio"
@@ -375,7 +375,7 @@ console.log(" reservation data stored " , reservationData);
                   <span className="checked-title">Delivery</span>
                 </span>
               </label>
-            </li>
+            </li> */}
             <li>
               <label className="booking_custom_check">
                 <input

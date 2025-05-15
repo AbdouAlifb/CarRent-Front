@@ -49,8 +49,11 @@ const BecamePartner = () => {
         toast.error("Failed to create agency request.");  // Affiche un toast d'erreur
       }
     } catch (error) {
-      console.error('Erreur de connexion ou de requête:', error);
-      toast.error("An error occurred during submission.");  // Affiche un toast d'erreur
+    if (error.response?.status === 409) {
+      toast.error(error.response.data.message || "Adresse email déjà utilisée.");
+    } else {
+      toast.error("Une erreur est survenue lors de la soumission. Veuillez réessayer.");
+    }
     }
   };
 

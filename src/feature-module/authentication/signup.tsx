@@ -159,21 +159,7 @@ const SignUp = () => {
                   onError={() => toast.error('Google sign-in failed')}
                 />
                   
-                  <div className="social-login">
-                    <Link
-                      to="#"
-                      className="d-flex align-items-center justify-content-center input-block btn google-login w-100"
-                    >
-                      <span>
-                        <ImageWithBasePath
-                          src="assets/img/icons/facebook.svg"
-                          className="img-fluid"
-                          alt="Facebook"
-                        />
-                      </span>
-                      Log in with Facebook
-                    </Link>
-                  </div>
+                  
                   {/* /Social Login */}
                   <div className="text-center dont-have">
                     Already have an Account? <Link to={routes.login}>Sign In</Link>
