@@ -1,0 +1,43 @@
+/* Chip layout */
+.categories-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+/* Basic pill */
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;                 /* room between icon & text */
+  padding: 10px 22px;
+  background: #f1f1f1;
+  border-radius: 9999px;    /* fully rounded */
+  font-weight: 500;
+  color: #222;
+  text-decoration: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+/* Hover / focus */
+.category-chip:hover,
+.category-chip:focus {
+  background: #ffffff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Filters button tweaks */
+.filter-chip {
+  padding-right: 28px;     /* gives icon breathing room */
+  cursor: pointer;
+  border: none;
+}
+
+/* Keep icon size consistent */
+.filter-chip i,
+.category-chip i {
+  font-size: 18px;
+}
