@@ -11,6 +11,8 @@ interface ReservationData {
     totalPrice: number;
     deliveryLocation: string;
     returnLocation: string;
+    pickupTime: string;   // "09:00"
+    returnTime: string;   // "18:00"
     // Personal information fields
     firstName: string;
     lastName: string;
@@ -51,6 +53,8 @@ export const ReservationProvider: React.FC<ReservationProviderProps> = ({ childr
         totalPrice: 0,
         deliveryLocation: '',
         returnLocation: '',
+        pickupTime: '',
+        returnTime: '',
         firstName: '',
         lastName: '',
         address: '',

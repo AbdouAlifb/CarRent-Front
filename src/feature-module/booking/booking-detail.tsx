@@ -338,7 +338,7 @@ console.log("final reservation data "  , reservationData);
                           <li>
                             <h6>Delivery Location &amp; Time</h6>
                             <p>{reservationData.deliveryLocation}</p>
-                            <p>{reservationData.startDate?.toLocaleDateString()} - {reservationData.startTime || 'Time not set'}</p>
+                            <p>{reservationData.startDate?.toLocaleDateString()} - {reservationData.pickupTime  || 'Time not set'}</p>
                           </li>
                           <li>
                             <h6>Return Location &amp; Time</h6>
