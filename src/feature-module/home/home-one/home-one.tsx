@@ -23,7 +23,6 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../core/services/axiosInstance';
 import 'react-toastify/dist/ReactToastify.css';
-import SearchSection from "../../common/search";
 import { Helmet } from 'react-helmet';
 import "../../../style/stylesheet/CategoryChips.css"; 
 import { useLanguage } from "../../../core/context/LanguageContext";
@@ -316,7 +315,7 @@ const handleWishlistClick = async (carId) => {
             transition: "box-shadow 0.3s ease",
           }}
         >
-          <SearchSection toggleSearchVisibility={toggleSearchVisibility} />
+          {/* <SearchSection toggleSearchVisibility={toggleSearchVisibility} /> */}
         </div>
       )}
       </div>

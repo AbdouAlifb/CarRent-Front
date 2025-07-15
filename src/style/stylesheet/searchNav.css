@@ -1,0 +1,459 @@
+.search-nav-container {
+  background: #fff;
+  padding: 11px 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  will-change: transform, top, left;
+  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); /* Move transition here for consistency */
+}
+
+.search-nav-container.shrink {
+  position: absolute; 
+  top: 10px; 
+  left: 20%;
+  transform: scale(0.9) translateY(-20px);
+  background: transparent;
+  opacity: 1;
+  backdrop-filter: none;
+  border-radius: 20px;
+  border: none;
+}
+
+
+.search-nav-form {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.search-fields-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff;
+  padding: 2px 0px;
+  border-radius: 30px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e5e5e5;
+  margin: 5px;
+}
+
+.search-field {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  margin: 0px 5px;
+  transition: background-color 0.3s ease;
+  border-radius: 1000px;
+  padding: 5px 15px;
+}
+
+.search-field.time-field {
+  flex: 0.6;
+  border: none;
+
+}
+
+.search-field.button-field {
+  flex: 0.2;
+  font-size: 12px;
+}
+
+.search-field label {
+  display: block;
+  font-weight: 500;
+  font-size: 12px;
+  color: #333 !important;
+}
+
+.search-field.time-field label {
+  line-height: 1.2;
+  position: relative;
+  top: 6px; 
+  /* margin-bottom: 5px; */
+}
+
+.search-field input,
+.search-field select {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 11px;
+  color: #666;
+  background: transparent;
+  padding: 0;
+  height: 22px;
+}
+
+.search-field input::placeholder {
+  color: #999;
+  font-size: 11px !important;
+}
+
+.search-field select {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  color: #333;
+}
+
+.search-field select option {
+  color: #333;
+}
+
+.search-button2 {
+  background: #000000;
+  color: white;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  width: 100%;
+  min-width: 42px;
+  height: 42px;
+  margin: -12px;
+}
+
+.search-button2:hover {
+  background: #065a2b;
+}
+
+.search-button2 i {
+  font-size: 11px;
+}
+
+.field-divider {
+  width: 1px;
+  height: 18px;
+  background: #e5e5e5;
+  flex-shrink: 0;
+}
+
+.calendar-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 12px;
+  color: #333;
+  background: transparent;
+  padding: 0;
+  height: 22px;
+}
+
+.calendar-input::placeholder {
+  color: #999;
+  font-size: 13px;
+}
+
+
+
+/* Enhanced PrimeReact Calendar Styling */
+.p-calendar {
+  width: 100%;
+}
+
+.p-calendar .p-inputtext {
+  border: none !important;
+  outline: none !important;
+  font-size: 11px !important;
+  color: #333 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 2px 0 !important;
+  width: 100% !important;
+  font-weight: 400 !important;
+}
+
+.p-calendar .p-inputtext::placeholder {
+  color: #999 !important;
+  font-size: 11px !important;
+}
+
+
+/* Enhanced Calendar Popup */
+.p-datepicker {
+  border: none !important;
+  border-radius: 30px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12) !important;
+  margin-top: 14px !important;
+  margin-left: -25px !important;
+  padding: 16px !important;
+  background: #ffffff !important;
+  min-width: 300px !important;
+  height: 400px;
+}
+
+/* Calendar Header */
+.p-datepicker-header {
+  background: transparent !important;
+  border: none !important;
+  padding: 12px 0 20px 0 !important;
+  margin-bottom: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.p-datepicker-title {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  color: #333 !important;
+  margin: 0 !important;
+  flex: 1 !important;
+  text-align: center !important;
+}
+
+/* Navigation Buttons */
+.p-datepicker-prev,
+.p-datepicker-next {
+  background: transparent !important;
+  border: none !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+  color: #6b7280 !important;
+}
+
+.p-datepicker-prev:hover,
+.p-datepicker-next:hover {
+  background: #f3f4f6 !important;
+  color: #1f2937 !important;
+}
+
+.p-datepicker-prev span,
+.p-datepicker-next span {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+/* Calendar Table */
+.p-datepicker-calendar {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 4px !important;
+}
+
+/* Weekday Headers */
+.p-datepicker-calendar thead th {
+  background: transparent !important;
+  border: none !important;
+  padding: 8px 4px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #6b7280 !important;
+  text-align: center !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* Calendar Cell Container */
+.p-datepicker-calendar td {
+  border: none !important;
+  padding: 2px !important;
+  text-align: center !important;
+}
+
+/* Day Numbers */
+.p-datepicker-calendar td span {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #374151 !important;
+  height: 40px !important;
+  width: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+  margin: 0 auto !important;
+}
+
+/* Hover State */
+.p-datepicker-calendar td span:hover {
+  background: #f3f4f6 !important;
+  color: #666 !important;
+}
+
+/* Today's Date */
+.p-datepicker-calendar td.p-datepicker-today span {
+  background: #333 !important;
+  color: #ffff !important;
+  font-weight: 600 !important;
+}
+
+
+/* Selected Date */
+.p-datepicker-calendar td.p-highlight span {
+  background: #333 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.p-datepicker-calendar td.p-highlight span:hover {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Other Month Dates */
+.p-datepicker-calendar td.p-datepicker-other-month span {
+  color: #d1d5db !important;
+  font-weight: 400 !important;
+}
+
+.p-datepicker-calendar td.p-datepicker-other-month span:hover {
+  background: #f9fafb !important;
+  color: #666 !important;
+}
+
+/* Disabled Dates */
+.p-datepicker-calendar td.p-disabled span {
+  color: #e5e7eb !important;
+  cursor: not-allowed !important;
+  background: transparent !important;
+}
+
+.p-datepicker-calendar td.p-disabled span:hover {
+  background: transparent !important;
+  color: #e5e7eb !important;
+}
+
+/* Suggestions dropdown styles */
+.suggestions-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 400px;
+  right: 0;
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 30px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  max-height: 400px;
+  overflow-y: auto;
+  margin-top: 8px;
+  margin-left: -5px;
+}
+
+.suggestions-header {
+  padding: 25px 25px 2px 30px;
+  font-size: 12px;
+  color: #555;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.suggestion-item {
+  padding: 8px 30px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: background-color 0.2s ease;
+}
+
+.suggestion-item:hover {
+  background-color: #f8f8f8;
+}
+
+.suggestion-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.suggestion-icon-wrapper img,
+.suggestion-icon-wrapper svg {
+  width: 28px;
+  height: 28px;
+}
+
+.suggestion-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.suggestion-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: #222;
+}
+
+.suggestion-description {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+}
+
+/* Suggestions dropdown scrollbar */
+.suggestions-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.suggestions-dropdown::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 10px;
+  margin: 20px;
+}
+
+.suggestions-dropdown::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+}
+
+.suggestions-dropdown::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .search-nav-container {
+    padding: 8px 0;
+  }
+
+  .search-fields-row {
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .search-field {
+    flex: none;
+    width: 100%;
+  }
+
+  .search-field.time-field,
+  .search-field.button-field {
+    flex: none;
+    width: 100%;
+
+  }
+
+  .field-divider {
+    display: none;
+  }
+
+  .search-button2 {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .p-datepicker {
+    margin-left: 0 !important;
+    min-width: 280px !important;
+  }
+}
+

@@ -14,7 +14,6 @@ import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
 import { toast, ToastContainer } from 'react-toastify';
 import axios from 'axios';
-import SearchSection from "../common/search";
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../core/context/AuthContext';
 import { useLocation } from 'react-router-dom';
@@ -476,7 +475,7 @@ const ListingGrid = () => {
             transition: "box-shadow 0.3s ease",
           }}
         >
-          <SearchSection toggleSearchVisibility={toggleSearchVisibility} />
+          {/* <SearchSection toggleSearchVisibility={toggleSearchVisibility} /> */}
         </div>
       )}
       </div>

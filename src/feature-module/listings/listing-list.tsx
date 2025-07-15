@@ -14,7 +14,7 @@ import Slider from "react-slick";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
 import { toast, ToastContainer } from 'react-toastify';
-import SearchSection from "../common/search";
+
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../core/context/AuthContext';
 import { useLocation } from 'react-router-dom';
@@ -322,7 +322,7 @@ const Listinglist = () => {
       <Breadcrumbs title="Car Listings" subtitle="Listings" />
       {/* Search */}
       <div className="section-search page-search">
-        <SearchSection />
+        {/* <SearchSection /> */}
 
         <Helmet>
           <title>Explore Rental Cars - Detailed Listings | CardND</title>

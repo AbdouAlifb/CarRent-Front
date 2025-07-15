@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, {  useEffect } from "react"; //useState
+import { Link } from "react-router-dom"; //useLocation
 import { all_routes } from "../router/all_routes";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,11 +8,11 @@ import { useAuth } from "../../core/context/AuthContext";
 import axios from 'axios';
 import BASE_URL from '../../config';
 import { useLanguage } from "../../core/context/LanguageContext";
-
+import SearchNav from "./searchNav";
 
 const Header = () => {
   const routes = all_routes;
-  const location = useLocation();
+  // const location = useLocation();
 
   const { translations, selectedLanguage, setSelectedLanguage } = useLanguage();
 
@@ -26,19 +26,22 @@ const Header = () => {
     dispatch(set_is_mobile_sidebar(!mobileSidebar));
   };
 
-  const [mobileSubmenu, setMobileSubmenu] = useState(false);
-
-  const mobileSubmenus = () => {
-    setMobileSubmenu(!mobileSubmenu);
+     const toggleSearchVisibility = () => {
+    setIsSearchVisible(!isSearchVisible);
   };
 
-  const [activeMenu, setActiveMenu] = useState("");
+  // const [mobileSubmenu, setMobileSubmenu] = useState(false);
 
-  const handleMenuClick = (menuName) => {
-    setActiveMenu(menuName);
-    mobileSubmenus(); // Call the function if needed
-  };
+  // const mobileSubmenus = () => {
+  //   setMobileSubmenu(!mobileSubmenu);
+  // };
 
+  // const [activeMenu, setActiveMenu] = useState("");
+
+  // const handleMenuClick = (menuName) => {
+  //   setActiveMenu(menuName);
+  //   mobileSubmenus(); // Call the function if needed
+  // };
 
   // Destructure the authentication state and methods
   const { isAuthenticated, client, logout } = useAuth();
@@ -50,7 +53,7 @@ const Header = () => {
   };
 
 
-  const [categories, setCategories] = useState([]);
+  // const [categories, setCategories] = useState([]);
 
   useEffect(() => {
     fetchCategories();
@@ -116,7 +119,7 @@ const Header = () => {
                 </Link>
               </div>
               <ul className="main-nav">
-                <li
+                {/* <li
                   // className={`has-submenu ${location.pathname.includes("") ? "active" : ""}`}
                   className={`has-submenu ${activeMenu === "Home" ? "active" : ""}`}
                 >
@@ -125,7 +128,7 @@ const Header = () => {
 
                   </Link>
 
-                </li>
+                </li> */}
                 {/* <li
                   className={`has-submenu ${location.pathname.includes("listing") ? "active" : ""}`}
                 >
@@ -134,7 +137,7 @@ const Header = () => {
                   </Link>
                   
                 </li> */}
-               <li
+               {/* <li
   className={`has-submenu d-none d-lg-flex ${location.pathname.includes("listing") ? "active" : ""}`}
 >
   <Link to="#">
@@ -156,8 +159,8 @@ const Header = () => {
       </li>
     ))}
   </ul>
-</li>
-<li className={`has-submenu d-lg-none ${location.pathname.includes("listing") ? "active" : ""}`}>
+</li> */}
+{/* <li className={`has-submenu d-lg-none ${location.pathname.includes("listing") ? "active" : ""}`}>
   <a
     href="#"
     onClick={(e) => {
@@ -179,14 +182,13 @@ const Header = () => {
       ))}
     </ul>
   )}
-</li>
+</li> */}
 
-                <li
+                {/* <li
                   className={`has-submenu ${location.pathname.includes("pages") ? "active" : ""}`}
                 >
                   <Link to={routes.aboutUs}>
                     {translations.nav.aboutUs}
-
                   </Link>
 
                 </li>
@@ -214,7 +216,12 @@ const Header = () => {
                   }
                 >
                   <Link to={routes.contactUs}>{translations.nav.contact} </Link>
-                </li>
+                </li> */
+                
+                }
+                
+                
+
                 {!isAuthenticated && (
                   <>
                     <li className="login-link d-lg-none">
@@ -227,6 +234,7 @@ const Header = () => {
                 )}
 
                 {isAuthenticated && (
+                  
                     <ul className="main-nav">
                       {/* Wishlist */}
                       <li className="has-submenu d-lg-none">
@@ -259,13 +267,38 @@ const Header = () => {
                   )}
 
 
-                
+               
               </ul>
             </div>
 
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
 
-
+                {/* Join Us Button */}
+              <li className="nav-item me-3">
+                <Link 
+                  to={routes.becamePartner} 
+                  className="join-us-link"
+                  style={{
+                    color: '#000',
+                    textDecoration: 'none',
+                    alignItems: 'center',
+                    display: 'flex',
+                    fontWeight: '450',
+                    fontSize: '12px',
+                    padding: '8px',
+                    whiteSpace: 'nowrap',
+                    marginTop : '2px',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.textDecoration = 'underline';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.textDecoration = 'none';
+                  }}
+                >
+                  {translations.nav.becamePartner}
+                </Link>
+              </li>
               <li className="dropdown" style={{ position: 'relative', marginRight: '8px' }}>
                 <a
                   href="#"
@@ -284,6 +317,7 @@ const Header = () => {
                     textDecoration: 'none',
                   }}
                 >
+                   
                   <i
                     className="fas fa-globe"
                     style={{
@@ -293,6 +327,7 @@ const Header = () => {
                   ></i>
 
                 </a>
+               
                 <ul className="dropdown-menu" style={{ minWidth: '200px' }}>
                   <li>
                     <a
@@ -375,8 +410,19 @@ const Header = () => {
               )}
             </ul>
 
+            
+
           </nav>
         </div>
+        {/* Search Navigation Section */}
+        <div className="search-nav-wrapper">
+          <SearchNav 
+            isVisible={true}
+            toggleSearchVisibility={toggleSearchVisibility}
+          />
+        </div>
+
+        
       </header>
     </>
   );
