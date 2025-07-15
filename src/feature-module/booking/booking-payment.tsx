@@ -35,6 +35,8 @@ const BookingPayment = () => {
       formData.append('totalPrice', reservationData.totalPrice.toString());
       formData.append('deliveryLocation', reservationData.deliveryLocation);
       formData.append('returnLocation', reservationData.returnLocation);
+      formData.append('pickupTime', reservationData.pickupTime);
+      formData.append('returnTime', reservationData.returnTime);
       formData.append('firstName', reservationData.firstName);
       formData.append('lastName', reservationData.lastName);
       // formData.append('address', reservationData.address);

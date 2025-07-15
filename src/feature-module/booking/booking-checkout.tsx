@@ -3,8 +3,10 @@ import React, { useEffect,  useContext } from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import Breadcrumbs from "../common/breadcrumbs";
 import { Calendar } from "primereact/calendar";
-// import { TimePicker } from "antd";
+import { TimePicker } from "antd";
 // import type { Dayjs } from "dayjs";
+ import dayjs, { Dayjs } from "dayjs";
+
 import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
@@ -113,7 +115,10 @@ const BookingCheckout = () => {
       });
       return; // Exit if start date is missing
     }
-
+    if (!reservationData.pickupTime || !reservationData.returnTime) {
+      toast.error('Select both Start & Return times', { position: 'top-right' });
+      return;
+    }
     if (!returnDate) {
       toast.error("Please select a Return Date", {
         position: "top-right",
@@ -173,6 +178,13 @@ const BookingCheckout = () => {
       returnDate: value,
     }));
   };
+ const handlePickupTimeChange = (time: Dayjs | null, timeStr: string) => {
+    setReservationData(prev => ({ ...prev, pickupTime: timeStr }));
+  };
+ const handleReturnTimeChange = (time: Dayjs | null, timeStr: string) => {
+    setReservationData(prev => ({ ...prev, returnTime: timeStr }));
+  };
+
 
   const navigatePath = () => {
     navigate(routes.bookingDetail);
@@ -560,21 +572,27 @@ console.log(" reservation data stored " , reservationData);
               </div>
 
               {/* Start Time */}
-              {/* <div className="col-md-6">
+              <div className="col-md-6">
                 <div className="input-block time-widge">
                   <label className="form-label">Start Time</label>
                   <div className="group-img style-custom">
-                    <TimePicker
-                      placeholder="Choose Time"
-                      className="form-control timepicker"
-                    
-                    />
+                   <TimePicker
+                    format="HH:mm"
+                    placeholder="Choose Time"
+                    className="form-control timepicker"
+                    value={
+                      reservationData.pickupTime
+                        ? dayjs(reservationData.pickupTime, 'HH:mm')
+                        : null
+                    }
+                    onChange={handlePickupTimeChange}
+                  />
                     <span className="input-cal-icon">
                       <i className="bx bx-time" />
                     </span>
                   </div>
                 </div>
-              </div> */}
+              </div>
 
               {/* Return Date */}
               <div className="col-md-6">
@@ -596,21 +614,27 @@ console.log(" reservation data stored " , reservationData);
               </div>
 
               {/* Return Time */}
-              {/* <div className="col-md-6">
+              <div className="col-md-6">
                 <div className="input-block time-widge">
                   <label className="form-label">Return Time</label>
                   <div className="group-img style-custom">
                     <TimePicker
+                      format="HH:mm"
                       placeholder="Choose Time"
                       className="form-control timepicker"
-                 
+                      value={
+                        reservationData.returnTime
+                          ? dayjs(reservationData.returnTime, 'HH:mm')
+                          : null
+                      }
+                      onChange={handleReturnTimeChange}
                     />
                     <span className="input-cal-icon">
                       <i className="bx bx-time" />
                     </span>
                   </div>
                 </div>
-              </div> */}
+              </div>
             </div>
           </div>
         </div>
