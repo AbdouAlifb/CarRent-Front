@@ -32,10 +32,23 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
   const [returnTime, setReturnTime] = useState(initialReturnTime);
   const [searchValue, setSearchValue] = useState(initialCity);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showMobileModal, setShowMobileModal] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [activeField, setActiveField] = useState<string | null>(null);
 
   const searchRef = useRef<HTMLDivElement>(null);
 
   const [isScrolled, setIsScrolled] = useState(false);
+
+
+  useEffect(() => {
+  if (showMobileModal) {
+    document.body.style.overflow = "hidden"; 
+  } else {
+    document.body.style.overflow = "";
+  }
+}, [showMobileModal]);
+
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,6 +60,16 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 992);
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
@@ -87,16 +110,322 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
     }
 
     navigate(`/listings/listing-grid?${queryParams.toString()}`);
+    setShowMobileModal(false);
   };
 
   const formatDateForAPI = (date: Date) => {
     return date.toISOString().split("T")[0];
   };
 
+  const handleCitySelect = (cityName: string) => {
+    setCity(cityName);
+    setSearchValue(cityName);
+    setShowSuggestions(false);
+    setActiveField(null);
+  };
+
+  const clearAll = () => {
+    setCity("");
+    setSearchValue("");
+    setDate1(null);
+    setDate2(null);
+    setPickupTime("12:00");
+    setReturnTime("12:00");
+    setActiveField(null);
+  };
+
+  const handleFieldClick = (fieldName: string) => {
+    setActiveField(activeField === fieldName ? null : fieldName);
+  };
+
+  const formatDisplayDate = (date: Date | null) => {
+    if (!date) return "Add dates";
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const formatDisplayTime = (time: string) => {
+    return time || "12:00";
+  };
+
   if (!isVisible) {
     return null;
   }
 
+  // Mobile button view
+  if (isMobile && !showMobileModal && isVisible) {
+    return (
+      <div className={`search-nav-container ${isScrolled ? "shrink" : ""}`}>
+        <div className="search-nav-form">
+          <div className="mobile-search-button-container">
+            <button
+              className="mobile-search-button"
+              onClick={() => {
+                setShowMobileModal(true);
+                setActiveField("where");
+              }}
+            >
+              <i className="fa fa-search" />
+              <span>Start your search</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Mobile modal view
+  if (isMobile && showMobileModal && isVisible) {
+    return (
+      <div className="mobile-search-modal">
+        <div className="mobile-search-modal-content">
+          <div className="mobile-search-header">
+            <button
+              className="modal-close-button"
+              onClick={() => setShowMobileModal(false)}
+            >
+              <i className="fa fa-times" />
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mobile-search-form">
+            {/* Where Field */}
+            <div
+              className={`mobile-field-container ${activeField === "where" ? "active" : ""}`}
+            >
+              <div
+                className="mobile-field-header"
+                onClick={() => handleFieldClick("where")}
+              >
+                <h3>Where?</h3>
+                <div className="mobile-field-value">
+                  {city || "Search destinations"}
+                </div>
+              </div>
+
+              {activeField === "where" && (
+                <div className="mobile-field-content">
+                  <div
+                    className="mobile-search-input-container"
+                    ref={searchRef}
+                  >
+                    <input
+                      type="text"
+                      value={searchValue}
+                      onChange={(e) => {
+                        setSearchValue(e.target.value);
+                        setCity(e.target.value);
+                        setShowSuggestions(true);
+                      }}
+                      onFocus={() => {
+                        setShowSuggestions(true);
+                      }}
+                      placeholder="Search destinations"
+                      className="mobile-search-input"
+                    />
+                    {showSuggestions && (
+                      <div className="mobile-suggestions-dropdown">
+                        <div className="suggestions-header">
+                          Suggested destinations
+                        </div>
+                        {cities
+                          .filter((c) =>
+                            c.name
+                              .toLowerCase()
+                              .includes(searchValue.toLowerCase())
+                          )
+                          .map((c, idx) => (
+                            <div
+                              key={idx}
+                              className="suggestion-item"
+                              onClick={() => handleCitySelect(c.name)}
+                            >
+                              <div
+                                className="suggestion-icon-wrapper"
+                                style={{ backgroundColor: c.color }}
+                              >
+                                <i
+                                  className={c.icon}
+                                  style={{ color: "white" }}
+                                ></i>
+                              </div>
+                              <div className="suggestion-content">
+                                <div className="suggestion-title">{c.name}</div>
+                                <div className="suggestion-description">
+                                  {c.description}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Pickup Field */}
+            <div
+              className={`mobile-field-container ${activeField === "pickup" ? "active" : ""}`}
+            >
+              <div
+                className="mobile-field-header"
+                onClick={() => handleFieldClick("pickup")}
+              >
+                <h3>Pickup</h3>
+                <div className="mobile-field-value">
+                  {formatDisplayDate(date1)} · {formatDisplayTime(pickupTime)}
+                </div>
+              </div>
+
+              {activeField === "pickup" && (
+                <div className="mobile-field-content">
+                  <div className="mobile-date-time-row">
+                    <div className="mobile-date-field">
+                      <label>Pickup Date</label>
+                      <Calendar
+                        value={date1}
+                        onChange={(e) => setDate1(e.value as Date)}
+                        placeholder="Add dates"
+                        className="mobile-calendar-input"
+                        minDate={new Date()}
+                        showIcon={false}
+                      />
+                    </div>
+                    <div className="mobile-time-field">
+                      <label>Pickup Time</label>
+                      <Select
+                        options={timeOptions}
+                        value={timeOptions.find(
+                          (option) => option.value === pickupTime
+                        )}
+                        onChange={(selected) => setPickupTime(selected!.value)}
+                        className="mobile-time-select"
+                        styles={{
+                          option: (provided, state) => ({
+                            ...provided,
+                            backgroundColor: state.isSelected
+                              ? "#333"
+                              : state.isFocused
+                                ? "#f0f0f0"
+                                : "#fff",
+                            color: state.isSelected ? "#fff" : "#333",
+                          }),
+                          control: (provided) => ({
+                            ...provided,
+                            borderRadius: "20px",
+                            border: "1px solid #e5e5e5",
+                            minHeight: "50px",
+                            padding: "0 8px",
+                            boxShadow: "none",
+                            "&:hover": {
+                              borderColor: "#ccc",
+                            },
+                          }),
+                          menu: (provided) => ({
+                            ...provided,
+                            borderRadius: "20px",
+                          }),
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Return Field */}
+            <div
+              className={`mobile-field-container ${activeField === "return" ? "active" : ""}`}
+            >
+              <div
+                className="mobile-field-header"
+                onClick={() => handleFieldClick("return")}
+              >
+                <h3>Return</h3>
+                <div className="mobile-field-value">
+                  {formatDisplayDate(date2)} · {formatDisplayTime(returnTime)}
+                </div>
+              </div>
+
+              {activeField === "return" && (
+                <div className="mobile-field-content">
+                  <div className="mobile-date-time-row">
+                    <div className="mobile-date-field">
+                      <label>Return Date</label>
+                      <Calendar
+                        value={date2}
+                        onChange={(e) => setDate2(e.value as Date)}
+                        placeholder="Add dates"
+                        className="mobile-calendar-input"
+                        minDate={date1 || new Date()}
+                        showIcon={false}
+                      />
+                    </div>
+                    <div className="mobile-time-field">
+                      <label>Return Time</label>
+                      <Select
+                        options={timeOptions}
+                        value={timeOptions.find(
+                          (option) => option.value === returnTime
+                        )}
+                        onChange={(selected) => setReturnTime(selected!.value)}
+                        className="mobile-time-select"
+                        styles={{
+                          option: (provided, state) => ({
+                            ...provided,
+                            backgroundColor: state.isSelected
+                              ? "#333"
+                              : state.isFocused
+                                ? "#f0f0f0"
+                                : "#fff",
+                            color: state.isSelected ? "#fff" : "#333",
+                          }),
+                          control: (provided) => ({
+                            ...provided,
+                            borderRadius: "20px",
+                            border: "1px solid #e5e5e5",
+                            minHeight: "50px",
+                            padding: "0 8px",
+                            boxShadow: "none",
+                            "&:hover": {
+                              borderColor: "#ccc",
+                            },
+                          }),
+                          menu: (provided) => ({
+                            ...provided,
+                            borderRadius: "20px",
+                          }),
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="mobile-search-footer">
+              <button
+                type="button"
+                className="clear-all-button"
+                onClick={clearAll}
+              >
+                Clear all
+              </button>
+              <button type="submit" className="mobile-search-submit">
+                <i className="fa fa-search" />
+                Search
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // Desktop view (original)
   return (
     <>
       <div className={`search-nav-container ${isScrolled ? "shrink" : ""}`}>
@@ -133,11 +462,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                         <div
                           key={idx}
                           className="suggestion-item"
-                          onClick={() => {
-                            setCity(c.name);
-                            setSearchValue(c.name);
-                            setShowSuggestions(false);
-                          }}
+                          onClick={() => handleCitySelect(c.name)}
                         >
                           <div
                             className="suggestion-icon-wrapper"
@@ -279,7 +604,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                 <Select
                   options={timeOptions}
                   value={timeOptions.find(
-                    (option) => option.value === pickupTime
+                    (option) => option.value === returnTime
                   )}
                   onChange={(selected) => setReturnTime(selected!.value)}
                   placeholder="Select time"
