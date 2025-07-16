@@ -991,3 +991,30 @@
         }
     }
 }
+
+
+@media (max-width: 991px) {
+  .navbar-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .navbar-header .navbar-brand.logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .navbar-header #mobile_btn {
+    z-index: 2;
+  }
+
+  .navbar-header .logo-small {
+    display: none;
+  }
+}
+
+

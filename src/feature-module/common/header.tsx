@@ -417,7 +417,7 @@ const Header = () => {
         {/* Search Navigation Section */}
         <div className="search-nav-wrapper">
           <SearchNav 
-            isVisible={true}
+            isVisible={!mobileSidebar}
             toggleSearchVisibility={toggleSearchVisibility}
           />
         </div>
