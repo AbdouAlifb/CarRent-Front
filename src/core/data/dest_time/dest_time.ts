@@ -6,6 +6,12 @@ export interface Destination {
 }
 
 export const cities = [
+    {
+    name: 'Nearby',
+    description: 'Find what is around you',
+    icon: 'fa fa-location-arrow',
+    color: '#b7d2edff'
+  },
   {
     name: 'Casablanca',
     description: 'Economic capital of Morocco',
