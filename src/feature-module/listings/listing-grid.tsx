@@ -1,5 +1,5 @@
 import React, { useEffect, useState,useRef } from 'react';
-import Breadcrumbs from "../common/breadcrumbs";
+// import Breadcrumbs from "../common/breadcrumbs";
 import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Dropdown } from "primereact/dropdown";
@@ -436,7 +436,7 @@ const ListingGrid = () => {
     return (
     
     <div className="listing-page">
-      <Breadcrumbs title="Car Listings" subtitle="Listings" />
+      {/* <Breadcrumbs title="Car Listings" subtitle="Listings" /> */}
       {/* Search */}
       <Helmet>
         <title>Browse Car Rentals - Find Your Perfect Ride | CarDND</title>
@@ -562,7 +562,7 @@ const ListingGrid = () => {
                         </li>
                       </ul>
                     </div>
-                    <div className="grid-listview">
+                    {/* <div className="grid-listview">
                       <ul>
                         <li>
                           <Link to={routes.listingGrid} className="active">
@@ -576,7 +576,7 @@ const ListingGrid = () => {
                         </li>
 
                       </ul>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>

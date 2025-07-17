@@ -16,7 +16,7 @@ import { all_routes } from "../../router/all_routes";
 import Footer from "../../common/footer";
 import Header from "../../common/header";
 import BASE_URL from '../../../config';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
 import axios from 'axios';
 import { useAuth } from '../../../core/context/AuthContext';
 import 'react-toastify/dist/ReactToastify.css';
@@ -53,7 +53,7 @@ const HomeOne = () => {
   const initialOffset = useRef(0); // Stocke la position initiale
 
     
-const [isMobile, setIsMobile] = useState(false);
+const [, setIsMobile] = useState(false);
 
 // Fonction pour détecter la taille de l'écran
 useEffect(() => {
@@ -233,14 +233,14 @@ const handleWishlistClick = async (carId) => {
         <meta name="description" content={translations.home.helmet.description} />
         <link rel="canonical" href="https://cardnd.com/" />
       </Helmet>
-      {!isMobile && (
-        <section className="banner-section banner-slider">
-          <div className="container">
-            <ToastContainer />
-            <div className="home-banner">
-              <div className="row align-items-center">
+      {/* {!isMobile && ( */}
+        {/* // <section className="banner-section banner-slider"> */}
+          {/* <div className="container"> */}
+            {/* // <ToastContainer /> */}
+            {/* <div className="home-banner">
+              <div className="row align-items-center"> */}
                 {/* Left Column */}
-                <div className="col-lg-6" data-aos="fade-down">
+                {/* <div className="col-lg-6" data-aos="fade-down">
                   <p className="explore-text">
                     <span>
                       <i className="fa-solid fa-thumbs-up me-2"></i>
@@ -265,9 +265,9 @@ const handleWishlistClick = async (carId) => {
                       </span>
                     </Link>
                   </div>
-                </div>
+                </div> */}
                 {/* Right Column */}
-                <div className="col-lg-6" data-aos="fade-down">
+                {/* <div className="col-lg-6" data-aos="fade-down">
                   <div className="banner-imgs">
                     <ImageWithBasePath
                       src="assets/img/car-right.png"
@@ -275,12 +275,12 @@ const handleWishlistClick = async (carId) => {
                       alt={translations.home.banner.imageAlt}
                     />
                   </div>
-                </div>
-              </div>
+                </div> */}
+              {/* </div>
             </div>
-          </div>
-        </section>
-       )}
+          </div> */}
+        {/* </section> */}
+      {/* //  )} */}
       {/* /Banner */}
       {/* Search */}
       <div
@@ -402,6 +402,7 @@ const handleWishlistClick = async (carId) => {
                      key={car._id}
                       className="col-lg-4 col-md-6 col-12"
                       data-aos="fade-down"
+               
                     >
                       <div className="listing-item">
                         <div className="listing-img">

@@ -426,7 +426,7 @@
                         @include margin-padding(0 8px 0 0, 10px);
                         line-height: 0;
                         background: #FCFCFC;
-                        border: 1px solid #F2F7F6;
+                        border: 1px solid #FCFCFC;
                         border-radius: 6px;
                         width: 35px;
                         height: 35px;
@@ -526,7 +526,7 @@
     }
 }
 .popular-explore {
-    @include margin-padding(null, 80px 0 56px 0);
+    @include margin-padding(null, 0px 0 0px 0);
     @include respond-below(custom991) {
         padding: 50px 0 26px 0;
     }
@@ -534,7 +534,9 @@
 .listing-item {
     position: $__relative;
     background: $__white;
-    border-radius: 10px;
+    border-radius: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: box-shadow .2s ease, transform .2s ease;
     @include margin-padding(0 0 24px 0, 15px);
         @include respond-below(custom991) {
             @include margin-padding(null, 15px);
@@ -656,6 +658,8 @@
                 -webkit-transform: scale(1.12);
                 -moz-transform: scale(1.12);
                 transform: scale(1.12);
+                        // transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
             }
         }
         .listing-title {
@@ -845,6 +849,8 @@
             background-color: $__dark__blues !important;
             color: $__white;
             border-radius: 5px;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
         }    
         .img-count {
             @include transition(500ms all ease);

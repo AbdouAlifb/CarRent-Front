@@ -4,7 +4,7 @@ import CountUp from "react-countup";
 // import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import Breadcrumbs from "../common/breadcrumbs";
+// import Breadcrumbs from "../common/breadcrumbs";
 import Aos from "aos";
 import { Link } from "react-router-dom";
 import { Helmet } from 'react-helmet';
@@ -23,7 +23,7 @@ const AboutUs = () => {
   return (
     <>
       {/* Breadscrumb Section */}
-      <Breadcrumbs title={translations.aboutUs.breadcrumbs.title} subtitle={translations.aboutUs.breadcrumbs.subtitle} />
+      {/* <Breadcrumbs title={translations.aboutUs.breadcrumbs.title} subtitle={translations.aboutUs.breadcrumbs.subtitle} /> */}
       {/* /Breadscrumb Section */}
       {/* About */}
       <Helmet>

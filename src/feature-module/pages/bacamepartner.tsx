@@ -4,7 +4,7 @@ import CountUp from "react-countup";
 // import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import Breadcrumbs from "../common/breadcrumbs";
+// import Breadcrumbs from "../common/breadcrumbs";
 import Aos from "aos";
 import { Link } from "react-router-dom";
 import { Helmet } from 'react-helmet';
@@ -67,10 +67,10 @@ const BecamePartner = () => {
     <>
        <Header />
       {/* Breadcrumb Section */}
-      <Breadcrumbs
+      {/* <Breadcrumbs
         title={translations.joinUs.breadcrumbs.title}
         subtitle={translations.joinUs.breadcrumbs.subtitle}
-      />
+      /> */}
       {/* Helmet Meta Tags */}
       <Helmet>
         <title>{translations.joinUs.helmet.title}</title>
