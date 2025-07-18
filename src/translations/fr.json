@@ -1,4 +1,20 @@
 {
+    "search": {
+  "startSearch"   : "Commencez votre recherche",   
+  "where": "Lieu",
+  "placeholder": "Chercher une destination",
+  "suggested": "Destinations suggérées",
+  "pickupDate": "Date de départ",
+  "pickup": "Départ",
+  "return": "Retour",
+  "pickupTime": "Heure de départ",
+  "returnDate": "Date de retour",
+  "DépartTime": "Heure de départ",
+  "returnTime": "Heure de retour",
+  "addDates" : "Ajouter une date",
+  "clearAll" : "Effacer Tout",
+   "searchButton":"Rechercher "
+},
     "nav": {
         "home": "Accueil",
         "listings": "Annonces",

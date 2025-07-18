@@ -5,6 +5,7 @@ import Select from "react-select";
 import { toast } from "react-toastify";
 import { cities, timeOptions } from "../../core/data/dest_time/dest_time";
 import "../../style/stylesheet/searchNav.css";
+import { useLanguage } from "../../core/context/LanguageContext";
 
 interface SearchNavProps {
   isVisible: boolean;
@@ -12,6 +13,7 @@ interface SearchNavProps {
 }
 
 const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
+  const { translations } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const params = new URLSearchParams(location.search);
@@ -40,15 +42,13 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
 
   const [isScrolled, setIsScrolled] = useState(false);
 
-
   useEffect(() => {
-  if (showMobileModal) {
-    document.body.style.overflow = "hidden"; 
-  } else {
-    document.body.style.overflow = "";
-  }
-}, [showMobileModal]);
-
+    if (showMobileModal) {
+      document.body.style.overflow = "hidden"; 
+    } else {
+      document.body.style.overflow = "";
+    }
+  }, [showMobileModal]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -89,7 +89,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
     e.preventDefault();
 
     if (!city) {
-      toast("Please select a city.");
+      toast(translations.search.selectCity);
       return;
     }
 
@@ -139,7 +139,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
   };
 
   const formatDisplayDate = (date: Date | null) => {
-    if (!date) return "Add dates";
+    if (!date) return translations.search.addDates;
     return date.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
@@ -168,7 +168,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
               }}
             >
               <i className="fa fa-search" />
-              <span>Start your search</span>
+              <span>{translations.search.startSearch}</span>
             </button>
           </div>
         </div>
@@ -199,9 +199,9 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                 className="mobile-field-header"
                 onClick={() => handleFieldClick("where")}
               >
-                <h3>Where?</h3>
+                <h3>{translations.search.where}</h3>
                 <div className="mobile-field-value">
-                  {city || "Search destinations"}
+                  {city || translations.search.placeholder}
                 </div>
               </div>
 
@@ -222,13 +222,13 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                       onFocus={() => {
                         setShowSuggestions(true);
                       }}
-                      placeholder="Search destinations"
+                      placeholder={translations.search.placeholder}
                       className="mobile-search-input"
                     />
                     {showSuggestions && (
                       <div className="mobile-suggestions-dropdown">
                         <div className="suggestions-header">
-                          Suggested destinations
+                          {translations.search.suggested}
                         </div>
                         {cities
                           .filter((c) =>
@@ -274,7 +274,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                 className="mobile-field-header"
                 onClick={() => handleFieldClick("pickup")}
               >
-                <h3>Pickup</h3>
+                <h3>{translations.search.pickup}</h3>
                 <div className="mobile-field-value">
                   {formatDisplayDate(date1)} · {formatDisplayTime(pickupTime)}
                 </div>
@@ -284,18 +284,18 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                 <div className="mobile-field-content">
                   <div className="mobile-date-time-row">
                     <div className="mobile-date-field">
-                      <label>Pickup Date</label>
+                      <label>{translations.search.pickupDate}</label>
                       <Calendar
                         value={date1}
                         onChange={(e) => setDate1(e.value as Date)}
-                        placeholder="Add dates"
+                        placeholder={translations.search.addDates}
                         className="mobile-calendar-input"
                         minDate={new Date()}
                         showIcon={false}
                       />
                     </div>
                     <div className="mobile-time-field">
-                      <label>Pickup Time</label>
+                      <label>{translations.search.pickupTime}</label>
                       <Select
                         options={timeOptions}
                         value={timeOptions.find(
@@ -344,7 +344,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                 className="mobile-field-header"
                 onClick={() => handleFieldClick("return")}
               >
-                <h3>Return</h3>
+                <h3>{translations.search.return}</h3>
                 <div className="mobile-field-value">
                   {formatDisplayDate(date2)} · {formatDisplayTime(returnTime)}
                 </div>
@@ -354,18 +354,18 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                 <div className="mobile-field-content">
                   <div className="mobile-date-time-row">
                     <div className="mobile-date-field">
-                      <label>Return Date</label>
+                      <label>{translations.search.returnDate}</label>
                       <Calendar
                         value={date2}
                         onChange={(e) => setDate2(e.value as Date)}
-                        placeholder="Add dates"
+                        placeholder={translations.search.addDates}
                         className="mobile-calendar-input"
                         minDate={date1 || new Date()}
                         showIcon={false}
                       />
                     </div>
                     <div className="mobile-time-field">
-                      <label>Return Time</label>
+                      <label>{translations.search.returnTime}</label>
                       <Select
                         options={timeOptions}
                         value={timeOptions.find(
@@ -412,11 +412,11 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                 className="clear-all-button"
                 onClick={clearAll}
               >
-                Clear all
+                {translations.search.clearAll}
               </button>
               <button type="submit" className="mobile-search-submit">
                 <i className="fa fa-search" />
-                Search
+                {translations.search.searchButton }
               </button>
             </div>
           </form>
@@ -434,11 +434,10 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
             <div className="search-fields-row">
               {/* Where Field */}
               <div
-                className="search-field"
-                style={{ position: "relative" }}
+                className="search-field search-field-city"
                 ref={searchRef}
               >
-                <label>Where</label>
+                <label>{translations.search.where}</label>
                 <input
                   type="text"
                   value={searchValue}
@@ -447,12 +446,12 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                     setCity(e.target.value);
                   }}
                   onFocus={() => setShowSuggestions(true)}
-                  placeholder="Search destinations"
+                  placeholder={translations.search.placeholder}
                 />
                 {showSuggestions && (
                   <div className="suggestions-dropdown">
                     <div className="suggestions-header">
-                      Suggested destinations
+                      {translations.search.suggested}
                     </div>
                     {cities
                       .filter((c) =>
@@ -489,11 +488,11 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
 
               {/* Pickup Date Field */}
               <div className="search-field">
-                <label>Pickup Date</label>
+                <label>{translations.search.pickupDate}</label>
                 <Calendar
                   value={date1}
                   onChange={(e) => setDate1(e.value as Date)}
-                  placeholder="Add dates"
+                  placeholder={translations.search.addDates}
                   className="calendar-input"
                   minDate={new Date()}
                   showIcon={false}
@@ -504,14 +503,14 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
 
               {/* Pickup Time Field */}
               <div className="search-field time-field">
-                <label>Time</label>
+                <label>{translations.search.pickupTime}</label>
                 <Select
                   options={timeOptions}
                   value={timeOptions.find(
                     (option) => option.value === pickupTime
                   )}
                   onChange={(selected) => setPickupTime(selected!.value)}
-                  placeholder="Select time"
+                  placeholder={translations.search.selectTime}
                   components={{ DropdownIndicator: () => null }}
                   styles={{
                     control: (provided) => ({
@@ -521,7 +520,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                       background: "transparent",
                       boxShadow: "none",
                       cursor: "pointer",
-                      fontSize: "11px",
+                      fontSize: "12px",
                       paddingLeft: "0px",
                       marginTop: "8px",
                     }),
@@ -535,6 +534,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                       marginLeft: "0px",
                       paddingLeft: "0px",
                       color: "#666",
+                      fontSize: "14px",
                     }),
                     input: (provided) => ({
                       ...provided,
@@ -556,6 +556,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                       borderRadius: "24px",
                       overflow: "auto",
                       marginLeft: "-25px",
+                      zIndex: 100,
                     }),
                     option: (provided, state) => ({
                       ...provided,
@@ -585,11 +586,11 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
 
               {/* Return Date Field */}
               <div className="search-field">
-                <label>Return Date</label>
+                <label>{translations.search.returnDate}</label>
                 <Calendar
                   value={date2}
                   onChange={(e) => setDate2(e.value as Date)}
-                  placeholder="Add dates"
+                  placeholder={translations.search.addDates }
                   className="calendar-input"
                   minDate={date1 || new Date()}
                   showIcon={false}
@@ -600,14 +601,14 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
 
               {/* Return Time Field */}
               <div className="search-field time-field">
-                <label>Time</label>
+                <label>{translations.search.returnTime}</label>
                 <Select
                   options={timeOptions}
                   value={timeOptions.find(
                     (option) => option.value === returnTime
                   )}
                   onChange={(selected) => setReturnTime(selected!.value)}
-                  placeholder="Select time"
+                  placeholder={translations.search.selectTime}
                   components={{ DropdownIndicator: () => null }}
                   styles={{
                     control: (provided) => ({
@@ -617,7 +618,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                       background: "transparent",
                       boxShadow: "none",
                       cursor: "pointer",
-                      fontSize: "11px",
+                      fontSize: "12px",
                       paddingLeft: "0px",
                       marginTop: "8px",
                     }),
@@ -631,6 +632,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                       marginLeft: "0px",
                       paddingLeft: "0px",
                       color: "#666",
+                      fontSize: "14px",
                     }),
                     input: (provided) => ({
                       ...provided,
@@ -652,6 +654,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
                       borderRadius: "24px",
                       overflow: "auto",
                       marginLeft: "-25px",
+                      zIndex: 100,
                     }),
                     option: (provided, state) => ({
                       ...provided,
