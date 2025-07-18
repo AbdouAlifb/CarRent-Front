@@ -3,15 +3,16 @@
   padding: 11px 0;
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: 10;
   will-change: transform, top, left;
   transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  background: transparent;
 }
 
 .search-nav-container.shrink {
   position: absolute; 
   top: 10px; 
-  left: 20%;
+  left: 12%;
   transform: scale(0.9) translateY(-20px);
   background: transparent;
   opacity: 1;
@@ -21,17 +22,16 @@
 }
 
 .search-nav-form {
-  max-width: 700px;
+  max-width: 850px;
   margin: 0 auto;
 }
 
 .search-fields-row {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   background: #fff;
-  padding: 2px 0px;
-  border-radius: 30px;
+  border-radius: 35px;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
   border: 1px solid #e5e5e5;
   margin: 5px;
@@ -58,10 +58,11 @@
 }
 
 .search-field label {
-  display: block;
+  display: inline;
   font-weight: 500;
   font-size: 12px;
   color: #333 !important;
+  white-space: nowrap;
 }
 
 .search-field.time-field label {
@@ -75,16 +76,17 @@
   width: 100%;
   border: none;
   outline: none;
-  font-size: 11px;
-  color: #666;
+  font-size: 14px;
+  color: #333;
   background: transparent;
-  padding: 0;
+  margin: 0;
+  padding: 0px 0;
   height: 22px;
 }
 
 .search-field input::placeholder {
   color: #999;
-  font-size: 11px !important;
+  font-size: 12px !important;
 }
 
 .search-field select {
@@ -111,8 +113,8 @@
   justify-content: center;
   transition: all 0.2s ease;
   width: 100%;
-  min-width: 42px;
-  height: 42px;
+  min-width: 50px;
+  height: 50px;
   margin: -12px;
 }
 
@@ -135,16 +137,26 @@
   width: 100%;
   border: none;
   outline: none;
-  font-size: 12px;
+  font-size: 14px;
   color: #333;
   background: transparent;
   padding: 0;
   height: 22px;
 }
 
-.calendar-input::placeholder {
-  color: #999;
-  font-size: 13px;
+.calendar-input .p-inputtext,
+.calendar-input .p-inputtext:enabled:focus,
+.calendar-input input.p-inputtext,
+.calendar-input input.p-inputtext:enabled:focus 
+{
+  font-size: 13px !important;
+  line-height: 28px !important;
+}
+
+
+.p-calendar input::placeholder {
+  font-size: 16px !important;
+  color: #999 !important;
 }
 
 /* Mobile Search Button */
@@ -160,6 +172,7 @@
   padding: 12px 20px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   cursor: pointer;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
@@ -469,7 +482,7 @@
 }
 
 .mobile-search-submit:hover {
-  background: #333;
+  background: #065a2b;
 }
 
 /* Enhanced PrimeReact Calendar Styling */
