@@ -2,7 +2,7 @@ import React, { useEffect, useContext } from "react";
 
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Calendar } from "primereact/calendar";
-import { TimePicker } from "antd";
+// import { TimePicker } from "antd";
 // import type { Dayjs } from "dayjs";
 import Select from "react-select";
 import { timeOptions } from "../../core/data/dest_time/dest_time";
@@ -152,13 +152,6 @@ const BookingCheckout = () => {
       returnDate: value,
     }));
   };
- const handlePickupTimeChange = (time: Dayjs | null, timeStr: string) => {
-    setReservationData(prev => ({ ...prev, pickupTime: timeStr }));
-  };
- const handleReturnTimeChange = (time: Dayjs | null, timeStr: string) => {
-    setReservationData(prev => ({ ...prev, returnTime: timeStr }));
-  };
-
 
   const navigatePath = () => {
     navigate(routes.bookingDetail);
