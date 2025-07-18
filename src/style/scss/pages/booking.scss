@@ -302,7 +302,7 @@
     }
     .booking-info-head {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         border-bottom: 1px solid #F4F4F4;
         padding-bottom: 15px;
         margin-bottom: 15px;
@@ -316,12 +316,22 @@
             justify-content: center;
             color: $__white;
             flex-shrink: 0;
-            margin-right: 10px;
+            margin-right: 8px;
+        }
+        div{
+            flex : 1;
         }
         h5 {
             color: $__black-gray;
             font-size: $__font__size__18;
+            margin-bottom: 2px;
         }
+        .deposit-description {
+        color: $__gray_light;
+        font-size: $__font__size__14;
+        margin-bottom: 0;
+        line-height: 1.4;
+      }
         h6 {
             color: $__gray_light;
             font-size: $__font__size__14;
@@ -472,7 +482,7 @@
 .booking-timings {
     margin-top: 15px;
     padding-top: 15px;
-    border-top: 1px solid #F4F4F4;
+    
     .form-title-head {
         margin-bottom: 15px;
         h5 {
@@ -945,4 +955,158 @@
         font-size: $__font__size__20;
         margin-right: 8px;
     }
+}
+
+
+// Deposit Reduction Styles
+.deposit-reduction-container {
+  padding: 10px 0;
+  
+  .deposit-description {
+    color: $__gray_light;
+    font-size: $__font__size__14;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  
+  .deposit-slider-container {
+    margin-bottom: 20px;
+    
+    .deposit-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      
+      .min-label,
+      .max-label {
+        font-size: $__font__size__14;
+        color: $__gray_light;
+        font-weight: $__medium;
+      }
+    }
+    
+    .slider-wrapper {
+      position: relative;
+      margin-bottom: 10px;
+      
+      .deposit-slider {
+        width: 100%;
+        height: 4px;
+        border-radius: 2px;
+        background: #E1E1E1;
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+        
+        &::-webkit-slider-thumb {
+          appearance: none;
+          width: 18px;
+          height: 18px;
+
+          border-radius: 50%;
+          background: white;
+          cursor: pointer;
+          border: 2px solid $__white;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          transition: all 0.3s ease;
+
+          &:hover {
+            transform: scale(1.1);
+          }
+        }
+        
+        &::-moz-range-thumb {
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+          background: $__dark__blues;
+          cursor: pointer;
+          border: 2px solid $__white;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          transition: all 0.3s ease;
+          
+          &:hover {
+            transform: scale(1.1);
+          }
+        }
+        
+        &::-webkit-slider-track {
+          height: 4px;
+          border-radius: 2px;
+          background: linear-gradient(to right, $__dark__blues 0%, $__dark__blues var(--progress, 0%), #E1E1E1 var(--progress, 0%), #E1E1E1 100%);
+        }
+        
+        &::-moz-range-track {
+          height: 4px;
+          border-radius: 2px;
+          background: black;
+        }
+      }
+    }
+    
+    .deposit-values {
+      display: flex;
+      justify-content: space-between;
+      
+      .min-value,
+      .max-value {
+        font-size: $__font__size__14;
+        color: $__black-gray;
+        font-weight: $__semibold;
+        border : 1px solid #E1E1E1;
+        border-radius: 30px ;
+        padding : 8px;
+      }
+    }
+  }
+  
+  .daily-price-display {
+    display: flex;
+    justify-content: center;
+    
+    .price-box {
+      background: $__white;
+      border: 1px solid #E1E1E1;
+      border-radius: 8px;
+      padding: 15px 30px;
+      font-size: $__font__size__18;
+      font-weight: $__semibold;
+      color: $__black-gray;
+      text-align: center;
+      min-width: 150px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      
+      @include respond-below(custom575) {
+        font-size: $__font__size__16;
+        padding: 12px 25px;
+        min-width: 120px;
+      }
+    }
+  }
+}
+
+// Enhanced slider styles with progress indication
+.deposit-slider {
+  background: linear-gradient(to right, #000000 0%, #000000 var(--progress, 0%), #E1E1E1 var(--progress, 0%), #E1E1E1 100%) !important;
+}
+
+// Responsive adjustments
+@include respond-below(custom575) {
+  .deposit-reduction-container {
+    .deposit-slider-container {
+      .deposit-labels {
+        .min-label,
+        .max-label {
+          font-size: $__font__size__13;
+        }
+      }
+      
+      .deposit-values {
+        .min-value,
+        .max-value {
+          font-size: $__font__size__13;
+        }
+      }
+    }
+  }
 }
