@@ -70,7 +70,7 @@ const BookingCheckout = () => {
   }
 
   const handleButtonClick = () => {
-    const { startDate, returnDate } = reservationData;
+    const { startDate, returnDate, pickupTime, returnTime } = reservationData;
 
     // Check for missing dates
     if (!startDate) {
@@ -87,6 +87,31 @@ const BookingCheckout = () => {
 
     if (!returnDate) {
       toast.error("Please select a Return Date", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return;
+    }
+
+    // Check for missing times
+    if (!pickupTime) {
+      toast.error("Please select a Pickup Time", {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: true,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+      return;
+    }
+
+    if (!returnTime) {
+      toast.error("Please select a Return Time", {
         position: "top-right",
         autoClose: 3000,
         hideProgressBar: true,
@@ -150,6 +175,21 @@ const BookingCheckout = () => {
     setReservationData((prevData) => ({
       ...prevData,
       returnDate: value,
+    }));
+  };
+
+  // Add time handler functions
+  const handlePickupTimeChange = (selected) => {
+    setReservationData((prevData) => ({
+      ...prevData,
+      pickupTime: selected ? selected.value : null,
+    }));
+  };
+
+  const handleReturnTimeChange = (selected) => {
+    setReservationData((prevData) => ({
+      ...prevData,
+      returnTime: selected ? selected.value : null,
     }));
   };
 
@@ -616,10 +656,10 @@ const BookingCheckout = () => {
                                   <div className="group-img">
                                     <Select
                                       options={timeOptions}
-                                      // value={timeOptions.find(
-                                      //   (option) => option.value === pickupTime
-                                      // )}
-                                      // onChange={(selected) => setPickupTime(selected!.value)}
+                                      value={timeOptions.find(
+                                        (option) => option.value === reservationData.pickupTime
+                                      )}
+                                      onChange={handlePickupTimeChange}
                                       placeholder="Select time"
                                       components={{
                                         DropdownIndicator: () => null,
@@ -678,7 +718,7 @@ const BookingCheckout = () => {
                                         }),
                                       }}
                                     />
-                                                                        <span className="input-cal-icon">
+                                    <span className="input-cal-icon">
                                       <i className="bx bx-time" />
                                     </span>
                                   </div>
@@ -716,10 +756,10 @@ const BookingCheckout = () => {
                                   <div className="group-img">
                                     <Select
                                       options={timeOptions}
-                                      // value={timeOptions.find(
-                                      //   (option) => option.value === pickupTime
-                                      // )}
-                                      // onChange={(selected) => setPickupTime(selected!.value)}
+                                      value={timeOptions.find(
+                                        (option) => option.value === reservationData.returnTime
+                                      )}
+                                      onChange={handleReturnTimeChange}
                                       placeholder="Select time"
                                       components={{
                                         DropdownIndicator: () => null,
@@ -778,7 +818,7 @@ const BookingCheckout = () => {
                                         }),
                                       }}
                                     />
-                                                                        <span className="input-cal-icon">
+                                    <span className="input-cal-icon">
                                       <i className="bx bx-time" />
                                     </span>
                                   </div>
@@ -818,3 +858,4 @@ const BookingCheckout = () => {
 };
 
 export default BookingCheckout;
+

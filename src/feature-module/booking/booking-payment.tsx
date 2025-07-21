@@ -1,84 +1,84 @@
-import React , {useContext} from "react";
+import React, { useContext } from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
-import Breadcrumbs from "../common/breadcrumbs";
 import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
-import { ReservationContext } from './ReservationContext';
-import BASE_URL from '../../config';
-import axios from 'axios';
-import { useAuth } from "../../core/context/AuthContext"; 
+import { ReservationContext } from "./ReservationContext";
+import BASE_URL from "../../config";
+import axios from "axios";
+import { useAuth } from "../../core/context/AuthContext";
 import { toast } from "react-toastify";
-import { ToastContainer } from 'react-toastify';
+import { ToastContainer } from "react-toastify";
 
 const BookingPayment = () => {
   const routes = all_routes;
   const navigate = useNavigate();
   const { reservationData } = useContext(ReservationContext);
-  const { client} = useAuth();
-  console.log("client id " , client?.clientId) ;
+  const { client } = useAuth();
+  console.log("client id ", client?.clientId);
+
+  if (!reservationData.car) {
+    return <div>Loading...</div>;
+  }
+
   const handlePayment = async () => {
     try {
       const formData = new FormData();
-  
+
       // Append individual fields to formData
-      formData.append('car', reservationData.car._id); // Send the car ID
+      formData.append("car", reservationData.car._id); 
       if (client && client.clientId) {
-        formData.append('client', client.clientId);
+        formData.append("client", client.clientId);
       } else {
-        // either skip or send an empty string:
-        formData.append('client', '');
+        formData.append("client", "");
       }
-      formData.append('rentalType', reservationData.rentalType);
-      formData.append('sameReturnLocation', reservationData.sameReturnLocation.toString());
-      formData.append('startDate', reservationData.startDate.toISOString());
-      formData.append('returnDate', reservationData.returnDate.toISOString());
-      formData.append('totalPrice', reservationData.totalPrice.toString());
-      formData.append('deliveryLocation', reservationData.deliveryLocation);
-      formData.append('returnLocation', reservationData.returnLocation);
-      formData.append('pickupTime', reservationData.pickupTime);
-      formData.append('returnTime', reservationData.returnTime);
-      formData.append('firstName', reservationData.firstName);
-      formData.append('lastName', reservationData.lastName);
-      // formData.append('address', reservationData.address);
-      formData.append('country', reservationData.country.name); // Adjust based on how 'country' is stored
-      formData.append('city', reservationData.city);
-      formData.append('email', reservationData.email);
-      formData.append('phoneNumber', reservationData.phoneNumber);
-      // formData.append('additionalInfo', reservationData.additionalInfo);
-      // formData.append('drivingLicenceNumber', reservationData.drivingLicenceNumber);
-      formData.append('termsAccepted', reservationData.termsAccepted.toString());
-      console.log("data form sent " , formData) ;
-      // if (reservationData.drivingLicenceDocument) {
-      //   formData.append('drivingLicenceDocument', reservationData.drivingLicenceDocument);
-      // }
-  
-      // Send the formData with axios
-      const response = await axios.post(`${BASE_URL}/api/reservations`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-  
+      formData.append("rentalType", reservationData.rentalType);
+      formData.append(
+        "sameReturnLocation",
+        reservationData.sameReturnLocation.toString()
+      );
+      formData.append("startDate", reservationData.startDate.toISOString());
+      formData.append("returnDate", reservationData.returnDate.toISOString());
+      formData.append("totalPrice", reservationData.totalPrice.toString());
+      formData.append("deliveryLocation", reservationData.deliveryLocation);
+      formData.append("returnLocation", reservationData.returnLocation);
+      formData.append("pickupTime", reservationData.pickupTime);
+      formData.append("returnTime", reservationData.returnTime);
+      formData.append("firstName", reservationData.firstName);
+      formData.append("lastName", reservationData.lastName);
+      formData.append("country", reservationData.country.name);
+      formData.append("city", reservationData.city);
+      formData.append("email", reservationData.email);
+      formData.append("phoneNumber", reservationData.phoneNumber);
+      formData.append(
+        "termsAccepted",
+        reservationData.termsAccepted.toString()
+      );
+      console.log("data form sent ", formData);
+
+      const response = await axios.post(
+        `${BASE_URL}/api/reservations`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
       if (response.data.success) {
-        // Navigate to the booking success page
         navigate(routes.bookingSuccess);
-        toast.success('Reservation Sent succefully ', response.data.message);
-    
+        toast.success("Reservation Sent succefully ", response.data.message);
       } else {
-        // Handle error
-        toast.error('Error creating reservation:', response.data.message);
+        toast.error("Error creating reservation:", response.data.message);
       }
     } catch (error) {
-      toast.error('Error creating reservation:', error);
+      toast.error("Error creating reservation:", error);
     }
   };
-  
 
   return (
     <div>
-      <ToastContainer/>
-
-      <Breadcrumbs title="Checkout" subtitle="Checkout" />
+      <ToastContainer />
       <div className="booking-new-module">
         <div className="container">
           <div className="booking-wizard-head">
@@ -101,15 +101,6 @@ const BookingPayment = () => {
                       </span>
                       <h6>Location &amp; Time</h6>
                     </li>
-                    {/* <li className="active activated">
-                      <span>
-                        <ImageWithBasePath
-                          src="assets/img/icons/booking-head-icon-02.svg"
-                          alt="Booking Icon"
-                        />
-                      </span>
-                      <h6>Add-Ons</h6>
-                    </li>  */}
                     <li className="active activated">
                       <span>
                         <ImageWithBasePath
@@ -142,9 +133,141 @@ const BookingPayment = () => {
               </div>
             </div>
           </div>
+
           <div className="booking-detail-info">
             <div className="row">
-              <div className="col-lg-12">
+              {/*Car Details */}
+              <div className="col-lg-4 theiaStickySidebar">
+                <div className="booking-sidebar">
+                  {/* Car Details Card */}
+                  <div className="booking-sidebar-card">
+                    <div className="booking-sidebar-head">
+                      <h5>Car Details</h5>
+                    </div>
+                    <div className="booking-sidebar-body">
+                      <div className="booking-car-detail">
+                        <span className="car-img">
+                          {reservationData.car.images &&
+                          reservationData.car.images.length > 0 ? (
+                            <Link
+                              to={`${routes.listingDetails}/${reservationData.car._id}`}
+                            >
+                              <img
+                                src={`${BASE_URL}/api/uploads/${reservationData.car.images[0]}`}
+                                className="img-fluid"
+                                alt={reservationData.car.name}
+                              />
+                            </Link>
+                          ) : (
+                            <div>No Image Available</div>
+                          )}
+                        </span>
+                        <div className="care-more-info">
+                          <h5>{reservationData.car.name}</h5>
+                          <p>{reservationData.car.location}</p>
+                          <Link
+                            to={`${routes.listingDetails}/${reservationData.car._id}`}
+                          >
+                            View Car Details
+                          </Link>
+                        </div>
+                      </div>
+                      <div className="booking-vehicle-rates">
+                        <ul>
+                          <li className="total-rate">
+                            <h6>Subtotal</h6>
+                            <h5>{reservationData.totalPrice} MAD</h5>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Location & Time Card */}
+                  <div className="booking-sidebar-card">
+                    <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
+                      <h5>Location &amp; Time</h5>
+                      <Link
+                        to={`${routes.bookingCheckout}/${reservationData.car._id}`}
+                        className="d-flex align-items-center"
+                      >
+                        <i className="bx bx-edit-alt me-2" />
+                        Edit
+                      </Link>
+                    </div>
+                    <div className="booking-sidebar-body">
+                      <ul className="location-address-info">
+                        <li>
+                          <h6>Rental Type</h6>
+                          <p>
+                            {reservationData.rentalType === "delivery"
+                              ? "Delivery"
+                              : "Self Pickup"}
+                          </p>
+                        </li>
+                        {reservationData.rentalType === "delivery" ? (
+                          <>
+                            <li>
+                              <h6>Delivery Location &amp; Time</h6>
+                              <p>{reservationData.deliveryLocation}</p>
+                              <p>
+                                {reservationData.startDate?.toLocaleDateString()}{" "}
+                                - {reservationData.pickupTime || "Time not set"}
+                              </p>
+                            </li>
+                            <li>
+                              <h6>Return Location &amp; Time</h6>
+                              <p>
+                                {reservationData.sameReturnLocation
+                                  ? reservationData.deliveryLocation
+                                  : reservationData.returnLocation}
+                              </p>
+                              <p>
+                                {reservationData.returnDate?.toLocaleDateString()}{" "}
+                                - {reservationData.returnTime || "Time not set"}
+                              </p>
+                            </li>
+                          </>
+                        ) : (
+                          <>
+                            <li>
+                              <h6>Pickup Location &amp; Time</h6>
+                              <p>{reservationData.car.location}</p>
+                              <p>
+                                {reservationData.startDate?.toLocaleDateString()}{" "}
+                                - {reservationData.startTime || "Time not set"}
+                              </p>
+                            </li>
+                            <li>
+                              <h6>Return Location &amp; Time</h6>
+                              <p>
+                                {reservationData.sameReturnLocation
+                                  ? reservationData.car.location
+                                  : reservationData.returnLocation}
+                              </p>
+                              <p>
+                                {reservationData.returnDate?.toLocaleDateString()}{" "}
+                                - {reservationData.returnTime || "Time not set"}
+                              </p>
+                            </li>
+                          </>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Total Price Card */}
+                  <div className="total-rate-card">
+                    <div className="vehicle-total-price">
+                      <h5>Estimated Total</h5>
+                      <span>{reservationData.totalPrice} MAD</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Payment Form */}
+              <div className="col-lg-8">
                 <div className="booking-information-main">
                   <form>
                     <div className="booking-information-card payment-info-card">
@@ -158,70 +281,138 @@ const BookingPayment = () => {
                       </div>
                       <div className="booking-info-body">
                         <div className="payment-method-types">
-                          <h5>Choose your Payment Method</h5>
-                          <ul>
-                            <li>
-                              <label className="payment_custom_check">
+
+                          {/* UPDATED PAYMENT METHOD SELECTION */}
+                          <div className="payment-method-selection">
+                            <div className="payment-option " style={{ margin: "0px 70px" }}>
+                              <label className="payment_custom_check d-flex align-items-center justify-content-between p-3">
+                                <div className="payment-method-info d-flex align-items-center">
+                                  <i
+                                    className="bx bx-credit-card payment-icon me-3"
+                                    style={{ fontSize: "20px"}}
+                                  ></i>
+                                  <div>
+                                    <p className="mb-1 fw-medium">
+                                      Credit or debit card
+                                    </p>
+                                    <div className="payment-logos d-flex align-items-center gap-1">
+                                      <ImageWithBasePath
+                                      src="assets/img/icons/wallet-01.svg"
+                                      alt="Img"
+                                      className="card-logo"
+                                    />
+                                      <ImageWithBasePath
+                                      src="assets/img/icons/wallet-02.svg"
+                                      alt="Img"
+                                      className="card-logo"
+                                    />
+                                    </div>
+                                  </div>
+                                </div>
                                 <input
                                   type="radio"
-                                  name="payment_type"
+                                  name="payment_method"
                                   defaultChecked
+                                  className="custom-radio"
                                 />
-                                <span className="payment_checkmark">
-                                  <span className="checked-title">
-                                    <ImageWithBasePath
-                                      src="assets/img/icons/payment-method-01.svg"
-                                      alt="Img"
-                                    />
-                                  </span>
-                                </span>
                               </label>
-                            </li>
-                            <li>
-                              <label className="payment_custom_check">
-                                <input type="radio" name="payment_type" />
-                                <span className="payment_checkmark">
-                                  <span className="checked-title">
-                                    <ImageWithBasePath
-                                      src="assets/img/icons/payment-method-02.svg"
-                                      alt="Img"
-                                    />
-                                  </span>
-                                </span>
-                              </label>
-                            </li>
-                            <li>
-                              <label className="payment_custom_check">
-                                <input type="radio" name="payment_type" />
-                                <span className="payment_checkmark">
-                                  <span className="checked-title">
-                                    <ImageWithBasePath
-                                      src="assets/img/icons/payment-method-03.svg"
-                                      alt="Img"
-                                    />
-                                  </span>
-                                </span>
-                              </label>
-                            </li>
-                            <li>
-                              <label className="payment_custom_check">
-                                <input type="radio" name="payment_type" />
-                                <span className="payment_checkmark">
-                                  <span className="checked-title">
-                                    <ImageWithBasePath
-                                      src="assets/img/icons/payment-method-04.svg"
-                                      alt="Img"
-                                    />
-                                  </span>
-                                </span>
-                              </label>
-                            </li>
-                          </ul>
+                            </div>
+                          </div>
+
+                          {/* PAYMENT FORM */}
+                          <div className="payment-form">
+                            <div className="row g-2">
+                              <div className="col-12">
+                                <div className="input-block-payment">
+                                  <input
+                                    type="text"
+                                    className="form-control form-control-sm"
+                                    placeholder="Card number"
+                                    style={{
+                                      padding: "8px 12px",
+                                      fontSize: "14px",
+                                      border: "1px solid #ddd",
+                                      borderRadius: "4px",
+                                    }}
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="col-6">
+                                <div className="input-block-payment">
+                                  <input
+                                    type="text"
+                                    className="form-control form-control-sm"
+                                    placeholder="Expiration"
+                                    style={{
+                                      padding: "8px 12px",
+                                      fontSize: "14px",
+                                      border: "1px solid #ddd",
+                                      borderRadius: "4px",
+                                    }}
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="col-6">
+                                <div className="input-block-payment">
+                                  <input
+                                    type="text"
+                                    className="form-control form-control-sm"
+                                    placeholder="CVV"
+                                    style={{
+                                      padding: "8px 12px",
+                                      fontSize: "14px",
+                                      border: "1px solid #ddd",
+                                      borderRadius: "4px",
+                                    }}
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="col-12">
+                                <div className="input-block-payment mt-2">
+                                  <input
+                                    type="text"
+                                    className="form-control form-control-sm"
+                                    placeholder="ZIP code"
+                                    style={{
+                                      padding: "8px 12px",
+                                      fontSize: "14px",
+                                      border: "1px solid #ddd",
+                                      borderRadius: "4px",
+                                    }}
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="col-12">
+                                <div className="input-block-payment mt-2">
+                                  <select
+                                    className="form-control form-control-sm"
+                                    style={{
+                                      padding: "8px 12px",
+                                      fontSize: "14px",
+                                      border: "1px solid #ddd",
+                                      borderRadius: "4px",
+                                      backgroundColor: "white",
+                                    }}
+                                  >
+                                    <option>Morocco</option>
+                                    <option>France</option>
+                                    <option>Spain</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="payment-method-types payments-cards-types">
+                      </div>
+
+                         <div className="payment-method-types payments-cards-types">
                           <div className="row">
                             <div className="col-lg-7">
-                              <ul>
+                              {/* <ul>
                                 <li>
                                   <label className="payment_custom_check">
                                     <input
@@ -265,116 +456,27 @@ const BookingPayment = () => {
                                     </span>
                                   </label>
                                 </li>
-                                <li>
-                                  <label className="payment_custom_check">
-                                    <input
-                                      type="radio"
-                                      name="payment_card"
-                                      id="add_new_card"
-                                    />
-                                    <span className="payment_checkmark">
-                                      <span className="checked-title">
-                                        Add New Card
-                                      </span>
-                                    </span>
-                                  </label>
-                                </li>
-                              </ul>
-                            </div>
-                          </div>
-                          <div className="add-new-cards" id="card-hide">
-                            <h5 className="title-head">Add new Card</h5>
-                            <div className="row">
-                              <div className="col-md-6">
-                                <div className="input-block">
-                                  <label className="form-label">
-                                    Card Number{" "}
-                                    <span className="text-danger"> *</span>
-                                  </label>
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Enter Card Number"
-                                  />
-                                </div>
-                              </div>
-                              <div className="col-md-6">
-                                <div className="input-block">
-                                  <label className="form-label">
-                                    Name on Card{" "}
-                                    <span className="text-danger"> *</span>
-                                  </label>
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Enter name on card"
-                                  />
-                                </div>
-                              </div>
-                              <div className="col-md-6">
-                                <div className="input-block">
-                                  <label className="form-label">
-                                    CVV <span className="text-danger"> *</span>
-                                  </label>
-                                  <div className="group-img">
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      placeholder="Enter CVV Number"
-                                    />
-                                    <span className="input-cal-icon">
-                                      <i className="bx bx-lock" />
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col-md-6">
-                                <div className="input-block date-widget">
-                                  <label className="form-label">
-                                    Expiry Date{" "}
-                                    <span className="text-danger"> *</span>
-                                  </label>
-                                  <div className="group-img">
-                                    <input
-                                      type="text"
-                                      className="form-control datetimepicker"
-                                      placeholder="Choose Date"
-                                    />
-                                    <span className="input-cal-icon">
-                                      <i className="bx bx-calendar" />
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col-md-12">
-                                <div className="input-block m-0">
-                                  <label className="custom_check d-inline-flex location-check m-0">
-                                    <span>
-                                      Save this account for future transaction
-                                    </span>
-                                    <input type="checkbox" name="remeber" />
-                                    <span className="checkmark" />
-                                  </label>
-                                </div>
-                              </div>
+                              </ul> */}
                             </div>
                           </div>
                         </div>
-                      </div>
                     </div>
+
+                    {/* Navigation Buttons */}
                     <div className="booking-info-btns d-flex justify-content-end">
                       <Link
                         to={routes.bookingDetail}
                         className="btn btn-secondary"
                       >
-                        Back to billing info
+                        <i className="bx bx-left-arrow-alt me-4"></i>
+                          Back
                       </Link>
                       <button
-                        onClick={handlePayment} 
+                        onClick={handlePayment}
                         className="btn btn-primary continue-book-btn"
                         type="button"
                       >
-                        Pay {reservationData.totalPrice} &amp; Place Reservation
+                        Confirm Booking
                       </button>
                     </div>
                   </form>
