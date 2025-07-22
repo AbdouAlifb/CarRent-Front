@@ -1,173 +1,303 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { all_routes } from "../router/all_routes";
-import AOS from 'aos';
-import 'aos/dist/aos.css';
+import AOS from "aos";
+import "aos/dist/aos.css";
 import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
+import { useLanguage } from "../../core/context/LanguageContext";
 
 const Footer = () => {
+  const { selectedLanguage } = useLanguage();
   const routes = all_routes;
+
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 992);
+
   AOS.init();
   useEffect(() => {
     AOS.init({
       duration: 1000,
     });
   }, []);
+
   const handleScroll = () => {
     AOS.refresh();
   };
+
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener("scroll", handleScroll);
     };
   }, []);
 
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 992);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const getLanguageDisplay = () => {
+    switch (selectedLanguage) {
+      case "en":
+        return "English (US)";
+      case "fr":
+        return "Français";
+      default:
+        return "English (US)";
+    }
+  };
+
   return (
     <>
-        {/* Footer */}
-        <footer className="footer">	
-        {/* Footer Top */}	
-        <div className="footer-top aos" data-aos="fade-down">
-          <div className="container">
-            <div className="row">
-              <div className="col-lg-7">
-                <div className="row">
-                  <div className="col-lg-4 col-md-6">
-                    {/* Footer Widget */}
-                    <div className="footer-widget footer-menu">
-                      <h5 className="footer-title">Main Links</h5>
-                      <ul>
-                        <li>
-                          <Link to={routes.aboutUs}>Abous Our Company</Link>
-                        </li>
-                        <li>
-                          <Link to="/contact-us">Contact Us</Link>
-                        </li>
-                        <li>
-                          <Link to="/blog/blog-list">Our Blogs</Link>
-                        </li>				
-                      </ul>
-                    </div>
-                    {/* /Footer Widget */}
-                  </div>
-                  <div className="col-lg-4 col-md-6">
-                    {/* Footer Widget */}
-                    <div className="footer-widget footer-menu">
-                      <h5 className="footer-title">Vehicles </h5>
-                      <ul>
-                        <li>
-                          <Link to="/listings/listing-grid">All  Vehicles</Link>
-                        </li>
-                        <li>
-                          <Link to="/listings/listing-grid">Vehicule Grid</Link>
-                        </li>
-                        <li>
-                          <Link to="/listings/listing-list">Vehicule List</Link>
-                        </li>
-                      </ul>
-                    </div>
-                    {/* /Footer Widget */}
-                  </div>
-                  <div className="col-lg-4 col-md-6">
-                    {/* Footer Widget */}
-                    <div className="footer-widget footer-menu">
-                      <h5 className="footer-title">Quick links</h5>
-                      <ul>
-                        <li>
-                          <Link to="/user/user-wishlist">My WishList</Link>
-                        </li>
-                        <li>
-                          <Link to="/user/user-reviews">My Reviews</Link>
-                        </li>
-                        <li>
-                          <Link to="/user/user-bookings">My Bookings</Link>
-                        </li>
-                      </ul>
-                    </div>
-                    {/* /Footer Widget */}
-                  </div>
-                </div>
+      {/* Mobile Footer */}
+      {isMobile && <div style={{ height: '80px' }}></div>}
+      {isMobile && (
+        <div className="mobile-footer-nav">
+          <div className="mobile-nav-item">
+            <Link to="/" className="mobile-nav-link">
+              <i className="bx bx-search"></i>
+              <span>Explore</span>
+            </Link>
+          </div>
+
+          <div className="mobile-nav-item mobile-nav-center">
+            <Link to="/" className="mobile-nav-link mobile-nav-home">
+              <div className="mobile-nav-item">
+                <ImageWithBasePath
+                  src="assets/img/logo/Cardnd-logo-Black.png"
+                  alt="CARDND"
+                  className="mobile-nav-logo"
+                />
               </div>
-              <div className="col-lg-5">
-                <div className="footer-contact footer-widget">
-                  <h5 className="footer-title">Contact Info</h5>
-                  <div className="footer-contact-info">									
-                    <div className="footer-address">											
-                      <span><i className="feather icon-phone-call" /></span>
-                      <div className="addr-info">
-                        <Link to="tel:+1(888)7601940">+ 212 708-129950</Link>
-                      </div>
-                    </div>
-                    <div className="footer-address">
-                      <span><i className="feather icon-mail" /></span>
-                      <div className="addr-info">
-                        <Link to="mailto:contact@openlluna.com">contact@openlluna.com</Link>
-                      </div>
-                    </div>
-                    <div className="update-form">
-                      <form action="#">
-                        <span><i className="feather icon-mail" /></span> 
-                        <input type="email" className="form-control" placeholder="Enter You Email Here" />
-                        <button type="submit" className="btn btn-subscribe"><span><i className="feather icon-send" /></span></button>
-                      </form>
-                    </div>
-                  </div>								
-                  <div className="footer-social-widget">
-                    <ul className="nav-social">
+            </Link>
+          </div>
+
+          <div className="mobile-nav-item">
+            <Link to="/signup" className="mobile-nav-link">
+              <i className="bx bx-user"></i>
+              <span>Account</span>
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Footer : desktop version */}
+      {!isMobile && (
+        <footer className="footer footer-light">
+          {/* Footer Top */}
+          <div className="footer-top aos" data-aos="fade-down">
+            <div className="container">
+              <div className="row">
+                <div className="col-lg-3 col-md-6">
+                  {/* first line*/}
+                  <div className="footer-widget footer-menu">
+                    <h5 className="footer-title">Explore</h5>
+                    <ul>
                       <li>
-                        <Link to="#"><i className="fa-brands fa-facebook-f fa-facebook fi-icon" /></Link>
+                        <Link to="/listings/listing-list">Search Cars</Link>
                       </li>
                       <li>
-                        <Link to="#"><i className="fab fa-instagram fi-icon" /></Link>
+                        <Link to={routes.aboutUs}>Cities We Serve</Link>
                       </li>
                       <li>
-                        <Link to="#"><i className="fab fa-twitter fi-icon" /> </Link>
+                        <Link to={routes.aboutUs}>
+                          Pricing & Insurance Info
+                        </Link>
                       </li>
                       <li>
-                        <Link to="#"><i className="fab fa-linkedin fi-icon" /></Link>
+                        <Link to={routes.aboutUs}>Why Cardnd?</Link>
                       </li>
                     </ul>
                   </div>
                 </div>
-              </div>
-            </div>					
-          </div>
-        </div>
-        {/* /Footer Top */}
-        {/* Footer Bottom */}
-        <div className="footer-bottom">
-          <div className="container">
-            {/* Copyright */}
-            <div className="copyright">
-              <div className="row align-items-center">
-                <div className="col-md-6">
-                  <div className="copyright-text">
-                    <p>© 2025 CARDND  All Rights Reserved Made by <a href="https://openlluna.com/"  target="_blank" rel="noopener noreferrer">OPEN LLUNA</a>.</p>
+
+                <div className="col-lg-3 col-md-6">
+                  {/* second  line */}
+                  <div className="footer-widget footer-menu">
+                    <h5 className="footer-title">Partners</h5>
+                    <ul>
+                      <li>
+                        <Link to="/join-us">List Your Car</Link>
+                      </li>
+                      <li>
+                        <Link to="/join-us">Agency Dashboard</Link>
+                      </li>
+                      <li>
+                        <Link to="/join-us">How It Works</Link>
+                      </li>
+                      <li>
+                        <Link to="/join-us">Revenue Calculator</Link>
+                      </li>
+                    </ul>
                   </div>
                 </div>
-                <div className="col-md-6">
-                  {/* Copyright Menu */}
-                  <div className="copyright-menu">
-                    <div className="vistors-details">
-                      <ul className="d-flex">											
-                        <li><Link to="#"><ImageWithBasePath className="img-fluid" src="assets/img/icons/paypal.svg" alt="Paypal" /></Link></li>											
-                        <li><Link to="#"><ImageWithBasePath className="img-fluid" src="assets/img/icons/visa.svg" alt="Visa" /></Link></li>
-                        <li><Link to="#"><ImageWithBasePath className="img-fluid" src="assets/img/icons/master.svg" alt="Master" /></Link></li>
-                        <li><Link to="#"><ImageWithBasePath className="img-fluid" src="assets/img/icons/applegpay.svg" alt="applegpay" /></Link></li>
-                      </ul>										   								
+
+                <div className="col-lg-3 col-md-6">
+                  {/* third line */}
+                  <div className="footer-widget footer-menu">
+                    <h5 className="footer-title">Support</h5>
+                    <ul>
+                      <li>
+                        <Link to="/contact-us">Help Center</Link>
+                      </li>
+                      <li>
+                        <Link to="/contact-us">Contact Support</Link>
+                      </li>
+                      <li>
+                        <Link to="/contact-us">Terms & Conditions</Link>
+                      </li>
+                      <li>
+                        <Link to="/contact-us">Privacy Policy</Link>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="col-lg-3 col-md-6">
+                  <div className="footer-contact footer-widget">
+                    <h5 className="footer-title">Contact Infos</h5>
+                    <div className="footer-contact-info">
+                      <div className="footer-address">
+                        <span>
+                          <i className="feather icon-phone-call" />
+                        </span>
+                        <div className="addr-info">
+                          <Link to="tel:+212708129950">+ 212 708-129950</Link>
+                        </div>
+                      </div>
+                      <div className="footer-address">
+                        <span>
+                          <i className="feather icon-mail" />
+                        </span>
+                        <div className="addr-info">
+                          <Link to="mailto:contact@openlluna.com">
+                            contact@openlluna.com
+                          </Link>
+                        </div>
+                      </div>
+                      <div className="update-form">
+                        <form action="#">
+                          <span>
+                            <i className="feather icon-mail" />
+                          </span>
+                          <input
+                            type="email"
+                            className="form-control"
+                            placeholder="Enter You Email Here"
+                          />
+                          <button type="submit" className="btn btn-subscribe">
+                            <span>
+                              <i className="feather icon-send" />
+                            </span>
+                          </button>
+                        </form>
+                      </div>
                     </div>
                   </div>
-                  {/* /Copyright Menu */}
                 </div>
               </div>
             </div>
-            {/* /Copyright */}
           </div>
-        </div>
-        {/* /Footer Bottom */}			
-      </footer>
-      {/* /Footer */}
+
+          {/* Footer Bottom */}
+          <div className="footer-bottom">
+            <div className="container">
+              {/* Copyright */}
+              <div className="copyright">
+                <div className="row align-items-center">
+                  <div className="col-md-6">
+                    <div className="copyright-text">
+                      <p>
+                        © 2025 CARDND All Rights Reserved Made by{" "}
+                        <a
+                          href="https://openlluna.com/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          OPEN LLUNA
+                        </a>
+                        .
+                      </p>
+                    </div>
+                  </div>
+                  <div className="col-md-6">
+                    <div className="copyright-menu">
+                      <div className="vistors-details">
+                        {/* Payment Icons */}
+                        <ul className="d-flex payment-icons">
+                          <li>
+                            <Link to="#">
+                              <ImageWithBasePath
+                                className="img-fluid"
+                                src="assets/img/icons/paypal.svg"
+                                alt="Paypal"
+                              />
+                            </Link>
+                          </li>
+                          <li>
+                            <Link to="#">
+                              <ImageWithBasePath
+                                className="img-fluid"
+                                src="assets/img/icons/master.svg"
+                                alt="Master"
+                              />
+                            </Link>
+                          </li>
+                          <li>
+                            <Link to="#">
+                              <ImageWithBasePath
+                                className="img-fluid"
+                                src="assets/img/icons/visa.svg"
+                                alt="Visa"
+                              />
+                            </Link>
+                          </li>
+                        </ul>
+                        {/* Language Display */}
+                        <div className="language-display">
+                          <i
+                            className="fas fa-globe"
+                            style={{ marginRight: "8px", fontSize: "14px" }}
+                          ></i>
+                          <span>{getLanguageDisplay()}</span>
+                        </div>
+
+                        {/* Currency Display */}
+                        <div className="currency-display">
+                          <span>MAD</span>
+                        </div>
+                        {/* Social Icons */}
+                        <div className="footer-social-widget">
+                          <ul className="nav-social">
+                            <li>
+                              <Link to="#" className="simple-social-icon">
+                                <i className="bx bxl-facebook" />
+                              </Link>
+                            </li>
+                            <li>
+                              <Link to="#" className="simple-social-icon">
+                                <i className="bx bxl-twitter" />
+                              </Link>
+                            </li>
+                            <li>
+                              <Link to="#" className="simple-social-icon">
+                                <i className="bx bxl-instagram" />
+                              </Link>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </footer>
+      )}
     </>
   );
 };
