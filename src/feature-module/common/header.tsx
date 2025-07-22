@@ -2,8 +2,8 @@ import React, {  useEffect } from "react"; //useState
 import { Link } from "react-router-dom"; //useLocation
 import { all_routes } from "../router/all_routes";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
-import { useDispatch, useSelector } from "react-redux";
-import { set_is_mobile_sidebar } from "../../core/data/redux/action";
+// import { useDispatch, useSelector } from "react-redux";
+// import { set_is_mobile_sidebar } from "../../core/data/redux/action";
 import { useAuth } from "../../core/context/AuthContext";
 import axios from 'axios';
 import BASE_URL from '../../config';
@@ -16,33 +16,11 @@ const Header = () => {
 
   const { translations, selectedLanguage, setSelectedLanguage } = useLanguage();
 
-
-
-  const dispatch = useDispatch();
-
-  const mobileSidebar = useSelector((state: any) => state.mobileSidebar);
-
-  const handleClick = () => {
-    dispatch(set_is_mobile_sidebar(!mobileSidebar));
-  };
-
      const toggleSearchVisibility = () => {
     setIsSearchVisible(!isSearchVisible);
   };
 
-  // const [mobileSubmenu, setMobileSubmenu] = useState(false);
-
-  // const mobileSubmenus = () => {
-  //   setMobileSubmenu(!mobileSubmenu);
-  // };
-
-  // const [activeMenu, setActiveMenu] = useState("");
-
-  // const handleMenuClick = (menuName) => {
-  //   setActiveMenu(menuName);
-  //   mobileSubmenus(); // Call the function if needed
-  // };
-
+ 
   // Destructure the authentication state and methods
   const { isAuthenticated, client, logout } = useAuth();
 
@@ -74,13 +52,13 @@ const Header = () => {
         <div className="container-fluid">
           <nav className="navbar navbar-expand-lg header-nav">
             <div className="navbar-header">
-              <Link id="mobile_btn" to="#" onClick={handleClick}>
+              {/* <Link id="mobile_btn" to="#" onClick={handleClick}>
                 <span className="bar-icon">
                   <span />
                   <span />
                   <span />
                 </span>
-              </Link>
+              </Link> */}
               <Link to={routes.homeOne} className="navbar-brand logo">
                 <ImageWithBasePath
                   src="assets/img/logon.svg"
@@ -96,180 +74,7 @@ const Header = () => {
                 />
               </Link>
             </div>
-            <div className="main-menu-wrapper">
-              <div className="menu-header">
-              <Link to={routes.homeOne} className="menu-logo">
-                <ImageWithBasePath
-                  src="assets/img/logo.png"
-                  className="img-fluid"
-                  alt="Logo"
-                  style={{ height: '40px', maxHeight: '50px', width : "100px",  objectFit: 'contain' }}
-                />
-              </Link>
 
-                <Link
-                  id="menu_close"
-                  className="menu-close "
-                  
-                  to="#"
-                  onClick={handleClick}
-                >
-                  {" "}
-                  <i className="fas fa-times" />
-                </Link>
-              </div>
-              <ul className="main-nav">
-                {/* <li
-                  // className={`has-submenu ${location.pathname.includes("") ? "active" : ""}`}
-                  className={`has-submenu ${activeMenu === "Home" ? "active" : ""}`}
-                >
-                  <Link to={routes.homeOne} onClick={handleMenuClick}>
-                    {translations.nav.home}
-
-                  </Link>
-
-                </li> */}
-                {/* <li
-                  className={`has-submenu ${location.pathname.includes("listing") ? "active" : ""}`}
-                >
-                  <Link to={routes.listingGrid}>
-                    Listings  <i className="fas fa-chevron-down" />
-                  </Link>
-                  
-                </li> */}
-               {/* <li
-  className={`has-submenu d-none d-lg-flex ${location.pathname.includes("listing") ? "active" : ""}`}
->
-  <Link to="#">
-    {translations.nav.listings} <i className="fas fa-chevron-down" />
-  </Link>
-  <ul className="submenu">
-    <li
-      className={
-        location.pathname.includes(routes.listingGrid)
-          ? "active"
-          : ""
-      }
-    >
-      <Link to={routes.listingGrid}>{translations.nav.allListings} </Link>
-    </li>
-    {categories.map((category) => (
-      <li key={category.id}>
-        <Link to={`${routes.listingGrid}/${category.slug}`}>{category?.name}</Link>
-      </li>
-    ))}
-  </ul>
-</li> */}
-{/* <li className={`has-submenu d-lg-none ${location.pathname.includes("listing") ? "active" : ""}`}>
-  <a
-    href="#"
-    onClick={(e) => {
-      e.preventDefault(); // Prevent default link behavior
-      setActiveMenu(activeMenu === "listings" ? "" : "listings"); // Toggle submenu
-    }}
-  >
-    {translations.nav.listings} <i className="fas fa-chevron-down" />
-  </a>
-  {activeMenu === "listings" && (
-    <ul className="submenu">
-      <li>
-        <Link to={routes.listingGrid}>{translations.nav.allListings}</Link>
-      </li>
-      {categories.map((category) => (
-        <li key={category.id}>
-          <Link to={`${routes.listingGrid}/${category.slug}`}>{category?.name}</Link>
-        </li>
-      ))}
-    </ul>
-  )}
-</li> */}
-
-                {/* <li
-                  className={`has-submenu ${location.pathname.includes("pages") ? "active" : ""}`}
-                >
-                  <Link to={routes.aboutUs}>
-                    {translations.nav.aboutUs}
-                  </Link>
-
-                </li>
-                <li
-                  className={location.pathname.includes(routes.becamePartner) ? "active" : ""}
-                >
-                  <Link to={routes.becamePartner}>
-                    {translations.nav.becamePartner}
-                  </Link>
-                </li>
-
-
-                <li
-                  className={`has-submenu ${location.pathname.includes("blog") ? "active" : ""}`}
-                >
-                  <Link to={routes.blogList}>
-                    {translations.nav.blog}
-
-                  </Link>
-
-                </li>
-                <li
-                  className={
-                    location.pathname.includes(routes.contactUs) ? "active" : ""
-                  }
-                >
-                  <Link to={routes.contactUs}>{translations.nav.contact} </Link>
-                </li> */
-                
-                }
-                
-                
-
-                {!isAuthenticated && (
-                  <>
-                    <li className="login-link d-lg-none">
-                      <Link to={routes.register}>{translations.nav.signUp}</Link>
-                    </li>
-                    <li className="login-link d-lg-none">
-                      <Link to={routes.login}>{translations.nav.signIn}</Link>
-                    </li>
-                  </>
-                )}
-
-                {isAuthenticated && (
-                  
-                    <ul className="main-nav">
-                      {/* Wishlist */}
-                      <li className="has-submenu d-lg-none">
-                        <Link to="/user/user-wishlist" onClick={handleClick}>
-                          <i className="fa-solid fa-heart me-2"></i>{translations.nav.wishlist}
-                        </Link>
-                      </li>
-
-                      {/* Messages */}
-                      <li className="has-submenu d-lg-none">
-                        <Link to="/user/user-messages" onClick={handleClick}>
-                          <i className="fa-solid fa-envelope me-2"></i>{translations.nav.messages}
-                        </Link>
-                      </li>
-
-                      {/* Logout */}
-                      <li className="has-submenu d-lg-none">
-                        <Link
-                          to="#"
-                          onClick={() => {
-                            handleLogout();
-                            handleClick(); // Close sidebar after logout
-                          }}
-                          style={{ textDecoration: "none" }}
-                        >
-                          <i className="fa-solid fa-sign-out-alt me-2"></i>{translations.nav.logout}
-                        </Link>
-                      </li>
-                    </ul>
-                  )}
-
-
-               
-              </ul>
-            </div>
 
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
 
@@ -417,7 +222,6 @@ const Header = () => {
         {/* Search Navigation Section */}
         <div className="search-nav-wrapper">
           <SearchNav 
-            isVisible={!mobileSidebar}
             toggleSearchVisibility={toggleSearchVisibility}
           />
         </div>

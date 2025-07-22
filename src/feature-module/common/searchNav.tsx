@@ -8,11 +8,10 @@ import "../../style/stylesheet/searchNav.css";
 import { useLanguage } from "../../core/context/LanguageContext";
 
 interface SearchNavProps {
-  isVisible: boolean;
   toggleSearchVisibility: () => void;
 }
 
-const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
+const SearchNav: React.FC<SearchNavProps> = () => {
   const { translations } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
@@ -150,12 +149,8 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
     return time || "12:00";
   };
 
-  if (!isVisible) {
-    return null;
-  }
-
   // Mobile button view
-  if (isMobile && !showMobileModal && isVisible) {
+  if (isMobile && !showMobileModal ) {
     return (
       <div className={`search-nav-container ${isScrolled ? "shrink" : ""}`}>
         <div className="search-nav-form">
@@ -177,7 +172,7 @@ const SearchNav: React.FC<SearchNavProps> = ({ isVisible }) => {
   }
 
   // Mobile modal view
-  if (isMobile && showMobileModal && isVisible) {
+  if (isMobile && showMobileModal) {
     return (
       <div className="mobile-search-modal">
         <div className="mobile-search-modal-content">

@@ -76,7 +76,7 @@ const Footer = () => {
           </div>
 
           <div className="mobile-nav-item">
-            <Link to="/signup" className="mobile-nav-link">
+            <Link  to={routes.register} className="mobile-nav-link">
               <i className="bx bx-user"></i>
               <span>Account</span>
             </Link>
