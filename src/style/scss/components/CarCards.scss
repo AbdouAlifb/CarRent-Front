@@ -1,0 +1,438 @@
+.car-cards-section {
+  padding: 25px 0 50px 0;
+  background-color: white;
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+}
+
+.car-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  
+  // 6 cards per row on extra large screens
+  @media (min-width: 1400px) {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  
+  // 5 cards per row on large desktop
+  @media (min-width: 1200px) and (max-width: 1399px) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  
+  // 4 cards per row on desktop
+  @media (min-width: 992px) and (max-width: 1199px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  
+  // 3 cards per row on tablets
+  @media (min-width: 768px) and (max-width: 991px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  
+  // 2 cards per row on mobile
+  @media (min-width: 576px) and (max-width: 767px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  
+  // 1 card per row on small mobile
+  @media (max-width: 575px) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.card {
+  background: white;
+  border : 2px solid #f4f5f5 !important;
+  border-radius: 30px !important; 
+  padding: 7px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);  transition: all 0.3s ease;
+  position: relative;;
+  margin-bottom: 40px; 
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+  }
+
+  // Header Section
+  &__header {
+    margin-bottom: 12px; 
+  }
+
+  &__brand-info {
+    
+  }
+
+  &__brand {
+    font-size: 16px; 
+    font-weight: 700;
+    color: #333;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  &__category {
+    font-size: 12px; 
+    color: #888;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  // Image Section
+  &__image-container {
+    margin-top: -20px;
+    margin-bottom: 55px;
+    text-align: center;
+    height: 80px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    a {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .carimage {
+      width: 100%;
+      height: 200%;
+      object-fit: contain;
+      max-width: 200px;
+    }
+  }
+
+  &__no-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: #f8f9fa;
+    border-radius: 8px;
+    color: #999;
+    font-size: 12px;
+  }
+
+  &__discount-price{
+    background: #f4f5f5;
+    width: fit-content;
+    border-radius: 12px;
+    z-index: 100 !important;
+    padding: 0px 4px;
+   
+  }
+
+  // Discount Section
+  &__discount {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  &__discount-badge {
+    background: #065a2b;
+    color: white;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-size: 8px;
+    font-weight: 500;
+  }
+
+  &__discount-text {
+    text-decoration: line-through;
+    font-size: 7px; 
+    color: #666;
+    font-weight: 500;
+  }
+
+  // Price Section 
+  &__price {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 8px; 
+  }
+
+  &__amount {
+    font-size: 15px; 
+    font-weight: 500;
+    color: #333;
+  }
+
+  &__period {
+    font-size: 11px; 
+    color: #666;
+    font-weight: 400;
+  }
+
+  // Specifications Section
+&__specs {
+  display: flex;
+  align-items: center;
+  justify-content: center; 
+  padding: 4px 0;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+&__spec {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+
+  img {
+    width: 14px;
+    height: 14px;
+    opacity: 0.7;
+    display: block;
+  }
+
+  span {
+    font-size: 11px;
+    font-weight: 500;
+    color: #666;
+    line-height: 1;
+  }
+}
+
+  // Reserve Button
+.card__button-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+  
+  &__reserve-btn {
+    justify-content: center;
+    width: 80%;
+    background: #065a2b;
+    color: white;
+    border: none;
+    padding: 8px 16px; 
+    border-radius: 12px; 
+    font-size: 13px; 
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 0; 
+    
+    &:hover {
+      background: #20BF8B;
+      transform: translateY(-1px);
+    }
+    
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  // Footer Section
+  &__footer {
+    position: absolute;
+    bottom: -28px; 
+    left: 16px;
+    right: 16px;
+    display: flex;
+     justify-content: center; 
+    align-items: center;
+    font-size: 9px;
+    color: #666;
+    background: transparent;
+    padding: 0;
+    white-space: nowrap;
+
+    .card__total {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+
+      .card__original-total {
+        text-decoration: line-through;
+        color: #999;
+        font-size: 10px;
+      }
+
+      .card__discounted-total {
+        font-weight: 500;
+        color: #000;
+        font-size: 10px;
+      }
+
+      .card__total-period {
+        color: #666;
+        font-size: 10px;
+      }
+    }
+
+    .card__rating {
+    margin-left: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      i {
+        color: #000;
+        font-size: 11px;
+      }
+
+      span {
+        color: #000;
+        font-weight: 500;
+        font-size: 10px;
+      }
+    }
+  }
+}
+
+// No results styling
+.no-results {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+  
+  p {
+    margin: 0 0 8px 0;
+    font-size: 16px;
+    
+    &:first-child {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+    }
+  }
+}
+
+// Mobile Responsive Adjustments
+@media (max-width: 768px) {
+  .card {
+    padding: 10px; 
+    margin-bottom: 35px; 
+    border-radius: 20px; 
+    
+    &__brand {
+      font-size: 14px;
+    }
+    
+    &__amount {
+      font-size: 16px;
+    }
+    
+    &__image-container {
+      height: 70px;
+    }
+    
+    &__reserve-btn {
+      padding: 6px 12px;
+      font-size: 12px; 
+    }
+    
+    &__spec {
+      img {
+        width: 12px; 
+        height: 12px; 
+      }
+      
+      span {
+        font-size: 10px; 
+      }
+    }
+
+    &__footer {
+      bottom: -30px; 
+      left: 10px;
+      right: 10px;
+      font-size: 10px; 
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .car-cards-grid {
+    padding: 0 10px;
+    gap: 12px;
+  }
+  
+  .card {
+    padding: 8px; 
+    border-radius: 16px; 
+    margin-bottom: 30px; 
+    
+    &__brand {
+      font-size: 13px; 
+    }
+    
+    &__amount {
+      font-size: 15px; 
+    }
+    
+    &__image-container {
+      height: 60px; 
+    }
+    
+    &__specs {
+      padding: 4px 0; 
+    }
+    
+    &__footer {
+      font-size: 9px; 
+      bottom: -25px; 
+      left: 8px;
+      right: 8px;
+    }
+  }
+}
+
+@media (min-width: 1400px) {
+  .card {
+    padding: 10px; 
+    border-radius: 20px; 
+    margin-bottom: 35px;
+    
+    &__brand {
+      font-size: 14px; 
+    }
+    
+    &__category {
+      font-size: 11px; 
+    }
+    
+    &__amount {
+      font-size: 16px; 
+    }
+    
+    &__image-container {
+      height: 70px; 
+    }
+    
+    &__reserve-btn {
+      padding: 6px 10px; 
+      font-size: 12px; 
+    }
+    
+    &__spec {
+      img {
+        width: 12px; 
+        height: 12px; 
+      }
+      
+      span {
+        font-size: 10px; 
+      }
+    }
+    
+    &__footer {
+      font-size: 10px; 
+      bottom: -30px; 
+      left: 10px;
+      right: 10px;
+    }
+  }
+}
