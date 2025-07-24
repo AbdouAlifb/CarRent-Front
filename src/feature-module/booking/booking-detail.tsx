@@ -31,6 +31,15 @@ const BookingDetail = () => {
     }
   }, [isAuthenticated, client, setReservationData]);
 
+   useEffect(() => {
+    if (!reservationData.country) {
+      setReservationData((prev) => ({
+        ...prev,
+        country: country[0], 
+      }));
+    }
+  }, [reservationData.country, setReservationData]);
+
   const validateFields = () => {
     const {
       firstName,
