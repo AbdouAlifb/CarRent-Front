@@ -66,11 +66,11 @@ const Footer = () => {
           <div className="mobile-nav-item mobile-nav-center">
             <Link to="/" className="mobile-nav-link mobile-nav-home">
               <div className="mobile-nav-item">
-                <ImageWithBasePath
-                  src="assets/img/logo/Cardnd-logo-Black.png"
-                  alt="CARDND"
-                  className="mobile-nav-logo"
-                />
+                <img 
+  src="/assets/img/logo/Cardnd-logo-Black.png" 
+  alt="CARDND"
+  className="mobile-nav-logo"
+/>
               </div>
             </Link>
           </div>
