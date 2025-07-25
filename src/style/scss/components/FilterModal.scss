@@ -1,0 +1,504 @@
+.filter-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.filter-modal {
+  background: white;
+  border-radius: 30px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.filter-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 24px;
+  border-bottom: 1px solid #e5e7eb;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #6b7280;
+    padding: 4px;
+    border-radius: 4px;
+    
+    &:hover {
+      background-color: #f3f4f6;
+      color: #374151;
+    }
+  }
+}
+
+.filter-modal-content {
+  flex: 1;
+  padding: 0 24px;
+  overflow-y: auto;
+  
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 2px;
+  }
+}
+
+.filter-section {
+  padding: 24px 0;
+  border-bottom: 1px solid #f3f4f6;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  h4 {
+    margin: 0 0 16px 0;
+    font-size: 17px;
+    font-weight: 400;
+    color: #1f2937;
+  }
+}
+
+// Transmission
+.transmission-options {
+  display: flex;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+}
+
+.transmission-btn {
+  flex: 1;
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  color: #000000;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+
+  &.with-divider {
+    border-left: 1px solid #e5e7eb;
+  }
+
+  &:hover {
+    background-color: #f9fafb;
+  }
+
+  &.active {
+    border: 1px solid #000;
+    border-radius: 10px;
+    margin: 4px;
+  }
+}
+
+// Price Range
+.price-subtitle {
+  font-size: 12px;
+  color: #6b7280;
+  margin: -8px 0 16px 0;
+}
+
+.price-range-container {
+  .price-range-visual {
+    margin-bottom: 20px;
+  }
+
+  .price-histogram {
+    height: 60px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #f9fafb;
+    padding: 8px;
+  }
+
+  .histogram-bars {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    gap: 1px;
+  }
+
+  .histogram-bar {
+    flex: 1;
+    background: linear-gradient(to top, #000000, #666);
+    border-radius: 1px;
+    min-height: 10%;
+  }
+
+  .price-inputs {
+    display: flex;
+    justify-content: space-between;
+
+  }
+
+  .price-input-group {
+    label {
+      display: block;
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 4px;
+      margin-left: 10px;
+      font-weight: 500;
+    }
+
+    input {
+      width: 85%;
+      padding: 8px 0px 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 30px;
+      font-size: 14px;
+      
+    }
+  }
+}
+
+// Fuel Type
+.fuel-type-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.fuel-btn {
+  white-space: nowrap;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  background: white;
+  color: #374151;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+
+  &:hover {
+    border-color: #065a2b;
+    background-color: #f8fafc;
+  }
+
+  &.active {
+    border-color: #000000;
+  }
+}
+
+
+// Vehicle Categories
+.vehicle-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.category-btn {
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  background: white;
+  color: #374151;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  
+  &:hover {
+    border-color: #065a2b;
+    background-color: #f8fafc;
+  }
+  
+  &.active {
+    border-color: #000000;
+  }
+}
+
+// Seats Range
+.seats-range-container {
+  .seats-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 0 8px;
+    
+    .seat-label {
+      font-size: 12px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+  }
+  
+  .seats-slider-wrapper {
+    position: relative;
+    padding: 0 8px;
+  }
+  
+  .seats-slider {
+    width: 100%;
+    height: 2px;
+    background: #e5e7eb;
+    border-radius: 2px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    
+    &::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #065a2b;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    
+    &::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: #065a2b;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+  }
+  
+  .slider-track {
+    position: absolute;
+    top: 0;
+    left: 8px;
+    right: 8px;
+    height: 4px;
+    pointer-events: none;
+  }
+}
+
+// Footer
+.filter-modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-top: 1px solid #e5e7eb;
+  gap: 12px;
+
+  .clear-all-btn {
+    background: none;
+    border: none;
+    color: #6b7280;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    
+  }
+
+  .apply-filters-btn {
+    background-color: #000000;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background-color: #065a2b;
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 640px) {
+  .filter-modal {
+    margin: 10px;
+    max-height: calc(100vh - 20px);
+  }
+
+  .filter-modal-header {
+    padding: 16px 20px;
+  }
+
+  .filter-modal-content {
+    padding: 0 20px;
+  }
+
+  .filter-modal-footer {
+    padding: 16px 20px;
+    flex-direction: column;
+    
+    .clear-all-btn {
+      order: 2;
+    }
+    
+    .apply-filters-btn {
+      order: 1;
+      width: 100%;
+    }
+  }
+
+  .vehicle-types-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .vehicle-type-card {
+    width: 70px;
+    height: 70px;
+  }
+
+
+  .vehicle-categories-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .category-btn {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  .price-inputs {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 376px) {
+  .filter-modal-overlay {
+    padding: 8px;
+  }
+
+  .filter-modal {
+    margin: 0;
+    max-width: 100%;
+    max-height: calc(100vh - 16px);
+    border-radius: 20px;
+  }
+
+  .filter-modal-header {
+    padding: 12px 16px;
+    
+    h3 {
+      font-size: 15px;
+    }
+  }
+
+  .filter-modal-content {
+    padding: 0 16px;
+  }
+
+  .filter-section {
+    padding: 20px 0;
+    
+    h4 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+  }
+
+  .vehicle-types-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .vehicle-type-card {
+    width: 60px;
+    height: 60px;
+  }
+
+  .vehicle-label {
+    font-size: 11px;
+  }
+
+  .transmission-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .price-histogram {
+    height: 40px;
+    padding: 4px;
+  }
+
+  .price-input-group {
+    input {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    
+    label {
+      font-size: 11px;
+    }
+  }
+
+  .fuel-type-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .fuel-btn {
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+
+  .vehicle-categories-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+  }
+
+  .category-btn {
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+
+  .filter-modal-footer {
+    padding: 12px 16px;
+    
+    .apply-filters-btn {
+      padding: 10px 20px;
+      font-size: 13px;
+    }
+    
+    .clear-all-btn {
+      font-size: 13px;
+      padding: 6px 12px;
+    }
+  }
+}
