@@ -75,31 +75,30 @@ const CarCards: React.FC<CarCardsProps> = ({
                   />
                 </Link>
               </div>
-            
-            <div className="card__discount-price">
-{/* Discount */}
-              {/* {car.discount && ( */}
+
+              <div className="card__discount-price">
+                {/* Discount */}
+                {/* {car.discount && ( */}
                 <div className="card__discount">
                   <span className="card__discount-badge">-20%</span>
                   <span className="card__discount-text">
                     {`${car.pricePerDay} MAD /day`}
                   </span>
                 </div>
-              {/* )} */}
+                {/* )} */}
 
-              {/* Price */}
-              <div className="card__price">
-                <span className="card__amount">
-                  {/* {car.discount
+                {/* Price */}
+                <div className="card__price">
+                  <span className="card__amount">
+                    {/* {car.discount
                     ?  */}
                     {(car.pricePerDay * 0.8).toFixed(2)} MAD
                     {/* : `${car.pricePerDay} MAD`} */}
-                </span>
-                <span className="card__period">/day</span>
+                  </span>
+                  <span className="card__period">/day</span>
+                </div>
               </div>
 
-            </div>
-              
               {/* Specifications */}
               <div className="card__specs">
                 <div className="card__spec">
@@ -116,7 +115,7 @@ const CarCards: React.FC<CarCardsProps> = ({
                 <div className="card__spec">
                   <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
                   <span>
-                    {car.fuelType === "Petrol"
+                    {car.fuelType === "Gasoline"
                       ? "P"
                       : car.fuelType === "Diesel"
                         ? "D"
@@ -141,25 +140,25 @@ const CarCards: React.FC<CarCardsProps> = ({
               <div className="card__footer">
                 <div className="card__total">
                   {/* {car.discount && ( */}
-                    <span className="card__original-total">
-                      MAD{(car.pricePerDay * 3).toFixed(2)}
-                    </span>
+                  <span className="card__original-total">
+                    MAD{(car.pricePerDay * 3).toFixed(2)}
+                  </span>
                   {/* )} */}
                   <span
                     className={
-                    //   car.discount
-                    // ?
-                     "card__discounted-total"
-                        // : "card__total-amount"
+                      //   car.discount
+                      // ?
+                      "card__discounted-total"
+                      // : "card__total-amount"
                     }
                   >
                     MAD
                     {
-                    // car.discount
-                    //   ? 
+                      // car.discount
+                      //   ?
                       (car.pricePerDay * 0.8 * 3).toFixed(0)
-                    //   : car.pricePerDay * 3
-                      }
+                      //   : car.pricePerDay * 3
+                    }
                   </span>
                   <span className="card__total-period"> for 3 days</span>
                 </div>
@@ -200,6 +199,5 @@ const CarCards: React.FC<CarCardsProps> = ({
     </section>
   );
 };
-
 
 export default CarCards;
