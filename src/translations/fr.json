@@ -41,6 +41,7 @@
       "description": "Découvrez CarDND : une plateforme transparente et conviviale qui révolutionne la location de voitures."
     },
     "form": {
+    "Title" : "Bienvenue",
       "formTitle": "Rejoignez Notre Réseau",
       "managerNameLabel": "Nom du directeur de votre agence",
       "managerNamePlaceholder": "Entrez le nom du directeur",

@@ -84,8 +84,8 @@
       "title": "Join CarDND - Your Car Rental Revolution",
       "description": "Discover CarDND: A transparent, user-friendly platform revolutionizing car rentals."
     },
-
     "form": {
+      "Title" : "Welcome",
       "formTitle": "Join Our Network",
       "managerNameLabel": "Your Agency Manager Name",
       "managerNamePlaceholder": "Enter manager name",
