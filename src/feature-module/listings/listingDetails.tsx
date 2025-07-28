@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import Breadcrumbs from "../common/breadcrumbs";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
 import { Calendar } from "primereact/calendar";
@@ -290,8 +289,6 @@ if (!car) {
   return (
     <div className="main-wrapper">
       <ToastContainer />
-
-      <Breadcrumbs title= {car?.name} subtitle="Listings" />
       <>
         {/* Detail Page Head*/}
         <section className="product-detail-head">
