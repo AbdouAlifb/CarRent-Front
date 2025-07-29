@@ -11,8 +11,7 @@ import { useAuth } from "../../core/context/AuthContext";
 
 const BookingDetail = () => {
   const routes = all_routes;
-  const { reservationData, setReservationData } =
-    useContext(ReservationContext);
+  const { reservationData, setReservationData, resetReservationData } = useContext(ReservationContext);
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("card"); // 'card' or 'cash'
   console.log("client data ", client);
@@ -139,20 +138,21 @@ const BookingDetail = () => {
   };
 
   const handleConfirmAndPay = () => {
-    if (validateFields()) {
-      if (paymentType === "cash") {
-        // Handle cash payment - maybe navigate to confirmation page or show success message
-        toast.success("Booking confirmed! You'll pay cash on delivery.", {
-          position: "top-right",
-          autoClose: 3000,
-        });
-        // You might want to navigate to a confirmation page instead
-        // navigate(routes.bookingConfirmation);
-      } else {
-        navigate(routes.bookingPayment);
-      }
+  if (validateFields()) {
+    if (paymentType === "cash") {      
+      toast.success("Booking confirmed! You'll pay cash on delivery.", {
+        position: "top-right",
+        autoClose: 2000,
+        onClose: () => {
+          resetReservationData();
+          navigate(routes.homeOne);
+        }
+      });
+    } else {
+      navigate(routes.bookingPayment);
     }
-  };
+  }
+};
 
   const handleFirstNameChange = (value: string) => {
     setReservationData((prevData) => ({ ...prevData, firstName: value }));

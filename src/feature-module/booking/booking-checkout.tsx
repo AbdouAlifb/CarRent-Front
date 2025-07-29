@@ -29,20 +29,15 @@ const BookingCheckout = () => {
     );
   }
 
-  const { reservationData, setReservationData } = context;
+  const { reservationData, setReservationData, resetReservationData } = context;
 
+  // Reset and fetch new car data when carId changes
   useEffect(() => {
-    if (startDate && returnDate) {
-      setReservationData((prev) => ({
-        ...prev,
-        startDate: new Date(startDate),
-        returnDate: new Date(returnDate),
-      }));
-    }
-  }, [startDate, returnDate, setReservationData]);
-
-  useEffect(() => {
-    if (!reservationData.car) {
+    if (carId && (!reservationData.car || reservationData.car._id !== carId)) {
+      if (reservationData.car && reservationData.car._id !== carId) {
+        resetReservationData();
+      }
+      
       const fetchCarDetails = async () => {
         try {
           const response = await axios.get(
@@ -62,14 +57,51 @@ const BookingCheckout = () => {
         }
       };
 
-      if (carId) {
-        fetchCarDetails();
-      }
-    } else if (reservationData.car.agencyId && !reservationData.agency) {
+      fetchCarDetails();
+    }
+  }, [carId, reservationData.car, setReservationData, resetReservationData]);
+
+  useEffect(() => {
+    if (startDate && returnDate) {
+      setReservationData((prev) => ({
+        ...prev,
+        startDate: new Date(startDate),
+        returnDate: new Date(returnDate),
+      }));
+    }
+  }, [startDate, returnDate, setReservationData]);
+
+  useEffect(() => {
+    if (reservationData.car?.agencyId && !reservationData.agency) {
       fetchAgencyDetails(reservationData.car.agencyId);
     }
-  }, [carId, reservationData.car, setReservationData]);
+  }, [reservationData.car, reservationData.agency, setReservationData]);
 
+  //useEffect to calculate total price
+  useEffect(() => {
+    if (reservationData.startDate && reservationData.returnDate && reservationData.car) {
+      const startDate = new Date(reservationData.startDate);
+      const returnDate = new Date(reservationData.returnDate);
+      
+      const timeDifference = returnDate.getTime() - startDate.getTime();
+      const daysDifference = Math.ceil(timeDifference / (1000 * 3600 * 24));
+      
+      if (daysDifference > 0) {
+        const totalPrice = daysDifference * reservationData.car.pricePerDay;
+        setReservationData((prevData) => ({
+          ...prevData,
+          totalPrice: totalPrice,
+          numberOfDays: daysDifference,
+        }));
+      } else {
+        setReservationData((prevData) => ({
+          ...prevData,
+          totalPrice: 0,
+          numberOfDays: 0,
+        }));
+      }
+    }
+  }, [reservationData.startDate, reservationData.returnDate, reservationData.car, setReservationData]);
 
   const fetchAgencyDetails = async (agencyId) => {
     try {
@@ -196,6 +228,7 @@ const BookingCheckout = () => {
     setReservationData((prevData) => ({
       ...prevData,
       pickupTime: selected ? selected.value : null,
+      startTime: selected ? selected.value : null, 
     }));
   };
 
@@ -218,14 +251,26 @@ const BookingCheckout = () => {
 
   const getPickupLocation = () => {
     if (reservationData.rentalType === "pickup" && reservationData.agency) {
-      return `${reservationData.agency.address}, ${reservationData.agency.city}`;
+      return `${reservationData.agency.address}`;
     }
     return reservationData.car.city || "";
   };
 
+  // Helper function to get the number of days
+  const getNumberOfDays = () => {
+    if (reservationData.startDate && reservationData.returnDate) {
+      const startDate = new Date(reservationData.startDate);
+      const returnDate = new Date(reservationData.returnDate);
+      const timeDifference = returnDate.getTime() - startDate.getTime();
+      const daysDifference = Math.ceil(timeDifference / (1000 * 3600 * 24));
+      return daysDifference > 0 ? daysDifference : 1;
+    }
+    return 1;
+  };
+
   return (
     <ReservationContext.Provider
-      value={{ reservationData, setReservationData }}
+      value={{ reservationData, setReservationData, resetReservationData }}
     >
       <div>
         <ToastContainer />
@@ -326,7 +371,7 @@ const BookingCheckout = () => {
                               <li>
                                 <div className="rental-charge">
                                   <h6>
-                                    Rental Charges Rate <span> (1 day )</span>
+                                    Rental Charges Rate <span> ({getNumberOfDays()} day{getNumberOfDays() > 1 ? 's' : ''} )</span>
                                   </h6>
                                   <span className="text-danger">
                                     (This does not include fuel)
@@ -336,18 +381,54 @@ const BookingCheckout = () => {
                               </li>
                               <li className="total-rate">
                                 <h6>Subtotal</h6>
-                                <h5>{currentDailyPrice} MAD </h5>
+                                <h5>
+                                  {reservationData.totalPrice > 0
+                                    ? `${reservationData.totalPrice} MAD`
+                                    : `${currentDailyPrice} MAD`}
+                                </h5>
                               </li>
                             </ul>
                           </div>
                         </div>
                       </div>
+
+                      {/* <div className="booking-sidebar-card">
+                        <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
+                          <h5>Coupon</h5>
+                          <Link to="#" className="coupon-view">
+                            View Coupons
+                          </Link>
+                        </div>
+                        <div className="booking-sidebar-body">
+                          <form>
+                            <div className="d-flex align-items-center">
+                              <div className="form-custom flex-fill">
+                                <input
+                                  type="text"
+                                  className="form-control mb-0"
+                                  placeholder="Coupon code"
+                                />
+                              </div>
+                              <button
+                                type="submit"
+                                className="btn btn-secondary apply-coupon-btn d-flex align-items-center ms-2"
+                              >
+                                Apply
+                                <i className="feather icon-arrow-right ms-2" />
+                              </button>
+                            </div>
+                          </form>
+                        </div>
+                      </div> */}
+
                       <div className="total-rate-card">
                         <div className="vehicle-total-price">
                           <h5>Estimated Total</h5>
                           <span>
                             {reservationData.totalPrice > 0
-                              ? `${reservationData.totalPrice.toFixed(2)} MAD`
+                              ? `${reservationData.totalPrice} MAD`
+                              : reservationData.startDate && reservationData.returnDate
+                              ? "Calculating..."
                               : "Please select valid dates"}
                           </span>
                         </div>
@@ -485,6 +566,25 @@ const BookingCheckout = () => {
                               </div>
                             </div>
 
+                            {/*<div className="input-block m-0">
+                              <label className="custom_check d-inline-flex location-check">
+                                <span>Return to same location</span>
+                                <input
+                                  type="checkbox"
+                                  name="return_same_location"
+                                  checked={
+                                    reservationData.sameReturnLocation || false
+                                  }
+                                  onChange={(e) =>
+                                    handleSameReturnLocationChange(
+                                      e.target.checked
+                                    )
+                                  }
+                                />
+                                <span className="checkmark" />
+                              </label>
+                            </div> */}
+
                             {!reservationData.sameReturnLocation && (
                               <div className="form-custom">
                                 <label className="form-label">
@@ -537,12 +637,26 @@ const BookingCheckout = () => {
                                   placeholder={!reservationData.agency ? "Loading agency location..." : ""}
                                 />
                               </div>
-                              {reservationData.agency && (
-                                <small className="text-muted mt-1 d-block">
-                                  Agency: {reservationData.agency.agencyName}
-                                </small>
-                              )}
                             </div>
+
+                            {/* <div className="input-block m-0">
+                              <label className="custom_check d-inline-flex location-check">
+                                <span>Return to same location</span>
+                                <input
+                                  type="checkbox"
+                                  name="return_same_location"
+                                  checked={
+                                    reservationData.sameReturnLocation || false
+                                  }
+                                  onChange={(e) =>
+                                    handleSameReturnLocationChange(
+                                      e.target.checked
+                                    )
+                                  }
+                                />
+                                <span className="checkmark" />
+                              </label>
+                            </div> */}
 
                             {!reservationData.sameReturnLocation && (
                               <div className="form-custom">
@@ -629,7 +743,7 @@ const BookingCheckout = () => {
                                           ...provided,
                                           minHeight: "22px",
                                           border: "none",
-                                          background: "transparent",
+                                          background: "#ffffff",
                                           boxShadow: "none",
                                           cursor: "pointer",
                                           fontSize: "12px",
@@ -731,7 +845,7 @@ const BookingCheckout = () => {
                                           ...provided,
                                           minHeight: "22px",
                                           border: "none",
-                                          background: "transparent",
+                                          background: "#ffffff",
                                           boxShadow: "none",
                                           cursor: "pointer",
                                           fontSize: "12px",

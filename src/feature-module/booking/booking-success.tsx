@@ -1,6 +1,5 @@
 import React ,{useContext} from 'react'
 import ImageWithBasePath from '../../core/data/img/ImageWithBasePath'
-import Breadcrumbs from '../common/breadcrumbs'
 // import { Link } from "react-router-dom";
 // import { all_routes } from "../router/all_routes";
 import BASE_URL from '../../config';
@@ -75,8 +74,6 @@ const BookingSuccess = () => {
   return (
     <div >
       <ToastContainer/>
-
-      <Breadcrumbs title="Checkout" subtitle="Checkout" />
          {/* Booking Success */}
       <div className="booking-new-module" >
         <div className="container" >
