@@ -187,7 +187,7 @@ const BookingAddon = () => {
                         </ul>
                       </div>
                     </div>
-                    <div className="booking-sidebar-card">
+                    {/* <div className="booking-sidebar-card">
                       <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
                         <h5>Coupon</h5>
                         <Link to="#" className="coupon-view">
@@ -214,7 +214,7 @@ const BookingAddon = () => {
                           </div>
                         </form>
                       </div>
-                    </div>
+                    </div> */}
                     <div className="total-rate-card">
                       <div className="vehicle-total-price">
                         <h5>Estimated Total</h5>

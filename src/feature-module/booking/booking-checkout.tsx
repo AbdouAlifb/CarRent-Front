@@ -2,8 +2,6 @@ import React, { useEffect, useContext } from "react";
 
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Calendar } from "primereact/calendar";
-// import { TimePicker } from "antd";
-// import type { Dayjs } from "dayjs";
 import Select from "react-select";
 import { timeOptions } from "../../core/data/dest_time/dest_time";
 
@@ -50,10 +48,15 @@ const BookingCheckout = () => {
           const response = await axios.get(
             `${BASE_URL}/api/client/cars/${carId}`
           );
+
           setReservationData((prevData) => ({
             ...prevData,
             car: response.data,
           }));
+
+          if (response.data.agencyId) {
+            fetchAgencyDetails(response.data.agencyId);
+          }
         } catch (error) {
           console.error("Failed to fetch car details:", error);
         }
@@ -62,8 +65,26 @@ const BookingCheckout = () => {
       if (carId) {
         fetchCarDetails();
       }
+    } else if (reservationData.car.agencyId && !reservationData.agency) {
+      fetchAgencyDetails(reservationData.car.agencyId);
     }
   }, [carId, reservationData.car, setReservationData]);
+
+
+  const fetchAgencyDetails = async (agencyId) => {
+    try {
+      const response = await axios.get(
+        `${BASE_URL}/api/agencies/${agencyId}`
+      );
+      
+      setReservationData((prevData) => ({
+        ...prevData,
+        agency: response.data,
+      }));
+    } catch (error) {
+      console.error("Failed to fetch agency details:", error);
+    }
+  };
 
   if (!reservationData.car) {
     return <div>Loading...</div>;
@@ -134,13 +155,6 @@ const BookingCheckout = () => {
     }));
   };
 
-  const handleSameReturnLocationChange = (value) => {
-    setReservationData((prevData) => ({
-      ...prevData,
-      sameReturnLocation: value,
-    }));
-  };
-
   const handleDepositChange = (value) => {
     setReservationData((prevData) => ({
       ...prevData,
@@ -178,7 +192,6 @@ const BookingCheckout = () => {
     }));
   };
 
-  // Add time handler functions
   const handlePickupTimeChange = (selected) => {
     setReservationData((prevData) => ({
       ...prevData,
@@ -200,8 +213,15 @@ const BookingCheckout = () => {
   console.log("reservation data stored ", reservationData);
 
   const minDeposit = 1000;
-  const maxDeposit = 10500;
+  const maxDeposit = reservationData.car.deposit;
   const currentDailyPrice = reservationData.car.pricePerDay;
+
+  const getPickupLocation = () => {
+    if (reservationData.rentalType === "pickup" && reservationData.agency) {
+      return `${reservationData.agency.address}, ${reservationData.agency.city}`;
+    }
+    return reservationData.car.city || "";
+  };
 
   return (
     <ReservationContext.Provider
@@ -292,7 +312,7 @@ const BookingCheckout = () => {
                             </span>
                             <div className="care-more-info">
                               <h5>{reservationData.car.name}</h5>
-                              <p>{reservationData.car.location}</p>
+                              <p>{reservationData.car.city}</p>
                               <Link
                                 to={`${routes.listingDetails}/${reservationData.car._id}`}
                               >
@@ -320,34 +340,6 @@ const BookingCheckout = () => {
                               </li>
                             </ul>
                           </div>
-                        </div>
-                      </div>
-                      <div className="booking-sidebar-card">
-                        <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
-                          <h5>Coupon</h5>
-                          <Link to="#" className="coupon-view">
-                            View Coupons
-                          </Link>
-                        </div>
-                        <div className="booking-sidebar-body">
-                          <form>
-                            <div className="d-flex align-items-center">
-                              <div className="form-custom flex-fill">
-                                <input
-                                  type="text"
-                                  className="form-control mb-0"
-                                  placeholder="Coupon code"
-                                />
-                              </div>
-                              <button
-                                type="submit"
-                                className="btn btn-secondary apply-coupon-btn d-flex align-items-center ms-2"
-                              >
-                                Apply
-                                <i className="feather icon-arrow-right ms-2" />
-                              </button>
-                            </div>
-                          </form>
                         </div>
                       </div>
                       <div className="total-rate-card">
@@ -493,25 +485,6 @@ const BookingCheckout = () => {
                               </div>
                             </div>
 
-                            <div className="input-block m-0">
-                              <label className="custom_check d-inline-flex location-check">
-                                <span>Return to same location</span>
-                                <input
-                                  type="checkbox"
-                                  name="return_same_location"
-                                  checked={
-                                    reservationData.sameReturnLocation || false
-                                  }
-                                  onChange={(e) =>
-                                    handleSameReturnLocationChange(
-                                      e.target.checked
-                                    )
-                                  }
-                                />
-                                <span className="checkmark" />
-                              </label>
-                            </div>
-
                             {!reservationData.sameReturnLocation && (
                               <div className="form-custom">
                                 <label className="form-label">
@@ -559,29 +532,16 @@ const BookingCheckout = () => {
                                 <input
                                   type="text"
                                   className="form-control mb-0"
-                                  value={reservationData.car.location || ""}
+                                  value={getPickupLocation()}
                                   readOnly
+                                  placeholder={!reservationData.agency ? "Loading agency location..." : ""}
                                 />
                               </div>
-                            </div>
-
-                            <div className="input-block m-0">
-                              <label className="custom_check d-inline-flex location-check">
-                                <span>Return to same location</span>
-                                <input
-                                  type="checkbox"
-                                  name="return_same_location"
-                                  checked={
-                                    reservationData.sameReturnLocation || false
-                                  }
-                                  onChange={(e) =>
-                                    handleSameReturnLocationChange(
-                                      e.target.checked
-                                    )
-                                  }
-                                />
-                                <span className="checkmark" />
-                              </label>
+                              {reservationData.agency && (
+                                <small className="text-muted mt-1 d-block">
+                                  Agency: {reservationData.agency.agencyName}
+                                </small>
+                              )}
                             </div>
 
                             {!reservationData.sameReturnLocation && (
@@ -614,8 +574,6 @@ const BookingCheckout = () => {
                       )}
 
                       {/* Booking Date & Time Section */}
-
-                      {/* pickup Date & Time Section */}
                       <div className="booking-information-card booking-type-card">
                         <div className="booking-info-head">
                           <span>
@@ -657,7 +615,9 @@ const BookingCheckout = () => {
                                     <Select
                                       options={timeOptions}
                                       value={timeOptions.find(
-                                        (option) => option.value === reservationData.pickupTime
+                                        (option) =>
+                                          option.value ===
+                                          reservationData.pickupTime
                                       )}
                                       onChange={handlePickupTimeChange}
                                       placeholder="Select time"
@@ -757,7 +717,9 @@ const BookingCheckout = () => {
                                     <Select
                                       options={timeOptions}
                                       value={timeOptions.find(
-                                        (option) => option.value === reservationData.returnTime
+                                        (option) =>
+                                          option.value ===
+                                          reservationData.returnTime
                                       )}
                                       onChange={handleReturnTimeChange}
                                       placeholder="Select time"
@@ -858,4 +820,3 @@ const BookingCheckout = () => {
 };
 
 export default BookingCheckout;
-
