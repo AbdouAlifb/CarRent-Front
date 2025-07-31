@@ -13,9 +13,9 @@ import "aos/dist/aos.css";
 import { all_routes } from "../../router/all_routes";
 import Footer from "../../common/footer";
 import Header from "../../common/header";
-import CarCards from "./CarCards"; // Import the new component
+import CarCards from "./CarCards";
 import BASE_URL from "../../../config";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 import axios from "axios";
 import { useAuth } from "../../../core/context/AuthContext";
 import "react-toastify/dist/ReactToastify.css";
@@ -93,14 +93,6 @@ const HomeOne = () => {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
-
-  // const handleItemClick = (index) => {
-  //   setSelectedItems((prevSelectedItems) => {
-  //     const updatedSelectedItems = [...prevSelectedItems];
-  //     updatedSelectedItems[index] = !updatedSelectedItems[index];
-  //     return updatedSelectedItems;
-  //   });
-  // };
 
   // car fetching logic
   useEffect(() => {
@@ -257,6 +249,7 @@ const HomeOne = () => {
         onWishlistClick={handleWishlistClick}
       />
 
+      <ToastContainer />
       <Footer />
     </>
   );

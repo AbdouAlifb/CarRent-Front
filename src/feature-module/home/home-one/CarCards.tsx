@@ -172,25 +172,11 @@ const CarCards: React.FC<CarCardsProps> = ({
 
               {/* Wishlist Button */}
               <button
-                className={`fav-icon ${wishlist.includes(car._id) ? "selected" : ""}`}
+                className={`card__wishlist-btn ${wishlist.includes(car._id) ? "selected" : ""}`}
                 onClick={() => onWishlistClick(car._id)}
-                style={{
-                  position: "absolute",
-                  top: "12px",
-                  right: "12px",
-                  background: "white",
-                  border: "none",
-                  borderRadius: "50%",
-                  width: "28px",
-                  height: "28px",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-                  cursor: "pointer",
-                  zIndex: 2,
-                }}
+                title={wishlist.includes(car._id) ? "Remove from wishlist" : "Add to wishlist"}
               >
-                <i className="feather icon-heart" />
+                <i className={`fas fa-heart ${wishlist.includes(car._id) ? "filled" : ""}`} />
               </button>
             </div>
           ))}
