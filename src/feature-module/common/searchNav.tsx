@@ -261,7 +261,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
               )}
             </div>
 
-            {/* Pickup Field */}
+            {/* Date Field */}
             <div
               className={`mobile-field-container ${activeField === "pickup" ? "active" : ""}`}
             >
@@ -496,6 +496,21 @@ const SearchNav: React.FC<SearchNavProps> = () => {
 
               <div className="field-divider"></div>
 
+              {/* Return Date Field */}
+              <div className="search-field">
+                <label>{translations.search.returnDate}</label>
+                <Calendar
+                  value={date2}
+                  onChange={(e) => setDate2(e.value as Date)}
+                  placeholder={translations.search.addDates }
+                  className="calendar-input"
+                  minDate={date1 || new Date()}
+                  showIcon={false}
+                />
+              </div>
+              
+              <div className="field-divider"></div>
+
               {/* Pickup Time Field */}
               <div className="search-field time-field">
                 <label>{translations.search.pickupTime}</label>
@@ -575,20 +590,6 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                       },
                     }),
                   }}
-                />
-              </div>
-              <div className="field-divider"></div>
-
-              {/* Return Date Field */}
-              <div className="search-field">
-                <label>{translations.search.returnDate}</label>
-                <Calendar
-                  value={date2}
-                  onChange={(e) => setDate2(e.value as Date)}
-                  placeholder={translations.search.addDates }
-                  className="calendar-input"
-                  minDate={date1 || new Date()}
-                  showIcon={false}
                 />
               </div>
 

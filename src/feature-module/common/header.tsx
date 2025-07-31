@@ -1,4 +1,4 @@
-import React, {  useEffect } from "react"; //useState
+import React, {  useEffect, useState } from "react"; //useState
 import { Link } from "react-router-dom"; //useLocation
 import { all_routes } from "../router/all_routes";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
@@ -15,6 +15,21 @@ const Header = () => {
   // const location = useLocation();
 
   const { translations, selectedLanguage, setSelectedLanguage } = useLanguage();
+
+  //track scroll position
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
      const toggleSearchVisibility = () => {
     setIsSearchVisible(!isSearchVisible);
@@ -46,6 +61,7 @@ const Header = () => {
       console.error("Error fetching categories!", error);
     }
   };
+
   return (
     <>
       <header className="header">
@@ -78,82 +94,88 @@ const Header = () => {
 
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
 
-                {/* Join Us Button */}
-              <li className="nav-item me-3">
-                <Link 
-                  to={routes.becamePartner} 
-                  className="join-us-link"
-                  style={{
-                    color: '#000',
-                    textDecoration: 'none',
-                    alignItems: 'center',
-                    display: 'flex',
-                    fontWeight: '450',
-                    fontSize: '12px',
-                    padding: '8px',
-                    whiteSpace: 'nowrap',
-                    marginTop : '2px',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.textDecoration = 'underline';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.textDecoration = 'none';
-                  }}
-                >
-                  {translations.nav.becamePartner}
-                </Link>
-              </li>
-              <li className="dropdown" style={{ position: 'relative', marginRight: '8px' }}>
-                <a
-                  href="#"
-                  className="dropdown-toggle"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    fontWeight: '600',
-                    padding: '8px 12px',
-                    borderRadius: '12px',
-                    background: 'linear-gradient(135deg, #f0f0f0, #e0e0e0)',
-                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                    color: '#333',
-                    textDecoration: 'none',
-                  }}
-                >
-                   
-                  <i
-                    className="fas fa-globe"
+                {/* Join Us Button*/}
+              {(!isScrolled || isAuthenticated) && (
+                <li className="nav-item me-3">
+                  <Link 
+                    to={routes.becamePartner} 
+                    className="join-us-link"
                     style={{
-                      fontSize: '20px',
-                      color: 'black',
+                      color: '#000',
+                      textDecoration: 'none',
+                      alignItems: 'center',
+                      display: 'flex',
+                      fontWeight: '450',
+                      fontSize: '12px',
+                      padding: '8px',
+                      whiteSpace: 'nowrap',
+                      marginTop : '2px',
                     }}
-                  ></i>
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.textDecoration = 'underline';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.textDecoration = 'none';
+                    }}
+                  >
+                    {translations.nav.becamePartner}
+                  </Link>
+                </li>
+              )}
 
-                </a>
-               
-                <ul className="dropdown-menu" style={{ minWidth: '200px' }}>
-                  <li>
-                    <a
-                      className="dropdown-item"
-                      onClick={() => setSelectedLanguage('en')} // Change la langue en anglais
-                      style={{ padding: '8px 12px', fontWeight: selectedLanguage === 'en' ? 'bold' : 'normal' }}
-                    >
-                      English
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      className="dropdown-item"
-                      onClick={() => setSelectedLanguage('fr')} // Change la langue en français
-                      style={{ padding: '8px 12px', fontWeight: selectedLanguage === 'fr' ? 'bold' : 'normal' }}
-                    >
-                      Français
-                    </a>
-                  </li>
-                </ul>
-              </li>
+              {/* Language Dropdown */}
+              {(!isScrolled || isAuthenticated) && (
+                <li className="dropdown" style={{ position: 'relative', marginRight: '8px' }}>
+                  <a
+                    href="#"
+                    className="dropdown-toggle"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      fontWeight: '600',
+                      padding: '8px 12px',
+                      borderRadius: '12px',
+                      background: 'linear-gradient(135deg, #f0f0f0, #e0e0e0)',
+                      boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                      color: '#333',
+                      textDecoration: 'none',
+                    }}
+                  >
+                     
+                    <i
+                      className="fas fa-globe"
+                      style={{
+                        fontSize: '20px',
+                        color: 'black',
+                      }}
+                    ></i>
+
+                  </a>
+                 
+                  <ul className="dropdown-menu" style={{ minWidth: '200px' }}>
+                    <li>
+                      <a
+                        className="dropdown-item"
+                        onClick={() => setSelectedLanguage('en')} // Change la langue en anglais
+                        style={{ padding: '8px 12px', fontWeight: selectedLanguage === 'en' ? 'bold' : 'normal' }}
+                      >
+                        English
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        className="dropdown-item"
+                        onClick={() => setSelectedLanguage('fr')} // Change la langue en français
+                        style={{ padding: '8px 12px', fontWeight: selectedLanguage === 'fr' ? 'bold' : 'normal' }}
+                      >
+                        Français
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+              )}
 
               {isAuthenticated && client ? (
                 <li className="nav-item dropdown">
@@ -174,21 +196,21 @@ const Header = () => {
                         <i className="fa-solid fa-heart me-2"></i>{translations.nav.wishlist}
                       </Link>
                     </li>
-                    <li>
+                    {/* <li>
                       <Link className="dropdown-item" to="/user/user-dashboard">
                         <i className="fa-solid fa-tachometer-alt me-2"></i>{translations.nav.dashboard}
                       </Link>
-                    </li>
-                    <li>
+                    </li> */}
+                    {/* <li>
                       <Link className="dropdown-item" to="/user/user-reviews">
                         <i className="fa-solid fa-star me-2"></i>{translations.nav.reviews}
                       </Link>
-                    </li>
-                    <li>
+                    </li> */}
+                    {/* <li>
                       <Link className="dropdown-item" to="/user/user-messages">
                         <i className="fa-solid fa-envelope me-2"></i>{translations.nav.messages}
                       </Link>
-                    </li>
+                    </li> */}
                     <li><hr className="dropdown-divider" /></li>
                     <li>
                       <button className="dropdown-item" onClick={handleLogout}>

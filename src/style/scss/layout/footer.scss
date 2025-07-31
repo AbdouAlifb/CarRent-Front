@@ -271,15 +271,11 @@ html, body {
 					top: 50%;
 					right: 10px;
 					transform: translateY(-50%);
+					background-color: #065a2b;
 					.feather-send {
 						color: #ffffff;
+						
 						@extend %display-flex;
-					}
-					&:active {
-						border-color: #FCB215;
-						.feather-send {
-							color: #FCB215;
-						}
 					}
 				}
 			}

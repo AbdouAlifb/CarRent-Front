@@ -221,14 +221,14 @@ const HomeOne = () => {
             ))}
 
             {/* Filters – hook up later */}
-            <button
+            {/* <button
               type="button"
               className="category-chip filter-chip"
               // onClick={onOpenFilters}
             >
               <i className="bx bx-filter-alt" />
               Filters
-            </button>
+            </button> */}
           </div>
         </div>
       </section>
