@@ -2,6 +2,7 @@
     "search": {
   "startSearch"   : "Commencez votre recherche",   
   "where": "Lieu",
+  "when": "Date",
   "placeholder": "Chercher une destination",
   "suggested": "Destinations suggérées",
   "pickupDate": "Date de départ",

@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import { cities, timeOptions } from "../../core/data/dest_time/dest_time";
 import "../../style/stylesheet/searchNav.css";
 import { useLanguage } from "../../core/context/LanguageContext";
+import { PrimeReactProvider } from "primereact/api";
 
 interface SearchNavProps {
   toggleSearchVisibility: () => void;
@@ -37,7 +38,13 @@ const SearchNav: React.FC<SearchNavProps> = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [activeField, setActiveField] = useState<string | null>(null);
 
+  //date range selection
+  const [showDateRangePicker, setShowDateRangePicker] = useState(false);
+  const [dateSelectionStep, setDateSelectionStep] = useState<'pickup' | 'return'>('pickup');
+  const [tempSelectedDates, setTempSelectedDates] = useState<[Date | null, Date | null]>([null, null]);
+
   const searchRef = useRef<HTMLDivElement>(null);
+  const dateRangeRef = useRef<HTMLDivElement>(null);
 
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -78,6 +85,15 @@ const SearchNav: React.FC<SearchNavProps> = () => {
         !searchRef.current.contains(event.target as Node)
       ) {
         setShowSuggestions(false);
+      }
+      
+      if (
+        dateRangeRef.current &&
+        !dateRangeRef.current.contains(event.target as Node)
+      ) {
+        setShowDateRangePicker(false);
+        setDateSelectionStep('pickup');
+        setTempSelectedDates([null, null]);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -131,10 +147,43 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     setPickupTime("12:00");
     setReturnTime("12:00");
     setActiveField(null);
+    setShowDateRangePicker(false);
+    setDateSelectionStep('pickup');
+    setTempSelectedDates([null, null]);
   };
+
+  const closeDateRangePicker = () => {
+  setShowDateRangePicker(false);
+  setDateSelectionStep('pickup');
+  setTempSelectedDates([null, null]);
+};
 
   const handleFieldClick = (fieldName: string) => {
     setActiveField(activeField === fieldName ? null : fieldName);
+  };
+
+  // Handle date range picker
+  const handleDateFieldClick = () => {
+    setShowDateRangePicker(true);
+    setDateSelectionStep('pickup');
+    setTempSelectedDates([date1, date2]);
+  };
+
+  const handleDateSelection = (selectedDate: Date) => {
+    if (dateSelectionStep === 'pickup') {
+      setTempSelectedDates([selectedDate, null]);
+      setDateSelectionStep('return');
+    } else {
+      const pickupDate = tempSelectedDates[0];
+      if (pickupDate && selectedDate < pickupDate) {
+        setDate1(selectedDate);
+        setDate2(pickupDate);
+      } else {
+        setDate1(pickupDate);
+        setDate2(selectedDate);
+      }
+      setTempSelectedDates([pickupDate, selectedDate]);
+    }
   };
 
   const formatDisplayDate = (date: Date | null) => {
@@ -147,6 +196,31 @@ const SearchNav: React.FC<SearchNavProps> = () => {
 
   const formatDisplayTime = (time: string) => {
     return time || "12:00";
+  };
+
+  // Custom date template for the calendar
+  const dateTemplate = (date: any) => {
+    const currentDate = new Date(date.year, date.month, date.day);
+    const isPickupDate = tempSelectedDates[0] && 
+      currentDate.toDateString() === tempSelectedDates[0].toDateString();
+    const isReturnDate = tempSelectedDates[1] && 
+      currentDate.toDateString() === tempSelectedDates[1].toDateString();
+    const isInRange = tempSelectedDates[0] && tempSelectedDates[1] && 
+      currentDate > tempSelectedDates[0] && currentDate < tempSelectedDates[1];
+
+    let className = "custom-date";
+    if (isPickupDate) className += " pickup-date";
+    if (isReturnDate) className += " return-date";
+    if (isInRange) className += " in-range";
+
+    return (
+      <span 
+        className={className}
+        onClick={() => handleDateSelection(currentDate)}
+      >
+        {date.day}
+      </span>
+    );
   };
 
   // Mobile button view
@@ -171,7 +245,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     );
   }
 
-  // Mobile modal view
+  // Mobile modal view (keeping original mobile implementation)
   if (isMobile && showMobileModal) {
     return (
       <div className="mobile-search-modal">
@@ -280,6 +354,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                   <div className="mobile-date-time-row">
                     <div className="mobile-date-field">
                       <label>{translations.search.pickupDate}</label>
+                      <PrimeReactProvider>
                       <Calendar
                         value={date1}
                         onChange={(e) => setDate1(e.value as Date)}
@@ -288,6 +363,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                         minDate={new Date()}
                         showIcon={false}
                       />
+                      </PrimeReactProvider>
                     </div>
                     <div className="mobile-time-field">
                       <label>{translations.search.pickupTime}</label>
@@ -350,6 +426,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                   <div className="mobile-date-time-row">
                     <div className="mobile-date-field">
                       <label>{translations.search.returnDate}</label>
+                      <PrimeReactProvider>
                       <Calendar
                         value={date2}
                         onChange={(e) => setDate2(e.value as Date)}
@@ -358,6 +435,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                         minDate={date1 || new Date()}
                         showIcon={false}
                       />
+                      </PrimeReactProvider>
                     </div>
                     <div className="mobile-time-field">
                       <label>{translations.search.returnTime}</label>
@@ -420,7 +498,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     );
   }
 
-  // Desktop view (original)
+  // Desktop view
   return (
     <>
       <div className={`search-nav-container ${isScrolled ? "shrink" : ""}`}>
@@ -481,34 +559,55 @@ const SearchNav: React.FC<SearchNavProps> = () => {
 
               <div className="field-divider"></div>
 
-              {/* Pickup Date Field */}
-              <div className="search-field">
-                <label>{translations.search.pickupDate}</label>
-                <Calendar
-                  value={date1}
-                  onChange={(e) => setDate1(e.value as Date)}
-                  placeholder={translations.search.addDates}
-                  className="calendar-input"
-                  minDate={new Date()}
-                  showIcon={false}
+              {/* Combined Date Range Field */}
+              <div className="search-field date-range-field" ref={dateRangeRef}>
+                <label>
+                  {dateSelectionStep === 'pickup' && showDateRangePicker 
+                    ? translations.search.pickupDate 
+                    : dateSelectionStep === 'return' && showDateRangePicker
+                    ? translations.search.returnDate
+                    : translations.search.when
+                  }
+                </label>
+                <input
+                  type="text"
+                  value={`${formatDisplayDate(date1)} - ${formatDisplayDate(date2)}`}
+                  onClick={handleDateFieldClick}
+                  placeholder={`${translations.search.addDates} - ${translations.search.addDates}`}
+                  readOnly
+                  className="date-range-input"
                 />
+                
+                {showDateRangePicker && (
+                  <div className="date-range-picker-container">
+                    <div className="date-range-header">
+                      <div className="date-selection-steps">
+                        <div className={`step ${dateSelectionStep === 'pickup' ? 'active' : 'completed'}`}>
+                          <span className="step-number">1</span>
+                          <span className="step-label">{translations.search.pickupDate}</span>
+                        </div>
+                        <div className={`step ${dateSelectionStep === 'return' ? 'active' : ''}`}>
+                          <span className="step-number">2</span>
+                          <span className="step-label">{translations.search.returnDate}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <Calendar
+                      value={dateSelectionStep === 'pickup' ? tempSelectedDates[0] : tempSelectedDates[1]}
+                      onChange={(e) => {
+                        if (e.value) {
+                          handleDateSelection(e.value as Date);
+                        }
+                      }}
+                      inline
+                      minDate={dateSelectionStep === 'pickup' ? new Date() : tempSelectedDates[0] || new Date()}
+                      className="range-calendar"
+                      dateTemplate={dateTemplate}
+                    />
+                  </div>
+                )}
               </div>
 
-              <div className="field-divider"></div>
-
-              {/* Return Date Field */}
-              <div className="search-field">
-                <label>{translations.search.returnDate}</label>
-                <Calendar
-                  value={date2}
-                  onChange={(e) => setDate2(e.value as Date)}
-                  placeholder={translations.search.addDates }
-                  className="calendar-input"
-                  minDate={date1 || new Date()}
-                  showIcon={false}
-                />
-              </div>
-              
               <div className="field-divider"></div>
 
               {/* Pickup Time Field */}
@@ -520,6 +619,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     (option) => option.value === pickupTime
                   )}
                   onChange={(selected) => setPickupTime(selected!.value)}
+                  onMenuOpen={closeDateRangePicker}
                   placeholder={translations.search.selectTime}
                   components={{ DropdownIndicator: () => null }}
                   styles={{
@@ -561,7 +661,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     menu: (provided) => ({
                       ...provided,
                       maxHeight: "400px",
-                      width: "110px",
+                      width: "125px",
                       marginTop: "10px",
                       borderRadius: "24px",
                       overflow: "auto",
@@ -570,9 +670,9 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     }),
                     option: (provided, state) => ({
                       ...provided,
-                      fontSize: "11px",
-                      backgroundColor: state.isFocused ? "#f0f0f0" : "white",
-                      color: "#333",
+                      fontSize: "14px",
+                      backgroundColor: state.isFocused ? "#333" : "#fffff",
+                      color:state.isFocused ? "#ffffff" : "#333",
                       fontWeight: "normal",
                       cursor: "pointer",
                     }),
@@ -604,6 +704,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     (option) => option.value === returnTime
                   )}
                   onChange={(selected) => setReturnTime(selected!.value)}
+                  onMenuOpen={closeDateRangePicker}
                   placeholder={translations.search.selectTime}
                   components={{ DropdownIndicator: () => null }}
                   styles={{
@@ -645,7 +746,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     menu: (provided) => ({
                       ...provided,
                       maxHeight: "400px",
-                      width: "110px",
+                      width: "125px",
                       marginTop: "10px",
                       borderRadius: "24px",
                       overflow: "auto",
@@ -654,9 +755,9 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     }),
                     option: (provided, state) => ({
                       ...provided,
-                      fontSize: "11px",
-                      backgroundColor: state.isFocused ? "#f0f0f0" : "white",
-                      color: "#333",
+                      fontSize: "14px",
+                      backgroundColor: state.isFocused ? "#333" : "#fffff",
+                      color:state.isFocused ? "#ffffff" : "#333",
                       fontWeight: "normal",
                       cursor: "pointer",
                     }),

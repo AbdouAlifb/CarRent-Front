@@ -12,7 +12,7 @@
 .search-nav-container.shrink {
   position: absolute; 
   top: 10px; 
-  left: 12%;
+  left: 20%;
   transform: scale(0.9) translateY(-20px);
   background: transparent;
   opacity: 1;
@@ -22,7 +22,7 @@
 }
 
 .search-nav-form {
-  max-width: 850px;
+  max-width: 700px;
   margin: 0 auto;
 }
 
@@ -56,6 +56,198 @@
   flex: 0.2;
   font-size: 12px;
 }
+
+/*Date Range Field Styles */
+.search-field.date-range-field {
+  flex: 1.3;
+  position: relative;
+}
+
+.date-range-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: #333;
+  background: transparent;
+  margin: 0;
+  padding: 0px 0;
+  height: 22px;
+  cursor: pointer;
+}
+
+.date-range-input::placeholder {
+  color: #999;
+  font-size: 12px !important;
+}
+
+/* Date Range Picker Container */
+.date-range-picker-container {
+  position: absolute;
+  top: 100%;
+  left: -50px;
+  background: #ffffff;
+  border: none;
+  border-radius: 30px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  z-index: 9999 !important;
+  margin-top: 10px;
+  padding: 20px;
+  min-width: 400px;
+  animation: slideDown 0.3s ease;
+}
+
+.date-range-header {
+  padding-bottom: 5px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.date-selection-steps {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.step.active {
+  color: #333;
+  font-weight: 600;
+}
+
+.step.completed {
+  color: #065a2b;
+}
+
+.step-number {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.step.active .step-number {
+  background: #333;
+  color: white;
+}
+
+.step.completed .step-number {
+  background: #065a2b;
+  color: white;
+}
+
+.step-label {
+  font-size: 13px;
+}
+
+.current-selection {
+  font-size: 12px;
+  color: #666;
+  display: flex;
+  gap: 15px;
+}
+
+.current-selection span {
+  padding: 4px 8px;
+  background: #f8f8f8;
+  border-radius: 8px;
+}
+
+/* Range Calendar Styles */
+.range-calendar {
+  width: 100% !important;
+}
+
+.range-calendar .p-datepicker {
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  position: relative !important;
+  z-index: 9999 !important;
+}
+
+/* Custom Date Templates */
+.custom-date {
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  color: #333 !important;
+}
+
+.custom-date:hover {
+  background: #f0f0f0 !important;
+}
+
+.custom-date.pickup-date {
+  background: #333 !important;
+  color: white !important;
+  position: relative;
+}
+
+.custom-date.pickup-date::after {
+  content: "Pickup";
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: #333;
+  background: white;
+  padding: 2px 6px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  white-space: nowrap;
+}
+
+.custom-date.return-date {
+  background: #065a2b !important;
+  color: white !important;
+  position: relative;
+}
+
+.custom-date.return-date::after {
+  content: "Return";
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: #333;
+  background: white;
+  padding: 2px 6px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  white-space: nowrap;
+}
+
+.custom-date.in-range {
+  background: rgba(6, 90, 43, 0.1) !important;
+  color: #333 !important;
+}
+
 
 .search-field label {
   display: inline;
@@ -153,7 +345,6 @@
   line-height: 28px !important;
 }
 
-
 .p-calendar input::placeholder {
   font-size: 16px !important;
   color: #999 !important;
@@ -218,7 +409,7 @@
   border-radius: 0;
   overflow-y: auto;
   position: relative;
-    display: flex;
+  display: flex;
   flex-direction: column;
 }
 
@@ -242,7 +433,7 @@
 .mobile-search-form {
   padding: 25px;
   margin-top: 40px;
-    flex: 1;
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
@@ -295,7 +486,6 @@
 }
 
 .mobile-field-container.active {
-  /* border-color: #000; */
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
 }
 
@@ -367,7 +557,6 @@
 
 .mobile-calendar-input {
   width: 100%;
-  
 }
 
 .mobile-calendar-input .p-inputtext {
@@ -379,7 +568,6 @@
   transition: border-color 0.2s ease !important;
 }
 
-
 .mobile-calendar-input .p-inputtext,
 .mobile-calendar-input .p-inputtext:enabled:focus,
 .mobile-calendar-input input.p-inputtext,
@@ -388,7 +576,6 @@
   font-size: 14px !important;
   line-height: 28px !important;
 }
-
 
 .mobile-time-select .css-control {
   border: 1px solid #dddddd !important;
@@ -423,7 +610,7 @@
   border: 1px solid #dddddd !important;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12) !important;
   overflow: hidden !important;
-   z-index: 3000 !important;
+  z-index: 3000 !important;
 }
 
 .mobile-time-select .css-option {
@@ -508,6 +695,12 @@
 }
 
 /* Enhanced Calendar Popup */
+.search-nav-container.shrink .range-calendar .p-datepicker {
+  width: 100% !important;
+  min-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
 .p-datepicker {
   border: none !important;
   border-radius: 30px !important;
@@ -517,7 +710,8 @@
   padding: 16px !important;
   background: #ffffff !important;
   min-width: 300px !important;
-  height: 400px;
+  height: auto !important;
+  max-height: none !important;
 }
 
 /* Calendar Header */
@@ -534,7 +728,7 @@
 .p-datepicker-title {
   font-size: 16px !important;
   font-weight: 500 !important;
-  color: #333 !important;
+  color: #000 !important;
   margin: 0 !important;
   flex: 1 !important;
   text-align: center !important;
@@ -552,7 +746,7 @@
   align-items: center !important;
   justify-content: center !important;
   transition: all 0.2s ease !important;
-  color: #6b7280 !important;
+  color: #000000 !important;
 }
 
 .p-datepicker-prev:hover,
@@ -734,7 +928,6 @@
   font-size: 12px;
   color: #555;
   border-bottom: 1px solid #f0f0f0;
- 
 }
 
 .mobile-suggestions-dropdown .suggestion-item {
@@ -809,6 +1002,11 @@
     width: 100%;
   }
 
+  .search-field.date-range-field {
+    flex: none;
+    width: 100%;
+  }
+
   .field-divider {
     display: none;
   }
@@ -821,6 +1019,11 @@
   .p-datepicker {
     margin-left: 0 !important;
     min-width: 280px !important;
+  }
+
+  .date-range-picker-container {
+    left: -20px;
+    min-width: 340px;
   }
 
   /* Hide desktop search form on mobile */
@@ -842,7 +1045,6 @@
   }
 }
 
-
 /* Global scrollbar styling */
 ::-webkit-scrollbar {
   width: 8px;
@@ -854,7 +1056,7 @@
 
 ::-webkit-scrollbar-thumb {
   background-color: rgba(0, 0, 0, 0.3);
-  border-radius: 20px; /* round scrollbar thumb */
+  border-radius: 20px;
   border: 3px solid transparent;
   background-clip: padding-box;
 }
@@ -866,10 +1068,6 @@
 ::-webkit-scrollbar-button {
   display: none;
   height: 0;
-   width: 0;
+  width: 0;
 }
-
-
-
-
 

@@ -13,6 +13,7 @@ import { useParams, useLocation } from "react-router-dom";
 import { ReservationContext } from "./ReservationContext";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { PrimeReactProvider } from 'primereact/api';
 
 const BookingCheckout = () => {
   const routes = all_routes;
@@ -37,7 +38,7 @@ const BookingCheckout = () => {
       if (reservationData.car && reservationData.car._id !== carId) {
         resetReservationData();
       }
-      
+
       const fetchCarDetails = async () => {
         try {
           const response = await axios.get(
@@ -79,13 +80,17 @@ const BookingCheckout = () => {
 
   //useEffect to calculate total price
   useEffect(() => {
-    if (reservationData.startDate && reservationData.returnDate && reservationData.car) {
+    if (
+      reservationData.startDate &&
+      reservationData.returnDate &&
+      reservationData.car
+    ) {
       const startDate = new Date(reservationData.startDate);
       const returnDate = new Date(reservationData.returnDate);
-      
+
       const timeDifference = returnDate.getTime() - startDate.getTime();
       const daysDifference = Math.ceil(timeDifference / (1000 * 3600 * 24));
-      
+
       if (daysDifference > 0) {
         const totalPrice = daysDifference * reservationData.car.pricePerDay;
         setReservationData((prevData) => ({
@@ -101,14 +106,17 @@ const BookingCheckout = () => {
         }));
       }
     }
-  }, [reservationData.startDate, reservationData.returnDate, reservationData.car, setReservationData]);
+  }, [
+    reservationData.startDate,
+    reservationData.returnDate,
+    reservationData.car,
+    setReservationData,
+  ]);
 
   const fetchAgencyDetails = async (agencyId) => {
     try {
-      const response = await axios.get(
-        `${BASE_URL}/api/agencies/${agencyId}`
-      );
-      
+      const response = await axios.get(`${BASE_URL}/api/agencies/${agencyId}`);
+
       setReservationData((prevData) => ({
         ...prevData,
         agency: response.data,
@@ -228,7 +236,7 @@ const BookingCheckout = () => {
     setReservationData((prevData) => ({
       ...prevData,
       pickupTime: selected ? selected.value : null,
-      startTime: selected ? selected.value : null, 
+      startTime: selected ? selected.value : null,
     }));
   };
 
@@ -371,7 +379,12 @@ const BookingCheckout = () => {
                               <li>
                                 <div className="rental-charge">
                                   <h6>
-                                    Rental Charges Rate <span> ({getNumberOfDays()} day{getNumberOfDays() > 1 ? 's' : ''} )</span>
+                                    Rental Charges Rate{" "}
+                                    <span>
+                                      {" "}
+                                      ({getNumberOfDays()} day
+                                      {getNumberOfDays() > 1 ? "s" : ""} )
+                                    </span>
                                   </h6>
                                   <span className="text-danger">
                                     (This does not include fuel)
@@ -427,9 +440,10 @@ const BookingCheckout = () => {
                           <span>
                             {reservationData.totalPrice > 0
                               ? `${reservationData.totalPrice} MAD`
-                              : reservationData.startDate && reservationData.returnDate
-                              ? "Calculating..."
-                              : "Please select valid dates"}
+                              : reservationData.startDate &&
+                                  reservationData.returnDate
+                                ? "Calculating..."
+                                : "Please select valid dates"}
                           </span>
                         </div>
                       </div>
@@ -634,7 +648,11 @@ const BookingCheckout = () => {
                                   className="form-control mb-0"
                                   value={getPickupLocation()}
                                   readOnly
-                                  placeholder={!reservationData.agency ? "Loading agency location..." : ""}
+                                  placeholder={
+                                    !reservationData.agency
+                                      ? "Loading agency location..."
+                                      : ""
+                                  }
                                 />
                               </div>
                             </div>
@@ -704,6 +722,7 @@ const BookingCheckout = () => {
                                     Pickup Date
                                   </label>
                                   <div className="group-img">
+                                    <PrimeReactProvider>
                                     <Calendar
                                       className="datetimepicker bg-custom"
                                       value={reservationData.startDate}
@@ -713,6 +732,7 @@ const BookingCheckout = () => {
                                       placeholder="Choose Date"
                                       minDate={today}
                                     />
+                                    </PrimeReactProvider>
                                     <span className="input-cal-icon">
                                       <i className="bx bx-calendar" />
                                     </span>
@@ -779,14 +799,17 @@ const BookingCheckout = () => {
                                           marginTop: "10px",
                                           borderRadius: "24px",
                                           overflow: "auto",
+                                          zIndex : "10"
                                         }),
                                         option: (provided, state) => ({
                                           ...provided,
-                                          fontSize: "11px",
+                                          fontSize: "14px",
                                           backgroundColor: state.isFocused
-                                            ? "#f0f0f0"
-                                            : "white",
-                                          color: "#333",
+                                            ? "#333"
+                                            : "#fffff",
+                                          color: state.isFocused
+                                            ? "#ffffff"
+                                            : "#333",
                                           fontWeight: "normal",
                                           cursor: "pointer",
                                         }),
@@ -806,6 +829,7 @@ const BookingCheckout = () => {
                                     Return Date
                                   </label>
                                   <div className="group-img">
+                                    <PrimeReactProvider>
                                     <Calendar
                                       className="datetimepicker bg-custom"
                                       value={reservationData.returnDate}
@@ -815,6 +839,7 @@ const BookingCheckout = () => {
                                       placeholder="Choose Date"
                                       minDate={today}
                                     />
+                                    </PrimeReactProvider>
                                     <span className="input-cal-icon">
                                       <i className="bx bx-calendar" />
                                     </span>
@@ -881,14 +906,17 @@ const BookingCheckout = () => {
                                           marginTop: "10px",
                                           borderRadius: "24px",
                                           overflow: "auto",
+                                          zIndex: "10",
                                         }),
                                         option: (provided, state) => ({
                                           ...provided,
-                                          fontSize: "11px",
+                                          fontSize: "14px",
                                           backgroundColor: state.isFocused
-                                            ? "#f0f0f0"
-                                            : "white",
-                                          color: "#333",
+                                            ? "#333"
+                                            : "#fffff",
+                                          color: state.isFocused
+                                            ? "#ffffff"
+                                            : "#333",
                                           fontWeight: "normal",
                                           cursor: "pointer",
                                         }),
