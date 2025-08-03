@@ -1,5 +1,5 @@
 import React, { useEffect , useState} from "react";
-import Breadcrumbs from "../common/breadcrumbs";
+// import Breadcrumbs from "../common/breadcrumbs";
 import AOS from "aos";
 import "aos/dist/aos.css";
 // import { useSelector } from "react-redux";
@@ -56,7 +56,7 @@ const Contact = () => {
   return (
     <div className="main-wrapper">
       <Header />
-      <Breadcrumbs title={translations.contact.title} subtitle="Pages" />
+      {/* <Breadcrumbs title={translations.contact.title} subtitle="Pages" /> */}
       <ToastContainer />
       <Helmet>
         {/* <title>Contact CarDND - Get Support and Rental Assistance Now</title> */}
