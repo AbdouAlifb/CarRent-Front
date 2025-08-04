@@ -257,12 +257,12 @@ const BookingCheckout = () => {
   const maxDeposit = reservationData.car.deposit;
   const currentDailyPrice = reservationData.car.pricePerDay;
 
-  const getPickupLocation = () => {
-    if (reservationData.rentalType === "pickup" && reservationData.agency) {
-      return `${reservationData.agency.address}`;
-    }
-    return reservationData.car.city || "";
-  };
+  // const getPickupLocation = () => {
+  //   if (reservationData.rentalType === "pickup" && reservationData.agency) {
+  //     return `${reservationData.agency.address}`;
+  //   }
+  //   return reservationData.car.city || "";
+  // };
 
   // Helper function to get the number of days
   const getNumberOfDays = () => {
@@ -629,7 +629,7 @@ const BookingCheckout = () => {
                       )}
 
                       {/* Pickup Location Section */}
-                      {reservationData.rentalType === "pickup" && (
+                      {/* {reservationData.rentalType === "pickup" && (
                         <div className="booking-information-card pickup-location">
                           <div className="booking-info-head">
                             <span>
@@ -655,7 +655,7 @@ const BookingCheckout = () => {
                                   }
                                 />
                               </div>
-                            </div>
+                            </div> */}
 
                             {/* <div className="input-block m-0">
                               <label className="custom_check d-inline-flex location-check">
@@ -675,7 +675,7 @@ const BookingCheckout = () => {
                                 <span className="checkmark" />
                               </label>
                             </div> */}
-
+{/* 
                             {!reservationData.sameReturnLocation && (
                               <div className="form-custom">
                                 <label className="form-label">
@@ -703,7 +703,7 @@ const BookingCheckout = () => {
                             )}
                           </div>
                         </div>
-                      )}
+                      )} */}
 
                       {/* Booking Date & Time Section */}
                       <div className="booking-information-card booking-type-card">
