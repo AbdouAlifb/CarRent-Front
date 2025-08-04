@@ -199,14 +199,14 @@ const BecamePartner = () => {
                   {/* Address */}
                   <div className="form-group">
                     <label htmlFor="address" className="form-label">
-                      {translations.joinUs.form.emailLabel}<span className="required">*</span>
+                      {translations.joinUs.form.addressLabel}<span className="required">*</span>
                     </label>
                     <input
                       type="text"
                       id="address"
                       name="address"
                       className="form-control"
-                      placeholder={translations.joinUs.form.emailPlaceholder}
+                      placeholder={translations.joinUs.form.addressPlaceholder}
                       value={formData.address}
                       onChange={handleInputChange}
                       required
