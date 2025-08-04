@@ -1,4 +1,4 @@
-import React, { useEffect, useContext } from "react";
+import React, { useRef, useState, useEffect, useContext } from "react";
 
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Calendar } from "primereact/calendar";
@@ -13,7 +13,7 @@ import { useParams, useLocation } from "react-router-dom";
 import { ReservationContext } from "./ReservationContext";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { PrimeReactProvider } from 'primereact/api';
+import { PrimeReactProvider } from "primereact/api";
 
 const BookingCheckout = () => {
   const routes = all_routes;
@@ -22,6 +22,10 @@ const BookingCheckout = () => {
   const context = useContext(ReservationContext);
   const location = useLocation();
   const { startDate, returnDate } = location.state || {};
+  const [showDateRangePicker, setShowDateRangePicker] = useState(false);
+  const [dateSelectionStep, setDateSelectionStep] = useState("pickup");
+  const [tempSelectedDates, setTempSelectedDates] = useState([null, null]);
+  const dateRangeRef = useRef(null);
   console.log("date stored comming ", startDate, returnDate);
 
   if (!context) {
@@ -61,6 +65,21 @@ const BookingCheckout = () => {
       fetchCarDetails();
     }
   }, [carId, reservationData.car, setReservationData, resetReservationData]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        dateRangeRef.current &&
+        !dateRangeRef.current.contains(event.target)
+      ) {
+        setShowDateRangePicker(false);
+        setDateSelectionStep("pickup");
+        setTempSelectedDates([null, null]);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (startDate && returnDate) {
@@ -129,6 +148,81 @@ const BookingCheckout = () => {
   if (!reservationData.car) {
     return <div>Loading...</div>;
   }
+
+  const handleDateFieldClick = () => {
+    setShowDateRangePicker(true);
+    setDateSelectionStep("pickup");
+    setTempSelectedDates([
+      reservationData.startDate,
+      reservationData.returnDate,
+    ]);
+  };
+
+  const handleDateSelection = (selectedDate) => {
+    if (dateSelectionStep === "pickup") {
+      setTempSelectedDates([selectedDate, null]);
+      setDateSelectionStep("return");
+    } else {
+      const pickupDate = tempSelectedDates[0];
+      if (pickupDate && selectedDate < pickupDate) {
+        setReservationData((prevData) => ({
+          ...prevData,
+          startDate: selectedDate,
+          returnDate: pickupDate,
+        }));
+      } else {
+        setReservationData((prevData) => ({
+          ...prevData,
+          startDate: pickupDate,
+          returnDate: selectedDate,
+        }));
+        setTempSelectedDates([pickupDate, selectedDate]);
+      }
+    }
+  };
+
+  const formatDisplayDate = (date) => {
+    if (!date) return "Add date";
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const closeDateRangePicker = () => {
+    setShowDateRangePicker(false);
+    setDateSelectionStep("pickup");
+    setTempSelectedDates([null, null]);
+  };
+
+  const dateTemplate = (date) => {
+    const currentDate = new Date(date.year, date.month, date.day);
+    const isPickupDate =
+      tempSelectedDates[0] &&
+      currentDate.toDateString() === tempSelectedDates[0].toDateString();
+    const isReturnDate =
+      tempSelectedDates[1] &&
+      currentDate.toDateString() === tempSelectedDates[1].toDateString();
+    const isInRange =
+      tempSelectedDates[0] &&
+      tempSelectedDates[1] &&
+      currentDate > tempSelectedDates[0] &&
+      currentDate < tempSelectedDates[1];
+
+    let className = "custom-date";
+    if (isPickupDate) className += " pickup-date";
+    if (isReturnDate) className += " return-date";
+    if (isInRange) className += " in-range";
+
+    return (
+      <span
+        className={className}
+        onClick={() => handleDateSelection(currentDate)}
+      >
+        {date.day}
+      </span>
+    );
+  };
 
   const handleButtonClick = () => {
     const { startDate, returnDate, pickupTime, returnTime } = reservationData;
@@ -202,8 +296,6 @@ const BookingCheckout = () => {
     }));
   };
 
-  const today = new Date();
-
   const handleDeliveryLocationChange = (value) => {
     setReservationData((prevData) => ({
       ...prevData,
@@ -218,19 +310,19 @@ const BookingCheckout = () => {
     }));
   };
 
-  const handleStartDateChange = (value) => {
-    setReservationData((prevData) => ({
-      ...prevData,
-      startDate: value,
-    }));
-  };
+  // const handleStartDateChange = (value) => {
+  //   setReservationData((prevData) => ({
+  //     ...prevData,
+  //     startDate: value,
+  //   }));
+  // };
 
-  const handleReturnDateChange = (value) => {
-    setReservationData((prevData) => ({
-      ...prevData,
-      returnDate: value,
-    }));
-  };
+  // const handleReturnDateChange = (value) => {
+  //   setReservationData((prevData) => ({
+  //     ...prevData,
+  //     returnDate: value,
+  //   }));
+  // };
 
   const handlePickupTimeChange = (selected) => {
     setReservationData((prevData) => ({
@@ -657,7 +749,7 @@ const BookingCheckout = () => {
                               </div>
                             </div> */}
 
-                            {/* <div className="input-block m-0">
+                      {/* <div className="input-block m-0">
                               <label className="custom_check d-inline-flex location-check">
                                 <span>Return to same location</span>
                                 <input
@@ -675,7 +767,7 @@ const BookingCheckout = () => {
                                 <span className="checkmark" />
                               </label>
                             </div> */}
-{/* 
+                      {/* 
                             {!reservationData.sameReturnLocation && (
                               <div className="form-custom">
                                 <label className="form-label">
@@ -705,7 +797,6 @@ const BookingCheckout = () => {
                         </div>
                       )} */}
 
-                      {/* Booking Date & Time Section */}
                       <div className="booking-information-card booking-type-card">
                         <div className="booking-info-head">
                           <span>
@@ -715,31 +806,92 @@ const BookingCheckout = () => {
                         </div>
                         <div className="booking-info-body">
                           <div className="booking-timings">
+                            {/* Date Section */}
                             <div className="row">
-                              <div className="col-md-6">
-                                <div className="input-block date-widget">
+                              {/* Combined Date Range Field */}
+                              <div className="col-md-12">
+                                <div
+                                  className="input-block date-range-widget"
+                                  ref={dateRangeRef}
+                                >
                                   <label className="form-label">
-                                    Pickup Date
+                                    {dateSelectionStep === "pickup" &&
+                                    showDateRangePicker
+                                      ? "Pickup Date"
+                                      : dateSelectionStep === "return" &&
+                                          showDateRangePicker
+                                        ? "Return Date"
+                                        : "Date"}
                                   </label>
                                   <div className="group-img">
-                                    <PrimeReactProvider>
-                                    <Calendar
-                                      className="datetimepicker bg-custom"
-                                      value={reservationData.startDate}
-                                      onChange={(e) =>
-                                        handleStartDateChange(e.value)
-                                      }
-                                      placeholder="Choose Date"
-                                      minDate={today}
+                                    <input
+                                      type="text"
+                                      className="form-control date-range-input"
+                                      value={`${formatDisplayDate(reservationData.startDate)} - ${formatDisplayDate(reservationData.returnDate)}`}
+                                      onClick={handleDateFieldClick}
+                                      placeholder="Pickup Date - Return Date"
+                                      readOnly
                                     />
-                                    </PrimeReactProvider>
                                     <span className="input-cal-icon">
                                       <i className="bx bx-calendar" />
                                     </span>
+
+                                    {showDateRangePicker && (
+                                      <div className="date-range-picker-container">
+                                        <div className="date-range-header">
+                                          <div className="date-selection-steps">
+                                            <div
+                                              className={`step ${dateSelectionStep === "pickup" ? "active" : "completed"}`}
+                                            >
+                                              <span className="step-number">
+                                                1
+                                              </span>
+                                              <span className="step-label">
+                                                Pickup Date
+                                              </span>
+                                            </div>
+                                            <div
+                                              className={`step ${dateSelectionStep === "return" ? "active" : ""}`}
+                                            >
+                                              <span className="step-number">
+                                                2
+                                              </span>
+                                              <span className="step-label">
+                                                Return Date
+                                              </span>
+                                            </div>
+                                          </div>
+                                        </div>
+                                        <PrimeReactProvider>
+                                          <Calendar
+                                            value={
+                                              dateSelectionStep === "pickup"
+                                                ? tempSelectedDates[0]
+                                                : tempSelectedDates[1]
+                                            }
+                                            onChange={(e) => {
+                                              if (e.value) {
+                                                handleDateSelection(e.value);
+                                              }
+                                            }}
+                                            inline
+                                            minDate={
+                                              dateSelectionStep === "pickup"
+                                                ? new Date()
+                                                : tempSelectedDates[0] ||
+                                                  new Date()
+                                            }
+                                            className="range-calendar"
+                                            dateTemplate={dateTemplate}
+                                          />
+                                        </PrimeReactProvider>
+                                      </div>
+                                    )}
                                   </div>
                                 </div>
                               </div>
 
+                              {/* Time Section */}
                               <div className="col-md-6">
                                 <div className="input-block date-widget">
                                   <label className="form-label">
@@ -754,6 +906,7 @@ const BookingCheckout = () => {
                                           reservationData.pickupTime
                                       )}
                                       onChange={handlePickupTimeChange}
+                                      onMenuOpen={closeDateRangePicker}
                                       placeholder="Select time"
                                       components={{
                                         DropdownIndicator: () => null,
@@ -766,8 +919,7 @@ const BookingCheckout = () => {
                                           background: "#ffffff",
                                           boxShadow: "none",
                                           cursor: "pointer",
-                                          fontSize: "12px",
-                                          paddingLeft: "1px",
+                                          fontSize: "13px",
                                         }),
                                         valueContainer: (provided) => ({
                                           ...provided,
@@ -778,7 +930,7 @@ const BookingCheckout = () => {
                                           ...provided,
                                           marginLeft: "0px",
                                           paddingLeft: "0px",
-                                          color: "#666",
+                                          color: "#333",
                                         }),
                                         input: (provided) => ({
                                           ...provided,
@@ -799,7 +951,7 @@ const BookingCheckout = () => {
                                           marginTop: "10px",
                                           borderRadius: "24px",
                                           overflow: "auto",
-                                          zIndex : "10"
+                                          zIndex: "10",
                                         }),
                                         option: (provided, state) => ({
                                           ...provided,
@@ -821,32 +973,6 @@ const BookingCheckout = () => {
                                   </div>
                                 </div>
                               </div>
-
-                              {/* Return Date & Time Section */}
-                              <div className="col-md-6">
-                                <div className="input-block date-widget">
-                                  <label className="form-label">
-                                    Return Date
-                                  </label>
-                                  <div className="group-img">
-                                    <PrimeReactProvider>
-                                    <Calendar
-                                      className="datetimepicker bg-custom"
-                                      value={reservationData.returnDate}
-                                      onChange={(e) =>
-                                        handleReturnDateChange(e.value)
-                                      }
-                                      placeholder="Choose Date"
-                                      minDate={today}
-                                    />
-                                    </PrimeReactProvider>
-                                    <span className="input-cal-icon">
-                                      <i className="bx bx-calendar" />
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-
                               <div className="col-md-6">
                                 <div className="input-block date-widget">
                                   <label className="form-label">
@@ -861,6 +987,7 @@ const BookingCheckout = () => {
                                           reservationData.returnTime
                                       )}
                                       onChange={handleReturnTimeChange}
+                                      onMenuOpen={closeDateRangePicker}
                                       placeholder="Select time"
                                       components={{
                                         DropdownIndicator: () => null,
@@ -873,7 +1000,7 @@ const BookingCheckout = () => {
                                           background: "#ffffff",
                                           boxShadow: "none",
                                           cursor: "pointer",
-                                          fontSize: "12px",
+                                          fontSize: "13px",
                                           paddingLeft: "1px",
                                         }),
                                         valueContainer: (provided) => ({
@@ -885,7 +1012,7 @@ const BookingCheckout = () => {
                                           ...provided,
                                           marginLeft: "0px",
                                           paddingLeft: "0px",
-                                          color: "#666",
+                                          color: "#333",
                                         }),
                                         input: (provided) => ({
                                           ...provided,
