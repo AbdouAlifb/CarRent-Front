@@ -186,9 +186,12 @@ const BecamePartner = () => {
                       id="city"
                       name="city"
                       value={formData.city}
-                      onChange={handleInputChange}
+                      onChange={(e) =>
+                          setFormData((d) => ({ ...d, city: e.value }))    
+                        }                      
                       options={cities}
                       optionLabel="name"
+                      optionValue="name" 
                       placeholder={translations.joinUs.form.selectCity}
                       className="w-100"
                       required
