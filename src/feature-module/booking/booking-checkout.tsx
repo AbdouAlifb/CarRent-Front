@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect, useContext } from "react";
 
-import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
+// import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Calendar } from "primereact/calendar";
 import Select from "react-select";
 import { timeOptions } from "../../core/data/dest_time/dest_time";
@@ -21,7 +21,12 @@ const BookingCheckout = () => {
   const { carId } = useParams();
   const context = useContext(ReservationContext);
   const location = useLocation();
-  const { startDate, returnDate } = location.state || {};
+ const {
+   startDate,
+   returnDate,
+   pickupTime: preloadPickupTime,
+   returnTime: preloadReturnTime,
+ } = location.state || {};
   const [showDateRangePicker, setShowDateRangePicker] = useState(false);
   const [dateSelectionStep, setDateSelectionStep] = useState("pickup");
   const [tempSelectedDates, setTempSelectedDates] = useState([null, null]);
@@ -81,15 +86,23 @@ const BookingCheckout = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    if (startDate && returnDate) {
-      setReservationData((prev) => ({
-        ...prev,
-        startDate: new Date(startDate),
-        returnDate: new Date(returnDate),
-      }));
-    }
-  }, [startDate, returnDate, setReservationData]);
+useEffect(() => {
+  if (startDate && returnDate) {
+    setReservationData((prev) => ({
+      ...prev,
+      startDate: new Date(startDate),
+      returnDate: new Date(returnDate),
+      pickupTime:  preloadPickupTime  || prev.pickupTime,
+      returnTime:  preloadReturnTime  || prev.returnTime,
+    }));
+  }
+}, [
+  startDate,
+  returnDate,
+  preloadPickupTime,
+  preloadReturnTime,
+  setReservationData,
+]);
 
   useEffect(() => {
     if (reservationData.car?.agencyId && !reservationData.agency) {
@@ -377,7 +390,7 @@ const BookingCheckout = () => {
         <ToastContainer />
         <div className="booking-new-module">
           <div className="container">
-            <div className="booking-wizard-head">
+            {/* <div className="booking-wizard-head">
               <div className="row align-items-center">
                 <div className="col-xl-4 col-lg-3">
                   <div className="booking-head-title">
@@ -428,7 +441,7 @@ const BookingCheckout = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
             <div className="booking-detail-info">
               <div className="row">
                 <div className="col-lg-4 theiaStickySidebar">

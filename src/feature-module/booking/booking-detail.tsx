@@ -15,7 +15,7 @@ const BookingDetail = () => {
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("card"); // 'card' or 'cash'
   console.log("client data ", client);
-
+const cardDisabled = true;
   // if (!reservationData.car) {
   //   return <div>Loading...</div>;
   // }
@@ -253,7 +253,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
       <ToastContainer />
       <div className="booking-new-module">
         <div className="container">
-          <div className="booking-wizard-head">
+          {/* <div className="booking-wizard-head">
             <div className="row align-items-center">
               <div className="col-xl-4 col-lg-3">
                 <div className="booking-head-title">
@@ -304,7 +304,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
           <div className="booking-detail-info">
             <div className="row">
               <div className="col-lg-4 theiaStickySidebar">
@@ -646,41 +646,62 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                       <div className="payment-method-types">
                         <ul>
                           <li>
-                            <label className="payment_custom_check">
-                              <input
-                                type="radio"
-                                name="paymentType"
-                                value="card"
-                                checked={paymentType === "card"}
-                                onChange={() => {
-                                  setPaymentType('card');
-                                  setReservationData(d => ({ ...d, paymentMethod: 'card' }));
-                                }}
-                              />
-                              <div className="payment_checkmark">
-                                <div className="checked-title">
-                                  <i className="bx bx-credit-card payment-icon"></i>
-                                  <div className="payment-content">
-                                    <h6 className="payment-label">
-                                      Credit or debit card
-                                    </h6>
-                                    <div className="payment-logos">
-                                      <ImageWithBasePath
-                                        src="assets/img/icons/wallet-01.svg"
-                                        alt="Visa"
-                                        className="card-logo"
-                                      />
-                                      <ImageWithBasePath
-                                        src="assets/img/icons/wallet-02.svg"
-                                        alt="Mastercard"
-                                        className="card-logo"
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </label>
-                          </li>
+  <style>{`
+    .payment_custom_check.disabled .payment_checkmark {
+      filter: blur(1.5px);
+      opacity: 0.45;
+      pointer-events: none;          /* block clicks on inner area */
+    }
+    .payment_custom_check.disabled {
+      cursor: not-allowed;
+    }
+    .coming-soon {
+      margin: 4px 0 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #666;
+      text-align: left;              /* keep it aligned with the option */
+    }
+  `}</style>
+
+  <label className={`payment_custom_check ${cardDisabled ? 'disabled' : ''}`}>
+    <input
+      type="radio"
+      name="paymentType"
+      value="card"
+      disabled={cardDisabled}
+      checked={paymentType === "card"}
+      onChange={() => {
+        if (cardDisabled) return;    // safety guard
+        setPaymentType('card');
+        setReservationData(d => ({ ...d, paymentMethod: 'card' }));
+      }}
+    />
+
+    <div className="payment_checkmark">
+      <div className="checked-title">
+        <i className="bx bx-credit-card payment-icon"></i>
+        <div className="payment-content">
+          <h6 className="payment-label">Credit or debit card</h6>
+          <div className="payment-logos">
+            <ImageWithBasePath
+              src="assets/img/icons/wallet-01.svg"
+              alt="Visa"
+              className="card-logo"
+            />
+            <ImageWithBasePath
+              src="assets/img/icons/wallet-02.svg"
+              alt="Mastercard"
+              className="card-logo"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </label>
+
+  {cardDisabled && <p className="coming-soon">Coming Soon</p>}
+</li>
 
                           <li>
                             <label className="payment_custom_check">

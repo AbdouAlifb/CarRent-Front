@@ -201,16 +201,24 @@ if (filters.transmission !== "both") {
     return params;
   };
 
-  const handleRentNow = (carId: string) => {
-    if (isAuthenticated) {
-      navigate(`/pages/booking-checkout/${carId}`);
-    } else {
-      navigate("/authentication/login", {
-        state: { from: `/pages/booking-checkout/${carId}` },
-      });
-    }
-  };
+ const handleRentNow = (carId: string) => {
+   // Build state only if we have date params
+   const bookingState: Record<string, any> = {};
+   if (startDate && returnDate) {
+     bookingState.startDate   = startDate;      // "YYYY-MM-DD"
+     bookingState.returnDate  = returnDate;
+   }
+   if (pickupTime) bookingState.pickupTime = pickupTime;   // "HH:mm"
+   if (returnTime) bookingState.returnTime = returnTime;
 
+   if (isAuthenticated) {
+     navigate(`/pages/booking-checkout/${carId}`, { state: bookingState });
+   } else {
+     navigate("/authentication/login", {
+       state: { from: `/pages/booking-checkout/${carId}`, ...bookingState },
+     });
+   }
+ };
   // Wishlist functionality
   useEffect(() => {
     if (isAuthenticated) {
