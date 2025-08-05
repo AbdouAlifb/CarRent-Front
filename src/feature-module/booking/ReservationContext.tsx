@@ -31,6 +31,7 @@ interface ReservationData {
     numberOfDays: number;
     // Add other fields as needed
     depositReduction: number;
+     paymentMethod: 'card' | 'cod'; 
 }
 
 // Define the context type
@@ -69,6 +70,7 @@ const getInitialReservationData = (): ReservationData => ({
     idPassportNumber: '',
     numberOfDays: 0,
     depositReduction: 1000,
+    paymentMethod: 'card', 
 });
 
 // Create the context without a default value

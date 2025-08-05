@@ -35,54 +35,55 @@ const listingDetails = () => {
   // const token = localStorage.getItem('token'); // Adjust based on your auth implementation
   const { isAuthenticated } = useAuth();
 
-  const handleRentNow = async (carId) => {
-    console.log('handleRentNow called with carId:', carId);
-  
-    if (!date1 || !date2) {
-      console.log('Dates not selected');
-      setModalMessage('Please select both pickup and return dates.');
-      setShowModal(true);
-      return;
-    }
-  
-    if (date1 > date2) {
-      console.log('Invalid date range');
-      setModalMessage('Return date must be after pickup date.');
-      setShowModal(true);
-      return;
-    }
-  
-    try {
-      console.log('Checking availability...');
-      const response = await axios.get(`${BASE_URL}/api/client/check-availability/${carId}`, {
-        params: {
-          startDate: date1.toISOString(),
-          returnDate: date2.toISOString(),
-        },
+const handleRentNow = async (carId) => {
+  /* ---- 1. Basic date validation ---- */
+  if (!date1 || !date2) {
+    setModalMessage('Please select both pickup and return dates.');
+    setShowModal(true);
+    return;
+  }
+  if (date1 > date2) {
+    setModalMessage('Return date must be after pickup date.');
+    setShowModal(true);
+    return;
+  }
+
+  /* ---- 2. Build API params ---- */
+  const startDate  = date1.toISOString().slice(0, 10);   // YYYY-MM-DD
+  const returnDate = date2.toISOString().slice(0, 10);
+
+  // const pickupTimeState  = typeof pickupTimeState  !== 'undefined' ? pickupTimeState  : null;
+  // const returnTimeState  = typeof returnTimeState  !== 'undefined' ? returnTimeState  : null;
+
+  const pickupTime = '00:00';  // default midnight
+  const returnTime = '23:59';  // end of day
+
+  try {
+    const { data } = await axios.get(
+      `${BASE_URL}/api/client/cars/${carId}/check-availability`,
+      { params: { startDate, returnDate, pickupTime, returnTime } }
+    );
+
+    if (data.available) {
+      navigate(`/pages/booking-checkout/${carId}`, {
+        state: { startDate: date1, returnDate: date2 },
       });
-  
-      console.log('Availability response:', response.data);
-  
-      if (response.data.available) {
-        console.log('Car is available. Navigating to checkout...');
-        navigate(`/pages/booking-checkout/${carId}`, {
-          state: {
-            startDate: date1,     // or date1.toISOString() if you prefer
-            returnDate: date2,    // or date2.toISOString()
-          },
-        });
-        
-      } else {
-        console.log('Car is not available.');
-        setModalMessage('The car is not available for the selected dates. Please choose different dates.');
-        setShowModal(true);
-      }
-    } catch (error) {
-      console.error('Error checking car availability:', error);
-      setModalMessage('An error occurred while checking availability. Please try again later.');
+    } else {
+      setModalMessage(
+        'The car is not available for the selected dates. Please choose different dates.'
+      );
       setShowModal(true);
     }
-  };
+  } catch (error) {
+    console.error('Error checking car availability:', error);
+    setModalMessage(
+      'An error occurred while checking availability. Please try again later.'
+    );
+    setShowModal(true);
+  }
+};
+
+
   
 
 // ratting logic 

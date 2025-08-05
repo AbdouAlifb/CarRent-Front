@@ -41,7 +41,8 @@ const ListingGrid: React.FC = () => {
   const city = queryParams.get("city");
   const startDate = queryParams.get("startDate");
   const returnDate = queryParams.get("returnDate");
-
+  const pickupTime  = queryParams.get("pickupTime");  
+  const returnTime  = queryParams.get("returnTime"); 
   const [cars, setCars] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [, setWishlistCars] = useState<any[]>([]);
@@ -79,7 +80,7 @@ const ListingGrid: React.FC = () => {
   // Main data fetching effect
   useEffect(() => {
     if (city) {
-      fetchAvailableCars(city, startDate, returnDate);
+       fetchAvailableCars(city, startDate, returnDate, pickupTime, returnTime);
     } else if (categorySlug) {
       fetchCarsByCategory(categorySlug);
     } else {
@@ -88,7 +89,7 @@ const ListingGrid: React.FC = () => {
   }, [
     city,
     startDate,
-    returnDate,
+    returnDate, pickupTime, returnTime, 
     categorySlug,
     currentPage,
     carsPerPage,
@@ -98,7 +99,7 @@ const ListingGrid: React.FC = () => {
   const fetchAvailableCars = async (
     city: string,
     startDate: string | null,
-    returnDate: string | null
+    returnDate: string | null ,pickupTime:string|null, returnTime:string|null
   ) => {
     try {
       const params: any = {
@@ -112,7 +113,8 @@ const ListingGrid: React.FC = () => {
 
       if (startDate) params.startDate = startDate;
       if (returnDate) params.returnDate = returnDate;
-
+      if (pickupTime) params.pickupTime = pickupTime;   
+      if (returnTime) params.returnTime = returnTime;  
       const response = await axios.get(
         `${BASE_URL}/api/client/available-cars`,
         { params }

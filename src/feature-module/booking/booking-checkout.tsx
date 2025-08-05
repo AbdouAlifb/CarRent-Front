@@ -368,6 +368,7 @@ const BookingCheckout = () => {
     return 1;
   };
 
+  
   return (
     <ReservationContext.Provider
       value={{ reservationData, setReservationData, resetReservationData }}
