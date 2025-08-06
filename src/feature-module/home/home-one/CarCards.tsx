@@ -22,14 +22,14 @@ interface Car {
 interface CarCardsProps {
   cars: Car[];
   wishlist: string[];
-  onRentNow: (carId: string) => void;
+  // onRentNow: (carId: string) => void;
   onWishlistClick: (carId: string) => void;
 }
 
 const CarCards: React.FC<CarCardsProps> = ({
   cars,
   wishlist,
-  onRentNow,
+  // onRentNow,
   onWishlistClick,
 }) => {
   const routes = all_routes;
@@ -127,14 +127,14 @@ const CarCards: React.FC<CarCardsProps> = ({
               </div>
 
               {/* Reserve Button */}
-              <div className="card__button-wrapper">
+              {/* <div className="card__button-wrapper">
                 <button
                   className="card__reserve-btn"
                   onClick={() => onRentNow(car._id)}
                 >
                   Reserve This Car
                 </button>
-              </div>
+              </div> */}
 
               {/* Footer */}
               <div className="card__footer">

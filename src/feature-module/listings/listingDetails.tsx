@@ -38,6 +38,7 @@ const listingDetails = () => {
   // const token = localStorage.getItem('token'); // Adjust based on your auth implementation
   const { isAuthenticated } = useAuth();
 
+<<<<<<< HEAD
   const handleRentNow = async (carId) => {
     console.log("handleRentNow called with carId:", carId);
 
@@ -92,6 +93,58 @@ const listingDetails = () => {
       setShowModal(true);
     }
   };
+=======
+const handleRentNow = async (carId) => {
+  /* ---- 1. Basic date validation ---- */
+  if (!date1 || !date2) {
+    setModalMessage('Please select both pickup and return dates.');
+    setShowModal(true);
+    return;
+  }
+  if (date1 > date2) {
+    setModalMessage('Return date must be after pickup date.');
+    setShowModal(true);
+    return;
+  }
+
+  /* ---- 2. Build API params ---- */
+  const startDate  = date1.toISOString().slice(0, 10);   // YYYY-MM-DD
+  const returnDate = date2.toISOString().slice(0, 10);
+
+  // const pickupTimeState  = typeof pickupTimeState  !== 'undefined' ? pickupTimeState  : null;
+  // const returnTimeState  = typeof returnTimeState  !== 'undefined' ? returnTimeState  : null;
+
+  const pickupTime = '00:00';  // default midnight
+  const returnTime = '23:59';  // end of day
+
+  try {
+    const { data } = await axios.get(
+      `${BASE_URL}/api/client/cars/${carId}/check-availability`,
+      { params: { startDate, returnDate, pickupTime, returnTime } }
+    );
+
+    if (data.available) {
+      navigate(`/pages/booking-checkout/${carId}`, {
+        state: { startDate: date1, returnDate: date2 },
+      });
+    } else {
+      setModalMessage(
+        'The car is not available for the selected dates. Please choose different dates.'
+      );
+      setShowModal(true);
+    }
+  } catch (error) {
+    console.error('Error checking car availability:', error);
+    setModalMessage(
+      'An error occurred while checking availability. Please try again later.'
+    );
+    setShowModal(true);
+  }
+};
+
+
+  
+>>>>>>> e9a6754b7f5583acaaac9d10ac4b255c485415a5
 
   // ratting logic
   const [ratings, setRatings] = useState({

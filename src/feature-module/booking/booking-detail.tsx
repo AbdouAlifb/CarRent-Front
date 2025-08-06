@@ -8,17 +8,17 @@ import { ReservationContext } from "./ReservationContext";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useAuth } from "../../core/context/AuthContext";
-
+import axios from "axios";  
 const BookingDetail = () => {
   const routes = all_routes;
   const { reservationData, setReservationData, resetReservationData } = useContext(ReservationContext);
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("card"); // 'card' or 'cash'
   console.log("client data ", client);
-
-  if (!reservationData.car) {
-    return <div>Loading...</div>;
-  }
+const cardDisabled = true;
+  // if (!reservationData.car) {
+  //   return <div>Loading...</div>;
+  // }
 
   useEffect(() => {
     if (isAuthenticated && client) {
@@ -137,20 +137,27 @@ const BookingDetail = () => {
     return true;
   };
 
-  const handleConfirmAndPay = () => {
-  if (validateFields()) {
-    if (paymentType === "cash") {      
-      toast.success("Booking confirmed! You'll pay cash on delivery.", {
-        position: "top-right",
-        autoClose: 2000,
-        onClose: () => {
-          resetReservationData();
-          navigate(routes.homeOne);
-        }
-      });
-    } else {
-      navigate(routes.bookingPayment);
+const handleConfirmAndPay = async () => {
+  if (!validateFields()) return;
+
+  if (paymentType === 'cash') {
+    try {
+      await createReservation(reservationData, client?.clientId || '');
+       toast.success("Booking confirmed! Pay cash on delivery.", {
+       autoClose: 2500,
+       onClose: () => {
+         resetReservationData();           // run *after* toast disappears
+         navigate(routes.homeOne);  // or routes.homeOne
+       },
+     });
+      // navigate(routes.bookingSuccess);
+    } catch (err: any) {
+      toast.error(
+        err.response?.data?.message || 'Failed to create reservation'
+      );
     }
+  } else {
+    navigate(routes.bookingPayment);
   }
 };
 
@@ -217,13 +224,36 @@ const BookingDetail = () => {
   const handleLoginRedirect = () => {
     navigate("/authentication/login", { state: { from: location.pathname } });
   };
+const createReservation = async (data: typeof reservationData, clientId = '') => {
+  const fd = new FormData();
+  fd.append('car', data.car._id);
+  fd.append('client', clientId);
+  fd.append('rentalType', data.rentalType);
+  fd.append('sameReturnLocation', String(data.sameReturnLocation));
+  fd.append('startDate', data.startDate.toISOString());
+  fd.append('returnDate', data.returnDate.toISOString());
+  fd.append('totalPrice', String(data.totalPrice));
+  fd.append('deliveryLocation', data.deliveryLocation || '');
+  fd.append('returnLocation', data.returnLocation || '');
+  fd.append('pickupTime', data.pickupTime || '');
+  fd.append('returnTime', data.returnTime || '');
+  fd.append('firstName', data.firstName || '');
+  fd.append('lastName', data.lastName || '');
+  fd.append('country', data.country?.name || '');
+  fd.append('city', data.city || '');
+  fd.append('email', data.email || '');
+  fd.append('phoneNumber', data.phoneNumber || '');
+  fd.append('termsAccepted', String(data.termsAccepted));
 
+  // do NOT set Content-Type – axios adds the multipart boundary for you
+  return axios.post(`${BASE_URL}/api/reservations`, fd);
+};
   return (
     <div>
       <ToastContainer />
       <div className="booking-new-module">
         <div className="container">
-          <div className="booking-wizard-head">
+          {/* <div className="booking-wizard-head">
             <div className="row align-items-center">
               <div className="col-xl-4 col-lg-3">
                 <div className="booking-head-title">
@@ -274,7 +304,7 @@ const BookingDetail = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
           <div className="booking-detail-info">
             <div className="row">
               <div className="col-lg-4 theiaStickySidebar">
@@ -616,38 +646,62 @@ const BookingDetail = () => {
                       <div className="payment-method-types">
                         <ul>
                           <li>
-                            <label className="payment_custom_check">
-                              <input
-                                type="radio"
-                                name="paymentType"
-                                value="card"
-                                checked={paymentType === "card"}
-                                onChange={() => setPaymentType("card")}
-                              />
-                              <div className="payment_checkmark">
-                                <div className="checked-title">
-                                  <i className="bx bx-credit-card payment-icon"></i>
-                                  <div className="payment-content">
-                                    <h6 className="payment-label">
-                                      Credit or debit card
-                                    </h6>
-                                    <div className="payment-logos">
-                                      <ImageWithBasePath
-                                        src="assets/img/icons/wallet-01.svg"
-                                        alt="Visa"
-                                        className="card-logo"
-                                      />
-                                      <ImageWithBasePath
-                                        src="assets/img/icons/wallet-02.svg"
-                                        alt="Mastercard"
-                                        className="card-logo"
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </label>
-                          </li>
+  <style>{`
+    .payment_custom_check.disabled .payment_checkmark {
+      filter: blur(1.5px);
+      opacity: 0.45;
+      pointer-events: none;          /* block clicks on inner area */
+    }
+    .payment_custom_check.disabled {
+      cursor: not-allowed;
+    }
+    .coming-soon {
+      margin: 4px 0 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #666;
+      text-align: left;              /* keep it aligned with the option */
+    }
+  `}</style>
+
+  <label className={`payment_custom_check ${cardDisabled ? 'disabled' : ''}`}>
+    <input
+      type="radio"
+      name="paymentType"
+      value="card"
+      disabled={cardDisabled}
+      checked={paymentType === "card"}
+      onChange={() => {
+        if (cardDisabled) return;    // safety guard
+        setPaymentType('card');
+        setReservationData(d => ({ ...d, paymentMethod: 'card' }));
+      }}
+    />
+
+    <div className="payment_checkmark">
+      <div className="checked-title">
+        <i className="bx bx-credit-card payment-icon"></i>
+        <div className="payment-content">
+          <h6 className="payment-label">Credit or debit card</h6>
+          <div className="payment-logos">
+            <ImageWithBasePath
+              src="assets/img/icons/wallet-01.svg"
+              alt="Visa"
+              className="card-logo"
+            />
+            <ImageWithBasePath
+              src="assets/img/icons/wallet-02.svg"
+              alt="Mastercard"
+              className="card-logo"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </label>
+
+  {cardDisabled && <p className="coming-soon">Coming Soon</p>}
+</li>
 
                           <li>
                             <label className="payment_custom_check">
@@ -656,7 +710,10 @@ const BookingDetail = () => {
                                 name="paymentType"
                                 value="cash"
                                 checked={paymentType === "cash"}
-                                onChange={() => setPaymentType("cash")}
+                                onChange={() => {
+  setPaymentType('cash');
+  setReservationData(d => ({ ...d, paymentMethod: 'cod' }));
+}}
                               />
                               <div className="payment_checkmark">
                                 <div className="checked-title">

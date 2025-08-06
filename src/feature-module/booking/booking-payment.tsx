@@ -81,7 +81,7 @@ const BookingPayment = () => {
       <ToastContainer />
       <div className="booking-new-module">
         <div className="container">
-          <div className="booking-wizard-head">
+          {/* <div className="booking-wizard-head">
             <div className="row align-items-center">
               <div className="col-xl-4 col-lg-3">
                 <div className="booking-head-title">
@@ -132,7 +132,7 @@ const BookingPayment = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
 
           <div className="booking-detail-info">
             <div className="row">
