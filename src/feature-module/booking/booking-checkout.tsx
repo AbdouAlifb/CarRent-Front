@@ -4,7 +4,6 @@ import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Calendar } from "primereact/calendar";
 import Select from "react-select";
 import { timeOptions } from "../../core/data/dest_time/dest_time";
-
 import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from "../../config";

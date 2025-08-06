@@ -3,6 +3,8 @@ import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
 import { Calendar } from "primereact/calendar";
 import { toast, ToastContainer } from "react-toastify";
+import Select from "react-select";
+import { timeOptions } from "../../core/data/dest_time/dest_time";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -26,8 +28,8 @@ const listingDetails = () => {
 
   const [date1, setDate1] = useState(null); // Pickup date
   const [date2, setDate2] = useState(null); // Return date
-  // const [pickupTime, setPickupTime] = useState("12:00");
-  // const [returnTime, setReturnTime] = useState("12:00");
+  const [pickupTime, setPickupTime] = useState("12:00");
+  const [returnTime, setReturnTime] = useState("12:00");
 
   // Modal state
   const [showModal, setShowModal] = useState(false);
@@ -1071,15 +1073,19 @@ const listingDetails = () => {
                               className="date-container"
                               style={{
                                 borderTop: "1px solid #333",
-                                borderLeft: "1px solid #333",
                                 borderRight: "1px solid #333",
+                                borderLeft: "1px solid #333",
                                 borderRadius: "8px 8px 0px 0px ",
+                                // marginBottom: "10px",
                                 padding: "0",
                                 overflow: "hidden",
                                 backgroundColor: "#fff",
                               }}
                             >
-                              <div className="row" style={{ marginLeft: "4px" }}>
+                              <div
+                                className="row"
+                                style={{ marginLeft: "4px" }}
+                              >
                                 {/* Pickup Date */}
                                 <div
                                   className="col-6"
@@ -1088,10 +1094,7 @@ const listingDetails = () => {
                                     borderRight: "1px solid #333",
                                   }}
                                 >
-                                  <div
-                                    className="input-block-date"
-                                  
-                                  >
+                                  <div className="input-block-date">
                                     <label
                                       style={{
                                         fontSize: "12px",
@@ -1148,10 +1151,7 @@ const listingDetails = () => {
                                     borderRight: "1px solid #333",
                                   }}
                                 >
-                                  <div
-                                    className="input-block-date"
-                                  
-                                  >
+                                  <div className="input-block-date">
                                     <label
                                       style={{
                                         fontSize: "12px",
@@ -1199,6 +1199,268 @@ const listingDetails = () => {
                                     </div>
                                   </div>
                                 </div>
+
+                                <div
+                                  className="col-6"
+                                  style={{
+                                    padding: "10px",
+                                    borderRight: "1px solid #333",
+                                    position: "relative",
+                                    zIndex: "1",
+                                  }}
+                                >
+                                  {/* Pickup Time */}
+                                  <div className="input-block-date">
+                                    <label
+                                      style={{
+                                        fontSize: "12px",
+                                        fontWeight: "600",
+                                        marginLeft: "8px",
+                                        display: "block",
+                                        color: "#333",
+                                      }}
+                                    >
+                                      Pickup Time
+                                    </label>
+                                    <div
+                                      className="form-wrap"
+                                      style={{
+                                        position: "relative",
+                                        zIndex: "2",
+                                      }}
+                                    >
+                                      <Select
+                                        options={timeOptions}
+                                        value={timeOptions.find(
+                                          (option) =>
+                                            option.value === pickupTime
+                                        )}
+                                        onChange={(selected) =>
+                                          setPickupTime(selected!.value)
+                                        }
+                                        placeholder="Select time"
+                                        components={{
+                                          DropdownIndicator: () => null,
+                                        }}
+                                        menuPortalTarget={document.body}
+                                        menuPosition="fixed"
+                                        styles={{
+                                          control: (provided) => ({
+                                            ...provided,
+                                            minHeight: "22px",
+                                            border: "none",
+                                            background: "#ffffff",
+                                            boxShadow: "none",
+                                            cursor: "pointer",
+                                            fontSize: "12px",
+                                            padding: "8px 35px 8px 10px",
+                                            borderRadius: "0",
+                                          }),
+                                          valueContainer: (provided) => ({
+                                            ...provided,
+                                            paddingLeft: "0px",
+                                            paddingRight: "0px",
+                                          }),
+                                          singleValue: (provided) => ({
+                                            ...provided,
+                                            marginLeft: "0px",
+                                            paddingLeft: "0px",
+                                            color: "#999",
+                                          }),
+                                          placeholder: (provided) => ({
+                                            ...provided,
+                                            color: "#999",
+                                            marginLeft: "0px",
+                                          }),
+                                          input: (provided) => ({
+                                            ...provided,
+                                            margin: "0px",
+                                            padding: "0px",
+                                          }),
+                                          indicatorsContainer: (provided) => ({
+                                            ...provided,
+                                            padding: "0px",
+                                          }),
+                                          indicatorSeparator: () => ({
+                                            display: "none",
+                                          }),
+                                          menuPortal: (provided) => ({
+                                            ...provided,
+                                            zIndex: 9999,
+                                          }),
+                                          menu: (provided) => ({
+                                            ...provided,
+                                            maxHeight: "200px",
+                                            minWidth: "150px",
+                                            borderRadius: "8px",
+                                            overflow: "auto",
+                                            zIndex: 9999,
+                                            boxShadow:
+                                              "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+                                            border: "1px solid #e5e7eb",
+                                          }),
+                                          option: (provided, state) => ({
+                                            ...provided,
+                                            fontSize: "14px",
+                                            backgroundColor: state.isFocused
+                                              ? "#333"
+                                              : "#ffffff",
+                                            color: state.isFocused
+                                              ? "#ffffff"
+                                              : "#333",
+                                            fontWeight: "normal",
+                                            cursor: "pointer",
+                                            padding: "8px 12px",
+                                          }),
+                                        }}
+                                      />
+                                      <i
+                                        className="bx bx-time"
+                                        style={{
+                                          position: "absolute",
+                                          right: "10px",
+                                          top: "50%",
+                                          transform: "translateY(-50%)",
+                                          color: "#666",
+                                          fontSize: "16px",
+                                          pointerEvents: "none",
+                                          zIndex: "1",
+                                        }}
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Return Time */}
+                                <div
+                                  className="col-6"
+                                  style={{
+                                    padding: "10px",
+                                    borderRight: "1px solid #333",
+                                    position: "relative",
+                                    zIndex: "1",
+                                  }}
+                                >
+                                  <div className="input-block-date">
+                                    <label
+                                      style={{
+                                        fontSize: "12px",
+                                        fontWeight: "600",
+                                        marginLeft: "8px",
+                                        display: "block",
+                                        color: "#333",
+                                      }}
+                                    >
+                                      Return Time
+                                    </label>
+                                    <div
+                                      className="form-wrap"
+                                      style={{
+                                        position: "relative",
+                                        zIndex: "2",
+                                      }}
+                                    >
+                                      <Select
+                                        options={timeOptions}
+                                        value={timeOptions.find(
+                                          (option) =>
+                                            option.value === returnTime
+                                        )}
+                                        onChange={(selected) =>
+                                          setReturnTime(selected!.value)
+                                        }
+                                        placeholder="Select time"
+                                        components={{
+                                          DropdownIndicator: () => null,
+                                        }}
+                                        menuPortalTarget={document.body}
+                                        menuPosition="fixed"
+                                        styles={{
+                                          control: (provided) => ({
+                                            ...provided,
+                                            minHeight: "22px",
+                                            border: "none",
+                                            background: "#ffffff",
+                                            boxShadow: "none",
+                                            cursor: "pointer",
+                                            fontSize: "12px",
+                                            padding: "8px 35px 8px 10px",
+                                            borderRadius: "0",
+                                          }),
+                                          valueContainer: (provided) => ({
+                                            ...provided,
+                                            paddingLeft: "0px",
+                                            paddingRight: "0px",
+                                          }),
+                                          singleValue: (provided) => ({
+                                            ...provided,
+                                            marginLeft: "0px",
+                                            paddingLeft: "0px",
+                                            color: "#999",
+                                          }),
+                                          placeholder: (provided) => ({
+                                            ...provided,
+                                            color: "#999",
+                                            marginLeft: "0px",
+                                          }),
+                                          input: (provided) => ({
+                                            ...provided,
+                                            margin: "0px",
+                                            padding: "0px",
+                                          }),
+                                          indicatorsContainer: (provided) => ({
+                                            ...provided,
+                                            padding: "0px",
+                                          }),
+                                          indicatorSeparator: () => ({
+                                            display: "none",
+                                          }),
+                                          menuPortal: (provided) => ({
+                                            ...provided,
+                                            zIndex: 9999,
+                                          }),
+                                          menu: (provided) => ({
+                                            ...provided,
+                                            maxHeight: "200px",
+                                            minWidth: "150px",
+                                            borderRadius: "8px",
+                                            overflow: "auto",
+                                            zIndex: 9999,
+                                            boxShadow:
+                                              "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+                                            border: "1px solid #e5e7eb",
+                                          }),
+                                          option: (provided, state) => ({
+                                            ...provided,
+                                            fontSize: "14px",
+                                            backgroundColor: state.isFocused
+                                              ? "#333"
+                                              : "#ffffff",
+                                            color: state.isFocused
+                                              ? "#ffffff"
+                                              : "#333",
+                                            fontWeight: "normal",
+                                            cursor: "pointer",
+                                            padding: "8px 12px",
+                                          }),
+                                        }}
+                                      />
+                                      <i
+                                        className="bx bx-time"
+                                        style={{
+                                          position: "absolute",
+                                          right: "10px",
+                                          top: "50%",
+                                          transform: "translateY(-50%)",
+                                          color: "#666",
+                                          fontSize: "16px",
+                                          pointerEvents: "none",
+                                          zIndex: "1",
+                                        }}
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -1213,6 +1475,7 @@ const listingDetails = () => {
                                 borderRadius: "25px",
                                 padding: "14px 5px",
                                 fontSize: "16px",
+                                zIndex: "3",
                               }}
                             >
                               Reserve
