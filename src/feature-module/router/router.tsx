@@ -13,6 +13,7 @@ import Footer from "../common/footer";
 import Progress from "../common/progressbar";
 import Header2 from "../common/header2";
 import BookingDetail from "../booking/booking-detail";
+import BookingSuccess from "../booking/booking-success";
 // import { all_routes } from "./all_routes";
 // import { agencyroutes } from "./agencyroutes";  
 const AllRoutes = () => {
@@ -60,6 +61,7 @@ const AllRoutes = () => {
       </Route>
           <Route element={<BookingDetailLayout />}>
       <Route path="/pages/booking-detail/:carId" element={<BookingDetail />} />
+      <Route path="/pages/booking-success"       element={<BookingSuccess />} />
     </Route>
         <Route path={"/pages"} element={<PageLayout />}>
           {pageroutes.map((route, idx) => (

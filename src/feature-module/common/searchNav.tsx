@@ -7,7 +7,7 @@ import { cities, timeOptions } from "../../core/data/dest_time/dest_time";
 import "../../style/stylesheet/searchNav.css";
 import { useLanguage } from "../../core/context/LanguageContext";
 import { PrimeReactProvider } from "primereact/api";
-import { format } from "date-fns";
+import  format  from "date-fns/format";
 
 interface SearchNavProps {
   toggleSearchVisibility: () => void;

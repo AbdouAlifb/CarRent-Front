@@ -1,20 +1,20 @@
 {
-"search": {
-  "startSearch"   : "Start your search",   
-  "where": "Where",
-  "when": "When",
-  "placeholder": "Search destinations",
-  "suggested": "Suggested destinations",
-  "pickup": "Pickup",
-  "return": "Return",
-  "pickupDate": "Pickup Date",
-  "returnDate": "Return Date",
-  "pickupTime": "Pickup Time",
-  "returnTime": "Return Time",
-  "addDates" : "Add date",
-  "clearAll" : "Clear all",
-  "searchButton":"Search"
-},
+  "search": {
+    "startSearch": "Start your search",
+    "where": "Where",
+    "when": "When",
+    "placeholder": "Search destinations",
+    "suggested": "Suggested destinations",
+    "pickup": "Pickup",
+    "return": "Return",
+    "pickupDate": "Pickup Date",
+    "returnDate": "Return Date",
+    "pickupTime": "Pickup Time",
+    "returnTime": "Return Time",
+    "addDates": "Add date",
+    "clearAll": "Clear all",
+    "searchButton": "Search"
+  },
 
   "nav": {
     "home": "Home",
@@ -86,7 +86,7 @@
       "description": "Discover CarDND: A transparent, user-friendly platform revolutionizing car rentals."
     },
     "form": {
-      "Title" : "Welcome",
+      "Title": "Welcome",
       "formTitle": "Join Our Network",
       "managerNameLabel": "Your Agency Manager Name",
       "managerNamePlaceholder": "Enter manager name",
@@ -124,9 +124,8 @@
         ]
       }
     }
-    
   },
- 
+
   "aboutUs": {
     "breadcrumbs": {
       "title": "Page",
@@ -267,10 +266,34 @@
       "description": "Effortless rentals, endless choices. Find your perfect ride with ease and transparency on our platform. Discover a wide range of vehicles, flexible options, and a seamless booking experience built just for you.",
       "buttonViewAll": "View all Cars",
       "imageAlt": "Banner image",
-      "carCategories" :"Explore our categories" ,
-      "cars" :"Explore our Cars" 
+      "carCategories": "Explore our categories",
+      "cars": "Explore our Cars"
     }
-  }
+  },
 
-  
+  "bookingSuccess": {
+    "confirmation": "Your reservation is confirmed!",
+    "Emailed": "We emailed the details to ",
+    "Thankyou": "Thank you for Choosing",
+    "PickUp": "Pick-Up",
+    "DropOff": "Drop-Off",
+    "SummaryTitle": "Here's your rental summary",
+    "BookingDetails": "Booking Details",
+    "ReservationNumber": "Reservation Number",
+    "ConfirmationCode": "Confirmation Code",
+    "RentalDays": "Rental Days",
+    "CarSpecifications": "Car Specifications",
+    "Seats": "Seats",
+    "PriceGuarantee": "Price Guarantee",
+    "FreeCancellation": "Free Cancellation",
+    "DamageWaiver": "Damage Waiver",
+    "TheftProtection": "Theft Protection",
+    "PaymentSummary": "Payment Summary",
+    "Subtotal":"Subtotal",
+    "Tax":"Tax",
+    "Total":"Total Rental Price",
+    "Note":"Overall price and includes rental discount",
+    "ReturnHome":" Browse Cars",
+    "Print":" Print Order"
+  }
 }

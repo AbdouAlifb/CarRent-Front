@@ -25,6 +25,10 @@ import { parseISO } from "date-fns";
 import { ReservationContext } from "../booking/ReservationContext";
 import { differenceInCalendarDays } from "date-fns";                            // helper
 import { useContext } from "react";
+
+
+
+
 const listingDetails = () => {
   const routes = all_routes;
   const { id } = useParams(); // This will get the id from the URL

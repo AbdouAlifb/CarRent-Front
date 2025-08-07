@@ -11,14 +11,12 @@ import { useAuth } from "../../core/context/AuthContext";
 import axios from "axios";  
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/bootstrap.css'; 
+import Select, { Props as SelectProps } from "react-select";
 import { Calendar } from "primereact/calendar";
-import Select from "react-select";  
 import { timeOptions } from "../../core/data/dest_time/dest_time"; 
-
-
 const BookingDetail = () => {
   const routes = all_routes;
-  const { reservationData, setReservationData, resetReservationData } = useContext(ReservationContext);
+  const { reservationData, setReservationData } = useContext(ReservationContext);
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("cash"); // 'card' or 'cash'
   console.log("client data ", client);
@@ -237,9 +235,8 @@ const handleConfirmAndPay = async () => {
       await createReservation(reservationData, client?.clientId || '');
        toast.success("Booking confirmed! Pay cash on delivery.", {
        autoClose: 2500,
-       onClose: () => {
-         resetReservationData();           // run *after* toast disappears
-         navigate(routes.homeOne);  // or routes.homeOne
+       onClose: () => {       
+         navigate(routes.bookingSuccess);  
        },
      });
       // navigate(routes.bookingSuccess);
@@ -523,106 +520,88 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                         <h5 style={{ margin: 0 }}>Location&nbsp;&amp;&nbsp;Time</h5>
                       </div>
 
-                      <button
-                         type="button"
-                         onClick={openEditModal}
-                         className="btn-link d-flex align-items-center p-0"
-                         style={{ fontWeight: 600, color: "#176539" }}
-                       >
-                        <i className="bx bx-edit-alt" />
-                        Edit
-                      </button>
+                     <button
+  type="button"
+  onClick={openEditModal}
+  className="d-flex align-items-center p-0"   /* - removed btn-link */
+  style={{
+    fontWeight: 600,
+    color: "#176539",
+    border: "none",
+    background: "transparent",   // keeps it flat
+    boxShadow: "none",
+    outline: "none"              // optional: also removes focus ring
+  }}
+>
+  <i className="bx bx-edit-alt" />
+  Edit
+</button>
                     </div>
-
-                    {/* card body */}
-                    <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-                      {/* rental type badge */}
-                      <li
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          marginBottom: 12,
-                        }}
-                      >
-                        <span style={{ fontWeight: 600 }}>Rental Type</span>
-                        <span
-                          style={{
-                            padding: "2px 10px",
-                            fontSize: 13,
-                            borderRadius: 20,
-                            backgroundColor: "#f0f7f3",
-                            color: "#176539",
-                            fontWeight: 600,
-                          }}
-                        >
-                          {reservationData.rentalType === "delivery" ? "Delivery" : "Self Pickup"}
-                        </span>
-                      </li>
-
-                      {/* dynamic location/time rows */}
-                      {reservationData.rentalType === "delivery" ? (
-                        <>
-                          {/* Delivery */}
-                          <li style={{ marginBottom: 10 }}>
-                            <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
-                              Delivery Location&nbsp;&amp;&nbsp;Time
-                            </h6>
-                            <p style={{ margin: "2px 0 0" }}>{reservationData.deliveryLocation}</p>
-                            <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
-                              {reservationData.startDate?.toLocaleDateString()} —{" "}
-                              {reservationData.pickupTime || "Time not set"}
-                            </p>
-                          </li>
-
-                          {/* Return */}
-                          <li>
-                            <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
-                              Return Location&nbsp;&amp;&nbsp;Time
-                            </h6>
-                            <p style={{ margin: "2px 0 0" }}>
-                              {reservationData.sameReturnLocation
-                                ? reservationData.deliveryLocation
-                                : reservationData.returnLocation}
-                            </p>
-                            <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
-                              {reservationData.returnDate?.toLocaleDateString()} —{" "}
-                              {reservationData.returnTime || "Time not set"}
-                            </p>
-                          </li>
-                        </>
-                      ) : (
-                        <>
-                          {/* Pickup */}
-                          <li style={{ marginBottom: 10 }}>
-                            <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
-                              Pickup Location&nbsp;&amp;&nbsp;Time
-                            </h6>
-                            <p style={{ margin: "2px 0 0" }}>{reservationData.car.location}</p>
-                            <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
-                              {reservationData.startDate?.toLocaleDateString()} —{" "}
-                             {reservationData.pickupTime || "Time not set"}
-                            </p>
-                          </li>
-
-                          {/* Return */}
-                          <li>
-                            <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
-                              Return Location&nbsp;&amp;&nbsp;Time
-                            </h6>
-                            <p style={{ margin: "2px 0 0" }}>
-                              {reservationData.sameReturnLocation
-                                ? reservationData.car.location
-                                : reservationData.returnLocation}
-                            </p>
-                            <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
-                              {reservationData.returnDate?.toLocaleDateString()} —{" "}
-                              {reservationData.returnTime || "Time not set"}
-                            </p>
-                          </li>
-                        </>
-                      )}
-                    </ul>
+                    <div className="booking-sidebar-body">
+                      <ul className="location-address-info">
+                        <li>
+                          <h6>Rental Type</h6>
+                          <p>
+                            {reservationData.rentalType === "delivery"
+                              ? "Delivery"
+                              : "Self Pickup"}
+                          </p>
+                        </li>
+                        {reservationData.rentalType === "delivery" ? (
+                          <>
+                            <li>
+                              <h6>Delivery Location &amp; Time</h6>
+                              <p>{reservationData.deliveryLocation}</p>
+                              <p>
+                                {reservationData.startDate?.toLocaleDateString()}{" "}
+                                - {reservationData.pickupTime || "Time not set"}
+                              </p>
+                            </li>
+                            <li>
+                              <h6>Return Location &amp; Time</h6>
+                              <p>
+                                {reservationData.sameReturnLocation
+                                  ? reservationData.deliveryLocation
+                                  : reservationData.returnLocation}
+                              </p>
+                              <p>
+                                {reservationData.returnDate?.toLocaleDateString()}{" "}
+                                - {reservationData.returnTime || "Time not set"}
+                              </p>
+                            </li>
+                          </>
+                        ) : (
+                          <>
+                            <li>
+                              <h6>Pickup Location &amp; Time</h6>
+                              <p>{reservationData.car.location}</p>
+                              <p>
+                                {reservationData.startDate?.toLocaleDateString()}{" "}
+                                - {reservationData.startTime || "Time not set"}
+                              </p>
+                            </li>
+                            <li>
+                              <h6>Return Location &amp; Time</h6>
+                              <p>
+                                {reservationData.sameReturnLocation
+                                  ? reservationData.car.location
+                                  : reservationData.returnLocation}
+                              </p>
+                              <p>
+                                {reservationData.returnDate?.toLocaleDateString()}{" "}
+                                - {reservationData.returnTime || "Time not set"}
+                              </p>
+                            </li>
+                          </>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="total-rate-card">
+                    <div className="vehicle-total-price">
+                      <h5>Total</h5>
+                      <span>{reservationData.totalPrice} MAD</span>
+                    </div>
                   </div>
                 </div>
               </div>
