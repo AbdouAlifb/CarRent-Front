@@ -94,12 +94,12 @@ const returnCalRef   = useRef<Calendar>(null);
 const returnTimeRef  = useRef<SelectProps<string> | null>(null);
 
 /* whenever pickup-date or pickup-time changes, open the next control */
-useEffect(() => {
-  if (editDate1) {
-    // slight delay so PrimeReact finishes its own close animation first
-    setTimeout(() => returnCalRef.current?.show?.(), 0);
-  }
-}, [editDate1]);
+// useEffect(() => {
+//   if (editDate1) {
+//     // slight delay so PrimeReact finishes its own close animation first
+//     setTimeout(() => returnCalRef.current?.show?.(), 0);
+//   }
+// }, [editDate1]);
 
 useEffect(() => {
   if (editPickup) {
@@ -1058,7 +1058,12 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                 </label>
                   <Calendar
                     value={editDate1}
-                    onChange={e => setEditDate1(e.value)}
+                      onChange={e => {
+    setEditDate1(e.value);
+
+    /* → only after the user picks a date … */
+    setTimeout(() => returnCalRef.current?.show?.(), 0);   // show next cal
+  }}
                     minDate={new Date()}
                     appendTo={document.body}              
                     className="form-control"
