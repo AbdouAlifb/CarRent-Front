@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 import Aos from "aos";
 import { Helmet } from "react-helmet";
 import { Dropdown } from "primereact/dropdown";
-import Header from "../common/header";
 import BASE_URL from "../../config";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
@@ -11,6 +10,8 @@ import "react-toastify/dist/ReactToastify.css";
 import { useLanguage } from "../../core/context/LanguageContext";
 import "../../style/scss/pages/became-partner.scss";
 import { cities } from "../../core/data/dest_time/dest_time";
+import Footer from "../common/footer";
+import Header2 from "../common/header2";
 
 const BecamePartner = () => {
   const { translations } = useLanguage();
@@ -72,7 +73,7 @@ const BecamePartner = () => {
 
   return (
     <>
-      <Header />
+      <Header2 />
 
       <Helmet>
         <title>{translations.joinUs.helmet.title}</title>
@@ -228,6 +229,7 @@ const BecamePartner = () => {
           </div>
         </div>
       </section>
+      <Footer />
 
       <ToastContainer />
     </>
