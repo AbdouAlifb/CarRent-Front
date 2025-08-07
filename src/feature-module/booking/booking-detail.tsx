@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState, useMemo } from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Dropdown } from "primereact/dropdown";
 import { Link, useNavigate } from "react-router-dom";
@@ -11,16 +11,51 @@ import { useAuth } from "../../core/context/AuthContext";
 import axios from "axios";  
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/bootstrap.css'; 
+import { Calendar } from "primereact/calendar";
+import Select from "react-select";  
+import { timeOptions } from "../../core/data/dest_time/dest_time"; 
 const BookingDetail = () => {
   const routes = all_routes;
   const { reservationData, setReservationData, resetReservationData } = useContext(ReservationContext);
   const { isAuthenticated, client } = useAuth();
-  const [paymentType, setPaymentType] = useState("card"); // 'card' or 'cash'
+  const [paymentType, setPaymentType] = useState("cash"); // 'card' or 'cash'
   console.log("client data ", client);
-const cardDisabled = true;
-  // if (!reservationData.car) {
-  //   return <div>Loading...</div>;
-  // }
+  const cardDisabled = true;
+// memorizing search params 
+  const formatDate = (d: Date) => d.toISOString().slice(0, 10);
+  /** ?startDate=2025-08-10&returnDate=…&pickupTime=12:00&returnTime=… */
+  const searchParams = useMemo(() => {
+    if (!reservationData.startDate || !reservationData.returnDate) return "";
+    return new URLSearchParams({
+      startDate: formatDate(reservationData.startDate),
+      returnDate: formatDate(reservationData.returnDate),
+      pickupTime: reservationData.pickupTime || "12:00",
+      returnTime: reservationData.returnTime || "12:00",
+    }).toString();
+  }, [
+    reservationData.startDate,
+    reservationData.returnDate,
+    reservationData.pickupTime,
+    reservationData.returnTime,
+  ]);
+// edit search modal stats
+const [editModalOpen, setEditModalOpen] = useState(false);
+
+ /* local copies for the modal fields */
+ const [editDate1, setEditDate1]         = useState<Date | null>(null);
+ const [editDate2, setEditDate2]         = useState<Date | null>(null);
+ const [editPickup, setEditPickup]       = useState<string>("");
+ const [editReturn, setEditReturn]       = useState<string>("");
+
+ const openEditModal = () => {
+   setEditDate1(reservationData.startDate);
+   setEditDate2(reservationData.returnDate);
+   setEditPickup(reservationData.pickupTime || "12:00");
+   setEditReturn(reservationData.returnTime || "12:00");
+   setEditModalOpen(true);
+ };
+
+ const closeEditModal = () => setEditModalOpen(false);
 
   useEffect(() => {
     if (isAuthenticated && client) {
@@ -250,6 +285,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
   // do NOT set Content-Type – axios adds the multipart boundary for you
   return axios.post(`${BASE_URL}/api/reservations`, fd);
 };
+
   return (
     <div>
       <ToastContainer />
@@ -316,33 +352,85 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                       <h5>Car Details</h5>
                     </div>
                     <div className="booking-sidebar-body">
-                      <div className="booking-car-detail">
-                        <span className="car-img">
-                          {reservationData.car.images &&
-                          reservationData.car.images.length > 0 ? (
-                            <Link
-                              to={`${routes.listingDetails}/${reservationData.car._id}`}
-                            >
-                              <img
-                                src={`${BASE_URL}/api/uploads/${reservationData.car.images[0]}`}
-                                className="img-fluid"
-                                alt={reservationData.car.name}
-                              />
-                            </Link>
-                          ) : (
-                            <div>No Image Available</div>
-                          )}
-                        </span>
-                        <div className="care-more-info">
-                          <h5>{reservationData.car.name}</h5>
-                          <p>{reservationData.car.city}</p>
-                          <Link
-                            to={`${routes.listingDetails}/${reservationData.car._id}`}
-                          >
-                            View Car Details
-                          </Link>
-                        </div>
+                      {/* ───── booking-car-detail – revamped layout ───── */}
+                    <div
+                      className="booking-car-detail"
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        textAlign: "center",
+                        gap: 8,
+                      }}
+                    >
+                      {/* name & city */}
+                      <div>
+                        <h4 style={{ margin: 0 }}>{reservationData.car.name}</h4>
+                        <p style={{ margin: "2px 0 0", fontSize: 14, color: "#666" }}>
+                          {reservationData.car.city}
+                        </p>
                       </div>
+
+                      {/* full-width image */}
+                      <span
+                        style={{
+                          width: "100%",
+                          maxWidth: 340,            // optional hard cap; remove if not needed
+                          aspectRatio: "4 / 3",     // keeps nice proportions
+                          borderRadius: 10,
+                          overflow: "hidden",
+                          // boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
+                          position: "relative",
+                        }}
+                      >
+                        {reservationData.car.images?.length ? (
+                          <Link
+                            to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
+                            style={{ display: "block", position: "absolute", inset: 0 }}
+                          >
+                            <img
+                              src={`${BASE_URL}/api/uploads/${reservationData.car.images[0]}`}
+                              alt={reservationData.car.name}
+                              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                            />
+                          </Link>
+                        ) : (
+                          <div
+                            style={{
+                              width: "100%",
+                              height: "100%",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              background: "#f7f7f7",
+                              color: "#999",
+                              fontSize: 13,
+                            }}
+                          >
+                            No Image
+                          </div>
+                        )}
+                      </span>
+
+                      {/* green “View Car Details” button */}
+                      <Link
+                        to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
+                        className="btn"
+                        style={{
+                          marginTop: 6,
+                          backgroundColor: "#176539",
+                          borderColor: "#176539",
+                          color: "#fff",
+                          padding: "6px 18px",
+                          fontWeight: 600,
+                          fontSize: 14,
+                          borderRadius: 6,
+                        }}
+                      >
+                        View Car Details
+                      </Link>
+                    </div>
+
                       <div className="booking-vehicle-rates">
                         <ul>
                           <li className="total-rate">
@@ -353,82 +441,133 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                       </div>
                     </div>
                   </div>
-                  <div className="booking-sidebar-card">
-                    <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
-                      <h5>Location &amp; Time</h5>
-                      <Link
-                        to={`${routes.bookingCheckout}/${reservationData.car._id}`}
-                        className="d-flex align-items-center"
-                      >
-                        <i className="bx bx-edit-alt me-2" />
+                  {/* ───── Location & Time card – new look ───── */}
+                  <div
+                    style={{
+                      border: "1px solid #e6e6e6",
+                      borderRadius: 10,
+                      padding: 18,
+                      marginTop: 24,
+                      boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
+                    }}
+                  >
+                    {/* card header */}
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        marginBottom: 14,
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <i
+                          className="bx bx-map-pin"
+                          style={{ fontSize: 20, color: "#176539" }}
+                        />
+                        <h5 style={{ margin: 0 }}>Location&nbsp;&amp;&nbsp;Time</h5>
+                      </div>
+
+                      <button
+                         type="button"
+                         onClick={openEditModal}
+                         className="btn-link d-flex align-items-center p-0"
+                         style={{ fontWeight: 600, color: "#176539" }}
+                       >
+                        <i className="bx bx-edit-alt" />
                         Edit
-                      </Link>
+                      </button>
                     </div>
-                    <div className="booking-sidebar-body">
-                      <ul className="location-address-info">
-                        <li>
-                          <h6>Rental Type</h6>
-                          <p>
-                            {reservationData.rentalType === "delivery"
-                              ? "Delivery"
-                              : "Self Pickup"}
-                          </p>
-                        </li>
-                        {reservationData.rentalType === "delivery" ? (
-                          <>
-                            <li>
-                              <h6>Delivery Location &amp; Time</h6>
-                              <p>{reservationData.deliveryLocation}</p>
-                              <p>
-                                {reservationData.startDate?.toLocaleDateString()}{" "}
-                                - {reservationData.pickupTime || "Time not set"}
-                              </p>
-                            </li>
-                            <li>
-                              <h6>Return Location &amp; Time</h6>
-                              <p>
-                                {reservationData.sameReturnLocation
-                                  ? reservationData.deliveryLocation
-                                  : reservationData.returnLocation}
-                              </p>
-                              <p>
-                                {reservationData.returnDate?.toLocaleDateString()}{" "}
-                                - {reservationData.returnTime || "Time not set"}
-                              </p>
-                            </li>
-                          </>
-                        ) : (
-                          <>
-                            <li>
-                              <h6>Pickup Location &amp; Time</h6>
-                              <p>{reservationData.car.location}</p>
-                              <p>
-                                {reservationData.startDate?.toLocaleDateString()}{" "}
-                                - {reservationData.startTime || "Time not set"}
-                              </p>
-                            </li>
-                            <li>
-                              <h6>Return Location &amp; Time</h6>
-                              <p>
-                                {reservationData.sameReturnLocation
-                                  ? reservationData.car.location
-                                  : reservationData.returnLocation}
-                              </p>
-                              <p>
-                                {reservationData.returnDate?.toLocaleDateString()}{" "}
-                                - {reservationData.returnTime || "Time not set"}
-                              </p>
-                            </li>
-                          </>
-                        )}
-                      </ul>
-                    </div>
-                  </div>
-                  <div className="total-rate-card">
-                    <div className="vehicle-total-price">
-                      <h5>Total</h5>
-                      <span>{reservationData.totalPrice} MAD</span>
-                    </div>
+
+                    {/* card body */}
+                    <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                      {/* rental type badge */}
+                      <li
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          marginBottom: 12,
+                        }}
+                      >
+                        <span style={{ fontWeight: 600 }}>Rental Type</span>
+                        <span
+                          style={{
+                            padding: "2px 10px",
+                            fontSize: 13,
+                            borderRadius: 20,
+                            backgroundColor: "#f0f7f3",
+                            color: "#176539",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {reservationData.rentalType === "delivery" ? "Delivery" : "Self Pickup"}
+                        </span>
+                      </li>
+
+                      {/* dynamic location/time rows */}
+                      {reservationData.rentalType === "delivery" ? (
+                        <>
+                          {/* Delivery */}
+                          <li style={{ marginBottom: 10 }}>
+                            <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
+                              Delivery Location&nbsp;&amp;&nbsp;Time
+                            </h6>
+                            <p style={{ margin: "2px 0 0" }}>{reservationData.deliveryLocation}</p>
+                            <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
+                              {reservationData.startDate?.toLocaleDateString()} —{" "}
+                              {reservationData.pickupTime || "Time not set"}
+                            </p>
+                          </li>
+
+                          {/* Return */}
+                          <li>
+                            <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
+                              Return Location&nbsp;&amp;&nbsp;Time
+                            </h6>
+                            <p style={{ margin: "2px 0 0" }}>
+                              {reservationData.sameReturnLocation
+                                ? reservationData.deliveryLocation
+                                : reservationData.returnLocation}
+                            </p>
+                            <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
+                              {reservationData.returnDate?.toLocaleDateString()} —{" "}
+                              {reservationData.returnTime || "Time not set"}
+                            </p>
+                          </li>
+                        </>
+                      ) : (
+                        <>
+                          {/* Pickup */}
+                          <li style={{ marginBottom: 10 }}>
+                            <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
+                              Pickup Location&nbsp;&amp;&nbsp;Time
+                            </h6>
+                            <p style={{ margin: "2px 0 0" }}>{reservationData.car.location}</p>
+                            <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
+                              {reservationData.startDate?.toLocaleDateString()} —{" "}
+                              {reservationData.startTime || "Time not set"}
+                            </p>
+                          </li>
+
+                          {/* Return */}
+                          <li>
+                            <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
+                              Return Location&nbsp;&amp;&nbsp;Time
+                            </h6>
+                            <p style={{ margin: "2px 0 0" }}>
+                              {reservationData.sameReturnLocation
+                                ? reservationData.car.location
+                                : reservationData.returnLocation}
+                            </p>
+                            <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
+                              {reservationData.returnDate?.toLocaleDateString()} —{" "}
+                              {reservationData.returnTime || "Time not set"}
+                            </p>
+                          </li>
+                        </>
+                      )}
+                    </ul>
                   </div>
                 </div>
               </div>
@@ -500,7 +639,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                               <input
                                 type="text"
                                 className="form-control"
-                                placeholder="Enter Surname"
+                                placeholder="Enter last name"
                                 value={reservationData.lastName}
                                 onChange={(e) =>
                                   handleLastNameChange(e.target.value)
@@ -689,62 +828,62 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                       <div className="payment-method-types">
                         <ul>
                           <li>
-  <style>{`
-    .payment_custom_check.disabled .payment_checkmark {
-      filter: blur(1.5px);
-      opacity: 0.45;
-      pointer-events: none;          /* block clicks on inner area */
-    }
-    .payment_custom_check.disabled {
-      cursor: not-allowed;
-    }
-    .coming-soon {
-      margin: 4px 0 0;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #666;
-      text-align: left;              /* keep it aligned with the option */
-    }
-  `}</style>
+                            <style>{`
+                              .payment_custom_check.disabled .payment_checkmark {
+                                filter: blur(1.5px);
+                                opacity: 0.45;
+                                pointer-events: none;          /* block clicks on inner area */
+                              }
+                              .payment_custom_check.disabled {
+                                cursor: not-allowed;
+                              }
+                              .coming-soon {
+                                margin: 4px 0 0;
+                                font-size: 0.75rem;
+                                font-weight: 600;
+                                color: #666;
+                                text-align: left;              /* keep it aligned with the option */
+                              }
+                            `}</style>
 
-  <label className={`payment_custom_check ${cardDisabled ? 'disabled' : ''}`}>
-    <input
-      type="radio"
-      name="paymentType"
-      value="card"
-      disabled={cardDisabled}
-      checked={paymentType === "card"}
-      onChange={() => {
-        if (cardDisabled) return;    // safety guard
-        setPaymentType('card');
-        setReservationData(d => ({ ...d, paymentMethod: 'card' }));
-      }}
-    />
+                            <label className={`payment_custom_check ${cardDisabled ? 'disabled' : ''}`}>
+                              <input
+                                type="radio"
+                                name="paymentType"
+                                value="card"
+                                disabled={cardDisabled}
+                                checked={paymentType === "card"}
+                                onChange={() => {
+                                  if (cardDisabled) return;    // safety guard
+                                  setPaymentType('card');
+                                  setReservationData(d => ({ ...d, paymentMethod: 'card' }));
+                                }}
+                              />
 
-    <div className="payment_checkmark">
-      <div className="checked-title">
-        <i className="bx bx-credit-card payment-icon"></i>
-        <div className="payment-content">
-          <h6 className="payment-label">Credit or debit card</h6>
-          <div className="payment-logos">
-            <ImageWithBasePath
-              src="assets/img/icons/wallet-01.svg"
-              alt="Visa"
-              className="card-logo"
-            />
-            <ImageWithBasePath
-              src="assets/img/icons/wallet-02.svg"
-              alt="Mastercard"
-              className="card-logo"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  </label>
+                              <div className="payment_checkmark">
+                                <div className="checked-title">
+                                  <i className="bx bx-credit-card payment-icon"></i>
+                                  <div className="payment-content">
+                                    <h6 className="payment-label">Credit or debit card</h6>
+                                    <div className="payment-logos">
+                                      <ImageWithBasePath
+                                        src="assets/img/icons/wallet-01.svg"
+                                        alt="Visa"
+                                        className="card-logo"
+                                      />
+                                      <ImageWithBasePath
+                                        src="assets/img/icons/wallet-02.svg"
+                                        alt="Mastercard"
+                                        className="card-logo"
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </label>
 
-  {cardDisabled && <p className="coming-soon">Coming Soon</p>}
-</li>
+                            {cardDisabled && <p className="coming-soon">Coming Soon</p>}
+                          </li>
 
                           <li>
                             <label className="payment_custom_check">
@@ -754,9 +893,9 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                                 value="cash"
                                 checked={paymentType === "cash"}
                                 onChange={() => {
-  setPaymentType('cash');
-  setReservationData(d => ({ ...d, paymentMethod: 'cod' }));
-}}
+                                setPaymentType('cash');
+                                setReservationData(d => ({ ...d, paymentMethod: 'cod' }));
+                              }}
                               />
                               <div className="payment_checkmark">
                                 <div className="checked-title">
@@ -793,7 +932,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                     {/* Navigation Buttons */}
                     <div className="booking-info-btns d-flex justify-content-end">
                       <Link
-                        to={routes.bookingCheckout}
+                       to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
                         className="btn btn-secondary"
                       >
                         
@@ -816,6 +955,134 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
           </div>
         </div>
       </div>
+      {/* ───── Location / Time edit modal ───── */}
+{editModalOpen && (
+  <div
+    className="modal fade show"
+    style={{ display: "block", background: "rgba(0,0,0,0.4)" }}
+  >
+    <div className="modal-dialog modal-lg modal-dialog-centered">
+      <div className="modal-content">
+        <div className="modal-header">
+          <h5 className="modal-title">Edit Location &amp; Time</h5>
+          <button
+            type="button"
+            className="btn-close"
+            onClick={closeEditModal}
+          />
+        </div>
+
+        <div className="modal-body">
+          {/* reuse your existing form layout (simplified) */}
+          <form
+            onSubmit={e => {
+              e.preventDefault();
+
+              /* --- basic validation --- */
+              if (!editDate1 || !editDate2 || editDate1 > editDate2) return;
+
+              /* days diff (+1 so same-day = 1) */
+              const days =
+                Math.ceil(
+                  (editDate2.getTime() - editDate1.getTime()) /
+                    86_400_000
+                ) + 1;
+
+              /* update context */
+              setReservationData(prev => ({
+                ...prev,
+                startDate:  editDate1,
+                returnDate: editDate2,
+                pickupTime: editPickup,
+                returnTime: editReturn,
+                totalPrice: prev.car.pricePerDay * days,
+              }));
+
+              setEditModalOpen(false);
+            }}
+          >
+            {/* === dates & times === */}
+            <div className="row mb-3">
+              {/* Pick-up date */}
+              <div className="col-md-6">
+                <label className="form-label fw-semibold small">
+                  Pickup Date
+                </label>
+                <Calendar
+                  value={editDate1}
+                  onChange={e => setEditDate1(e.value)}
+                  minDate={new Date()}
+                  appendTo={document.body}              /* ⬅ portal to <body>  */
+                  panelClassName="modal-datepicker"
+                  className="form-control"
+                  style={{ width: "100%" }}
+                />
+              </div>
+
+              {/* Return date */}
+              <div className="col-md-6">
+                <label className="form-label fw-semibold small">
+                  Return Date
+                </label>
+                <Calendar
+                  value={editDate2}
+                  onChange={e => setEditDate2(e.value)}
+                  minDate={editDate1 || new Date()}
+                  appendTo={document.body}          /* ✚ */
+                  panelClassName="modal-datepicker" /* ✚ */
+                  className="form-control"
+                  style={{ width: "100%" }}
+                />
+              </div>
+
+              {/* Pick-up time */}
+              <div className="col-md-6 mt-3">
+                <label className="form-label fw-semibold small">
+                  Pickup Time
+                </label>
+                <Select
+                  options={timeOptions}
+                  value={timeOptions.find(o => o.value === editPickup)}
+                  onChange={o => setEditPickup(o!.value)}
+                  menuPortalTarget={document.body}
+                  menuPosition="fixed"
+                />
+              </div>
+
+              {/* Return time */}
+              <div className="col-md-6 mt-3">
+                <label className="form-label fw-semibold small">
+                  Return Time
+                </label>
+                <Select
+                  options={timeOptions}
+                  value={timeOptions.find(o => o.value === editReturn)}
+                  onChange={o => setEditReturn(o!.value)}
+                  menuPortalTarget={document.body}
+                  menuPosition="fixed"
+                />
+              </div>
+            </div>
+
+            <div className="d-flex justify-content-end gap-2">
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={closeEditModal}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-success">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
       <div
         className="modal new-modal multi-step fade"
         id="sign_in_modal"
@@ -929,7 +1196,9 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
           </div>
         </div>
       </div>
+      
     </div>
+    
   );
 };
 

@@ -11,6 +11,8 @@ import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import Header from "../common/header";
 import Footer from "../common/footer";
 import Progress from "../common/progressbar";
+import Header2 from "../common/header2";
+import BookingDetail from "../booking/booking-detail";
 // import { all_routes } from "./all_routes";
 // import { agencyroutes } from "./agencyroutes";  
 const AllRoutes = () => {
@@ -38,7 +40,14 @@ const AllRoutes = () => {
       <Footer />
     </>
   );
-
+ const BookingDetailLayout = () => (           // ⬅ new
+   <>
+     <Header2 />
+     <Outlet />
+     <Progress />
+     <Footer />
+  </>
+ );
   return (
     <>
    
@@ -49,6 +58,9 @@ const AllRoutes = () => {
           <Route path={route.path} element={route.element} key={idx} />
         ))}
       </Route>
+          <Route element={<BookingDetailLayout />}>
+      <Route path="/pages/booking-detail/:carId" element={<BookingDetail />} />
+    </Route>
         <Route path={"/pages"} element={<PageLayout />}>
           {pageroutes.map((route, idx) => (
             <Route path={route.path} element={route.element} key={idx} />
