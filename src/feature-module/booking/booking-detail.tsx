@@ -9,6 +9,8 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useAuth } from "../../core/context/AuthContext";
 import axios from "axios";  
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/bootstrap.css'; 
 const BookingDetail = () => {
   const routes = all_routes;
   const { reservationData, setReservationData, resetReservationData } = useContext(ReservationContext);
@@ -43,7 +45,7 @@ const cardDisabled = true;
     const {
       firstName,
       lastName,
-      idPassportNumber,
+      // idPassportNumber,
       phoneNumber,
       email,
       country,
@@ -74,17 +76,17 @@ const cardDisabled = true;
       return false;
     }
 
-    if (!idPassportNumber) {
-      toast.error("Please enter your ID/Passport Number", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
-      return false;
-    }
+    // if (!idPassportNumber) {
+    //   toast.error("Please enter your ID/Passport Number", {
+    //     position: "top-right",
+    //     autoClose: 3000,
+    //     hideProgressBar: true,
+    //     closeOnClick: true,
+    //     pauseOnHover: true,
+    //     draggable: true,
+    //   });
+    //   return false;
+    // }
 
     if (!phoneNumber) {
       toast.error("Please enter your Contact Phone Number", {
@@ -169,12 +171,12 @@ const handleConfirmAndPay = async () => {
     setReservationData((prevData) => ({ ...prevData, lastName: value }));
   };
 
-  const handleIdPassportChange = (value: string) => {
-    setReservationData((prevData) => ({
-      ...prevData,
-      idPassportNumber: value,
-    }));
-  };
+  // const handleIdPassportChange = (value: string) => {
+  //   setReservationData((prevData) => ({
+  //     ...prevData,
+  //     idPassportNumber: value,
+  //   }));
+  // };
 
   interface CountryOption {
     name: string;
@@ -333,7 +335,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                         </span>
                         <div className="care-more-info">
                           <h5>{reservationData.car.name}</h5>
-                          <p>{reservationData.car.location}</p>
+                          <p>{reservationData.car.city}</p>
                           <Link
                             to={`${routes.listingDetails}/${reservationData.car._id}`}
                           >
@@ -424,7 +426,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                   </div>
                   <div className="total-rate-card">
                     <div className="vehicle-total-price">
-                      <h5>Estimated Total</h5>
+                      <h5>Total</h5>
                       <span>{reservationData.totalPrice} MAD</span>
                     </div>
                   </div>
@@ -437,9 +439,21 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                     <div className="booking-information-card">
                       <div className="booking-info-head justify-content-between">
                         <div className="d-flex align-items-center">
-                          <span>
-                            <i className="bx bx-add-to-queue" />
-                          </span>
+                          <span
+                          style={{
+                            display: 'inline-flex',      // keeps icon centred
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 32,                   // match your design
+                            height: 32,
+                            borderRadius: 6,             // keep the rounded square
+                            backgroundColor: '#176539',  // ✅ green background
+                            color: '#fff'                // white icon stroke for contrast
+                          }}
+                        >
+                          <i className="bx bx-add-to-queue" />
+                        </span>
+
                           <h5>Billing Info</h5>
                         </div>
                         {!isAuthenticated || !client ? (
@@ -461,7 +475,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                           <div className="col-md-4">
                             <div className="input-block">
                               <label className="form-label">
-                                Driver&apos;s name{" "}
+                                Driver&apos;s First Name{" "}
                                 <span className="text-danger"> *</span>
                               </label>
                               <input
@@ -480,7 +494,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                           <div className="col-md-4">
                             <div className="input-block">
                               <label className="form-label">
-                                Driver&apos;s surname{" "}
+                                Driver&apos;s Last Name{" "}
                                 <span className="text-danger"> *</span>
                               </label>
                               <input
@@ -495,7 +509,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                             </div>
                           </div>
                           {/* ID/Passport Number */}
-                          <div className="col-md-4">
+                          {/* <div className="col-md-4">
                             <div className="input-block">
                               <label className="form-label">
                                 ID/passport number{" "}
@@ -512,51 +526,69 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                                 required
                               />
                             </div>
-                          </div>
+                          </div> */}
                           {/* Contact Phone Number */}
-                          <div className="col-md-4">
-                            <div className="input-block">
-                              <label className="form-label">
-                                Contact phone number{" "}
-                                <span className="text-danger"> *</span>
-                              </label>
-                              <div className="d-flex">
-                                <select
-                                  className="form-control me-2"
-                                  style={{ maxWidth: "80px", fontSize: "12px" }}
-                                >
-                                  <option value="+212">🇲🇦 +212</option>
-                                  <option value="+44">🇬🇧 +44</option>
-                                  <option value="+33">🇫🇷 +33</option>
-                                  <option value="+34">🇪🇸 +34</option>
-                                </select>
-                                <input
-                                  type="tel"
-                                  className="form-control"
-                                  placeholder="00 00 00 00 00"
-                                  value={reservationData.phoneNumber}
-                                  onChange={(e) =>
-                                    handlePhoneNumberChange(e.target.value)
-                                  }
-                                />
-                              </div>
-                            </div>
+                         <div className="col-md-4">
+                          <div className="input-block">
+                            <label className="form-label">
+                              Contact phone number <span className="text-danger">*</span>
+                            </label>
+
+                            {/* wrap in input-group so BS classes do the heavy lifting */}
+                {/* unified phone field */}
+                        <div className="input-group" style={{ maxWidth: 300 }}>
+                          <PhoneInput
+                            country="ma"
+                            enableSearch
+                            value={reservationData.phoneNumber}
+                            onChange={handlePhoneNumberChange}
+
+                            /* flag button */
+                            buttonStyle={{
+                              width: 44,                       // fixed width so we can offset input
+                              border: '1px solid #000',
+                              borderRight: 0,
+                              borderRadius: '6px 0 0 6px',
+                              background: '#fff',
+                              padding: '0 6px',
+                              height: 40,
+                            }}
+
+                            /* text box */
+                            inputStyle={{
+                              border: '1px solid #000',
+                              borderRadius: '0 6px 6px 0',
+                              height: 40,
+                              fontSize: 13,
+                              width: '100%',
+                              paddingLeft: 52,                 // flag width (44) + 8 px spacing
+                              boxSizing: 'border-box',
+                            }}
+
+                            containerStyle={{ width: '100%' }}
+                            placeholder="06 12 34 56 78"
+                          />
+                        </div>
+
                           </div>
-                          {/* Email */}
+                        </div>
+
+                          {/* Email  */}
                           <div className="col-md-4">
                             <div className="input-block">
                               <label className="form-label">
                                 Email <span className="text-danger"> *</span>
                               </label>
                               <input
-                                type="email"
-                                className="form-control"
-                                placeholder="Enter your Email"
-                                value={reservationData.email}
-                                onChange={(e) =>
-                                  handleEmailChange(e.target.value)
-                                }
-                              />
+          type="email"
+          required
+          pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"      // basic RFC-like check
+          className="form-control"
+          placeholder="you@example.com"
+          value={reservationData.email}
+          onChange={e => handleEmailChange(e.target.value)}
+        />
+
                             </div>
                           </div>
                           {/* Country */}
@@ -637,7 +669,18 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                     <div className="booking-information-card">
                       <div className="booking-info-head justify-content-between">
                         <div className="d-flex align-items-center">
-                          <span>
+                          <span
+                          style={{
+                            display: 'inline-flex',      // keeps icon centred
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 32,                   // match your design
+                            height: 32,
+                            borderRadius: 6,             // keep the rounded square
+                            backgroundColor: '#176539',  // ✅ green background
+                            color: '#fff'                // white icon stroke for contrast
+                          }}
+                          >
                             <i className="bx bx-dollar-circle" />
                           </span>
                           <h5>Select type of payment</h5>

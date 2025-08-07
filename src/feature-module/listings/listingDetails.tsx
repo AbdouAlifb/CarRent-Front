@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
+// import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
 import { Calendar } from "primereact/calendar";
 import { toast, ToastContainer } from "react-toastify";
@@ -20,16 +20,41 @@ import { useNavigate } from "react-router-dom";
 import { Modal } from "react-bootstrap";
 import axios from "axios";
 import CancellationPolicyModal from "../common/CancellationPolicyModal";
+import { useLocation } from "react-router-dom";
+import { parseISO } from "date-fns";
+
 const listingDetails = () => {
   const routes = all_routes;
   const { id } = useParams(); // This will get the id from the URL
   const [car, setCar] = useState(null);
   const navigate = useNavigate();
 
-  const [date1, setDate1] = useState(null); // Pickup date
-  const [date2, setDate2] = useState(null); // Return date
-  const [pickupTime, setPickupTime] = useState("12:00");
-  const [returnTime, setReturnTime] = useState("12:00");
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+
+/* dates ------------------------------------------------------------ */
+const pickupParam =
+  params.get("pickup")      ||   // old name
+  params.get("startDate");       // ✅ current name in URL
+
+const returnParam =
+  params.get("return")      ||   // old name
+  params.get("returnDate");      // ✅ current name in URL
+
+const initialPickupDate = pickupParam ? parseISO(pickupParam) : null;
+const initialReturnDate = returnParam ? parseISO(returnParam) : null;
+
+/* times ------------------------------------------------------------ */
+const initialPickupTime  =
+  params.get("pickupTime")  || "12:00";   // already matches URL
+const initialReturnTime  =
+  params.get("returnTime")  || "12:00";
+
+
+  const [date1, setDate1]       = useState<Date | null>(initialPickupDate);
+  const [date2, setDate2]       = useState<Date | null>(initialReturnDate);
+  const [pickupTime, setPickupTime] = useState(initialPickupTime);
+  const [returnTime, setReturnTime] = useState(initialReturnTime);
 
   // Modal state
   const [showPolicy, setShowPolicy] = useState(false);
@@ -325,7 +350,7 @@ const handleRentNow = async (carId) => {
               </div>
               <>
                 {/* Specifications */}
-                <div className="review-sec specification-card ">
+                {/* <div className="review-sec specification-card ">
                   <div className="review-header">
                     <h4>Specifications</h4>
                   </div>
@@ -433,7 +458,7 @@ const handleRentNow = async (carId) => {
                       </div>
                     </div>
                   </div>
-                </div>
+                </div> */}
 
                 {/* Video */}
                 {/* <div className="review-sec mb-0">
@@ -692,7 +717,7 @@ const handleRentNow = async (carId) => {
                       <h6>Showing guest reviews</h6>
                     </div>
                     {totalReviews === 0 ? (
-                      <p>No reviews yet. Be the first to review this car!</p>
+                      <p></p>
                     ) : (
                       <>
                         <ul>
@@ -975,7 +1000,7 @@ const handleRentNow = async (carId) => {
                 ) : (
                   <div className="review-sec leave-reply-form mb-0 blur-section">
                     <div className="review-header">
-                      <h4>Please log in to leave a review</h4>
+                      <h4>Reserve A Car to be able to review the service </h4>
                     </div>
                   </div>
                 )}
@@ -990,30 +1015,7 @@ const handleRentNow = async (carId) => {
                     <div className="tab-content">
                       <div className="tab-pane fade active show" id="delivery">
                         <form onSubmit={(e) => e.preventDefault()}>
-                          {/* Contact Support Button */}
-                          <div className="contact-support-btn mb-3">
-                            <button
-                              type="button"
-                              className="btn btn-dark w-100"
-                              style={{
-                                backgroundColor: "#000",
-                                border: "1px solid #000",
-                                borderRadius: "25px",
-                                padding: "12px 20px",
-                              }}
-                            >
-                              <Link
-                                to="/contact-us"
-                                style={{
-                                  color: "white",
-                                }}
-                              >
-                                {" "}
-                                Contact Support
-                              </Link>
-                            </button>
-                          </div>
-
+                          
                           {/* Price Display */}
                           <div className="price-display text-start">
                             <h3
