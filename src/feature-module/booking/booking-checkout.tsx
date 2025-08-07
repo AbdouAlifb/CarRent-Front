@@ -294,19 +294,19 @@ useEffect(() => {
   };
 
   // Handler functions
-  const handleRentalTypeChange = (value) => {
-    setReservationData((prevData) => ({
-      ...prevData,
-      rentalType: value,
-    }));
-  };
+  // const handleRentalTypeChange = (value) => {
+  //   setReservationData((prevData) => ({
+  //     ...prevData,
+  //     rentalType: value,
+  //   }));
+  // };
 
-  const handleDepositChange = (value) => {
-    setReservationData((prevData) => ({
-      ...prevData,
-      depositReduction: parseInt(value),
-    }));
-  };
+  // const handleDepositChange = (value) => {
+  //   setReservationData((prevData) => ({
+  //     ...prevData,
+  //     depositReduction: parseInt(value),
+  //   }));
+  // };
 
   const handleDeliveryLocationChange = (value) => {
     setReservationData((prevData) => ({
@@ -357,8 +357,8 @@ useEffect(() => {
 
   console.log("reservation data stored ", reservationData);
 
-  const minDeposit = 1000;
-  const maxDeposit = reservationData.car.deposit;
+  // const minDeposit = 1000;
+  // const maxDeposit = reservationData.car.deposit;
   const currentDailyPrice = reservationData.car.pricePerDay;
 
   // const getPickupLocation = () => {
@@ -491,9 +491,9 @@ useEffect(() => {
                                       {getNumberOfDays() > 1 ? "s" : ""} )
                                     </span>
                                   </h6>
-                                  <span className="text-danger">
+                                  {/* <span className="text-danger">
                                     (This does not include fuel)
-                                  </span>
+                                  </span> */}
                                 </div>
                                 <h5>{currentDailyPrice} MAD </h5>
                               </li>
@@ -541,7 +541,7 @@ useEffect(() => {
 
                       <div className="total-rate-card">
                         <div className="vehicle-total-price">
-                          <h5>Estimated Total</h5>
+                          <h5>Total</h5>
                           <span>
                             {reservationData.totalPrice > 0
                               ? `${reservationData.totalPrice} MAD`
@@ -559,7 +559,7 @@ useEffect(() => {
                   <div className="booking-information-main">
                     <form>
                       {/* Deposit Reduction Selection */}
-                      <div className="booking-information-card">
+                      {/* <div className="booking-information-card">
                         <div className="booking-info-head">
                           <span>
                             <i className="bx bxs-car-garage" />
@@ -614,10 +614,10 @@ useEffect(() => {
                             </div>
                           </div>
                         </div>
-                      </div>
+                      </div> */}
 
                       {/* Rental Type Selection */}
-                      <div className="booking-information-card">
+                      {/* <div className="booking-information-card">
                         <div className="booking-info-head">
                           <span>
                             <i className="bx bxs-car-garage" />
@@ -649,7 +649,7 @@ useEffect(() => {
                             </li>
                           </ul>
                         </div>
-                      </div>
+                      </div> */}
 
                       {/* Delivery Location Section */}
                       {reservationData.rentalType === "delivery" && (
@@ -812,7 +812,18 @@ useEffect(() => {
 
                       <div className="booking-information-card booking-type-card">
                         <div className="booking-info-head">
-                          <span>
+                          <span
+                          style={{
+                            display: 'inline-flex',      // keeps icon centred
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 32,                   // match your design
+                            height: 32,
+                            borderRadius: 6,             // keep the rounded square
+                            backgroundColor: '#176539',  // ✅ green background
+                            color: '#fff'                // white icon stroke for contrast
+                          }}
+                          >
                             <i className="bx bxs-location-plus" />
                           </span>
                           <h5>Booking Date &amp; Time</h5>

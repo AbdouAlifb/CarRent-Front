@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
+// import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
 import { Calendar } from "primereact/calendar";
 import { toast, ToastContainer } from "react-toastify";
@@ -19,6 +19,9 @@ import { useAuth } from "../../core/context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Modal } from "react-bootstrap";
 import axios from "axios";
+import CancellationPolicyModal from "../common/CancellationPolicyModal";
+import { useLocation } from "react-router-dom";
+import { parseISO } from "date-fns";
 
 const listingDetails = () => {
   const routes = all_routes;
@@ -26,12 +29,35 @@ const listingDetails = () => {
   const [car, setCar] = useState(null);
   const navigate = useNavigate();
 
-  const [date1, setDate1] = useState(null); // Pickup date
-  const [date2, setDate2] = useState(null); // Return date
-  const [pickupTime, setPickupTime] = useState("12:00");
-  const [returnTime, setReturnTime] = useState("12:00");
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+
+/* dates ------------------------------------------------------------ */
+const pickupParam =
+  params.get("pickup")      ||   // old name
+  params.get("startDate");       // ✅ current name in URL
+
+const returnParam =
+  params.get("return")      ||   // old name
+  params.get("returnDate");      // ✅ current name in URL
+
+const initialPickupDate = pickupParam ? parseISO(pickupParam) : null;
+const initialReturnDate = returnParam ? parseISO(returnParam) : null;
+
+/* times ------------------------------------------------------------ */
+const initialPickupTime  =
+  params.get("pickupTime")  || "12:00";   // already matches URL
+const initialReturnTime  =
+  params.get("returnTime")  || "12:00";
+
+
+  const [date1, setDate1]       = useState<Date | null>(initialPickupDate);
+  const [date2, setDate2]       = useState<Date | null>(initialReturnDate);
+  const [pickupTime, setPickupTime] = useState(initialPickupTime);
+  const [returnTime, setReturnTime] = useState(initialReturnTime);
 
   // Modal state
+  const [showPolicy, setShowPolicy] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
 
@@ -292,32 +318,17 @@ const handleRentNow = async (carId) => {
   return (
     <div className="main-wrapper">
       <ToastContainer />
+     
       <section className="section product-details">
+          <CancellationPolicyModal
+         show={showPolicy}
+         onHide={() => setShowPolicy(false)}
+       />
         <div className="container">
           <div className="row">
             <div className="col-lg-8">
               <div className="detail-product">
-                <div className="pro-info">
-                  <div className="pro-badge">
-                    <span className="badge-km">
-                      <i className="fa-solid fa-person-walking" />
-                      4.2 Km Away
-                    </span>
-                    <Link to="#" className="fav-icon">
-                      <i className="fa-regular fa-heart" />
-                    </Link>
-                  </div>
-                  <ul>
-                    <li className="del-airport">
-                      <i className="fa-solid fa-check" />
-                      Airport delivery
-                    </li>
-                    <li className="del-home">
-                      <i className="fa-solid fa-check" />
-                      Home delivery
-                    </li>
-                  </ul>
-                </div>
+               
 
                 <div className="slider detail-bigimg">
                   <Slider {...settings1} ref={slider1} asNavFor={nav2}>
@@ -339,7 +350,7 @@ const handleRentNow = async (carId) => {
               </div>
               <>
                 {/* Specifications */}
-                <div className="review-sec specification-card ">
+                {/* <div className="review-sec specification-card ">
                   <div className="review-header">
                     <h4>Specifications</h4>
                   </div>
@@ -447,7 +458,7 @@ const handleRentNow = async (carId) => {
                       </div>
                     </div>
                   </div>
-                </div>
+                </div> */}
 
                 {/* Video */}
                 {/* <div className="review-sec mb-0">
@@ -577,12 +588,13 @@ const handleRentNow = async (carId) => {
                             Review this Host&apos;s full policy for details.
                           </p>
                         </div>
-                        <Link
-                          to={routes.privacyPolicy}
+                        <button
+                          // to={routes.privacyPolicy}
                           className="policy-arrow"
+                          onClick={() => setShowPolicy(true)}
                         >
                           <i className="fa-solid fa-chevron-right"></i>
-                        </Link>
+                        </button>
                       </div>
                     </div>
 
@@ -705,7 +717,7 @@ const handleRentNow = async (carId) => {
                       <h6>Showing guest reviews</h6>
                     </div>
                     {totalReviews === 0 ? (
-                      <p>No reviews yet. Be the first to review this car!</p>
+                      <p></p>
                     ) : (
                       <>
                         <ul>
@@ -988,7 +1000,7 @@ const handleRentNow = async (carId) => {
                 ) : (
                   <div className="review-sec leave-reply-form mb-0 blur-section">
                     <div className="review-header">
-                      <h4>Please log in to leave a review</h4>
+                      <h4>Reserve A Car to be able to review the service </h4>
                     </div>
                   </div>
                 )}
@@ -1003,30 +1015,7 @@ const handleRentNow = async (carId) => {
                     <div className="tab-content">
                       <div className="tab-pane fade active show" id="delivery">
                         <form onSubmit={(e) => e.preventDefault()}>
-                          {/* Contact Support Button */}
-                          <div className="contact-support-btn mb-3">
-                            <button
-                              type="button"
-                              className="btn btn-dark w-100"
-                              style={{
-                                backgroundColor: "#000",
-                                border: "1px solid #000",
-                                borderRadius: "25px",
-                                padding: "12px 20px",
-                              }}
-                            >
-                              <Link
-                                to="/contact-us"
-                                style={{
-                                  color: "white",
-                                }}
-                              >
-                                {" "}
-                                Contact Support
-                              </Link>
-                            </button>
-                          </div>
-
+                          
                           {/* Price Display */}
                           <div className="price-display text-start">
                             <h3
@@ -1504,7 +1493,7 @@ const handleRentNow = async (carId) => {
                   </div>
                 </div>
 
-                <div className="review-sec share-car mt-0">
+                {/* <div className="review-sec share-car mt-0">
                   <div className="review-header">
                     <h4>View Car Location</h4>
                   </div>
@@ -1512,8 +1501,8 @@ const handleRentNow = async (carId) => {
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d6509170.989457427!2d-123.80081967108484!3d37.192957227641294!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808fb9fe5f285e3d%3A0x8b5109a227086f55!2sCalifornia%2C%20USA!5e0!3m2!1sen!2sin!4v1669181581381!5m2!1sen!2sin"
                     className="iframe-video"
                   />
-                </div>
-                <div className="review-sec share-car mt-0 mb-0">
+                </div> */}
+                {/* <div className="review-sec share-car mt-0 mb-0">
                   <div className="review-header">
                     <h4>Share</h4>
                   </div>
@@ -1549,13 +1538,13 @@ const handleRentNow = async (carId) => {
                       </Link>
                     </li>
                   </ul>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>
         </div>
       </section>
-
+      
       <div
         className="modal custom-modal fade check-availability-modal"
         id="pages_edit"

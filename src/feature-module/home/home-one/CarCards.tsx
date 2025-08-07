@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { all_routes } from "../../router/all_routes";
 import ImageWithBasePath from "../../../core/data/img/ImageWithBasePath";
 import BASE_URL from "../../../config";
@@ -33,7 +33,7 @@ const CarCards: React.FC<CarCardsProps> = ({
   onWishlistClick,
 }) => {
   const routes = all_routes;
-
+const { search } = useLocation();
   if (!cars || cars.length === 0) {
     return (
       <section className="car-cards-section">
@@ -63,7 +63,7 @@ const CarCards: React.FC<CarCardsProps> = ({
 
               {/* Image */}
               <div className="card__image-container">
-                <Link to={`${routes.listingDetails}/${car._id}`}>
+                <Link to={`${routes.listingDetails}/${car._id}${search}`}>
                   <ImageWithBasePath
                     src={
                       car.images && car.images.length > 0
@@ -98,6 +98,8 @@ const CarCards: React.FC<CarCardsProps> = ({
                   <span className="card__period">/day</span>
                 </div>
               </div>
+                <p style={{ fontSize: '0.75rem', margin: 0 /* ≈14 px, tweak as needed */ }}>
+                Deposit : {car.deposit} Mad</p>
 
               {/* Specifications */}
               <div className="card__specs">

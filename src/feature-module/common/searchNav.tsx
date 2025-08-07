@@ -7,6 +7,7 @@ import { cities, timeOptions } from "../../core/data/dest_time/dest_time";
 import "../../style/stylesheet/searchNav.css";
 import { useLanguage } from "../../core/context/LanguageContext";
 import { PrimeReactProvider } from "primereact/api";
+import { format } from "date-fns";
 
 interface SearchNavProps {
   toggleSearchVisibility: () => void;
@@ -128,9 +129,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     setShowMobileModal(false);
   };
 
-  const formatDateForAPI = (date: Date) => {
-    return date.toISOString().split("T")[0];
-  };
+const formatDateForAPI = (date: Date) => format(date, "yyyy-MM-dd");
 
   const handleCitySelect = (cityName: string) => {
     setCity(cityName);
