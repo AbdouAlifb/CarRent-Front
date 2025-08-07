@@ -11,7 +11,7 @@ import { useAuth } from "../../core/context/AuthContext";
 import axios from "axios";  
 const BookingDetail = () => {
   const routes = all_routes;
-  const { reservationData, setReservationData, resetReservationData } = useContext(ReservationContext);
+  const { reservationData, setReservationData } = useContext(ReservationContext);
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("card"); // 'card' or 'cash'
   console.log("client data ", client);
@@ -145,9 +145,8 @@ const handleConfirmAndPay = async () => {
       await createReservation(reservationData, client?.clientId || '');
        toast.success("Booking confirmed! Pay cash on delivery.", {
        autoClose: 2500,
-       onClose: () => {
-         resetReservationData();           // run *after* toast disappears
-         navigate(routes.homeOne);  // or routes.homeOne
+       onClose: () => {       
+         navigate(routes.bookingSuccess);  
        },
      });
       // navigate(routes.bookingSuccess);
@@ -402,7 +401,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                               <p>{reservationData.car.location}</p>
                               <p>
                                 {reservationData.startDate?.toLocaleDateString()}{" "}
-                                - {reservationData.startTime || "Time not set"}
+                                - {reservationData.pickupTime  || "Time not set"}
                               </p>
                             </li>
                             <li>

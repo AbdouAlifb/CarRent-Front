@@ -271,5 +271,31 @@
       "cars" :"Explorez nos Voitures" 
       
     }
+  },
+  "bookingSuccess": {
+    "confirmation": "Votre réservation est confirmée !",
+    "Emailed": "Nous avons envoyé les détails par e-mail à ",
+    "Thankyou": "Merci d'avoir choisi",
+    "PickUp": "Prise en charge",
+    "DropOff": "restitution",
+    "SummaryTitle": "Voici le récapitulatif de votre location",
+    "BookingDetails": "Détails de la réservation",
+    "ReservationNumber": "Numéro de réservation",
+    "ConfirmationCode": "Code de confirmation",
+    "RentalDays": "Jours de location",
+    "CarSpecifications": "Caractéristiques du véhicule",
+    "Seats": "Sièges",
+    "PriceGuarantee": "Garantie du prix",
+    "FreeCancellation": "Annulation gratuite",
+    "DamageWaiver": "Couverture de garantie",
+    "TheftProtection": "Protection contre le vol",
+    "PaymentSummary": "Récapitulatif du paiement",
+    "Subtotal":"Sous-total",
+     "Tax":"Taxe",
+    "Total":"Prix total de la location",
+    "Note":"Prix global incluant la remise sur la location",
+    "ReturnHome":" Cnsulter Plus",
+    "Print":"Imprimer"
   }
+
 }
