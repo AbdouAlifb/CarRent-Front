@@ -11,6 +11,7 @@ import { useAuth } from "../../core/context/AuthContext";
 import axios from "axios";  
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/bootstrap.css'; 
+
 const BookingDetail = () => {
   const routes = all_routes;
   const { reservationData, setReservationData } = useContext(ReservationContext);

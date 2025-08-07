@@ -1,7 +1,7 @@
 import React, { useContext } from 'react'
 import ImageWithBasePath from '../../core/data/img/ImageWithBasePath'
 import BASE_URL from '../../config';
-import { differenceInDays } from 'date-fns'; 
+import  differenceInDays  from "date-fns/differenceInDays";
 import { ReservationContext } from './ReservationContext';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';

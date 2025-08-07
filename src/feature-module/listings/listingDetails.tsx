@@ -21,7 +21,7 @@ import { Modal } from "react-bootstrap";
 import axios from "axios";
 import CancellationPolicyModal from "../common/CancellationPolicyModal";
 import { useLocation } from "react-router-dom";
-import { parseISO } from "date-fns";
+import  parseISO  from "date-fns/parseISO";
 
 const listingDetails = () => {
   const routes = all_routes;
