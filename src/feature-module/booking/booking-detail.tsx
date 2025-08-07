@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, useMemo } from "react";
+import React, { useContext, useEffect, useState, useMemo ,useRef } from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Dropdown } from "primereact/dropdown";
 import { Link, useNavigate } from "react-router-dom";
@@ -14,12 +14,16 @@ import 'react-phone-input-2/lib/bootstrap.css';
 import { Calendar } from "primereact/calendar";
 import Select from "react-select";  
 import { timeOptions } from "../../core/data/dest_time/dest_time"; 
+
+
 const BookingDetail = () => {
   const routes = all_routes;
   const { reservationData, setReservationData, resetReservationData } = useContext(ReservationContext);
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("cash"); // 'card' or 'cash'
   console.log("client data ", client);
+    // const navigate = useNavigate();
+  
   const cardDisabled = true;
 // memorizing search params 
   const formatDate = (d: Date) => d.toISOString().slice(0, 10);
@@ -56,6 +60,54 @@ const [editModalOpen, setEditModalOpen] = useState(false);
  };
 
  const closeEditModal = () => setEditModalOpen(false);
+//check availability in modal
+// helper – reuse everywhere
+const showError = (msg: string) =>
+  toast.error(msg, {
+    // 👇 tweak as you like
+    style: {
+      background: "#fff4f4",          // soft pink
+      color: "#c53030",               // dark red text
+      borderLeft: "6px solid #c53030",
+      fontWeight: 600,
+      boxShadow: "0 3px 8px rgba(0,0,0,.12)",
+    },
+    icon: "🚫",                       // optional
+    closeButton: false,               // optional
+  });
+
+const checkCarAvailability = async (
+  start: Date,
+  end: Date,
+  pickupT: string,
+  returnT: string
+) => {
+  const startDate  = start.toISOString().slice(0, 10);   // YYYY-MM-DD
+  const returnDate = end.toISOString().slice(0, 10);
+
+  const { data } = await axios.get(
+    `${BASE_URL}/api/client/cars/${reservationData.car._id}/check-availability`,
+    { params: { startDate, returnDate, pickupTime: pickupT, returnTime: returnT } }
+  );
+
+  return data?.available;            // boolean
+};
+const returnCalRef   = useRef<Calendar>(null);
+const returnTimeRef  = useRef<SelectProps<string> | null>(null);
+
+/* whenever pickup-date or pickup-time changes, open the next control */
+useEffect(() => {
+  if (editDate1) {
+    // slight delay so PrimeReact finishes its own close animation first
+    setTimeout(() => returnCalRef.current?.show?.(), 0);
+  }
+}, [editDate1]);
+
+useEffect(() => {
+  if (editPickup) {
+    setTimeout(() => returnTimeRef.current?.focus?.(), 0);
+  }
+}, [editPickup]);
 
   useEffect(() => {
     if (isAuthenticated && client) {
@@ -75,6 +127,9 @@ const [editModalOpen, setEditModalOpen] = useState(false);
       }));
     }
   }, [reservationData.country, setReservationData]);
+
+
+
 
   const validateFields = () => {
     const {
@@ -546,7 +601,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                             <p style={{ margin: "2px 0 0" }}>{reservationData.car.location}</p>
                             <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
                               {reservationData.startDate?.toLocaleDateString()} —{" "}
-                              {reservationData.startTime || "Time not set"}
+                             {reservationData.pickupTime || "Time not set"}
                             </p>
                           </li>
 
@@ -975,11 +1030,25 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
         <div className="modal-body">
           {/* reuse your existing form layout (simplified) */}
           <form
-            onSubmit={e => {
+            onSubmit={async e => {
               e.preventDefault();
 
               /* --- basic validation --- */
               if (!editDate1 || !editDate2 || editDate1 > editDate2) return;
+
+                  const ok = await checkCarAvailability(
+                    editDate1,
+                    editDate2,
+                    editPickup || "12:00",
+                    editReturn || "12:00"
+                  );
+              
+                  if (!ok) {
+                    showError(
+                      "This car is not available for the selected dates. Please pick another range."
+                    );
+                    return;                        // 🚫 stop – don’t update context / close modal
+                  }
 
               /* days diff (+1 so same-day = 1) */
               const days =
@@ -1008,15 +1077,14 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                 <label className="form-label fw-semibold small">
                   Pickup Date
                 </label>
-                <Calendar
-                  value={editDate1}
-                  onChange={e => setEditDate1(e.value)}
-                  minDate={new Date()}
-                  appendTo={document.body}              /* ⬅ portal to <body>  */
-                  panelClassName="modal-datepicker"
-                  className="form-control"
-                  style={{ width: "100%" }}
-                />
+                  <Calendar
+                    value={editDate1}
+                    onChange={e => setEditDate1(e.value)}
+                    minDate={new Date()}
+                    appendTo={document.body}              
+                    className="form-control"
+                    baseZIndex={1300}  
+                  />
               </div>
 
               {/* Return date */}
@@ -1025,13 +1093,16 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                   Return Date
                 </label>
                 <Calendar
+                  ref={returnCalRef}
                   value={editDate2}
                   onChange={e => setEditDate2(e.value)}
                   minDate={editDate1 || new Date()}
                   appendTo={document.body}          /* ✚ */
-                  panelClassName="modal-datepicker" /* ✚ */
                   className="form-control"
                   style={{ width: "100%" }}
+                                     baseZIndex={1300}  
+
+
                 />
               </div>
 
@@ -1046,6 +1117,9 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                   onChange={o => setEditPickup(o!.value)}
                   menuPortalTarget={document.body}
                   menuPosition="fixed"
+                   styles={{                            /* ← NEW */
+                    menuPortal: base => ({ ...base, zIndex: 1060 })
+                  }}
                 />
               </div>
 
@@ -1055,11 +1129,15 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                   Return Time
                 </label>
                 <Select
+                  ref={returnTimeRef as any} 
                   options={timeOptions}
                   value={timeOptions.find(o => o.value === editReturn)}
                   onChange={o => setEditReturn(o!.value)}
                   menuPortalTarget={document.body}
                   menuPosition="fixed"
+                   styles={{                            /* ← NEW */
+                    menuPortal: base => ({ ...base, zIndex: 1060 })
+                  }}
                 />
               </div>
             </div>
