@@ -3,20 +3,13 @@ import ImageWithBasePath from '../../core/data/img/ImageWithBasePath'
 import BASE_URL from '../../config';
 import  differenceInDays  from "date-fns/differenceInDays";
 import { ReservationContext } from './ReservationContext';
-<<<<<<< HEAD
-import jsPDF from 'jspdf';
-import { all_routes } from "../router/all_routes";
-import { Link } from "react-router-dom";
-import html2canvas from 'html2canvas';
-=======
 // import jsPDF from 'jspdf';
 // import html2canvas from 'html2canvas';
->>>>>>> 22c8c571089ef0d2fb48b38dc952e26130b48b1d
 import { ToastContainer } from 'react-toastify';
 import { useLanguage } from "../../core/context/LanguageContext";
 
 const BookingSuccess = () => {
-  const routes = all_routes;
+  // const routes = all_routes;
   const { translations } = useLanguage();
   const { reservationData } = useContext(ReservationContext);
 
