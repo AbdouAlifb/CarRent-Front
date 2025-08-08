@@ -228,7 +228,7 @@ const HomeOne = () => {
               // onClick={onOpenFilters}
             >
               <i className="bx bx-filter-alt" />
-              Filters
+              {translations.home.Filters}
             </button> */}
           </div>
         </div>
@@ -237,7 +237,7 @@ const HomeOne = () => {
       <section className="vehicle-count-section">
         <div className="container">
           <div className="vehicle-count">
-            <span style={{color: 'black', fontSize:'14px'}}><b>{cars.length} Available vehicles </b></span>
+            <span style={{color: 'black', fontSize:'14px'}}><b>{cars.length} {translations.home.MAinContent}</b></span>
           </div>
         </div>
       </section>

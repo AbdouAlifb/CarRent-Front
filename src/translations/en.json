@@ -252,6 +252,7 @@
       ]
     }
   },
+
   "home": {
     "helmet": {
       "title": "Top Multi-Car Rental Deals - Affordable & Convenient | CarDND",
@@ -268,6 +269,37 @@
       "imageAlt": "Banner image",
       "carCategories": "Explore our categories",
       "cars": "Explore our Cars"
+    },
+    "MAinContent":"Available vehicles",
+    "Filters":"Filters",
+    "FiltersModal":{
+        "categories":"Vehicle Categories",
+        "transmission":"Transmission",
+        "transmissionTypes": {
+        "both": "Both",
+        "automatic": "Automatic",
+        "manual": "Manual"
+      },
+        "price":"Price range",
+        "priceNote": "Base price per day (car only)",
+        "Fuel":"Fuel Type",
+        "fuelTypes": {
+        "gasoline": "Petrol (Essence)",
+        "diesel": "Diesel",
+        "hybrid": "Hybrid",
+        "electric": "Electric"
+      },
+        "Seats":"Seats",
+        "Clear":"Clear all",
+        "Show":"Show"
+    },
+    "CarCard":{
+        "noResults":{
+            "pOne":"No cars available for the selected criteria.",
+            "pTwo":"Please adjust your search parameters."
+        },
+        "day":"day",
+        "for":"for"
     }
   },
 
@@ -295,5 +327,29 @@
     "Note":"Overall price and includes rental discount",
     "ReturnHome":" Browse Cars",
     "Print":" Print Order"
+  },
+
+    "Footer" :{
+      "Explore":{
+      "ExploreTitle":"Explore",
+      "SearchCars": "Search Cars",
+      "Home": "Home",
+      "AboutUs": "About Us"
+    },
+      "Partners":{
+      "PartnersTitle":"Partners",
+      "List": "List Your Car",
+      "AgencyDash": "Agency Dashboard"
+    },
+      "Support":{
+      "SupportTitle":"Support",
+      "SupportCon": "Contact Support",
+      "TerCond": "Terms & Conditions",
+      "Policy": "Privacy Policy"
+    },
+    "Contact":"Contact Infos",
+    "Email":"Enter You Email Here",
+    "allRights":"2025 CARDND All Rights Reserved Made by"
   }
 }
+

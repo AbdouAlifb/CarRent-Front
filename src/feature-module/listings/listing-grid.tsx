@@ -12,6 +12,7 @@ import axiosInstance from "../../core/services/axiosInstance";
 import CarCards from "../home/home-one/CarCards";
 import "../../style/stylesheet/CategoryChips.css";
 import FilterModal from "./FilterModal";
+import { useLanguage } from "../../core/context/LanguageContext";
 
 // Add FilterState interface
 interface FilterState {
@@ -27,6 +28,7 @@ interface FilterState {
 }
 
 const ListingGrid: React.FC = () => {
+  const { translations } = useLanguage();
   const navigate = useNavigate();
   const routes = all_routes;
   const { isAuthenticated } = useAuth();
@@ -312,7 +314,7 @@ if (filters.transmission !== "both") {
   return (
     <div className="listing-page">
       <Helmet>
-        <title>Browse Car Rentals - Find Your Perfect Ride | CarDND</title>
+        <title>{translations.home.helmet.title}</title>
         <meta
           name="description"
           content="Explore our extensive car rental fleet in an easy-to-view grid layout. Find your perfect ride today at CardND!"
@@ -341,7 +343,7 @@ if (filters.transmission !== "both") {
               onClick={handleOpenFilters}
             >
               <i className="bx bx-filter-alt" />
-              Filters
+              {translations.home.Filters}
               {getActiveFiltersCount() > 0 && (
                 <span className="filter-count">
                   ({getActiveFiltersCount()})
@@ -357,7 +359,7 @@ if (filters.transmission !== "both") {
         <div className="container">
           <div className="vehicle-count">
             <span style={{ color: "black", fontSize: "14px" }}>
-              <b>{cars.length} Available vehicles</b>
+              <b>{cars.length} {translations.home.MAinContent}</b>
             </span>
           </div>
         </div>

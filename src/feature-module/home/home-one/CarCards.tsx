@@ -4,6 +4,8 @@ import { all_routes } from "../../router/all_routes";
 import ImageWithBasePath from "../../../core/data/img/ImageWithBasePath";
 import BASE_URL from "../../../config";
 import "../../../style/scss/components/CarCards.scss";
+import { useLanguage } from "../../../core/context/LanguageContext";
+
 
 interface Car {
   _id: string;
@@ -32,15 +34,16 @@ const CarCards: React.FC<CarCardsProps> = ({
   // onRentNow,
   onWishlistClick,
 }) => {
-  const routes = all_routes;
-const { search } = useLocation();
+    const { translations } = useLanguage();
+    const routes = all_routes;
+    const { search } = useLocation();
   if (!cars || cars.length === 0) {
     return (
       <section className="car-cards-section">
         <div className="container">
           <div className="no-results">
-            <p>No cars available for the selected criteria.</p>
-            <p>Please adjust your search parameters.</p>
+            <p>{translations.home.CarCard.noResults.pOne}</p>
+            <p>{translations.home.CarCard.noResults.pTwo}</p>
           </div>
         </div>
       </section>
@@ -82,7 +85,7 @@ const { search } = useLocation();
                 <div className="card__discount">
                   <span className="card__discount-badge">-20%</span>
                   <span className="card__discount-text">
-                    {`${car.pricePerDay} MAD /day`}
+                    {`${car.pricePerDay} MAD /`}{translations.home.CarCard.day}
                   </span>
                 </div>
                 {/* )} */}
@@ -95,7 +98,7 @@ const { search } = useLocation();
                     {(car.pricePerDay * 0.8).toFixed(2)} MAD
                     {/* : `${car.pricePerDay} MAD`} */}
                   </span>
-                  <span className="card__period">/day</span>
+                  <span className="card__period">/{translations.home.CarCard.day}</span>
                 </div>
               </div>
                 <p style={{ fontSize: '0.75rem', margin: 0 /* ≈14 px, tweak as needed */ }}>
@@ -162,7 +165,7 @@ const { search } = useLocation();
                       //   : car.pricePerDay * 3
                     }
                   </span>
-                  <span className="card__total-period"> for 3 days</span>
+                  <span className="card__total-period"> {translations.home.CarCard.for} 3 {translations.home.CarCard.day}s</span>
                 </div>
                 <div className="card__rating">
                   <i className="fas fa-star"></i>

@@ -1,38 +1,38 @@
 {
-    "search": {
-  "startSearch"   : "Commencez votre recherche",   
-  "where": "Lieu",
-  "when": "Date",
-  "placeholder": "Chercher une destination",
-  "suggested": "Destinations suggérées",
-  "pickupDate": "Date de départ",
-  "pickup": "Départ",
-  "return": "Retour",
-  "pickupTime": "Heure de départ",
-  "returnDate": "Date de retour",
-  "DépartTime": "Heure de départ",
-  "returnTime": "Heure de retour",
-  "addDates" : "Ajouter une date",
-  "clearAll" : "Effacer Tout",
-   "searchButton":"Rechercher "
-},
-    "nav": {
-        "home": "Accueil",
-        "listings": "Annonces",
-        "allListings": "Toutes les annonces",
-        "aboutUs": "À propos",
-        "becamePartner": "Rejoignez-nous",
-        "blog": "Blog",
-        "contact": "Contact",
-        "signUp": "S'inscrire",
-        "signIn": "Se connecter",
-        "wishlist": "Liste de souhaits",
-        "dashboard": "Tableau de bord",
-        "reviews": "Avis",
-        "messages": "Messages",
-        "logout": "Se déconnecter"
-    },
-    "joinUs": {
+  "search": {
+    "startSearch": "Commencez votre recherche",
+    "where": "Lieu",
+    "when": "Date",
+    "placeholder": "Chercher une destination",
+    "suggested": "Destinations suggérées",
+    "pickupDate": "Date de départ",
+    "pickup": "Départ",
+    "return": "Retour",
+    "pickupTime": "Heure de départ",
+    "returnDate": "Date de retour",
+    "DépartTime": "Heure de départ",
+    "returnTime": "Heure de retour",
+    "addDates": "Ajouter une date",
+    "clearAll": "Effacer Tout",
+    "searchButton": "Rechercher "
+  },
+  "nav": {
+    "home": "Accueil",
+    "listings": "Annonces",
+    "allListings": "Toutes les annonces",
+    "aboutUs": "À propos",
+    "becamePartner": "Rejoignez-nous",
+    "blog": "Blog",
+    "contact": "Contact",
+    "signUp": "S'inscrire",
+    "signIn": "Se connecter",
+    "wishlist": "Liste de souhaits",
+    "dashboard": "Tableau de bord",
+    "reviews": "Avis",
+    "messages": "Messages",
+    "logout": "Se déconnecter"
+  },
+  "joinUs": {
     "breadcrumbs": {
       "title": "Rejoignez-nous",
       "subtitle": "Pages"
@@ -42,7 +42,7 @@
       "description": "Découvrez CarDND : une plateforme transparente et conviviale qui révolutionne la location de voitures."
     },
     "form": {
-    "Title" : "Bienvenue",
+      "Title": "Bienvenue",
       "formTitle": "Rejoignez Notre Réseau",
       "managerNameLabel": "Nom du directeur de votre agence",
       "managerNamePlaceholder": "Entrez le nom du directeur",
@@ -82,178 +82,179 @@
       }
     }
   },
-    "contact": {
-        "title": "Contactez-nous",
-        "successMessage": "Message envoyé avec succès !",
-        "errorMessage": "Échec de l'envoi du message.",
-        "formTitle": "Rejoignez-nous !",
-        "name": "Nom",
-        "email": "Adresse email",
-        "subject": "Sujet",
-        "comments": "Commentaires",
-        "sending": "Envoi...",
-        "sendButton": "Envoyer la demande",
-        "pageTitle": "Contactez CarDND - Obtenez de l'assistance pour votre location de voiture maintenant",
-        "pageDescription": "Vous avez besoin d'aide pour votre location de voiture ? Contactez CardND pour un support rapide et une aide experte pour vos demandes et réservations.",
-        "contactData": [
-            {
-                "type": "phone",
-                "icon": "feather icon-phone-call",
-                "title": "Numéro de téléphone",
-                "link": "tel:(212)-708-129950",
-                "text": "(212)-708-129950"
-            },
-            {
-                "type": "email",
-                "icon": "feather icon-mail",
-                "title": "Adresse e-mail",
-                "link": "mailto:contact@openlluna.com",
-                "text": "contact@openlluna.com"
-            },
-            {
-                "type": "location",
-                "icon": "feather icon-map-pin",
-                "title": "Emplacement",
-                "link": "#",
-                "text": "192 Mhamid, Marrakech, Maroc"
-            },
-            {
-                "type": "hours",
-                "icon": "feather icon-clock",
-                "title": "Heures d'ouverture",
-                "link": "#",
-                "text": "Lun - Sam (10h00 - 17h30)"
-            }
+  "contact": {
+    "title": "Contactez-nous",
+    "successMessage": "Message envoyé avec succès !",
+    "errorMessage": "Échec de l'envoi du message.",
+    "formTitle": "Rejoignez-nous !",
+    "name": "Nom",
+    "email": "Adresse email",
+    "subject": "Sujet",
+    "comments": "Commentaires",
+    "sending": "Envoi...",
+    "sendButton": "Envoyer la demande",
+    "pageTitle": "Contactez CarDND - Obtenez de l'assistance pour votre location de voiture maintenant",
+    "pageDescription": "Vous avez besoin d'aide pour votre location de voiture ? Contactez CardND pour un support rapide et une aide experte pour vos demandes et réservations.",
+    "contactData": [
+      {
+        "type": "phone",
+        "icon": "feather icon-phone-call",
+        "title": "Numéro de téléphone",
+        "link": "tel:(212)-708-129950",
+        "text": "(212)-708-129950"
+      },
+      {
+        "type": "email",
+        "icon": "feather icon-mail",
+        "title": "Adresse e-mail",
+        "link": "mailto:contact@openlluna.com",
+        "text": "contact@openlluna.com"
+      },
+      {
+        "type": "location",
+        "icon": "feather icon-map-pin",
+        "title": "Emplacement",
+        "link": "#",
+        "text": "192 Mhamid, Marrakech, Maroc"
+      },
+      {
+        "type": "hours",
+        "icon": "feather icon-clock",
+        "title": "Heures d'ouverture",
+        "link": "#",
+        "text": "Lun - Sam (10h00 - 17h30)"
+      }
+    ]
+  },
+
+  "aboutUs": {
+    "breadcrumbs": {
+      "title": "Page",
+      "subtitle": "À propos "
+    },
+    "helmet": {
+      "title": "À propos de CarDND - Leader des services de location de voitures dans votre ville",
+      "description": "Découvrez CarDND, votre partenaire de confiance pour la location de voitures. Apprenez-en davantage sur notre mission, nos services, et comment nous simplifions la location de voitures."
+    },
+    "about": {
+      "title": "À PROPOS DE NOTRE ENTREPRISE",
+      "subtitle": "Votre plateforme de location de voitures fiable",
+      "description": [
+        "Nous transformons l'expérience de location de voitures en offrant une plateforme transparente et conviviale qui connecte les locataires avec des fournisseurs de véhicules de confiance. Notre mission est de rendre la location de voitures aussi simple et accessible que la réservation d'un hébergement.",
+        "Au cœur de notre mission, nous croyons en des transactions fluides, une communication honnête et l’autonomisation des utilisateurs grâce à un large choix de véhicules adaptés à leurs besoins spécifiques, où qu’ils se trouvent."
+      ],
+      "tagline": "Louez Mieux. Vivez Heureux.",
+      "features": {
+        "left": [
+          "Tarification transparente sans frais cachés",
+          "Options flexibles de prise en charge et de retour"
+        ],
+        "right": [
+          "Support client 24/7 pour votre tranquillité d'esprit",
+          "Locations vérifiées et évaluées par les clients"
         ]
+      }
     },
-    
-    "aboutUs": {
-        "breadcrumbs": {
-            "title": "Page",
-            "subtitle": "À propos "
+    "howItWorks": {
+      "title": "Comment ça marche",
+      "steps": [
+        {
+          "title": "1. Choisissez votre voiture",
+          "description": "Parmi tous nos choix, sélectionnez la voiture que vous aimez."
         },
-        "helmet": {
-            "title": "À propos de CarDND - Leader des services de location de voitures dans votre ville",
-            "description": "Découvrez CarDND, votre partenaire de confiance pour la location de voitures. Apprenez-en davantage sur notre mission, nos services, et comment nous simplifions la location de voitures."
+        {
+          "title": "2. Lieu de prise en charge",
+          "description": "Réservez votre voiture et choisissez où vous souhaitez la récupérer."
         },
-        "about": {
-            "title": "À PROPOS DE NOTRE ENTREPRISE",
-            "subtitle": "Votre plateforme de location de voitures fiable",
-            "description": [
-                "Nous transformons l'expérience de location de voitures en offrant une plateforme transparente et conviviale qui connecte les locataires avec des fournisseurs de véhicules de confiance. Notre mission est de rendre la location de voitures aussi simple et accessible que la réservation d'un hébergement.",
-                "Au cœur de notre mission, nous croyons en des transactions fluides, une communication honnête et l’autonomisation des utilisateurs grâce à un large choix de véhicules adaptés à leurs besoins spécifiques, où qu’ils se trouvent."
-            ],
-            "tagline": "Louez Mieux. Vivez Heureux.",
-            "features": {
-                "left": [
-                    "Tarification transparente sans frais cachés",
-                    "Options flexibles de prise en charge et de retour"
-                ],
-                "right": [
-                    "Support client 24/7 pour votre tranquillité d'esprit",
-                    "Locations vérifiées et évaluées par les clients"
-                ]
-            }
-        },
-        "howItWorks": {
-            "title": "Comment ça marche",
-            "steps": [
-                {
-                    "title": "1. Choisissez votre voiture",
-                    "description": "Parmi tous nos choix, sélectionnez la voiture que vous aimez."
-                },
-                {
-                    "title": "2. Lieu de prise en charge",
-                    "description": "Réservez votre voiture et choisissez où vous souhaitez la récupérer."
-                },
-                {
-                    "title": "3. Profitez de vos vacances",
-                    "description": "Finalisez votre réservation et roulez en toute sécurité."
-                }
-            ]
-        },
-        "facts": {
-            "title": "Faits en chiffres",
-            "data": [
-                {
-                    "value": "16000K",
-                    "description": "Clients satisfaits"
-                },
-                {
-                    "value": "2547+",
-                    "description": "Nombre de voitures"
-                },
-                {
-                    "value": "625K+",
-                    "description": "Solutions pour centres automobiles"
-                },
-                {
-                    "value": "200K+",
-                    "description": "Kilomètres totaux"
-                }
-            ]
-        },
-        "whyChooseUs": {
-            "title": "Pourquoi nous choisir",
-            "reasons": [
-                {
-                    "title": "Réservation simple et transparente",
-                    "description": "Réservez votre voiture en toute simplicité grâce à un processus clair et sans frais cachés."
-                },
-                {
-                    "title": "Lieux de prise en charge pratiques",
-                    "description": "Choisissez parmi un vaste réseau de points de prise en charge, rendant la location accessible où que vous soyez."
-                },
-                {
-                    "title": "Satisfaction et confiance client",
-                    "description": "Profitez d'une expérience de location sécurisée et transparente avec un support réactif et des avis fiables."
-                }
-            ]
-        },
-        "faqs": {
-            "title": "Questions Fréquemment Posées",
-            "description": "Trouvez des réponses aux questions courantes sur la réservation et la location de voitures au Maroc.",
-            "data": [
-                {
-                    "question": "Comment réserver une voiture au Maroc?",
-                    "answer": "Réserver une voiture au Maroc est facile. Choisissez le type de voiture, la durée, comparez les prix, réservez avec votre fournisseur préféré, fournissez les documents requis, signez le contrat de location, indiquez la date de prise en charge et c'est tout. Comprenez le processus de location de voiture, apportez un permis valide, une assurance voyage, une carte de crédit valide pour payer aux stations-service et conduisez vers différentes destinations avec des limites de vitesse fixes."
-                },
-                {
-                    "question": "Puis-je modifier, prolonger ou annuler ma réservation?",
-                    "answer": "Oui, vous pouvez modifier, prolonger ou annuler votre réservation, selon les termes et conditions de la société de location de voitures avec laquelle vous avez réservé. Veuillez lire attentivement les conditions avant de réserver."
-                },
-                {
-                    "question": "Est-il sûr de réserver une voiture au Maroc?",
-                    "answer": "Oui, il est sûr de réserver une voiture au Maroc. Mais comme dans toute destination de voyage, soyez prudent et sécurisez vos affaires, soyez conscient de votre environnement. Suivez les règles et réglementations locales de circulation."
-                },
-                {
-                    "question": "Combien ça coûte?",
-                    "answer": "Le prix pour louer une voiture au Maroc dépend du type de voiture, de la durée et de l'emplacement. Mais vous pouvez comparer les prix sur notre site Web et trouver la meilleure offre."
-                },
-                {
-                    "question": "Quel âge dois-je avoir pour réserver une voiture au Maroc?",
-                    "answer": "Au Maroc, vous devez avoir au moins 21 ans pour réserver une voiture. Certains fournisseurs exigent 23 ans. Vérifiez les conditions de location pour chaque société avant de réserver. Comprenez le processus de location, les règles de circulation et préparez-vous à conduire à travers les montagnes de l'Atlas, les dunes de sable dans une voiture de luxe. Un permis de conduire international peut ne pas être requis."
-                },
-                {
-                    "question": "Quel type de véhicule choisir pour le Maroc?",
-                    "answer": "Pensez à vos besoins de voyage et choisissez la taille de véhicule qui convient à votre groupe lorsque vous voyagez au Maroc. Si votre voyage est des vacances en famille et que l'espace pour les bagages pose problème, envisagez de louer un véhicule 7 places ou un van."
-                },
-                {
-                    "question": "Où puis-je acheter une assurance supplémentaire pour réduire la franchise?",
-                    "answer": "Pendant le processus de réservation, vous pouvez acheter une assurance supplémentaire chez nous. Vous n'aurez aucun risque personnel. Veuillez noter que cette assurance ne supprime pas ni ne réduit le dépôt de garantie qui sera retenu sur votre carte de crédit pendant la période de location."
-                },
-                {
-                    "question": "Qu'est-ce que la renonciation aux dommages causés par collision?",
-                    "answer": "Si la perte ou les dommages au véhicule ne sont pas de la faute du conducteur ou du locataire, la renonciation aux dommages causés par collision / renonciation aux dommages avec franchise limite la responsabilité du client."
-                },
-                {
-                    "question": "Comment puis-je payer ma réservation?",
-                    "answer": "Pour les paiements en ligne, nous acceptons Visa, Mastercard, American Express. Veuillez noter que le fournisseur local vous demandera de laisser un dépôt de garantie pour la voiture lorsque vous la récupérerez. Cela apparaîtra comme un petit montant (Franchise + TVA) sur la carte de crédit du conducteur principal sous forme de blocage."
-                }
-            ]
+        {
+          "title": "3. Profitez de vos vacances",
+          "description": "Finalisez votre réservation et roulez en toute sécurité."
         }
+      ]
     },
-    "home": {
+    "facts": {
+      "title": "Faits en chiffres",
+      "data": [
+        {
+          "value": "16000K",
+          "description": "Clients satisfaits"
+        },
+        {
+          "value": "2547+",
+          "description": "Nombre de voitures"
+        },
+        {
+          "value": "625K+",
+          "description": "Solutions pour centres automobiles"
+        },
+        {
+          "value": "200K+",
+          "description": "Kilomètres totaux"
+        }
+      ]
+    },
+    "whyChooseUs": {
+      "title": "Pourquoi nous choisir",
+      "reasons": [
+        {
+          "title": "Réservation simple et transparente",
+          "description": "Réservez votre voiture en toute simplicité grâce à un processus clair et sans frais cachés."
+        },
+        {
+          "title": "Lieux de prise en charge pratiques",
+          "description": "Choisissez parmi un vaste réseau de points de prise en charge, rendant la location accessible où que vous soyez."
+        },
+        {
+          "title": "Satisfaction et confiance client",
+          "description": "Profitez d'une expérience de location sécurisée et transparente avec un support réactif et des avis fiables."
+        }
+      ]
+    },
+    "faqs": {
+      "title": "Questions Fréquemment Posées",
+      "description": "Trouvez des réponses aux questions courantes sur la réservation et la location de voitures au Maroc.",
+      "data": [
+        {
+          "question": "Comment réserver une voiture au Maroc?",
+          "answer": "Réserver une voiture au Maroc est facile. Choisissez le type de voiture, la durée, comparez les prix, réservez avec votre fournisseur préféré, fournissez les documents requis, signez le contrat de location, indiquez la date de prise en charge et c'est tout. Comprenez le processus de location de voiture, apportez un permis valide, une assurance voyage, une carte de crédit valide pour payer aux stations-service et conduisez vers différentes destinations avec des limites de vitesse fixes."
+        },
+        {
+          "question": "Puis-je modifier, prolonger ou annuler ma réservation?",
+          "answer": "Oui, vous pouvez modifier, prolonger ou annuler votre réservation, selon les termes et conditions de la société de location de voitures avec laquelle vous avez réservé. Veuillez lire attentivement les conditions avant de réserver."
+        },
+        {
+          "question": "Est-il sûr de réserver une voiture au Maroc?",
+          "answer": "Oui, il est sûr de réserver une voiture au Maroc. Mais comme dans toute destination de voyage, soyez prudent et sécurisez vos affaires, soyez conscient de votre environnement. Suivez les règles et réglementations locales de circulation."
+        },
+        {
+          "question": "Combien ça coûte?",
+          "answer": "Le prix pour louer une voiture au Maroc dépend du type de voiture, de la durée et de l'emplacement. Mais vous pouvez comparer les prix sur notre site Web et trouver la meilleure offre."
+        },
+        {
+          "question": "Quel âge dois-je avoir pour réserver une voiture au Maroc?",
+          "answer": "Au Maroc, vous devez avoir au moins 21 ans pour réserver une voiture. Certains fournisseurs exigent 23 ans. Vérifiez les conditions de location pour chaque société avant de réserver. Comprenez le processus de location, les règles de circulation et préparez-vous à conduire à travers les montagnes de l'Atlas, les dunes de sable dans une voiture de luxe. Un permis de conduire international peut ne pas être requis."
+        },
+        {
+          "question": "Quel type de véhicule choisir pour le Maroc?",
+          "answer": "Pensez à vos besoins de voyage et choisissez la taille de véhicule qui convient à votre groupe lorsque vous voyagez au Maroc. Si votre voyage est des vacances en famille et que l'espace pour les bagages pose problème, envisagez de louer un véhicule 7 places ou un van."
+        },
+        {
+          "question": "Où puis-je acheter une assurance supplémentaire pour réduire la franchise?",
+          "answer": "Pendant le processus de réservation, vous pouvez acheter une assurance supplémentaire chez nous. Vous n'aurez aucun risque personnel. Veuillez noter que cette assurance ne supprime pas ni ne réduit le dépôt de garantie qui sera retenu sur votre carte de crédit pendant la période de location."
+        },
+        {
+          "question": "Qu'est-ce que la renonciation aux dommages causés par collision?",
+          "answer": "Si la perte ou les dommages au véhicule ne sont pas de la faute du conducteur ou du locataire, la renonciation aux dommages causés par collision / renonciation aux dommages avec franchise limite la responsabilité du client."
+        },
+        {
+          "question": "Comment puis-je payer ma réservation?",
+          "answer": "Pour les paiements en ligne, nous acceptons Visa, Mastercard, American Express. Veuillez noter que le fournisseur local vous demandera de laisser un dépôt de garantie pour la voiture lorsque vous la récupérerez. Cela apparaîtra comme un petit montant (Franchise + TVA) sur la carte de crédit du conducteur principal sous forme de blocage."
+        }
+      ]
+    }
+  },
+
+  "home": {
     "helmet": {
       "title": "Offres de location de voitures multi-marques - Abordables et pratiques | CarDND",
       "description": "Découvrez les meilleures options de location chez CardND. Tarifs abordables, locations flexibles et un large choix de voitures pour tous vos besoins de voyage."
@@ -267,11 +268,42 @@
       "description": "Locations sans effort, choix illimités. Trouvez le véhicule parfait en toute simplicité et transparence sur notre plateforme. Découvrez un large éventail de véhicules, des options flexibles et une expérience de réservation fluide conçue pour vous.",
       "buttonViewAll": "Voir toutes les voitures",
       "imageAlt": "Image de bannière",
-      "carCategories" :"Explorez nos catégories" ,
-      "cars" :"Explorez nos Voitures" 
-      
+      "carCategories": "Explorez nos catégories",
+      "cars": "Explorez nos Voitures"
+    },
+    "MAinContent": " Véhicules disponibles",
+    "Filters": "Filtres",
+    "FiltersModal": {
+      "categories": "Catégories de véhicules",
+      "transmission": "Transmission",
+      "transmissionTypes": {
+        "both": "Les deux",
+        "automatic": "Automatique",
+        "manual": "Manuelle"
+      },
+      "price": "Gamme de prix",
+      "priceNote": "Prix de base par jour (voiture uniquement)",
+      "Fuel": "Type de carburant",
+      "fuelTypes": {
+        "gasoline": "Essence",
+        "diesel": "Diesel",
+        "hybrid": "Hybride",
+        "electric": "Électrique"
+      },
+      "Seats": "Sièges",
+      "Clear": "Effacer Tout",
+      "Show": "Afficher"
+    },
+    "CarCard": {
+      "noResults": {
+        "pOne": "Aucune voiture disponible pour les critères sélectionnés.",
+        "pTwo": "Veuillez ajuster vos paramètres de recherche."
+      },
+      "day": "jour",
+      "for": "pour"
     }
   },
+
   "bookingSuccess": {
     "confirmation": "Votre réservation est confirmée !",
     "Emailed": "Nous avons envoyé les détails par e-mail à ",
@@ -290,12 +322,34 @@
     "DamageWaiver": "Couverture de garantie",
     "TheftProtection": "Protection contre le vol",
     "PaymentSummary": "Récapitulatif du paiement",
-    "Subtotal":"Sous-total",
-     "Tax":"Taxe",
-    "Total":"Prix total de la location",
-    "Note":"Prix global incluant la remise sur la location",
-    "ReturnHome":" Cnsulter Plus",
-    "Print":"Imprimer"
-  }
+    "Subtotal": "Sous-total",
+    "Tax": "Taxe",
+    "Total": "Prix total de la location",
+    "Note": "Prix global incluant la remise sur la location",
+    "ReturnHome": " Cnsulter Plus",
+    "Print": "Imprimer"
+  },
 
+  "Footer": {
+    "Explore": {
+      "ExploreTitle": "Explorer",
+      "SearchCars": "Rechercher des voitures",
+      "Home": "Accueil",
+      "AboutUs": "À propos de nous"
+    },
+    "Partners": {
+      "PartnersTitle": "Partenaires",
+      "List": "Annoncez votre voiture",
+      "AgencyDash": "Tableau de bord de l'agence"
+    },
+    "Support": {
+      "SupportTitle": "Assistance",
+      "SupportCon": "Contacter",
+      "TerCond": "Conditions générales",
+      "Policy": "Politique de confidentialité"
+    },
+    "Contact": "Coordonnées",
+    "Email": "Entrez votre e-mail ici",
+    "allRights": "2025 CARDND Tous droits réservés. Réalisé par "
+  }
 }

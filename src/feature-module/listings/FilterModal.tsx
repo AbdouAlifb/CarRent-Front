@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "../../style/scss/components/FilterModal.scss";
+import { useLanguage } from "../../core/context/LanguageContext";
 
 interface FilterModalProps {
   isOpen: boolean;
@@ -40,19 +41,19 @@ const FilterModal: React.FC<FilterModalProps> = ({
     seats: 2,
   });
 
-
+  const { translations } = useLanguage();
   const transmissionTypes = [
-    { id: "both", label: "Both" },
-    { id: "automatic", label: "Automatic" },
-    { id: "manual", label: "Manual" },
+    { id: "both", label: translations.home.FiltersModal.transmissionTypes.both },
+    { id: "automatic", label: translations.home.FiltersModal.transmissionTypes.automatic },
+    { id: "manual", label: translations.home.FiltersModal.transmissionTypes.manual },
   ];
 
-const fuelTypes = [
-  { id: "Gasoline", label: "Petrol (Essence)" },
-  { id: "Diesel", label: "Diesel" },
-  { id: "Hybrid", label: "Hybrid" },
-  { id: "Electric", label: "Electric" },
-];
+  const fuelTypes = [
+    { id: "Gasoline", label: translations.home.FiltersModal.fuelTypes.gasoline },
+    { id: "Diesel", label: translations.home.FiltersModal.fuelTypes.diesel },
+    { id: "Hybrid", label: translations.home.FiltersModal.fuelTypes.hybrid },
+    { id: "Electric", label: translations.home.FiltersModal.fuelTypes.electric },
+  ];
 
 
   const handleTransmissionChange = (transmissionId: string) => {
@@ -126,7 +127,7 @@ const fuelTypes = [
     <div className="filter-modal-overlay" onClick={onClose}>
       <div className="filter-modal" onClick={(e) => e.stopPropagation()}>
         <div className="filter-modal-header">
-          <h3>Filters</h3>
+          <h3>{translations.home.Filters}</h3>
           <button className="close-btn" onClick={onClose}>
             <i className="bx bx-x"></i>
           </button>
@@ -136,7 +137,7 @@ const fuelTypes = [
 
           {/* Vehicle Categories */}
           <div className="filter-section">
-            <h4>Vehicle categories</h4>
+            <h4>{translations.home.FiltersModal.categories}</h4>
             <div className="vehicle-categories-grid">
               {categories.map((category) => (
                 <button
@@ -152,7 +153,7 @@ const fuelTypes = [
 
           {/* Transmission */}
           <div className="filter-section">
-            <h4>Transmission</h4>
+            <h4>{translations.home.FiltersModal.transmission}</h4>
             <div className="transmission-section">
               <div className="transmission-options">
                 {transmissionTypes.map((transmission, index) => (
@@ -172,8 +173,8 @@ const fuelTypes = [
 
           {/* Price Range */}
           <div className="filter-section">
-            <h4>Price range</h4>
-            <p className="price-subtitle">Base price per day (car only)</p>
+            <h4>{translations.home.FiltersModal.price}</h4>
+            <p className="price-subtitle">{translations.home.FiltersModal.priceNote}</p>
 
             <div className="price-range-container">
               <div className="price-range-visual">
@@ -221,7 +222,7 @@ const fuelTypes = [
 
           {/* Fuel Type */}
           <div className="filter-section">
-            <h4>Fuel Type</h4>
+            <h4>{translations.home.FiltersModal.Fuel}</h4>
             <div className="fuel-type-grid">
               {fuelTypes.map((fuel) => (
                 <button
@@ -237,7 +238,7 @@ const fuelTypes = [
 
           {/* Seats */}
           <div className="filter-section">
-            <h4>Seats</h4>
+            <h4>{translations.home.FiltersModal.Seats}</h4>
             <div className="seats-range-container">
               <div className="seats-labels">
                 <span className="seat-label">2</span>
@@ -263,10 +264,10 @@ const fuelTypes = [
 
         <div className="filter-modal-footer">
           <button className="clear-all-btn" onClick={handleClearAll}>
-            Clear all
+            {translations.home.FiltersModal.Clear}
           </button>
           <button className="apply-filters-btn" onClick={handleApplyFilters}>
-            Show
+           {translations.home.FiltersModal.Show}
           </button>
         </div>
       </div>
