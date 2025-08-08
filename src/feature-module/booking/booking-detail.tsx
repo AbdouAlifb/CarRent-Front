@@ -493,116 +493,141 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                       </div>
                     </div>
                   </div>
-                  {/* ───── Location & Time card – new look ───── */}
-                  <div
-                    style={{
-                      border: "1px solid #e6e6e6",
-                      borderRadius: 10,
-                      padding: 18,
-                      marginTop: 24,
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
-                    }}
-                  >
-                    {/* card header */}
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: 14,
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <i
-                          className="bx bx-map-pin"
-                          style={{ fontSize: 20, color: "#176539" }}
-                        />
-                        <h5 style={{ margin: 0 }}>Location&nbsp;&amp;&nbsp;Time</h5>
-                      </div>
-
-                     <button
-  type="button"
-  onClick={openEditModal}
-  className="d-flex align-items-center p-0"   /* - removed btn-link */
+                 {/* ───── Location & Time card – new look ───── */}
+<div
   style={{
-    fontWeight: 600,
-    color: "#176539",
-    border: "none",
-    background: "transparent",   // keeps it flat
-    boxShadow: "none",
-    outline: "none"              // optional: also removes focus ring
+    border: "1px solid #e6e6e6",
+    borderRadius: 10,
+    padding: 18,
+    marginTop: 24,
+    boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
   }}
 >
-  <i className="bx bx-edit-alt" />
-  Edit
-</button>
-                    </div>
-                    <div className="booking-sidebar-body">
-                      <ul className="location-address-info">
-                        <li>
-                          <h6>Rental Type</h6>
-                          <p>
-                            {reservationData.rentalType === "delivery"
-                              ? "Delivery"
-                              : "Self Pickup"}
-                          </p>
-                        </li>
-                        {reservationData.rentalType === "delivery" ? (
-                          <>
-                            <li>
-                              <h6>Delivery Location &amp; Time</h6>
-                              <p>{reservationData.deliveryLocation}</p>
-                              <p>
-                                {reservationData.startDate?.toLocaleDateString()}{" "}
-                                - {reservationData.pickupTime || "Time not set"}
-                              </p>
-                            </li>
-                            <li>
-                              <h6>Return Location &amp; Time</h6>
-                              <p>
-                                {reservationData.sameReturnLocation
-                                  ? reservationData.deliveryLocation
-                                  : reservationData.returnLocation}
-                              </p>
-                              <p>
-                                {reservationData.returnDate?.toLocaleDateString()}{" "}
-                                - {reservationData.returnTime || "Time not set"}
-                              </p>
-                            </li>
-                          </>
-                        ) : (
-                          <>
-                            <li>
-                              <h6>Pickup Location &amp; Time</h6>
-                              <p>{reservationData.car.location}</p>
-                              <p>
-                                {reservationData.startDate?.toLocaleDateString()}{" "}
-                                - {reservationData.startTime || "Time not set"}
-                              </p>
-                            </li>
-                            <li>
-                              <h6>Return Location &amp; Time</h6>
-                              <p>
-                                {reservationData.sameReturnLocation
-                                  ? reservationData.car.location
-                                  : reservationData.returnLocation}
-                              </p>
-                              <p>
-                                {reservationData.returnDate?.toLocaleDateString()}{" "}
-                                - {reservationData.returnTime || "Time not set"}
-                              </p>
-                            </li>
-                          </>
-                        )}
-                      </ul>
-                    </div>
-                  </div>
-                  <div className="total-rate-card">
-                    <div className="vehicle-total-price">
-                      <h5>Total</h5>
-                      <span>{reservationData.totalPrice} MAD</span>
-                    </div>
-                  </div>
+  {/* card header */}
+  <div
+    style={{
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 14,
+    }}
+  >
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <i
+        className="bx bx-map-pin"
+        style={{ fontSize: 20, color: "#176539" }}
+      />
+      <h5 style={{ margin: 0 }}>Location&nbsp;&amp;&nbsp;Time</h5>
+    </div>
+
+    <button
+      onClick={openEditModal}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 4,
+        fontWeight: 600,
+        fontSize: 14,
+        color: "#176539",
+      }}
+    >
+      <i className="bx bx-edit-alt" />
+      Edit
+    </button>
+  </div>
+
+  {/* card body */}
+  <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+    {/* rental type badge */}
+    <li
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 12,
+      }}
+    >
+      <span style={{ fontWeight: 600 }}>Rental Type</span>
+      <span
+        style={{
+          padding: "2px 10px",
+          fontSize: 13,
+          borderRadius: 20,
+          backgroundColor: "#f0f7f3",
+          color: "#176539",
+          fontWeight: 600,
+        }}
+      >
+        {reservationData.rentalType === "delivery" ? "Delivery" : "Self Pickup"}
+      </span>
+    </li>
+
+    {/* dynamic location/time rows */}
+    {reservationData.rentalType === "delivery" ? (
+      <>
+        {/* Delivery */}
+        <li style={{ marginBottom: 10 }}>
+          <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
+            Delivery Location&nbsp;&amp;&nbsp;Time
+          </h6>
+          <p style={{ margin: "2px 0 0" }}>{reservationData.deliveryLocation}</p>
+          <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
+            {reservationData.startDate?.toLocaleDateString()} —{" "}
+            {reservationData.pickupTime || "Time not set"}
+          </p>
+        </li>
+
+        {/* Return */}
+        <li>
+          <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
+            Return Location&nbsp;&amp;&nbsp;Time
+          </h6>
+          <p style={{ margin: "2px 0 0" }}>
+            {reservationData.sameReturnLocation
+              ? reservationData.deliveryLocation
+              : reservationData.returnLocation}
+          </p>
+          <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
+            {reservationData.returnDate?.toLocaleDateString()} —{" "}
+            {reservationData.returnTime || "Time not set"}
+          </p>
+        </li>
+      </>
+    ) : (
+      <>
+        {/* Pickup */}
+        <li style={{ marginBottom: 10 }}>
+          <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
+            Pickup Location&nbsp;&amp;&nbsp;Time
+          </h6>
+          <p style={{ margin: "2px 0 0" }}>{reservationData.car.location}</p>
+          <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
+            {reservationData.startDate?.toLocaleDateString()} —{" "}
+            {reservationData.startTime || "Time not set"}
+          </p>
+        </li>
+
+        {/* Return */}
+        <li>
+          <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
+            Return Location&nbsp;&amp;&nbsp;Time
+          </h6>
+          <p style={{ margin: "2px 0 0" }}>
+            {reservationData.sameReturnLocation
+              ? reservationData.car.location
+              : reservationData.returnLocation}
+          </p>
+          <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
+            {reservationData.returnDate?.toLocaleDateString()} —{" "}
+            {reservationData.returnTime || "Time not set"}
+          </p>
+        </li>
+      </>
+    )}
+  </ul>
+</div>
+
+                 
                 </div>
               </div>
               <div className="col-lg-8">
