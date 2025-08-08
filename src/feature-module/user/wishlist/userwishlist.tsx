@@ -112,6 +112,7 @@ const UserWishList = () => {
                     <p className="mb-4">Start adding cars to your wishlist to see them here!</p>
                     <Link to={routes.listingGrid} className="btn btn-primary">
                       Browse Cars
+                      
                     </Link>
                   </div>
                 </div>

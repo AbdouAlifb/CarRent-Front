@@ -1495,3 +1495,31 @@
         }
     }
 }
+
+
+//toast
+.Toastify__toast {
+  color: $__white !important;
+}
+
+.Toastify__toast-body {
+  color: $__white !important;
+}
+
+.Toastify__toast-icon {
+    color: $__white !important;
+    
+    svg {
+      fill: $__white !important;
+      color: $__white !important;
+    }
+}
+
+.Toastify__close-button {
+  color: $__white !important;
+  opacity: 0.8;
+  
+  &:hover {
+    opacity: 1;
+  }
+}

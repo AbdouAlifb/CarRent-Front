@@ -47,6 +47,7 @@ const HomeOne = () => {
 
   const [, setIsMobile] = useState(false);
 
+
   // Fonction pour détecter la taille de l'écran
   useEffect(() => {
     const handleResize = () => {
