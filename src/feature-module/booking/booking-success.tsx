@@ -9,6 +9,7 @@ import { ToastContainer } from 'react-toastify';
 import { useLanguage } from "../../core/context/LanguageContext";
 
 const BookingSuccess = () => {
+  // const routes = all_routes;
   const { translations } = useLanguage();
   const { reservationData } = useContext(ReservationContext);
 
@@ -289,9 +290,9 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
 
           {/* Print Button */}
           {/* <div className="print-btn text-center">
-            <button onClick={handlePrint} className="btn btn-primary">
+            <Link to={routes.listingGrid} className="btn btn-primary">
              {translations.bookingSuccess.ReturnHome}
-            </button>
+            </Link>
             <button onClick={handlePrint} className="btn btn-secondary">
              {translations.bookingSuccess.Print}
             </button>

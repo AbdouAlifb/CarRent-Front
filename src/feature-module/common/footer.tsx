@@ -9,6 +9,7 @@ import { useLanguage } from "../../core/context/LanguageContext";
 const Footer = () => {
   const { selectedLanguage } = useLanguage();
   const routes = all_routes;
+    const { translations } = useLanguage();
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 992);
 
@@ -53,7 +54,7 @@ const Footer = () => {
   return (
     <>
       {/* Mobile Footer */}
-      {isMobile && <div style={{ height: '80px' }}></div>}
+      {isMobile && <div style={{ height: "80px" }}></div>}
       {isMobile && (
         <div className="mobile-footer-nav">
           <div className="mobile-nav-item">
@@ -66,17 +67,17 @@ const Footer = () => {
           <div className="mobile-nav-item mobile-nav-center">
             <Link to="/" className="mobile-nav-link mobile-nav-home">
               <div className="mobile-nav-item">
-                <img 
-  src="/assets/img/logo/Cardnd-logo-Black.png" 
-  alt="CARDND"
-  className="mobile-nav-logo"
-/>
+                <img
+                  src="/assets/img/logo/Cardnd-logo-Black.png"
+                  alt="CARDND"
+                  className="mobile-nav-logo"
+                />
               </div>
             </Link>
           </div>
 
           <div className="mobile-nav-item">
-            <Link  to={routes.register} className="mobile-nav-link">
+            <Link to={routes.register} className="mobile-nav-link">
               <i className="bx bx-user"></i>
               <span>Account</span>
             </Link>
@@ -94,19 +95,17 @@ const Footer = () => {
                 <div className="col-lg-3 col-md-6">
                   {/* first line*/}
                   <div className="footer-widget footer-menu">
-                    <h5 className="footer-title">Explore</h5>
+                    <h5 className="footer-title">{translations.Footer.Explore.ExploreTitle}</h5>
                     <ul>
                       <li>
-                        <Link to="/listings/listing-grid">Search Cars</Link>
-                      </li>
-                     <li>
-                        <Link to={routes.homeOne}>Home</Link>
+                        <Link to="/listings/listing-grid">{translations.Footer.Explore.SearchCars}</Link>
                       </li>
                       <li>
-                        <Link to={routes.aboutUs}>
-                        About Us 
-                        </Link>
-                      </li> 
+                        <Link to={routes.homeOne}>{translations.Footer.Explore.Home}</Link>
+                      </li>
+                      <li>
+                        <Link to={routes.aboutUs}>{translations.Footer.Explore.AboutUs}</Link>
+                      </li>
                       {/* <li>
                         <Link to={routes.aboutUs}>Why Cardnd?</Link>
                       </li> */}
@@ -117,13 +116,13 @@ const Footer = () => {
                 <div className="col-lg-3 col-md-6">
                   {/* second  line */}
                   <div className="footer-widget footer-menu">
-                    <h5 className="footer-title">Partners</h5>
+                    <h5 className="footer-title">{translations.Footer.Partners.PartnersTitle}</h5>
                     <ul>
                       <li>
-                        <Link to="/join-us">List Your Car</Link>
+                        <Link to="/join-us">{translations.Footer.Partners.List}</Link>
                       </li>
                       <li>
-                        <Link to="/join-us">Agency Dashboard</Link>
+                        <Link to="/join-us">{translations.Footer.Partners.AgencyDash}</Link>
                       </li>
                       {/* <li>
                         <Link to="/join-us">How It Works</Link>
@@ -138,19 +137,19 @@ const Footer = () => {
                 <div className="col-lg-3 col-md-6">
                   {/* third line */}
                   <div className="footer-widget footer-menu">
-                    <h5 className="footer-title">Support</h5>
+                    <h5 className="footer-title">{translations.Footer.Support.SupportTitle}</h5>
                     <ul>
                       {/* <li>
                         <Link to="/contact-us">Help Center</Link>
                       </li> */}
                       <li>
-                        <Link to="/contact-us">Contact Support</Link>
+                        <Link to="/contact-us">{translations.Footer.Support.SupportCon}</Link>
                       </li>
                       <li>
-                        <Link to="/contact-us">Terms & Conditions</Link>
+                        <Link to="/contact-us">{translations.Footer.Support.TerCond}</Link>
                       </li>
                       <li>
-                        <Link to="/contact-us">Privacy Policy</Link>
+                        <Link to="/contact-us">{translations.Footer.Support.Policy}</Link>
                       </li>
                     </ul>
                   </div>
@@ -158,7 +157,7 @@ const Footer = () => {
 
                 <div className="col-lg-3 col-md-6">
                   <div className="footer-contact footer-widget">
-                    <h5 className="footer-title">Contact Infos</h5>
+                    <h5 className="footer-title">{translations.Footer.Contact}</h5>
                     <div className="footer-contact-info">
                       <div className="footer-address">
                         <span>
@@ -186,7 +185,7 @@ const Footer = () => {
                           <input
                             type="email"
                             className="form-control"
-                            placeholder="Enter You Email Here"
+                            placeholder={translations.Footer.Email}
                           />
                           <button type="submit" className="btn btn-subscribe">
                             <span>
@@ -211,7 +210,7 @@ const Footer = () => {
                   <div className="col-md-6">
                     <div className="copyright-text">
                       <p>
-                        © 2025 CARDND All Rights Reserved Made by{" "}
+                        © {translations.Footer.allRights}{" "}
                         <a
                           href="https://openlluna.com/"
                           target="_blank"
@@ -273,7 +272,11 @@ const Footer = () => {
                         <div className="footer-social-widget">
                           <ul className="nav-social">
                             <li>
-                              <a target="_blank " href="https://web.facebook.com/profile.php?id=61572741299827" className="simple-social-icon">
+                              <a
+                                target="_blank "
+                                href="https://web.facebook.com/profile.php?id=61572741299827"
+                                className="simple-social-icon"
+                              >
                                 <i className="bx bxl-facebook" />
                               </a>
                             </li>
@@ -283,7 +286,11 @@ const Footer = () => {
                               </Link>
                             </li> */}
                             <li>
-                              <a target= "_blank " href="https://www.instagram.com/cardnd._/?utm_source=ig_web_button_share_sheet" className="simple-social-icon">
+                              <a
+                                target="_blank "
+                                href="https://www.instagram.com/cardnd._/?utm_source=ig_web_button_share_sheet"
+                                className="simple-social-icon"
+                              >
                                 <i className="bx bxl-instagram" />
                               </a>
                             </li>
