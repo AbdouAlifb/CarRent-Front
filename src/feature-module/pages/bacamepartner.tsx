@@ -1,20 +1,48 @@
+/*  src/feature-module/pages/becamepartner.tsx
+    Version sans i18n : tout le contenu est directement écrit en français
+    ———————————————————————————————————————————————————————————— */
+
 import React, { useState, useEffect } from "react";
-// import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import Aos from "aos";
 import { Helmet } from "react-helmet";
 import { Dropdown } from "primereact/dropdown";
-import BASE_URL from "../../config";
-import axios from "axios";
+import { Dialog } from "primereact/dialog";
 import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import { useLanguage } from "../../core/context/LanguageContext";
-import "../../style/scss/pages/became-partner.scss";
-import { cities } from "../../core/data/dest_time/dest_time";
-import Footer from "../common/footer";
-import Header2 from "../common/header2";
+import axios from "axios";
 
-const BecamePartner = () => {
-  const { translations } = useLanguage();
+import Header2 from "../common/header2";
+import Footer from "../common/footer";
+import { cities } from "../../core/data/dest_time/dest_time";
+import BASE_URL from "../../config";
+
+import partner1 from "../../assets/imgs/joinus/partner1.jpeg";
+import partner2 from "../../assets/imgs/joinus/partner2.jpeg";
+import partner3 from "../../assets/imgs/joinus/partner3.jpeg";
+
+import "../../style/scss/pages/became-partner.scss";
+
+const steps = [
+  {
+    img: partner1,
+    title: "Inscrivez-vous",
+    desc: "Indiquez les informations de votre agence (nom, localisation). Notre équipe examinera ensuite votre demande.",
+  },
+  {
+    img: partner2,
+    title: "Ajoutez vos voitures (après validation)",
+    desc: "Renseignez la marque, le prix et les règles applicables pour chaque véhicule.",
+  },
+  {
+    img: partner3,
+    title: "Finalisez",
+    desc: "Une fois publiées, vos annonces peuvent commencer à recevoir et gérer des réservations.",
+  },
+];
+
+const BecamePartner: React.FC = () => {
+  const [showModal, setShowModal] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
   const [formData, setFormData] = useState({
     managerName: "",
     phoneNumber: "",
@@ -24,27 +52,21 @@ const BecamePartner = () => {
     address: "",
   });
 
-  // Handle form field changes
-  const handleInputChange = (e) => {
+  /* --------------------- handlers --------------------- */
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
+    setFormData((d) => ({ ...d, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
-      const response = await axios.post(
-        `${BASE_URL}/api/agencyRequests`,
-        formData
-      );
-      console.log("Backend response:", response);
-
-      if (response.status === 201) {
-        toast.success("Agency request created successfully!");
-        // Reset form after successful submission
+      const res = await axios.post(`${BASE_URL}/api/agencyRequests`, formData);
+      if (res.status === 201) {
+        toast.success("Demande envoyée ! Nous vous contacterons très vite.");
         setFormData({
           managerName: "",
           phoneNumber: "",
@@ -53,22 +75,21 @@ const BecamePartner = () => {
           city: "",
           address: "",
         });
-      } else {
-        toast.error("Failed to create agency request.");
+        setShowModal(false);
       }
-    } catch (error) {
-      if (error.response?.status === 409) {
-        toast.error(
-          error.response.data.message || "Email address already used."
-        );
-      } else {
-        toast.error("An error occurred during submission. Please try again.");
-      }
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message ??
+          "Oups, une erreur est survenue. Veuillez réessayer."
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
+  /* ---------------------------------------------------- */
 
   useEffect(() => {
-    Aos.init({ duration: 1200, once: true });
+    Aos.init({ duration: 1000, once: true });
   }, []);
 
   return (
@@ -76,161 +97,129 @@ const BecamePartner = () => {
       <Header2 />
 
       <Helmet>
-        <title>{translations.joinUs.helmet.title}</title>
+        <title>Rejoignez CarDND – Devenez partenaire</title>
         <meta
           name="description"
-          content={translations.joinUs.helmet.description}
+          content="Devenez partenaire CarDND et louez vos véhicules simplement, en toute transparence."
         />
         <link rel="canonical" href="https://cardnd.com/join-us" />
       </Helmet>
 
-      <section className="partner-form-section">
-        <div className="container">
-          <div className="partner-form-wrapper">
-            {/* Welcome Header */}
-            <div className="welcome-header" data-aos="fade-down">
-              <h1 className="welcome-title">{translations.joinUs.form.Title}, Cardnd!</h1>
-              {/* <h2 className="form-title">{translations.joinUs.form.formTitle}</h2> */}
-              <p className="form-subtitle">
-                {translations.joinUs.form.formTitle}.
-              </p>
-            </div>
-
-            {/* Partner Registration Form */}
-            <div className="partner-form-container" data-aos="fade-up">
-              <form onSubmit={handleSubmit} className="partner-form">
-                <div className="form-grid">
-                  {/* Manager Name */}
-                  <div className="form-group">
-                    <label htmlFor="managerName" className="form-label">
-                      {translations.joinUs.form.managerNameLabel}{" "}
-                      <span className="required">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="managerName"
-                      name="managerName"
-                      className="form-control"
-                      placeholder={
-                        translations.joinUs.form.managerNamePlaceholder
-                      }
-                      value={formData.managerName}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  {/* Email */}
-                  <div className="form-group">
-                    <label htmlFor="email" className="form-label">
-                      {translations.joinUs.form.emailLabel}{" "}
-                      <span className="required">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      className="form-control"
-                      placeholder={translations.joinUs.form.emailPlaceholder}
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  {/* Phone Number */}
-                  <div className="form-group">
-                    <label htmlFor="phoneNumber" className="form-label">
-                      {translations.joinUs.form.phoneNumberLabel}{" "}
-                      <span className="required">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      id="phoneNumber"
-                      name="phoneNumber"
-                      className="form-control"
-                      placeholder={
-                        translations.joinUs.form.phoneNumberPlaceholder
-                      }
-                      value={formData.phoneNumber}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  {/* Capacity */}
-                  <div className="form-group">
-                    <label htmlFor="capacity" className="form-label">
-                      {translations.joinUs.form.capacityLabel}{" "}
-                      <span className="required">*</span>
-                    </label>
-                    <input
-                      type="number"
-                      id="capacity"
-                      name="capacity"
-                      className="form-control"
-                      placeholder={translations.joinUs.form.capacityPlaceholder}
-                      value={formData.capacity}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  {/* City */}
-
-                  <div className="form-group">
-                    <label htmlFor="city" className="form-label">
-                      {translations.joinUs.form.selectCity}{" "}
-                      <span className="required">*</span>
-                    </label>
-                    <Dropdown
-                      id="city"
-                      name="city"
-                      value={formData.city}
-                      onChange={(e) =>
-                          setFormData((d) => ({ ...d, city: e.value }))    
-                        }                      
-                      options={cities}
-                      optionLabel="name"
-                      optionValue="name" 
-                      placeholder={translations.joinUs.form.selectCity}
-                      className="w-100"
-                      required
-                    />
-
-                  </div>
-
-                  {/* Address */}
-                  <div className="form-group">
-                    <label htmlFor="address" className="form-label">
-                      {translations.joinUs.form.addressLabel}<span className="required">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="address"
-                      name="address"
-                      className="form-control"
-                      placeholder={translations.joinUs.form.addressPlaceholder}
-                      value={formData.address}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Submit Button */}
-                <div className="form-submit">
-                  <button type="submit" className="submit-btn">
-                    {translations.joinUs.form.buttons.submit}
-                  </button>
-                </div>
-              </form>
-            </div>
+      {/* ---------- HERO / ÉTAPES ---------- */}
+      <section className="partner-hero">
+        <div className="container hero-grid" data-aos="fade-up">
+          {/* Gauche — Titre */}
+          <div className="hero-headline">
+            <h1>
+              Il est facile de
+              <br />
+              <span>commencer sur Cardnd</span>
+            </h1>
           </div>
+
+          {/* Droite — 3 étapes */}
+          <ol className="step-list">
+            {steps.map((s, i) => (
+              <li key={i} className="step-item">
+                <div className="step-text">
+                  <h3>{s.title}</h3>
+                  <p>{s.desc}</p>
+                </div>
+                <img src={s.img} alt="" className="step-img" />
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* CTA fixe */}
+    
+      </section>
+      <section className="get-started-bar">
+        <div className="container">
+          <button
+            className="cta-btn"
+            onClick={() => setShowModal(true)}
+          >
+            Commencer
+          </button>
         </div>
       </section>
-      <Footer />
+      {/* ---------- MODAL FORMULAIRE ---------- */}
+      <Dialog
+         header="Rejoignez notre réseau"
+  visible={showModal}
+  className="partner-dialog"
+  modal
+  breakpoints={{ "960px": "75vw", "640px": "95vw" }}
+  style={{ width: "40vw" }}          /* desktop width */
+  blockScroll
+  onHide={() => setShowModal(false)}
+      >
+        <form className="partner-form" onSubmit={handleSubmit}>
+          <div className="form-grid">
+            <input
+              name="managerName"
+              placeholder="Nom du responsable d'agence"
+              value={formData.managerName}
+              onChange={handleInputChange}
+              required
+            />
 
+            <input
+              type="email"
+              name="email"
+              placeholder="E-mail"
+              value={formData.email}
+              onChange={handleInputChange}
+              required
+            />
+
+            <input
+              type="tel"
+              name="phoneNumber"
+              placeholder="Numéro de téléphone"
+              value={formData.phoneNumber}
+              onChange={handleInputChange}
+              required
+            />
+
+            <input
+              type="number"
+              name="capacity"
+              placeholder="Taille de votre flotte"
+              value={formData.capacity}
+              onChange={handleInputChange}
+              required
+            />
+
+            <Dropdown
+              value={formData.city}
+              options={cities}
+              optionLabel="name"
+              optionValue="name"
+              placeholder="Sélectionnez une ville"
+              onChange={(e) =>
+                setFormData((d) => ({ ...d, city: e.value as string }))
+              }
+              className="w-100"
+            />
+
+            <input
+              name="address"
+              placeholder="Adresse complète"
+              value={formData.address}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+
+          <button type="submit" className="submit-btn" disabled={submitting}>
+            Envoyer
+          </button>
+        </form>
+      </Dialog>
+
+      <Footer />
       <ToastContainer />
     </>
   );

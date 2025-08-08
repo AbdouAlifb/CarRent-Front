@@ -1,6 +1,252 @@
 /*-----------------
     Partner Form Section
 -----------------------*/
+/* ====== HERO SECTION ====== */
+/* ===== BARRE CTA ===== */
+
+@media (min-width: 992px) {     /* largeur où les deux colonnes tiennent côte à côte */
+  .partner-hero .hero-headline {
+    align-self: center;         /* centre verticalement l’élément dans le flex-container */
+  }
+}
+.partner-hero {
+  position: relative;
+  padding: 4rem 0 6rem;
+  background: #ffffff;
+
+  .hero-grid {
+    display: flex;
+    gap: 4rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* headline */
+  .hero-headline {
+    flex: 1 1 40ch;
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.1;
+      span {
+        color: #0f3f2d; /* brand green */
+      }
+    }
+  }
+.get-started-bar {
+  border-top: 1px solid #e7e7e7;      /* ligne fine gris clair */
+  background: #ffffff;
+  padding: 1.25rem 0;
+
+  .container {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .cta-btn {
+    background: #0f3f2d;
+    color: #fff;
+    padding: 0.8rem 2.5rem;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover {
+      background: #0c2d21;
+    }
+  }
+}
+
+/* Sur mobile, garde le bouton pleine largeur pour le confort */
+@media (max-width: 640px) {
+  .get-started-bar .container {
+    justify-content: center;
+  }
+  .get-started-bar .cta-btn {
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
+  /* steps */
+  .step-list {
+    flex: 1 1 38ch;
+    list-style: none;
+    counter-reset: section;
+    margin: 0;
+    padding: 0;
+
+    .step-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid #e7e7e7;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .step-text {
+        flex: 1;
+        h3 {
+          font-size: 1.1rem;
+          margin: 0 0 0.25rem;
+          font-weight: 600;
+        }
+        p {
+          margin: 0;
+          font-size: 0.95rem;
+          color: #555;
+        }
+      }
+
+      .step-img {
+        width: 96px;
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  /* floating CTA */
+  .cta-btn {
+    position: fixed;
+    right: 2.5rem;
+    bottom: 2.5rem;
+    background: #0f3f2d;
+    color: #fff;
+    padding: 0.9rem 2.4rem;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+    z-index: 1000;
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+/* ===== BARRE CTA ===== */
+.get-started-bar {
+  border-top: 1px solid #e7e7e7;
+  background: #ffffff;
+  padding: 1.25rem 0;
+
+  .container {
+    max-width: 1280px;    /* si tu utilises un wrapper */
+    margin: 0 auto;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .cta-btn {
+    background: #0f3f2d;
+    color: #fff;
+    padding: 0.8rem 2.5rem;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover {
+      background: #0c2d21;
+    }
+  }
+}
+
+
+/* ====== MODAL & FORM ====== */
+/* ===== MODAL ===== */
+.partner-dialog {
+  .p-dialog {
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  }
+
+  .p-dialog-header {
+    padding: 1.25rem 2rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .partner-form {
+    padding: 2rem;
+
+    /* grille fluide : 2 colonnes desktop -> 1 colonne mobile */
+    .form-grid {
+      display: grid;
+      gap: 1.25rem 1.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      margin-bottom: 1.75rem;
+    }
+
+    /* inputs & dropdown */
+    input,
+    .p-dropdown {
+      width: 100%;
+      height: 48px;
+      padding: 0 1rem;
+      border: 1px solid #dcdcdc;
+      border-radius: 0.6rem;
+      font-size: 0.95rem;
+      transition: border-color 0.15s;
+
+      &:focus,
+      &.p-focus {
+        border-color: #0f3f2d;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(15, 63, 45, 0.15);
+      }
+    }
+
+    /* bouton envoyer */
+    .submit-btn {
+      background: #0f3f2d;
+      color: #fff;
+      padding: 0.8rem 2.5rem;
+      border: none;
+      border-radius: 0.6rem;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+
+      &:hover:not(:disabled) {
+        background: #0c2d21;
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+/* overlay un peu plus doux */
+.p-dialog-mask {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+
+/* Small screens */
+@media (max-width: 768px) {
+  .partner-hero .cta-btn {
+    position: static;
+    display: block;
+    width: 100%;
+    margin-top: 2.5rem;
+  }
+}
 
 .partner-form-section {
   min-height: 100vh;
