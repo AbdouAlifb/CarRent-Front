@@ -1,101 +1,181 @@
-import React, { createContext, useState, ReactNode } from 'react';
+import React, {
+  createContext,
+  useState,
+  ReactNode,
+  useEffect,
+  Dispatch,
+  SetStateAction,
+} from 'react';
 
-// Define the shape of your reservation data
-interface ReservationData {
-    car: any; // Replace 'any' with the actual type if available
-    agency: any;
-    rentalType: string;
-    sameReturnLocation: boolean;
-    startDate: Date | null;
-    returnDate: Date | null;
-    totalPrice: number;
-    deliveryLocation: string;
-    returnLocation: string;
-    pickupTime: string;   // "09:00"
-    returnTime: string;   // "18:00"
-    startTime: string;    // Add this for consistency
-    // Personal information fields
-    firstName: string;
-    lastName: string;
-    address: string;
-    country: any; // This should match the country object structure
-    city: string;
-    email: string;
-    phoneNumber: string;
-    additionalInfo: string;
-    drivingLicenceNumber: string;
-    drivingLicenceDocument: File | null;
-    termsAccepted: boolean;
-    privacyConsent: boolean;
-    idPassportNumber: string;
-    numberOfDays: number;
-    // Add other fields as needed
-    depositReduction: number;
-     paymentMethod: 'card' | 'cod'; 
+/* ------------------------------------------------------------------ */
+/* Types                                                               */
+/* ------------------------------------------------------------------ */
+
+interface CountryOption {
+  name: string;
+  code: string;
 }
 
-// Define the context type
+export type PaymentMethod = 'card' | 'cod';
+
+export interface ReservationData {
+  car: any;                 // replace with your own type if you have it
+  agency: any;
+  rentalType: string;
+  sameReturnLocation: boolean;
+
+  startDate: Date | null;
+  returnDate: Date | null;
+  pickupTime: string;
+  returnTime: string;
+  startTime: string;
+
+  totalPrice: number;
+  numberOfDays: number;
+  depositReduction: number;
+
+  /* locations */
+  deliveryLocation: string;
+  returnLocation: string;
+
+  /* personal info */
+  firstName: string;
+  lastName: string;
+  address: string;
+  country: CountryOption | null;
+  city: string;
+  email: string;
+  phoneNumber: string;
+  additionalInfo: string;
+  drivingLicenceNumber: string;
+//   drivingLicenceDocument: File | null;
+  idPassportNumber: string;
+
+  /* agreements & payment */
+  termsAccepted: boolean;
+  privacyConsent: boolean;
+  paymentMethod: PaymentMethod;
+}
+
 interface ReservationContextType {
   reservationData: ReservationData;
-  setReservationData: React.Dispatch<React.SetStateAction<ReservationData>>;
+  setReservationData: Dispatch<SetStateAction<ReservationData>>;
   resetReservationData: () => void;
 }
 
-// Create initial reservation data
+/* ------------------------------------------------------------------ */
+/* Helpers for localStorage                                            */
+/* ------------------------------------------------------------------ */
+
+const STORAGE_KEY = 'draftReservation';
+
+const loadFromStorage = (): ReservationData | null => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+
+    /* dates are saved as ISO strings – convert back to Date objects */
+    if (parsed.startDate)  parsed.startDate  = new Date(parsed.startDate);
+    if (parsed.returnDate) parsed.returnDate = new Date(parsed.returnDate);
+
+    return parsed as ReservationData;
+  } catch {
+    return null;
+  }
+};
+
+const saveToStorage = (data: ReservationData) => {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...data,
+        /* convert Date objects to ISO strings */
+        startDate:  data.startDate  ? data.startDate.toISOString()  : null,
+        returnDate: data.returnDate ? data.returnDate.toISOString() : null,
+      })
+    );
+  } catch {
+    /* silently ignore quota errors, etc. */
+  }
+};
+
+const clearStorage = () => localStorage.removeItem(STORAGE_KEY);
+
+/* ------------------------------------------------------------------ */
+/* Default / initial value                                             */
+/* ------------------------------------------------------------------ */
+
 const getInitialReservationData = (): ReservationData => ({
-    car: null,
-    agency: null,
-    rentalType: 'pickup', 
-    sameReturnLocation: true,
-    startDate: null,
-    returnDate: null,
-    totalPrice: 0,
-    deliveryLocation: '',
-    returnLocation: '',
-    pickupTime: '',
-    returnTime: '',
-    startTime: '',
-    firstName: '',
-    lastName: '',
-    address: '',
-    country: null,
-    city: '',
-    email: '',
-    phoneNumber: '',
-    additionalInfo: '',
-    drivingLicenceNumber: '',
-    drivingLicenceDocument: null,
-    termsAccepted: false,
-    privacyConsent: false,
-    idPassportNumber: '',
-    numberOfDays: 0,
-    depositReduction: 1000,
-    paymentMethod: 'card', 
+  car: null,
+  agency: null,
+  rentalType: 'pickup',
+  sameReturnLocation: true,
+
+  startDate: null,
+  returnDate: null,
+  pickupTime: '',
+  returnTime: '',
+  startTime: '',
+
+  totalPrice: 0,
+  numberOfDays: 0,
+  depositReduction: 1000,
+
+  deliveryLocation: '',
+  returnLocation: '',
+
+  firstName: '',
+  lastName: '',
+  address: '',
+  country: null,
+  city: '',
+  email: '',
+  phoneNumber: '',
+  additionalInfo: '',
+  drivingLicenceNumber: '',
+//   drivingLicenceDocument: null,
+  idPassportNumber: '',
+
+  termsAccepted: false,
+  privacyConsent: false,
+  paymentMethod: 'card',
 });
 
-// Create the context without a default value
-export const ReservationContext = createContext<ReservationContextType | undefined>(undefined);
+/* ------------------------------------------------------------------ */
+/* Context                                                              */
+/* ------------------------------------------------------------------ */
 
-// Define props for ReservationProvider
+export const ReservationContext = createContext<ReservationContextType | undefined>(
+  undefined
+);
+
 interface ReservationProviderProps {
   children: ReactNode;
 }
 
 export const ReservationProvider: React.FC<ReservationProviderProps> = ({ children }) => {
-    const [reservationData, setReservationData] = useState<ReservationData>(getInitialReservationData());
+  /* try to hydrate from storage, otherwise fall back to defaults */
+  const [reservationData, setReservationData] = useState<ReservationData>(
+    () => loadFromStorage() || getInitialReservationData()
+  );
 
-    // Function to reset reservation data
-    const resetReservationData = () => {
-        setReservationData(getInitialReservationData());
-    };
+  /* every time reservationData changes, persist it */
+  useEffect(() => {
+    saveToStorage(reservationData);
+  }, [reservationData]);
 
-    return (
-        <ReservationContext.Provider value={{ 
-            reservationData, 
-            setReservationData, 
-            resetReservationData,
-        }}>
-            {children}
-        </ReservationContext.Provider>
-    );
+  const resetReservationData = () => {
+    clearStorage();
+    setReservationData(getInitialReservationData());
+  };
+
+  return (
+    <ReservationContext.Provider
+      value={{ reservationData, setReservationData, resetReservationData }}
+    >
+      {children}
+    </ReservationContext.Provider>
+  );
 };

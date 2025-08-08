@@ -184,7 +184,7 @@ export const pageroutes = [
     element: <BookingCheckout />,
   },
   {
-    path: routes.bookingDetail,
+    path: 'booking-detail/:carId',
     element: <BookingDetail />,
   },
   {

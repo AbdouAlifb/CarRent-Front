@@ -3,10 +3,15 @@ import ImageWithBasePath from '../../core/data/img/ImageWithBasePath'
 import BASE_URL from '../../config';
 import  differenceInDays  from "date-fns/differenceInDays";
 import { ReservationContext } from './ReservationContext';
+<<<<<<< HEAD
 import jsPDF from 'jspdf';
 import { all_routes } from "../router/all_routes";
 import { Link } from "react-router-dom";
 import html2canvas from 'html2canvas';
+=======
+// import jsPDF from 'jspdf';
+// import html2canvas from 'html2canvas';
+>>>>>>> 22c8c571089ef0d2fb48b38dc952e26130b48b1d
 import { ToastContainer } from 'react-toastify';
 import { useLanguage } from "../../core/context/LanguageContext";
 
@@ -29,47 +34,47 @@ const BookingSuccess = () => {
   const reservationNumber = `CH${Date.now().toString().slice(-10)}`;
   const confirmationCode = `${Date.now().toString().slice(-6)}mount855`;
 
-  const handlePrint = () => {
-    console.log('handlePrint called');
-    const input = document.getElementById('invoice');
-    if (input) {
-      html2canvas(input, { useCORS: true }).then((canvas) => {
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'pt', 'a4');
+  // const handlePrint = () => {
+  //   console.log('handlePrint called');
+  //   const input = document.getElementById('invoice');
+  //   if (input) {
+  //     html2canvas(input, { useCORS: true }).then((canvas) => {
+  //       const imgData = canvas.toDataURL('image/png');
+  //       const pdf = new jsPDF('p', 'pt', 'a4');
 
-        // Add logo
-        const logo = new Image();
-        logo.src = '/assets/img/logo.png';
-        logo.onload = () => {
-          pdf.addImage(logo, 'PNG', 50, 20, 100, 50);
-          pdf.setFontSize(20);
-          pdf.text('Invoice', 50, 100);
+  //       // Add logo
+  //       const logo = new Image();
+  //       logo.src = '/assets/img/logo.png';
+  //       logo.onload = () => {
+  //         pdf.addImage(logo, 'PNG', 50, 20, 100, 50);
+  //         pdf.setFontSize(20);
+  //         pdf.text('Invoice', 50, 100);
 
-          const imgProps = pdf.getImageProperties(imgData);
-          const pdfWidth = pdf.internal.pageSize.getWidth();
-          const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+  //         const imgProps = pdf.getImageProperties(imgData);
+  //         const pdfWidth = pdf.internal.pageSize.getWidth();
+  //         const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
 
-          pdf.addImage(imgData, 'PNG', 0, 150, pdfWidth, pdfHeight - 150);
-          pdf.save('invoice.pdf');
-        };
+  //         pdf.addImage(imgData, 'PNG', 0, 150, pdfWidth, pdfHeight - 150);
+  //         pdf.save('invoice.pdf');
+  //       };
 
-        logo.onerror = (error) => {
-          console.error('Error loading logo image:', error);
-          pdf.setFontSize(20);
-          pdf.text('Invoice', 50, 50);
+  //       logo.onerror = (error) => {
+  //         console.error('Error loading logo image:', error);
+  //         pdf.setFontSize(20);
+  //         pdf.text('Invoice', 50, 50);
 
-          const imgProps = pdf.getImageProperties(imgData);
-          const pdfWidth = pdf.internal.pageSize.getWidth();
-          const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+  //         const imgProps = pdf.getImageProperties(imgData);
+  //         const pdfWidth = pdf.internal.pageSize.getWidth();
+  //         const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
 
-          pdf.addImage(imgData, 'PNG', 0, 100, pdfWidth, pdfHeight - 100);
-          pdf.save('invoice.pdf');
-        };
-      }).catch((error) => {
-        console.error('Error generating PDF:', error);
-      });
-    }
-  };
+  //         pdf.addImage(imgData, 'PNG', 0, 100, pdfWidth, pdfHeight - 100);
+  //         pdf.save('invoice.pdf');
+  //       };
+  //     }).catch((error) => {
+  //       console.error('Error generating PDF:', error);
+  //     });
+  //   }
+  // };
 
 const formatDateTime = (date: Date, timeString?: string) => {
   return {
@@ -291,14 +296,14 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
           </div>
 
           {/* Print Button */}
-          <div className="print-btn text-center">
+          {/* <div className="print-btn text-center">
             <Link to={routes.listingGrid} className="btn btn-primary">
              {translations.bookingSuccess.ReturnHome}
             </Link>
             <button onClick={handlePrint} className="btn btn-secondary">
              {translations.bookingSuccess.Print}
             </button>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

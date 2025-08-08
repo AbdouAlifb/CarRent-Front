@@ -21,7 +21,13 @@ import { Modal } from "react-bootstrap";
 import axios from "axios";
 import CancellationPolicyModal from "../common/CancellationPolicyModal";
 import { useLocation } from "react-router-dom";
-import  parseISO  from "date-fns/parseISO";
+import { parseISO } from "date-fns";
+import { ReservationContext } from "../booking/ReservationContext";
+import { differenceInCalendarDays } from "date-fns";                            // helper
+import { useContext } from "react";
+
+
+
 
 const listingDetails = () => {
   const routes = all_routes;
@@ -31,6 +37,7 @@ const listingDetails = () => {
 
   const { search } = useLocation();
   const params = new URLSearchParams(search);
+const { setReservationData } = useContext(ReservationContext);
 
 /* dates ------------------------------------------------------------ */
 const pickupParam =
@@ -99,16 +106,26 @@ const handleRentNow = async (carId) => {
     );
 
     if (data.available) {
-      // Pass both dates and times to the booking checkout
-      navigate(`/pages/booking-checkout/${carId}`, {
-        state: { 
-          startDate: date1, 
-          returnDate: date2,
-          pickupTime: selectedPickupTime,
-          returnTime: selectedReturnTime
-        },
+      /* ---------- 3-a. pre-fill ReservationContext ---------- */
+      const rentalDays   = differenceInCalendarDays(date2, date1) + 1;
+      const totalPrice   = car.pricePerDay * rentalDays;            // simple estimate
+
+      setReservationData({
+        /* minimum fields BookingDetail needs */
+        car,
+        rentalType: "pickup",                 // or "delivery" – choose your default
+        sameReturnLocation: true,
+        startDate:    date1,
+       returnDate:   date2,
+       pickupTime:   selectedPickupTime,
+        returnTime:   selectedReturnTime,
+        totalPrice,
       });
-    } else {
+
+      /* ---------- 3-b. go straight to BookingDetail ---------- */
+      navigate(`/pages/booking-detail/${carId}`);
+     }
+    else {
       setModalMessage(
         'The car is not available for the selected dates. Please choose different dates.'
       );
