@@ -59,21 +59,6 @@ const [editModalOpen, setEditModalOpen] = useState(false);
 
  const closeEditModal = () => setEditModalOpen(false);
 //check availability in modal
-// helper – reuse everywhere
-const showError = (msg: string) =>
-  toast.error(msg, {
-    // 👇 tweak as you like
-    style: {
-      background: "#fff4f4",          // soft pink
-      color: "#c53030",               // dark red text
-      borderLeft: "6px solid #c53030",
-      fontWeight: 600,
-      boxShadow: "0 3px 8px rgba(0,0,0,.12)",
-    },
-    icon: "🚫",                       // optional
-    closeButton: false,               // optional
-  });
-
 const checkCarAvailability = async (
   start: Date,
   end: Date,
@@ -310,9 +295,9 @@ const handleConfirmAndPay = async () => {
     { name: "Spain", code: "ES" },
   ];
 
-  const handleLoginRedirect = () => {
-    navigate("/authentication/login", { state: { from: location.pathname } });
-  };
+  // const handleLoginRedirect = () => {
+  //   navigate("/authentication/login", { state: { from: location.pathname } });
+  // };
 const createReservation = async (data: typeof reservationData, clientId = '') => {
   const fd = new FormData();
   fd.append('car', data.car._id);
@@ -520,20 +505,23 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
       <h5 style={{ margin: 0 }}>Location&nbsp;&amp;&nbsp;Time</h5>
     </div>
 
-    <button
-      onClick={openEditModal}
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 4,
-        fontWeight: 600,
-        fontSize: 14,
-        color: "#176539",
-      }}
-    >
-      <i className="bx bx-edit-alt" />
-      Edit
-    </button>
+  <button
+  type="button"
+  onClick={openEditModal}
+  className="d-flex align-items-center p-0"   /* - removed btn-link */
+  style={{
+    fontWeight: 600,
+    color: "#176539",
+    border: "none",
+    background: "transparent",   // keeps it flat
+    boxShadow: "none",
+    outline: "none"              // optional: also removes focus ring
+  }}
+>
+  <i className="bx bx-edit-alt" />
+  Edit
+</button>
+
   </div>
 
   {/* card body */}
@@ -654,7 +642,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
 
                           <h5>Billing Info</h5>
                         </div>
-                        {!isAuthenticated || !client ? (
+                        {/* {!isAuthenticated || !client ? (
                           <div className="d-flex align-items-center">
                             <h6>Returning customer?</h6>
                             <button
@@ -665,7 +653,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                               Sign In
                             </button>
                           </div>
-                        ) : null}
+                        ) : null} */}
                       </div>
                       <div className="booking-info-body">
                         <div className="row">
@@ -1048,7 +1036,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                   );
               
                   if (!ok) {
-                    showError(
+                   toast.error(
                       "This car is not available for the selected dates. Please pick another range."
                     );
                     return;                        // 🚫 stop – don’t update context / close modal
