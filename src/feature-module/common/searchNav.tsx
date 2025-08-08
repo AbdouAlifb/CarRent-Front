@@ -104,8 +104,16 @@ const SearchNav: React.FC<SearchNavProps> = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!city) {
-      toast(translations.search.selectCity);
+    /* --- block submit if no city was chosen --- */
+    if (!city.trim()) {
+        toast.error("Veuillez sélectionner une ville.", {
+            position: "top-right",
+            autoClose: 3000,
+            hideProgressBar: true,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+          });
       return;
     }
 

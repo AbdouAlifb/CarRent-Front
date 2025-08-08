@@ -37,25 +37,25 @@ const listingDetails = () => {
 
   const { search } = useLocation();
   const params = new URLSearchParams(search);
-const { setReservationData } = useContext(ReservationContext);
+  const { setReservationData } = useContext(ReservationContext);
 
-/* dates ------------------------------------------------------------ */
-const pickupParam =
+  /* dates ------------------------------------------------------------ */
+  const pickupParam =
   params.get("pickup")      ||   // old name
   params.get("startDate");       // ✅ current name in URL
 
-const returnParam =
-  params.get("return")      ||   // old name
-  params.get("returnDate");      // ✅ current name in URL
+  const returnParam =
+    params.get("return")      ||   // old name
+    params.get("returnDate");      // ✅ current name in URL
 
-const initialPickupDate = pickupParam ? parseISO(pickupParam) : null;
-const initialReturnDate = returnParam ? parseISO(returnParam) : null;
+  const initialPickupDate = pickupParam ? parseISO(pickupParam) : null;
+  const initialReturnDate = returnParam ? parseISO(returnParam) : null;
 
 /* times ------------------------------------------------------------ */
-const initialPickupTime  =
-  params.get("pickupTime")  || "12:00";   // already matches URL
-const initialReturnTime  =
-  params.get("returnTime")  || "12:00";
+  const initialPickupTime  =
+    params.get("pickupTime")  || "12:00";   // already matches URL
+  const initialReturnTime  =
+    params.get("returnTime")  || "12:00";
 
 
   const [date1, setDate1]       = useState<Date | null>(initialPickupDate);
@@ -68,21 +68,34 @@ const initialReturnTime  =
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
 
-  // const token = localStorage.getItem('token'); // Adjust based on your auth implementation
-  const { isAuthenticated } = useAuth();
+  // availability check states 
 
-const handleRentNow = async (carId) => {
-  /* ---- 1. Basic date validation ---- */
-  if (!date1 || !date2) {
-    setModalMessage('Please select both pickup and return dates.');
-    setShowModal(true);
-    return;
-  }
-  if (date1 > date2) {
-    setModalMessage('Return date must be after pickup date.');
-    setShowModal(true);
-    return;
-  }
+  const { isAuthenticated } = useAuth();
+  const returnCalRef  = useRef<Calendar>(null);      
+  const returnTimeRef = useRef<any>(null);       
+  useEffect(() => {
+    if (date1) {
+      setTimeout(() => returnCalRef.current?.show?.(), 0);
+    }
+  }, [date1]);
+  useEffect(() => {
+    if (pickupTime) {
+      setTimeout(() => returnTimeRef.current?.focus?.(), 0);
+    }
+  }, [pickupTime]);
+
+  const handleRentNow = async (carId) => {
+    /* ---- 1. Basic date validation ---- */
+    if (!date1 || !date2) {
+      setModalMessage('Please select both pickup and return dates.');
+      setShowModal(true);
+      return;
+    }
+    if (date1 > date2) {
+      setModalMessage('Return date must be after pickup date.');
+      setShowModal(true);
+      return;
+    }
 
   /* ---- 2. Build API params ---- */
   const startDate  = date1.toISOString().slice(0, 10);   // YYYY-MM-DD
@@ -1179,6 +1192,7 @@ const handleRentNow = async (carId) => {
                                     >
                                       <Calendar
                                         value={date2}
+                                        ref={returnCalRef} 
                                         onChange={(e) => setDate2(e.value)}
                                         placeholder="Select Return Date"
                                         minDate={date1 || new Date()}
@@ -1372,6 +1386,7 @@ const handleRentNow = async (carId) => {
                                     >
                                       <Select
                                         options={timeOptions}
+                                          ref={returnTimeRef}  
                                         value={timeOptions.find(
                                           (option) =>
                                             option.value === returnTime
