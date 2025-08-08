@@ -68,7 +68,7 @@ const Footer = () => {
             <Link to="/" className="mobile-nav-link mobile-nav-home">
               <div className="mobile-nav-item">
                 <img
-                  src="/assets/img/logo/Cardnd-logo-Black.png"
+                  src="../../assets/imgs/logo/Cardnd-Logo-Black.png"
                   alt="CARDND"
                   className="mobile-nav-logo"
                 />
