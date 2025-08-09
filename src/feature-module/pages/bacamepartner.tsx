@@ -18,9 +18,10 @@ import BASE_URL from "../../config";
 import partner1 from "../../assets/imgs/joinus/partner1.jpeg";
 import partner2 from "../../assets/imgs/joinus/partner2.jpeg";
 import partner3 from "../../assets/imgs/joinus/partner3.jpeg";
-
+import { getStoredToken, isTokenExpired, decodeJwt } from "../../core/utils/jwt";
 import "../../style/scss/pages/became-partner.scss";
-
+ import { useAuth } from "../../core/context/AuthContext";
+ import { useNavigate, useLocation } from "react-router-dom";
 const steps = [
   {
     img: partner1,
@@ -42,7 +43,9 @@ const steps = [
 const BecamePartner: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+   const location = useLocation();
   const [formData, setFormData] = useState({
     agencyName: "",
     managerName: "",
@@ -52,7 +55,15 @@ const BecamePartner: React.FC = () => {
     city: "",
     address: "",
   });
-
+  const openModal = () => {
+    if (!isAuthenticated) {
+      navigate("/authentication/login", {
+        state: { from: location.pathname }, // return here after login
+      });
+      return;
+    }
+    setShowModal(true);
+  };
   /* --------------------- handlers --------------------- */
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -65,7 +76,30 @@ const BecamePartner: React.FC = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await axios.post(`${BASE_URL}/api/agencyRequests`, formData);
+     const token = getStoredToken();
+
+     // ----- DEBUG LOGS -----
+     console.log('[Partner] isAuthenticated =', isAuthenticated);
+     console.log('[Partner] token present =', !!token);
+     if (token) {
+       const decoded = decodeJwt(token) as any;
+       console.log('[Partner] token.exp =', decoded?.exp, ' now =', Math.floor(Date.now()/1000));
+      console.log('[Partner] token expired? ', isTokenExpired(token));
+      console.log('[Partner] token.sub/clientId =', decoded?.clientId || decoded?.sub);
+     }
+     // ----------------------
+
+     if (!token || isTokenExpired(token)) {
+       // force re-login if missing/expired
+       toast.info("Votre session a expiré. Veuillez vous reconnecter.");
+       navigate("/authentication/login", { state: { from: location.pathname } });
+       return;
+     }
+      const res = await axios.post(
+        `${BASE_URL}/api/agencyRequests`,
+        formData, // NEVER include clientId; server reads from JWT
+      { headers: { Authorization: `Bearer ${token}` } }
+      );
       if (res.status === 201) {
         toast.success("Demande envoyée ! Nous vous contacterons très vite.");
         setFormData({
@@ -140,7 +174,7 @@ const BecamePartner: React.FC = () => {
         <div className="container">
           <button
             className="cta-btn"
-            onClick={() => setShowModal(true)}
+            onClick={openModal}
           >
             Commencer
           </button>

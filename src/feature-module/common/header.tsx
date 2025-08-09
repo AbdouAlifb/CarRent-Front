@@ -44,7 +44,34 @@ const Header = () => {
     logout();
     // Optionally, navigate to a specific route after logout
   };
-
+  const [partnerStatus, setPartnerStatus] = useState<'none'|'requested'|'approved'|'rejected'>('none');
+  const [dashboardUrl, setDashboardUrl] = useState<string | null>(null);
+  const [statusLoading, setStatusLoading] = useState<boolean>(false);
+  useEffect(() => {
+    const loadPartnerStatus = async () => {
+      if (!isAuthenticated || !client) return;
+      setStatusLoading(true);
+      try {
+        const token = localStorage.getItem('jwt_token'); // single source of truth
+        if (!token) {
+         console.log('[Header] No token found, skipping status fetch');
+         setStatusLoading(false);
+         return;}
+        const { data } = await axios.get(`${BASE_URL}/api/client/auth/partner/status`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setPartnerStatus(data.partnerStatus);
+        setDashboardUrl(data.dashboardUrl);
+        console.log('[Header] partnerStatus =', data.partnerStatus, 'dashboardUrl =', data.dashboardUrl);
+      } catch (e) {
+        console.error('partner status fetch failed', e);
+         setStatusLoading(false)
+      } finally {
+       setStatusLoading(false);
+      }
+    };
+   loadPartnerStatus();
+ }, [isAuthenticated, client]);
 
   // const [categories, setCategories] = useState([]);
 
@@ -95,33 +122,64 @@ const Header = () => {
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
 
                 {/* Join Us Button*/}
-              {(!isScrolled || isAuthenticated) && (
-                <li className="nav-item me-3">
-                  <Link 
-                    to={routes.becamePartner} 
-                    className="join-us-link"
-                    style={{
-                      color: '#000',
-                      textDecoration: 'none',
-                      alignItems: 'center',
-                      display: 'flex',
-                      fontWeight: '450',
-                      fontSize: '12px',
-                      padding: '8px',
-                      whiteSpace: 'nowrap',
-                      marginTop : '2px',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.textDecoration = 'underline';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.textDecoration = 'none';
-                    }}
-                  >
-                    {translations.nav.becamePartner}
-                  </Link>
-                </li>
-              )}
+               {(!isScrolled || isAuthenticated) && partnerStatus !== 'approved' && (
+                 <li className="nav-item me-3">
+                   <Link 
+                     to={routes.becamePartner} 
+                     className="join-us-link"
+                     style={{
+                       color: '#000',
+                       textDecoration: 'none',
+                       alignItems: 'center',
+                       display: 'flex',
+                       fontWeight: '450',
+                       fontSize: '12px',
+                       padding: '8px',
+                       whiteSpace: 'nowrap',
+                       marginTop : '2px',
+                     }}
+                     onMouseEnter={(e) => {
+                       e.currentTarget.style.textDecoration = 'underline';
+                     }}
+                     onMouseLeave={(e) => {
+                       e.currentTarget.style.textDecoration = 'none';
+                     }}
+                   >
+                     {translations.nav.becamePartner}
+                   </Link>
+                 </li>
+               )}
+              {(!isScrolled || isAuthenticated) && partnerStatus === 'approved' && dashboardUrl && !statusLoading && (
+                 <li className="nav-item me-3">
+                   <a 
+
+                     href={dashboardUrl}
+                     target="_blank"
+                     rel="noreferrer"
+                    //  rel="noopener"
+                     className="join-us-link"
+                     style={{
+                       color: '#000',
+                       textDecoration: 'none',
+                       alignItems: 'center',
+                       display: 'flex',
+                       fontWeight: '450',
+                       fontSize: '12px',
+                       padding: '8px',
+                       whiteSpace: 'nowrap',
+                       marginTop : '2px',
+                     }}
+                     onMouseEnter={(e) => {
+                       e.currentTarget.style.textDecoration = 'underline';
+                     }}
+                     onMouseLeave={(e) => {
+                       e.currentTarget.style.textDecoration = 'none';
+                     }}
+                   >
+                      {translations.nav.dashboard || 'Mode Agence'}
+                   </a>
+                 </li>
+               )}
 
               {/* Language Dropdown */}
               {(!isScrolled || isAuthenticated) && (
