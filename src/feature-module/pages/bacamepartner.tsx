@@ -44,6 +44,7 @@ const BecamePartner: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
+    agencyName: "",
     managerName: "",
     phoneNumber: "",
     capacity: "",
@@ -68,6 +69,7 @@ const BecamePartner: React.FC = () => {
       if (res.status === 201) {
         toast.success("Demande envoyée ! Nous vous contacterons très vite.");
         setFormData({
+           agencyName: "",
           managerName: "",
           phoneNumber: "",
           capacity: "",
@@ -157,6 +159,13 @@ const BecamePartner: React.FC = () => {
       >
         <form className="partner-form" onSubmit={handleSubmit}>
           <div className="form-grid">
+            <input
+              name="agencyName"
+              placeholder="Nom commercial de l’agence"
+              value={formData.agencyName}
+              onChange={handleInputChange}
+              required
+            />
             <input
               name="managerName"
               placeholder="Nom du responsable d'agence"
