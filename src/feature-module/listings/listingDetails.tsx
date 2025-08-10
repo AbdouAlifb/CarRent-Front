@@ -268,7 +268,7 @@ const listingDetails = () => {
 
   const totalReviews = ratingsData.length;
   const totalPages = Math.ceil(totalReviews / reviewsPerPage);
-
+  console.log(totalPages ,setCurrentPage )
   const indexOfLastReview = currentPage * reviewsPerPage;
   const indexOfFirstReview = indexOfLastReview - reviewsPerPage;
   const currentReviews = ratingsData.slice(
@@ -356,10 +356,17 @@ const listingDetails = () => {
        />
         <div className="container">
           <div className="row">
-            <div className="col-lg-8">
-              <div className="detail-product">
-               
-
+            <div className="col-lg-8"
+              style={{
+              boxShadow: "0 0 6px rgba(0,0,0,0.2)", 
+              borderRadius : 15
+            }}
+            >
+              <div className="detail-product"
+                  style={{
+                  borderRadius : 15
+                }}>
+            
                 <div className="slider detail-bigimg">
                   <Slider {...settings1} ref={slider1} asNavFor={nav2}>
                     {car.images?.length > 0 ? (
@@ -505,7 +512,7 @@ const listingDetails = () => {
                 </div> */}
                 {/* /Video */}
                 {/* FAQ */}
-                <div className="review-sec faq-feature">
+                {/* <div className="review-sec faq-feature">
                   <div className="review-header">
                     <h4>FAQ’s</h4>
                   </div>
@@ -597,7 +604,7 @@ const listingDetails = () => {
                       </div>
                     </div>
                   </div>
-                </div>
+                </div> */}
                 {/* /FAQ */}
                 {/* Policies */}
                 <div className="review-sec">
@@ -618,13 +625,21 @@ const listingDetails = () => {
                             Review this Host&apos;s full policy for details.
                           </p>
                         </div>
-                        <button
-                          // to={routes.privacyPolicy}
-                          className="policy-arrow"
-                          onClick={() => setShowPolicy(true)}
-                        >
-                          <i className="fa-solid fa-chevron-right"></i>
-                        </button>
+                      <button
+  // to={routes.privacyPolicy}
+  className="policy-arrow"
+  onClick={() => setShowPolicy(true)}
+  style={{
+    border: "none",       // remove border
+    outline: "none",      // remove focus outline
+    background: "none",   // remove default background
+    padding: 0,           // optional: remove default padding
+    cursor: "pointer"     // keep it clickable
+  }}
+>
+  <i className="fa-solid fa-chevron-right"></i>
+</button>
+
                       </div>
                     </div>
 
@@ -653,215 +668,162 @@ const listingDetails = () => {
 
                 {/* Reviews */}
                 {averageRatings && (
-                  <div className="review-sec listing-review">
-                    <div className="review-header">
-                      <h4>Reviews</h4>
-                    </div>
-                    <div className="rating-wrapper">
-                      <div className="rating-wraps">
-                        <h2>
-                          {averageRatings.averageRating.toFixed(1)}
-                          <span>/5</span>
-                        </h2>
-                        <h6>Based on {averageRatings.totalReviews} Reviews</h6>
-                      </div>
-                      <div className="rating-progress">
-                        <div className="progress-info">
-                          <h6>Service</h6>
-                          <div className="progress" role="progressbar">
-                            <div
-                              className="progress-bar bg-primary"
-                              style={{
-                                width: `${(averageRatings.service / 5) * 100}%`,
-                              }}
-                            />
-                          </div>
-                          <div className="progress-percent">
-                            {averageRatings.service.toFixed(1)}
-                          </div>
-                        </div>
-                        <div className="progress-info">
-                          <h6>Car Condition</h6>
-                          <div className="progress" role="progressbar">
-                            <div
-                              className="progress-bar bg-primary"
-                              style={{
-                                width: `${(averageRatings.carCondition / 5) * 100}%`,
-                              }}
-                            />
-                          </div>
-                          <div className="progress-percent">
-                            {averageRatings.carCondition.toFixed(1)}
-                          </div>
-                        </div>
-                        <div className="progress-info">
-                          <h6>Value for Money</h6>
-                          <div className="progress" role="progressbar">
-                            <div
-                              className="progress-bar bg-primary"
-                              style={{
-                                width: `${(averageRatings.valueForMoney / 5) * 100}%`,
-                              }}
-                            />
-                          </div>
-                          <div className="progress-percent">
-                            {averageRatings.valueForMoney.toFixed(1)}
-                          </div>
-                        </div>
-                        <div className="progress-info">
-                          <h6>Car Performance</h6>
-                          <div className="progress" role="progressbar">
-                            <div
-                              className="progress-bar bg-primary"
-                              style={{
-                                width: `${(averageRatings.carPerformance / 5) * 100}%`,
-                              }}
-                            />
-                          </div>
-                          <div className="progress-percent">
-                            {averageRatings.carPerformance.toFixed(1)}
-                          </div>
-                        </div>
-                        <div className="progress-info">
-                          <h6>Cleanliness</h6>
-                          <div className="progress" role="progressbar">
-                            <div
-                              className="progress-bar bg-primary"
-                              style={{
-                                width: `${(averageRatings.cleanliness / 5) * 100}%`,
-                              }}
-                            />
-                          </div>
-                          <div className="progress-percent">
-                            {averageRatings.cleanliness.toFixed(1)}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
+  <div className="review-sec listing-review" style={{borderRadius:12, border:"1px solid #eee", padding:16}}>
+    {/* Header */}
+    <div className="review-header" style={{display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12}}>
+      <h4 style={{margin:0}}>Reviews</h4>
+    </div>
 
-                <div className="review-sec listing-review">
-                  <div className="review-card">
-                    <div className="review-head">
-                      <h6>Showing guest reviews</h6>
-                    </div>
-                    {totalReviews === 0 ? (
-                      <p></p>
-                    ) : (
-                      <>
-                        <ul>
-                          {currentReviews.map((rating) => (
-                            <li key={rating._id}>
-                              <div className="review-wraps wrap-card">
-                                <div className="review-header-group">
-                                  <div className="review-widget-header">
-                                    <div className="review-design">
-                                      <h6>{rating.clientId.clientname}</h6>
-                                      <p>
-                                        Reviewed{" "}
-                                        {new Date(
-                                          rating.createdAt
-                                        ).toLocaleDateString("en-US", {
-                                          year: "numeric",
-                                          month: "long",
-                                          day: "numeric",
-                                        })}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <div className="reviewbox-list-rating">
-                                    <p>
-                                      {[...Array(5)].map((_, index) => {
-                                        const difference =
-                                          rating.averageRating - index;
-                                        let starClass = "far fa-star";
+    {/* Overall rating + stars */}
+    {(() => {
+      const total = averageRatings.totalReviews ?? 0;
+      const overall = total > 0 ? Number(averageRatings.averageRating) : 5;
+      const full = Math.floor(overall);
+      const half = overall - full >= 0.5 ? 1 : 0;
+      const empty = 5 - full - half;
+      return (
+        <div style={{display:"flex", alignItems:"center", gap:10, borderBottom:"1px solid #eee", paddingBottom:12, marginBottom:12}}>
+          <div style={{fontSize:22, fontWeight:700, color:"#0f5e59"}}>
+            {overall.toFixed(2)}
+          </div>
+          <div aria-label={`${overall.toFixed(1)} out of 5 stars`}>
+            {Array.from({length:full}).map((_,i)=><i key={`f${i}`} className="bx bxs-star" style={{fontSize:18, verticalAlign:"middle"}} />)}
+            {half===1 && <i className="bx bxs-star-half" style={{fontSize:18, verticalAlign:"middle"}} />}
+            {Array.from({length:empty}).map((_,i)=><i key={`e${i}`} className="bx bx-star" style={{fontSize:18, verticalAlign:"middle"}} />)}
+          </div>
+          <div style={{color:"#666", fontSize:14}}>
+            {total} review{total===1?"":"s"}
+          </div>
+        </div>
+      );
+    })()}
 
-                                        if (difference >= 1) {
-                                          starClass = "fas fa-star filled";
-                                        } else if (difference >= 0.5) {
-                                          starClass =
-                                            "fas fa-star-half-alt filled";
-                                        }
-
-                                        return (
-                                          <i
-                                            key={index}
-                                            className={starClass}
-                                          />
-                                        );
-                                      })}
-                                      <span>
-                                        {" "}
-                                        ({rating.averageRating.toFixed(1)})
-                                      </span>
-                                    </p>
-                                  </div>
-                                </div>
-                                <p>{rating.comment}</p>
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
-
-                        {/* Pagination Controls */}
-                        {totalPages > 1 && (
-                          <div className="pagination-wrapper">
-                            <ul className="pagination">
-                              <li
-                                className={`page-item ${currentPage === 1 ? "disabled" : ""}`}
-                              >
-                                <button
-                                  className="btn btn-primary"
-                                  onClick={() =>
-                                    setCurrentPage((prev) =>
-                                      Math.max(prev - 1, 1)
-                                    )
-                                  }
-                                >
-                                  Prev
-                                </button>
-                                &nbsp;
-                              </li>
-                              {[...Array(totalPages)].map((_, index) => {
-                                const pageNumber = index + 1;
-                                return (
-                                  <li
-                                    key={pageNumber}
-                                    className={`page-item ${currentPage === pageNumber ? "active" : ""}`}
-                                  >
-                                    <button
-                                      className="btn btn-primaryy"
-                                      onClick={() => setCurrentPage(pageNumber)}
-                                    >
-                                      {pageNumber}
-                                    </button>
-                                    &nbsp;
-                                  </li>
-                                );
-                              })}
-                              <li
-                                className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}
-                              >
-                                <button
-                                  className="btn btn-primary"
-                                  onClick={() =>
-                                    setCurrentPage((prev) =>
-                                      Math.min(prev + 1, totalPages)
-                                    )
-                                  }
-                                >
-                                  Next
-                                </button>
-                              </li>
-                            </ul>
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
+    {/* Category tiles */}
+    {(() => {
+      const total = averageRatings.totalReviews ?? 0;
+      const items: Array<{label:string; key: keyof typeof averageRatings; icon:string}> = [
+        { label:"Service",          key:"service",         icon:"bx bx-support" },
+        { label:"Car Condition",    key:"carCondition",    icon:"bx bx-wrench" },
+        { label:"Value for Money",  key:"valueForMoney",   icon:"bx bx-purchase-tag" },
+        { label:"Car Performance",  key:"carPerformance",  icon:"bx bx-tachometer" },
+        { label:"Cleanliness",      key:"cleanliness",     icon:"bx bx-brush" },
+      ];
+      return (
+        <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(160px,1fr))", gap:16}}>
+          {items.map(({label, key, icon}) => {
+            const val = total > 0 ? Number(averageRatings[key] || 0) : 5;
+            return (
+              <div key={String(key)} style={{
+                display:"flex",
+                alignItems:"center",
+                gap:10,
+                padding:"12px 10px",
+                border:"1px solid #f0f0f0",
+                borderRadius:10,
+                background:"#fff"
+              }}>
+                <span style={{
+                  width:36, height:36, borderRadius:8,
+                  display:"inline-flex", alignItems:"center", justifyContent:"center",
+                  background:"#f4faf8", color:"#176539", flexShrink:0
+                }}>
+                  <i className={icon} style={{fontSize:20}} />
+                </span>
+                <div style={{display:"flex", flexDirection:"column"}}>
+                  <span style={{fontSize:14, color:"#333"}}>{label}</span>
+                  <span style={{fontSize:14, fontWeight:700}}>{val.toFixed(1)}</span>
                 </div>
-                {/* /Reviews */}
+              </div>
+            );
+          })}
+        </div>
+      );
+    })()}
+  </div>
+)}
+
+                <div
+  style={{
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+    gap: 16,
+  }}
+>
+  {currentReviews.map((rating) => {
+    const name = rating?.clientId?.clientname || "Guest";
+    const created = new Date(rating.createdAt).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+    const score = Number(rating?.averageRating ?? 5); // default 5 if missing
+    const full = Math.floor(score);
+    const half = score - full >= 0.5 ? 1 : 0;
+    const empty = 5 - full - half;
+
+    return (
+      <div
+        key={rating._id}
+        style={{
+          border: "1px solid #eee",
+          borderRadius: 12,
+          padding: 16,
+          background: "#fff",
+          boxShadow: "0 0 6px rgba(0,0,0,0.06)",
+        }}
+      >
+        {/* Header: avatar + name + date */}
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {/* Avatar (initials) */}
+          <div
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: "50%",
+              background: "#f4f6f6",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontWeight: 700,
+              color: "#0f5e59",
+              textTransform: "uppercase",
+            }}
+            title={name}
+          >
+            {name?.slice(0, 1) || "G"}
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ fontWeight: 700, fontSize: 16, color: "#222" }}>
+              {name}
+            </div>
+            <div style={{ fontSize: 12, color: "#666" }}>Reviewed {created}</div>
+          </div>
+
+          {/* Stars on the right */}
+          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
+            <span aria-label={`${score.toFixed(1)} out of 5 stars`} style={{ color: "#f59e0b" }}>
+              {Array.from({ length: full }).map((_, i) => (
+                <i key={`f${i}`} className="fas fa-star" />
+              ))}
+              {half === 1 && <i className="fas fa-star-half-alt" />}
+              {Array.from({ length: empty }).map((_, i) => (
+                <i key={`e${i}`} className="far fa-star" />
+              ))}
+            </span>
+            <span style={{ color: "#666", fontSize: 13 }}>({score.toFixed(1)})</span>
+          </div>
+        </div>
+
+        {/* Comment */}
+        <p style={{ margin: "12px 0 0", color: "#333", lineHeight: 1.5 }}>
+          {rating.comment || "—"}
+        </p>
+      </div>
+    );
+  })}
+</div>
+
 
                 {isAuthenticated ? (
                   <div className="review-sec leave-reply-form mb-0">
@@ -1040,7 +1002,11 @@ const listingDetails = () => {
 
             <div className="col-lg-4 theiaStickySidebar">
               <div className="stickybar">
-                <div className="review-sec mt-0">
+                <div className="review-sec mt-0"
+                  style={{
+                    boxShadow: "0 0 6px rgba(0,0,0,0.2)", // ← evenly around all sides
+                  }}
+                  >
                   <div className="location-content">
                     <div className="tab-content">
                       <div className="tab-pane fade active show" id="delivery">
@@ -1094,15 +1060,13 @@ const listingDetails = () => {
                           <div className="date-time-selection">
                             <div
                               className="date-container"
-                              style={{
-                                borderTop: "1px solid #333",
-                                borderRight: "1px solid #333",
-                                borderLeft: "1px solid #333",
-                                borderRadius: "8px 8px 0px 0px ",
-                                // marginBottom: "10px",
-                                padding: "0",
+                            style={{
+                                border: "1px solid #333",         // ← full border (not only top/left/right)
+                                borderRadius: "12px",             // ← rounded all around
+                                padding: "0 0 8px 0",             // ← a little bottom breathing room
                                 overflow: "hidden",
                                 backgroundColor: "#fff",
+                                boxShadow: "0 2px 8px rgba(0,0,0,0.06)", // (optional) subtle card feel
                               }}
                             >
                               <div
@@ -1490,7 +1454,7 @@ const listingDetails = () => {
                             </div>
                           </div>
                           {/* Reserve Button */}
-                          <div className="reserve-btn mb-2">
+                          <div className="reserve-btn mb-2"  style={{ marginTop: 8 }}>
                             <button
                               type="button"
                               className="btn btn-success w-100"
