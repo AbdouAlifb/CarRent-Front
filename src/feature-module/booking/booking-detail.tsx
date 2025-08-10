@@ -21,7 +21,25 @@ const BookingDetail = () => {
   const [paymentType, setPaymentType] = useState("cash"); // 'card' or 'cash'
   console.log("client data ", client);
     // const navigate = useNavigate();
-  
+  // ADD near other useState:
+const [errors, setErrors] = useState<{
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  country?: string;
+  phoneNumber?: string;
+  termsAccepted?: string;
+}>({});
+
+const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+// ADD utils:
+const digitsOnly = (s: string) => (s || "").replace(/\D/g, "");
+const localDigitsAfterCC = (full: string, dialCode: string) => {
+  const d = digitsOnly(full);
+  return d.startsWith(dialCode) ? d.slice(dialCode.length) : d;
+};
+
   const cardDisabled = true;
 // memorizing search params 
   const formatDate = (d: Date) => d.toISOString().slice(0, 10);
@@ -114,103 +132,46 @@ useEffect(() => {
 
 
 
-  const validateFields = () => {
-    const {
-      firstName,
-      lastName,
-      // idPassportNumber,
-      phoneNumber,
-      email,
-      country,
-      termsAccepted,
-    } = reservationData;
+const validateFields = () => {
+  const errs: typeof errors = {};
+  const {
+    firstName, lastName, email, country, termsAccepted,
+  } = reservationData;
 
-    if (!firstName) {
-      toast.error("Please enter your Driver's Name", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
-      return false;
-    }
+  if (!firstName) errs.firstName = "Required";
+  if (!isAuthenticated && !lastName) errs.lastName = "Required";
+  if (!email) errs.email = "Required";
+  if (!country) errs.country = "Required";
 
-    if (!isAuthenticated && !lastName) {
-      toast.error("Please enter your Driver's Surname", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
-      return false;
-    }
+  // PHONE: 9 digits after +212 (Morocco)
+  const cc = "212";
+  const local = localDigitsAfterCC(reservationData.phoneNumber || "", cc);
+  if (!reservationData.phoneNumber) {
+    errs.phoneNumber = "Required";
+  } else if (local.length !== 9) {
+    errs.phoneNumber = "Must be 9 digits after +212";
+  }
 
-    // if (!idPassportNumber) {
-    //   toast.error("Please enter your ID/Passport Number", {
-    //     position: "top-right",
-    //     autoClose: 3000,
-    //     hideProgressBar: true,
-    //     closeOnClick: true,
-    //     pauseOnHover: true,
-    //     draggable: true,
-    //   });
-    //   return false;
-    // }
+  if (!termsAccepted) errs.termsAccepted = "Required";
 
-    if (!phoneNumber) {
-      toast.error("Please enter your Contact Phone Number", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
-      return false;
-    }
+  setErrors(errs);
 
-    if (!email) {
-      toast.error("Please enter your Email", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
-      return false;
-    }
-
-    if (!country) {
-      toast.error("Please select your Country", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
-      return false;
-    }
-
-    if (!termsAccepted) {
-      toast.error("You must accept the Terms & Conditions", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
-      return false;
-    }
-
-    return true;
-  };
+  // keep your existing toast UX
+  if (Object.keys(errs).length) {
+    const first = Object.keys(errs)[0];
+    const map: any = {
+      firstName: "Please enter your Driver's Name",
+      lastName: "Please enter your Driver's Surname",
+      email: "Please enter your Email",
+      country: "Please select your Country",
+      phoneNumber: "Phone must be 9 digits after +212",
+      termsAccepted: "You must accept the Terms & Conditions",
+    };
+    toast.error(map[first] || "Please fix the errors");
+    return false;
+  }
+  return true;
+};
 
 const handleConfirmAndPay = async () => {
   if (!validateFields()) return;
@@ -665,15 +626,17 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                                 <span className="text-danger"> *</span>
                               </label>
                               <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter Name"
-                                value={reservationData.firstName}
-                                onChange={(e) =>
-                                  handleFirstNameChange(e.target.value)
-                                }
-                                required
-                              />
+  type="text"
+  className={`form-control ${touched.firstName && errors.firstName ? "is-invalid" : ""}`}
+  placeholder="Enter Name"
+  value={reservationData.firstName}
+  onChange={(e) => handleFirstNameChange(e.target.value)}
+  onBlur={() => setTouched(t => ({ ...t, firstName: true }))}  // ADD
+  required
+/>
+{touched.firstName && errors.firstName && (
+  <div className="invalid-feedback d-block">{errors.firstName}</div>
+)}
                             </div>
                           </div>
                           {/* Driver's Surname */}
@@ -683,36 +646,21 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                                 Driver&apos;s Last Name{" "}
                                 <span className="text-danger"> *</span>
                               </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter last name"
-                                value={reservationData.lastName}
-                                onChange={(e) =>
-                                  handleLastNameChange(e.target.value)
-                                }
-                              />
+                             <input
+  type="text"
+  className={`form-control ${touched.lastName && errors.lastName ? "is-invalid" : ""}`}
+  placeholder="Enter last name"
+  value={reservationData.lastName}
+  onChange={(e) => handleLastNameChange(e.target.value)}
+  onBlur={() => setTouched(t => ({ ...t, lastName: true }))}
+/>
+{touched.lastName && errors.lastName && (
+  <div className="invalid-feedback d-block">{errors.lastName}</div>
+)}
+
                             </div>
                           </div>
-                          {/* ID/Passport Number */}
-                          {/* <div className="col-md-4">
-                            <div className="input-block">
-                              <label className="form-label">
-                                ID/passport number{" "}
-                                <span className="text-danger"> *</span>
-                              </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter ID or password number"
-                                value={reservationData.idPassportNumber || ""}
-                                onChange={(e) =>
-                                  handleIdPassportChange(e.target.value)
-                                }
-                                required
-                              />
-                            </div>
-                          </div> */}
+                       
                           {/* Contact Phone Number */}
                          <div className="col-md-4">
                           <div className="input-block">
@@ -723,38 +671,47 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                             {/* wrap in input-group so BS classes do the heavy lifting */}
                 {/* unified phone field */}
                         <div className="input-group" style={{ maxWidth: 300 }}>
-                          <PhoneInput
-                            country="ma"
-                            enableSearch
-                            value={reservationData.phoneNumber}
-                            onChange={handlePhoneNumberChange}
+  <PhoneInput
+    country="ma"
+    enableSearch
+    value={reservationData.phoneNumber}
+    // Hard-enforce 9 digits after +212
+    onChange={(val) => {
+      const cc = "212";
+      const d = digitsOnly(val);
+      let local = d.startsWith(cc) ? d.slice(cc.length) : d;
+      local = local.slice(0, 9);                 // cap at 9
+      const next = cc + local;
+      handlePhoneNumberChange(next);
+    }}
+    onBlur={() => setTouched(t => ({ ...t, phoneNumber: true }))}   // show inline error after first blur
+    // styles (kept from your code)
+    buttonStyle={{
+      width: 44,
+      border: '1px solid #000',
+      borderRight: 0,
+      borderRadius: '6px 0 0 6px',
+      background: '#fff',
+      padding: '0 6px',
+      height: 40,
+    }}
+    inputStyle={{
+      border: '1px solid #000',
+      borderRadius: '0 6px 6px 0',
+      height: 40,
+      fontSize: 13,
+      width: '100%',
+      paddingLeft: 52,
+      boxSizing: 'border-box',
+    }}
+    containerStyle={{ width: '100%' }}
+    placeholder="06 12 34 56 78"
+  />
+</div>
+{touched.phoneNumber && errors.phoneNumber && (
+  <div className="invalid-feedback d-block">{errors.phoneNumber}</div>
+)}
 
-                            /* flag button */
-                            buttonStyle={{
-                              width: 44,                       // fixed width so we can offset input
-                              border: '1px solid #000',
-                              borderRight: 0,
-                              borderRadius: '6px 0 0 6px',
-                              background: '#fff',
-                              padding: '0 6px',
-                              height: 40,
-                            }}
-
-                            /* text box */
-                            inputStyle={{
-                              border: '1px solid #000',
-                              borderRadius: '0 6px 6px 0',
-                              height: 40,
-                              fontSize: 13,
-                              width: '100%',
-                              paddingLeft: 52,                 // flag width (44) + 8 px spacing
-                              boxSizing: 'border-box',
-                            }}
-
-                            containerStyle={{ width: '100%' }}
-                            placeholder="06 12 34 56 78"
-                          />
-                        </div>
 
                           </div>
                         </div>
@@ -765,16 +722,19 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                               <label className="form-label">
                                 Email <span className="text-danger"> *</span>
                               </label>
-                              <input
-          type="email"
-          required
-          pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"      // basic RFC-like check
-          className="form-control"
-          placeholder="you@example.com"
-          value={reservationData.email}
-          onChange={e => handleEmailChange(e.target.value)}
-        />
-
+     <input
+  type="email"
+  required
+  pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+  className={`form-control ${touched.email && errors.email ? "is-invalid" : ""}`}
+  placeholder="you@example.com"
+  value={reservationData.email}
+  onChange={e => handleEmailChange(e.target.value)}
+  onBlur={() => setTouched(t => ({ ...t, email: true }))}
+/>
+{touched.email && errors.email && (
+  <div className="invalid-feedback d-block">{errors.email}</div>
+)}
                             </div>
                           </div>
                           {/* Country */}
@@ -783,14 +743,20 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                               <label className="form-label">
                                 Country <span className="text-danger"> *</span>
                               </label>
-                              <Dropdown
-                                value={reservationData.country}
-                                onChange={(e) => handleCountryChange(e.value)}
-                                options={country}
-                                optionLabel="name"
-                                placeholder="Select Country"
-                                className="w-100"
-                              />
+                             <Dropdown
+  value={reservationData.country}
+  onChange={(e) => {
+    handleCountryChange(e.value);
+  }}
+  onBlur={() => setTouched(t => ({ ...t, country: true }))}   // ADD
+  options={country}
+  optionLabel="name"
+  placeholder="Select Country"
+  className={`w-100 ${touched.country && errors.country ? "p-invalid" : ""}`}
+/>
+{touched.country && errors.country && (
+  <div className="invalid-feedback d-block">{errors.country}</div>
+)}
                             </div>
                           </div>
                           {/* Terms and Conditions */}
@@ -808,14 +774,20 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                                   </Link>
                                   .
                                 </span>
-                                <input
-                                  type="checkbox"
-                                  name="termsAccepted"
-                                  checked={reservationData.termsAccepted}
-                                  onChange={(e) =>
-                                    handleTermsAcceptedChange(e.target.checked)
-                                  }
-                                />
+                             <input
+  type="checkbox"
+  name="termsAccepted"
+  checked={reservationData.termsAccepted}
+  onChange={(e) => {
+    handleTermsAcceptedChange(e.target.checked);
+    if (!touched.termsAccepted) setTouched(t => ({ ...t, termsAccepted: true }));
+  }}
+  onBlur={() => setTouched(t => ({ ...t, termsAccepted: true }))}
+/>
+{touched.termsAccepted && errors.termsAccepted && (
+  <div className="invalid-feedback d-block">{errors.termsAccepted}</div>
+)}
+
                                 <span className="checkmark" />
                               </label>
                             </div>
