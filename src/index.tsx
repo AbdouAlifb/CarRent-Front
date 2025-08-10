@@ -26,7 +26,13 @@ if (rootElement) {
   root.render(
     <React.StrictMode>
       <Provider store={store} >
-        <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID!}>
+       <GoogleOAuthProvider
+  clientId={
+    process.env.REACT_APP_GOOGLE_CLIENT_ID ||
+    '1084642028512-afn19bu5vlgsdaiq14is8ngv99umhd1r.apps.googleusercontent.com'
+  }
+>
+
       <AuthProvider>
       <LanguageProvider>
           <ReservationProvider>
