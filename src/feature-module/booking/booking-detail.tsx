@@ -903,7 +903,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                                 onChange={() => {
                                   if (cardDisabled) return;    // safety guard
                                   setPaymentType('card');
-                                  setReservationData(d => ({ ...d, paymentMethod: 'card' }));
+                                  setReservationData(d => ({ ...d, paymentMethod: 'online_payment' }));
                                 }}
                               />
 
@@ -941,7 +941,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                                 checked={paymentType === "cash"}
                                 onChange={() => {
                                 setPaymentType('cash');
-                                setReservationData(d => ({ ...d, paymentMethod: 'cod' }));
+                                setReservationData(d => ({ ...d, paymentMethod: 'cash_on_delivery' }));
                               }}
                               />
                               <div className="payment_checkmark">
