@@ -20,8 +20,8 @@
   "SignIn": {
     "BackHome": "Retour à l'accueil",
     "confirmation": "Nous vous enverrons un code de confirmation par e-mail.",
-    "Name":"Nom",
-    "NamePlaceholder":"Entrez votre Nom",
+    "Name": "Nom",
+    "NamePlaceholder": "Entrez votre Nom",
     "Email": "E-mail",
     "EmailPlaceholder": "Entrez votre e-mail",
     "Password": "Mot de passe",
@@ -30,7 +30,7 @@
     "remember": "Se souvenir de moi",
     "emailLogin": "Ou connectez avec e-mail",
     "emailCreate": "Ou, créez un compte avec votre email",
-    "aalreadyhave":"Vous avez déjà un compte ?",
+    "aalreadyhave": "Vous avez déjà un compte ?",
     "signUp": "S'inscrire",
     "signIn": "Se connecter",
     "signInWithGoogle": "Se connecter avec Google",
@@ -389,5 +389,46 @@
     "Contact": "Coordonnées",
     "Email": "Entrez votre e-mail ici",
     "allRights": "2025 CARDND Tous droits réservés. Réalisé par "
+  },
+
+  "listingDetails": {
+    "NoImages": "No Images Available",
+    "Policies": {
+      "Cancellation": {
+        "Policies": "Politiques",
+        "CancellationPolicy": "Politique d'annulation",
+        "PartialRefund": "Remboursement partiel : récupérez toutes les nuits restantes dans les 24 heures suivant l'annulation. Aucun remboursement des nuits passées ni des frais de service.",
+        "Review": "Consultez la politique complète de cet hôte pour plus de détails."
+      },
+      "Rules": {
+        "AgencyRules": "Règles de l'agence",
+        "Line1": "Les heures de livraison et de retour doivent être respectées.",
+        "Line2": "Un retard d'une heure maximum est toléré",
+        "Line3": "Plus d'une heure = une journée supplémentaire est facturée.",
+        "Line4": "Politique carburant : retour avec le même niveau de carburant.",
+        "Showmore": "Afficher plus"
+      }
+    },
+    "Reviews": {
+      "Reviews": "Avis ",
+      "Service": "Service",
+      "Condition": "État du véhicule",
+      "Value": "Rapport qualité-prix",
+      "Performance": "Performance du véhicule",
+      "Cleanliness": "Propreté "
+    },
+
+    "LeaveReply": "Laisser une réponse",
+    "submit": "Soumettre un avis",
+    "reserve": "Réservez une voiture pour pouvoir évaluer le service",
+    "Comments": "Commentaires",
+    "ReservationSection": {
+      "for": "pour",
+      "night": "nuit",
+      "select1": "Sélectionner la date de retrait",
+      "select2": "Sélectionner la date de retour",
+      "reserveButton": " Réservez",
+      "note": "Vous ne serez pas encore facturé"
+    }
   }
 }

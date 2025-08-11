@@ -387,6 +387,46 @@
     "Contact":"Contact Infos",
     "Email":"Enter You Email Here",
     "allRights":"2025 CARDND All Rights Reserved Made by"
+  },
+
+  "listingDetails":{
+    "NoImages":"Aucune image disponible",
+    "Policies":{
+      "Cancellation":{
+        "Policies":"Policies",
+        "CancellationPolicy": "Cancellation policy",
+        "PartialRefund":"Partial refund: Get back every night that remains 24 hours after you cancel. No refund of nights you spent or the service fee.",
+        "Review":"Review this Host's full policy for details."
+      },
+      "Rules":{
+        "AgencyRules": "Agency rules",
+        "Line1":"Delivery and return times must be respected.",
+        "Line2":"Up to 1 hour late is tolerated",
+        "Line3":"More than 1 hour = charged as an extra day.",
+        "Line4":"Fuel policy: return with same fuel level.",
+        "Showmore":"Show more"
+      }
+    },
+    "Reviews":{
+      "Reviews":"Reviews",
+      "Service":"Service",
+      "Condition":"Car Condition",
+      "Value":"Value for Money",
+      "Performance":"Car Performance",
+      "Cleanliness":"Cleanliness"
+    },
+    "LeaveReply":"Leave a Reply",
+    "submit":"Submit Review",
+    "reserve":"Reserve A Car to be able to review the service",
+    "Comments":"Comments",
+    "ReservationSection":{
+      "for":"for",
+      "night":"night",
+      "select1":"Select Pickup Date",
+      "select2":"Select Return Date",
+      "reserveButton":" Reserve",
+      "note":"You won't be charged yet"
+    }
   }
 }
 

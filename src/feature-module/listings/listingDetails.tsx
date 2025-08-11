@@ -23,43 +23,38 @@ import CancellationPolicyModal from "../common/CancellationPolicyModal";
 import { useLocation } from "react-router-dom";
 import { parseISO } from "date-fns";
 import { ReservationContext } from "../booking/ReservationContext";
-import { differenceInCalendarDays } from "date-fns";                            // helper
+import { differenceInCalendarDays } from "date-fns"; // helper
 import { useContext } from "react";
-
-
-
+import { useLanguage } from "../../core/context/LanguageContext";
 
 const listingDetails = () => {
   const routes = all_routes;
   const { id } = useParams(); // This will get the id from the URL
   const [car, setCar] = useState(null);
   const navigate = useNavigate();
-
+  const { translations } = useLanguage();
   const { search } = useLocation();
   const params = new URLSearchParams(search);
   const { setReservationData } = useContext(ReservationContext);
 
   /* dates ------------------------------------------------------------ */
   const pickupParam =
-  params.get("pickup")      ||   // old name
-  params.get("startDate");       // ✅ current name in URL
+    params.get("pickup") || // old name
+    params.get("startDate"); // ✅ current name in URL
 
   const returnParam =
-    params.get("return")      ||   // old name
-    params.get("returnDate");      // ✅ current name in URL
+    params.get("return") || // old name
+    params.get("returnDate"); // ✅ current name in URL
 
   const initialPickupDate = pickupParam ? parseISO(pickupParam) : null;
   const initialReturnDate = returnParam ? parseISO(returnParam) : null;
 
-/* times ------------------------------------------------------------ */
-  const initialPickupTime  =
-    params.get("pickupTime")  || "12:00";   // already matches URL
-  const initialReturnTime  =
-    params.get("returnTime")  || "12:00";
+  /* times ------------------------------------------------------------ */
+  const initialPickupTime = params.get("pickupTime") || "12:00"; // already matches URL
+  const initialReturnTime = params.get("returnTime") || "12:00";
 
-
-  const [date1, setDate1]       = useState<Date | null>(initialPickupDate);
-  const [date2, setDate2]       = useState<Date | null>(initialReturnDate);
+  const [date1, setDate1] = useState<Date | null>(initialPickupDate);
+  const [date2, setDate2] = useState<Date | null>(initialReturnDate);
   const [pickupTime, setPickupTime] = useState(initialPickupTime);
   const [returnTime, setReturnTime] = useState(initialReturnTime);
 
@@ -68,11 +63,11 @@ const listingDetails = () => {
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
 
-  // availability check states 
+  // availability check states
 
   const { isAuthenticated } = useAuth();
-  const returnCalRef  = useRef<Calendar>(null);      
-  const returnTimeRef = useRef<any>(null);       
+  const returnCalRef = useRef<Calendar>(null);
+  const returnTimeRef = useRef<any>(null);
   useEffect(() => {
     if (date1) {
       setTimeout(() => returnCalRef.current?.show?.(), 0);
@@ -87,71 +82,70 @@ const listingDetails = () => {
   const handleRentNow = async (carId) => {
     /* ---- 1. Basic date validation ---- */
     if (!date1 || !date2) {
-      setModalMessage('Please select both pickup and return dates.');
+      setModalMessage("Please select both pickup and return dates.");
       setShowModal(true);
       return;
     }
     if (date1 > date2) {
-      setModalMessage('Return date must be after pickup date.');
+      setModalMessage("Return date must be after pickup date.");
       setShowModal(true);
       return;
     }
 
-  /* ---- 2. Build API params ---- */
-  const startDate  = date1.toISOString().slice(0, 10);   // YYYY-MM-DD
-  const returnDate = date2.toISOString().slice(0, 10);
+    /* ---- 2. Build API params ---- */
+    const startDate = date1.toISOString().slice(0, 10); // YYYY-MM-DD
+    const returnDate = date2.toISOString().slice(0, 10);
 
-  // Use the selected times from the state instead of hardcoded values
-  const selectedPickupTime = pickupTime || '12:00';  // Use selected time or default
-  const selectedReturnTime = returnTime || '12:00';  // Use selected time or default
+    // Use the selected times from the state instead of hardcoded values
+    const selectedPickupTime = pickupTime || "12:00"; // Use selected time or default
+    const selectedReturnTime = returnTime || "12:00"; // Use selected time or default
 
-  try {
-    const { data } = await axios.get(
-      `${BASE_URL}/api/client/cars/${carId}/check-availability`,
-      { 
-        params: { 
-          startDate, 
-          returnDate, 
-          pickupTime: selectedPickupTime, 
-          returnTime: selectedReturnTime 
-        } 
+    try {
+      const { data } = await axios.get(
+        `${BASE_URL}/api/client/cars/${carId}/check-availability`,
+        {
+          params: {
+            startDate,
+            returnDate,
+            pickupTime: selectedPickupTime,
+            returnTime: selectedReturnTime,
+          },
+        }
+      );
+
+      if (data.available) {
+        /* ---------- 3-a. pre-fill ReservationContext ---------- */
+        const rentalDays = differenceInCalendarDays(date2, date1) + 1;
+        const totalPrice = car.pricePerDay * rentalDays; // simple estimate
+
+        setReservationData({
+          /* minimum fields BookingDetail needs */
+          car,
+          rentalType: "pickup", // or "delivery" – choose your default
+          sameReturnLocation: true,
+          startDate: date1,
+          returnDate: date2,
+          pickupTime: selectedPickupTime,
+          returnTime: selectedReturnTime,
+          totalPrice,
+        });
+
+        /* ---------- 3-b. go straight to BookingDetail ---------- */
+        navigate(`/pages/booking-detail/${carId}`);
+      } else {
+        setModalMessage(
+          "The car is not available for the selected dates. Please choose different dates."
+        );
+        setShowModal(true);
       }
-    );
-
-    if (data.available) {
-      /* ---------- 3-a. pre-fill ReservationContext ---------- */
-      const rentalDays   = differenceInCalendarDays(date2, date1) + 1;
-      const totalPrice   = car.pricePerDay * rentalDays;            // simple estimate
-
-      setReservationData({
-        /* minimum fields BookingDetail needs */
-        car,
-        rentalType: "pickup",                 // or "delivery" – choose your default
-        sameReturnLocation: true,
-        startDate:    date1,
-       returnDate:   date2,
-       pickupTime:   selectedPickupTime,
-        returnTime:   selectedReturnTime,
-        totalPrice,
-      });
-
-      /* ---------- 3-b. go straight to BookingDetail ---------- */
-      navigate(`/pages/booking-detail/${carId}`);
-     }
-    else {
+    } catch (error) {
+      console.error("Error checking car availability:", error);
       setModalMessage(
-        'The car is not available for the selected dates. Please choose different dates.'
+        "An error occurred while checking availability. Please try again later."
       );
       setShowModal(true);
     }
-  } catch (error) {
-    console.error('Error checking car availability:', error);
-    setModalMessage(
-      'An error occurred while checking availability. Please try again later.'
-    );
-    setShowModal(true);
-  }
-};
+  };
 
   // ratting logic
   const [ratings, setRatings] = useState({
@@ -268,7 +262,7 @@ const listingDetails = () => {
 
   const totalReviews = ratingsData.length;
   const totalPages = Math.ceil(totalReviews / reviewsPerPage);
-  console.log(totalPages ,setCurrentPage )
+  console.log(totalPages, setCurrentPage);
   const indexOfLastReview = currentPage * reviewsPerPage;
   const indexOfFirstReview = indexOfLastReview - reviewsPerPage;
   const currentReviews = ratingsData.slice(
@@ -348,25 +342,27 @@ const listingDetails = () => {
   return (
     <div className="main-wrapper">
       <ToastContainer />
-     
+
       <section className="section product-details">
-          <CancellationPolicyModal
-         show={showPolicy}
-         onHide={() => setShowPolicy(false)}
-       />
+        <CancellationPolicyModal
+          show={showPolicy}
+          onHide={() => setShowPolicy(false)}
+        />
         <div className="container">
           <div className="row">
-            <div className="col-lg-8"
+            <div
+              className="col-lg-8"
               style={{
-              boxShadow: "0 0 6px rgba(0,0,0,0.2)", 
-              borderRadius : 15
-            }}
+                boxShadow: "0 0 6px rgba(0,0,0,0.2)",
+                borderRadius: 15,
+              }}
             >
-              <div className="detail-product"
-                  style={{
-                  borderRadius : 15
-                }}>
-            
+              <div
+                className="detail-product"
+                style={{
+                  borderRadius: 15,
+                }}
+              >
                 <div className="slider detail-bigimg">
                   <Slider {...settings1} ref={slider1} asNavFor={nav2}>
                     {car.images?.length > 0 ? (
@@ -380,7 +376,7 @@ const listingDetails = () => {
                         </div>
                       ))
                     ) : (
-                      <div>No Images Available</div>
+                      <div>{translations.listingDetails.NoImages}</div>
                     )}
                   </Slider>
                 </div>
@@ -609,49 +605,46 @@ const listingDetails = () => {
                 {/* Policies */}
                 <div className="review-sec">
                   <div className="review-header">
-                    <h4>Policies</h4>
+                    <h4>{translations.listingDetails.Policies.Cancellation.Policies}</h4>
                   </div>
                   <div className="policy-list">
                     <div className="policy-item policy-item-expandable">
                       <div className="policy-content">
                         <div className="policy-info">
-                          <h5>Cancellation policy</h5>
+                          <h5>{translations.listingDetails.Policies.Cancellation.CancellationPolicy}</h5>
                           <p>
-                            Partial refund: Get back every night that remains 24
-                            hours after you cancel. No refund of nights you
-                            spent or the service fee.
+                            {translations.listingDetails.Policies.Cancellation.PartialRefund}
                           </p>
                           <p>
-                            Review this Host&apos;s full policy for details.
+                            {translations.listingDetails.Policies.Cancellation.Review}
                           </p>
                         </div>
-                      <button
-  // to={routes.privacyPolicy}
-  className="policy-arrow"
-  onClick={() => setShowPolicy(true)}
-  style={{
-    border: "none",       // remove border
-    outline: "none",      // remove focus outline
-    background: "none",   // remove default background
-    padding: 0,           // optional: remove default padding
-    cursor: "pointer"     // keep it clickable
-  }}
->
-  <i className="fa-solid fa-chevron-right"></i>
-</button>
-
+                        <button
+                          // to={routes.privacyPolicy}
+                          className="policy-arrow"
+                          onClick={() => setShowPolicy(true)}
+                          style={{
+                            border: "none", // remove border
+                            outline: "none", // remove focus outline
+                            background: "none", // remove default background
+                            padding: 0, // optional: remove default padding
+                            cursor: "pointer", // keep it clickable
+                          }}
+                        >
+                          <i className="fa-solid fa-chevron-right"></i>
+                        </button>
                       </div>
                     </div>
 
                     <div className="policy-item policy-item-expandable">
                       <div className="policy-content">
                         <div className="policy-info">
-                          <h5>Agency rules</h5>
+                          <h5>{translations.listingDetails.Policies.Rules.AgencyRules}</h5>
                           <div className="policy-rules">
-                            <p>Delivery and return times must be respected.</p>
-                            <p>Up to 1 hour late is tolerated</p>
-                            <p>- More than 1 hour = charged as an extra day.</p>
-                            <p>Fuel policy: return with same fuel level.</p>
+                            <p>{translations.listingDetails.Policies.Rules.Line1}</p>
+                            <p>{translations.listingDetails.Policies.Rules.Line2}</p>
+                            <p>- {translations.listingDetails.Policies.Rules.Line3}</p>
+                            <p>{translations.listingDetails.Policies.Rules.Line4}</p>
                           </div>
                         </div>
                       </div>
@@ -659,7 +652,7 @@ const listingDetails = () => {
                         to={routes.privacyPolicy}
                         className="policy-show-more"
                       >
-                        <u>Show more</u>
+                        <u>{translations.listingDetails.Policies.Rules.Showmore}</u>
                       </Link>
                     </div>
                   </div>
@@ -668,176 +661,329 @@ const listingDetails = () => {
 
                 {/* Reviews */}
                 {averageRatings && (
-  <div className="review-sec listing-review" style={{borderRadius:12, border:"1px solid #eee", padding:16}}>
-    {/* Header */}
-    <div className="review-header" style={{display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12}}>
-      <h4 style={{margin:0}}>Reviews</h4>
-    </div>
+                  <div
+                    className="review-sec listing-review"
+                    style={{
+                      borderRadius: 12,
+                      border: "1px solid #eee",
+                      padding: 16,
+                    }}
+                  >
+                    {/* Header */}
+                    <div
+                      className="review-header"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        marginBottom: 12,
+                      }}
+                    >
+                      <h4 style={{ margin: 0 }}>{translations.listingDetails.Reviews.Reviews}</h4>
+                    </div>
 
-    {/* Overall rating + stars */}
-    {(() => {
-      const total = averageRatings.totalReviews ?? 0;
-      const overall = total > 0 ? Number(averageRatings.averageRating) : 5;
-      const full = Math.floor(overall);
-      const half = overall - full >= 0.5 ? 1 : 0;
-      const empty = 5 - full - half;
-      return (
-        <div style={{display:"flex", alignItems:"center", gap:10, borderBottom:"1px solid #eee", paddingBottom:12, marginBottom:12}}>
-          <div style={{fontSize:22, fontWeight:700, color:"#0f5e59"}}>
-            {overall.toFixed(2)}
-          </div>
-          <div aria-label={`${overall.toFixed(1)} out of 5 stars`}>
-            {Array.from({length:full}).map((_,i)=><i key={`f${i}`} className="bx bxs-star" style={{fontSize:18, verticalAlign:"middle"}} />)}
-            {half===1 && <i className="bx bxs-star-half" style={{fontSize:18, verticalAlign:"middle"}} />}
-            {Array.from({length:empty}).map((_,i)=><i key={`e${i}`} className="bx bx-star" style={{fontSize:18, verticalAlign:"middle"}} />)}
-          </div>
-          <div style={{color:"#666", fontSize:14}}>
-            {total} review{total===1?"":"s"}
-          </div>
-        </div>
-      );
-    })()}
+                    {/* Overall rating + stars */}
+                    {(() => {
+                      const total = averageRatings.totalReviews ?? 0;
+                      const overall =
+                        total > 0 ? Number(averageRatings.averageRating) : 5;
+                      const full = Math.floor(overall);
+                      const half = overall - full >= 0.5 ? 1 : 0;
+                      const empty = 5 - full - half;
+                      return (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 10,
+                            borderBottom: "1px solid #eee",
+                            paddingBottom: 12,
+                            marginBottom: 12,
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: 22,
+                              fontWeight: 700,
+                              color: "#0f5e59",
+                            }}
+                          >
+                            {overall.toFixed(2)}
+                          </div>
+                          <div
+                            aria-label={`${overall.toFixed(1)} out of 5 stars`}
+                          >
+                            {Array.from({ length: full }).map((_, i) => (
+                              <i
+                                key={`f${i}`}
+                                className="bx bxs-star"
+                                style={{
+                                  fontSize: 18,
+                                  verticalAlign: "middle",
+                                }}
+                              />
+                            ))}
+                            {half === 1 && (
+                              <i
+                                className="bx bxs-star-half"
+                                style={{
+                                  fontSize: 18,
+                                  verticalAlign: "middle",
+                                }}
+                              />
+                            )}
+                            {Array.from({ length: empty }).map((_, i) => (
+                              <i
+                                key={`e${i}`}
+                                className="bx bx-star"
+                                style={{
+                                  fontSize: 18,
+                                  verticalAlign: "middle",
+                                }}
+                              />
+                            ))}
+                          </div>
+                          <div style={{ color: "#666", fontSize: 14 }}>
+                            {total} {translations.listingDetails.Reviews.Reviews}
+                          </div>
+                        </div>
+                      );
+                    })()}
 
-    {/* Category tiles */}
-    {(() => {
-      const total = averageRatings.totalReviews ?? 0;
-      const items: Array<{label:string; key: keyof typeof averageRatings; icon:string}> = [
-        { label:"Service",          key:"service",         icon:"bx bx-support" },
-        { label:"Car Condition",    key:"carCondition",    icon:"bx bx-wrench" },
-        { label:"Value for Money",  key:"valueForMoney",   icon:"bx bx-purchase-tag" },
-        { label:"Car Performance",  key:"carPerformance",  icon:"bx bx-tachometer" },
-        { label:"Cleanliness",      key:"cleanliness",     icon:"bx bx-brush" },
-      ];
-      return (
-        <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(160px,1fr))", gap:16}}>
-          {items.map(({label, key, icon}) => {
-            const val = total > 0 ? Number(averageRatings[key] || 0) : 5;
-            return (
-              <div key={String(key)} style={{
-                display:"flex",
-                alignItems:"center",
-                gap:10,
-                padding:"12px 10px",
-                border:"1px solid #f0f0f0",
-                borderRadius:10,
-                background:"#fff"
-              }}>
-                <span style={{
-                  width:36, height:36, borderRadius:8,
-                  display:"inline-flex", alignItems:"center", justifyContent:"center",
-                  background:"#f4faf8", color:"#176539", flexShrink:0
-                }}>
-                  <i className={icon} style={{fontSize:20}} />
-                </span>
-                <div style={{display:"flex", flexDirection:"column"}}>
-                  <span style={{fontSize:14, color:"#333"}}>{label}</span>
-                  <span style={{fontSize:14, fontWeight:700}}>{val.toFixed(1)}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      );
-    })()}
-  </div>
-)}
+                    {/* Category tiles */}
+                    {(() => {
+                      const total = averageRatings.totalReviews ?? 0;
+                      const items: Array<{
+                        label: string;
+                        key: keyof typeof averageRatings;
+                        icon: string;
+                      }> = [
+                        {
+                          label: translations.listingDetails.Reviews.Service,
+                          key: "service",
+                          icon: "bx bx-support",
+                        },
+                        {
+                          label: translations.listingDetails.Reviews.Condition,
+                          key: "carCondition",
+                          icon: "bx bx-wrench",
+                        },
+                        {
+                          label: translations.listingDetails.Reviews.Value,
+                          key: "valueForMoney",
+                          icon: "bx bx-purchase-tag",
+                        },
+                        {
+                          label: translations.listingDetails.Reviews.Performance,
+                          key: "carPerformance",
+                          icon: "bx bx-tachometer",
+                        },
+                        {
+                          label: translations.listingDetails.Reviews.Cleanliness,
+                          key: "cleanliness",
+                          icon: "bx bx-brush",
+                        },
+                      ];
+                      return (
+                        <div
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns:
+                              "repeat(auto-fit, minmax(160px,1fr))",
+                            gap: 16,
+                          }}
+                        >
+                          {items.map(({ label, key, icon }) => {
+                            const val =
+                              total > 0 ? Number(averageRatings[key] || 0) : 5;
+                            return (
+                              <div
+                                key={String(key)}
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 10,
+                                  padding: "12px 10px",
+                                  border: "1px solid #f0f0f0",
+                                  borderRadius: 10,
+                                  background: "#fff",
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    width: 36,
+                                    height: 36,
+                                    borderRadius: 8,
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    background: "#f4faf8",
+                                    color: "#176539",
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  <i
+                                    className={icon}
+                                    style={{ fontSize: 20 }}
+                                  />
+                                </span>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    flexDirection: "column",
+                                  }}
+                                >
+                                  <span style={{ fontSize: 14, color: "#333" }}>
+                                    {label}
+                                  </span>
+                                  <span
+                                    style={{ fontSize: 14, fontWeight: 700 }}
+                                  >
+                                    {val.toFixed(1)}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
 
                 <div
-  style={{
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-    gap: 16,
-  }}
->
-  {currentReviews.map((rating) => {
-    const name = rating?.clientId?.clientname || "Guest";
-    const created = new Date(rating.createdAt).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-    const score = Number(rating?.averageRating ?? 5); // default 5 if missing
-    const full = Math.floor(score);
-    const half = score - full >= 0.5 ? 1 : 0;
-    const empty = 5 - full - half;
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+                    gap: 16,
+                  }}
+                >
+                  {currentReviews.map((rating) => {
+                    const name = rating?.clientId?.clientname || "Guest";
+                    const created = new Date(
+                      rating.createdAt
+                    ).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    });
+                    const score = Number(rating?.averageRating ?? 5); // default 5 if missing
+                    const full = Math.floor(score);
+                    const half = score - full >= 0.5 ? 1 : 0;
+                    const empty = 5 - full - half;
 
-    return (
-      <div
-        key={rating._id}
-        style={{
-          border: "1px solid #eee",
-          borderRadius: 12,
-          padding: 16,
-          background: "#fff",
-          boxShadow: "0 0 6px rgba(0,0,0,0.06)",
-        }}
-      >
-        {/* Header: avatar + name + date */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {/* Avatar (initials) */}
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: "50%",
-              background: "#f4f6f6",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontWeight: 700,
-              color: "#0f5e59",
-              textTransform: "uppercase",
-            }}
-            title={name}
-          >
-            {name?.slice(0, 1) || "G"}
-          </div>
+                    return (
+                      <div
+                        key={rating._id}
+                        style={{
+                          border: "1px solid #eee",
+                          borderRadius: 12,
+                          padding: 16,
+                          background: "#fff",
+                          boxShadow: "0 0 6px rgba(0,0,0,0.06)",
+                        }}
+                      >
+                        {/* Header: avatar + name + date */}
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 12,
+                          }}
+                        >
+                          {/* Avatar (initials) */}
+                          <div
+                            style={{
+                              width: 44,
+                              height: 44,
+                              borderRadius: "50%",
+                              background: "#f4f6f6",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              fontWeight: 700,
+                              color: "#0f5e59",
+                              textTransform: "uppercase",
+                            }}
+                            title={name}
+                          >
+                            {name?.slice(0, 1) || "G"}
+                          </div>
 
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontWeight: 700, fontSize: 16, color: "#222" }}>
-              {name}
-            </div>
-            <div style={{ fontSize: 12, color: "#666" }}>Reviewed {created}</div>
-          </div>
+                          <div
+                            style={{ display: "flex", flexDirection: "column" }}
+                          >
+                            <div
+                              style={{
+                                fontWeight: 700,
+                                fontSize: 16,
+                                color: "#222",
+                              }}
+                            >
+                              {name}
+                            </div>
+                            <div style={{ fontSize: 12, color: "#666" }}>
+                              Reviewed {created}
+                            </div>
+                          </div>
 
-          {/* Stars on the right */}
-          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
-            <span aria-label={`${score.toFixed(1)} out of 5 stars`} style={{ color: "#f59e0b" }}>
-              {Array.from({ length: full }).map((_, i) => (
-                <i key={`f${i}`} className="fas fa-star" />
-              ))}
-              {half === 1 && <i className="fas fa-star-half-alt" />}
-              {Array.from({ length: empty }).map((_, i) => (
-                <i key={`e${i}`} className="far fa-star" />
-              ))}
-            </span>
-            <span style={{ color: "#666", fontSize: 13 }}>({score.toFixed(1)})</span>
-          </div>
-        </div>
+                          {/* Stars on the right */}
+                          <div
+                            style={{
+                              marginLeft: "auto",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 6,
+                            }}
+                          >
+                            <span
+                              aria-label={`${score.toFixed(1)} out of 5 stars`}
+                              style={{ color: "#f59e0b" }}
+                            >
+                              {Array.from({ length: full }).map((_, i) => (
+                                <i key={`f${i}`} className="fas fa-star" />
+                              ))}
+                              {half === 1 && (
+                                <i className="fas fa-star-half-alt" />
+                              )}
+                              {Array.from({ length: empty }).map((_, i) => (
+                                <i key={`e${i}`} className="far fa-star" />
+                              ))}
+                            </span>
+                            <span style={{ color: "#666", fontSize: 13 }}>
+                              ({score.toFixed(1)})
+                            </span>
+                          </div>
+                        </div>
 
-        {/* Comment */}
-        <p style={{ margin: "12px 0 0", color: "#333", lineHeight: 1.5 }}>
-          {rating.comment || "—"}
-        </p>
-      </div>
-    );
-  })}
-</div>
-
+                        {/* Comment */}
+                        <p
+                          style={{
+                            margin: "12px 0 0",
+                            color: "#333",
+                            lineHeight: 1.5,
+                          }}
+                        >
+                          {rating.comment || "—"}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
 
                 {isAuthenticated ? (
                   <div className="review-sec leave-reply-form mb-0">
                     {/* Leave a Reply */}
 
                     <div className="review-header">
-                      <h4>Leave a Reply</h4>
+                      <h4>{translations.listingDetails.LeaveReply}</h4>
                     </div>
                     <div className="review-list-rating">
                       <div className="row">
                         <div className="col-xl-4 col-md-6">
                           {/* Example for Service */}
                           <div className="set-rating">
-                            <p>Service</p>
+                            <p>{translations.listingDetails.Reviews.Service}</p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
                                 <React.Fragment key={`service-${value}`}>
@@ -859,7 +1005,7 @@ const listingDetails = () => {
                         </div>
                         <div className="col-xl-4 col-md-6">
                           <div className="set-rating">
-                            <p>Car Condition</p>
+                            <p>{translations.listingDetails.Reviews.Condition}</p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
                                 <React.Fragment key={`carCondition-${value}`}>
@@ -882,7 +1028,7 @@ const listingDetails = () => {
 
                         <div className="col-xl-4 col-md-6">
                           <div className="set-rating">
-                            <p>Value for Money</p>
+                            <p>{translations.listingDetails.Reviews.Value}</p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
                                 <React.Fragment key={`valueForMoney-${value}`}>
@@ -905,7 +1051,7 @@ const listingDetails = () => {
 
                         <div className="col-xl-4 col-md-6">
                           <div className="set-rating">
-                            <p>Car Performance</p>
+                            <p>{translations.listingDetails.Reviews.Performance}</p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
                                 <React.Fragment key={`carPerformance-${value}`}>
@@ -930,7 +1076,7 @@ const listingDetails = () => {
                         </div>
                         <div className="col-xl-4 col-md-6">
                           <div className="set-rating">
-                            <p>Cleanliness</p>
+                            <p>{translations.listingDetails.Reviews.Cleanliness}</p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
                                 <React.Fragment key={`cleanliness-${value}`}>
@@ -961,7 +1107,7 @@ const listingDetails = () => {
                                 <div className="row">
                                   <div className="col-lg-12">
                                     <div className="input-block">
-                                      <label>Comments </label>
+                                      <label>{translations.listingDetails.Comments} </label>
                                       <textarea
                                         rows={4}
                                         className="form-control"
@@ -979,7 +1125,7 @@ const listingDetails = () => {
                                     type="submit"
                                   >
                                     {" "}
-                                    Submit Review
+                                    {translations.listingDetails.submit}
                                   </button>
                                 </div>
                               </form>
@@ -992,7 +1138,7 @@ const listingDetails = () => {
                 ) : (
                   <div className="review-sec leave-reply-form mb-0 blur-section">
                     <div className="review-header">
-                      <h4>Reserve A Car to be able to review the service </h4>
+                      <h4> {translations.listingDetails.reserve} </h4>
                     </div>
                   </div>
                 )}
@@ -1000,18 +1146,19 @@ const listingDetails = () => {
               </>
             </div>
 
+                {/* Time & Date Section */}
             <div className="col-lg-4 theiaStickySidebar">
               <div className="stickybar">
-                <div className="review-sec mt-0"
+                <div
+                  className="review-sec mt-0"
                   style={{
                     boxShadow: "0 0 6px rgba(0,0,0,0.2)", // ← evenly around all sides
                   }}
-                  >
+                >
                   <div className="location-content">
                     <div className="tab-content">
                       <div className="tab-pane fade active show" id="delivery">
                         <form onSubmit={(e) => e.preventDefault()}>
-                          
                           {/* Price Display */}
                           <div className="price-display text-start">
                             <h3
@@ -1038,18 +1185,18 @@ const listingDetails = () => {
                                   marginLeft: "5px",
                                 }}
                               >
-                                for{" "}
+                                {translations.listingDetails.ReservationSection.for}{" "}
                                 {date1 && date2
                                   ? Math.ceil(
                                       (date2 - date1) / (1000 * 60 * 60 * 24)
                                     )
                                   : 1}{" "}
-                                night
+                                {translations.listingDetails.ReservationSection.night}
                                 {date1 &&
                                 date2 &&
                                 Math.ceil(
                                   (date2 - date1) / (1000 * 60 * 60 * 24)
-                                ) !== 1
+                                ) > 1
                                   ? "s"
                                   : ""}
                               </span>
@@ -1060,10 +1207,10 @@ const listingDetails = () => {
                           <div className="date-time-selection">
                             <div
                               className="date-container"
-                            style={{
-                                border: "1px solid #333",         // ← full border (not only top/left/right)
-                                borderRadius: "12px",             // ← rounded all around
-                                padding: "0 0 8px 0",             // ← a little bottom breathing room
+                              style={{
+                                border: "1px solid #333", // ← full border (not only top/left/right)
+                                borderRadius: "12px", // ← rounded all around
+                                padding: "0 0 8px 0", // ← a little bottom breathing room
                                 overflow: "hidden",
                                 backgroundColor: "#fff",
                                 boxShadow: "0 2px 8px rgba(0,0,0,0.06)", // (optional) subtle card feel
@@ -1091,7 +1238,7 @@ const listingDetails = () => {
                                         color: "#333",
                                       }}
                                     >
-                                      Pickup Date
+                                      {translations.search.pickupDate}
                                     </label>
                                     <div
                                       className="form-wrap"
@@ -1100,7 +1247,7 @@ const listingDetails = () => {
                                       <Calendar
                                         value={date1}
                                         onChange={(e) => setDate1(e.value)}
-                                        placeholder="Select Pickup Date"
+                                        placeholder={translations.listingDetails.ReservationSection.select1}
                                         minDate={new Date()}
                                         className="form-control"
                                         style={{
@@ -1148,7 +1295,7 @@ const listingDetails = () => {
                                         color: "#333",
                                       }}
                                     >
-                                      Return Date
+                                      {translations.search.returnDate}
                                     </label>
                                     <div
                                       className="form-wrap"
@@ -1156,9 +1303,9 @@ const listingDetails = () => {
                                     >
                                       <Calendar
                                         value={date2}
-                                        ref={returnCalRef} 
+                                        ref={returnCalRef}
                                         onChange={(e) => setDate2(e.value)}
-                                        placeholder="Select Return Date"
+                                        placeholder={translations.listingDetails.ReservationSection.select2}
                                         minDate={date1 || new Date()}
                                         className="form-control"
                                         style={{
@@ -1208,7 +1355,7 @@ const listingDetails = () => {
                                         color: "#333",
                                       }}
                                     >
-                                      Pickup Time
+                                     {translations.search.pickupTime}
                                     </label>
                                     <div
                                       className="form-wrap"
@@ -1339,7 +1486,7 @@ const listingDetails = () => {
                                         color: "#333",
                                       }}
                                     >
-                                      Return Time
+                                      {translations.search.returnTime}
                                     </label>
                                     <div
                                       className="form-wrap"
@@ -1350,7 +1497,7 @@ const listingDetails = () => {
                                     >
                                       <Select
                                         options={timeOptions}
-                                          ref={returnTimeRef}  
+                                        ref={returnTimeRef}
                                         value={timeOptions.find(
                                           (option) =>
                                             option.value === returnTime
@@ -1454,7 +1601,10 @@ const listingDetails = () => {
                             </div>
                           </div>
                           {/* Reserve Button */}
-                          <div className="reserve-btn mb-2"  style={{ marginTop: 8 }}>
+                          <div
+                            className="reserve-btn mb-2"
+                            style={{ marginTop: 8 }}
+                          >
                             <button
                               type="button"
                               className="btn btn-success w-100"
@@ -1467,7 +1617,7 @@ const listingDetails = () => {
                                 zIndex: "3",
                               }}
                             >
-                              Reserve
+                              {translations.listingDetails.ReservationSection.reserveButton}
                             </button>
                           </div>
 
@@ -1480,7 +1630,7 @@ const listingDetails = () => {
                                 margin: "0",
                               }}
                             >
-                              You won&apos;t be charged yet
+                            {translations.listingDetails.ReservationSection.note}
                             </p>
                           </div>
                         </form>
@@ -1540,7 +1690,7 @@ const listingDetails = () => {
           </div>
         </div>
       </section>
-      
+
       <div
         className="modal custom-modal fade check-availability-modal"
         id="pages_edit"
