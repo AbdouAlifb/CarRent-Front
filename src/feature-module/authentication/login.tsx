@@ -11,6 +11,8 @@ import { useNavigate ,useLocation } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
 import {GoogleLogin} from '@react-oauth/google';
 // import { useGoogleLogin } from '@react-oauth/google';
+import { useLanguage } from "../../core/context/LanguageContext";
+
 const routes = all_routes
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -19,7 +21,7 @@ const Login = () => {
 const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-
+  const { translations } = useLanguage();
   const handleLogin = async (event: React.FormEvent) => {
     event.preventDefault();
     try {
@@ -66,35 +68,35 @@ const { login, loginWithGoogle } = useAuth();
                   <span>
                   <CornerDownLeft/>
                   </span>{" "}
-                  Back To Home
+                  {translations.SignIn.BackHome} 
                 </Link>
               </div>
-              <h1>Sign In</h1>
+              <h1>{translations.SignIn.signIn} </h1>
               <p className="account-subtitle">
-                We will send a confirmation code to your email.
+                {translations.SignIn.confirmation} 
               </p>
               <form onSubmit={handleLogin} >
                 <div className="input-block">
                   <label className="form-label">
-                    Email <span className="text-danger">*</span>
+                    {translations.SignIn.Email}  <span className="text-danger">*</span>
                   </label>
                   <input 
                   type="email" 
                   className="form-control" 
-                  placeholder="" 
+                  placeholder={translations.SignIn.EmailPlaceholder} 
                    value={email}
                    onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
                 <div className="input-block">
                   <label className="form-label">
-                    Password <span className="text-danger">*</span>
+                    {translations.SignIn.Password}  <span className="text-danger">*</span>
                   </label>
                   <div className="pass-group">
                       <input
                         type={isToggle ? "text" : "password"}
                         className="form-control pass-input"
-                        placeholder=""
+                        placeholder={translations.SignIn.PasswordPlaceholder} 
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                       />
@@ -107,33 +109,33 @@ const { login, loginWithGoogle } = useAuth();
                 </div>
                 <div className="input-block">
                   <Link className="forgot-link" to={routes.forgotPassword}>
-                    Forgot Password ?
+                    {translations.SignIn.forget} 
                   </Link>
                 </div>
                 <div className="input-block m-0">
                   <label className="custom_check d-inline-flex">
-                    <span>Remember me</span>
+                    <span> {translations.SignIn.remember}</span>
                     <input type="checkbox" name="remeber" />
                     <span className="checkmark" />
                   </label>
                 </div>
                 <button type="submit" className="btn btn-outline-light w-100 btn-size mt-1">
-                  Sign In
+                  {translations.SignIn.signIn}
                 </button>
                 <div className="login-or">
                   <span className="or-line" />
                   <span className="span-or-log">
-                    Or, log in with your email
+                    {translations.SignIn.emailLogin}
                   </span>
                 </div>
                 {/* Social Login */}
                 <GoogleLogin
                   onSuccess={credentialResponse => {
                     loginWithGoogle(credentialResponse.credential!);
-                    toast.success('Logged in with Google');
+                    toast.success(translations.SignIn.googleSuccess);
                     navigate(redirectTo);
                   }}
-                  onError={() => toast.error('Google sign-in failed')}
+                  onError={() => toast.error(translations.SignIn.googleError)}
                   
                 />
               
@@ -146,7 +148,7 @@ const { login, loginWithGoogle } = useAuth();
                     search: `?redirectTo=${encodeURIComponent(redirectTo)}`, // Pass as query parameter
                   }}
                 >
-                  Register
+                  {translations.SignIn.Register} 
                 </Link>
               </div>
 
@@ -161,7 +163,7 @@ const { login, loginWithGoogle } = useAuth();
           {/* Copyright */}
           <div className="copyright">
             <div className="copyright-text">
-            <p>© 2025 CARDND  All Rights Reserved Made by <a href="https://openlluna.com/"  target="_blank" rel="noopener noreferrer">OPEN LLUNA</a>.</p>
+            <p>© {translations.Footer.allRights} <a href="https://openlluna.com/"  target="_blank" rel="noopener noreferrer">OPEN LLUNA</a>.</p>
 
             </div>
           </div>

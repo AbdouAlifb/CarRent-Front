@@ -9,7 +9,7 @@ import { Dropdown } from "primereact/dropdown";
 import { Dialog } from "primereact/dialog";
 import { toast, ToastContainer } from "react-toastify";
 import axios from "axios";
-
+import { useLanguage } from "../../core/context/LanguageContext";
 import Header2 from "../common/header2";
 import Footer from "../common/footer";
 import { cities } from "../../core/data/dest_time/dest_time";
@@ -18,34 +18,40 @@ import BASE_URL from "../../config";
 import partner1 from "../../assets/imgs/joinus/partner1.jpeg";
 import partner2 from "../../assets/imgs/joinus/partner2.jpeg";
 import partner3 from "../../assets/imgs/joinus/partner3.jpeg";
-import { getStoredToken, isTokenExpired, decodeJwt } from "../../core/utils/jwt";
+import {
+  getStoredToken,
+  isTokenExpired,
+  decodeJwt,
+} from "../../core/utils/jwt";
 import "../../style/scss/pages/became-partner.scss";
- import { useAuth } from "../../core/context/AuthContext";
- import { useNavigate, useLocation } from "react-router-dom";
-const steps = [
-  {
-    img: partner1,
-    title: "Inscrivez-vous",
-    desc: "Indiquez les informations de votre agence (nom, localisation). Notre équipe examinera ensuite votre demande.",
-  },
-  {
-    img: partner2,
-    title: "Ajoutez vos voitures (après validation)",
-    desc: "Renseignez la marque, le prix et les règles applicables pour chaque véhicule.",
-  },
-  {
-    img: partner3,
-    title: "Finalisez",
-    desc: "Une fois publiées, vos annonces peuvent commencer à recevoir et gérer des réservations.",
-  },
-];
+import { useAuth } from "../../core/context/AuthContext";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const BecamePartner: React.FC = () => {
+  const { translations } = useLanguage();
+  const steps = [
+    {
+      img: partner1,
+      title: translations.joinUs.steps.signup.title,
+      desc: translations.joinUs.steps.signup.desc,
+    },
+    {
+      img: partner2,
+      title: translations.joinUs.steps.listCars.title,
+      desc: translations.joinUs.steps.listCars.desc,
+    },
+    {
+      img: partner3,
+      title: translations.joinUs.steps.finish.title,
+      desc: translations.joinUs.steps.finish.desc,
+    },
+  ];
+
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
-   const location = useLocation();
+  const location = useLocation();
   const [formData, setFormData] = useState({
     agencyName: "",
     managerName: "",
@@ -76,34 +82,44 @@ const BecamePartner: React.FC = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-     const token = getStoredToken();
+      const token = getStoredToken();
 
-     // ----- DEBUG LOGS -----
-     console.log('[Partner] isAuthenticated =', isAuthenticated);
-     console.log('[Partner] token present =', !!token);
-     if (token) {
-       const decoded = decodeJwt(token) as any;
-       console.log('[Partner] token.exp =', decoded?.exp, ' now =', Math.floor(Date.now()/1000));
-      console.log('[Partner] token expired? ', isTokenExpired(token));
-      console.log('[Partner] token.sub/clientId =', decoded?.clientId || decoded?.sub);
-     }
-     // ----------------------
+      // ----- DEBUG LOGS -----
+      console.log("[Partner] isAuthenticated =", isAuthenticated);
+      console.log("[Partner] token present =", !!token);
+      if (token) {
+        const decoded = decodeJwt(token) as any;
+        console.log(
+          "[Partner] token.exp =",
+          decoded?.exp,
+          " now =",
+          Math.floor(Date.now() / 1000)
+        );
+        console.log("[Partner] token expired? ", isTokenExpired(token));
+        console.log(
+          "[Partner] token.sub/clientId =",
+          decoded?.clientId || decoded?.sub
+        );
+      }
+      // ----------------------
 
-     if (!token || isTokenExpired(token)) {
-       // force re-login if missing/expired
-       toast.info("Votre session a expiré. Veuillez vous reconnecter.");
-       navigate("/authentication/login", { state: { from: location.pathname } });
-       return;
-     }
+      if (!token || isTokenExpired(token)) {
+        // force re-login if missing/expired
+        toast.info("Votre session a expiré. Veuillez vous reconnecter.");
+        navigate("/authentication/login", {
+          state: { from: location.pathname },
+        });
+        return;
+      }
       const res = await axios.post(
         `${BASE_URL}/api/agencyRequests`,
         formData, // NEVER include clientId; server reads from JWT
-      { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
       if (res.status === 201) {
         toast.success("Demande envoyée ! Nous vous contacterons très vite.");
         setFormData({
-           agencyName: "",
+          agencyName: "",
           managerName: "",
           phoneNumber: "",
           capacity: "",
@@ -133,7 +149,7 @@ const BecamePartner: React.FC = () => {
       <Header2 />
 
       <Helmet>
-        <title>Rejoignez CarDND – Devenez partenaire</title>
+        <title>{translations.joinUs.helmet.title}</title>
         <meta
           name="description"
           content="Devenez partenaire CarDND et louez vos véhicules simplement, en toute transparence."
@@ -147,9 +163,9 @@ const BecamePartner: React.FC = () => {
           {/* Gauche — Titre */}
           <div className="hero-headline">
             <h1>
-              Il est facile de
+              {translations.joinUs.hero.titleLineOne}
               <br />
-              <span>commencer sur Cardnd</span>
+              <span>{translations.joinUs.hero.titleLineTwo}</span>
             </h1>
           </div>
 
@@ -168,41 +184,37 @@ const BecamePartner: React.FC = () => {
         </div>
 
         {/* CTA fixe */}
-    
       </section>
       <section className="get-started-bar">
         <div className="container">
-          <button
-            className="cta-btn"
-            onClick={openModal}
-          >
-            Commencer
+          <button className="cta-btn" onClick={openModal}>
+            {translations.joinUs.buttons.getStarted}
           </button>
         </div>
       </section>
       {/* ---------- MODAL FORMULAIRE ---------- */}
       <Dialog
-         header="Rejoignez notre réseau"
-  visible={showModal}
-  className="partner-dialog"
-  modal
-  breakpoints={{ "960px": "75vw", "640px": "95vw" }}
-  style={{ width: "40vw" }}          /* desktop width */
-  blockScroll
-  onHide={() => setShowModal(false)}
+        header={translations.joinUs.form.formTitle}
+        visible={showModal}
+        className="partner-dialog"
+        modal
+        breakpoints={{ "960px": "75vw", "640px": "95vw" }}
+        style={{ width: "40vw" }} /* desktop width */
+        blockScroll
+        onHide={() => setShowModal(false)}
       >
         <form className="partner-form" onSubmit={handleSubmit}>
           <div className="form-grid">
             <input
               name="agencyName"
-              placeholder="Nom commercial de l’agence"
+              placeholder={translations.joinUs.form.AgencyName}
               value={formData.agencyName}
               onChange={handleInputChange}
               required
             />
             <input
               name="managerName"
-              placeholder="Nom du responsable d'agence"
+              placeholder={translations.joinUs.form.managerName}
               value={formData.managerName}
               onChange={handleInputChange}
               required
@@ -211,7 +223,7 @@ const BecamePartner: React.FC = () => {
             <input
               type="email"
               name="email"
-              placeholder="E-mail"
+              placeholder={translations.joinUs.form.email}
               value={formData.email}
               onChange={handleInputChange}
               required
@@ -220,7 +232,7 @@ const BecamePartner: React.FC = () => {
             <input
               type="tel"
               name="phoneNumber"
-              placeholder="Numéro de téléphone"
+              placeholder={translations.joinUs.form.phoneNumber}
               value={formData.phoneNumber}
               onChange={handleInputChange}
               required
@@ -229,7 +241,7 @@ const BecamePartner: React.FC = () => {
             <input
               type="number"
               name="capacity"
-              placeholder="Taille de votre flotte"
+              placeholder={translations.joinUs.form.capacity}
               value={formData.capacity}
               onChange={handleInputChange}
               required
@@ -240,7 +252,7 @@ const BecamePartner: React.FC = () => {
               options={cities}
               optionLabel="name"
               optionValue="name"
-              placeholder="Sélectionnez une ville"
+              placeholder={translations.joinUs.form.selectCity}
               onChange={(e) =>
                 setFormData((d) => ({ ...d, city: e.value as string }))
               }
@@ -249,7 +261,7 @@ const BecamePartner: React.FC = () => {
 
             <input
               name="address"
-              placeholder="Adresse complète"
+              placeholder={translations.joinUs.form.address}
               value={formData.address}
               onChange={handleInputChange}
               required
@@ -257,7 +269,7 @@ const BecamePartner: React.FC = () => {
           </div>
 
           <button type="submit" className="submit-btn" disabled={submitting}>
-            Envoyer
+            {translations.joinUs.form.buttons.submit}
           </button>
         </form>
       </Dialog>

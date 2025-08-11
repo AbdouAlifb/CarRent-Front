@@ -16,6 +16,29 @@
     "clearAll": "Effacer Tout",
     "searchButton": "Rechercher "
   },
+
+  "SignIn": {
+    "BackHome": "Retour à l'accueil",
+    "confirmation": "Nous vous enverrons un code de confirmation par e-mail.",
+    "Name":"Nom",
+    "NamePlaceholder":"Entrez votre Nom",
+    "Email": "E-mail",
+    "EmailPlaceholder": "Entrez votre e-mail",
+    "Password": "Mot de passe",
+    "PasswordPlaceholder": "Entrez votre mot de passe",
+    "forget": "Mot de passe oublié ?",
+    "remember": "Se souvenir de moi",
+    "emailLogin": "Ou connectez avec e-mail",
+    "emailCreate": "Ou, créez un compte avec votre email",
+    "aalreadyhave":"Vous avez déjà un compte ?",
+    "signUp": "S'inscrire",
+    "signIn": "Se connecter",
+    "signInWithGoogle": "Se connecter avec Google",
+    "googleSuccess": "Connexion réussie avec Google !",
+    "googleError": "Échec de la connexion Google. Veuillez réessayer.",
+    "Register": "S'inscrire"
+  },
+
   "nav": {
     "home": "Accueil",
     "listings": "Annonces",
@@ -41,24 +64,38 @@
       "title": "Rejoignez CarDND - Votre révolution de location de voitures",
       "description": "Découvrez CarDND : une plateforme transparente et conviviale qui révolutionne la location de voitures."
     },
+    "hero": {
+      "titleLineOne": "Il est facile de",
+      "titleLineTwo": "commencer sur Cardnd"
+    },
+    "steps": {
+      "signup": {
+        "title": "Inscrivez-vous",
+        "desc": "Indiquez les informations de votre agence (nom, localisation). Notre équipe examinera ensuite votre demande."
+      },
+      "listCars": {
+        "title": "Ajoutez vos voitures (après validation)",
+        "desc": "Renseignez la marque, le prix et les règles applicables pour chaque véhicule."
+      },
+      "finish": {
+        "title": "Finalisez",
+        "desc": "Une fois publiées, vos annonces peuvent commencer à recevoir et gérer des réservations."
+      }
+    },
+    "buttons": { "getStarted": "Commencer" },
     "form": {
       "Title": "Bienvenue",
       "formTitle": "Rejoignez Notre Réseau",
-      "managerNameLabel": "Nom du directeur de votre agence",
-      "managerNamePlaceholder": "Entrez le nom du directeur",
-      "emailLabel": "Votre Email",
-      "selectCity": "Entrez Votre Ville",
-
-      "emailPlaceholder": "Entrez l'email",
-      "phoneNumberLabel": "Votre numéro de téléphone",
-      "phoneNumberPlaceholder": "Entrez le numéro de téléphone",
-      "capacityLabel": "Capacité de votre agence",
-      "capacityPlaceholder": "Entrez la capacité",
-      "addressLabel": "Votre adresse",
+      "AgencyName": "Nom commercial de l’agence",
+      "managerName": "Nom du directeur de votre agence",
+      "email": "Votre Email",
+      "phoneNumber": "Votre numéro de téléphone",
+      "capacity": "Taille de votre flotte",
+      "selectCity": "Sélectionnez une ville",
+      "address": "Votre Adresse complète",
       "addressPlaceholder": "Entrez l'adresse",
       "buttons": {
-        "close": "Fermer",
-        "submit": "Soumettre"
+        "submit": "Envoyer"
       }
     },
     "about": {
@@ -301,7 +338,7 @@
       },
       "day": "jour",
       "for": "pour",
-      "Deposit":"Dépôt"
+      "Deposit": "Dépôt"
     }
   },
 

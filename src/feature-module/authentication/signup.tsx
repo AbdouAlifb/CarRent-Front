@@ -8,6 +8,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate,useLocation } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
 import {GoogleLogin} from '@react-oauth/google';
+import { useLanguage } from "../../core/context/LanguageContext";
 
 const routes = all_routes;
 
@@ -22,7 +23,7 @@ const SignUp = () => {
   const [passwordError, setPasswordError] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
-
+  const { translations } = useLanguage();
   const queryParams = new URLSearchParams(location.search);
   const redirectTo = queryParams.get("redirectTo") || "/index";
 
@@ -89,39 +90,41 @@ const SignUp = () => {
                     <span>
                       <CornerDownLeft />
                     </span>{" "}
-                    Back To Home
+                     {translations.SignIn.BackHome} 
                   </Link>
                 </div>
-                <h1>Sign Up</h1>
+                <h1> {translations.SignIn.signUp} </h1>
                 <p className="account-subtitle">
-                  We will send a confirmation code to your email.
+                  {translations.SignIn.confirmation} 
                 </p>
                 <form onSubmit={handleRegister}>
                   <div className="input-block">
                     <label className="form-label">
-                      Name <span className="text-danger">*</span>
+                      {translations.SignIn.Name} <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
                       className="form-control"
                       value={clientname}
                       onChange={(e) => setClientname(e.target.value)}
+                       placeholder={translations.SignIn.NamePlaceholder} 
                     />
                   </div>
                   <div className="input-block">
                     <label className="form-label">
-                      Email <span className="text-danger">*</span>
+                      {translations.SignIn.Email}  <span className="text-danger">*</span>
                     </label>
                     <input
                       type="email"
                       className="form-control"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      placeholder={translations.SignIn.EmailPlaceholder} 
                     />
                   </div>
                   <div className="input-block">
                     <label className="form-label">
-                      Password <span className="text-danger">*</span>
+                     {translations.SignIn.Password}  <span className="text-danger">*</span>
                     </label>
                     <div className="pass-group">
                       <input
@@ -129,6 +132,7 @@ const SignUp = () => {
                         className="form-control pass-input"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        placeholder={translations.SignIn.PasswordPlaceholder} 
                       />
                       <span
                         className={`fas toggle-password ${isToggle ? "fa-eye" : "fa-eye-slash"}`}
@@ -140,29 +144,29 @@ const SignUp = () => {
                   </div>
 
                   <button type="submit" className="btn btn-outline-light w-100 btn-size mt-1">
-                    Sign Up
+                    {translations.SignIn.signUp}
                   </button>
 
                   <div className="login-or">
                     <span className="or-line" />
                     <span className="span-or">
-                      Or, Create an account with your email
+                      {translations.SignIn.emailCreate}
                     </span>
                   </div>
                   {/* Social Login */}
                    <GoogleLogin
                   onSuccess={credentialResponse => {
                     loginWithGoogle(credentialResponse.credential!);
-                    toast.success('Logged in with Google');
+                    toast.success(translations.SignIn.googleSuccess);
                     navigate(redirectTo);
                   }}
-                  onError={() => toast.error('Google sign-in failed')}
+                  onError={() => toast.error(translations.SignIn.googleError)}
                 />
                   
                   
                   {/* /Social Login */}
                   <div className="text-center dont-have">
-                    Already have an Account? <Link to={routes.login}>Sign In</Link>
+                    {translations.SignIn.alreadyhave} <Link to={routes.login}>{translations.SignIn.signIn}</Link>
                   </div>
                 </form>
               </div>
@@ -174,7 +178,7 @@ const SignUp = () => {
           <div className="container-fluid">
             <div className="copyright">
               <div className="copyright-text">
-              <p>© 2025 CARDND  All Rights Reserved Made by <a href="https://openlluna.com/"  target="_blank" rel="noopener noreferrer">OPEN LLUNA</a>.</p>
+              <p>© {translations.Footer.allRights} <a href="https://openlluna.com/"  target="_blank" rel="noopener noreferrer">OPEN LLUNA</a>.</p>
 
               </div>
             </div>

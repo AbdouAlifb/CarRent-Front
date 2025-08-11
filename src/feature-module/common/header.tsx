@@ -282,13 +282,13 @@ const Header = () => {
                   <li className="nav-item me-2">
                     <Link className="btn btn-primary" to={routes.login}>
                       <i className="fa-regular fa-user me-2" aria-hidden="true"></i>
-                      Sign In
+                      {translations.nav.signIn}
                     </Link>
                   </li>
                   <li className="nav-item me-2">
                     <Link className="btn btn-secondary" to={routes.register}>
                       <i className="fa-solid fa-lock me-2" aria-hidden="true"></i>
-                      Sign Up
+                      {translations.nav.signUp}
                     </Link>
                   </li>
                 </>

@@ -16,6 +16,28 @@
     "searchButton": "Search"
   },
 
+  "SignIn" :{
+    "BackHome":"Back To Home",
+    "confirmation":"We will send a confirmation code to your email.",
+    "Name":"Name",
+    "NamePlaceholder":"Enter Your Name",
+    "Email":"Email",
+    "EmailPlaceholder":"Enter Your Email",
+    "Password":"Password",
+    "PasswordPlaceholder":"Enter Your Password",
+    "forget":" Forgot Password ?",
+    "remember":"Remember me",
+    "emailLogin":" Or, log in with your email",
+    "emailCreate":"Or, Create an account with your email",
+    "alreadyhave":"Already have an Account?",
+    "signUp": "Sign Up",
+    "signIn": "Sign In",
+    "signInWithGoogle": "Sign in with Google",
+    "googleSuccess": "Successfully logged in with Google!",
+    "googleError": "Google sign-in failed. Please try again.",
+    "Register":" Register"
+  },
+
   "nav": {
     "home": "Home",
     "listings": "Listings",
@@ -77,7 +99,6 @@
     ]
   },
   "joinUs": {
-    
     "breadcrumbs": {
       "title": "Join Us",
       "subtitle": "Pages"
@@ -87,8 +108,8 @@
       "description": "Discover CarDND: A transparent, user-friendly platform revolutionizing car rentals."
     },
     "hero": {
-      "titleLine1": "It’s easy to get",
-      "titleLine2": "started on Cardnd"
+      "titleLineOne": "It’s easy to get",
+      "titleLineTwo": "started on Cardnd"
     },
     "steps": {
       "signup": {
@@ -108,19 +129,14 @@
     "form": {
       "Title": "Welcome",
       "formTitle": "Join Our Network",
-      "managerNameLabel": "Your Agency Manager Name",
-      "managerNamePlaceholder": "Enter manager name",
-      "emailLabel": "Your Email",
-      "emailPlaceholder": "Enter Email",
-      "phoneNumberLabel": "Your Phone Number",
-      "phoneNumberPlaceholder": "Enter phone number",
-      "capacityLabel": "Capacity of Your Agency",
+      "AgencyName": "Name of the agency",
+      "managerName": "Your Agency Manager Name",
+      "email": "Your Email",
+      "phoneNumber": "Your Phone Number",
+      "capacity": "Capacity of Your Agency",
       "selectCity": "Select A City",
-      "capacityPlaceholder": "Enter capacity",
-      "addressLabel": "Your Address",
-      "addressPlaceholder": "Enter address",
+      "address": "Your Complete Address",
       "buttons": {
-        "close": "Close",
         "submit": "Submit"
       }
     },
