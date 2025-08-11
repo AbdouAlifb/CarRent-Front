@@ -132,11 +132,11 @@ const Footer = () => {
                           {translations.Footer.Partners.List}
                         </Link>
                       </li>
-                      <li>
+                      {/* <li>
                         <Link to="/join-us">
                           {translations.Footer.Partners.AgencyDash}
                         </Link>
-                      </li>
+                      </li> */}
                       {/* <li>
                         <Link to="/join-us">How It Works</Link>
                       </li> */}
@@ -163,12 +163,12 @@ const Footer = () => {
                         </Link>
                       </li>
                       <li>
-                        <Link to="/contact-us">
+                        <Link to="/pages/terms-condition">
                           {translations.Footer.Support.TerCond}
                         </Link>
                       </li>
                       <li>
-                        <Link to="/contact-us">
+                        <Link to="/pages/privacy-policy">
                           {translations.Footer.Support.Policy}
                         </Link>
                       </li>
