@@ -5,11 +5,12 @@ import "aos/dist/aos.css";
 import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { useLanguage } from "../../core/context/LanguageContext";
+import logo from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
 
 const Footer = () => {
   const { selectedLanguage } = useLanguage();
   const routes = all_routes;
-    const { translations } = useLanguage();
+  const { translations } = useLanguage();
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 992);
 
@@ -66,13 +67,11 @@ const Footer = () => {
 
           <div className="mobile-nav-item mobile-nav-center">
             <Link to="/" className="mobile-nav-link mobile-nav-home">
-              <div className="mobile-nav-item">
-                <img
-                  src="../../assets/imgs/logo/Cardnd-Logo-Black.png"
-                  alt="CARDND"
-                  className="mobile-nav-logo"
-                />
-              </div>
+              <img
+                src={logo}
+                alt="CARDND"
+                className="mobile-nav-logo"
+              />
             </Link>
           </div>
 
@@ -95,16 +94,24 @@ const Footer = () => {
                 <div className="col-lg-3 col-md-6">
                   {/* first line*/}
                   <div className="footer-widget footer-menu">
-                    <h5 className="footer-title">{translations.Footer.Explore.ExploreTitle}</h5>
+                    <h5 className="footer-title">
+                      {translations.Footer.Explore.ExploreTitle}
+                    </h5>
                     <ul>
                       <li>
-                        <Link to="/listings/listing-grid">{translations.Footer.Explore.SearchCars}</Link>
+                        <Link to="/listings/listing-grid">
+                          {translations.Footer.Explore.SearchCars}
+                        </Link>
                       </li>
                       <li>
-                        <Link to={routes.homeOne}>{translations.Footer.Explore.Home}</Link>
+                        <Link to={routes.homeOne}>
+                          {translations.Footer.Explore.Home}
+                        </Link>
                       </li>
                       <li>
-                        <Link to={routes.aboutUs}>{translations.Footer.Explore.AboutUs}</Link>
+                        <Link to={routes.aboutUs}>
+                          {translations.Footer.Explore.AboutUs}
+                        </Link>
                       </li>
                       {/* <li>
                         <Link to={routes.aboutUs}>Why Cardnd?</Link>
@@ -116,13 +123,19 @@ const Footer = () => {
                 <div className="col-lg-3 col-md-6">
                   {/* second  line */}
                   <div className="footer-widget footer-menu">
-                    <h5 className="footer-title">{translations.Footer.Partners.PartnersTitle}</h5>
+                    <h5 className="footer-title">
+                      {translations.Footer.Partners.PartnersTitle}
+                    </h5>
                     <ul>
                       <li>
-                        <Link to="/join-us">{translations.Footer.Partners.List}</Link>
+                        <Link to="/join-us">
+                          {translations.Footer.Partners.List}
+                        </Link>
                       </li>
                       <li>
-                        <Link to="/join-us">{translations.Footer.Partners.AgencyDash}</Link>
+                        <Link to="/join-us">
+                          {translations.Footer.Partners.AgencyDash}
+                        </Link>
                       </li>
                       {/* <li>
                         <Link to="/join-us">How It Works</Link>
@@ -137,19 +150,27 @@ const Footer = () => {
                 <div className="col-lg-3 col-md-6">
                   {/* third line */}
                   <div className="footer-widget footer-menu">
-                    <h5 className="footer-title">{translations.Footer.Support.SupportTitle}</h5>
+                    <h5 className="footer-title">
+                      {translations.Footer.Support.SupportTitle}
+                    </h5>
                     <ul>
                       {/* <li>
                         <Link to="/contact-us">Help Center</Link>
                       </li> */}
                       <li>
-                        <Link to="/contact-us">{translations.Footer.Support.SupportCon}</Link>
+                        <Link to="/contact-us">
+                          {translations.Footer.Support.SupportCon}
+                        </Link>
                       </li>
                       <li>
-                        <Link to="/contact-us">{translations.Footer.Support.TerCond}</Link>
+                        <Link to="/contact-us">
+                          {translations.Footer.Support.TerCond}
+                        </Link>
                       </li>
                       <li>
-                        <Link to="/contact-us">{translations.Footer.Support.Policy}</Link>
+                        <Link to="/contact-us">
+                          {translations.Footer.Support.Policy}
+                        </Link>
                       </li>
                     </ul>
                   </div>
@@ -157,7 +178,9 @@ const Footer = () => {
 
                 <div className="col-lg-3 col-md-6">
                   <div className="footer-contact footer-widget">
-                    <h5 className="footer-title">{translations.Footer.Contact}</h5>
+                    <h5 className="footer-title">
+                      {translations.Footer.Contact}
+                    </h5>
                     <div className="footer-contact-info">
                       <div className="footer-address">
                         <span>
