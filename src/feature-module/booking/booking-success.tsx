@@ -283,6 +283,17 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                     </div>
                   </div>
                   
+                  {/* Additional Requirements and Contact Info */}
+                  <div className="additional-info">
+                    <p>
+                      <strong>A valid driver&apos;s license, ID, and deposit</strong> are required at pick-up.
+                    </p>
+                    <p>Review our rental policies before your trip.</p>
+                    <p>
+                      If you need to make any changes to your reservation, feel free to contact us at <strong>07 xx xx xx xx</strong> or reach us via the <strong>live chat</strong> available in the app
+                    </p>
+                  </div>
+
                 </div>
               </div>
             </div>

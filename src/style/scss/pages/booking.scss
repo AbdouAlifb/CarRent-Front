@@ -1579,12 +1579,13 @@
   }
 }
 
-//successs page
+// Success Page Styles
 .booking-new-module {
   padding: 60px 0;
   background-color: #f8f9fa;
 }
 
+// Success Header and Timeline Row
 .success-header-timeline-row {
   margin-bottom: 30px;
 
@@ -1598,6 +1599,20 @@
       font-weight: 600;
       color: #333;
       margin-bottom: 8px;
+
+      i {
+        width: 35px;
+        height: 35px;
+        background: #28a745;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        margin-left: 20px;
+      }
     }
 
     .success-subtitle {
@@ -1621,7 +1636,7 @@
     }
   }
 
-  // Timeline
+  // Timeline Styles
   .booking-timeline {
     padding: 40px 30px;
     position: relative;
@@ -1703,143 +1718,157 @@
   }
 }
 
-// Success Header Styles
-.success-confirmation-header {
-  text-align: center;
-  padding: 40px 30px;
-  margin-bottom: 30px;
-
-  .success-title {
-    font-size: 28px;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 8px;
-
-    i {
-      width: 35px;
-      height: 35px;
-      background: #28a745;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 18px;
-      box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
-      margin-left: 20px;
-    }
-  }
-
-  .success-subtitle {
-    font-size: 16px;
-    color: #666;
-    margin-bottom: 30px;
-  }
-
-  .brand-thank-you {
-    h3 {
-      font-size: 24px;
-      font-weight: 700;
-      color: #333;
-      margin: 0;
-      line-height: 1.2;
-
-      &:first-child {
-        margin-bottom: 5px;
-      }
-    }
-  }
-}
-
 // Main Content Container
 .booking-success-content {
   border-radius: 12px;
   padding: 30px;
   margin-bottom: 30px;
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 25px;
+  }
 }
 
-// Timeline Styles
-.booking-success-content .booking-timeline {
-  margin-bottom: 40px;
-  padding: 20px 0;
-  position: relative;
-  max-width: 600px;
+// Card Components (Booking Details & Car Specifications)
+.car-specs-card {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
 
-  .timeline-item {
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  // Booking Details Styles
+  .booking-detail-item {
     display: flex;
-    align-items: flex-start;
-    margin-bottom: 20px;
+    justify-content: space-between;
+    margin-bottom: 10px;
 
     &:last-child {
       margin-bottom: 0;
     }
 
-    .timeline-marker {
-      margin-right: 20px;
-      position: relative;
-      z-index: 2;
-
-      .marker-dot {
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        border: 3px solid white;
-        box-shadow: 0 0 0 2px #ddd;
-
-        &.pickup-dot {
-          background: #333;
-          box-shadow: 0 0 0 2px #666;
-        }
-
-        &.dropoff-dot {
-          background: #666;
-          box-shadow: 0 0 0 2px #666;
-        }
-      }
+    .detail-label {
+      font-size: 13px;
+      color: #666;
+      font-weight: 500;
     }
 
-    .timeline-content {
-      flex: 1;
-
-      .timeline-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 5px;
-
-        h3 {
-          margin: 0;
-          font-size: 20px;
-          font-weight: 600;
-          color: #333;
-        }
-      }
-
-      .timeline-time {
-        font-size: 14px;
-        font-weight: 600;
-        color: #666;
-        margin-bottom: 5px;
-      }
-
-      .timeline-location {
-        font-size: 14px;
-        color: #666;
-      }
+    .detail-value {
+      font-size: 13px;
+      color: #333;
+      font-weight: 600;
     }
   }
 
+  // Car Info Styles
+  .car-info {
+    .car-name {
+      margin-bottom: 15px;
+
+      strong {
+        font-size: 16px;
+        color: #333;
+        display: block;
+      }
+
+      .car-model {
+        font-size: 13px;
+        color: #666;
+        font-weight: 500;
+      }
+    }
+
+    .car-image-container {
+      text-align: center;
+      margin-bottom: 20px;
+
+      .car-image {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+      }
+    }
+
+    .car-features {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+
+      .feature-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+
+        i {
+          font-size: 20px;
+          color: #333;
+        }
+
+        span {
+          font-size: 12px;
+          color: #666;
+          font-weight: 500;
+        }
+      }
+    }
+
+    .car-benefits {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+
+      .benefit-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .benefit-check {
+          width: 20px;
+          height: 20px;
+          background: #28a745;
+          border-radius: 50%;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-size: 10px;
+          flex-shrink: 0;
+          order: 2;
+        }
+
+        span {
+          font-size: 13px;
+          color: #333;
+          font-weight: 500;
+          flex: 1;
+          order: 1;
+        }
+      }
+    }
+  }
 }
 
-// Section title for rental summary
-.section-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 25px;
-}
-
-// Rental Summary Styles
+// Payment Summary Section
 .rental-summary-section {
   .payment-summary-card {
     background: white;
@@ -1906,18 +1935,19 @@
     }
   }
 
-  // Additional info section
+  // Additional Information Section
   .additional-info {
-    padding: 20px;
-    background: #fff3cd;
-    border: 1px solid #ffeaa7;
-    border-radius: 8px;
+    margin-top: 30px;
 
     p {
-      margin: 0 0 10px 0;
+      margin: 0 20px 5px 25px;
       font-size: 14px;
-      color: #856404;
-      line-height: 1.4;
+      color: #333;
+      line-height: 1.5;
+      
+      &:nth-last-child(2) {
+        margin-bottom: 25px;
+      }
 
       &:last-child {
         margin-bottom: 0;
@@ -1925,192 +1955,69 @@
 
       strong {
         font-weight: 600;
-      }
-    }
-  }
-}
-
-// Car Specifications Styles
-.car-specs-card {
-  background: white;
-  border: 1px solid #e9ecef;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 20px;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
-
-  .card-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 15px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #e9ecef;
-  }
-
-  .booking-detail-item {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-
-    .detail-label {
-      font-size: 13px;
-      color: #666;
-      font-weight: 500;
-    }
-
-    .detail-value {
-      font-size: 13px;
-      color: #333;
-      font-weight: 600;
-    }
-  }
-
-  .car-info {
-    .car-name {
-      margin-bottom: 15px;
-
-      strong {
-        font-size: 16px;
         color: #333;
-        display: block;
-      }
-
-      .car-category {
-        font-size: 12px;
-        color: #666;
-        font-style: italic;
-      }
-
-      .car-model {
-        font-size: 13px;
-        color: #666;
-        font-weight: 500;
-      }
-    }
-
-    .car-image-container {
-      text-align: center;
-      margin-bottom: 20px;
-
-      .car-image {
-        max-width: 100%;
-        height: auto;
-        border-radius: 8px;
-      }
-    }
-
-    .car-features {
-      display: flex;
-      justify-content: space-around;
-      margin-bottom: 20px;
-      padding: 15px;
-      background: #f8f9fa;
-      border-radius: 8px;
-
-      .feature-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 5px;
-
-        i {
-          font-size: 20px;
-          color: #333;
-        }
-
-        span {
-          font-size: 12px;
-          color: #666;
-          font-weight: 500;
-        }
-      }
-    }
-
-    .car-benefits {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-
-      .benefit-item {
-        display: flex;
-        align-items: center;
-        gap:12px;
-
-        &:last-child {
-          margin-bottom: 0;
-        }
-
-        .benefit-check {
-          width: 20px;
-          height: 20px;
-          background: #28a745;
-          border-radius: 50%;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          font-size: 10px;
-          flex-shrink: 0;
-          order: 2;
-        }
-
-        span {
-          font-size: 13px;
-          color: #333;
-          font-weight: 500;
-          flex: 1;
-          order: 1;
-        }
       }
     }
   }
 }
 
 // Print button styles
-.print-btn {
-  margin-top: 20px;
-  display: flex;
-  gap: 10px ;
-  justify-content: center;
-  justify-items: center;
+// .print-btn {
+//   margin-top: 20px;
+//   display: flex;
+//   gap: 10px ;
+//   justify-content: center;
+//   justify-items: center;
 
-  .btn {
-    padding: 12px 30px;
-    font-size: 16px;
-    font-weight: 600;
-    border-radius: 8px;
-    border: none;
+//   .btn {
+//     padding: 12px 30px;
+//     font-size: 16px;
+//     font-weight: 600;
+//     border-radius: 8px;
+//     border: none;
 
-    &.btn-secondary {
-      background: #6c757d;
-      color: white;
+//     &.btn-secondary {
+//       background: #6c757d;
+//       color: white;
 
-      &:hover {
-        background: #5a6268;
-        color: #6c757d;
+//       &:hover {
+//         background: #5a6268;
+//         color: #6c757d;
+//       }
+//     }
+
+//     &.btn-primary {
+//       &:hover {
+//         background: #065a2b;
+//         color: #065a2b;
+//         border-color: #065a2b;
+//       }
+//     }
+
+//   }
+// }
+
+// Responsive adjustments
+@media (max-width: 992px) {
+  .booking-success-content {
+    padding: 20px;
+  }
+
+  .success-header-timeline-row {
+    .success-confirmation-header {
+      padding: 30px 20px;
+
+      .success-title {
+        font-size: 24px;
+      }
+
+      .brand-thank-you h3 {
+        font-size: 20px;
       }
     }
-
-    &.btn-primary {
-      &:hover {
-        background: #065a2b;
-        color: #065a2b;
-        border-color: #065a2b;
-      }
-    }
-
   }
 }
 
-// Responsive adjustments
 @media (max-width: 768px) {
   .success-header-timeline-row {
     .row {
@@ -2123,80 +2030,43 @@
     }
 
     .booking-timeline {
+      padding: 30px 20px;
+      
+      .timeline-item {
+        margin-bottom: 60px;
+
+        .timeline-content {
+          .timeline-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+          }
+        }
+      }
+
       .timeline-connector {
         left: 37px;
+        height: 120px;
       }
     }
   }
 
-  .booking-success-content .booking-timeline {
-    max-width: 100%;
-  }
-
-  .section-title {
-    font-size: 20px;
-  }
-
-  .car-features {
-    flex-direction: column;
-    gap: 10px;
-
-    .feature-item {
-      flex-direction: row;
-      justify-content: flex-start;
-      gap: 10px;
-    }
-  }
-}
-
-// Responsive Design
-@media (max-width: 992px) {
   .booking-success-content {
-    padding: 20px;
-  }
-
-  .success-confirmation-header {
-    padding: 30px 20px;
-
-    .success-title {
-      font-size: 24px;
-    }
-
-    .brand-thank-you h3 {
+    .section-title {
       font-size: 20px;
     }
   }
 
-  .car-specifications-section {
-    margin-top: 30px;
-  }
-}
+  .car-specs-card {
+    .car-info {
+      .car-features {
+        flex-direction: column;
+        gap: 10px;
 
-@media (max-width: 768px) {
-  .booking-timeline {
-    .timeline-item {
-      .timeline-content {
-        .timeline-header {
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 5px;
-        }
-      }
-    }
-  }
-
-  .car-specifications-section {
-    .car-specs-card {
-      .car-info {
-        .car-features {
-          flex-direction: column;
+        .feature-item {
+          flex-direction: row;
+          justify-content: flex-start;
           gap: 10px;
-
-          .feature-item {
-            flex-direction: row;
-            justify-content: flex-start;
-            gap: 10px;
-          }
         }
       }
     }
