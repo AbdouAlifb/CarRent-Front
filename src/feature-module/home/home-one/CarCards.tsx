@@ -59,8 +59,8 @@ const CarCards: React.FC<CarCardsProps> = ({
               {/* Header */}
               <div className="card__header">
                 <div className="card__brand-info">
-                  <h3 className="card__brand">{car.name}</h3>
-                  <p className="card__category">{car.category}</p>
+                  <h3 className="card__brand">{car.brand}</h3>
+                  <p className="card__category">{car.subBrand}</p>
                 </div>
               </div>
 
@@ -102,7 +102,7 @@ const CarCards: React.FC<CarCardsProps> = ({
                 </div>
               </div>
                 <p style={{ fontSize: '0.75rem', margin: 0 /* ≈14 px, tweak as needed */ }}>
-                Deposit : {car.deposit} Mad</p>
+                {translations.home.CarCard.Deposit} : {car.deposit} Mad</p>
 
               {/* Specifications */}
               <div className="card__specs">
