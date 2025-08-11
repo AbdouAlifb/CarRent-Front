@@ -338,7 +338,15 @@ const listingDetails = () => {
   if (!car) {
     return <div>Loading...</div>;
   }
-
+  const images = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
+  const hasMany = images.length > 1;
+  const sliderSettings = {
+    ...settings1,
+    infinite: hasMany,
+    autoplay: hasMany,
+    arrows: hasMany,
+    dots: hasMany,
+  };
   return (
     <div className="main-wrapper">
       <ToastContainer />
@@ -364,21 +372,31 @@ const listingDetails = () => {
                 }}
               >
                 <div className="slider detail-bigimg">
-                  <Slider {...settings1} ref={slider1} asNavFor={nav2}>
-                    {car.images?.length > 0 ? (
-                      car.images.map((image, index) => (
-                        <div key={index} className="product-img">
-                          <img
-                            src={`${BASE_URL}/api/uploads/${image}`}
-                            alt={`Car Image ${index + 1}`}
-                            className="img-fluid"
-                          />
-                        </div>
-                      ))
-                    ) : (
-                      <div>{translations.listingDetails.NoImages}</div>
-                    )}
-                  </Slider>
+  {images.length === 0 ? (
+    <div>{translations.listingDetails.NoImages}</div>
+  ) : hasMany ? (
+    <Slider {...sliderSettings} ref={slider1} asNavFor={nav2}>
+      {images.map((image, index) => (
+        <div key={index} className="product-img">
+          <img
+            src={`${BASE_URL}/api${image}`}
+            alt={`Car Image ${index + 1}`}
+            className="img-fluid"
+            style={{ width: "100%", height: 420, objectFit: "cover", borderRadius: 12 }}
+          />
+        </div>
+      ))}
+    </Slider>
+  ) : (
+    <div className="product-img">
+      <img
+        src={`${BASE_URL}/api${images[0]}`}
+       alt="Car Image"
+        className="img-fluid"
+        style={{ width: "100%", height: 420, objectFit: "cover", borderRadius: 12 }}
+     />
+    </div>
+  )}
                 </div>
               </div>
               <>

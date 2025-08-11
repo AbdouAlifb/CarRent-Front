@@ -387,7 +387,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                             style={{ display: "block", position: "absolute", inset: 0 }}
                           >
                             <img
-                              src={`${BASE_URL}/api/uploads/${reservationData.car.images[0]}`}
+                              src={`${BASE_URL}/api${reservationData.car.images[0]}`}
                               alt={reservationData.car.name}
                               style={{ width: "100%", height: "100%", objectFit: "cover" }}
                             />

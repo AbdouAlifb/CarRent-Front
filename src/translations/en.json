@@ -15,7 +15,294 @@
     "clearAll": "Clear all",
     "searchButton": "Search"
   },
+"terms": {
+    "pageTitle": "Terms & Conditions of Use",
+    "lastUpdatedLabel": "Last updated:",
+    "lastUpdatedDate": "11 August 2025",
 
+    "s1": {
+      "title": "1) Who we are & how Cardnd works",
+      "body": "Cardnd is a digital platform that connects renters (“Customer/Lessee”) with independent car rental agencies (“Agency/Lessor”). Cardnd is an intermediary—we do not own or operate vehicles. The legally binding rental contract is concluded directly between the Customer and the selected Agency via Cardnd."
+    },
+
+    "s2": {
+      "title": "2) Acceptance of these Terms",
+      "body": "By creating an account, browsing, booking, listing, or otherwise using Cardnd, you agree to these Terms & Conditions. If you do not agree, please do not use the platform."
+    },
+
+    "s3": {
+      "title": "3) Accounts & verification",
+      "bullets": [
+        "Provide accurate information and keep your account secure.",
+        "Only verified drivers may operate a vehicle. Agencies may inspect ID and driver’s license at pickup and may cancel if documents are incorrect or incomplete."
+      ]
+    },
+
+    "s4": {
+      "title": "4) Role of Agencies & listings",
+      "body": "Each Agency defines its own rules (deposit, fuel, pickup/return times, driver requirements, extras, cleaning fees, etc.). Those rules are part of the rental agreement visible at booking."
+    },
+
+    "s5": {
+      "title": "5) Rental period, pickup & return",
+      "bullets": [
+        "Minimum rental period is 24 hours.",
+        "Agencies set pickup (check-out) and return (check-in) times; a 1-hour grace period may apply.",
+        "More than 1 hour late may be charged as an extra full day.",
+        "Early returns do not guarantee refunds unless the Agency allows it.",
+        "Failure to return or vehicle abandonment may incur recovery fees and penalties."
+      ]
+    },
+
+    "s6": {
+      "title": "6) Extensions",
+      "body": "Request extensions through the app/website before the end of the rental. Extensions are subject to availability; new deposit/payment terms may apply."
+    },
+
+    "s7": {
+      "title": "7) Driver requirements",
+      "bullets": [
+        "Default: drivers must be at least 24 years old with 2+ years of valid license.",
+        "Agencies may choose to accept drivers aged 21+ (with or without 2-year license requirement).",
+        "Only the registered/verified drivers on the booking may drive."
+      ]
+    },
+
+    "s8": {
+      "title": "8) Vehicle condition, accessories & cleaning",
+      "bullets": [
+        "Return vehicles in good condition; no modifications are allowed.",
+        "Repairs/replacements require Agency consent.",
+        "Return all tools, documents, and accessories; missing/damaged items may be charged.",
+        "Return the car clean; extraordinary cleaning may incur a fee."
+      ]
+    },
+
+    "s9": {
+      "title": "9) Fuel policy",
+      "body": "Agencies define fuel policy (e.g., Full/Full or Full/Refund). If unmet, fuel plus handling fees may be charged. Fuel level is recorded at handover."
+    },
+
+    "s10": {
+      "title": "10) Deposit & coverage",
+      "bullets": [
+        "A deposit is required and handled directly by the Agency at pickup (cash or card as per Agency profile).",
+        "The deposit may cover damages, fuel violations, or late return fees.",
+        "Optional coverage/insurance may be offered by the Agency. If Cardnd offers platform insurance in future, it will be governed by separate terms."
+      ]
+    },
+
+    "s11": {
+      "title": "11) Accidents & incidents",
+      "bullets": [
+        "In case of an accident, complete the accident report (“constat”) and contact the Agency or Cardnd support immediately.",
+        "Do not carry out unauthorized repairs; costs may be fully charged.",
+        "Abandonment or failure to follow accident procedure may void coverage."
+      ]
+    },
+
+    "s12": {
+      "title": "12) Prohibited use",
+      "bullets": [
+        "Racing/competitions, driving under the influence, subletting or carrying passengers for profit.",
+        "Transport of illegal goods, driving outside Morocco without permission, overloading, smoking in the vehicle.",
+        "Violations may lead to contract termination, liability, and loss of deposit."
+      ]
+    },
+
+    "s13": {
+      "title": "13) Fines & violations",
+      "body": "The Customer is responsible for all traffic violations during the rental. Cardnd or the Agency may charge an administrative fee to process related documents or fines."
+    },
+
+    "s14": {
+      "title": "14) Territory, mileage & extras",
+      "bullets": [
+        "Use is limited to Moroccan territory unless written permission is granted.",
+        "Unlimited mileage unless otherwise stated in the listing.",
+        "Extras may include baby/child seats, additional drivers, or young driver allowance (charges vary)."
+      ]
+    },
+
+    "s15": {
+      "title": "15) Payments, fees & earnings",
+      "bullets": [
+        "Payments can be made by card or cash (if the Agency accepts cash).",
+        "Online card bookings: Agency confirms → payment is processed → booking is confirmed.",
+        "Cash bookings: even after pre-approval, the Agency may cancel before pickup if another paying renter books.",
+        "Cardnd collects payment on behalf of Agencies and applies a platform service fee. Agencies receive 95% of the base rental.",
+        "Agencies can withdraw earnings on demand via their Cardnd dashboard."
+      ]
+    },
+
+    "s16": {
+      "title": "16) “Rent with Driver” option",
+      "body": "Not currently offered. Planned for 2027 with Cardnd’s own certified drivers."
+    },
+
+    "s17": {
+      "title": "17) Cancellations & refunds",
+      "bullets": [
+        "Customer cancellations follow the Agency’s policy shown at booking (refunds/penalties vary by Agency).",
+        "If a cancellation is accepted, Cardnd’s platform service fees are non-refundable.",
+        "Non-refundable bookings remain non-refundable unless a valid force majeure case is verified."
+      ]
+    },
+
+    "s18": {
+      "title": "18) Liability & disputes",
+      "body": "The Customer and registered drivers are jointly liable for damages or breaches. Disputes between Agency and Customer are handled directly by those parties. Cardnd can assist as a facilitator but disclaims liability for misuse, negligence, or conflicts outside its intermediary role."
+    },
+
+    "s19": {
+      "title": "19) Privacy",
+      "body": "Cardnd processes personal data to facilitate bookings and platform services in line with Moroccan Law 09-08 on personal data protection. To exercise your rights or for more information, contact privacy@cardnd.com or see our Privacy Policy."
+    },
+
+    "s20": {
+      "title": "20) Governing law & jurisdiction",
+      "body": "These Terms are governed by Moroccan law. The competent jurisdiction is the Commercial Court of Marrakech."
+    },
+
+    "s21": {
+      "title": "21) Changes to these Terms",
+      "body": "We may update these Terms periodically. We will notify Users and Agencies of major changes by email or platform notification. Continued use after changes indicates acceptance."
+    },
+
+    "s22": {
+      "title": "22) Contact",
+      "body": "For questions about these Terms or your booking, contact support@cardnd.com or via the in-app live chat."
+    },
+
+    "disclaimer": "This page summarizes the Terms that apply to using Cardnd and booking with Agencies on the platform. It does not replace the specific rental agreement between you and the Agency for a given booking."
+  },
+   "privacy": {
+    "pageTitle": "Privacy Policy",
+    "lastUpdatedLabel": "Last updated:",
+    "lastUpdatedDate": "11 August 2025",
+
+    "s1": {
+      "title": "1) Who we are & scope",
+      "body": "Cardnd is a platform that connects renters (Customers) with independent car rental agencies (Agencies) in Morocco. We act as an intermediary to facilitate listings, bookings, messaging, and payments. This policy explains what personal data we collect, how we use it, who we share it with, and your rights under Moroccan Law 09-08."
+    },
+
+    "s2": {
+      "title": "2) Data we collect",
+      "bullets": [
+        "Account & profile: name, email, phone, password hash, language, city.",
+        "Identity & driving: national ID/passport number, driver’s license details (provided to Agencies at pickup).",
+        "Booking & rental details: selected car, dates/times, pickup/return locations, options, price, deposit.",
+        "Payments: limited payment details (tokenized) handled by our processors (e.g., NAPS, Stripe); we do not store full card numbers.",
+        "Communications: messages, support tickets, ratings/reviews.",
+        "Device & analytics: IP address, device/browser, app version, usage events, referring pages (e.g., via Google Analytics, Meta Pixel).",
+        "Location (optional): city selection or approximate IP-based geolocation for search relevance."
+      ]
+    },
+
+    "s3": {
+      "title": "3) Sources of data",
+      "bullets": [
+        "You: information you provide when creating an account, booking, chatting, or contacting support.",
+        "Automatic collection: cookies, local storage, SDKs, and server logs.",
+        "Third parties: payment processors, fraud-prevention tools, and Agencies (e.g., pickup/return confirmation)."
+      ]
+    },
+
+    "s4": {
+      "title": "4) Purposes & legal bases",
+      "bullets": [
+        "Provide and improve the platform: fulfill bookings, process payments, operate support (contract).",
+        "Safety & fraud prevention: verify identity, detect abuse, secure accounts (legitimate interests/legal obligations).",
+        "Communications: transactional emails/SMS, service notifications (contract/legitimate interests).",
+        "Marketing with consent: optional product news and offers (consent, opt-out anytime).",
+        "Compliance: tax, accounting, legal requests from competent authorities (legal obligation)."
+      ]
+    },
+
+    "s5": {
+      "title": "5) How we use your data",
+      "bullets": [
+        "Create/manage accounts, authenticate users, and maintain session security.",
+        "Enable listings, pricing, search, checkout, deposits, and refunds.",
+        "Share necessary booking data with the chosen Agency for vehicle handover.",
+        "Provide support through in-app chat and email, including dispute assistance.",
+        "Analyze usage, fix bugs, and improve performance and UX."
+      ]
+    },
+
+    "s6": {
+      "title": "6) Sharing & recipients",
+      "bullets": [
+        "Agencies: receive booking, driver, and contact details to prepare the vehicle and verify documents.",
+        "Payment processors: to handle charges, refunds, and fraud checks (e.g., NAPS, Stripe).",
+        "Analytics & marketing tools: aggregated/limited data for measurement (e.g., Google Analytics, Meta Pixel).",
+        "Cloud & infrastructure providers: hosting, storage, CDN, email delivery, and logging services.",
+        "Law enforcement or authorities: when required by applicable law."
+      ]
+    },
+
+    "s7": {
+      "title": "7) International transfers",
+      "body": "Your data may be processed outside Morocco by trusted providers. We use appropriate safeguards (e.g., contractual clauses, security controls) to protect your information."
+    },
+
+    "s8": {
+      "title": "8) Cookies & similar technologies",
+      "bullets": [
+        "Essential cookies: required for login, security, and core features.",
+        "Analytics cookies: to measure usage and improve the product.",
+        "Marketing pixels/SDKs: only with your consent where required.",
+        "You can manage preferences in your browser/app settings; blocking essential cookies may break functionality."
+      ]
+    },
+
+    "s9": {
+      "title": "9) Data retention",
+      "bullets": [
+        "Account data: kept while your account is active and for a limited period after deletion for compliance and dispute handling.",
+        "Booking records: retained to meet legal/tax requirements and for fraud prevention.",
+        "Support messages: retained for service quality and to handle follow-up issues.",
+        "We periodically review and delete or anonymize data that is no longer needed."
+      ]
+    },
+
+    "s10": {
+      "title": "10) Your rights (Law 09-08)",
+      "bullets": [
+        "Access and obtain a copy of your data.",
+        "Rectify inaccurate or incomplete data.",
+        "Request deletion where applicable (e.g., when data is no longer necessary).",
+        "Object to certain processing or withdraw consent where we rely on consent.",
+        "Lodge a complaint with the Moroccan data protection authority (CNDP)."
+      ]
+    },
+
+    "s11": {
+      "title": "11) Security",
+      "bullets": [
+        "Industry-standard encryption in transit, hardened infrastructure, and access controls.",
+        "Regular monitoring, backups, and audit logs to detect and respond to incidents.",
+        "No method of transmission or storage is 100% secure; we work continually to improve safeguards."
+      ]
+    },
+
+    "s12": {
+      "title": "12) Children’s privacy",
+      "body": "Cardnd is not directed to children under 16. If we learn that we have collected personal data from a child without proper consent, we will delete it."
+    },
+
+    "s13": {
+      "title": "13) Changes to this policy",
+      "body": "We may update this Privacy Policy from time to time. Material changes will be notified in-app or by email. Continued use after changes means you accept the updated policy."
+    },
+
+    "s14": {
+      "title": "14) Contact & DPO",
+      "body": "For privacy requests or questions, contact privacy@cardnd.com. No Data Protection Officer (DPO) is appointed at this time."
+    },
+
+    "disclaimer": "This policy summarizes how Cardnd processes personal data to operate the marketplace. Some features may vary by Agency and payment method."
+  },
   "SignIn" :{
     "BackHome":"Back To Home",
     "confirmation":"We will send a confirmation code to your email.",

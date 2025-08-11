@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
-import CountUp from "react-countup";
+// import CountUp from "react-countup";
 // import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -157,147 +157,8 @@ const AboutUs = () => {
       </section>
       {/* /services */}
 
-      <section className="section facts-number">
-        <div className="facts-left">
-          <ImageWithBasePath
-            src="assets/img/bg/facts-left.png"
-            className="img-fluid"
-            alt="facts left"
-          />
-        </div>
-        <div className="facts-right">
-          <ImageWithBasePath
-            src="assets/img/bg/facts-right.png"
-            className="img-fluid"
-            alt="facts right"
-          />
-        </div>
-        <div className="container">
-          {/* Heading title*/}
-          <div className="section-heading" data-aos="fade-down">
-            <h2 className="title text-white">{translations.aboutUs.facts.title}</h2>
-            <p className="description text-white">
-
-            </p>
-          </div>
-          {/* /Heading title */}
-          <div className="counter-group">
-            <div className="row">
-              <div
-                className="col-lg-3 col-md-6 col-12 d-flex"
-                data-aos="fade-down"
-              >
-                <div className="count-group flex-fill">
-                  <div className="customer-count d-flex align-items-center">
-                    <div className="count-img">
-                      <ImageWithBasePath
-                        src="assets/img/icons/bx-heart.svg"
-                        alt=""
-                      />
-                    </div>
-                    <div className="count-content">
-                      <h4>
-                        <CountUp
-                          className="counterUp"
-                          end={16000}
-                          duration={3}
-                          separator=","
-                        />
-                        K<br />
-                      </h4>
-                      <p> {translations.aboutUs.facts.data[0].description}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="col-lg-3 col-md-6 col-12 d-flex"
-                data-aos="fade-down"
-              >
-                <div className="count-group flex-fill">
-                  <div className="customer-count d-flex align-items-center">
-                    <div className="count-img">
-                      <ImageWithBasePath
-                        src="assets/img/icons/bx-car.svg"
-                        alt=""
-                      />
-                    </div>
-                    <div className="count-content">
-                      <h4>
-                        <CountUp
-                          className="counterUp"
-                          end={2547}
-                          duration={3}
-                          separator=","
-                        />
-                        +<br />
-                      </h4>
-                      <p>{translations.aboutUs.facts.data[1].description}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="col-lg-3 col-md-6 col-12 d-flex"
-                data-aos="fade-down"
-              >
-                <div className="count-group flex-fill">
-                  <div className="customer-count d-flex align-items-center">
-                    <div className="count-img">
-                      <ImageWithBasePath
-                        src="assets/img/icons/bx-headphone.svg"
-                        alt=""
-                      />
-                    </div>
-                    <div className="count-content">
-                      <h4>
-                        <CountUp
-                          className="counterUp"
-                          end={625}
-                          duration={3}
-                          separator=","
-                        />
-                        K+
-                        <br />
-                      </h4>
-                      <p>{translations.aboutUs.facts.data[2].description}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="col-lg-3 col-md-6 col-12 d-flex"
-                data-aos="fade-down"
-              >
-                <div className="count-group flex-fill">
-                  <div className="customer-count d-flex align-items-center">
-                    <div className="count-img">
-                      <ImageWithBasePath
-                        src="assets/img/icons/bx-history.svg"
-                        alt=""
-                      />
-                    </div>
-                    <div className="count-content">
-                      <h4>
-                        <CountUp
-                          className="counterUp"
-                          end={200}
-                          duration={3}
-                          separator=","
-                        />
-                        K+
-                        <br />
-                      </h4>
-                      <p>{translations.aboutUs.facts.data[3].description}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
+   
+        
       {/* Why Choose Us */}
       <section className="section why-choose">
         <div className="choose-left">

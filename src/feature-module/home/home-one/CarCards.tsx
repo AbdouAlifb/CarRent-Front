@@ -70,7 +70,7 @@ const CarCards: React.FC<CarCardsProps> = ({
                   <ImageWithBasePath
                     src={
                       car.images && car.images.length > 0
-                        ? `${BASE_URL}/api/uploads/${car.images[0]}`
+                        ? `${BASE_URL}/api${car.images[0]}`
                         : "assets/img/cars/voiture_3.jpg"
                     }
                     className="carimage"

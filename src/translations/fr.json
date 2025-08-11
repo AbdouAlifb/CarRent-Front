@@ -55,6 +55,294 @@
     "messages": "Messages",
     "logout": "Se déconnecter"
   },
+  "terms": {
+    "pageTitle": "Conditions Générales d’Utilisation",
+    "lastUpdatedLabel": "Dernière mise à jour :",
+    "lastUpdatedDate": "11 août 2025",
+
+    "s1": {
+      "title": "1) Qui nous sommes & fonctionnement de Cardnd",
+      "body": "Cardnd est une plateforme qui met en relation des locataires (« Client ») et des agences de location indépendantes (« Agence »). Cardnd agit en tant qu’intermédiaire — nous ne possédons ni n’exploitons de véhicules. Le contrat de location juridiquement contraignant est conclu directement entre le Client et l’Agence choisie via Cardnd."
+    },
+
+    "s2": {
+      "title": "2) Acceptation des présentes Conditions",
+      "body": "En créant un compte, en naviguant, en réservant, en publiant une annonce ou en utilisant Cardnd, vous acceptez ces Conditions Générales d’Utilisation. Si vous n’êtes pas d’accord, n’utilisez pas la plateforme."
+    },
+
+    "s3": {
+      "title": "3) Comptes & vérification",
+      "bullets": [
+        "Fournissez des informations exactes et sécurisez votre compte.",
+        "Seuls les conducteurs vérifiés peuvent conduire le véhicule. Les agences peuvent contrôler la pièce d’identité et le permis lors du retrait et annuler si les documents sont incorrects ou incomplets."
+      ]
+    },
+
+    "s4": {
+      "title": "4) Rôle des agences & annonces",
+      "body": "Chaque agence définit ses propres règles (dépôt, carburant, horaires de retrait/retour, conditions conducteur, options, frais de nettoyage, etc.). Ces règles font partie du contrat de location affiché au moment de la réservation."
+    },
+
+    "s5": {
+      "title": "5) Durée de location, retrait & retour",
+      "bullets": [
+        "La durée minimale est de 24 heures.",
+        "Les agences fixent les horaires de retrait (check-out) et de retour (check-in) ; une tolérance d’1 heure peut s’appliquer.",
+        "Un retard de plus d’1 heure peut être facturé comme une journée supplémentaire.",
+        "Un retour anticipé n’ouvre pas droit à remboursement sauf accord de l’agence.",
+        "Le non-retour du véhicule ou son abandon peut entraîner des frais de récupération et des pénalités."
+      ]
+    },
+
+    "s6": {
+      "title": "6) Prolongations",
+      "body": "Demandez toute prolongation via l’app/le site avant la fin de la location. Sous réserve de disponibilité ; de nouvelles conditions de dépôt/paiement peuvent s’appliquer."
+    },
+
+    "s7": {
+      "title": "7) Exigences conducteur",
+      "bullets": [
+        "Par défaut : 24 ans minimum et 2 ans de permis valides.",
+        "Les agences peuvent accepter des conducteurs de 21 ans et plus (avec ou sans exigence de 2 ans de permis).",
+        "Seuls les conducteurs enregistrés/vérifiés sur la réservation peuvent conduire."
+      ]
+    },
+
+    "s8": {
+      "title": "8) État du véhicule, accessoires & nettoyage",
+      "bullets": [
+        "Rendez le véhicule en bon état ; toute modification est interdite.",
+        "Toute réparation/remplacement nécessite l’accord de l’agence.",
+        "Rendez outils, documents et accessoires ; les éléments manquants/détériorés peuvent être facturés.",
+        "Rendez le véhicule propre ; un nettoyage exceptionnel peut être facturé."
+      ]
+    },
+
+    "s9": {
+      "title": "9) Carburant",
+      "body": "Les agences définissent la politique carburant (ex. Plein/Plein ou Plein/Remise). En cas de non-respect, le carburant manquant et des frais de service peuvent être facturés. Le niveau est relevé à la remise du véhicule."
+    },
+
+    "s10": {
+      "title": "10) Dépôt de garantie & couverture",
+      "bullets": [
+        "Un dépôt est requis et géré directement par l’agence au retrait (espèces ou carte selon le profil de l’agence).",
+        "Le dépôt peut couvrir dommages, infractions carburant ou frais de retard.",
+        "Des options de couverture/assurance peuvent être proposées par l’agence. Si Cardnd propose une assurance à l’avenir, elle sera régie par des conditions séparées."
+      ]
+    },
+
+    "s11": {
+      "title": "11) Accidents & incidents",
+      "bullets": [
+        "En cas d’accident, remplissez le constat et contactez immédiatement l’agence ou le support Cardnd.",
+        "N’effectuez pas de réparations non autorisées ; les coûts peuvent être intégralement facturés.",
+        "L’abandon du véhicule ou le non-respect de la procédure peut annuler la couverture."
+      ]
+    },
+
+    "s12": {
+      "title": "12) Usages interdits",
+      "bullets": [
+        "Courses/compétitions, conduite sous influence, sous-location ou transport de passagers à titre onéreux.",
+        "Transport de biens illégaux, sortie du territoire marocain sans autorisation, surcharge, tabac dans le véhicule.",
+        "Les violations peuvent entraîner la résiliation du contrat, la responsabilité du client et la perte du dépôt."
+      ]
+    },
+
+    "s13": {
+      "title": "13) Amendes & infractions",
+      "body": "Le client est responsable de toutes les infractions routières durant la location. Cardnd ou l’agence peut facturer des frais administratifs pour le traitement des documents ou amendes."
+    },
+
+    "s14": {
+      "title": "14) Territoire, kilométrage & options",
+      "bullets": [
+        "Utilisation limitée au territoire marocain sauf autorisation écrite.",
+        "Kilométrage illimité sauf mention contraire dans l’annonce.",
+        "Options possibles : siège bébé/enfant, conducteurs additionnels, jeune conducteur (tarifs variables)."
+      ]
+    },
+
+    "s15": {
+      "title": "15) Paiements, frais & gains",
+      "bullets": [
+        "Paiement par carte ou en espèces (si l’agence l’accepte).",
+        "Réservations par carte : l’agence confirme → le paiement est traité → la réservation est confirmée.",
+        "Réservations en espèces : même après pré-approbation, l’agence peut annuler avant le retrait si un autre client payant réserve.",
+        "Cardnd encaisse pour le compte des agences et applique des frais de service. Les agences reçoivent 95 % du montant de base de la location.",
+        "Les agences peuvent retirer leurs gains à tout moment depuis leur tableau de bord Cardnd."
+      ]
+    },
+
+    "s16": {
+      "title": "16) Option « Location avec chauffeur »",
+      "body": "Non proposée actuellement. Prévue pour 2027 avec les chauffeurs certifiés de Cardnd."
+    },
+
+    "s17": {
+      "title": "17) Annulations & remboursements",
+      "bullets": [
+        "Les annulations client suivent la politique de l’agence affichée lors de la réservation (remboursements/pénalités variables).",
+        "En cas d’annulation acceptée, les frais de service de la plateforme Cardnd ne sont pas remboursables.",
+        "Les réservations non remboursables le restent sauf cas de force majeure dûment vérifié."
+      ]
+    },
+
+    "s18": {
+      "title": "18) Responsabilité & litiges",
+      "body": "Le client et les conducteurs enregistrés sont solidairement responsables des dommages ou manquements. Les litiges entre agence et client sont gérés directement par ces parties. Cardnd peut assister en tant que facilitateur mais décline toute responsabilité en cas de mauvaise utilisation, négligence ou conflits hors de son rôle d’intermédiaire."
+    },
+
+    "s19": {
+      "title": "19) Données personnelles",
+      "body": "Cardnd traite les données personnelles pour faciliter les réservations et services de plateforme conformément à la loi marocaine 09-08. Pour exercer vos droits ou obtenir des informations, contactez privacy@cardnd.com ou consultez notre Politique de Confidentialité."
+    },
+
+    "s20": {
+      "title": "20) Loi applicable & juridiction",
+      "body": "Ces Conditions sont régies par le droit marocain. La juridiction compétente est le Tribunal de commerce de Marrakech."
+    },
+
+    "s21": {
+      "title": "21) Modifications des Conditions",
+      "body": "Nous pouvons mettre à jour ces Conditions périodiquement. Les utilisateurs et agences seront informés des changements importants par e-mail ou notification. L’usage continu de la plateforme vaut acceptation."
+    },
+
+    "s22": {
+      "title": "22) Contact",
+      "body": "Pour toute question sur ces Conditions ou votre réservation, contactez support@cardnd.com ou utilisez le chat en direct dans l’application."
+    },
+
+    "disclaimer": "Ce résumé présente les conditions d’utilisation de Cardnd et de réservation auprès des agences sur la plateforme. Il ne remplace pas le contrat de location spécifique conclu entre vous et l’agence pour une réservation donnée."
+  },
+   "privacy": {
+    "pageTitle": "Politique de Confidentialité",
+    "lastUpdatedLabel": "Dernière mise à jour :",
+    "lastUpdatedDate": "11 août 2025",
+
+    "s1": {
+      "title": "1) Qui nous sommes & périmètre",
+      "body": "Cardnd est une plateforme qui met en relation des locataires (Clients) et des agences de location indépendantes (Agences) au Maroc. Nous agissons en tant qu’intermédiaire pour faciliter les annonces, les réservations, la messagerie et les paiements. La présente politique explique quelles données personnelles nous collectons, comment nous les utilisons, avec qui nous les partageons et vos droits selon la loi marocaine 09-08."
+    },
+
+    "s2": {
+      "title": "2) Données collectées",
+      "bullets": [
+        "Compte & profil : nom, e-mail, téléphone, empreinte du mot de passe, langue, ville.",
+        "Identité & conduite : carte d’identité/passeport, permis de conduire (présentés à l’agence lors du retrait).",
+        "Réservation & location : véhicule choisi, dates/heures, lieux de retrait/retour, options, prix, dépôt.",
+        "Paiements : détails limités (tokenisés) gérés par nos prestataires (ex. NAPS, Stripe) ; nous ne conservons pas les numéros de carte complets.",
+        "Communications : messages, tickets de support, avis/évaluations.",
+        "Appareil & analytics : adresse IP, appareil/navigateur, version de l’app, événements d’usage, pages de provenance (ex. Google Analytics, Meta Pixel).",
+        "Localisation (optionnelle) : ville choisie ou géolocalisation approximative basée sur l’IP pour améliorer la recherche."
+      ]
+    },
+
+    "s3": {
+      "title": "3) Sources des données",
+      "bullets": [
+        "Vous : informations fournies lors de la création de compte, de la réservation, du chat ou des demandes de support.",
+        "Collecte automatique : cookies, stockage local, SDKs et journaux serveurs.",
+        "Tiers : prestataires de paiement, outils anti-fraude et Agences (ex. confirmation de retrait/retour)."
+      ]
+    },
+
+    "s4": {
+      "title": "4) Finalités & bases légales",
+      "bullets": [
+        "Fournir et améliorer la plateforme : exécuter les réservations, traiter les paiements, assurer le support (contrat).",
+        "Sécurité & lutte contre la fraude : vérifier l’identité, détecter les abus, sécuriser les comptes (intérêts légitimes/obligations légales).",
+        "Communications : e-mails/SMS transactionnels, notifications de service (contrat/intérêts légitimes).",
+        "Marketing avec consentement : actualités et offres (consentement, désinscription possible à tout moment).",
+        "Conformité : fiscalité, comptabilité, demandes légales des autorités compétentes (obligation légale)."
+      ]
+    },
+
+    "s5": {
+      "title": "5) Utilisation de vos données",
+      "bullets": [
+        "Créer/maintenir les comptes, authentifier les utilisateurs et sécuriser les sessions.",
+        "Permettre les annonces, la tarification, la recherche, le paiement, les dépôts et les remboursements.",
+        "Partager les informations nécessaires à l’Agence choisie pour la remise du véhicule.",
+        "Fournir l’assistance via le chat intégré et l’e-mail, y compris en cas de litige.",
+        "Analyser l’usage, corriger les bugs et améliorer les performances et l’UX."
+      ]
+    },
+
+    "s6": {
+      "title": "6) Partage & destinataires",
+      "bullets": [
+        "Agences : reçoivent les détails de réservation, de conducteur et de contact pour préparer le véhicule et vérifier les documents.",
+        "Prestataires de paiement : pour gérer les encaissements, remboursements et contrôles anti-fraude (ex. NAPS, Stripe).",
+        "Outils analytics & marketing : données agrégées/limitées pour la mesure (ex. Google Analytics, Meta Pixel).",
+        "Cloud & infrastructure : hébergement, stockage, CDN, e-mail transactionnel, journalisation.",
+        "Forces de l’ordre/autorités : lorsque la loi l’exige."
+      ]
+    },
+
+    "s7": {
+      "title": "7) Transferts internationaux",
+      "body": "Vos données peuvent être traitées en dehors du Maroc par des prestataires de confiance. Nous utilisons des garanties appropriées (ex. clauses contractuelles, mesures de sécurité) pour les protéger."
+    },
+
+    "s8": {
+      "title": "8) Cookies & technologies similaires",
+      "bullets": [
+        "Cookies essentiels : nécessaires pour la connexion, la sécurité et les fonctions de base.",
+        "Cookies analytics : pour mesurer l’usage et améliorer le produit.",
+        "Pixels/SDKs marketing : uniquement avec votre consentement lorsque requis.",
+        "Vous pouvez gérer vos préférences via le navigateur/l’app ; le blocage des cookies essentiels peut dégrader le service."
+      ]
+    },
+
+    "s9": {
+      "title": "9) Conservation des données",
+      "bullets": [
+        "Données de compte : conservées tant que votre compte est actif puis pour une durée limitée après suppression pour la conformité et la gestion des litiges.",
+        "Dossiers de réservation : conservés pour répondre aux exigences légales/fiscales et à la lutte contre la fraude.",
+        "Messages de support : conservés pour la qualité de service et le suivi.",
+        "Nous supprimons ou anonymisons régulièrement les données devenues inutiles."
+      ]
+    },
+
+    "s10": {
+      "title": "10) Vos droits (Loi 09-08)",
+      "bullets": [
+        "Accéder à vos données et en obtenir une copie.",
+        "Rectifier des données inexactes ou incomplètes.",
+        "Demander la suppression lorsque applicable (ex. données non nécessaires).",
+        "Vous opposer à certains traitements ou retirer votre consentement lorsque nous nous fondons sur celui-ci.",
+        "Déposer une réclamation auprès de l’autorité marocaine de protection des données (CNDP)."
+      ]
+    },
+
+    "s11": {
+      "title": "11) Sécurité",
+      "bullets": [
+        "Chiffrement en transit, infrastructure renforcée et contrôles d’accès.",
+        "Surveillance régulière, sauvegardes et journaux d’audit pour détecter et répondre aux incidents.",
+        "Aucune méthode n’est sûre à 100 % ; nous améliorons en continu nos protections."
+      ]
+    },
+
+    "s12": {
+      "title": "12) Protection des mineurs",
+      "body": "Cardnd ne s’adresse pas aux enfants de moins de 16 ans. Si nous apprenons que des données ont été collectées sans consentement approprié, nous les supprimerons."
+    },
+
+    "s13": {
+      "title": "13) Modifications de la politique",
+      "body": "Nous pouvons mettre à jour la présente Politique de Confidentialité. Les changements importants seront notifiés dans l’app ou par e-mail. La poursuite d’utilisation vaut acceptation."
+    },
+
+    "s14": {
+      "title": "14) Contact & DPO",
+      "body": "Pour toute demande relative à la confidentialité, contactez privacy@cardnd.com. Aucun DPO (Délégué à la Protection des Données) n’est nommé à ce jour."
+    },
+
+    "disclaimer": "Cette politique résume la manière dont Cardnd traite les données personnelles pour opérer la place de marché. Certaines fonctionnalités peuvent varier selon l’Agence et le moyen de paiement."
+  },
   "joinUs": {
     "breadcrumbs": {
       "title": "Rejoignez-nous",
@@ -123,7 +411,7 @@
     "title": "Contactez-nous",
     "successMessage": "Message envoyé avec succès !",
     "errorMessage": "Échec de l'envoi du message.",
-    "formTitle": "Rejoignez-nous !",
+    "formTitle": "Contactez-nous !",
     "name": "Nom",
     "email": "Adresse email",
     "subject": "Sujet",
