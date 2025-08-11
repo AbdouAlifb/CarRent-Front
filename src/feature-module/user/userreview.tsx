@@ -68,7 +68,7 @@ const UserReview = () => {
               minWidth: '120px', 
               objectFit: 'contain'
             }}
-            src={`${BASE_URL}/api/uploads/${rowData.carId.images[0]}`}
+            src={`${BASE_URL}/api${rowData.carId.images[0]}`}
             alt={`Image of ${rowData.carId.name}`}
           />
         </Link>

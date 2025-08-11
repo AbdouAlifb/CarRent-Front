@@ -373,7 +373,7 @@ const listingDetails = () => {
                       car.images.map((image, index) => (
                         <div key={index} className="product-img">
                           <img
-                            src={`${BASE_URL}/api/uploads/${image}`}
+                            src={`${BASE_URL}/api${image}`}
                             alt={`Car Image ${index + 1}`}
                             className="img-fluid"
                           />

@@ -153,7 +153,7 @@ const BookingPayment = () => {
                               to={`${routes.listingDetails}/${reservationData.car._id}`}
                             >
                               <img
-                                src={`${BASE_URL}/api/uploads/${reservationData.car.images[0]}`}
+                                src={`${BASE_URL}/api${reservationData.car.images[0]}`}
                                 className="img-fluid"
                                 alt={reservationData.car.name}
                               />

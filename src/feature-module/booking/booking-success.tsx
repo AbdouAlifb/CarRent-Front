@@ -195,7 +195,7 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                     <div className="car-image-container">
                       {reservationData.car.images && reservationData.car.images.length > 0 ? (
                         <ImageWithBasePath
-                          src={`${BASE_URL}/api/uploads/${reservationData.car.images[0]}`}
+                          src={`${BASE_URL}/api${reservationData.car.images[0]}`}
                           alt={reservationData.car.name}
                           className="car-image"
                         />

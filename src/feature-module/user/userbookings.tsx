@@ -58,7 +58,7 @@ const UserBookings = () => {
         <Link to="#" className="avatar avatar-lg flex-shrink-0">
           {res.car && res.car.images && res.car.images.length > 0 ? (
             <img
-              src={`${BASE_URL}/api/uploads/${res.car.images[0]}`}
+              src={`${BASE_URL}/api${res.car.images[0]}`}
               alt={res.car.name}
               style={{
                 width: '100%', // Ensures the image width fills the container
