@@ -84,9 +84,6 @@ const CarCards: React.FC<CarCardsProps> = ({
                 {/* {car.discount && ( */}
                 <div className="card__discount">
                   <span className="card__discount-badge">-20%</span>
-                  <span className="card__discount-text">
-                    {`${car.pricePerDay} MAD /`}{translations.home.CarCard.day}
-                  </span>
                 </div>
                 {/* )} */}
 
@@ -101,7 +98,7 @@ const CarCards: React.FC<CarCardsProps> = ({
                   <span className="card__period">/{translations.home.CarCard.day}</span>
                 </div>
               </div>
-                <p style={{ fontSize: '0.75rem', margin: 0 /* ≈14 px, tweak as needed */ }}>
+                <p style={{ fontSize: '0.80rem', marginLeft: "3px" }}>
                 {translations.home.CarCard.Deposit} : {car.deposit} Mad</p>
 
               {/* Specifications */}
@@ -140,40 +137,6 @@ const CarCards: React.FC<CarCardsProps> = ({
                   Reserve This Car
                 </button>
               </div> */}
-
-              {/* Footer */}
-              <div className="card__footer">
-                <div className="card__total">
-                  {/* {car.discount && ( */}
-                  <span className="card__original-total">
-                    MAD{(car.pricePerDay * 3).toFixed(2)}
-                  </span>
-                  {/* )} */}
-                  <span
-                    className={
-                      //   car.discount
-                      // ?
-                      "card__discounted-total"
-                      // : "card__total-amount"
-                    }
-                  >
-                    MAD
-                    {
-                      // car.discount
-                      //   ?
-                      (car.pricePerDay * 0.8 * 3).toFixed(0)
-                      //   : car.pricePerDay * 3
-                    }
-                  </span>
-                  <span className="card__total-period"> {translations.home.CarCard.for} 3 {translations.home.CarCard.day}s</span>
-                </div>
-                <div className="card__rating">
-                  <i className="fas fa-star"></i>
-                  <span>
-                    {car.averageRating || "4.67"}({car.totalReviews || "155"})
-                  </span>
-                </div>
-              </div>
 
               {/* Wishlist Button */}
               <button

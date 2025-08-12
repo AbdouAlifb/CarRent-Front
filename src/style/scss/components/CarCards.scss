@@ -44,6 +44,8 @@
   @media (max-width: 575px) {
     grid-template-columns: 1fr;
     gap: 16px;
+    max-width: 280px;
+    margin: 0 auto;
   }
 }
 
@@ -55,6 +57,7 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);  transition: all 0.3s ease;
   position: relative;;
   margin-bottom: 40px; 
+  min-height: 280px;
   
   &:hover {
     transform: translateY(-4px);
@@ -67,19 +70,19 @@
   }
 
   &__brand-info {
-    
+    padding: 10px 0px 0px 10px;
   }
 
   &__brand {
-    font-size: 16px; 
-    font-weight: 700;
+    font-size: 18px; 
+    font-weight: 600;
     color: #333;
     margin: 0;
     line-height: 1.2;
   }
 
   &__category {
-    font-size: 12px; 
+    font-size: 14px; 
     color: #888;
     margin: 0;
     line-height: 1.2;
@@ -121,7 +124,6 @@
   }
 
   &__discount-price{
-    background: #f4f5f5;
     width: fit-content;
     border-radius: 12px;
     z-index: 100 !important;
@@ -139,16 +141,9 @@
   &__discount-badge {
     background: #065a2b;
     color: white;
-    padding: 2px 4px;
+    padding: 4px;
     border-radius: 4px;
-    font-size: 8px;
-    font-weight: 500;
-  }
-
-  &__discount-text {
-    text-decoration: line-through;
-    font-size: 7px; 
-    color: #666;
+    font-size: 11px;
     font-weight: 500;
   }
 
@@ -157,7 +152,6 @@
     display: flex;
     align-items: baseline;
     gap: 4px;
-    margin-bottom: 8px; 
   }
 
   &__amount {
@@ -179,7 +173,8 @@
   justify-content: center; 
   padding: 4px 0;
   gap: 12px;
-  margin-bottom: 8px;
+  margin: 6px 0px;
+
 }
 
 &__spec {
@@ -206,17 +201,18 @@
 .card__button-wrapper {
   display: flex;
   justify-content: center;
+  margin-bottom: 5px;
 }
 
   
   &__reserve-btn {
     justify-content: center;
-    width: 80%;
+    width: 70%;
     background: #065a2b;
     color: white;
     border: none;
     padding: 8px 16px; 
-    border-radius: 12px; 
+    border-radius: 8px; 
     font-size: 13px; 
     font-weight: 600;
     cursor: pointer;
@@ -374,7 +370,7 @@
     border-radius: 20px; 
     
     &__brand {
-      font-size: 14px;
+      font-size: 17px;
     }
     
     &__amount {
@@ -389,11 +385,12 @@
       padding: 6px 12px;
       font-size: 12px; 
     }
+
     &__wishlist-btn {
       width: 28px;
       height: 28px;
-      top: 10px;
-      right: 10px;
+      top: 14px;
+      right: 14px;
 
         i {
         font-size: 12px;
@@ -432,7 +429,7 @@
     margin-bottom: 30px; 
     
     &__brand {
-      font-size: 13px; 
+      font-size: 17px; 
     }
     
     &__amount {
@@ -450,8 +447,8 @@
     &__wishlist-btn {
       width: 26px;
       height: 26px;
-      top: 8px;
-      right: 8px;
+      top: 12px;
+      right: 12px;
       
       i {
         font-size: 11px;
