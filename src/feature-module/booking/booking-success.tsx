@@ -7,11 +7,80 @@ import { ReservationContext } from './ReservationContext';
 // import html2canvas from 'html2canvas';
 import { ToastContainer } from 'react-toastify';
 import { useLanguage } from "../../core/context/LanguageContext";
-
+import  { useEffect, useRef, useState } from "react";
+// import { useNavigate } from "react-router-dom";
 const BookingSuccess = () => {
   // const routes = all_routes;
   const { translations } = useLanguage();
   const { reservationData } = useContext(ReservationContext);
+ const [showExitModal, setShowExitModal] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(3);
+  const countdownRef = useRef<number | null>(null);
+  const redirectRef = useRef<number | null>(null);
+
+  const startCountdown = () => {
+    setSecondsLeft(3);
+    // tick every second
+    countdownRef.current = window.setInterval(() => {
+      setSecondsLeft((s) => {
+        if (s <= 1) {
+          // hard redirect to avoid history weirdness
+          window.location.replace("/homeOne");
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+  };
+
+  const clearTimers = () => {
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current);
+      countdownRef.current = null;
+    }
+    if (redirectRef.current) {
+      clearTimeout(redirectRef.current);
+      redirectRef.current = null;
+    }
+  };
+
+  const stayHere = () => {
+    setShowExitModal(false);
+    clearTimers();
+    // prevent immediate re-trigger: push a new state so next "back" hits us again
+    window.history.pushState({ from: "booking-success" }, "", window.location.href);
+  };
+    useEffect(() => {
+    // create a state to go "back" to so that popstate definitely fires
+    window.history.pushState({ from: "booking-success" }, "", window.location.href);
+
+    const onPopState = () => {
+      setShowExitModal(true);
+      clearTimers();
+      startCountdown();
+    };
+
+    // handle bfcache restores too
+    const onPageShow = (e: PageTransitionEvent) => {
+      const navEntry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      const cameFromBF = e.persisted || navEntry?.type === "back_forward";
+      if (cameFromBF && showExitModal) {
+        // if user navigated back and page got restored, keep modal logic consistent
+        clearTimers();
+        startCountdown();
+      }
+    };
+
+    window.addEventListener("popstate", onPopState);
+    window.addEventListener("pageshow", onPageShow);
+
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("pageshow", onPageShow);
+      clearTimers();
+    };
+  }, [showExitModal]);
+
 
   if (!reservationData.car) {
     return <div>Loading...</div>;
@@ -27,47 +96,6 @@ const BookingSuccess = () => {
   const reservationNumber = `CH${Date.now().toString().slice(-10)}`;
   const confirmationCode = `${Date.now().toString().slice(-6)}mount855`;
 
-  // const handlePrint = () => {
-  //   console.log('handlePrint called');
-  //   const input = document.getElementById('invoice');
-  //   if (input) {
-  //     html2canvas(input, { useCORS: true }).then((canvas) => {
-  //       const imgData = canvas.toDataURL('image/png');
-  //       const pdf = new jsPDF('p', 'pt', 'a4');
-
-  //       // Add logo
-  //       const logo = new Image();
-  //       logo.src = '/assets/img/logo.png';
-  //       logo.onload = () => {
-  //         pdf.addImage(logo, 'PNG', 50, 20, 100, 50);
-  //         pdf.setFontSize(20);
-  //         pdf.text('Invoice', 50, 100);
-
-  //         const imgProps = pdf.getImageProperties(imgData);
-  //         const pdfWidth = pdf.internal.pageSize.getWidth();
-  //         const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-  //         pdf.addImage(imgData, 'PNG', 0, 150, pdfWidth, pdfHeight - 150);
-  //         pdf.save('invoice.pdf');
-  //       };
-
-  //       logo.onerror = (error) => {
-  //         console.error('Error loading logo image:', error);
-  //         pdf.setFontSize(20);
-  //         pdf.text('Invoice', 50, 50);
-
-  //         const imgProps = pdf.getImageProperties(imgData);
-  //         const pdfWidth = pdf.internal.pageSize.getWidth();
-  //         const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-  //         pdf.addImage(imgData, 'PNG', 0, 100, pdfWidth, pdfHeight - 100);
-  //         pdf.save('invoice.pdf');
-  //       };
-  //     }).catch((error) => {
-  //       console.error('Error generating PDF:', error);
-  //     });
-  //   }
-  // };
 
 const formatDateTime = (date: Date, timeString?: string) => {
   return {
@@ -307,6 +335,51 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
              {translations.bookingSuccess.Print}
             </button>
           </div> */}
+          {showExitModal && (
+  <div
+    style={{
+      position: "fixed",
+      inset: 0,
+      background: "rgba(0,0,0,0.5)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: 9999,
+    }}
+    role="dialog"
+    aria-modal="true"
+  >
+    <div
+      style={{
+        width: "min(90vw, 420px)",
+        background: "#fff",
+        borderRadius: 12,
+        padding: 20,
+        boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
+      }}
+    >
+      <h4 style={{ marginBottom: 8 }}>Leave this page?</h4>
+      <p style={{ margin: 0 }}>
+        You’ll be redirected to the home page in <strong>{secondsLeft}</strong> seconds.
+      </p>
+      <div style={{ display: "flex", gap: 10, marginTop: 16, justifyContent: "flex-end" }}>
+        <button
+          className="btn btn-secondary"
+          onClick={stayHere}
+        >
+          Stay
+        </button>
+        <button
+          className="btn btn-primary"
+          onClick={() => window.location.replace("/homeOne")}
+        >
+          Go now
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
         </div>
       </div>
     </div>
