@@ -627,6 +627,94 @@
     }
   },
 
+"bookingDetails": {
+    "carDetails": {
+      "title": "Car Details",
+      "noImage":"No Image",
+      "viewCarDetails": "View Car Details",
+      "subtotal": "Subtotal"
+    },
+    "locationTimeCard": {
+      "title": "Location & Time",
+      "edit": "Edit",
+      "rentalType": "Rental Type",
+      "delivery": "Delivery",
+      "selfPickup": "Self Pickup",
+      "deliveryLocationTime": "Delivery Location & Time",
+      "pickupLocationTime": "Pickup Location & Time",
+      "returnLocationTime": "Return Location & Time",
+      "timeNotSet": "Time not set"
+    },
+    "billingInfo": {
+      "title": "Billing Info",
+      "returningCustomer": "Returning customer?",
+      "signIn": "Sign In",
+      "driverFirstName": "Driver's First Name",
+      "driverLastName": "Driver's Last Name",
+      "contactPhone": "Contact phone number",
+      "email": "Email",
+      "country": "Country",
+      "termsAndConditions": "I have read and accept the",
+      "generalTerms": "General Terms and Conditions",
+      "forVehicleRental": "for Vehicle Rental and the",
+      "privacyPolicy": "Privacy Policy",
+      "privacyConsent": "Yes, I give my consent to receive information and personalized offers from",
+      "viewPrivacyPolicy": "View our"
+    },
+    "paymentType": {
+      "title": "Select type of payment",
+      "creditCard": "Credit or debit card",
+      "cashOnDelivery": "Cash on Delivery",
+      "comingSoon": "Coming Soon"
+    },
+    "cashNotice": {
+      "title": "Important Notice (Cash on Delivery)",
+      "description": "Cash bookings are not secured — agencies may cancel if someone pays online first. Confirm instantly by paying online."
+    },
+    "navigation": {
+      "backToCarDetails": "Back to Car Details",
+      "confirmBooking": "Confirm Booking",
+      "continueBooking": "Continue Bookin"
+    },
+    "editModal": {
+      "title": "Edit Location & Time",
+      "pickupDate": "Pickup Date",
+      "returnDate": "Return Date",
+      "pickupTime": "Pickup Time",
+      "returnTime": "Return Time",
+      "cancel": "Cancel",
+      "saveChanges": "Save Changes"
+    },
+    "placeholders": {
+      "enterName": "Enter Name",
+      "enterLastName": "Enter last name",
+      "enterEmail": "you@example.com",
+      "selectCountry": "Select Country"
+    },
+    "validationMessages": {
+      "required": "Required",
+      "phoneValidation": "Must be 9 digits after +212",
+      "driverNameRequired": "Please enter your Driver's Name",
+      "driverSurnameRequired": "Please enter your Driver's Surname",
+      "emailRequired": "Please enter your Email",
+      "countryRequired": "Please select your Country",
+      "phoneRequired": "Phone must be 9 digits after +212",
+      "termsRequired": "You must accept the Terms & Conditions",
+      "fixErrors": "Please fix the errors"
+    },
+    "toastMessages": {
+      "bookingConfirmed": "Booking confirmed! Pay cash on delivery.",
+      "reservationFailed": "Failed to create reservation",
+      "carNotAvailable": "This car is not available for the selected dates. Please pick another range."
+    },
+    "countries": {
+      "morocco": "Morocco",
+      "france": "France",
+      "spain": "Spain"
+    },
+    "noImage": "No Image"
+  },
+
   "bookingSuccess": {
     "confirmation": "Your reservation is confirmed!",
     "Emailed": "We emailed the details to ",
@@ -650,7 +738,16 @@
     "Total":"Total Rental Price",
     "Note":"Overall price and includes rental discount",
     "ReturnHome":" Browse Cars",
-    "Print":" Print Order"
+    "Print":" Print Order",
+    "Requirements" :{
+      "p1":"A valid driver's license, ID, and deposit",
+      "p2":" are required at pick-up.",
+      "p3":"Review our rental policies before your trip.",
+      "p4":"If you need to make any changes to your reservation, feel free to contact us at",
+      "p5":" or reach us via the",
+      "p6":"live chat",
+      "p7":" available in the app"
+    }
   },
 
     "Footer" :{

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, useMemo ,useRef } from "react";
+import React, { useContext, useEffect, useState, useMemo, useRef } from "react";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Dropdown } from "primereact/dropdown";
 import { Link, useNavigate } from "react-router-dom";
@@ -8,40 +8,44 @@ import { ReservationContext } from "./ReservationContext";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useAuth } from "../../core/context/AuthContext";
-import axios from "axios";  
-import PhoneInput from 'react-phone-input-2';
-import 'react-phone-input-2/lib/bootstrap.css'; 
+import axios from "axios";
+import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/bootstrap.css";
 import Select, { Props as SelectProps } from "react-select";
 import { Calendar } from "primereact/calendar";
-import { timeOptions } from "../../core/data/dest_time/dest_time"; 
+import { timeOptions } from "../../core/data/dest_time/dest_time";
+import { useLanguage } from "../../core/context/LanguageContext";
+
 const BookingDetail = () => {
+  const { translations } = useLanguage();
   const routes = all_routes;
-  const { reservationData, setReservationData } = useContext(ReservationContext);
+  const { reservationData, setReservationData } =
+    useContext(ReservationContext);
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("cash"); // 'card' or 'cash'
   console.log("client data ", client);
-    // const navigate = useNavigate();
+  // const navigate = useNavigate();
   // ADD near other useState:
-const [errors, setErrors] = useState<{
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  country?: string;
-  phoneNumber?: string;
-  termsAccepted?: string;
-}>({});
+  const [errors, setErrors] = useState<{
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    country?: string;
+    phoneNumber?: string;
+    termsAccepted?: string;
+  }>({});
 
-const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-// ADD utils:
-const digitsOnly = (s: string) => (s || "").replace(/\D/g, "");
-const localDigitsAfterCC = (full: string, dialCode: string) => {
-  const d = digitsOnly(full);
-  return d.startsWith(dialCode) ? d.slice(dialCode.length) : d;
-};
+  // ADD utils:
+  const digitsOnly = (s: string) => (s || "").replace(/\D/g, "");
+  const localDigitsAfterCC = (full: string, dialCode: string) => {
+    const d = digitsOnly(full);
+    return d.startsWith(dialCode) ? d.slice(dialCode.length) : d;
+  };
 
   const cardDisabled = true;
-// memorizing search params 
+  // memorizing search params
   const formatDate = (d: Date) => d.toISOString().slice(0, 10);
   /** ?startDate=2025-08-10&returnDate=…&pickupTime=12:00&returnTime=… */
   const searchParams = useMemo(() => {
@@ -58,57 +62,64 @@ const localDigitsAfterCC = (full: string, dialCode: string) => {
     reservationData.pickupTime,
     reservationData.returnTime,
   ]);
-// edit search modal stats
-const [editModalOpen, setEditModalOpen] = useState(false);
+  // edit search modal stats
+  const [editModalOpen, setEditModalOpen] = useState(false);
 
- /* local copies for the modal fields */
- const [editDate1, setEditDate1]         = useState<Date | null>(null);
- const [editDate2, setEditDate2]         = useState<Date | null>(null);
- const [editPickup, setEditPickup]       = useState<string>("");
- const [editReturn, setEditReturn]       = useState<string>("");
+  /* local copies for the modal fields */
+  const [editDate1, setEditDate1] = useState<Date | null>(null);
+  const [editDate2, setEditDate2] = useState<Date | null>(null);
+  const [editPickup, setEditPickup] = useState<string>("");
+  const [editReturn, setEditReturn] = useState<string>("");
 
- const openEditModal = () => {
-   setEditDate1(reservationData.startDate);
-   setEditDate2(reservationData.returnDate);
-   setEditPickup(reservationData.pickupTime || "12:00");
-   setEditReturn(reservationData.returnTime || "12:00");
-   setEditModalOpen(true);
- };
+  const openEditModal = () => {
+    setEditDate1(reservationData.startDate);
+    setEditDate2(reservationData.returnDate);
+    setEditPickup(reservationData.pickupTime || "12:00");
+    setEditReturn(reservationData.returnTime || "12:00");
+    setEditModalOpen(true);
+  };
 
- const closeEditModal = () => setEditModalOpen(false);
-//check availability in modal
-const checkCarAvailability = async (
-  start: Date,
-  end: Date,
-  pickupT: string,
-  returnT: string
-) => {
-  const startDate  = start.toISOString().slice(0, 10);   // YYYY-MM-DD
-  const returnDate = end.toISOString().slice(0, 10);
+  const closeEditModal = () => setEditModalOpen(false);
+  //check availability in modal
+  const checkCarAvailability = async (
+    start: Date,
+    end: Date,
+    pickupT: string,
+    returnT: string
+  ) => {
+    const startDate = start.toISOString().slice(0, 10); // YYYY-MM-DD
+    const returnDate = end.toISOString().slice(0, 10);
 
-  const { data } = await axios.get(
-    `${BASE_URL}/api/client/cars/${reservationData.car._id}/check-availability`,
-    { params: { startDate, returnDate, pickupTime: pickupT, returnTime: returnT } }
-  );
+    const { data } = await axios.get(
+      `${BASE_URL}/api/client/cars/${reservationData.car._id}/check-availability`,
+      {
+        params: {
+          startDate,
+          returnDate,
+          pickupTime: pickupT,
+          returnTime: returnT,
+        },
+      }
+    );
 
-  return data?.available;            // boolean
-};
-const returnCalRef   = useRef<Calendar>(null);
-const returnTimeRef  = useRef<SelectProps<string> | null>(null);
+    return data?.available; // boolean
+  };
+  const returnCalRef = useRef<Calendar>(null);
+  const returnTimeRef = useRef<SelectProps<string> | null>(null);
 
-/* whenever pickup-date or pickup-time changes, open the next control */
-// useEffect(() => {
-//   if (editDate1) {
-//     // slight delay so PrimeReact finishes its own close animation first
-//     setTimeout(() => returnCalRef.current?.show?.(), 0);
-//   }
-// }, [editDate1]);
+  /* whenever pickup-date or pickup-time changes, open the next control */
+  // useEffect(() => {
+  //   if (editDate1) {
+  //     // slight delay so PrimeReact finishes its own close animation first
+  //     setTimeout(() => returnCalRef.current?.show?.(), 0);
+  //   }
+  // }, [editDate1]);
 
-useEffect(() => {
-  if (editPickup) {
-    setTimeout(() => returnTimeRef.current?.focus?.(), 0);
-  }
-}, [editPickup]);
+  useEffect(() => {
+    if (editPickup) {
+      setTimeout(() => returnTimeRef.current?.focus?.(), 0);
+    }
+  }, [editPickup]);
 
   useEffect(() => {
     if (isAuthenticated && client) {
@@ -120,81 +131,77 @@ useEffect(() => {
     }
   }, [isAuthenticated, client, setReservationData]);
 
-   useEffect(() => {
+  useEffect(() => {
     if (!reservationData.country) {
       setReservationData((prev) => ({
         ...prev,
-        country: country[0], 
+        country: country[0],
       }));
     }
   }, [reservationData.country, setReservationData]);
 
+  const validateFields = () => {
+    const errs: typeof errors = {};
+    const { firstName, lastName, email, country, termsAccepted } =
+      reservationData;
 
+    if (!firstName) errs.firstName = "Required";
+    if (!isAuthenticated && !lastName) errs.lastName = "Required";
+    if (!email) errs.email = "Required";
+    if (!country) errs.country = "Required";
 
-
-const validateFields = () => {
-  const errs: typeof errors = {};
-  const {
-    firstName, lastName, email, country, termsAccepted,
-  } = reservationData;
-
-  if (!firstName) errs.firstName = "Required";
-  if (!isAuthenticated && !lastName) errs.lastName = "Required";
-  if (!email) errs.email = "Required";
-  if (!country) errs.country = "Required";
-
-  // PHONE: 9 digits after +212 (Morocco)
-  const cc = "212";
-  const local = localDigitsAfterCC(reservationData.phoneNumber || "", cc);
-  if (!reservationData.phoneNumber) {
-    errs.phoneNumber = "Required";
-  } else if (local.length !== 9) {
-    errs.phoneNumber = "Must be 9 digits after +212";
-  }
-
-  if (!termsAccepted) errs.termsAccepted = "Required";
-
-  setErrors(errs);
-
-  // keep your existing toast UX
-  if (Object.keys(errs).length) {
-    const first = Object.keys(errs)[0];
-    const map: any = {
-      firstName: "Please enter your Driver's Name",
-      lastName: "Please enter your Driver's Surname",
-      email: "Please enter your Email",
-      country: "Please select your Country",
-      phoneNumber: "Phone must be 9 digits after +212",
-      termsAccepted: "You must accept the Terms & Conditions",
-    };
-    toast.error(map[first] || "Please fix the errors");
-    return false;
-  }
-  return true;
-};
-
-const handleConfirmAndPay = async () => {
-  if (!validateFields()) return;
-
-  if (paymentType === 'cash') {
-    try {
-      await createReservation(reservationData, client?.clientId || '');
-       toast.success("Booking confirmed! Pay cash on delivery.", {
-       autoClose: 2500,
-       onClose: () => {       
-         navigate(routes.bookingSuccess);  
-       },
-     });
-      // navigate(routes.bookingSuccess);
-    } catch (err: any) {
-      toast.error(
-        err.response?.data?.message || 'Failed to create reservation'
-      );
+    // PHONE: 9 digits after +212 (Morocco)
+    const cc = "212";
+    const local = localDigitsAfterCC(reservationData.phoneNumber || "", cc);
+    if (!reservationData.phoneNumber) {
+      errs.phoneNumber = "Required";
+    } else if (local.length !== 9) {
+      errs.phoneNumber = translations.bookingDetails.validationMessages.phoneRequired;
     }
-  } else {
-    navigate(routes.bookingPayment);
-  }
-};
+
+    if (!termsAccepted) errs.termsAccepted = "Required";
+
+    setErrors(errs);
+
+    // keep your existing toast UX
+    if (Object.keys(errs).length) {
+      const first = Object.keys(errs)[0];
+      const map: any = {
+        firstName: translations.bookingDetails.validationMessages.driverNameRequired,
+        lastName: translations.bookingDetails.validationMessages.driverSurnameRequired,
+        email: translations.bookingDetails.validationMessages.emailRequired,
+        country: translations.bookingDetails.validationMessages.countryRequired,
+        phoneNumber:translations.bookingDetails.validationMessages.phoneRequired,
+        termsAccepted: translations.bookingDetails.validationMessages.termsRequired,
+      };
+      toast.error(map[first] || translations.bookingDetails.validationMessages.fixErrors);
+      return false;
+    }
+    return true;
+  };
+
+  const handleConfirmAndPay = async () => {
+    if (!validateFields()) return;
+
+    if (paymentType === "cash") {
+      try {
+        await createReservation(reservationData, client?.clientId || "");
+        toast.success(translations.bookingDetails.toastMessages.bookingConfirmed, {
+          autoClose: 2500,
+          onClose: () => {
+            navigate(routes.bookingSuccess);
+          },
+        });
+        // navigate(routes.bookingSuccess);
+      } catch (err: any) {
+        toast.error(
+          err.response?.data?.message || translations.bookingDetails.toastMessages.reservationFailed
+        );
+      }
+    } else {
+      navigate(routes.bookingPayment);
+    }
+  };
 
   const handleFirstNameChange = (value: string) => {
     setReservationData((prevData) => ({ ...prevData, firstName: value }));
@@ -251,38 +258,41 @@ const handleConfirmAndPay = async () => {
   console.log("final reservation data ", reservationData);
 
   const country = [
-    { name: "Morocco", code: "MA" },
-    { name: "France", code: "FR" },
-    { name: "Spain", code: "ES" },
+    { name: translations.bookingDetails.countries.morocco, code: "MA" },
+    { name: translations.bookingDetails.countries.france, code: "FR" },
+    { name: translations.bookingDetails.countries.spain, code: "ES" },
   ];
 
   // const handleLoginRedirect = () => {
   //   navigate("/authentication/login", { state: { from: location.pathname } });
   // };
-const createReservation = async (data: typeof reservationData, clientId = '') => {
-  const fd = new FormData();
-  fd.append('car', data.car._id);
-  fd.append('client', clientId);
-  fd.append('rentalType', data.rentalType);
-  fd.append('sameReturnLocation', String(data.sameReturnLocation));
-  fd.append('startDate', data.startDate.toISOString());
-  fd.append('returnDate', data.returnDate.toISOString());
-  fd.append('totalPrice', String(data.totalPrice));
-  fd.append('deliveryLocation', data.deliveryLocation || '');
-  fd.append('returnLocation', data.returnLocation || '');
-  fd.append('pickupTime', data.pickupTime || '');
-  fd.append('returnTime', data.returnTime || '');
-  fd.append('firstName', data.firstName || '');
-  fd.append('lastName', data.lastName || '');
-  fd.append('country', data.country?.name || '');
-  fd.append('city', data.city || '');
-  fd.append('email', data.email || '');
-  fd.append('phoneNumber', data.phoneNumber || '');
-  fd.append('termsAccepted', String(data.termsAccepted));
+  const createReservation = async (
+    data: typeof reservationData,
+    clientId = ""
+  ) => {
+    const fd = new FormData();
+    fd.append("car", data.car._id);
+    fd.append("client", clientId);
+    fd.append("rentalType", data.rentalType);
+    fd.append("sameReturnLocation", String(data.sameReturnLocation));
+    fd.append("startDate", data.startDate.toISOString());
+    fd.append("returnDate", data.returnDate.toISOString());
+    fd.append("totalPrice", String(data.totalPrice));
+    fd.append("deliveryLocation", data.deliveryLocation || "");
+    fd.append("returnLocation", data.returnLocation || "");
+    fd.append("pickupTime", data.pickupTime || "");
+    fd.append("returnTime", data.returnTime || "");
+    fd.append("firstName", data.firstName || "");
+    fd.append("lastName", data.lastName || "");
+    fd.append("country", data.country?.name || "");
+    fd.append("city", data.city || "");
+    fd.append("email", data.email || "");
+    fd.append("phoneNumber", data.phoneNumber || "");
+    fd.append("termsAccepted", String(data.termsAccepted));
 
-  // do NOT set Content-Type – axios adds the multipart boundary for you
-  return axios.post(`${BASE_URL}/api/reservations`, fd);
-};
+    // do NOT set Content-Type – axios adds the multipart boundary for you
+    return axios.post(`${BASE_URL}/api/reservations`, fd);
+  };
 
   return (
     <div>
@@ -347,236 +357,316 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                 <div className="booking-sidebar">
                   <div className="booking-sidebar-card">
                     <div className="booking-sidebar-head">
-                      <h5>Car Details</h5>
+                      <h5>{translations.bookingDetails.carDetails.title}</h5>
                     </div>
                     <div className="booking-sidebar-body">
                       {/* ───── booking-car-detail – revamped layout ───── */}
-                    <div
-                      className="booking-car-detail"
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        textAlign: "center",
-                        gap: 8,
-                      }}
-                    >
-                      {/* name & city */}
-                      <div>
-                        <h4 style={{ margin: 0 }}>{reservationData.car.name}</h4>
-                        <p style={{ margin: "2px 0 0", fontSize: 14, color: "#666" }}>
-                          {reservationData.car.city}
-                        </p>
-                      </div>
-
-                      {/* full-width image */}
-                      <span
+                      <div
+                        className="booking-car-detail"
                         style={{
-                          width: "100%",
-                          maxWidth: 340,            // optional hard cap; remove if not needed
-                          aspectRatio: "4 / 3",     // keeps nice proportions
-                          borderRadius: 10,
-                          overflow: "hidden",
-                          // boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
-                          position: "relative",
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          textAlign: "center",
+                          gap: 8,
                         }}
                       >
-                        {reservationData.car.images?.length ? (
-                          <Link
-                            to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
-                            style={{ display: "block", position: "absolute", inset: 0 }}
-                          >
-                            <img
-                              src={`${BASE_URL}/api${reservationData.car.images[0]}`}
-                              alt={reservationData.car.name}
-                              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                            />
-                          </Link>
-                        ) : (
-                          <div
+                        {/* name & city */}
+                        <div>
+                          <h4 style={{ margin: 0 }}>
+                            {reservationData.car.name}
+                          </h4>
+                          <p
                             style={{
-                              width: "100%",
-                              height: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              background: "#f7f7f7",
-                              color: "#999",
-                              fontSize: 13,
+                              margin: "2px 0 0",
+                              fontSize: 14,
+                              color: "#666",
                             }}
                           >
-                            No Image
-                          </div>
-                        )}
-                      </span>
+                            {reservationData.car.city}
+                          </p>
+                        </div>
 
-                      {/* green “View Car Details” button */}
-                      <Link
-                        to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
-                        className="btn"
-                        style={{
-                          marginTop: 6,
-                          backgroundColor: "#176539",
-                          borderColor: "#176539",
-                          color: "#fff",
-                          padding: "6px 18px",
-                          fontWeight: 600,
-                          fontSize: 14,
-                          borderRadius: 6,
-                        }}
-                      >
-                        View Car Details
-                      </Link>
-                    </div>
+                        {/* full-width image */}
+                        <span
+                          style={{
+                            width: "100%",
+                            maxWidth: 340, // optional hard cap; remove if not needed
+                            aspectRatio: "4 / 3", // keeps nice proportions
+                            borderRadius: 10,
+                            overflow: "hidden",
+                            // boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
+                            position: "relative",
+                          }}
+                        >
+                          {reservationData.car.images?.length ? (
+                            <Link
+                              to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
+                              style={{
+                                display: "block",
+                                position: "absolute",
+                                inset: 0,
+                              }}
+                            >
+                              <img
+                                src={`${BASE_URL}/api${reservationData.car.images[0]}`}
+                                alt={reservationData.car.name}
+                                style={{
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "cover",
+                                }}
+                              />
+                            </Link>
+                          ) : (
+                            <div
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                background: "#f7f7f7",
+                                color: "#999",
+                                fontSize: 13,
+                              }}
+                            >
+                              {translations.bookingDetails.noImage}
+                            </div>
+                          )}
+                        </span>
+
+                        {/* green “View Car Details” button */}
+                        <Link
+                          to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
+                          className="btn"
+                          style={{
+                            marginTop: 6,
+                            backgroundColor: "#176539",
+                            borderColor: "#176539",
+                            color: "#fff",
+                            padding: "6px 18px",
+                            fontWeight: 600,
+                            fontSize: 14,
+                            borderRadius: 6,
+                          }}
+                        >
+                          {translations.bookingDetails.carDetails.title}
+                        </Link>
+                      </div>
 
                       <div className="booking-vehicle-rates">
                         <ul>
                           <li className="total-rate">
-                            <h6>Subtotal</h6>
-                            <h5>{reservationData.totalPrice} MAD</h5>
+                            <h6>
+                              {translations.bookingDetails.carDetails.subtotal}
+                            </h6>
+                            <h5>{reservationData.totalPrice.toFixed(2)} MAD</h5>
                           </li>
                         </ul>
                       </div>
                     </div>
                   </div>
-                 {/* ───── Location & Time card – new look ───── */}
-<div
-  style={{
-    border: "1px solid #e6e6e6",
-    borderRadius: 10,
-    padding: 18,
-    marginTop: 24,
-    boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
-  }}
->
-  {/* card header */}
-  <div
-    style={{
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 14,
-    }}
-  >
-    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <i
-        className="bx bx-map-pin"
-        style={{ fontSize: 20, color: "#176539" }}
-      />
-      <h5 style={{ margin: 0 }}>Location&nbsp;&amp;&nbsp;Time</h5>
-    </div>
+                  {/* ───── Location & Time card – new look ───── */}
+                  <div
+                    style={{
+                      border: "1px solid #e6e6e6",
+                      borderRadius: 10,
+                      padding: 18,
+                      marginTop: 24,
+                      boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
+                    }}
+                  >
+                    {/* card header */}
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        marginBottom: 14,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                        }}
+                      >
+                        <i
+                          className="bx bx-map-pin"
+                          style={{ fontSize: 20, color: "#176539" }}
+                        />
+                        <h5 style={{ margin: 0 }}>
+                          {translations.bookingDetails.locationTimeCard.title}
+                        </h5>
+                      </div>
 
-  <button
-  type="button"
-  onClick={openEditModal}
-  className="d-flex align-items-center p-0"   /* - removed btn-link */
-  style={{
-    fontWeight: 600,
-    color: "#176539",
-    border: "none",
-    background: "transparent",   // keeps it flat
-    boxShadow: "none",
-    outline: "none"              // optional: also removes focus ring
-  }}
->
-  <i className="bx bx-edit-alt" />
-  Edit
-</button>
+                      <button
+                        type="button"
+                        onClick={openEditModal}
+                        className="d-flex align-items-center p-0" /* - removed btn-link */
+                        style={{
+                          fontWeight: 600,
+                          color: "#176539",
+                          border: "none",
+                          background: "transparent", // keeps it flat
+                          boxShadow: "none",
+                          outline: "none", // optional: also removes focus ring
+                        }}
+                      >
+                        <i className="bx bx-edit-alt" />
+                        {translations.bookingDetails.locationTimeCard.edit}
+                      </button>
+                    </div>
 
-  </div>
+                    {/* card body */}
+                    <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                      {/* rental type badge */}
+                      <li
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          marginBottom: 12,
+                        }}
+                      >
+                        <span style={{ fontWeight: 600 }}>
+                          {
+                            translations.bookingDetails.locationTimeCard
+                              .rentalType
+                          }
+                        </span>
+                        <span
+                          style={{
+                            padding: "2px 10px",
+                            fontSize: 13,
+                            borderRadius: 20,
+                            backgroundColor: "#f0f7f3",
+                            color: "#176539",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {reservationData.rentalType === "delivery"
+                            ? translations.bookingDetails.locationTimeCard
+                                .delivery
+                            : translations.bookingDetails.locationTimeCard
+                                .selfPickup}
+                        </span>
+                      </li>
 
-  {/* card body */}
-  <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-    {/* rental type badge */}
-    <li
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 12,
-      }}
-    >
-      <span style={{ fontWeight: 600 }}>Rental Type</span>
-      <span
-        style={{
-          padding: "2px 10px",
-          fontSize: 13,
-          borderRadius: 20,
-          backgroundColor: "#f0f7f3",
-          color: "#176539",
-          fontWeight: 600,
-        }}
-      >
-        {reservationData.rentalType === "delivery" ? "Delivery" : "Self Pickup"}
-      </span>
-    </li>
+                      {/* dynamic location/time rows */}
+                      {reservationData.rentalType === "delivery" ? (
+                        <>
+                          {/* Delivery */}
+                          <li style={{ marginBottom: 10 }}>
+                            <h6
+                              style={{
+                                margin: 0,
+                                fontSize: 14,
+                                fontWeight: 600,
+                              }}
+                            >
+                              {
+                                translations.bookingDetails.locationTimeCard
+                                  .deliveryLocationTime
+                              }
+                            </h6>
+                            <p style={{ margin: "2px 0 0" }}>
+                              {reservationData.deliveryLocation}
+                            </p>
+                            <p
+                              style={{ margin: 0, fontSize: 13, color: "#666" }}
+                            >
+                              {reservationData.startDate?.toLocaleDateString()}{" "}
+                              — {reservationData.pickupTime || "Time not set"}
+                            </p>
+                          </li>
 
-    {/* dynamic location/time rows */}
-    {reservationData.rentalType === "delivery" ? (
-      <>
-        {/* Delivery */}
-        <li style={{ marginBottom: 10 }}>
-          <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
-            Delivery Location&nbsp;&amp;&nbsp;Time
-          </h6>
-          <p style={{ margin: "2px 0 0" }}>{reservationData.deliveryLocation}</p>
-          <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
-            {reservationData.startDate?.toLocaleDateString()} —{" "}
-            {reservationData.pickupTime || "Time not set"}
-          </p>
-        </li>
+                          {/* Return */}
+                          <li>
+                            <h6
+                              style={{
+                                margin: 0,
+                                fontSize: 14,
+                                fontWeight: 600,
+                              }}
+                            >
+                              {
+                                translations.bookingDetails.locationTimeCard
+                                  .returnLocationTime
+                              }
+                            </h6>
+                            <p style={{ margin: "2px 0 0" }}>
+                              {reservationData.sameReturnLocation
+                                ? reservationData.deliveryLocation
+                                : reservationData.returnLocation}
+                            </p>
+                            <p
+                              style={{ margin: 0, fontSize: 13, color: "#666" }}
+                            >
+                              {reservationData.returnDate?.toLocaleDateString()}{" "}
+                              — {reservationData.returnTime || "Time not set"}
+                            </p>
+                          </li>
+                        </>
+                      ) : (
+                        <>
+                          {/* Pickup */}
+                          <li style={{ marginBottom: 10 }}>
+                            <h6
+                              style={{
+                                margin: 0,
+                                fontSize: 14,
+                                fontWeight: 600,
+                              }}
+                            >
+                              {
+                                translations.bookingDetails.locationTimeCard
+                                  .pickupLocationTime
+                              }
+                            </h6>
+                            <p style={{ margin: "2px 0 0" }}>
+                              {reservationData.car.location}
+                            </p>
+                            <p
+                              style={{ margin: 0, fontSize: 13, color: "#666" }}
+                            >
+                              {reservationData.startDate?.toLocaleDateString()}{" "}
+                              — {reservationData.pickupTime || "Time not set"}
+                            </p>
+                          </li>
 
-        {/* Return */}
-        <li>
-          <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
-            Return Location&nbsp;&amp;&nbsp;Time
-          </h6>
-          <p style={{ margin: "2px 0 0" }}>
-            {reservationData.sameReturnLocation
-              ? reservationData.deliveryLocation
-              : reservationData.returnLocation}
-          </p>
-          <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
-            {reservationData.returnDate?.toLocaleDateString()} —{" "}
-            {reservationData.returnTime || "Time not set"}
-          </p>
-        </li>
-      </>
-    ) : (
-      <>
-        {/* Pickup */}
-        <li style={{ marginBottom: 10 }}>
-          <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
-            Pickup Location&nbsp;&amp;&nbsp;Time
-          </h6>
-          <p style={{ margin: "2px 0 0" }}>{reservationData.car.location}</p>
-          <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
-            {reservationData.startDate?.toLocaleDateString()} —{" "}
-            {reservationData.startTime || "Time not set"}
-          </p>
-        </li>
-
-        {/* Return */}
-        <li>
-          <h6 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
-            Return Location&nbsp;&amp;&nbsp;Time
-          </h6>
-          <p style={{ margin: "2px 0 0" }}>
-            {reservationData.sameReturnLocation
-              ? reservationData.car.location
-              : reservationData.returnLocation}
-          </p>
-          <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
-            {reservationData.returnDate?.toLocaleDateString()} —{" "}
-            {reservationData.returnTime || "Time not set"}
-          </p>
-        </li>
-      </>
-    )}
-  </ul>
-</div>
-
-                 
+                          {/* Return */}
+                          <li>
+                            <h6
+                              style={{
+                                margin: 0,
+                                fontSize: 14,
+                                fontWeight: 600,
+                              }}
+                            >
+                              {
+                                translations.bookingDetails.locationTimeCard
+                                  .returnLocationTime
+                              }
+                            </h6>
+                            <p style={{ margin: "2px 0 0" }}>
+                              {reservationData.sameReturnLocation
+                                ? reservationData.car.location
+                                : reservationData.returnLocation}
+                            </p>
+                            <p
+                              style={{ margin: 0, fontSize: 13, color: "#666" }}
+                            >
+                              {reservationData.returnDate?.toLocaleDateString()}{" "}
+                              — {reservationData.returnTime || "Time not set"}
+                            </p>
+                          </li>
+                        </>
+                      )}
+                    </ul>
+                  </div>
                 </div>
               </div>
               <div className="col-lg-8">
@@ -587,21 +677,23 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                       <div className="booking-info-head justify-content-between">
                         <div className="d-flex align-items-center">
                           <span
-                          style={{
-                            display: 'inline-flex',      // keeps icon centred
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: 32,                   // match your design
-                            height: 32,
-                            borderRadius: 6,             // keep the rounded square
-                            backgroundColor: '#176539',  // ✅ green background
-                            color: '#fff'                // white icon stroke for contrast
-                          }}
-                        >
-                          <i className="bx bx-add-to-queue" />
-                        </span>
+                            style={{
+                              display: "inline-flex", // keeps icon centred
+                              alignItems: "center",
+                              justifyContent: "center",
+                              width: 32, // match your design
+                              height: 32,
+                              borderRadius: 6, // keep the rounded square
+                              backgroundColor: "#176539", // ✅ green background
+                              color: "#fff", // white icon stroke for contrast
+                            }}
+                          >
+                            <i className="bx bx-add-to-queue" />
+                          </span>
 
-                          <h5>Billing Info</h5>
+                          <h5>
+                            {translations.bookingDetails.billingInfo.title}
+                          </h5>
                         </div>
                         {/* {!isAuthenticated || !client ? (
                           <div className="d-flex align-items-center">
@@ -622,141 +714,187 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                           <div className="col-md-4">
                             <div className="input-block">
                               <label className="form-label">
-                                Driver&apos;s First Name{" "}
+                                {
+                                  translations.bookingDetails.billingInfo
+                                    .driverFirstName
+                                }{" "}
                                 <span className="text-danger"> *</span>
                               </label>
                               <input
-  type="text"
-  className={`form-control ${touched.firstName && errors.firstName ? "is-invalid" : ""}`}
-  placeholder="Enter Name"
-  value={reservationData.firstName}
-  onChange={(e) => handleFirstNameChange(e.target.value)}
-  onBlur={() => setTouched(t => ({ ...t, firstName: true }))}  // ADD
-  required
-/>
-{touched.firstName && errors.firstName && (
-  <div className="invalid-feedback d-block">{errors.firstName}</div>
-)}
+                                type="text"
+                                className={`form-control ${touched.firstName && errors.firstName ? "is-invalid" : ""}`}
+                                placeholder={translations.bookingDetails.placeholders.enterName}
+                                value={reservationData.firstName}
+                                onChange={(e) =>
+                                  handleFirstNameChange(e.target.value)
+                                }
+                                onBlur={() =>
+                                  setTouched((t) => ({ ...t, firstName: true }))
+                                } // ADD
+                                required
+                              />
+                              {touched.firstName && errors.firstName && (
+                                <div className="invalid-feedback d-block">
+                                  {errors.firstName}
+                                </div>
+                              )}
                             </div>
                           </div>
                           {/* Driver's Surname */}
                           <div className="col-md-4">
                             <div className="input-block">
                               <label className="form-label">
-                                Driver&apos;s Last Name{" "}
+                                {
+                                  translations.bookingDetails.billingInfo
+                                    .driverLastName
+                                }{" "}
                                 <span className="text-danger"> *</span>
                               </label>
-                             <input
-  type="text"
-  className={`form-control ${touched.lastName && errors.lastName ? "is-invalid" : ""}`}
-  placeholder="Enter last name"
-  value={reservationData.lastName}
-  onChange={(e) => handleLastNameChange(e.target.value)}
-  onBlur={() => setTouched(t => ({ ...t, lastName: true }))}
-/>
-{touched.lastName && errors.lastName && (
-  <div className="invalid-feedback d-block">{errors.lastName}</div>
-)}
-
+                              <input
+                                type="text"
+                                className={`form-control ${touched.lastName && errors.lastName ? "is-invalid" : ""}`}
+                                placeholder={translations.bookingDetails.placeholders.enterLastName}
+                                value={reservationData.lastName}
+                                onChange={(e) =>
+                                  handleLastNameChange(e.target.value)
+                                }
+                                onBlur={() =>
+                                  setTouched((t) => ({ ...t, lastName: true }))
+                                }
+                              />
+                              {touched.lastName && errors.lastName && (
+                                <div className="invalid-feedback d-block">
+                                  {errors.lastName}
+                                </div>
+                              )}
                             </div>
                           </div>
-                       
+
                           {/* Contact Phone Number */}
-                         <div className="col-md-4">
-                          <div className="input-block">
-                            <label className="form-label">
-                              Contact phone number <span className="text-danger">*</span>
-                            </label>
+                          <div className="col-md-4">
+                            <div className="input-block">
+                              <label className="form-label">
+                                {
+                                  translations.bookingDetails.billingInfo
+                                    .contactPhone
+                                }{" "}
+                                <span className="text-danger">*</span>
+                              </label>
 
-                            {/* wrap in input-group so BS classes do the heavy lifting */}
-                {/* unified phone field */}
-                        <div className="input-group" style={{ maxWidth: 300 }}>
-  <PhoneInput
-    country="ma"
-    enableSearch
-    value={reservationData.phoneNumber}
-    // Hard-enforce 9 digits after +212
-    onChange={(val) => {
-      const cc = "212";
-      const d = digitsOnly(val);
-      let local = d.startsWith(cc) ? d.slice(cc.length) : d;
-      local = local.slice(0, 9);                 // cap at 9
-      const next = cc + local;
-      handlePhoneNumberChange(next);
-    }}
-    onBlur={() => setTouched(t => ({ ...t, phoneNumber: true }))}   // show inline error after first blur
-    // styles (kept from your code)
-    buttonStyle={{
-      width: 44,
-      border: '1px solid #000',
-      borderRight: 0,
-      borderRadius: '6px 0 0 6px',
-      background: '#fff',
-      padding: '0 6px',
-      height: 40,
-    }}
-    inputStyle={{
-      border: '1px solid #000',
-      borderRadius: '0 6px 6px 0',
-      height: 40,
-      fontSize: 13,
-      width: '100%',
-      paddingLeft: 52,
-      boxSizing: 'border-box',
-    }}
-    containerStyle={{ width: '100%' }}
-    placeholder="06 12 34 56 78"
-  />
-</div>
-{touched.phoneNumber && errors.phoneNumber && (
-  <div className="invalid-feedback d-block">{errors.phoneNumber}</div>
-)}
-
-
+                              {/* wrap in input-group so BS classes do the heavy lifting */}
+                              {/* unified phone field */}
+                              <div
+                                className="input-group"
+                                style={{ maxWidth: 300 }}
+                              >
+                                <PhoneInput
+                                  country="ma"
+                                  enableSearch
+                                  value={reservationData.phoneNumber}
+                                  // Hard-enforce 9 digits after +212
+                                  onChange={(val) => {
+                                    const cc = "212";
+                                    const d = digitsOnly(val);
+                                    let local = d.startsWith(cc)
+                                      ? d.slice(cc.length)
+                                      : d;
+                                    local = local.slice(0, 9); // cap at 9
+                                    const next = cc + local;
+                                    handlePhoneNumberChange(next);
+                                  }}
+                                  onBlur={() =>
+                                    setTouched((t) => ({
+                                      ...t,
+                                      phoneNumber: true,
+                                    }))
+                                  } // show inline error after first blur
+                                  // styles (kept from your code)
+                                  buttonStyle={{
+                                    width: 44,
+                                    border: "1px solid #000",
+                                    borderRight: 0,
+                                    borderRadius: "6px 0 0 6px",
+                                    background: "#fff",
+                                    padding: "0 6px",
+                                    height: 40,
+                                  }}
+                                  inputStyle={{
+                                    border: "1px solid #000",
+                                    borderRadius: "0 6px 6px 0",
+                                    height: 40,
+                                    fontSize: 13,
+                                    width: "100%",
+                                    paddingLeft: 52,
+                                    boxSizing: "border-box",
+                                  }}
+                                  containerStyle={{ width: "100%" }}
+                                  placeholder="06 12 34 56 78"
+                                />
+                              </div>
+                              {touched.phoneNumber && errors.phoneNumber && (
+                                <div className="invalid-feedback d-block">
+                                  {errors.phoneNumber}
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        </div>
 
                           {/* Email  */}
                           <div className="col-md-4">
                             <div className="input-block">
                               <label className="form-label">
-                                Email <span className="text-danger"> *</span>
+                                {translations.bookingDetails.billingInfo.email}{" "}
+                                <span className="text-danger"> *</span>
                               </label>
-     <input
-  type="email"
-  required
-  pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
-  className={`form-control ${touched.email && errors.email ? "is-invalid" : ""}`}
-  placeholder="you@example.com"
-  value={reservationData.email}
-  onChange={e => handleEmailChange(e.target.value)}
-  onBlur={() => setTouched(t => ({ ...t, email: true }))}
-/>
-{touched.email && errors.email && (
-  <div className="invalid-feedback d-block">{errors.email}</div>
-)}
+                              <input
+                                type="email"
+                                required
+                                pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+                                className={`form-control ${touched.email && errors.email ? "is-invalid" : ""}`}
+                                placeholder={translations.bookingDetails.placeholders.enterEmail}
+                                value={reservationData.email}
+                                onChange={(e) =>
+                                  handleEmailChange(e.target.value)
+                                }
+                                onBlur={() =>
+                                  setTouched((t) => ({ ...t, email: true }))
+                                }
+                              />
+                              {touched.email && errors.email && (
+                                <div className="invalid-feedback d-block">
+                                  {errors.email}
+                                </div>
+                              )}
                             </div>
                           </div>
                           {/* Country */}
                           <div className="col-md-4">
                             <div className="input-block">
                               <label className="form-label">
-                                Country <span className="text-danger"> *</span>
+                                {
+                                  translations.bookingDetails.billingInfo
+                                    .country
+                                }{" "}
+                                <span className="text-danger"> *</span>
                               </label>
-                             <Dropdown
-  value={reservationData.country}
-  onChange={(e) => {
-    handleCountryChange(e.value);
-  }}
-  onBlur={() => setTouched(t => ({ ...t, country: true }))}   // ADD
-  options={country}
-  optionLabel="name"
-  placeholder="Select Country"
-  className={`w-100 ${touched.country && errors.country ? "p-invalid" : ""}`}
-/>
-{touched.country && errors.country && (
-  <div className="invalid-feedback d-block">{errors.country}</div>
-)}
+                              <Dropdown
+                                value={reservationData.country}
+                                onChange={(e) => {
+                                  handleCountryChange(e.value);
+                                }}
+                                onBlur={() =>
+                                  setTouched((t) => ({ ...t, country: true }))
+                                } // ADD
+                                options={country}
+                                optionLabel="name"
+                                placeholder={translations.bookingDetails.placeholders.selectCountry}
+                                className={`w-100 ${touched.country && errors.country ? "p-invalid" : ""}`}
+                              />
+                              {touched.country && errors.country && (
+                                <div className="invalid-feedback d-block">
+                                  {errors.country}
+                                </div>
+                              )}
                             </div>
                           </div>
                           {/* Terms and Conditions */}
@@ -764,29 +902,41 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                             <div className="input-block">
                               <label className="custom_check d-inline-flex location-check m-0">
                                 <span>
-                                  I have read and accept the{" "}
+                                   {translations.bookingDetails.billingInfo.termsAndConditions}{" "}
                                   <Link to="#" className="text-primary">
-                                    General Terms and Conditions
+                                     {translations.bookingDetails.billingInfo.generalTerms}
                                   </Link>{" "}
-                                  for Vehicle Rental and the{" "}
+                                   {translations.bookingDetails.billingInfo.forVehicleRental}{" "}
                                   <Link to="#" className="text-primary">
-                                    Privacy Policy
+                                    {translations.bookingDetails.billingInfo.privacyPolicy}
                                   </Link>
                                   .
                                 </span>
-                             <input
-  type="checkbox"
-  name="termsAccepted"
-  checked={reservationData.termsAccepted}
-  onChange={(e) => {
-    handleTermsAcceptedChange(e.target.checked);
-    if (!touched.termsAccepted) setTouched(t => ({ ...t, termsAccepted: true }));
-  }}
-  onBlur={() => setTouched(t => ({ ...t, termsAccepted: true }))}
-/>
-{touched.termsAccepted && errors.termsAccepted && (
-  <div className="invalid-feedback d-block">{errors.termsAccepted}</div>
-)}
+                                <input
+                                  type="checkbox"
+                                  name="termsAccepted"
+                                  checked={reservationData.termsAccepted}
+                                  onChange={(e) => {
+                                    handleTermsAcceptedChange(e.target.checked);
+                                    if (!touched.termsAccepted)
+                                      setTouched((t) => ({
+                                        ...t,
+                                        termsAccepted: true,
+                                      }));
+                                  }}
+                                  onBlur={() =>
+                                    setTouched((t) => ({
+                                      ...t,
+                                      termsAccepted: true,
+                                    }))
+                                  }
+                                />
+                                {touched.termsAccepted &&
+                                  errors.termsAccepted && (
+                                    <div className="invalid-feedback d-block">
+                                      {errors.termsAccepted}
+                                    </div>
+                                  )}
 
                                 <span className="checkmark" />
                               </label>
@@ -797,11 +947,10 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                             <div className="input-block">
                               <label className="custom_check d-inline-flex location-check m-0">
                                 <span>
-                                  Yes, I give my consent to receive information
-                                  and personalized offers from{" "}
-                                  <strong>CARDND</strong>. View our{" "}
+                                {translations.bookingDetails.billingInfo.privacyConsent}{" "}
+                                  <strong>CARDND</strong>. {translations.bookingDetails.billingInfo.viewPrivacyPolicy}{" "}
                                   <Link to="#" className="text-primary">
-                                    Privacy Policy
+                                      {translations.bookingDetails.billingInfo.privacyPolicy}
                                   </Link>
                                   .
                                 </span>
@@ -828,20 +977,20 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                       <div className="booking-info-head justify-content-between">
                         <div className="d-flex align-items-center">
                           <span
-                          style={{
-                            display: 'inline-flex',      // keeps icon centred
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: 32,                   // match your design
-                            height: 32,
-                            borderRadius: 6,             // keep the rounded square
-                            backgroundColor: '#176539',  // ✅ green background
-                            color: '#fff'                // white icon stroke for contrast
-                          }}
+                            style={{
+                              display: "inline-flex", // keeps icon centred
+                              alignItems: "center",
+                              justifyContent: "center",
+                              width: 32, // match your design
+                              height: 32,
+                              borderRadius: 6, // keep the rounded square
+                              backgroundColor: "#176539", // ✅ green background
+                              color: "#fff", // white icon stroke for contrast
+                            }}
                           >
                             <i className="bx bx-dollar-circle" />
                           </span>
-                          <h5>Select type of payment</h5>
+                          <h5>{translations.bookingDetails.paymentType.title}</h5>
                         </div>
                       </div>
                       <div className="payment-method-types">
@@ -865,7 +1014,9 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                               }
                             `}</style>
 
-                            <label className={`payment_custom_check ${cardDisabled ? 'disabled' : ''}`}>
+                            <label
+                              className={`payment_custom_check ${cardDisabled ? "disabled" : ""}`}
+                            >
                               <input
                                 type="radio"
                                 name="paymentType"
@@ -873,9 +1024,12 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                                 disabled={cardDisabled}
                                 checked={paymentType === "card"}
                                 onChange={() => {
-                                  if (cardDisabled) return;    // safety guard
-                                  setPaymentType('card');
-                                  setReservationData(d => ({ ...d, paymentMethod: 'online_payment' }));
+                                  if (cardDisabled) return; // safety guard
+                                  setPaymentType("card");
+                                  setReservationData((d) => ({
+                                    ...d,
+                                    paymentMethod: "online_payment",
+                                  }));
                                 }}
                               />
 
@@ -883,7 +1037,9 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                                 <div className="checked-title">
                                   <i className="bx bx-credit-card payment-icon"></i>
                                   <div className="payment-content">
-                                    <h6 className="payment-label">Credit or debit card</h6>
+                                    <h6 className="payment-label">
+                                      {translations.bookingDetails.paymentType.creditCard}
+                                    </h6>
                                     <div className="payment-logos">
                                       <ImageWithBasePath
                                         src="assets/img/icons/wallet-01.svg"
@@ -901,7 +1057,9 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                               </div>
                             </label>
 
-                            {cardDisabled && <p className="coming-soon">Coming Soon</p>}
+                            {cardDisabled && (
+                              <p className="coming-soon">{translations.bookingDetails.paymentType.comingSoon}</p>
+                            )}
                           </li>
 
                           <li>
@@ -912,16 +1070,19 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                                 value="cash"
                                 checked={paymentType === "cash"}
                                 onChange={() => {
-                                setPaymentType('cash');
-                                setReservationData(d => ({ ...d, paymentMethod: 'cash_on_delivery' }));
-                              }}
+                                  setPaymentType("cash");
+                                  setReservationData((d) => ({
+                                    ...d,
+                                    paymentMethod: "cash_on_delivery",
+                                  }));
+                                }}
                               />
                               <div className="payment_checkmark">
                                 <div className="checked-title">
                                   <i className="bx bx-money payment-icon"></i>
                                   <div className="payment-content">
                                     <h6 className="payment-label">
-                                      Cash on Delivery
+                                     {translations.bookingDetails.paymentType.cashOnDelivery}
                                     </h6>
                                   </div>
                                 </div>
@@ -935,12 +1096,10 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                             <i className="bx bx-error-alt notice-icon"></i>
                             <div className="notice-content">
                               <div className="notice-title">
-                                Important Notice (Cash on Delivery)
+                                {translations.bookingDetails.cashNotice.title}
                               </div>
                               <p className="notice-text">
-                                Cash bookings are not secured — agencies may
-                                cancel if someone pays online first. Confirm
-                                instantly by paying online.
+                                {translations.bookingDetails.cashNotice.description}
                               </p>
                             </div>
                           </div>
@@ -951,11 +1110,10 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                     {/* Navigation Buttons */}
                     <div className="booking-info-btns d-flex justify-content-end">
                       <Link
-                       to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
+                        to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
                         className="btn btn-secondary"
                       >
-                        
-                        Back to Car Details
+                      {translations.bookingDetails.navigation.backToCarDetails}
                       </Link>
                       <button
                         onClick={handleConfirmAndPay}
@@ -963,8 +1121,8 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
                         type="button"
                       >
                         {paymentType === "cash"
-                          ? "Confirm Booking"
-                          : "Continue Bookin"}
+                          ? translations.bookingDetails.navigation.confirmBooking
+                          : translations.bookingDetails.navigation.continueBooking}
                       </button>
                     </div>
                   </form>{" "}
@@ -975,160 +1133,160 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
         </div>
       </div>
       {/* ───── Location / Time edit modal ───── */}
-{editModalOpen && (
-  <div
-    className="modal fade show"
-    style={{ display: "block", background: "rgba(0,0,0,0.4)" }}
-  >
-    <div className="modal-dialog modal-lg modal-dialog-centered">
-      <div className="modal-content">
-        <div className="modal-header">
-          <h5 className="modal-title">Edit Location &amp; Time</h5>
-          <button
-            type="button"
-            className="btn-close"
-            onClick={closeEditModal}
-          />
-        </div>
+      {editModalOpen && (
+        <div
+          className="modal fade show"
+          style={{ display: "block", background: "rgba(0,0,0,0.4)" }}
+        >
+          <div className="modal-dialog modal-lg modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title"> {translations.bookingDetails.editModal.title}</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={closeEditModal}
+                />
+              </div>
 
-        <div className="modal-body">
-          {/* reuse your existing form layout (simplified) */}
-          <form
-            onSubmit={async e => {
-              e.preventDefault();
+              <div className="modal-body">
+                {/* reuse your existing form layout (simplified) */}
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
 
-              /* --- basic validation --- */
-              if (!editDate1 || !editDate2 || editDate1 > editDate2) return;
+                    /* --- basic validation --- */
+                    if (!editDate1 || !editDate2 || editDate1 > editDate2)
+                      return;
 
-                  const ok = await checkCarAvailability(
-                    editDate1,
-                    editDate2,
-                    editPickup || "12:00",
-                    editReturn || "12:00"
-                  );
-              
-                  if (!ok) {
-                   toast.error(
-                      "This car is not available for the selected dates. Please pick another range."
+                    const ok = await checkCarAvailability(
+                      editDate1,
+                      editDate2,
+                      editPickup || "12:00",
+                      editReturn || "12:00"
                     );
-                    return;                        // 🚫 stop – don’t update context / close modal
-                  }
 
-              /* days diff (+1 so same-day = 1) */
-              const days =
-                Math.ceil(
-                  (editDate2.getTime() - editDate1.getTime()) /
-                    86_400_000
-                ) + 1;
+                    if (!ok) {
+                      toast.error(
+                        translations.bookingDetails.toastMessages.carNotAvailable
+                      );
+                      return; // 🚫 stop – don’t update context / close modal
+                    }
 
-              /* update context */
-              setReservationData(prev => ({
-                ...prev,
-                startDate:  editDate1,
-                returnDate: editDate2,
-                pickupTime: editPickup,
-                returnTime: editReturn,
-                totalPrice: prev.car.pricePerDay * days,
-              }));
+                    /* days diff (+1 so same-day = 1) */
+                    const days =
+                      Math.ceil(
+                        (editDate2.getTime() - editDate1.getTime()) / 86_400_000
+                      ) + 1;
 
-              setEditModalOpen(false);
-            }}
-          >
-            {/* === dates & times === */}
-            <div className="row mb-3">
-              {/* Pick-up date */}
-              <div className="col-md-6">
-                <label className="form-label fw-semibold small">
-                  Pickup Date
-                </label>
-                  <Calendar
-                    value={editDate1}
-                      onChange={e => {
-    setEditDate1(e.value);
+                    /* update context */
+                    setReservationData((prev) => ({
+                      ...prev,
+                      startDate: editDate1,
+                      returnDate: editDate2,
+                      pickupTime: editPickup,
+                      returnTime: editReturn,
+                      totalPrice: prev.car.pricePerDay * days,
+                    }));
 
-    /* → only after the user picks a date … */
-    setTimeout(() => returnCalRef.current?.show?.(), 0);   // show next cal
-  }}
-                    minDate={new Date()}
-                    appendTo={document.body}              
-                    className="form-control"
-                    baseZIndex={1300}  
-                  />
-              </div>
-
-              {/* Return date */}
-              <div className="col-md-6">
-                <label className="form-label fw-semibold small">
-                  Return Date
-                </label>
-                <Calendar
-                  ref={returnCalRef}
-                  value={editDate2}
-                  onChange={e => setEditDate2(e.value)}
-                  minDate={editDate1 || new Date()}
-                  appendTo={document.body}          /* ✚ */
-                  className="form-control"
-                  style={{ width: "100%" }}
-                                     baseZIndex={1300}  
-
-
-                />
-              </div>
-
-              {/* Pick-up time */}
-              <div className="col-md-6 mt-3">
-                <label className="form-label fw-semibold small">
-                  Pickup Time
-                </label>
-                <Select
-                  options={timeOptions}
-                  value={timeOptions.find(o => o.value === editPickup)}
-                  onChange={o => setEditPickup(o!.value)}
-                  menuPortalTarget={document.body}
-                  menuPosition="fixed"
-                   styles={{                            /* ← NEW */
-                    menuPortal: base => ({ ...base, zIndex: 1060 })
+                    setEditModalOpen(false);
                   }}
-                />
-              </div>
+                >
+                  {/* === dates & times === */}
+                  <div className="row mb-3">
+                    {/* Pick-up date */}
+                    <div className="col-md-6">
+                      <label className="form-label fw-semibold small">
+                         {translations.bookingDetails.editModal.pickupDate}
+                      </label>
+                      <Calendar
+                        value={editDate1}
+                        onChange={(e) => {
+                          setEditDate1(e.value);
 
-              {/* Return time */}
-              <div className="col-md-6 mt-3">
-                <label className="form-label fw-semibold small">
-                  Return Time
-                </label>
-                <Select
-                  ref={returnTimeRef as any} 
-                  options={timeOptions}
-                  value={timeOptions.find(o => o.value === editReturn)}
-                  onChange={o => setEditReturn(o!.value)}
-                  menuPortalTarget={document.body}
-                  menuPosition="fixed"
-                   styles={{                            /* ← NEW */
-                    menuPortal: base => ({ ...base, zIndex: 1060 })
-                  }}
-                />
+                          /* → only after the user picks a date … */
+                          setTimeout(() => returnCalRef.current?.show?.(), 0); // show next cal
+                        }}
+                        minDate={new Date()}
+                        appendTo={document.body}
+                        className="form-control"
+                        baseZIndex={1300}
+                      />
+                    </div>
+
+                    {/* Return date */}
+                    <div className="col-md-6">
+                      <label className="form-label fw-semibold small">
+                       {translations.bookingDetails.editModal.returnDate}
+                      </label>
+                      <Calendar
+                        ref={returnCalRef}
+                        value={editDate2}
+                        onChange={(e) => setEditDate2(e.value)}
+                        minDate={editDate1 || new Date()}
+                        appendTo={document.body} /* ✚ */
+                        className="form-control"
+                        style={{ width: "100%" }}
+                        baseZIndex={1300}
+                      />
+                    </div>
+
+                    {/* Pick-up time */}
+                    <div className="col-md-6 mt-3">
+                      <label className="form-label fw-semibold small">
+                        {translations.bookingDetails.editModal.pickupTime}
+                      </label>
+                      <Select
+                        options={timeOptions}
+                        value={timeOptions.find((o) => o.value === editPickup)}
+                        onChange={(o) => setEditPickup(o!.value)}
+                        menuPortalTarget={document.body}
+                        menuPosition="fixed"
+                        styles={{
+                          /* ← NEW */
+                          menuPortal: (base) => ({ ...base, zIndex: 1060 }),
+                        }}
+                      />
+                    </div>
+
+                    {/* Return time */}
+                    <div className="col-md-6 mt-3">
+                      <label className="form-label fw-semibold small">
+                        {translations.bookingDetails.editModal.returnTime}
+                      </label>
+                      <Select
+                        ref={returnTimeRef as any}
+                        options={timeOptions}
+                        value={timeOptions.find((o) => o.value === editReturn)}
+                        onChange={(o) => setEditReturn(o!.value)}
+                        menuPortalTarget={document.body}
+                        menuPosition="fixed"
+                        styles={{
+                          /* ← NEW */
+                          menuPortal: (base) => ({ ...base, zIndex: 1060 }),
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="d-flex justify-content-end gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary"
+                      onClick={closeEditModal}
+                    >
+                      {translations.bookingDetails.editModal.cancel}
+                    </button>
+                    <button type="submit" className="btn btn-success">
+                      {translations.bookingDetails.editModal.saveChanges}
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
-
-            <div className="d-flex justify-content-end gap-2">
-              <button
-                type="button"
-                className="btn btn-outline-secondary"
-                onClick={closeEditModal}
-              >
-                Cancel
-              </button>
-              <button type="submit" className="btn btn-success">
-                Save Changes
-              </button>
-            </div>
-          </form>
+          </div>
         </div>
-      </div>
-    </div>
-  </div>
-)}
+      )}
 
       <div
         className="modal new-modal multi-step fade"
@@ -1243,9 +1401,7 @@ const createReservation = async (data: typeof reservationData, clientId = '') =>
           </div>
         </div>
       </div>
-      
     </div>
-    
   );
 };
 

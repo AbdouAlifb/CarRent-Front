@@ -268,7 +268,7 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                     <h4 className="card-title">{translations.bookingSuccess.PaymentSummary}</h4>
                     <div className="detail-row">
                       <span className="detail-label">{translations.bookingSuccess.Subtotal}</span>
-                      <span className="detail-value">{reservationData.totalPrice} Dhs</span>
+                      <span className="detail-value">{reservationData.totalPrice.toFixed(2)} Dhs</span>
                     </div>
                     <div className="detail-row">
                       <span className="detail-label">{translations.bookingSuccess.Tax}</span>
@@ -276,7 +276,7 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                     </div>
                     <div className="detail-row total-row">
                       <span className="detail-label">{translations.bookingSuccess.Total}</span>
-                      <span className="detail-value total-price">{reservationData.totalPrice} Dhs</span>
+                      <span className="detail-value total-price">{reservationData.totalPrice.toFixed(2)} Dhs</span>
                     </div>
                     <div className="price-note">
                       {translations.bookingSuccess.Note}
@@ -286,11 +286,11 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                   {/* Additional Requirements and Contact Info */}
                   <div className="additional-info">
                     <p>
-                      <strong>A valid driver&apos;s license, ID, and deposit</strong> are required at pick-up.
+                      <strong>{translations.bookingSuccess.Requirements.p1}</strong> {translations.bookingSuccess.Requirements.p2}
                     </p>
-                    <p>Review our rental policies before your trip.</p>
+                    <p>{translations.bookingSuccess.Requirements.p3}</p>
                     <p>
-                      If you need to make any changes to your reservation, feel free to contact us at <strong>07 xx xx xx xx</strong> or reach us via the <strong>live chat</strong> available in the app
+                      {translations.bookingSuccess.Requirements.p4}<strong> 07 xx xx xx xx</strong> {translations.bookingSuccess.Requirements.p5} <strong>{translations.bookingSuccess.Requirements.p6}</strong> {translations.bookingSuccess.Requirements.p7}
                     </p>
                   </div>
 
@@ -298,7 +298,6 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
               </div>
             </div>
           </div>
-
           {/* Print Button */}
           {/* <div className="print-btn text-center">
             <Link to={routes.listingGrid} className="btn btn-primary">

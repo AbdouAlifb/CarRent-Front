@@ -216,7 +216,7 @@
 
     "disclaimer": "Ce résumé présente les conditions d’utilisation de Cardnd et de réservation auprès des agences sur la plateforme. Il ne remplace pas le contrat de location spécifique conclu entre vous et l’agence pour une réservation donnée."
   },
-   "privacy": {
+  "privacy": {
     "pageTitle": "Politique de Confidentialité",
     "lastUpdatedLabel": "Dernière mise à jour :",
     "lastUpdatedDate": "11 août 2025",
@@ -630,12 +630,100 @@
     }
   },
 
+  "bookingDetails": {
+    "carDetails": {
+      "title": "Détails de la Voiture",
+      "noImage": "Aucune Image",
+      "viewCarDetails": "Voir Détails de la Voiture",
+      "subtotal": "Sous-total"
+    },
+    "locationTimeCard": {
+      "title": "Lieu et Heure",
+      "edit": "Modifier",
+      "rentalType": "Type de Location",
+      "delivery": "Livraison",
+      "selfPickup": "Récupération",
+      "deliveryLocationTime": "Lieu et Heure de Livraison",
+      "pickupLocationTime": "Lieu et Heure de Récupération",
+      "returnLocationTime": "Lieu et Heure de Retour",
+      "timeNotSet": "Heure non définie"
+    },
+    "billingInfo": {
+      "title": "Informations de Facturation",
+      "returningCustomer": "Client habituel ?",
+      "signIn": "Se Connecter",
+      "driverFirstName": "Prénom du Conducteur",
+      "driverLastName": "Nom du Conducteur",
+      "contactPhone": "Numéro de téléphone",
+      "email": "Email",
+      "country": "Pays",
+      "termsAndConditions": "J'ai lu et j'accepte les",
+      "generalTerms": "Conditions Générales d'Utilisation",
+      "forVehicleRental": "pour la Location de Véhicule et la",
+      "privacyPolicy": "Politique de Confidentialité",
+      "privacyConsent": "Oui, je donne mon consentement pour recevoir des informations et des offres personnalisées de",
+      "viewPrivacyPolicy": "Voir notre"
+    },
+    "paymentType": {
+      "title": "Sélectionner le type de paiement",
+      "creditCard": "Carte de crédit ou de débit",
+      "cashOnDelivery": "Paiement à la Livraison",
+      "comingSoon": "Bientôt Disponible"
+    },
+    "cashNotice": {
+      "title": "Avis Important (Paiement à la Livraison)",
+      "description": "Les réservations en espèces ne sont pas sécurisées — les agences peuvent annuler si quelqu'un paie en ligne en premier. Confirmez instantanément en payant en ligne."
+    },
+    "navigation": {
+      "backToCarDetails": "Détails de la Voiture",
+      "confirmBooking": "Confirmer la Réservation",
+      "continueBooking": "Continuer la Réservation"
+    },
+    "editModal": {
+      "title": "Modifier Lieu et Heure",
+      "pickupDate": "Date de Récupération",
+      "returnDate": "Date de Retour",
+      "pickupTime": "Heure de Récupération",
+      "returnTime": "Heure de Retour",
+      "cancel": "Annuler",
+      "saveChanges": "Enregistrer"
+    },
+    "placeholders": {
+      "enterName": "Entrez le Prénom",
+      "enterLastName": "Entrez le nom de famille",
+      "enterEmail": "vous@exemple.com",
+      "selectCountry": "Sélectionner un Pays"
+    },
+    "validationMessages": {
+      "required": "Obligatoire",
+      "phoneValidation": "Doit contenir 9 chiffres après +212",
+      "driverNameRequired": "Veuillez entrer le Prénom du Conducteur",
+      "driverSurnameRequired": "Veuillez entrer le Nom du Conducteur",
+      "emailRequired": "Veuillez entrer votre Email",
+      "countryRequired": "Veuillez sélectionner votre Pays",
+      "phoneRequired": "Le téléphone doit contenir 9 chiffres après +212",
+      "termsRequired": "Vous devez accepter les Conditions Générales",
+      "fixErrors": "Veuillez corriger les erreurs"
+    },
+    "toastMessages": {
+      "bookingConfirmed": "Réservation confirmée ! Payez en espèces à la livraison.",
+      "reservationFailed": "Échec de la création de la réservation",
+      "carNotAvailable": "Cette voiture n'est pas disponible pour les dates sélectionnées. Veuillez choisir une autre période."
+    },
+    "countries": {
+      "morocco": "Maroc",
+      "france": "France",
+      "spain": "Espagne"
+    },
+    "noImage": "Aucune Image"
+  },
+
   "bookingSuccess": {
     "confirmation": "Votre réservation est confirmée !",
     "Emailed": "Nous avons envoyé les détails par e-mail à ",
     "Thankyou": "Merci d'avoir choisi",
     "PickUp": "Prise en charge",
-    "DropOff": "restitution",
+    "DropOff": "Restitution",
     "SummaryTitle": "Voici le récapitulatif de votre location",
     "BookingDetails": "Détails de la réservation",
     "ReservationNumber": "Numéro de réservation",
@@ -653,7 +741,16 @@
     "Total": "Prix total de la location",
     "Note": "Prix global incluant la remise sur la location",
     "ReturnHome": " Cnsulter Plus",
-    "Print": "Imprimer"
+    "Print": "Imprimer",
+    "Requirements": {
+      "p1": "Un permis de conduire valide, une pièce d'identité et une caution",
+      "p2": "sont requis lors de la prise en charge.",
+      "p3": "Veuillez consulter nos conditions de location avant votre voyage.",
+      "p4": "Pour toute modification de votre réservation, n'hésitez pas à nous contacter à l'adresse suivante :",
+      "p5": " ou contactez-nous via le",
+      "p6": "Chat en direct",
+      "p7": " Disponible sur l'application"
+    }
   },
 
   "Footer": {
