@@ -816,6 +816,7 @@
       "note": "Vous ne serez pas encore facturé"
     },
     "ManagedBy": "Géré par",
-    "YearOnPlatform": "Année sur "
+    "YearOnPlatform": "Année sur ",
+    "AgencyId": "Numéro d'agence"
   }
 }

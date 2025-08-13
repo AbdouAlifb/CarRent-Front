@@ -420,6 +420,14 @@ const listingDetails = () => {
                   )}
                 </div>
               </div>
+                {car && (
+                  <div className="review-sec agency-manager-section">
+                          <h4 className="">
+                            {translations.listingDetails?.AgencyId}- 
+                            {(car.agencyId).slice(0,10)}
+                          </h4>                      
+                    </div>
+                )}
               <>
                 {/* Specifications */}
                 {/* <div className="review-sec specification-card ">
