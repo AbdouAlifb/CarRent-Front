@@ -11,7 +11,7 @@ import format from "date-fns/format";
 import isSameDay from "date-fns/isSameDay";
 import isAfter from "date-fns/isAfter";
 import isBefore from "date-fns/isBefore";
-
+import type { SelectInstance } from "react-select"; 
 interface SearchNavProps {
   toggleSearchVisibility: () => void;
 }
@@ -48,6 +48,9 @@ const [range, setRange] = useState<Date[] | null>(
   const searchRef = useRef<HTMLDivElement>(null);
   const dateRangeRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const dateInputRef = useRef<HTMLInputElement>(null);
+  const [menuOpenReturn, setMenuOpenReturn] = useState(false);
+  const returnSelectRef = useRef<SelectInstance | null>(null);
 
   useEffect(() => {
     if (showMobileModal) document.body.style.overflow = "hidden";
@@ -116,6 +119,16 @@ const [range, setRange] = useState<Date[] | null>(
     setSearchValue(cityName);
     setShowSuggestions(false);
     setActiveField(null);
+      if (isMobile) {
+    setActiveField("pickup");
+  } else {
+    // wait for suggestions dropdown to close before opening the picker
+    setTimeout(() => {
+      setShowDateRangePicker(true);
+      dateInputRef.current?.focus();
+      dateRangeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 0);
+  }
   };
 
   const clearAll = () => {
@@ -344,9 +357,18 @@ const dateTemplate = (dateObj: any) => {
                   type="text"
                   value={searchValue}
                   onChange={(e) => {
-                    setSearchValue(e.target.value);
-                    setCity(e.target.value);
-                  }}
+  const val = e.target.value;
+  setSearchValue(val);
+  setCity(val);
+  setShowSuggestions(true);
+
+  if (!isMobile && val.trim()) {
+    setTimeout(() => {
+      setShowDateRangePicker(true);
+      dateInputRef.current?.focus();
+    }, 0);
+  }
+}}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder={translations.search.placeholder}
                 />
@@ -377,6 +399,7 @@ const dateTemplate = (dateObj: any) => {
                 <label>{translations.search.when}</label>
                 <input
                   type="text"
+                  ref={dateInputRef}
                   value={`${formatDisplayDate(date1)} - ${formatDisplayDate(date2)}`}
                   onClick={handleDateFieldClick}
                   placeholder={`${translations.search.addDates} - ${translations.search.addDates}`}
@@ -431,7 +454,10 @@ const dateTemplate = (dateObj: any) => {
                 <Select
                   options={timeOptions}
                   value={timeOptions.find((o) => o.value === pickupTime)}
-                  onChange={(s) => setPickupTime(s!.value)}
+                   onChange={(s) => {
+    setPickupTime(s!.value);
+    setMenuOpenReturn(true); // 👉 programmatically open Return time
+  }}
                   onMenuOpen={closeDateRangePicker}
                   components={{ DropdownIndicator: () => null }}
                   styles={{
@@ -450,8 +476,13 @@ const dateTemplate = (dateObj: any) => {
                 <label>{translations.search.returnTime}</label>
                 <Select
                   options={timeOptions}
+                   menuIsOpen={menuOpenReturn}
                   value={timeOptions.find((o) => o.value === returnTime)}
-                  onChange={(s) => setReturnTime(s!.value)}
+                   onChange={(s) => {
+      setReturnTime(s!.value);
+      setMenuOpenReturn(false);     // ✅ close after selection
+      returnSelectRef.current?.blur(); // ✅ force close just in case
+    }}
                   onMenuOpen={closeDateRangePicker}
                   components={{ DropdownIndicator: () => null }}
                   styles={{

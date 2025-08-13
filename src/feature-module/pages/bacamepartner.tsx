@@ -49,7 +49,7 @@ const BecamePartner: React.FC = () => {
 
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const { isAuthenticated } = useAuth();
+const { isAuthenticated, client } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [formData, setFormData] = useState({
@@ -61,6 +61,7 @@ const BecamePartner: React.FC = () => {
     city: "",
     address: "",
   });
+   const [managerAvatar, setManagerAvatar] = useState<File | null>(null);
   const openModal = () => {
     if (!isAuthenticated) {
       navigate("/authentication/login", {
@@ -77,7 +78,10 @@ const BecamePartner: React.FC = () => {
     const { name, value } = e.target;
     setFormData((d) => ({ ...d, [name]: value }));
   };
-
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => { // NEW
+    const f = e.target.files?.[0] || null;
+    setManagerAvatar(f);
+  };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -111,11 +115,12 @@ const BecamePartner: React.FC = () => {
         });
         return;
       }
-      const res = await axios.post(
-        `${BASE_URL}/api/agencyRequests`,
-        formData, // NEVER include clientId; server reads from JWT
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const fd = new FormData();
+      Object.entries(formData).forEach(([k, v]) => fd.append(k, String(v)));
+      if (managerAvatar) fd.append("managerAvatar", managerAvatar); // field name expected by backend
+      const res = await axios.post(`${BASE_URL}/api/agencyRequests`, fd, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (res.status === 201) {
         toast.success("Demande envoyée ! Nous vous contacterons très vite.");
         setFormData({
@@ -127,6 +132,7 @@ const BecamePartner: React.FC = () => {
           city: "",
           address: "",
         });
+        setManagerAvatar(null);
         setShowModal(false);
       }
     } catch (err: any) {
@@ -143,7 +149,15 @@ const BecamePartner: React.FC = () => {
   useEffect(() => {
     Aos.init({ duration: 1000, once: true });
   }, []);
-
+  useEffect(() => {
+    if (showModal && client) {
+      setFormData((d) => ({
+        ...d,
+        managerName: d.managerName || client.clientname || "",
+      email: d.email || client.email || "",
+      }));
+    }
+  }, [showModal, client]);
   return (
     <>
       <Header2 />
@@ -246,8 +260,17 @@ const BecamePartner: React.FC = () => {
               onChange={handleInputChange}
               required
             />
+<label className="file-upload">
+  <input
+    type="file"
+    name="managerAvatar"
+    accept="image/*"
+    onChange={handleFileChange}
+  />
+  <span>📷 Upload manager photo</span>
+</label>
 
-            <Dropdown
+           <Dropdown
               value={formData.city}
               options={cities}
               optionLabel="name"

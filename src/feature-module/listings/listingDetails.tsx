@@ -26,7 +26,7 @@ import { ReservationContext } from "../booking/ReservationContext";
 import { differenceInCalendarDays } from "date-fns"; // helper
 import { useContext } from "react";
 import { useLanguage } from "../../core/context/LanguageContext";
-
+import format from "date-fns/format";
 const listingDetails = () => {
   const routes = all_routes;
   const { id } = useParams(); // This will get the id from the URL
@@ -94,9 +94,10 @@ const listingDetails = () => {
     }
 
     /* ---- 2. Build API params ---- */
-    const startDate = date1.toISOString().slice(0, 10); // YYYY-MM-DD
-    const returnDate = date2.toISOString().slice(0, 10);
-
+    // const startDate = date1.toISOString().slice(0, 10); // YYYY-MM-DD
+    // const returnDate = date2.toISOString().slice(0, 10);
+ const startDate  = format(date1, "yyyy-MM-dd");
+ const returnDate = format(date2, "yyyy-MM-dd");
     // Use the selected times from the state instead of hardcoded values
     const selectedPickupTime = pickupTime || "12:00"; // Use selected time or default
     const selectedReturnTime = returnTime || "12:00"; // Use selected time or default
