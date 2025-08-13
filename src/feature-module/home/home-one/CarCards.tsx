@@ -92,7 +92,7 @@ const CarCards: React.FC<CarCardsProps> = ({
                   <span className="card__amount">
                     {/* {car.discount
                     ?  */}
-                    {(car.pricePerDay * 0.8).toFixed(2)} MAD
+                    {(car.pricePerDay).toFixed(2)} MAD
                     {/* : `${car.pricePerDay} MAD`} */}
                   </span>
                   <span className="card__period">/{translations.home.CarCard.day}</span>

@@ -810,7 +810,10 @@
       "select2":"Select Return Date",
       "reserveButton":" Reserve",
       "note":"You won't be charged yet"
-    }
+    },
+
+    "ManagedBy": "Managed by",
+    "YearOnPlatform": "Year on "
   }
 }
 

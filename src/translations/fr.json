@@ -814,6 +814,8 @@
       "select2": "Sélectionner la date de retour",
       "reserveButton": " Réservez",
       "note": "Vous ne serez pas encore facturé"
-    }
+    },
+    "ManagedBy": "Géré par",
+    "YearOnPlatform": "Année sur "
   }
 }

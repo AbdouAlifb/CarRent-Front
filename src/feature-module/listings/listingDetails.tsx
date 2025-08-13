@@ -36,6 +36,7 @@ const listingDetails = () => {
   const { search } = useLocation();
   const params = new URLSearchParams(search);
   const { setReservationData } = useContext(ReservationContext);
+  const [agency, setAgency] = useState(null);
 
   /* dates ------------------------------------------------------------ */
   const pickupParam =
@@ -155,7 +156,6 @@ const listingDetails = () => {
     carPerformance: 0,
     cleanliness: 0,
   });
-
   const [comment, setComment] = useState("");
   const [ratingsData, setRatingsData] = useState([]);
   const [averageRatings, setAverageRatings] = useState(null);
@@ -322,11 +322,21 @@ const listingDetails = () => {
       try {
         const response = await axios.get(`${BASE_URL}/api/client/cars/${id}`);
         setCar(response.data);
+
+        if (response.data.agencyId) {
+          try {
+            const agencyResponse = await axios.get(
+              `${BASE_URL}/api/agencies/${response.data.agencyId}`
+            );
+            setAgency(agencyResponse.data);
+          } catch (agencyError) {
+            console.warn("Failed to fetch agency details:", agencyError);
+          }
+        }
       } catch (error) {
         console.error("Failed to fetch car details:", error);
       }
     };
-
     fetchCarDetails();
   }, [id]);
 
@@ -372,31 +382,41 @@ const listingDetails = () => {
                 }}
               >
                 <div className="slider detail-bigimg">
-  {images.length === 0 ? (
-    <div>{translations.listingDetails.NoImages}</div>
-  ) : hasMany ? (
-    <Slider {...sliderSettings} ref={slider1} asNavFor={nav2}>
-      {images.map((image, index) => (
-        <div key={index} className="product-img">
-          <img
-            src={`${BASE_URL}/api${image}`}
-            alt={`Car Image ${index + 1}`}
-            className="img-fluid"
-            style={{ width: "100%", height: 420, objectFit: "cover", borderRadius: 12 }}
-          />
-        </div>
-      ))}
-    </Slider>
-  ) : (
-    <div className="product-img">
-      <img
-        src={`${BASE_URL}/api${images[0]}`}
-       alt="Car Image"
-        className="img-fluid"
-        style={{ width: "100%", height: 420, objectFit: "cover", borderRadius: 12 }}
-     />
-    </div>
-  )}
+                  {images.length === 0 ? (
+                    <div>{translations.listingDetails.NoImages}</div>
+                  ) : hasMany ? (
+                    <Slider {...sliderSettings} ref={slider1} asNavFor={nav2}>
+                      {images.map((image, index) => (
+                        <div key={index} className="product-img">
+                          <img
+                            src={`${BASE_URL}/api${image}`}
+                            alt={`Car Image ${index + 1}`}
+                            className="img-fluid"
+                            style={{
+                              width: "100%",
+                              height: 420,
+                              objectFit: "cover",
+                              borderRadius: 12,
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </Slider>
+                  ) : (
+                    <div className="product-img">
+                      <img
+                        src={`${BASE_URL}/api${images[0]}`}
+                        alt="Car Image"
+                        className="img-fluid"
+                        style={{
+                          width: "100%",
+                          height: 420,
+                          objectFit: "cover",
+                          borderRadius: 12,
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
               <>
@@ -620,21 +640,67 @@ const listingDetails = () => {
                   </div>
                 </div> */}
                 {/* /FAQ */}
+                {/* Agency Manager Section */}
+                {agency && (
+                  <div className="review-sec agency-manager-section">
+                    <div className="agency-manager-card">
+                      <div className="manager-info">
+                        <div className="manager-avatar">
+                          {agency.managerAvatar ? (
+                            <img
+                              src={`${BASE_URL}/api/uploads/agencies/managers/${agency.managerAvatar}`}
+                              alt={agency.managerName}
+                              className="manager-avatar-img"                            
+                            />
+                          ) : (
+                            <div className="manager-avatar-placeholder">
+                              <i className="bx bx-user"></i>
+                            </div>
+                          )}
+                        </div>
+                        <div className="manager-details">
+                          <h4 className="manager-title">
+                            {translations.listingDetails?.ManagedBy ||
+                              "Managed by"}{" "}
+                            {agency.managerName}
+                          </h4>
+                          <p className="time-on-platform"> 1 {translations.listingDetails.YearOnPlatform} Cardnd</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 {/* Policies */}
                 <div className="review-sec">
                   <div className="review-header">
-                    <h4>{translations.listingDetails.Policies.Cancellation.Policies}</h4>
+                    <h4>
+                      {
+                        translations.listingDetails.Policies.Cancellation
+                          .Policies
+                      }
+                    </h4>
                   </div>
                   <div className="policy-list">
                     <div className="policy-item policy-item-expandable">
                       <div className="policy-content">
                         <div className="policy-info">
-                          <h5>{translations.listingDetails.Policies.Cancellation.CancellationPolicy}</h5>
+                          <h5>
+                            {
+                              translations.listingDetails.Policies.Cancellation
+                                .CancellationPolicy
+                            }
+                          </h5>
                           <p>
-                            {translations.listingDetails.Policies.Cancellation.PartialRefund}
+                            {
+                              translations.listingDetails.Policies.Cancellation
+                                .PartialRefund
+                            }
                           </p>
                           <p>
-                            {translations.listingDetails.Policies.Cancellation.Review}
+                            {
+                              translations.listingDetails.Policies.Cancellation
+                                .Review
+                            }
                           </p>
                         </div>
                         <button
@@ -657,12 +723,26 @@ const listingDetails = () => {
                     <div className="policy-item policy-item-expandable">
                       <div className="policy-content">
                         <div className="policy-info">
-                          <h5>{translations.listingDetails.Policies.Rules.AgencyRules}</h5>
+                          <h5>
+                            {
+                              translations.listingDetails.Policies.Rules
+                                .AgencyRules
+                            }
+                          </h5>
                           <div className="policy-rules">
-                            <p>{translations.listingDetails.Policies.Rules.Line1}</p>
-                            <p>{translations.listingDetails.Policies.Rules.Line2}</p>
-                            <p>- {translations.listingDetails.Policies.Rules.Line3}</p>
-                            <p>{translations.listingDetails.Policies.Rules.Line4}</p>
+                            <p>
+                              {translations.listingDetails.Policies.Rules.Line1}
+                            </p>
+                            <p>
+                              {translations.listingDetails.Policies.Rules.Line2}
+                            </p>
+                            <p>
+                              -{" "}
+                              {translations.listingDetails.Policies.Rules.Line3}
+                            </p>
+                            <p>
+                              {translations.listingDetails.Policies.Rules.Line4}
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -670,7 +750,9 @@ const listingDetails = () => {
                         to={routes.privacyPolicy}
                         className="policy-show-more"
                       >
-                        <u>{translations.listingDetails.Policies.Rules.Showmore}</u>
+                        <u>
+                          {translations.listingDetails.Policies.Rules.Showmore}
+                        </u>
                       </Link>
                     </div>
                   </div>
@@ -697,7 +779,9 @@ const listingDetails = () => {
                         marginBottom: 12,
                       }}
                     >
-                      <h4 style={{ margin: 0 }}>{translations.listingDetails.Reviews.Reviews}</h4>
+                      <h4 style={{ margin: 0 }}>
+                        {translations.listingDetails.Reviews.Reviews}
+                      </h4>
                     </div>
 
                     {/* Overall rating + stars */}
@@ -762,7 +846,8 @@ const listingDetails = () => {
                             ))}
                           </div>
                           <div style={{ color: "#666", fontSize: 14 }}>
-                            {total} {translations.listingDetails.Reviews.Reviews}
+                            {total}{" "}
+                            {translations.listingDetails.Reviews.Reviews}
                           </div>
                         </div>
                       );
@@ -792,12 +877,14 @@ const listingDetails = () => {
                           icon: "bx bx-purchase-tag",
                         },
                         {
-                          label: translations.listingDetails.Reviews.Performance,
+                          label:
+                            translations.listingDetails.Reviews.Performance,
                           key: "carPerformance",
                           icon: "bx bx-tachometer",
                         },
                         {
-                          label: translations.listingDetails.Reviews.Cleanliness,
+                          label:
+                            translations.listingDetails.Reviews.Cleanliness,
                           key: "cleanliness",
                           icon: "bx bx-brush",
                         },
@@ -1023,7 +1110,9 @@ const listingDetails = () => {
                         </div>
                         <div className="col-xl-4 col-md-6">
                           <div className="set-rating">
-                            <p>{translations.listingDetails.Reviews.Condition}</p>
+                            <p>
+                              {translations.listingDetails.Reviews.Condition}
+                            </p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
                                 <React.Fragment key={`carCondition-${value}`}>
@@ -1069,7 +1158,9 @@ const listingDetails = () => {
 
                         <div className="col-xl-4 col-md-6">
                           <div className="set-rating">
-                            <p>{translations.listingDetails.Reviews.Performance}</p>
+                            <p>
+                              {translations.listingDetails.Reviews.Performance}
+                            </p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
                                 <React.Fragment key={`carPerformance-${value}`}>
@@ -1094,7 +1185,9 @@ const listingDetails = () => {
                         </div>
                         <div className="col-xl-4 col-md-6">
                           <div className="set-rating">
-                            <p>{translations.listingDetails.Reviews.Cleanliness}</p>
+                            <p>
+                              {translations.listingDetails.Reviews.Cleanliness}
+                            </p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
                                 <React.Fragment key={`cleanliness-${value}`}>
@@ -1125,7 +1218,11 @@ const listingDetails = () => {
                                 <div className="row">
                                   <div className="col-lg-12">
                                     <div className="input-block">
-                                      <label>{translations.listingDetails.Comments} </label>
+                                      <label>
+                                        {
+                                          translations.listingDetails.Comments
+                                        }{" "}
+                                      </label>
                                       <textarea
                                         rows={4}
                                         className="form-control"
@@ -1164,7 +1261,7 @@ const listingDetails = () => {
               </>
             </div>
 
-                {/* Time & Date Section */}
+            {/* Time & Date Section */}
             <div className="col-lg-4 theiaStickySidebar">
               <div className="stickybar">
                 <div
@@ -1203,13 +1300,19 @@ const listingDetails = () => {
                                   marginLeft: "5px",
                                 }}
                               >
-                                {translations.listingDetails.ReservationSection.for}{" "}
+                                {
+                                  translations.listingDetails.ReservationSection
+                                    .for
+                                }{" "}
                                 {date1 && date2
                                   ? Math.ceil(
                                       (date2 - date1) / (1000 * 60 * 60 * 24)
                                     )
                                   : 1}{" "}
-                                {translations.listingDetails.ReservationSection.night}
+                                {
+                                  translations.listingDetails.ReservationSection
+                                    .night
+                                }
                                 {date1 &&
                                 date2 &&
                                 Math.ceil(
@@ -1265,7 +1368,10 @@ const listingDetails = () => {
                                       <Calendar
                                         value={date1}
                                         onChange={(e) => setDate1(e.value)}
-                                        placeholder={translations.listingDetails.ReservationSection.select1}
+                                        placeholder={
+                                          translations.listingDetails
+                                            .ReservationSection.select1
+                                        }
                                         minDate={new Date()}
                                         className="form-control"
                                         style={{
@@ -1323,7 +1429,10 @@ const listingDetails = () => {
                                         value={date2}
                                         ref={returnCalRef}
                                         onChange={(e) => setDate2(e.value)}
-                                        placeholder={translations.listingDetails.ReservationSection.select2}
+                                        placeholder={
+                                          translations.listingDetails
+                                            .ReservationSection.select2
+                                        }
                                         minDate={date1 || new Date()}
                                         className="form-control"
                                         style={{
@@ -1373,7 +1482,7 @@ const listingDetails = () => {
                                         color: "#333",
                                       }}
                                     >
-                                     {translations.search.pickupTime}
+                                      {translations.search.pickupTime}
                                     </label>
                                     <div
                                       className="form-wrap"
@@ -1635,7 +1744,10 @@ const listingDetails = () => {
                                 zIndex: "3",
                               }}
                             >
-                              {translations.listingDetails.ReservationSection.reserveButton}
+                              {
+                                translations.listingDetails.ReservationSection
+                                  .reserveButton
+                              }
                             </button>
                           </div>
 
@@ -1648,7 +1760,10 @@ const listingDetails = () => {
                                 margin: "0",
                               }}
                             >
-                            {translations.listingDetails.ReservationSection.note}
+                              {
+                                translations.listingDetails.ReservationSection
+                                  .note
+                              }
                             </p>
                           </div>
                         </form>
