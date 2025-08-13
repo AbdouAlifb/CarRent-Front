@@ -23,6 +23,13 @@
 }
 
 /* Hover / focus */
+.category-chip:hover,
+.category-chip:focus {
+  background: #ffffff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Hover / focus */
 .filter-chip:hover,
 .filter-chip:focus {
   background: #ffffff;
