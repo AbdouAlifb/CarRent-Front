@@ -1179,5 +1179,58 @@
   display: none;
   height: 0;
   width: 0;
+}/* Wrapper: match react-select control */
+.mobile-like-select {
+  display: flex;
+  align-items: center;
+  height: 44px;                 /* same as time select */
+  border: 1px solid #d1d5db;    /* slightly darker, like react-select */
+  border-radius: 8px;           /* ↓ from 12px to match the time select */
+  background: #fff;
+  padding: 0 0 0 12px;          /* leave right side for the indicator */
 }
 
+/* Calendar takes the remaining width */
+.mobile-like-select .p-calendar { 
+  flex: 1; 
+}
+
+/* Make the input look like the select's value */
+.mobile-like-calendar .p-inputtext {
+  width: 100%;
+  height: 44px;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0;
+  line-height: normal;          /* avoid “pill” look from line-height */
+  font-weight: 500;             /* closer to react-select */
+  cursor: pointer;
+}
+
+/* Indicator block on the right: divider + chevron, like react-select */
+.mobile-like-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;                  /* similar indicator width */
+  height: 100%;
+  border-left: 1px solid #e5e7eb;
+  pointer-events: none;         /* keep the wrapper click handler active */
+}
+
+.mobile-like-indicator i {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+/* Focus ring consistent with your select */
+.mobile-like-select:focus-within {
+  border-color: #111827;
+  box-shadow: 0 0 0 1px #1118270d; /* very subtle */
+}
+
+/* Placeholder tone */
+.mobile-like-input::placeholder {
+  color: #9ca3af;
+  font-weight: 500;
+}
