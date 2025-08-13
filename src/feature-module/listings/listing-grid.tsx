@@ -342,7 +342,7 @@ if (filters.transmission !== "both") {
               className="category-chip filter-chip"
               onClick={handleOpenFilters}
             >
-              <i className="bx bx-filter-alt" />
+              <i className="bx bx-slider-alt" />
               {translations.home.Filters}
               {getActiveFiltersCount() > 0 && (
                 <span className="filter-count">
