@@ -5,6 +5,9 @@ import "aos/dist/aos.css";
 import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { useLanguage } from "../../core/context/LanguageContext";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import axios from "axios";
 import logo from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
 
 const Footer = () => {
@@ -13,6 +16,8 @@ const Footer = () => {
   const { translations } = useLanguage();
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 992);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+
 
   AOS.init();
   useEffect(() => {
@@ -51,6 +56,19 @@ const Footer = () => {
         return "English (US)";
     }
   };
+  const handleNewsletterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try {
+      await axios.post("http://localhost:5001/api/newsletter/add", { email: newsletterEmail });
+
+      toast.success("Subscribed successfully!");
+      setNewsletterEmail("");
+    } catch (err) {
+      toast.error((err as any).response?.data?.error || "Something went wrong");
+    }
+  };
+
+
 
   return (
     <>
@@ -201,7 +219,8 @@ const Footer = () => {
                         </div>
                       </div>
                       <div className="update-form">
-                        <form action="#">
+                        <form onSubmit={handleNewsletterSubmit}>
+
                           <span>
                             <i className="feather icon-mail" />
                           </span>
@@ -209,6 +228,9 @@ const Footer = () => {
                             type="email"
                             className="form-control"
                             placeholder={translations.Footer.Email}
+                            value={newsletterEmail}
+                            onChange={(e) => setNewsletterEmail(e.target.value)}
+                            required
                           />
                           <button type="submit" className="btn btn-subscribe">
                             <span>
@@ -328,6 +350,8 @@ const Footer = () => {
           </div>
         </footer>
       )}
+      <ToastContainer position="top-right" autoClose={3000} />
+
     </>
   );
 };
