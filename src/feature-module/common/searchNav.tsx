@@ -51,6 +51,11 @@ const [range, setRange] = useState<Date[] | null>(
   const dateInputRef = useRef<HTMLInputElement>(null);
   const [menuOpenReturn, setMenuOpenReturn] = useState(false);
   const returnSelectRef = useRef<SelectInstance | null>(null);
+  // refs
+    const pickupSelectRef = useRef<SelectInstance | null>(null);
+
+    // menu open states
+    const [menuOpenPickup, setMenuOpenPickup] = useState(false);
 
   useEffect(() => {
     if (showMobileModal) document.body.style.overflow = "hidden";
@@ -264,23 +269,52 @@ const dateTemplate = (dateObj: any) => {
                   <div className="mobile-date-time-row">
                     <div className="mobile-date-field">
                       <label>{translations.search.pickupDate}</label>
-                      <PrimeReactProvider>
-                        <Calendar
-                          value={date1}
-                          onChange={(e) => setDate1(e.value as Date)}
-                          placeholder={translations.search.addDates}
-                          className="mobile-calendar-input"
-                          minDate={new Date()}
-                          showIcon={false}
-                        />
-                      </PrimeReactProvider>
+                     <div
+                        className="mobile-like-select"
+                        onClick={() => document.getElementById('pickup-date-input')?.click()}
+                      >
+                        <PrimeReactProvider>
+                          <Calendar
+                            value={date1}
+                            onChange={(e) => {
+                          const d = e.value as Date | null;
+                          setDate1(d);
+                          if (d) {
+                            setMenuOpenPickup(true);
+                            // ensure menu anchors correctly
+                            setTimeout(() => pickupSelectRef.current?.focus(), 0);
+                          }
+                        }}
+                            placeholder={translations.search.addDates}
+                            inputId="pickup-date-input"
+                            className="mobile-like-calendar"
+                            inputClassName="mobile-like-input"
+                            readOnlyInput           // no keyboard
+                            touchUI                 // full-screen calendar on mobile
+                            showIcon={false}        // remove purple trigger
+                            appendTo={document.body}
+                            minDate={new Date()}
+                          />
+                        </PrimeReactProvider>
+
+                        {/* optional: show a chevron like react-select */}
+                        <i className="fa fa-chevron-down mobile-like-chevron" aria-hidden="true" />
+                      </div>
                     </div>
                     <div className="mobile-time-field">
                       <label>{translations.search.pickupTime}</label>
                       <Select
                         options={timeOptions}
                         value={timeOptions.find((o) => o.value === pickupTime)}
-                        onChange={(s) => setPickupTime(s!.value)}
+                         onChange={(s) => {
+                          setPickupTime(s!.value);
+                          setMenuOpenPickup(false);          // close after selection
+                          setMenuOpenReturn(true);           // (keep your flow) open Return time next if you like
+                          setTimeout(() => returnSelectRef.current?.focus(), 0);
+                        }}
+                        onMenuClose={() => setMenuOpenPickup(false)}
+                          menuIsOpen={menuOpenPickup}
+                        openMenuOnFocus
                         className="mobile-time-select"
                       />
                     </div>
@@ -303,23 +337,49 @@ const dateTemplate = (dateObj: any) => {
                   <div className="mobile-date-time-row">
                     <div className="mobile-date-field">
                       <label>{translations.search.returnDate}</label>
-                      <PrimeReactProvider>
-                        <Calendar
-                          value={date2}
-                          onChange={(e) => setDate2(e.value as Date)}
-                          placeholder={translations.search.addDates}
-                          className="mobile-calendar-input"
-                          minDate={date1 || new Date()}
-                          showIcon={false}
-                        />
-                      </PrimeReactProvider>
+                      <div
+                        className="mobile-like-select"
+                        onClick={() => document.getElementById('return-date-input')?.click()}
+                      >
+                        <PrimeReactProvider>
+                          <Calendar
+                            value={date2}
+                            onChange={(e) => {
+                        const d = e.value as Date | null;
+                        setDate2(d);
+                        if (d) {
+                          setMenuOpenReturn(true);
+                          setTimeout(() => returnSelectRef.current?.focus(), 0);
+                        }
+                      }}
+                            placeholder={translations.search.addDates}
+                            inputId="return-date-input"
+                            className="mobile-like-calendar"
+                            inputClassName="mobile-like-input"
+                            readOnlyInput         // no keyboard
+                            touchUI               // full-screen calendar on mobile
+                            showIcon={false}      // no purple trigger
+                            appendTo={document.body}
+                            minDate={date1 || new Date()}
+                          />
+                        </PrimeReactProvider>
+
+                        {/* same chevron as Pickup */}
+                        <i className="fa fa-chevron-down mobile-like-chevron" aria-hidden="true" />
+                      </div>
                     </div>
                     <div className="mobile-time-field">
                       <label>{translations.search.returnTime}</label>
                       <Select
                         options={timeOptions}
                         value={timeOptions.find((o) => o.value === returnTime)}
-                        onChange={(s) => setReturnTime(s!.value)}
+                         onChange={(s) => {
+                          setReturnTime(s!.value);
+                          setMenuOpenReturn(false);          // close after selection
+                        }}
+                        onMenuClose={() => setMenuOpenReturn(false)}
+                        menuIsOpen={menuOpenReturn}
+                        openMenuOnFocus
                         className="mobile-time-select"
                       />
                     </div>
