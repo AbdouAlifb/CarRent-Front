@@ -27,6 +27,7 @@ import { differenceInCalendarDays } from "date-fns"; // helper
 import { useContext } from "react";
 import { useLanguage } from "../../core/context/LanguageContext";
 import format from "date-fns/format";
+import { PrimeReactProvider } from "primereact/api";
 const listingDetails = () => {
   const routes = all_routes;
   const { id } = useParams(); // This will get the id from the URL
@@ -409,12 +410,6 @@ const listingDetails = () => {
                         src={`${BASE_URL}/api${images[0]}`}
                         alt="Car Image"
                         className="img-fluid"
-                        style={{
-                          width: "100%",
-                          height: 420,
-                          objectFit: "cover",
-                          borderRadius: 12,
-                        }}
                       />
                     </div>
                   )}
@@ -1374,6 +1369,7 @@ const listingDetails = () => {
                                       className="form-wrap"
                                       style={{ position: "relative" }}
                                     >
+                                      <PrimeReactProvider>
                                       <Calendar
                                         value={date1}
                                         onChange={(e) => setDate1(e.value)}
@@ -1394,6 +1390,7 @@ const listingDetails = () => {
                                           outline: "none",
                                         }}
                                       />
+                                      </PrimeReactProvider>
                                       <i
                                         className="bx bx-calendar"
                                         style={{
@@ -1434,6 +1431,7 @@ const listingDetails = () => {
                                       className="form-wrap"
                                       style={{ position: "relative" }}
                                     >
+                                      <PrimeReactProvider>
                                       <Calendar
                                         value={date2}
                                         ref={returnCalRef}
@@ -1455,6 +1453,7 @@ const listingDetails = () => {
                                           outline: "none",
                                         }}
                                       />
+                                      </PrimeReactProvider>
                                       <i
                                         className="bx bx-calendar"
                                         style={{
