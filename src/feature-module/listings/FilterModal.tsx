@@ -122,7 +122,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
   };
 
   if (!isOpen) return null;
-
+  
   return (
     <div className="filter-modal-overlay" onClick={onClose}>
       <div className="filter-modal" onClick={(e) => e.stopPropagation()}>

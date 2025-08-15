@@ -52,8 +52,8 @@ const listingDetails = () => {
   const initialReturnDate = returnParam ? parseISO(returnParam) : null;
 
   /* times ------------------------------------------------------------ */
-  const initialPickupTime = params.get("pickupTime") || "12:00"; // already matches URL
-  const initialReturnTime = params.get("returnTime") || "12:00";
+  const initialPickupTime = params.get("pickupTime") || "]"; // already matches URL
+  const initialReturnTime = params.get("returnTime") || "";
 
   const [date1, setDate1] = useState<Date | null>(initialPickupDate);
   const [date2, setDate2] = useState<Date | null>(initialReturnDate);
@@ -97,8 +97,8 @@ const listingDetails = () => {
     /* ---- 2. Build API params ---- */
     // const startDate = date1.toISOString().slice(0, 10); // YYYY-MM-DD
     // const returnDate = date2.toISOString().slice(0, 10);
- const startDate  = format(date1, "yyyy-MM-dd");
- const returnDate = format(date2, "yyyy-MM-dd");
+    const startDate = format(date1, "yyyy-MM-dd");
+    const returnDate = format(date2, "yyyy-MM-dd");
     // Use the selected times from the state instead of hardcoded values
     const selectedPickupTime = pickupTime || "12:00"; // Use selected time or default
     const selectedReturnTime = returnTime || "12:00"; // Use selected time or default
@@ -359,6 +359,26 @@ const listingDetails = () => {
     arrows: hasMany,
     dots: hasMany,
   };
+
+  const getAvailableTimeOptions = (selectedDate: Date | null) => {
+    if (
+      !selectedDate ||
+      selectedDate.toDateString() !== new Date().toDateString()
+    ) {
+      return timeOptions;
+    }
+
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const nextSlotMinutes = Math.ceil(currentMinutes / 30) * 30;
+    const nextHour = Math.floor(nextSlotMinutes / 60);
+    const nextMinute = nextSlotMinutes % 60;
+
+    const cutoffTime = `${nextHour.toString().padStart(2, "0")}:${nextMinute.toString().padStart(2, "0")}`;
+
+    return timeOptions.filter((option) => option.value >= cutoffTime);
+  };
+
   return (
     <div className="main-wrapper">
       <ToastContainer />
@@ -416,37 +436,45 @@ const listingDetails = () => {
                 </div>
               </div>
               <div className="car-features">
-                       {car && (
-                        <>
-                      <div className="feature-item">
-                        <i className="bx bx-user"></i>
-                        <span>{car.seats}</span>
-                      </div>
-                      <div className="feature-item">
-                        <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
-                        <span>{car.transmission === "Manual" ? "M" : "A"}</span>
-                      </div>
-                      <div className="feature-item">
-                      <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
-                        <span>{car.fuelType === "Gasoline"
-                      ? "P"
-                      : car.fuelType === "Diesel"
-                        ? "D"
-                        : car.fuelType === "Hybrid"
-                          ? "H"
-                          : "E"}</span>
-                      </div>
-                      </>
-                      ) }
-                    </div>
                 {car && (
-                  <div className="review-sec agency-manager-section">
-                          <h4 className="">
-                            {translations.listingDetails?.AgencyId}- 
-                            {(car.agencyId).slice(0,10)}
-                          </h4>                      
+                  <>
+                    <div className="feature-item">
+                      <i className="bx bx-user"></i>
+                      <span>{car.seats}</span>
                     </div>
+                    <div className="feature-item">
+                      <img
+                        src="/assets/img/icons/car-parts-01.svg"
+                        alt="Transmission"
+                      />
+                      <span>{car.transmission === "Manual" ? "M" : "A"}</span>
+                    </div>
+                    <div className="feature-item">
+                      <img
+                        src="/assets/img/icons/car-parts-03.svg"
+                        alt="Fuel"
+                      />
+                      <span>
+                        {car.fuelType === "Gasoline"
+                          ? "P"
+                          : car.fuelType === "Diesel"
+                            ? "D"
+                            : car.fuelType === "Hybrid"
+                              ? "H"
+                              : "E"}
+                      </span>
+                    </div>
+                  </>
                 )}
+              </div>
+              {car && (
+                <div className="review-sec agency-manager-section">
+                  <h4 className="">
+                    {translations.listingDetails?.AgencyId}-
+                    {car.agencyId.slice(0, 10)}
+                  </h4>
+                </div>
+              )}
               <>
                 {/* Specifications */}
                 {/* <div className="review-sec specification-card ">
@@ -678,7 +706,7 @@ const listingDetails = () => {
                             <img
                               src={`${BASE_URL}/api/uploads/agencies/managers/${agency.managerAvatar}`}
                               alt={agency.managerName}
-                              className="manager-avatar-img"                            
+                              className="manager-avatar-img"
                             />
                           ) : (
                             <div className="manager-avatar-placeholder">
@@ -692,7 +720,11 @@ const listingDetails = () => {
                               "Managed by"}{" "}
                             {agency.managerName}
                           </h4>
-                          <p className="time-on-platform"> 1 {translations.listingDetails.YearOnPlatform} Cardnd</p>
+                          <p className="time-on-platform">
+                            {" "}
+                            1 {translations.listingDetails.YearOnPlatform}{" "}
+                            Cardnd
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -1394,26 +1426,26 @@ const listingDetails = () => {
                                       style={{ position: "relative" }}
                                     >
                                       <PrimeReactProvider>
-                                      <Calendar
-                                        value={date1}
-                                        onChange={(e) => setDate1(e.value)}
-                                        placeholder={
-                                          translations.listingDetails
-                                            .ReservationSection.select1
-                                        }
-                                        minDate={new Date()}
-                                        className="form-control"
-                                        style={{
-                                          border: "none",
-                                          borderRadius: "0",
-                                          padding: "8px 35px 8px 10px",
-                                          fontSize: "14px",
-                                          color: "#999",
-                                          width: "100%",
-                                          boxShadow: "none",
-                                          outline: "none",
-                                        }}
-                                      />
+                                        <Calendar
+                                          value={date1}
+                                          onChange={(e) => setDate1(e.value)}
+                                          placeholder={
+                                            translations.listingDetails
+                                              .ReservationSection.select1
+                                          }
+                                          minDate={new Date()}
+                                          className="form-control"
+                                          style={{
+                                            border: "none",
+                                            borderRadius: "0",
+                                            padding: "8px 35px 8px 10px",
+                                            fontSize: "14px",
+                                            color: "#999",
+                                            width: "100%",
+                                            boxShadow: "none",
+                                            outline: "none",
+                                          }}
+                                        />
                                       </PrimeReactProvider>
                                       <i
                                         className="bx bx-calendar"
@@ -1456,27 +1488,27 @@ const listingDetails = () => {
                                       style={{ position: "relative" }}
                                     >
                                       <PrimeReactProvider>
-                                      <Calendar
-                                        value={date2}
-                                        ref={returnCalRef}
-                                        onChange={(e) => setDate2(e.value)}
-                                        placeholder={
-                                          translations.listingDetails
-                                            .ReservationSection.select2
-                                        }
-                                        minDate={date1 || new Date()}
-                                        className="form-control"
-                                        style={{
-                                          border: "none",
-                                          borderRadius: "0",
-                                          padding: "8px 35px 8px 10px",
-                                          fontSize: "14px",
-                                          color: "#999",
-                                          width: "100%",
-                                          boxShadow: "none",
-                                          outline: "none",
-                                        }}
-                                      />
+                                        <Calendar
+                                          value={date2}
+                                          ref={returnCalRef}
+                                          onChange={(e) => setDate2(e.value)}
+                                          placeholder={
+                                            translations.listingDetails
+                                              .ReservationSection.select2
+                                          }
+                                          minDate={date1 || new Date()}
+                                          className="form-control"
+                                          style={{
+                                            border: "none",
+                                            borderRadius: "0",
+                                            padding: "8px 35px 8px 10px",
+                                            fontSize: "14px",
+                                            color: "#999",
+                                            width: "100%",
+                                            boxShadow: "none",
+                                            outline: "none",
+                                          }}
+                                        />
                                       </PrimeReactProvider>
                                       <i
                                         className="bx bx-calendar"
@@ -1524,15 +1556,19 @@ const listingDetails = () => {
                                       }}
                                     >
                                       <Select
-                                        options={timeOptions}
-                                        value={timeOptions.find(
-                                          (option) =>
-                                            option.value === pickupTime
-                                        )}
+                                        options={getAvailableTimeOptions(date1)}
+                                        value={
+                                          pickupTime
+                                            ? timeOptions.find(
+                                                (option) =>
+                                                  option.value === pickupTime
+                                              )
+                                            : null
+                                        }
+                                        placeholder={translations.search.addTime}
                                         onChange={(selected) =>
                                           setPickupTime(selected!.value)
                                         }
-                                        placeholder="Select time"
                                         components={{
                                           DropdownIndicator: () => null,
                                         }}
@@ -1645,7 +1681,7 @@ const listingDetails = () => {
                                         color: "#333",
                                       }}
                                     >
-                                      {translations.search.returnTime}
+                                      {translations.search.addTime}
                                     </label>
                                     <div
                                       className="form-wrap"
@@ -1655,16 +1691,20 @@ const listingDetails = () => {
                                       }}
                                     >
                                       <Select
-                                        options={timeOptions}
+                                        options={getAvailableTimeOptions(date2)}
                                         ref={returnTimeRef}
-                                        value={timeOptions.find(
-                                          (option) =>
-                                            option.value === returnTime
-                                        )}
+                                        value={
+                                          returnTime
+                                            ? timeOptions.find(
+                                                (option) =>
+                                                  option.value === returnTime
+                                              )
+                                            : null
+                                        }
+                                        placeholder={translations.search.addDates}
                                         onChange={(selected) =>
                                           setReturnTime(selected!.value)
                                         }
-                                        placeholder="Select time"
                                         components={{
                                           DropdownIndicator: () => null,
                                         }}

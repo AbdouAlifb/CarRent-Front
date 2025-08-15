@@ -12,6 +12,7 @@
     "pickupTime": "Pickup Time",
     "returnTime": "Return Time",
     "addDates": "Add date",
+    "addTime": "Add Time",
     "clearAll": "Clear all",
     "searchButton": "Search"
   },
