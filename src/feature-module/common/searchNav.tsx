@@ -11,7 +11,7 @@ import format from "date-fns/format";
 import isSameDay from "date-fns/isSameDay";
 import isAfter from "date-fns/isAfter";
 import isBefore from "date-fns/isBefore";
-import type { SelectInstance } from "react-select"; 
+import type { SelectInstance } from "react-select";
 interface SearchNavProps {
   toggleSearchVisibility: () => void;
 }
@@ -23,17 +23,21 @@ const SearchNav: React.FC<SearchNavProps> = () => {
   const params = new URLSearchParams(location.search);
 
   const initialCity = params.get("city") || "";
-  const initialDate1 = params.get("startDate") ? new Date(params.get("startDate")!) : null;
-  const initialDate2 = params.get("returnDate") ? new Date(params.get("returnDate")!) : null;
+  const initialDate1 = params.get("startDate")
+    ? new Date(params.get("startDate")!)
+    : null;
+  const initialDate2 = params.get("returnDate")
+    ? new Date(params.get("returnDate")!)
+    : null;
   const initialPickupTime = params.get("pickupTime") || "12:00";
   const initialReturnTime = params.get("returnTime") || "12:00";
 
   const [city, setCity] = useState(initialCity);
   const [date1, setDate1] = useState<Date | null>(initialDate1);
   const [date2, setDate2] = useState<Date | null>(initialDate2);
-const [range, setRange] = useState<Date[] | null>(
-  initialDate1 && initialDate2 ? [initialDate1, initialDate2] : null
-);// single source of truth for the calendar
+  const [range, setRange] = useState<Date[] | null>(
+    initialDate1 && initialDate2 ? [initialDate1, initialDate2] : null
+  ); // single source of truth for the calendar
   const [pickupTime, setPickupTime] = useState(initialPickupTime);
   const [returnTime, setReturnTime] = useState(initialReturnTime);
 
@@ -52,10 +56,10 @@ const [range, setRange] = useState<Date[] | null>(
   const [menuOpenReturn, setMenuOpenReturn] = useState(false);
   const returnSelectRef = useRef<SelectInstance | null>(null);
   // refs
-    const pickupSelectRef = useRef<SelectInstance | null>(null);
+  const pickupSelectRef = useRef<SelectInstance | null>(null);
 
-    // menu open states
-    const [menuOpenPickup, setMenuOpenPickup] = useState(false);
+  // menu open states
+  const [menuOpenPickup, setMenuOpenPickup] = useState(false);
 
   useEffect(() => {
     if (showMobileModal) document.body.style.overflow = "hidden";
@@ -77,10 +81,16 @@ const [range, setRange] = useState<Date[] | null>(
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target as Node)
+      ) {
         setShowSuggestions(false);
       }
-      if (dateRangeRef.current && !dateRangeRef.current.contains(event.target as Node)) {
+      if (
+        dateRangeRef.current &&
+        !dateRangeRef.current.contains(event.target as Node)
+      ) {
         setShowDateRangePicker(false);
       }
     };
@@ -90,7 +100,9 @@ const [range, setRange] = useState<Date[] | null>(
 
   const formatDateForAPI = (date: Date) => format(date, "yyyy-MM-dd");
   const formatDisplayDate = (d: Date | null) =>
-    d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : translations.search.addDates;
+    d
+      ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+      : translations.search.addDates;
   const formatDisplayTime = (time: string) => time || "12:00";
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -124,16 +136,19 @@ const [range, setRange] = useState<Date[] | null>(
     setSearchValue(cityName);
     setShowSuggestions(false);
     setActiveField(null);
-      if (isMobile) {
-    setActiveField("pickup");
-  } else {
-    // wait for suggestions dropdown to close before opening the picker
-    setTimeout(() => {
-      setShowDateRangePicker(true);
-      dateInputRef.current?.focus();
-      dateRangeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 0);
-  }
+    if (isMobile) {
+      setActiveField("pickup");
+    } else {
+      // wait for suggestions dropdown to close before opening the picker
+      setTimeout(() => {
+        setShowDateRangePicker(true);
+        dateInputRef.current?.focus();
+        dateRangeRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }, 0);
+    }
   };
 
   const clearAll = () => {
@@ -141,12 +156,28 @@ const [range, setRange] = useState<Date[] | null>(
     setSearchValue("");
     setDate1(null);
     setDate2(null);
-   setRange(null);
+    setRange(null);
     setPickupTime("12:00");
     setReturnTime("12:00");
     setActiveField(null);
     setShowDateRangePicker(false);
   };
+  
+const getAvailableTimeOptions = (selectedDate: Date | null) => {
+  if (!selectedDate || selectedDate.toDateString() !== new Date().toDateString()) {
+    return timeOptions;
+  }
+
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const nextSlotMinutes = Math.ceil(currentMinutes / 30) * 30;
+  const nextHour = Math.floor(nextSlotMinutes / 60);
+  const nextMinute = nextSlotMinutes % 60;
+  
+  const cutoffTime = `${nextHour.toString().padStart(2, "0")}:${nextMinute.toString().padStart(2, "0")}`;
+  
+  return timeOptions.filter(option => option.value >= cutoffTime);
+};
 
   const closeDateRangePicker = () => setShowDateRangePicker(false);
 
@@ -156,24 +187,28 @@ const [range, setRange] = useState<Date[] | null>(
   const handleDateFieldClick = () => setShowDateRangePicker(true);
 
   // Airbnb-like day cell for PrimeReact
-// dateTemplate
-const dateTemplate = (dateObj: any) => {
-  const current = new Date(dateObj.year, dateObj.month, dateObj.day);
-  const start = Array.isArray(range) ? range[0] : null;
-  const end   = Array.isArray(range) ? range[1] : null;
+  // dateTemplate
+  const dateTemplate = (dateObj: any) => {
+    const current = new Date(dateObj.year, dateObj.month, dateObj.day);
+    const start = Array.isArray(range) ? range[0] : null;
+    const end = Array.isArray(range) ? range[1] : null;
 
-  const isStart = !!(start && isSameDay(current, start));
-  const isEnd   = !!(end && isSameDay(current, end));
-  const inRange = !!(start && end && isAfter(current, start) && isBefore(current, end));
+    const isStart = !!(start && isSameDay(current, start));
+    const isEnd = !!(end && isSameDay(current, end));
+    const inRange = !!(
+      start &&
+      end &&
+      isAfter(current, start) &&
+      isBefore(current, end)
+    );
 
-  let cls = "airbnb-day";
-  if (isStart) cls += " start";
-  if (isEnd) cls += " end";
-  if (inRange) cls += " in-range";
+    let cls = "airbnb-day";
+    if (isStart) cls += " start";
+    if (isEnd) cls += " end";
+    if (inRange) cls += " in-range";
 
-  return <span className={cls}>{dateObj.day}</span>;
-};
-
+    return <span className={cls}>{dateObj.day}</span>;
+  };
 
   /* -------------------- MOBILE (unchanged) -------------------- */
   if (isMobile && !showMobileModal) {
@@ -202,15 +237,23 @@ const dateTemplate = (dateObj: any) => {
       <div className="mobile-search-modal">
         <div className="mobile-search-modal-content">
           <div className="mobile-search-header">
-            <button className="modal-close-button" onClick={() => setShowMobileModal(false)}>
+            <button
+              className="modal-close-button"
+              onClick={() => setShowMobileModal(false)}
+            >
               <i className="fa fa-times" />
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="mobile-search-form">
             {/* WHERE */}
-            <div className={`mobile-field-container ${activeField === "where" ? "active" : ""}`}>
-              <div className="mobile-field-header" onClick={() => handleFieldClick("where")}>
+            <div
+              className={`mobile-field-container ${activeField === "where" ? "active" : ""}`}
+            >
+              <div
+                className="mobile-field-header"
+                onClick={() => handleFieldClick("where")}
+              >
                 <h3>{translations.search.where}</h3>
                 <div className="mobile-field-value">
                   {city || translations.search.placeholder}
@@ -219,7 +262,10 @@ const dateTemplate = (dateObj: any) => {
 
               {activeField === "where" && (
                 <div className="mobile-field-content">
-                  <div className="mobile-search-input-container" ref={searchRef}>
+                  <div
+                    className="mobile-search-input-container"
+                    ref={searchRef}
+                  >
                     <input
                       type="text"
                       value={searchValue}
@@ -234,17 +280,35 @@ const dateTemplate = (dateObj: any) => {
                     />
                     {showSuggestions && (
                       <div className="mobile-suggestions-dropdown">
-                        <div className="suggestions-header">{translations.search.suggested}</div>
+                        <div className="suggestions-header">
+                          {translations.search.suggested}
+                        </div>
                         {cities
-                          .filter((c) => c.name.toLowerCase().includes(searchValue.toLowerCase()))
+                          .filter((c) =>
+                            c.name
+                              .toLowerCase()
+                              .includes(searchValue.toLowerCase())
+                          )
                           .map((c, idx) => (
-                            <div key={idx} className="suggestion-item" onClick={() => handleCitySelect(c.name)}>
-                              <div className="suggestion-icon-wrapper" style={{ backgroundColor: c.color }}>
-                                <i className={c.icon} style={{ color: "white" }}></i>
+                            <div
+                              key={idx}
+                              className="suggestion-item"
+                              onClick={() => handleCitySelect(c.name)}
+                            >
+                              <div
+                                className="suggestion-icon-wrapper"
+                                style={{ backgroundColor: c.color }}
+                              >
+                                <i
+                                  className={c.icon}
+                                  style={{ color: "white" }}
+                                ></i>
                               </div>
                               <div className="suggestion-content">
                                 <div className="suggestion-title">{c.name}</div>
-                                <div className="suggestion-description">{c.description}</div>
+                                <div className="suggestion-description">
+                                  {c.description}
+                                </div>
                               </div>
                             </div>
                           ))}
@@ -256,8 +320,13 @@ const dateTemplate = (dateObj: any) => {
             </div>
 
             {/* PICKUP */}
-            <div className={`mobile-field-container ${activeField === "pickup" ? "active" : ""}`}>
-              <div className="mobile-field-header" onClick={() => handleFieldClick("pickup")}>
+            <div
+              className={`mobile-field-container ${activeField === "pickup" ? "active" : ""}`}
+            >
+              <div
+                className="mobile-field-header"
+                onClick={() => handleFieldClick("pickup")}
+              >
                 <h3>{translations.search.pickup}</h3>
                 <div className="mobile-field-value">
                   {formatDisplayDate(date1)} · {formatDisplayTime(pickupTime)}
@@ -269,51 +338,59 @@ const dateTemplate = (dateObj: any) => {
                   <div className="mobile-date-time-row">
                     <div className="mobile-date-field">
                       <label>{translations.search.pickupDate}</label>
-                     <div
+                      <div
                         className="mobile-like-select"
-                        onClick={() => document.getElementById('pickup-date-input')?.click()}
+                        onClick={() =>
+                          document.getElementById("pickup-date-input")?.click()
+                        }
                       >
                         <PrimeReactProvider>
                           <Calendar
                             value={date1}
                             onChange={(e) => {
-                          const d = e.value as Date | null;
-                          setDate1(d);
-                          if (d) {
-                            setMenuOpenPickup(true);
-                            // ensure menu anchors correctly
-                            setTimeout(() => pickupSelectRef.current?.focus(), 0);
-                          }
-                        }}
+                              const d = e.value as Date | null;
+                              setDate1(d);
+                              if (d) {
+                                setMenuOpenPickup(true);
+                                // ensure menu anchors correctly
+                                setTimeout(
+                                  () => pickupSelectRef.current?.focus(),
+                                  0
+                                );
+                              }
+                            }}
                             placeholder={translations.search.addDates}
                             inputId="pickup-date-input"
                             className="mobile-like-calendar"
                             inputClassName="mobile-like-input"
-                            readOnlyInput           // no keyboard
-                            touchUI                 // full-screen calendar on mobile
-                            showIcon={false}        // remove purple trigger
+                            readOnlyInput // no keyboard
+                            touchUI // full-screen calendar on mobile
+                            showIcon={false} // remove purple trigger
                             appendTo={document.body}
                             minDate={new Date()}
                           />
                         </PrimeReactProvider>
 
                         {/* optional: show a chevron like react-select */}
-                        <i className="fa fa-chevron-down mobile-like-chevron" aria-hidden="true" />
+                        <i
+                          className="fa fa-chevron-down mobile-like-chevron"
+                          aria-hidden="true"
+                        />
                       </div>
                     </div>
                     <div className="mobile-time-field">
                       <label>{translations.search.pickupTime}</label>
                       <Select
-                        options={timeOptions}
+                        options={getAvailableTimeOptions(date1)}
                         value={timeOptions.find((o) => o.value === pickupTime)}
-                         onChange={(s) => {
+                        onChange={(s) => {
                           setPickupTime(s!.value);
-                          setMenuOpenPickup(false);          // close after selection
-                          setMenuOpenReturn(true);           // (keep your flow) open Return time next if you like
+                          setMenuOpenPickup(false); // close after selection
+                          setMenuOpenReturn(true); // (keep your flow) open Return time next if you like
                           setTimeout(() => returnSelectRef.current?.focus(), 0);
                         }}
                         onMenuClose={() => setMenuOpenPickup(false)}
-                          menuIsOpen={menuOpenPickup}
+                        menuIsOpen={menuOpenPickup}
                         openMenuOnFocus
                         className="mobile-time-select"
                       />
@@ -324,8 +401,13 @@ const dateTemplate = (dateObj: any) => {
             </div>
 
             {/* RETURN */}
-            <div className={`mobile-field-container ${activeField === "return" ? "active" : ""}`}>
-              <div className="mobile-field-header" onClick={() => handleFieldClick("return")}>
+            <div
+              className={`mobile-field-container ${activeField === "return" ? "active" : ""}`}
+            >
+              <div
+                className="mobile-field-header"
+                onClick={() => handleFieldClick("return")}
+              >
                 <h3>{translations.search.return}</h3>
                 <div className="mobile-field-value">
                   {formatDisplayDate(date2)} · {formatDisplayTime(returnTime)}
@@ -339,43 +421,51 @@ const dateTemplate = (dateObj: any) => {
                       <label>{translations.search.returnDate}</label>
                       <div
                         className="mobile-like-select"
-                        onClick={() => document.getElementById('return-date-input')?.click()}
+                        onClick={() =>
+                          document.getElementById("return-date-input")?.click()
+                        }
                       >
                         <PrimeReactProvider>
                           <Calendar
                             value={date2}
                             onChange={(e) => {
-                        const d = e.value as Date | null;
-                        setDate2(d);
-                        if (d) {
-                          setMenuOpenReturn(true);
-                          setTimeout(() => returnSelectRef.current?.focus(), 0);
-                        }
-                      }}
+                              const d = e.value as Date | null;
+                              setDate2(d);
+                              if (d) {
+                                setMenuOpenReturn(true);
+                                setTimeout(
+                                  () => returnSelectRef.current?.focus(),
+                                  0
+                                );
+                              }
+                            }}
                             placeholder={translations.search.addDates}
                             inputId="return-date-input"
                             className="mobile-like-calendar"
                             inputClassName="mobile-like-input"
-                            readOnlyInput         // no keyboard
-                            touchUI               // full-screen calendar on mobile
-                            showIcon={false}      // no purple trigger
+                            readOnlyInput // no keyboard
+                            touchUI // full-screen calendar on mobile
+                            showIcon={false} // no purple trigger
                             appendTo={document.body}
                             minDate={date1 || new Date()}
                           />
                         </PrimeReactProvider>
 
                         {/* same chevron as Pickup */}
-                        <i className="fa fa-chevron-down mobile-like-chevron" aria-hidden="true" />
+                        <i
+                          className="fa fa-chevron-down mobile-like-chevron"
+                          aria-hidden="true"
+                        />
                       </div>
                     </div>
                     <div className="mobile-time-field">
                       <label>{translations.search.returnTime}</label>
                       <Select
-                        options={timeOptions}
+                        options={getAvailableTimeOptions(date2)}
                         value={timeOptions.find((o) => o.value === returnTime)}
-                         onChange={(s) => {
+                        onChange={(s) => {
                           setReturnTime(s!.value);
-                          setMenuOpenReturn(false);          // close after selection
+                          setMenuOpenReturn(false); // close after selection
                         }}
                         onMenuClose={() => setMenuOpenReturn(false)}
                         menuIsOpen={menuOpenReturn}
@@ -389,7 +479,11 @@ const dateTemplate = (dateObj: any) => {
             </div>
 
             <div className="mobile-search-footer">
-              <button type="button" className="clear-all-button" onClick={clearAll}>
+              <button
+                type="button"
+                className="clear-all-button"
+                onClick={clearAll}
+              >
                 {translations.search.clearAll}
               </button>
               <button type="submit" className="mobile-search-submit">
@@ -417,34 +511,50 @@ const dateTemplate = (dateObj: any) => {
                   type="text"
                   value={searchValue}
                   onChange={(e) => {
-  const val = e.target.value;
-  setSearchValue(val);
-  setCity(val);
-  setShowSuggestions(true);
+                    const val = e.target.value;
+                    setSearchValue(val);
+                    setCity(val);
+                    setShowSuggestions(true);
 
-  if (!isMobile && val.trim()) {
-    setTimeout(() => {
-      setShowDateRangePicker(true);
-      dateInputRef.current?.focus();
-    }, 0);
-  }
-}}
+                    if (!isMobile && val.trim()) {
+                      setTimeout(() => {
+                        setShowDateRangePicker(true);
+                        dateInputRef.current?.focus();
+                      }, 0);
+                    }
+                  }}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder={translations.search.placeholder}
                 />
                 {showSuggestions && (
                   <div className="suggestions-dropdown">
-                    <div className="suggestions-header">{translations.search.suggested}</div>
+                    <div className="suggestions-header">
+                      {translations.search.suggested}
+                    </div>
                     {cities
-                      .filter((c) => c.name.toLowerCase().includes(searchValue.toLowerCase()))
+                      .filter((c) =>
+                        c.name.toLowerCase().includes(searchValue.toLowerCase())
+                      )
                       .map((c, idx) => (
-                        <div key={idx} className="suggestion-item" onClick={() => handleCitySelect(c.name)}>
-                          <div className="suggestion-icon-wrapper" style={{ backgroundColor: c.color }}>
-                            <i className={c.icon} style={{ color: "white" }}></i>
+                        <div
+                          key={idx}
+                          className="suggestion-item"
+                          onClick={() => handleCitySelect(c.name)}
+                        >
+                          <div
+                            className="suggestion-icon-wrapper"
+                            style={{ backgroundColor: c.color }}
+                          >
+                            <i
+                              className={c.icon}
+                              style={{ color: "white" }}
+                            ></i>
                           </div>
                           <div className="suggestion-content">
                             <div className="suggestion-title">{c.name}</div>
-                            <div className="suggestion-description">{c.description}</div>
+                            <div className="suggestion-description">
+                              {c.description}
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -477,7 +587,8 @@ const dateTemplate = (dateObj: any) => {
                           setRange(val);
                           // when both picked, persist & close
                           if (val && val[0] && val[1]) {
-                            const [start, end] = val[0] <= val[1] ? val : [val[1], val[0]];
+                            const [start, end] =
+                              val[0] <= val[1] ? val : [val[1], val[0]];
                             setDate1(start);
                             setDate2(end);
                             // setTimeout(() => setShowDateRangePicker(false), 50);
@@ -512,18 +623,34 @@ const dateTemplate = (dateObj: any) => {
               <div className="search-field time-field">
                 <label>{translations.search.pickupTime}</label>
                 <Select
-                  options={timeOptions}
+                  options={getAvailableTimeOptions(date1)}
                   value={timeOptions.find((o) => o.value === pickupTime)}
-                   onChange={(s) => {
-    setPickupTime(s!.value);
-    setMenuOpenReturn(true); // 👉 programmatically open Return time
-  }}
+                  onChange={(s) => {
+                    setPickupTime(s!.value);
+                    setMenuOpenReturn(true); // 👉 programmatically open Return time
+                  }}
                   onMenuOpen={closeDateRangePicker}
                   components={{ DropdownIndicator: () => null }}
                   styles={{
-                    control: (p) => ({ ...p, minHeight: "22px", border: "none", background: "transparent", boxShadow: "none", fontSize: "12px", marginTop: "8px" }),
-                    valueContainer: (p) => ({ ...p, paddingLeft: "0px", paddingRight: "0px" }),
-                    singleValue: (p) => ({ ...p, color: "#666", fontSize: "14px" }),
+                    control: (p) => ({
+                      ...p,
+                      minHeight: "22px",
+                      border: "none",
+                      background: "transparent",
+                      boxShadow: "none",
+                      fontSize: "12px",
+                      marginTop: "8px",
+                    }),
+                    valueContainer: (p) => ({
+                      ...p,
+                      paddingLeft: "0px",
+                      paddingRight: "0px",
+                    }),
+                    singleValue: (p) => ({
+                      ...p,
+                      color: "#666",
+                      fontSize: "14px",
+                    }),
                     indicatorSeparator: () => ({ display: "none" }),
                   }}
                 />
@@ -535,20 +662,36 @@ const dateTemplate = (dateObj: any) => {
               <div className="search-field time-field">
                 <label>{translations.search.returnTime}</label>
                 <Select
-                  options={timeOptions}
-                   menuIsOpen={menuOpenReturn}
+                  options={getAvailableTimeOptions(date2)}
+                  menuIsOpen={menuOpenReturn}
                   value={timeOptions.find((o) => o.value === returnTime)}
-                   onChange={(s) => {
-      setReturnTime(s!.value);
-      setMenuOpenReturn(false);     // ✅ close after selection
-      returnSelectRef.current?.blur(); // ✅ force close just in case
-    }}
+                  onChange={(s) => {
+                    setReturnTime(s!.value);
+                    setMenuOpenReturn(false); // ✅ close after selection
+                    returnSelectRef.current?.blur(); // ✅ force close just in case
+                  }}
                   onMenuOpen={closeDateRangePicker}
                   components={{ DropdownIndicator: () => null }}
                   styles={{
-                    control: (p) => ({ ...p, minHeight: "22px", border: "none", background: "transparent", boxShadow: "none", fontSize: "12px", marginTop: "8px" }),
-                    valueContainer: (p) => ({ ...p, paddingLeft: "0px", paddingRight: "0px" }),
-                    singleValue: (p) => ({ ...p, color: "#666", fontSize: "14px" }),
+                    control: (p) => ({
+                      ...p,
+                      minHeight: "22px",
+                      border: "none",
+                      background: "transparent",
+                      boxShadow: "none",
+                      fontSize: "12px",
+                      marginTop: "8px",
+                    }),
+                    valueContainer: (p) => ({
+                      ...p,
+                      paddingLeft: "0px",
+                      paddingRight: "0px",
+                    }),
+                    singleValue: (p) => ({
+                      ...p,
+                      color: "#666",
+                      fontSize: "14px",
+                    }),
                     indicatorSeparator: () => ({ display: "none" }),
                   }}
                 />
