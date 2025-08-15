@@ -134,9 +134,12 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                   <p className="success-subtitle">
                     {translations.bookingSuccess.Emailed} {reservationData.email}
                   </p>
+                  <p className="success-subtitle message" style={{}}>
+                    One of our support agents may reach out shortly to confirm your booking details and assist with any questions you might have.
+                  </p>
                   <div className="brand-thank-you">
                     <h3>{translations.bookingSuccess.Thankyou}</h3>
-                    <h3>Cardnd!</h3>
+                    <h3 style={{color: "#065a2b"}}>Cardnd!</h3>
                   </div>
                 </div>
               </div>

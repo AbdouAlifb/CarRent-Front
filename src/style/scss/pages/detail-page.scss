@@ -5,7 +5,7 @@
 .product-details {
   position: $__relative;
   z-index: 9;
-  @include margin-padding(null, 60px 0 36px 0);
+  @include margin-padding(null, 60px 0 0px 0);
   @include respond-below(custom991) {
     @include margin-padding(null, 50px 0 26px 0);
   }
@@ -2109,8 +2109,6 @@
   .book-head {
     @include margin-padding(0 0 15px, 0 0 15px);
     border-bottom: 1px solid $__light__gooses;
-    h6 {
-    }
   }
   .book-body {
     .pricing-lists {

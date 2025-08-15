@@ -1618,7 +1618,12 @@
     .success-subtitle {
       font-size: 16px;
       color: #666;
-      margin-bottom: 30px;
+      margin-bottom: 10px;
+
+      &.message{
+        margin-bottom: 30px;
+        font-size: 14px;
+      }
     }
 
     .brand-thank-you {
@@ -2045,8 +2050,8 @@
       }
 
       .timeline-connector {
-        left: 37px;
-        height: 120px;
+        left: 25px;
+        height: 133px;
       }
     }
   }
@@ -2060,14 +2065,20 @@
   .car-specs-card {
     .car-info {
       .car-features {
-        flex-direction: column;
-        gap: 10px;
+        gap: 5px;
 
         .feature-item {
-          flex-direction: row;
-          justify-content: flex-start;
           gap: 10px;
+
+          i {
+          font-size: 18px;
         }
+
+        span {
+          font-size: 10px;
+        }
+        }
+
       }
     }
   }
