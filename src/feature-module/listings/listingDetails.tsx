@@ -415,6 +415,30 @@ const listingDetails = () => {
                   )}
                 </div>
               </div>
+              <div className="car-features">
+                       {car && (
+                        <>
+                      <div className="feature-item">
+                        <i className="bx bx-user"></i>
+                        <span>{car.seats}</span>
+                      </div>
+                      <div className="feature-item">
+                        <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
+                        <span>{car.transmission === "Manual" ? "M" : "A"}</span>
+                      </div>
+                      <div className="feature-item">
+                      <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
+                        <span>{car.fuelType === "Gasoline"
+                      ? "P"
+                      : car.fuelType === "Diesel"
+                        ? "D"
+                        : car.fuelType === "Hybrid"
+                          ? "H"
+                          : "E"}</span>
+                      </div>
+                      </>
+                      ) }
+                    </div>
                 {car && (
                   <div className="review-sec agency-manager-section">
                           <h4 className="">

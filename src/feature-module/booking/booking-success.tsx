@@ -239,11 +239,11 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                        {reservationData.car.images && reservationData.car.images.length > 0 ? (
                         <>
                       <div className="feature-item">
-                        <i className="bx bx-gas-pump"></i>
+                        <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
                         <span>{reservationData.car.fuelType}</span>
                       </div>
                       <div className="feature-item">
-                        <i className="bx bx-cog"></i>
+                        <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
                         <span>{reservationData.car.transmission}</span>
                       </div>
                       <div className="feature-item">

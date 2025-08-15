@@ -1620,7 +1620,7 @@
       color: #666;
       margin-bottom: 10px;
 
-      &.message{
+      &.message {
         margin-bottom: 30px;
         font-size: 14px;
       }
@@ -1801,7 +1801,6 @@
 
     .car-image-container {
       text-align: center;
-      margin-bottom: 20px;
 
       .car-image {
         max-width: 100%;
@@ -1813,7 +1812,7 @@
     .car-features {
       display: flex;
       justify-content: space-around;
-      margin-bottom: 20px;
+      margin: 20px 0px;
       padding: 15px;
       background: #f8f9fa;
       border-radius: 8px;
@@ -1826,13 +1825,18 @@
 
         i {
           font-size: 20px;
-          color: #333;
+          color: #969595;
         }
 
         span {
           font-size: 12px;
           color: #666;
           font-weight: 500;
+        }
+
+        img {
+          opacity: 0.7;
+          display: block;
         }
       }
     }
@@ -1882,7 +1886,7 @@
     border: 1px solid #e9ecef;
     margin-bottom: 20px;
     margin-top: 50px;
-  
+
     .card-title {
       font-size: 18px;
       font-weight: 600;
@@ -1949,7 +1953,7 @@
       font-size: 14px;
       color: #333;
       line-height: 1.5;
-      
+
       &:nth-last-child(2) {
         margin-bottom: 25px;
       }
@@ -2036,7 +2040,7 @@
 
     .booking-timeline {
       padding: 30px 20px;
-      
+
       .timeline-item {
         margin-bottom: 60px;
 
@@ -2071,14 +2075,13 @@
           gap: 10px;
 
           i {
-          font-size: 18px;
-        }
+            font-size: 18px;
+          }
 
-        span {
-          font-size: 10px;
+          span {
+            font-size: 10px;
+          }
         }
-        }
-
       }
     }
   }

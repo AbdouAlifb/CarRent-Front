@@ -104,7 +104,7 @@ const CarCards: React.FC<CarCardsProps> = ({
               {/* Specifications */}
               <div className="card__specs">
                 <div className="card__spec">
-                  <img src="/assets/img/icons/car-parts-06.svg" alt="Seats" />
+                  <i className="bx bx-user"></i>
                   <span>{car.seats}</span>
                 </div>
                 <div className="card__spec">
