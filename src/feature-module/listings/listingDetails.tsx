@@ -1681,7 +1681,7 @@ const listingDetails = () => {
                                         color: "#333",
                                       }}
                                     >
-                                      {translations.search.addTime}
+                                      {translations.search.returnTime}
                                     </label>
                                     <div
                                       className="form-wrap"
@@ -1701,7 +1701,7 @@ const listingDetails = () => {
                                               )
                                             : null
                                         }
-                                        placeholder={translations.search.addDates}
+                                        placeholder={translations.search.addTime}
                                         onChange={(selected) =>
                                           setReturnTime(selected!.value)
                                         }
