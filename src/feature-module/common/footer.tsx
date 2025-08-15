@@ -9,6 +9,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import logo from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
+import BASE_URL from '../../config';
 
 const Footer = () => {
   const { selectedLanguage } = useLanguage();
@@ -59,7 +60,7 @@ const Footer = () => {
   const handleNewsletterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      await axios.post("http://localhost:5001/api/newsletter/add", { email: newsletterEmail });
+      await axios.post(`${BASE_URL}/api/newsletter/add`, { email: newsletterEmail });
 
       toast.success("Subscribed successfully!");
       setNewsletterEmail("");
