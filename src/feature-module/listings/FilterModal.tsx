@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import "../../style/scss/components/FilterModal.scss";
 import { useLanguage } from "../../core/context/LanguageContext";
 
@@ -8,6 +8,7 @@ interface FilterModalProps {
   onApplyFilters: (filters: FilterState) => void;
   onClearAll: () => void;
   categories: { id: string; name: string }[];
+  cars: any[];
 }
 
 interface FilterState {
@@ -28,13 +29,14 @@ const FilterModal: React.FC<FilterModalProps> = ({
   onApplyFilters,
   onClearAll,
   categories,
+  cars,
 }) => {
   const [filters, setFilters] = useState<FilterState>({
     vehicleTypes: [],
     transmission: "both",
     priceRange: {
       min: 0,
-      max: 27000,
+      max: 5000,
     },
     fuelType: [],
     vehicleCategories: [],
@@ -42,19 +44,35 @@ const FilterModal: React.FC<FilterModalProps> = ({
   });
 
   const { translations } = useLanguage();
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const isDragging = useRef({ min: false, max: false });
   const transmissionTypes = [
-    { id: "both", label: translations.home.FiltersModal.transmissionTypes.both },
-    { id: "automatic", label: translations.home.FiltersModal.transmissionTypes.automatic },
-    { id: "manual", label: translations.home.FiltersModal.transmissionTypes.manual },
+    {
+      id: "both",
+      label: translations.home.FiltersModal.transmissionTypes.both,
+    },
+    {
+      id: "automatic",
+      label: translations.home.FiltersModal.transmissionTypes.automatic,
+    },
+    {
+      id: "manual",
+      label: translations.home.FiltersModal.transmissionTypes.manual,
+    },
   ];
 
   const fuelTypes = [
-    { id: "Gasoline", label: translations.home.FiltersModal.fuelTypes.gasoline },
+    {
+      id: "Gasoline",
+      label: translations.home.FiltersModal.fuelTypes.gasoline,
+    },
     { id: "Diesel", label: translations.home.FiltersModal.fuelTypes.diesel },
     { id: "Hybrid", label: translations.home.FiltersModal.fuelTypes.hybrid },
-    { id: "Electric", label: translations.home.FiltersModal.fuelTypes.electric },
+    {
+      id: "Electric",
+      label: translations.home.FiltersModal.fuelTypes.electric,
+    },
   ];
-
 
   const handleTransmissionChange = (transmissionId: string) => {
     setFilters((prev) => ({
@@ -106,7 +124,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
       transmission: "both",
       priceRange: {
         min: 0,
-        max: 27000,
+        max: 5000,
       },
       fuelType: [],
       vehicleCategories: [],
@@ -121,8 +139,130 @@ const FilterModal: React.FC<FilterModalProps> = ({
     onClose();
   };
 
+
+  const getPositionFromValue = (value: number) => {
+    const minPrice = 0;
+    const maxPrice = 5000;
+    return ((value - minPrice) / (maxPrice - minPrice)) * 100;
+  };
+
+  const getValueFromPosition = (position: number) => {
+    const minPrice = 0;
+    const maxPrice = 5000;
+    return Math.round(minPrice + (position / 100) * (maxPrice - minPrice));
+  };
+
+  const handleMouseDown = (type: "min" | "max") => (e: React.MouseEvent) => {
+    e.preventDefault();
+    isDragging.current[type] = true;
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+  };
+
+  const handleMouseMove = useCallback(
+    (e: MouseEvent) => {
+      if (
+        !sliderRef.current ||
+        (!isDragging.current.min && !isDragging.current.max)
+      )
+        return;
+
+      const rect = sliderRef.current.getBoundingClientRect();
+      const position = Math.max(
+        0,
+        Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)
+      );
+      const value = getValueFromPosition(position);
+
+      if (isDragging.current.min) {
+        const newMin = Math.min(value, filters.priceRange.max - 100);
+        handlePriceRangeChange("min", newMin);
+      }
+
+      if (isDragging.current.max) {
+        const newMax = Math.max(value, filters.priceRange.min + 100);
+        handlePriceRangeChange("max", newMax);
+      }
+    },
+    [filters.priceRange]
+  );
+
+  const handleMouseUp = useCallback(() => {
+    isDragging.current = { min: false, max: false };
+    document.removeEventListener("mousemove", handleMouseMove);
+    document.removeEventListener("mouseup", handleMouseUp);
+  }, [handleMouseMove]);
+
+  const handleTouchStart = (type: "min" | "max") => (e: React.TouchEvent) => {
+    e.preventDefault();
+    isDragging.current[type] = true;
+    document.addEventListener("touchmove", handleTouchMove, { passive: false });
+    document.addEventListener("touchend", handleTouchEnd);
+  };
+
+  const handleTouchMove = useCallback(
+    (e: TouchEvent) => {
+      e.preventDefault();
+      if (
+        !sliderRef.current ||
+        (!isDragging.current.min && !isDragging.current.max)
+      )
+        return;
+
+      const touch = e.touches[0];
+      const rect = sliderRef.current.getBoundingClientRect();
+      const position = Math.max(
+        0,
+        Math.min(100, ((touch.clientX - rect.left) / rect.width) * 100)
+      );
+      const value = getValueFromPosition(position);
+
+      if (isDragging.current.min) {
+        const newMin = Math.min(value, filters.priceRange.max - 100);
+        handlePriceRangeChange("min", newMin);
+      }
+
+      if (isDragging.current.max) {
+        const newMax = Math.max(value, filters.priceRange.min + 100);
+        handlePriceRangeChange("max", newMax);
+      }
+    },
+    [filters.priceRange]
+  );
+
+  const handleTouchEnd = useCallback(() => {
+    isDragging.current = { min: false, max: false };
+    document.removeEventListener("touchmove", handleTouchMove);
+    document.removeEventListener("touchend", handleTouchEnd);
+  }, [handleTouchMove]);
+
+  const minPosition = getPositionFromValue(filters.priceRange.min);
+  const maxPosition = getPositionFromValue(filters.priceRange.max);
+
+  const calculateHistogram = () => {
+    const minPrice = 0;
+    const maxPrice = 5000;
+    const binCount = 50;
+    const binSize = 100;
+    const bins = new Array(binCount).fill(0);
+
+    cars.forEach((car) => {
+      const price = car.price || car.pricePerDay || 0;
+      if (price >= minPrice && price <= maxPrice) {
+        const binIndex = Math.min(
+          Math.floor((price - minPrice) / binSize),
+          binCount - 1
+        );
+        bins[binIndex]++;
+      }
+    });
+
+    const maxCount = Math.max(...bins, 1);
+    return bins.map((count) => Math.max((count / maxCount) * 100, 5));
+  };
+
   if (!isOpen) return null;
-  
+
   return (
     <div className="filter-modal-overlay" onClick={onClose}>
       <div className="filter-modal" onClick={(e) => e.stopPropagation()}>
@@ -134,7 +274,6 @@ const FilterModal: React.FC<FilterModalProps> = ({
         </div>
 
         <div className="filter-modal-content">
-
           {/* Vehicle Categories */}
           <div className="filter-section">
             <h4>{translations.home.FiltersModal.categories}</h4>
@@ -174,19 +313,49 @@ const FilterModal: React.FC<FilterModalProps> = ({
           {/* Price Range */}
           <div className="filter-section">
             <h4>{translations.home.FiltersModal.price}</h4>
-            <p className="price-subtitle">{translations.home.FiltersModal.priceNote}</p>
+            <p className="price-subtitle">
+              {translations.home.FiltersModal.priceNote}
+            </p>
 
             <div className="price-range-container">
               <div className="price-range-visual">
-                <div className="price-histogram">
+                <div className="price-histogram" ref={sliderRef}>
                   <div className="histogram-bars">
-                    {Array.from({ length: 20 }, (_, i) => (
+                    {calculateHistogram().map((height, i) => (
                       <div
                         key={i}
                         className="histogram-bar"
-                        style={{ height: `${Math.random() * 100}%` }}
+                        style={{ height: `${height}%` }}
                       />
                     ))}
+                  </div>
+
+                  {/* Slider Track */}
+                  <div className="slider-track">
+                    {/* Selected Range */}
+                    <div
+                      className="selected-range"
+                      style={{
+                        left: `${minPosition}%`,
+                        width: `${maxPosition - minPosition}%`,
+                      }}
+                    />
+
+                    {/* Min Handle */}
+                    <div
+                      className="slider-handle min-handle"
+                      style={{ left: `${minPosition}%` }}
+                      onMouseDown={handleMouseDown("min")}
+                      onTouchStart={handleTouchStart("min")}
+                    />
+
+                    {/* Max Handle */}
+                    <div
+                      className="slider-handle max-handle"
+                      style={{ left: `${maxPosition}%` }}
+                      onMouseDown={handleMouseDown("max")}
+                      onTouchStart={handleTouchStart("max")}
+                    />
                   </div>
                 </div>
               </div>
@@ -201,7 +370,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
                       handlePriceRangeChange("min", parseInt(e.target.value))
                     }
                     min="0"
-                    max="50000"
+                    max="5000"
                   />
                 </div>
                 <div className="price-input-group">
@@ -213,7 +382,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
                       handlePriceRangeChange("max", parseInt(e.target.value))
                     }
                     min="0"
-                    max="50000"
+                    max="5000"
                   />
                 </div>
               </div>
@@ -267,7 +436,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
             {translations.home.FiltersModal.Clear}
           </button>
           <button className="apply-filters-btn" onClick={handleApplyFilters}>
-           {translations.home.FiltersModal.Show}
+            {translations.home.FiltersModal.Show}
           </button>
         </div>
       </div>
