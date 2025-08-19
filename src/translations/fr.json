@@ -819,5 +819,15 @@
     "ManagedBy": "Géré par",
     "YearOnPlatform": "Année sur ",
     "AgencyId": "Numéro d'agence"
+  },
+
+ "Profile": {
+    "Aboutme":"À propos de moi ",
+    "Reservations":"Réservations",
+    "Reviews":"Avis ",
+    "Months":"Mois sur ",
+    "Language":"Parle arabe, anglais et français",
+    "Partner":"Rejoignez-nous en tant que partenaire"
   }
+
 }

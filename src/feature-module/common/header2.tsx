@@ -1,14 +1,13 @@
-import React, {  useEffect, useState } from "react"; //useState
+import React, { useEffect, useState } from "react"; //useState
 import { Link } from "react-router-dom"; //useLocation
 import { all_routes } from "../router/all_routes";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 // import { useDispatch, useSelector } from "react-redux";
 // import { set_is_mobile_sidebar } from "../../core/data/redux/action";
 import { useAuth } from "../../core/context/AuthContext";
-import axios from 'axios';
-import BASE_URL from '../../config';
+import axios from "axios";
+import BASE_URL from "../../config";
 import { useLanguage } from "../../core/context/LanguageContext";
-
 
 const Header2 = () => {
   const routes = all_routes;
@@ -31,9 +30,6 @@ const Header2 = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
- 
-
- 
   // Destructure the authentication state and methods
   const { isAuthenticated, client, logout } = useAuth();
 
@@ -42,7 +38,6 @@ const Header2 = () => {
     logout();
     // Optionally, navigate to a specific route after logout
   };
-
 
   // const [categories, setCategories] = useState([]);
 
@@ -53,7 +48,7 @@ const Header2 = () => {
   const fetchCategories = async () => {
     try {
       const response = await axios.get(`${BASE_URL}/api/categories`);
-      console.log('Categories response:', response.data);
+      console.log("Categories response:", response.data);
       setCategories(response.data);
     } catch (error) {
       console.error("Error fetching categories!", error);
@@ -89,10 +84,8 @@ const Header2 = () => {
               </Link>
             </div>
 
-
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
-
-                {/* Join Us Button*/}
+              {/* Join Us Button*/}
               {/* {(!isScrolled || isAuthenticated) && (
                 <li className="nav-item me-3">
                   <Link 
@@ -123,41 +116,46 @@ const Header2 = () => {
 
               {/* Language Dropdown */}
               {(!isScrolled || isAuthenticated) && (
-                <li className="dropdown" style={{ position: 'relative', marginRight: '8px' }}>
+                <li
+                  className="dropdown"
+                  style={{ position: "relative", marginRight: "8px" }}
+                >
                   <a
                     href="#"
                     className="dropdown-toggle"
                     data-bs-toggle="dropdown"
                     aria-expanded="false"
                     style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      fontWeight: '600',
-                      padding: '8px 12px',
-                      borderRadius: '12px',
-                      background: 'linear-gradient(135deg, #f0f0f0, #e0e0e0)',
-                      boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                      color: '#333',
-                      textDecoration: 'none',
+                      display: "flex",
+                      alignItems: "center",
+                      fontWeight: "600",
+                      padding: "8px 12px",
+                      borderRadius: "12px",
+                      background: "linear-gradient(135deg, #f0f0f0, #e0e0e0)",
+                      boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+                      color: "#333",
+                      textDecoration: "none",
                     }}
                   >
-                     
                     <i
                       className="fas fa-globe"
                       style={{
-                        fontSize: '20px',
-                        color: 'black',
+                        fontSize: "20px",
+                        color: "black",
                       }}
                     ></i>
-
                   </a>
-                 
-                  <ul className="dropdown-menu" style={{ minWidth: '200px' }}>
+
+                  <ul className="dropdown-menu" style={{ minWidth: "200px" }}>
                     <li>
                       <a
                         className="dropdown-item"
-                        onClick={() => setSelectedLanguage('en')} // Change la langue en anglais
-                        style={{ padding: '8px 12px', fontWeight: selectedLanguage === 'en' ? 'bold' : 'normal' }}
+                        onClick={() => setSelectedLanguage("en")} // Change la langue en anglais
+                        style={{
+                          padding: "8px 12px",
+                          fontWeight:
+                            selectedLanguage === "en" ? "bold" : "normal",
+                        }}
                       >
                         English
                       </a>
@@ -165,8 +163,12 @@ const Header2 = () => {
                     <li>
                       <a
                         className="dropdown-item"
-                        onClick={() => setSelectedLanguage('fr')} // Change la langue en français
-                        style={{ padding: '8px 12px', fontWeight: selectedLanguage === 'fr' ? 'bold' : 'normal' }}
+                        onClick={() => setSelectedLanguage("fr")} // Change la langue en français
+                        style={{
+                          padding: "8px 12px",
+                          fontWeight:
+                            selectedLanguage === "fr" ? "bold" : "normal",
+                        }}
                       >
                         Français
                       </a>
@@ -185,13 +187,29 @@ const Header2 = () => {
                     data-bs-toggle="dropdown"
                     aria-expanded="false"
                   >
-                    <i className="fa-regular fa-user me-2" aria-hidden="true"></i>
+                    <i
+                      className="fa-regular fa-user me-2"
+                      aria-hidden="true"
+                    ></i>
                     <span>{client.clientname}</span>
                   </a>
-                  <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                  <ul
+                    className="dropdown-menu dropdown-menu-end"
+                    aria-labelledby="userDropdown"
+                  >
                     <li>
                       <Link className="dropdown-item" to="/user/user-wishlist">
-                        <i className="fa-solid fa-heart me-2"></i>{translations.nav.wishlist}
+                        <i className="fa-solid fa-heart me-2"></i>
+                        {translations.nav.wishlist}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="dropdown-item"
+                        to={routes.userProfile}
+                      >
+                        <i className="fa-solid fa-user me-2"></i>
+                        profile
                       </Link>
                     </li>
                     {/* <li>
@@ -209,10 +227,13 @@ const Header2 = () => {
                         <i className="fa-solid fa-envelope me-2"></i>{translations.nav.messages}
                       </Link>
                     </li> */}
-                    <li><hr className="dropdown-divider" /></li>
+                    <li>
+                      <hr className="dropdown-divider" />
+                    </li>
                     <li>
                       <button className="dropdown-item" onClick={handleLogout}>
-                        <i className="fa-solid fa-sign-out-alt me-2"></i>{translations.nav.logout}
+                        <i className="fa-solid fa-sign-out-alt me-2"></i>
+                        {translations.nav.logout}
                       </button>
                     </li>
                   </ul>
@@ -221,27 +242,27 @@ const Header2 = () => {
                 <>
                   <li className="nav-item me-2">
                     <Link className="btn btn-primary" to={routes.login}>
-                      <i className="fa-regular fa-user me-2" aria-hidden="true"></i>
+                      <i
+                        className="fa-regular fa-user me-2"
+                        aria-hidden="true"
+                      ></i>
                       Sign In
                     </Link>
                   </li>
                   <li className="nav-item me-2">
                     <Link className="btn btn-secondary" to={routes.register}>
-                      <i className="fa-solid fa-lock me-2" aria-hidden="true"></i>
+                      <i
+                        className="fa-solid fa-lock me-2"
+                        aria-hidden="true"
+                      ></i>
                       Sign Up
                     </Link>
                   </li>
                 </>
               )}
             </ul>
-
-            
-
           </nav>
         </div>
-   
-
-        
       </header>
     </>
   );

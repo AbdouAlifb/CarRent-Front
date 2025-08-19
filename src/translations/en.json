@@ -817,6 +817,18 @@
     "YearOnPlatform": "Year on ",
     "AgencyId": "Agency ID"
 
+  },
+  "Profile":{
+    "Aboutme":"About me",
+    "Reservations":"Reservations",
+    "Reviews":"Reviews",
+    "Months":"Months on ",
+    "Language":"Speaks Arabic, English, and French",
+    "Partner":"Join as a Partner"
+
   }
+
+
+  
 }
 
