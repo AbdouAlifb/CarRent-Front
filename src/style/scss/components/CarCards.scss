@@ -110,6 +110,10 @@
       object-fit: contain;
       max-width: 200px;
     }
+
+     @media (max-width: 768px) {
+      margin-top: -10px;
+    }
   }
 
   &__no-image {
