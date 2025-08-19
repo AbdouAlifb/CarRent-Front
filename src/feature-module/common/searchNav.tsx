@@ -394,13 +394,26 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                         onChange={(s) => {
                           setPickupTime(s!.value);
                           setMenuOpenPickup(false); // close after selection
-                          setMenuOpenReturn(true); // (keep your flow) open Return time next if you like
+                          setMenuOpenReturn(false); // (keep your flow) open Return time next if you like
                           setTimeout(() => returnSelectRef.current?.focus(), 0);
                         }}
                         onMenuClose={() => setMenuOpenPickup(false)}
                         menuIsOpen={menuOpenPickup}
                         openMenuOnFocus
+                        isSearchable={false}
                         className="mobile-time-select"
+                        styles={{
+                          control: (p) => ({
+                            ...p,
+                            minHeight: "22px",
+                            fontSize: "12px",
+                          }),
+                          singleValue: (p) => ({
+                            ...p,
+                            color: "#666",
+                            fontSize: "14px",
+                          }),
+                        }}
                       />
                     </div>
                   </div>
@@ -483,6 +496,19 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                         onMenuClose={() => setMenuOpenReturn(false)}
                         menuIsOpen={menuOpenReturn}
                         openMenuOnFocus
+                        isSearchable={false}
+                        styles={{
+                          control: (p) => ({
+                            ...p,
+                            minHeight: "22px",
+                            fontSize: "12px",
+                          }),
+                          singleValue: (p) => ({
+                            ...p,
+                            color: "#666",
+                            fontSize: "14px",
+                          }),
+                        }}
                         className="mobile-time-select"
                       />
                     </div>
