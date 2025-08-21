@@ -149,11 +149,8 @@ const listingDetails = () => {
     /* ---- 2. Build API params ---- */
     // const startDate = date1.toISOString().slice(0, 10); // YYYY-MM-DD
     // const returnDate = date2.toISOString().slice(0, 10);
-<<<<<<< HEAD
-    const startDate  = format(date1, "yyyy-MM-dd");
-=======
+
     const startDate = format(date1, "yyyy-MM-dd");
->>>>>>> 22255aa8b2c43416cea8b278619d36ff403ed3ca
     const returnDate = format(date2, "yyyy-MM-dd");
     // Use the selected times from the state instead of hardcoded values
     const selectedPickupTime = pickupTime || "12:00"; // Use selected time or default
@@ -396,9 +393,6 @@ const listingDetails = () => {
     arrows: hasMany,
     dots: hasMany,
   };
-<<<<<<< HEAD
-  
-=======
 
   const getAvailableTimeOptions = (selectedDate: Date | null) => {
     if (
@@ -419,7 +413,7 @@ const listingDetails = () => {
     return timeOptions.filter((option) => option.value >= cutoffTime);
   };
 
->>>>>>> 22255aa8b2c43416cea8b278619d36ff403ed3ca
+
   return (
     <div className="main-wrapper">
       <ToastContainer />
@@ -477,61 +471,29 @@ const listingDetails = () => {
                 </div>
               </div>
               <div className="car-features">
-<<<<<<< HEAD
+
                       {car && (
-  <>
-    <div className="feature-item">
-      <i className="bx bx-user"></i>
-      {/* was: <span>{car.seats}</span> */}
-      <span>{car.seats} {Number(car.seats) === 1 ? "seat" : "seats"}</span>
-    </div>
-
-    <div className="feature-item">
-      <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
-      {/* was: <span>{car.transmission === "Manual" ? "M" : "A"}</span> */}
-      <span>{transmissionLabel(car.transmission)}</span>
-    </div>
-
-    <div className="feature-item">
-      <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
-      {/* was: P/D/H/E letters */}
-      <span>{fuelLabel(car.fuelType)}</span>
-    </div>
-  </>
-)}
-                    </div>
-=======
->>>>>>> 22255aa8b2c43416cea8b278619d36ff403ed3ca
-                {car && (
                   <>
                     <div className="feature-item">
                       <i className="bx bx-user"></i>
-                      <span>{car.seats}</span>
+                      {/* was: <span>{car.seats}</span> */}
+                      <span>{car.seats} {Number(car.seats) === 1 ? "seat" : "seats"}</span>
                     </div>
+
                     <div className="feature-item">
-                      <img
-                        src="/assets/img/icons/car-parts-01.svg"
-                        alt="Transmission"
-                      />
-                      <span>{car.transmission === "Manual" ? "M" : "A"}</span>
+                      <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
+                      {/* was: <span>{car.transmission === "Manual" ? "M" : "A"}</span> */}
+                      <span>{transmissionLabel(car.transmission)}</span>
                     </div>
+
                     <div className="feature-item">
-                      <img
-                        src="/assets/img/icons/car-parts-03.svg"
-                        alt="Fuel"
-                      />
-                      <span>
-                        {car.fuelType === "Gasoline"
-                          ? "P"
-                          : car.fuelType === "Diesel"
-                            ? "D"
-                            : car.fuelType === "Hybrid"
-                              ? "H"
-                              : "E"}
-                      </span>
+                      <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
+                      {/* was: P/D/H/E letters */}
+                      <span>{fuelLabel(car.fuelType)}</span>
                     </div>
                   </>
                 )}
+          
               </div>
               {car && (
                 <div className="review-sec agency-manager-section">

@@ -216,6 +216,14 @@
 
     "disclaimer": "Ce résumé présente les conditions d’utilisation de Cardnd et de réservation auprès des agences sur la plateforme. Il ne remplace pas le contrat de location spécifique conclu entre vous et l’agence pour une réservation donnée."
   },
+    "Profile": {
+    "Aboutme": "À propos de moi",
+    "Reservations": "Réservations",
+    "Reviews": "Avis",
+    "Months": "Mois sur",
+    "Language": "Langue",
+    "Partner": "Devenir partenaire"
+  },
   "privacy": {
     "pageTitle": "Politique de Confidentialité",
     "lastUpdatedLabel": "Dernière mise à jour :",
@@ -356,6 +364,13 @@
       "titleLineOne": "Il est facile de",
       "titleLineTwo": "commencer sur Cardnd"
     },
+      "successModal": {
+    "title": "Merci ! Nous avons bien reçu vos informations.",
+    "subtitle": "Votre demande a été envoyée avec succès.",
+    "desc": "Un chargé de partenariat examinera votre dossier et vous contactera sous 2 jours ouvrés.",
+    "ctaPrimary": "Fermer",
+    "ctaSecondary": "Retour à l’accueil"
+  },
     "steps": {
       "signup": {
         "title": "Inscrivez-vous",
