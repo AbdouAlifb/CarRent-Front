@@ -256,7 +256,8 @@ const Header = () => {
                     </li>
                     <li>
                       <Link className="dropdown-item" to="/user/user-profile/profile">
-                        <i className="fa-solid fa-heart me-2"></i>Profile
+                                               <i className="fa-solid fa-user me-2"></i>
+Profile
                       </Link>
                     </li>
                     {/* <li>
