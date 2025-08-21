@@ -398,6 +398,13 @@
       "titleLineOne": "It’s easy to get",
       "titleLineTwo": "started on Cardnd"
     },
+    "successModal": {
+      "title": "Thank you! We’ve got your info.",
+      "subtitle": "Your request was submitted successfully.",
+      "desc": "A partner manager will review your request and contact you within 2 business days.",
+      "ctaPrimary": "Okay, got it",
+      "ctaSecondary": "Back to Home"
+    },
     "steps": {
       "signup": {
         "title": "Sign up",
@@ -805,7 +812,7 @@
     "Comments":"Comments",
     "ReservationSection":{
       "for":"for",
-      "night":"night",
+      "night":"Day",
       "select1":"Select Pickup Date",
       "select2":"Select Return Date",
       "reserveButton":" Reserve",

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 // import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
 import { Calendar } from "primereact/calendar";
-import { toast, ToastContainer } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import Select from "react-select";
 import { timeOptions } from "../../core/data/dest_time/dest_time";
 import Slider from "react-slick";
@@ -15,7 +15,7 @@ import "yet-another-react-lightbox/styles.css";
 import { useParams } from "react-router-dom";
 import BASE_URL from "../../config";
 import axiosInstance from "../../core/services/axiosInstance";
-import { useAuth } from "../../core/context/AuthContext";
+// import { useAuth } from "../../core/context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Modal } from "react-bootstrap";
 import axios from "axios";
@@ -28,6 +28,56 @@ import { useContext } from "react";
 import { useLanguage } from "../../core/context/LanguageContext";
 import format from "date-fns/format";
 import { PrimeReactProvider } from "primereact/api";
+
+type LabelMap = Record<string, string>;
+
+const normalize = (val?: string, map: LabelMap = {}) => {
+  if (!val) return "—";
+  const k = String(val).trim().toLowerCase();
+  return map[k] || (val.charAt(0).toUpperCase() + val.slice(1));
+};
+
+export const transmissionLabel = (t?: string) =>
+  normalize(t, {
+    manual: "Manuelle",
+    m: "Manuelle",
+    manuelle: "Manuelle",
+    automatic: "Automatique",
+    auto: "Automatique",
+    a: "Automatique",
+    automatique: "Automatique",
+  });
+
+export const fuelLabel = (f?: string) =>
+  normalize(f, {
+    petrol: "Essence",
+    gasoline: "Essence",
+    gas: "Essence",
+    essence: "Essence",
+    diesel: "Diesel",
+    hybrid: "Hybride",
+    hybride: "Hybride",
+    "plug-in hybrid": "Hybride rechargeable",
+    phev: "Hybride rechargeable",
+    electric: "Électrique",
+    ev: "Électrique",
+    électrique: "Électrique",
+    lpg: "GPL",
+    gpl: "GPL",
+    cng: "GNV",
+    gnv: "GNV",
+    hydrogen: "Hydrogène",
+    hydrogene: "Hydrogène",
+    e85: "Bioéthanol E85",
+    "bioethanol e85": "Bioéthanol E85",
+  });
+
+// optional
+export const seatsLabel = (s?: number | string) => {
+  if (s === undefined || s === null || s === "") return "—";
+  const n = Number(s);
+  return Number.isFinite(n) ? `${n} ${n > 1 ? "places" : "place"}` : `${s}`;
+};
 const listingDetails = () => {
   const routes = all_routes;
   const { id } = useParams(); // This will get the id from the URL
@@ -67,9 +117,11 @@ const listingDetails = () => {
 
   // availability check states
 
-  const { isAuthenticated } = useAuth();
+  
+  // const { isAuthenticated } = useAuth();
   const returnCalRef = useRef<Calendar>(null);
   const returnTimeRef = useRef<any>(null);
+  // const pickupTimeRef = useRef<any>(null);
   useEffect(() => {
     if (date1) {
       setTimeout(() => returnCalRef.current?.show?.(), 0);
@@ -97,8 +149,8 @@ const listingDetails = () => {
     /* ---- 2. Build API params ---- */
     // const startDate = date1.toISOString().slice(0, 10); // YYYY-MM-DD
     // const returnDate = date2.toISOString().slice(0, 10);
- const startDate  = format(date1, "yyyy-MM-dd");
- const returnDate = format(date2, "yyyy-MM-dd");
+    const startDate  = format(date1, "yyyy-MM-dd");
+    const returnDate = format(date2, "yyyy-MM-dd");
     // Use the selected times from the state instead of hardcoded values
     const selectedPickupTime = pickupTime || "12:00"; // Use selected time or default
     const selectedReturnTime = returnTime || "12:00"; // Use selected time or default
@@ -151,84 +203,76 @@ const listingDetails = () => {
   };
 
   // ratting logic
-  const [ratings, setRatings] = useState({
-    service: 0,
-    carCondition: 0,
-    valueForMoney: 0,
-    carPerformance: 0,
-    cleanliness: 0,
-  });
-  const [comment, setComment] = useState("");
+  // const [ratings, setRatings] = useState({
+  //   service: 0,
+  //   carCondition: 0,
+  //   valueForMoney: 0,
+  //   carPerformance: 0,
+  //   cleanliness: 0,
+  // });
+  // const [comment, setComment] = useState("");
   const [ratingsData, setRatingsData] = useState([]);
   const [averageRatings, setAverageRatings] = useState(null);
 
-  const handleRatingChange = (factor, value) => {
-    const numericValue = Number(value);
-    console.log(`Rating change for ${factor}:`, numericValue);
-    setRatings((prevRatings) => ({
-      ...prevRatings,
-      [factor]: numericValue,
-    }));
-  };
 
   useEffect(() => {
     fetchRatings();
     fetchAverageRatings();
   }, [id]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
 
-    // Validate that all ratings are provided
-    const allRatingsProvided = Object.values(ratings).every(
-      (value) => value > 0
-    );
-    console.log("rating data : ", ratings);
-    if (!allRatingsProvided) {
-      alert("Please provide ratings for all factors.");
-      return;
-    }
+  //   // Validate that all ratings are provided
+  //   const allRatingsProvided = Object.values(ratings).every(
+  //     (value) => value > 0
+  //   );
+  //   console.log("rating data : ", ratings);
+  //   if (!allRatingsProvided) {
+  //     alert("Please provide ratings for all factors.");
+  //     return;
+  //   }
 
-    try {
-      // No need to retrieve the token manually or include headers
-      const response = await axiosInstance.post(`/api/cars/${id}/ratings`, {
-        ...ratings,
-        comment,
-      });
+  //   try {
+  //     // No need to retrieve the token manually or include headers
+  //     const response = await axiosInstance.post(`/api/cars/${id}/ratings`, {
+  //       ...ratings,
+  //       comment,
+  //     });
 
-      if (response.status === 201) {
-        toast.success("Rating submitted successfully!");
-        // Optionally reset the form or fetch updated ratings
-        setRatings({
-          service: 0,
-          carCondition: 0,
-          valueForMoney: 0,
-          carPerformance: 0,
-          cleanliness: 0,
-        });
-        setComment("");
-        fetchRatings();
-        fetchAverageRatings();
-      } else {
-        // Handle unexpected status codes
-        alert(`Unexpected response status: ${response.status}`);
-      }
-    } catch (error) {
-      // Enhanced error logging
-      if (error.response) {
-        console.error("Failed to submit rating:", error.response.data);
-        alert(
-          `Failed to submit rating: ${error.response.data.message || error.response.statusText}`
-        );
-      } else if (error.request) {
-        console.error("No response received:", error.request);
-        alert("Failed to submit rating: No response from server.");
-      } else {
-        console.error("Error setting up request:", error.message);
-        alert(`Failed to submit rating: ${error.message}`);
-      }
-    }
-  };
+  //     if (response.status === 201) {
+  //       toast.success("Rating submitted successfully!");
+  //       // Optionally reset the form or fetch updated ratings
+  //       setRatings({
+  //         service: 0,
+  //         carCondition: 0,
+  //         valueForMoney: 0,
+  //         carPerformance: 0,
+  //         cleanliness: 0,
+  //       });
+  //       setComment("");
+  //       fetchRatings();
+  //       fetchAverageRatings();
+  //     } else {
+  //       // Handle unexpected status codes
+  //       alert(`Unexpected response status: ${response.status}`);
+  //     }
+  //   } catch (error) {
+  //     // Enhanced error logging
+  //     if (error.response) {
+  //       console.error("Failed to submit rating:", error.response.data);
+  //       alert(
+  //         `Failed to submit rating: ${error.response.data.message || error.response.statusText}`
+  //       );
+  //     } else if (error.request) {
+  //       console.error("No response received:", error.request);
+  //       alert("Failed to submit rating: No response from server.");
+  //     } else {
+  //       console.error("Error setting up request:", error.message);
+  //       alert(`Failed to submit rating: ${error.message}`);
+  //     }
+  //   }
+  // };
 
   // Define fetchRatings function
   const fetchRatings = async () => {
@@ -274,17 +318,6 @@ const listingDetails = () => {
 
   const bigImgSliderRef = useRef(null);
   const thumbnailSliderRef = useRef(null);
-  // const [selectedLocation, setSelectedLocation] = useState(null);
-  // const [selectedLocation1, setSelectedLocation1] = useState(null);
-
-  // const types = [
-  //   { name: " Newyork Office - 78, 10th street Laplace USA" },
-  //   { name: "Newyork Office - 12, 5th street USA" },
-  // ];
-  // const Location = [
-  //   { name: " Newyork Office - 78, 10th street Laplace USA" },
-  //   { name: "Newyork Office - 12, 5th street USA" },
-  // ];
 
   useEffect(() => {
     if (bigImgSliderRef.current && thumbnailSliderRef.current) {
@@ -359,6 +392,7 @@ const listingDetails = () => {
     arrows: hasMany,
     dots: hasMany,
   };
+  
   return (
     <div className="main-wrapper">
       <ToastContainer />
@@ -416,28 +450,27 @@ const listingDetails = () => {
                 </div>
               </div>
               <div className="car-features">
-                       {car && (
-                        <>
-                      <div className="feature-item">
-                        <i className="bx bx-user"></i>
-                        <span>{car.seats}</span>
-                      </div>
-                      <div className="feature-item">
-                        <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
-                        <span>{car.transmission === "Manual" ? "M" : "A"}</span>
-                      </div>
-                      <div className="feature-item">
-                      <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
-                        <span>{car.fuelType === "Gasoline"
-                      ? "P"
-                      : car.fuelType === "Diesel"
-                        ? "D"
-                        : car.fuelType === "Hybrid"
-                          ? "H"
-                          : "E"}</span>
-                      </div>
-                      </>
-                      ) }
+                      {car && (
+  <>
+    <div className="feature-item">
+      <i className="bx bx-user"></i>
+      {/* was: <span>{car.seats}</span> */}
+      <span>{car.seats} {Number(car.seats) === 1 ? "seat" : "seats"}</span>
+    </div>
+
+    <div className="feature-item">
+      <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
+      {/* was: <span>{car.transmission === "Manual" ? "M" : "A"}</span> */}
+      <span>{transmissionLabel(car.transmission)}</span>
+    </div>
+
+    <div className="feature-item">
+      <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
+      {/* was: P/D/H/E letters */}
+      <span>{fuelLabel(car.fuelType)}</span>
+    </div>
+  </>
+)}
                     </div>
                 {car && (
                   <div className="review-sec agency-manager-section">
@@ -448,226 +481,7 @@ const listingDetails = () => {
                     </div>
                 )}
               <>
-                {/* Specifications */}
-                {/* <div className="review-sec specification-card ">
-                  <div className="review-header">
-                    <h4>Specifications</h4>
-                  </div>
-                  <div className="card-body">
-                    <div className="lisiting-featues">
-                      <div className="row">
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-1.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>Body </span>
-                            <h6> Sedan</h6>
-                          </div>
-                        </div>
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-2.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>Make </span>
-                            <h6> Nisssan</h6>
-                          </div>
-                        </div>
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-3.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>Transmission </span>
-                            <h6> Automatic</h6>
-                          </div>
-                        </div>
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-4.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>Fuel Type </span>
-                            <h6> Diesel</h6>
-                          </div>
-                        </div>
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-5.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>Mileage </span>
-                            <h6>16 Km</h6>
-                          </div>
-                        </div>
-
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-7.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>Year</span>
-                            <h6> 2018</h6>
-                          </div>
-                        </div>
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-8.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>AC </span>
-                            <h6> Air Condition</h6>
-                          </div>
-                        </div>
-
-                        <div className="featureslist d-flex align-items-center col-xl-3 col-md-4 col-sm-6">
-                          <div className="feature-img">
-                            <ImageWithBasePath
-                              src="assets/img/specification/specification-icon-10.svg"
-                              alt="Icon"
-                            />
-                          </div>
-                          <div className="featues-info">
-                            <span>Door </span>
-                            <h6> 4 Doors</h6>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div> */}
-
-                {/* Video */}
-                {/* <div className="review-sec mb-0">
-                  <div className="review-header">
-                    <h4>Video</h4>
-                  </div>
-                  <div className="short-video">
-                    <iframe
-                      src="https://www.youtube.com/embed/ExJZAegsOis"
-                      width={100}
-                      height={350}
-                    />
-                  </div>
-                </div> */}
-                {/* /Video */}
-                {/* FAQ */}
-                {/* <div className="review-sec faq-feature">
-                  <div className="review-header">
-                    <h4>FAQ’s</h4>
-                  </div>
-                  <div className="faq-info">
-                    <div className="faq-card">
-                      <h4 className="faq-title">
-                        <Link
-                          className="collapsed"
-                          data-bs-toggle="collapse"
-                          to="#faqOne"
-                          aria-expanded="false"
-                        >
-                          What are the speed limits in Morocco?
-                        </Link>
-                      </h4>
-                      <div id="faqOne" className="card-collapse collapse">
-                        <p>
-                          While driving urban areas, you are required to abide
-                          by the speed limit of 60 km/h whereas the speed limit
-                          outside the urban areas is 100 km/h. On highways, the
-                          speed limit is generally around 120 km/h
-                        </p>
-                      </div>
-                    </div>
-                    <div className="faq-card">
-                      <h4 className="faq-title">
-                        <Link
-                          className="collapsed"
-                          data-bs-toggle="collapse"
-                          to="#faqTwo"
-                          aria-expanded="false"
-                        >
-                          Do I need an International Driving Permit (IDP) to
-                          rent a car in Morocco?
-                        </Link>
-                      </h4>
-                      <div id="faqTwo" className="card-collapse collapse">
-                        <p>
-                          To rent a car in Morocco, you will need an
-                          International Driving Permit only if your driver’s
-                          license is in a non-roman alphabet.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="faq-card">
-                      <h4 className="faq-title">
-                        <Link
-                          className="collapsed"
-                          data-bs-toggle="collapse"
-                          to="#faqThree"
-                          aria-expanded="false"
-                        >
-                          What types of vehicles are available for rent?
-                        </Link>
-                      </h4>
-                      <div id="faqThree" className="card-collapse collapse">
-                        <p>
-                          We offer a diverse fleet of vehicles to suit every
-                          need, including compact cars, sedans, SUVs and luxury
-                          vehicles. You can browse our selection online or
-                          contact us for assistance in choosing the right
-                          vehicle for you
-                        </p>
-                      </div>
-                    </div>
-                    <div className="faq-card">
-                      <h4 className="faq-title">
-                        <Link
-                          className="collapsed"
-                          data-bs-toggle="collapse"
-                          to="#faqFour"
-                          aria-expanded="false"
-                        >
-                          Can I rent this car with a new driving license in
-                          Casablanca?
-                        </Link>
-                      </h4>
-                      <div id="faqFour" className="card-collapse collapse">
-                        <p>
-                          If you have a new driving license that &apos s less
-                          than six months old, please check with the car rental
-                          agent as the requirement varies based on the insurance
-                          policy of the respective car. Some are available for
-                          new driving license holders at a higher security
-                          deposit amount, with limited insurance coverage and
-                          liable for higher excess fee while others are only
-                          available with older licenses.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div> */}
-                {/* /FAQ */}
+                
                 {/* Agency Manager Section */}
                 {agency && (
                   <div className="review-sec agency-manager-section">
@@ -1104,18 +918,18 @@ const listingDetails = () => {
                   })}
                 </div>
 
-                {isAuthenticated ? (
-                  <div className="review-sec leave-reply-form mb-0">
+                {/* {isAuthenticated ? (
+                  <div className="review-sec leave-reply-form mb-0"> */}
                     {/* Leave a Reply */}
 
-                    <div className="review-header">
+                    {/* <div className="review-header">
                       <h4>{translations.listingDetails.LeaveReply}</h4>
                     </div>
                     <div className="review-list-rating">
                       <div className="row">
-                        <div className="col-xl-4 col-md-6">
+                        <div className="col-xl-4 col-md-6"> */}
                           {/* Example for Service */}
-                          <div className="set-rating">
+                          {/* <div className="set-rating">
                             <p>{translations.listingDetails.Reviews.Service}</p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
@@ -1132,8 +946,8 @@ const listingDetails = () => {
                                   />
                                   <label htmlFor={`service${value}`} />
                                 </React.Fragment>
-                              ))}
-                            </div>
+                              ))} */}
+                            {/* </div>
                           </div>
                         </div>
                         <div className="col-xl-4 col-md-6">
@@ -1278,13 +1092,13 @@ const listingDetails = () => {
                       </div>
                     </div>
                   </div>
-                ) : (
-                  <div className="review-sec leave-reply-form mb-0 blur-section">
-                    <div className="review-header">
-                      <h4> {translations.listingDetails.reserve} </h4>
-                    </div>
-                  </div>
-                )}
+                ) : ( */}
+                  {/* // <div className="review-sec leave-reply-form mb-0 blur-section">
+                  //   <div className="review-header">
+                  //     <h4> {translations.listingDetails.reserve} </h4>
+                  //   </div>
+                  // </div>
+                // )} */}
                 {/* /Leave a Reply */}
               </>
             </div>
@@ -1538,6 +1352,7 @@ const listingDetails = () => {
                                         }}
                                         menuPortalTarget={document.body}
                                         menuPosition="fixed"
+                                        isSearchable={false}
                                         styles={{
                                           control: (provided) => ({
                                             ...provided,
@@ -1670,6 +1485,7 @@ const listingDetails = () => {
                                         }}
                                         menuPortalTarget={document.body}
                                         menuPosition="fixed"
+                                        isSearchable={false}
                                         styles={{
                                           control: (provided) => ({
                                             ...provided,

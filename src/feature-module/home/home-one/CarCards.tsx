@@ -60,7 +60,7 @@ const CarCards: React.FC<CarCardsProps> = ({
               <div className="card__header">
                 <div className="card__brand-info">
                   <h3 className="card__brand">{car.brand}</h3>
-                  <p className="card__category">{car.subBrand}</p>
+                  <p className="card__category">{car.subBrand} {car.registrationYear}</p>
                 </div>
               </div>
 

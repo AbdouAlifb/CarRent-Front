@@ -15,7 +15,7 @@ import Footer from "../common/footer";
 import { cities } from "../../core/data/dest_time/dest_time";
 import BASE_URL from "../../config";
 
-import partner1 from "../../assets/imgs/joinus/partner1.jpeg";
+import partner1 from "../../assets/imgs/joinus/partner1.png";
 import partner2 from "../../assets/imgs/joinus/partner2.jpeg";
 import partner3 from "../../assets/imgs/joinus/partner3.jpeg";
 import {
@@ -26,7 +26,43 @@ import {
 import "../../style/scss/pages/became-partner.scss";
 import { useAuth } from "../../core/context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
+const btnWrapStyle: React.CSSProperties = {
+  display: "flex",
+  gap: 12,
+  justifyContent: "center",
+  marginTop: 8,
+  flexWrap: "wrap",
+};
 
+const primaryBtnStyle: React.CSSProperties = {
+  padding: "12px 20px",
+  minWidth: 140,
+  borderRadius: 10,
+  background: "#22c55e",          // green
+  color: "#fff",
+  border: "1px solid #16a34a",
+  fontWeight: 600,
+  fontSize: 14,
+  lineHeight: "20px",
+  cursor: "pointer",
+  boxShadow: "0 4px 12px rgba(34,197,94,0.18)",
+  transition: "all .2s ease",
+};
+
+const secondaryBtnStyle: React.CSSProperties = {
+  padding: "12px 20px",
+  minWidth: 140,
+  borderRadius: 10,
+  background: "#ffffff",
+  color: "#111827",
+  border: "1px solid #d1d5db",
+  fontWeight: 600,
+  fontSize: 14,
+  lineHeight: "20px",
+  cursor: "pointer",
+  boxShadow: "0 1px 3px rgba(0,0,0,.08)",
+  transition: "all .2s ease",
+};
 const BecamePartner: React.FC = () => {
   const { translations } = useLanguage();
   const steps = [
@@ -46,7 +82,7 @@ const BecamePartner: React.FC = () => {
       desc: translations.joinUs.steps.finish.desc,
     },
   ];
-
+const [showSuccess, setShowSuccess] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 const { isAuthenticated, client } = useAuth();
@@ -122,7 +158,7 @@ const { isAuthenticated, client } = useAuth();
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 201) {
-        toast.success("Demande envoyée ! Nous vous contacterons très vite.");
+        // toast.success("Demande envoyée ! Nous vous contacterons très vite.");
         setFormData({
           agencyName: "",
           managerName: "",
@@ -133,7 +169,9 @@ const { isAuthenticated, client } = useAuth();
           address: "",
         });
         setManagerAvatar(null);
-        setShowModal(false);
+          setShowModal(false);
+
+            setShowSuccess(true);
       }
     } catch (err: any) {
       toast.error(
@@ -296,6 +334,66 @@ const { isAuthenticated, client } = useAuth();
           </button>
         </form>
       </Dialog>
+      <Dialog
+  visible={showSuccess}
+  onHide={() => setShowSuccess(false)}
+  modal
+  className="partner-dialog success-dialog"
+  header="" /* no header, clean card */
+  blockScroll
+  breakpoints={{ "960px": "75vw", "640px": "95vw" }}
+  style={{ width: "40vw", textAlign: "center" }}
+>
+  <div style={{ padding: 24 }}>
+    {/* check icon */}
+    <div style={{ display: "inline-flex", width: 72, height: 72, borderRadius: "50%", background: "#E8F5E9", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+      <i className="bx bx-check" style={{ fontSize: 36, color: "#2E7D32" }}></i>
+    </div>
+
+    <h3 style={{ margin: "0 0 6px" }}>{translations.joinUs.successModal.title}</h3>
+    <div style={{ color: "#6b7280", marginBottom: 8 }}>{translations.joinUs.successModal.subtitle}</div>
+    <p style={{ color: "#6b7280", marginBottom: 20 }}>{translations.joinUs.successModal.desc}</p>
+
+   <div style={btnWrapStyle}>
+  <button
+    type="button"
+    style={primaryBtnStyle}
+    onClick={() => setShowSuccess(false)}
+    onMouseEnter={(e) => {
+      e.currentTarget.style.transform = "translateY(-1px)";
+      e.currentTarget.style.background = "#16a34a";
+      e.currentTarget.style.boxShadow = "0 8px 20px rgba(34,197,94,0.25)";
+    }}
+    onMouseLeave={(e) => {
+      e.currentTarget.style.transform = "none";
+      e.currentTarget.style.background = "#22c55e";
+      e.currentTarget.style.boxShadow = "0 4px 12px rgba(34,197,94,0.18)";
+    }}
+  >
+    {translations.joinUs.successModal.ctaPrimary}
+  </button>
+
+  <button
+    type="button"
+    style={secondaryBtnStyle}
+    onClick={() => navigate("/")}
+    onMouseEnter={(e) => {
+      e.currentTarget.style.transform = "translateY(-1px)";
+      e.currentTarget.style.borderColor = "#9ca3af";
+      e.currentTarget.style.boxShadow = "0 6px 16px rgba(0,0,0,.10)";
+    }}
+    onMouseLeave={(e) => {
+      e.currentTarget.style.transform = "none";
+      e.currentTarget.style.borderColor = "#d1d5db";
+      e.currentTarget.style.boxShadow = "0 1px 3px rgba(0,0,0,.08)";
+    }}
+  >
+    {translations.joinUs.successModal.ctaSecondary}
+  </button>
+</div>
+
+  </div>
+</Dialog>
 
       <Footer />
       <ToastContainer />

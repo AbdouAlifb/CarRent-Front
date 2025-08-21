@@ -356,6 +356,13 @@
       "titleLineOne": "Il est facile de",
       "titleLineTwo": "commencer sur Cardnd"
     },
+    "successModal": {
+      "title": "Merci ! Nous avons bien reçu vos informations.",
+      "subtitle": "Votre demande a été envoyée avec succès.",
+      "desc": "Un chargé de partenariat examinera votre dossier et vous contactera sous 2 jours ouvrés.",
+      "ctaPrimary": "Fermer",
+      "ctaSecondary": "Retour à l’accueil"
+    },
     "steps": {
       "signup": {
         "title": "Inscrivez-vous",
@@ -809,7 +816,7 @@
     "Comments": "Commentaires",
     "ReservationSection": {
       "for": "pour",
-      "night": "nuit",
+      "night": "Jour",
       "select1": "Sélectionner la date de retrait",
       "select2": "Sélectionner la date de retour",
       "reserveButton": " Réservez",

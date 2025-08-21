@@ -90,9 +90,10 @@ class AuthServiceClass {
       delete axiosInstance.defaults.headers.common['Authorization'];
     }
   }
-  storeUser(client: any) {
-    localStorage.setItem('client', JSON.stringify(client));
-  }
+storeUser(client: any) {
+  this.setUser(client);                     // writes 'auth_client'
+  localStorage.removeItem('client');        // cleanup legacy key
+}
   setUser(client: Client) {
     localStorageService.setItem('auth_client', client);
   }
