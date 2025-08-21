@@ -254,11 +254,6 @@ const Header = () => {
                         <i className="fa-solid fa-heart me-2"></i>{translations.nav.wishlist}
                       </Link>
                     </li>
-                    <li>
-                      <Link className="dropdown-item" to="/user/user-profile/profile">
-                        <i className="fa-solid fa-heart me-2"></i>Profile
-                      </Link>
-                    </li>
                     {/* <li>
                       <Link className="dropdown-item" to="/user/user-dashboard">
                         <i className="fa-solid fa-tachometer-alt me-2"></i>{translations.nav.dashboard}

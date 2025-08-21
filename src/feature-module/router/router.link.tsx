@@ -59,6 +59,7 @@ import BookingInprogressCalendar from "../user/booking-inprogress-calendar";
 import BookingUpcomingCalendar from "../user/booking-upcoming-calendar";
 import ListingMap from "../listings/listing-map";
 import Agency from "../agency/agency";
+import UserProfile from "../user/user-profile/profile";
 // import BookingCalendar from "../user/bookings-calendar";
 
 const routes = all_routes;
@@ -93,6 +94,10 @@ export const publicRoutes = [
   {
     path: routes.becamePartner,
     element: <BecamePartner />,
+  },
+    {
+    path: "/user/user-profile/profile",
+    element: <UserProfile />,
   },
   
 ];

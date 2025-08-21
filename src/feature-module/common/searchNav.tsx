@@ -29,8 +29,8 @@ const SearchNav: React.FC<SearchNavProps> = () => {
   const initialDate2 = params.get("returnDate")
     ? new Date(params.get("returnDate")!)
     : null;
-  const initialPickupTime = params.get("pickupTime") || "12:00";
-  const initialReturnTime = params.get("returnTime") || "12:00";
+  const initialPickupTime = params.get("pickupTime") || "";
+  const initialReturnTime = params.get("returnTime") || "";
 
   const [city, setCity] = useState(initialCity);
   const [date1, setDate1] = useState<Date | null>(initialDate1);
@@ -103,7 +103,8 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     d
       ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
       : translations.search.addDates;
-  const formatDisplayTime = (time: string) => time || "12:00";
+  const formatDisplayTime = (time: string) =>
+    time || translations.search.addTime || "Add time";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -157,27 +158,29 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     setDate1(null);
     setDate2(null);
     setRange(null);
-    setPickupTime("12:00");
-    setReturnTime("12:00");
+    setPickupTime("");
+    setReturnTime("");
     setActiveField(null);
     setShowDateRangePicker(false);
   };
-  
-const getAvailableTimeOptions = (selectedDate: Date | null) => {
-  if (!selectedDate || selectedDate.toDateString() !== new Date().toDateString()) {
-    return timeOptions;
-  }
 
-  const now = new Date();
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const nextSlotMinutes = Math.ceil(currentMinutes / 30) * 30;
-  const nextHour = Math.floor(nextSlotMinutes / 60);
-  const nextMinute = nextSlotMinutes % 60;
-  
-  const cutoffTime = `${nextHour.toString().padStart(2, "0")}:${nextMinute.toString().padStart(2, "0")}`;
-  
-  return timeOptions.filter(option => option.value >= cutoffTime);
-};
+  const getAvailableTimeOptions = (selectedDate: Date | null) => {
+    if (
+      !selectedDate ||
+      selectedDate.toDateString() !== new Date().toDateString()
+    ) {
+      return timeOptions;
+    }
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const nextSlotMinutes = Math.ceil(currentMinutes / 30) * 30;
+    const nextHour = Math.floor(nextSlotMinutes / 60);
+    const nextMinute = nextSlotMinutes % 60;
+
+    const cutoffTime = `${nextHour.toString().padStart(2, "0")}:${nextMinute.toString().padStart(2, "0")}`;
+
+    return timeOptions.filter((option) => option.value >= cutoffTime);
+  };
 
   const closeDateRangePicker = () => setShowDateRangePicker(false);
 
@@ -382,17 +385,35 @@ const getAvailableTimeOptions = (selectedDate: Date | null) => {
                       <label>{translations.search.pickupTime}</label>
                       <Select
                         options={getAvailableTimeOptions(date1)}
-                        value={timeOptions.find((o) => o.value === pickupTime)}
+                        value={
+                          pickupTime
+                            ? timeOptions.find((o) => o.value === pickupTime)
+                            : null
+                        }
+                        placeholder={translations.search.addTime}
                         onChange={(s) => {
                           setPickupTime(s!.value);
                           setMenuOpenPickup(false); // close after selection
-                          setMenuOpenReturn(true); // (keep your flow) open Return time next if you like
+                          setMenuOpenReturn(false); // (keep your flow) open Return time next if you like
                           setTimeout(() => returnSelectRef.current?.focus(), 0);
                         }}
                         onMenuClose={() => setMenuOpenPickup(false)}
                         menuIsOpen={menuOpenPickup}
                         openMenuOnFocus
+                        isSearchable={false}
                         className="mobile-time-select"
+                        styles={{
+                          control: (p) => ({
+                            ...p,
+                            minHeight: "22px",
+                            fontSize: "12px",
+                          }),
+                          singleValue: (p) => ({
+                            ...p,
+                            color: "#666",
+                            fontSize: "14px",
+                          }),
+                        }}
                       />
                     </div>
                   </div>
@@ -462,7 +483,12 @@ const getAvailableTimeOptions = (selectedDate: Date | null) => {
                       <label>{translations.search.returnTime}</label>
                       <Select
                         options={getAvailableTimeOptions(date2)}
-                        value={timeOptions.find((o) => o.value === returnTime)}
+                        value={
+                          returnTime
+                            ? timeOptions.find((o) => o.value === returnTime)
+                            : null
+                        }
+                        placeholder={translations.search.addTime}
                         onChange={(s) => {
                           setReturnTime(s!.value);
                           setMenuOpenReturn(false); // close after selection
@@ -470,6 +496,19 @@ const getAvailableTimeOptions = (selectedDate: Date | null) => {
                         onMenuClose={() => setMenuOpenReturn(false)}
                         menuIsOpen={menuOpenReturn}
                         openMenuOnFocus
+                        isSearchable={false}
+                        styles={{
+                          control: (p) => ({
+                            ...p,
+                            minHeight: "22px",
+                            fontSize: "12px",
+                          }),
+                          singleValue: (p) => ({
+                            ...p,
+                            color: "#666",
+                            fontSize: "14px",
+                          }),
+                        }}
                         className="mobile-time-select"
                       />
                     </div>
@@ -624,7 +663,12 @@ const getAvailableTimeOptions = (selectedDate: Date | null) => {
                 <label>{translations.search.pickupTime}</label>
                 <Select
                   options={getAvailableTimeOptions(date1)}
-                  value={timeOptions.find((o) => o.value === pickupTime)}
+                  value={
+                    pickupTime
+                      ? timeOptions.find((o) => o.value === pickupTime)
+                      : null
+                  }
+                  placeholder={translations.search.addTime}
                   onChange={(s) => {
                     setPickupTime(s!.value);
                     setMenuOpenReturn(true); // 👉 programmatically open Return time
@@ -664,7 +708,12 @@ const getAvailableTimeOptions = (selectedDate: Date | null) => {
                 <Select
                   options={getAvailableTimeOptions(date2)}
                   menuIsOpen={menuOpenReturn}
-                  value={timeOptions.find((o) => o.value === returnTime)}
+                  value={
+                    returnTime
+                      ? timeOptions.find((o) => o.value === returnTime)
+                      : null
+                  }
+                  placeholder={translations.search.addTime}
                   onChange={(s) => {
                     setReturnTime(s!.value);
                     setMenuOpenReturn(false); // ✅ close after selection

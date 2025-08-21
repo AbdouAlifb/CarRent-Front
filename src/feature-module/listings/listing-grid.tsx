@@ -476,6 +476,7 @@ if (filters.transmission !== "both") {
           id: cat._id,
           name: cat.name,
         }))}
+        cars={cars}
       />
 
       <ToastContainer />

@@ -44,6 +44,7 @@ export const all_routes = {
   // bookingCalendar: "/pages/booking-calendar",
 
   // user routes
+  userProfile: "/user/user-profile/profile",
   userBookingComplete: "/user/user-booking-complete",
   userBookingInprogress: "/user/user-booking-inprogress",
   userBookings: "/user/user-bookings",

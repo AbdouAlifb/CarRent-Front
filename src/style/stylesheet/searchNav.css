@@ -1064,17 +1064,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .mobile-suggestions-dropdown .suggestion-title {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: #222;
   margin: 0;
 }
 
 .mobile-suggestions-dropdown .suggestion-description {
-  font-size: 14px;
+  font-size: 12px;
   color: #717171;
   margin: 2px 0 0 0;
 }
