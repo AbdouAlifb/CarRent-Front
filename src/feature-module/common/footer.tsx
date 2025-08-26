@@ -10,6 +10,7 @@ import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import logo from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
 import BASE_URL from '../../config';
+import { useAuth } from "../../core/context/AuthContext";
 
 const Footer = () => {
   const { selectedLanguage } = useLanguage();
@@ -18,6 +19,7 @@ const Footer = () => {
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 992);
   const [newsletterEmail, setNewsletterEmail] = useState("");
+  const { isAuthenticated, client } = useAuth();
 
 
   AOS.init();
@@ -93,13 +95,23 @@ const Footer = () => {
               />
             </Link>
           </div>
-
+        {isAuthenticated && client ? (
           <div className="mobile-nav-item">
             <Link to={routes.userProfile} className="mobile-nav-link">
               <i className="bx bx-user"></i>
               <span>Account</span>
             </Link>
           </div>
+        ) : (
+          <div className="mobile-nav-item">
+            <Link to={routes.login} className="mobile-nav-link">
+              <i className="bx bx-user"></i>
+              <span>Register</span>
+            </Link>
+          </div>
+
+             )}
+         
         </div>
       )}
 

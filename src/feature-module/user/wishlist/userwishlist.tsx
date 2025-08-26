@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import Aos from "aos";
 import { Link } from "react-router-dom";
 import { all_routes } from "../../router/all_routes";
-import { toast, ToastContainer } from 'react-toastify';
+import {ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import axiosInstance from '../../../core/services/axiosInstance';
 import { useAuth } from '../../../core/context/AuthContext';
@@ -75,12 +75,12 @@ const UserWishList = () => {
         setWishlist((prevWishlist) => prevWishlist.filter((id) => id !== carId));
         // Update wishlistCars state to exclude the removed car
         setWishlistCars((prevWishlistCars) => prevWishlistCars.filter((car) => car._id !== carId));
-        toast.error('Removed from the WishList successfully!');
+        // toast.error('Removed from the WishList successfully!');
       } else {
         // Add to wishlist (shouldn't happen in wishlist page, but keeping for consistency)
         await axiosInstance.post(`/api/wishlist/${carId}`);
         setWishlist((prevWishlist) => [...prevWishlist, carId]);
-        toast.success("Added to the WishList successfully!");
+        // toast.success("Added to the WishList successfully!");
       }
     } catch (error) {
       console.error('Error updating wishlist:', error);

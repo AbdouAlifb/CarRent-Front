@@ -19,6 +19,10 @@ interface Car {
   totalReviews?: number;
   images?: string[] | null;
   discount?: boolean;
+  brand?: string;
+  subBrand?: string;
+  registrationYear?: number | string;
+  deposit?: number;
 }
 
 interface CarCardsProps {
