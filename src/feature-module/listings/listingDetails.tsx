@@ -34,7 +34,7 @@ type LabelMap = Record<string, string>;
 const normalize = (val?: string, map: LabelMap = {}) => {
   if (!val) return "—";
   const k = String(val).trim().toLowerCase();
-  return map[k] || (val.charAt(0).toUpperCase() + val.slice(1));
+  return map[k] || val.charAt(0).toUpperCase() + val.slice(1);
 };
 
 export const transmissionLabel = (t?: string) =>
@@ -88,6 +88,7 @@ const listingDetails = () => {
   const params = new URLSearchParams(search);
   const { setReservationData } = useContext(ReservationContext);
   const [agency, setAgency] = useState(null);
+  const [agencyRules, setAgencyRules] = useState([]);
 
   /* dates ------------------------------------------------------------ */
   const pickupParam =
@@ -115,9 +116,20 @@ const listingDetails = () => {
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
 
-  // availability check states
+  // fetch agency rules
+  const fetchAgencyRules = async (agencyId) => {
+    try {
+      const response = await axios.get(
+        `${BASE_URL}/api/agency-rules/public/${agencyId}`
+      );
+      console.log("Agency rules response:", response.data);
+      setAgencyRules(response.data);
+    } catch (error) {
+      console.warn("Failed to fetch agency rules:", error);
+      setAgencyRules([]);
+    }
+  };
 
-  
   // const { isAuthenticated } = useAuth();
   const returnCalRef = useRef<Calendar>(null);
   const returnTimeRef = useRef<any>(null);
@@ -214,7 +226,6 @@ const listingDetails = () => {
   // const [comment, setComment] = useState("");
   const [ratingsData, setRatingsData] = useState([]);
   const [averageRatings, setAverageRatings] = useState(null);
-
 
   useEffect(() => {
     fetchRatings();
@@ -319,6 +330,31 @@ const listingDetails = () => {
 
   const bigImgSliderRef = useRef(null);
   const thumbnailSliderRef = useRef(null);
+  useEffect(() => {
+    const fetchCarDetails = async () => {
+      try {
+        const response = await axios.get(`${BASE_URL}/api/client/cars/${id}`);
+        setCar(response.data);
+
+        if (response.data.agencyId) {
+          try {
+            const agencyResponse = await axios.get(
+              `${BASE_URL}/api/agencies/${response.data.agencyId}`
+            );
+            setAgency(agencyResponse.data);
+
+            // Fetch agency rules after getting agency details
+            await fetchAgencyRules(response.data.agencyId);
+          } catch (agencyError) {
+            console.warn("Failed to fetch agency details:", agencyError);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch car details:", error);
+      }
+    };
+    fetchCarDetails();
+  }, [id]);
 
   useEffect(() => {
     if (bigImgSliderRef.current && thumbnailSliderRef.current) {
@@ -354,36 +390,14 @@ const listingDetails = () => {
   };
 
   useEffect(() => {
-    const fetchCarDetails = async () => {
-      try {
-        const response = await axios.get(`${BASE_URL}/api/client/cars/${id}`);
-        setCar(response.data);
-
-        if (response.data.agencyId) {
-          try {
-            const agencyResponse = await axios.get(
-              `${BASE_URL}/api/agencies/${response.data.agencyId}`
-            );
-            setAgency(agencyResponse.data);
-          } catch (agencyError) {
-            console.warn("Failed to fetch agency details:", agencyError);
-          }
-        }
-      } catch (error) {
-        console.error("Failed to fetch car details:", error);
-      }
-    };
-    fetchCarDetails();
-  }, [id]);
-
-  useEffect(() => {
     console.log("car data ", car);
   }, [car]);
 
   // **Add this conditional check**
-  if (!car) {
+  if (!car || !agency) {
     return <div>Loading...</div>;
   }
+  
   const images = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
   const hasMany = images.length > 1;
   const sliderSettings = {
@@ -412,7 +426,6 @@ const listingDetails = () => {
 
     return timeOptions.filter((option) => option.value >= cutoffTime);
   };
-
 
   return (
     <div className="main-wrapper">
@@ -471,29 +484,35 @@ const listingDetails = () => {
                 </div>
               </div>
               <div className="car-features">
-
-                      {car && (
+                {car && (
                   <>
                     <div className="feature-item">
                       <i className="bx bx-user"></i>
                       {/* was: <span>{car.seats}</span> */}
-                      <span>{car.seats} {Number(car.seats) === 1 ? "seat" : "seats"}</span>
+                      <span>
+                        {car.seats} {Number(car.seats) === 1 ? "seat" : "seats"}
+                      </span>
                     </div>
 
                     <div className="feature-item">
-                      <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
+                      <img
+                        src="/assets/img/icons/car-parts-01.svg"
+                        alt="Transmission"
+                      />
                       {/* was: <span>{car.transmission === "Manual" ? "M" : "A"}</span> */}
                       <span>{transmissionLabel(car.transmission)}</span>
                     </div>
 
                     <div className="feature-item">
-                      <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
+                      <img
+                        src="/assets/img/icons/car-parts-03.svg"
+                        alt="Fuel"
+                      />
                       {/* was: P/D/H/E letters */}
                       <span>{fuelLabel(car.fuelType)}</span>
                     </div>
                   </>
                 )}
-          
               </div>
               {car && (
                 <div className="review-sec agency-manager-section">
@@ -504,7 +523,6 @@ const listingDetails = () => {
                 </div>
               )}
               <>
-                
                 {/* Agency Manager Section */}
                 {agency && (
                   <div className="review-sec agency-manager-section">
@@ -599,30 +617,45 @@ const listingDetails = () => {
                             }
                           </h5>
                           <div className="policy-rules">
-                            <p>
-                              {translations.listingDetails.Policies.Rules.Line1}
-                            </p>
-                            <p>
-                              {translations.listingDetails.Policies.Rules.Line2}
-                            </p>
-                            <p>
-                              -{" "}
-                              {translations.listingDetails.Policies.Rules.Line3}
-                            </p>
-                            <p>
-                              {translations.listingDetails.Policies.Rules.Line4}
-                            </p>
+                            {agencyRules && agencyRules.length > 0 ? (
+                              agencyRules.map((ruleSet, setIndex) => (
+                                <div key={ruleSet._id || setIndex}>
+                                  {ruleSet.rules && (
+                                    <div>
+                                      {Array.isArray(ruleSet.rules) ? (
+                                        ruleSet.rules.map((rule, ruleIndex) => (
+                                          <p key={ruleIndex}>
+                                            -{typeof rule === "string"
+                                              ? rule
+                                              : rule?.description ||
+                                                String(rule)}
+                                          </p>
+                                        ))
+                                      ) : (
+                                        <p>
+                                          -{typeof ruleSet.rules === "string"
+                                            ? ruleSet.rules
+                                            : "Invalid rule format"}
+                                        </p>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              ))
+                            ) : (
+                              <p>No agency rules available.</p>
+                            )}
                           </div>
                         </div>
                       </div>
-                      <Link
+                      {/* <Link
                         to={routes.privacyPolicy}
                         className="policy-show-more"
                       >
                         <u>
                           {translations.listingDetails.Policies.Rules.Showmore}
                         </u>
-                      </Link>
+                      </Link> */}
                     </div>
                   </div>
                 </div>
@@ -947,16 +980,16 @@ const listingDetails = () => {
 
                 {/* {isAuthenticated ? (
                   <div className="review-sec leave-reply-form mb-0"> */}
-                    {/* Leave a Reply */}
+                {/* Leave a Reply */}
 
-                    {/* <div className="review-header">
+                {/* <div className="review-header">
                       <h4>{translations.listingDetails.LeaveReply}</h4>
                     </div>
                     <div className="review-list-rating">
                       <div className="row">
                         <div className="col-xl-4 col-md-6"> */}
-                          {/* Example for Service */}
-                          {/* <div className="set-rating">
+                {/* Example for Service */}
+                {/* <div className="set-rating">
                             <p>{translations.listingDetails.Reviews.Service}</p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
@@ -974,7 +1007,7 @@ const listingDetails = () => {
                                   <label htmlFor={`service${value}`} />
                                 </React.Fragment>
                               ))} */}
-                            {/* </div>
+                {/* </div>
                           </div>
                         </div>
                         <div className="col-xl-4 col-md-6">
@@ -1120,7 +1153,7 @@ const listingDetails = () => {
                     </div>
                   </div>
                 ) : ( */}
-                  {/* // <div className="review-sec leave-reply-form mb-0 blur-section">
+                {/* // <div className="review-sec leave-reply-form mb-0 blur-section">
                   //   <div className="review-header">
                   //     <h4> {translations.listingDetails.reserve} </h4>
                   //   </div>
@@ -1374,7 +1407,9 @@ const listingDetails = () => {
                                               )
                                             : null
                                         }
-                                        placeholder={translations.search.addTime}
+                                        placeholder={
+                                          translations.search.addTime
+                                        }
                                         onChange={(selected) =>
                                           setPickupTime(selected!.value)
                                         }
@@ -1511,7 +1546,9 @@ const listingDetails = () => {
                                               )
                                             : null
                                         }
-                                        placeholder={translations.search.addTime}
+                                        placeholder={
+                                          translations.search.addTime
+                                        }
                                         onChange={(selected) =>
                                           setReturnTime(selected!.value)
                                         }
