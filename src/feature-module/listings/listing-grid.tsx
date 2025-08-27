@@ -317,7 +317,7 @@ if (filters.transmission !== "both") {
         <title>{translations.home.helmet.title}</title>
         <meta
           name="description"
-          content="Explore our extensive car rental fleet in an easy-to-view grid layout. Find your perfect ride today at CardND!"
+            content={translations.home.helmet.description}
         />
         <link rel="canonical" href="https://cardnd.com/listings/listing-grid" />
       </Helmet>

@@ -10,18 +10,27 @@
   </url>
   <url>
     <loc>https://cardnd.com/listings/listing-grid</loc>
-    <priority>0.8</priority>
+    <priority>1</priority>
+  </url>
+<url>
+    <loc>https://cardnd.com/listings/listing-grid/economy</loc>
+    <priority>1</priority>
   </url>
   <url>
-    <loc>https://cardnd.com/listings/listing-list</loc>
-    <priority>0.8</priority>
+    <loc>https://cardnd.com/listings/listing-grid/standard</loc>
+    <priority>1</priority>
+  </url>
+    <url>
+    <loc>https://cardnd.com/listings/listing-grid/luxury</loc>
+    <priority>1</priority>
+  </url>
+   <url>
+    <loc>https://cardnd.com/listings/listing-grid/suv-44</loc>
+    <priority>1</priority>
   </url>
   <url>
     <loc>https://cardnd.com/pages/aboutUs</loc>
     <priority>0.6</priority>
   </url>
-  <url>
-    <loc>https://cardnd.com/blog/blog-list</loc>
-    <priority>0.6</priority>
-  </url>
+
 </urlset>

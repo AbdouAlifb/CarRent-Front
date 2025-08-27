@@ -204,7 +204,7 @@ const { isAuthenticated, client } = useAuth();
         <title>{translations.joinUs.helmet.title}</title>
         <meta
           name="description"
-          content="Devenez partenaire CarDND et louez vos véhicules simplement, en toute transparence."
+          content={translations.joinUs.helmet.description}
         />
         <link rel="canonical" href="https://cardnd.com/join-us" />
       </Helmet>
