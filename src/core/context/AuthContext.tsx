@@ -15,6 +15,11 @@ interface Client {
   email: string;
   createdAt: string;
   // Add other client properties as needed
+  dateOfBirth?: string;
+  phoneNumber?: string;
+  profilePicture?: string;
+  partnerStatus?: string;
+  agency?: string;
 }
 
 interface AuthContextProps {
@@ -24,6 +29,8 @@ interface AuthContextProps {
   register: (clientname: string, email: string, password: string) => Promise<void>;
   logout: () => void;
   loginWithGoogle: (credential: string) => Promise<void>; 
+  updateClient: (updatedClient: Client) => void;
+  refreshClientData: () => Promise<void>;
 }
 
 
@@ -43,6 +50,12 @@ export const AuthContext = createContext<AuthContextProps>({
   },
   logout: () => {
     throw new Error("AuthContext: `logout` method not implemented.");
+  },
+    updateClient: () => {
+    throw new Error("AuthContext: `updateClient` method not implemented.");
+  },
+  refreshClientData: async () => {
+    throw new Error("AuthContext: `refreshClientData` method not implemented.");
   },
 });
 
@@ -90,6 +103,45 @@ const loginWithGoogle = async (credential: string) => {
   setIsAuthenticated(true);
 };
 
+const updateClient = (updatedClient: Client) => {
+    console.log('Updating client in AuthContext:', updatedClient);
+    setClient(updatedClient);
+    AuthService.storeUser(updatedClient);
+  };
+
+const refreshClientData = async () => {
+  try {
+    const token = localStorage.getItem('jwt_token');
+    if (!token || !client) return;
+
+    const clientId = client._id || client.clientId;
+    if (!clientId) return;
+
+    const apiUrl = process.env.REACT_APP_API_URL || BASE_URL;
+    const response = await axios.get(`${apiUrl}/api/client/auth/${clientId}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (response.status === 200) {
+      const refreshedClient = {
+        ...response.data,
+        clientId: response.data._id || response.data.clientId,
+        dateOfBirth: response.data.dateOfBirth,
+        phoneNumber: response.data.phoneNumber,
+        profilePicture: response.data.profilePicture,
+      };
+      setClient(refreshedClient);
+      AuthService.storeUser(refreshedClient);
+      console.log('Client data refreshed:', refreshedClient);
+    }
+  } catch (error) {
+    console.error('Error refreshing client data:', error);
+  }
+};
+
   const logout = () => {
     AuthService.logout();
     setClient(null);
@@ -105,6 +157,8 @@ const loginWithGoogle = async (credential: string) => {
         loginWithGoogle,
         register,
         logout,
+        updateClient,
+        refreshClientData,
       }}
     >
       {children}
