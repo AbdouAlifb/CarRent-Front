@@ -1,4 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
+import { Calendar } from "primereact/calendar";
+import { PrimeReactProvider } from "primereact/api";
+import "../../../style/scss/components/EditProfileModal.scss";
 
 interface Client {
   _id: string;
@@ -17,226 +20,300 @@ interface EditProfileModalProps {
   onUpdate: (client: Client) => void;
 }
 
-const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onClose, client, onUpdate }) => {
+const EditProfileModal: React.FC<EditProfileModalProps> = ({
+  isOpen,
+  onClose,
+  client,
+  onUpdate,
+}) => {
   const [formData, setFormData] = useState({
-    dateOfBirth: '',
-    phoneNumber: ''
+    dateOfBirth: null as Date | null,
+    phoneNumber: "",
   });
+  const [profilePicture, setProfilePicture] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
+  const [isDragOver, setIsDragOver] = useState(false);
 
   const getMaxDate = () => {
     const today = new Date();
-    const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
-    return maxDate.toISOString().split('T')[0];
+    return new Date(
+      today.getFullYear() - 18,
+      today.getMonth(),
+      today.getDate()
+    );
   };
-
 
   useEffect(() => {
     if (client && isOpen) {
       setFormData({
-        dateOfBirth: client.dateOfBirth ? new Date(client.dateOfBirth).toISOString().split('T')[0] : '',
-        phoneNumber: client.phoneNumber || ''
+        dateOfBirth: client.dateOfBirth ? new Date(client.dateOfBirth) : null,
+        phoneNumber: client.phoneNumber || "",
       });
-      setError(''); 
+
+      if (client.profilePicture) {
+        if (client.profilePicture.startsWith("http")) {
+          setPreviewUrl(client.profilePicture);
+        } else {
+          const apiUrl =
+            process.env.REACT_APP_API_URL || "http://localhost:5001";
+          setPreviewUrl(
+            `${apiUrl}/uploads/profile-pictures/${client.profilePicture}`
+          );
+        }
+      } else {
+        setPreviewUrl("");
+      }
+
+      setError("");
     }
   }, [client, isOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
   if (!isOpen) return null;
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    
-    if (name === 'phoneNumber') {
-      let cleaned = value.replace(/\D/g, '');
-      
+  const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    let cleaned = value.replace(/\D/g, "");
 
-      if (cleaned.startsWith('212')) {
-        cleaned = cleaned.substring(3);
-      }
-      
-      //9 digits
-      cleaned = cleaned.substring(0, 9);
-      
-      const displayValue = cleaned ? `+212 ${cleaned}` : '';
-      
-      setFormData(prev => ({ ...prev, [name]: displayValue }));
+    if (cleaned.startsWith("212")) {
+      cleaned = cleaned.substring(3);
+    }
+
+    cleaned = cleaned.substring(0, 9);
+
+    const displayValue = cleaned ? `+212 ${cleaned}` : "";
+
+    setFormData((prev) => ({ ...prev, phoneNumber: displayValue }));
+  };
+
+  const handleDateChange = (e: { value: Date | null }) => {
+    setFormData((prev) => ({ ...prev, dateOfBirth: e.value }));
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setProfilePicture(file);
+
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
     } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
+      setPreviewUrl(client?.profilePicture || "");
     }
   };
 
-const handleSubmit = async (e: React.FormEvent) => {
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      const file = files[0];
+      if (file.type.startsWith("image/")) {
+        setProfilePicture(file);
+        const url = URL.createObjectURL(file);
+        setPreviewUrl(url);
+      }
+    }
+  };
+
+  const handleRemovePicture = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setProfilePicture(null);
+    setPreviewUrl("");
+    const fileInput = document.getElementById(
+      "profilePictureInput"
+    ) as HTMLInputElement;
+    if (fileInput) fileInput.value = "";
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
+    setError("");
 
     try {
       const token = localStorage.getItem("jwt_token");
       const apiUrl = process.env.REACT_APP_API_URL || "http://localhost:5001";
-      
-      console.log('Making API call to:', `${apiUrl}/api/client/auth/profile/update`);
-      console.log('Token:', token);
-      console.log('Form data:', formData);
-      
-      const response = await fetch(`${apiUrl}/api/client/auth/profile/update`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData)
-      });
 
-      console.log('Response status:', response.status);
-      console.log('Response ok:', response.ok);
+      const formDataToSend = new FormData();
+
+      if (formData.dateOfBirth) {
+        formDataToSend.append(
+          "dateOfBirth",
+          formData.dateOfBirth.toISOString().split("T")[0]
+        );
+      }
+      formDataToSend.append("phoneNumber", formData.phoneNumber);
+
+      if (profilePicture) {
+        formDataToSend.append("profilePicture", profilePicture);
+      } else if (!previewUrl && client?.profilePicture) {
+        formDataToSend.append("removeProfilePicture", "true");
+      }
+
+      const response = await fetch(`${apiUrl}/api/client/auth/profile/update`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formDataToSend,
+      });
 
       if (!response.ok) {
         const errorData = await response.json();
-        console.log('Error response:', errorData);
-        throw new Error(errorData.message || 'Failed to update profile');
+        throw new Error(errorData.message || "Failed to update profile");
       }
 
       const data = await response.json();
-      console.log('Success response:', data);
       onUpdate(data.client);
       onClose();
     } catch (err: any) {
-      console.error('API call failed:', err);
-      setError(err.message || 'Failed to update profile');
+      setError(err.message || "Failed to update profile");
     } finally {
       setLoading(false);
     }
   };
 
-  const modalStyle = {
-    position: 'fixed' as const,
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1000
-  };
-
-  const contentStyle = {
-    background: '#fff',
-    borderRadius: '16px',
-    padding: '24px',
-    maxWidth: '500px',
-    width: '90%',
-    maxHeight: '90vh',
-    overflow: 'auto'
-  };
-
-  const inputStyle = {
-    width: '100%',
-    padding: '12px 16px',
-    border: '1px solid #e5e7eb',
-    borderRadius: '8px',
-    fontSize: '14px',
-    marginTop: '8px',
-    boxSizing: 'border-box' as const
-  };
-
-  const buttonStyle = {
-    padding: '12px 24px',
-    borderRadius: '8px',
-    border: 'none',
-    fontWeight: '600',
-    cursor: 'pointer',
-    fontSize: '14px'
-  };
-
   return (
-    <div style={modalStyle} onClick={onClose}>
-      <div style={contentStyle} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700' }}>Edit Profile</h2>
-          <button 
+    <div className="edit-profile-modal__overlay" onClick={onClose}>
+      <div
+        className="edit-profile-modal__content"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="edit-profile-modal__header">
+          <h2>Edit Profile</h2>
+          <button
             onClick={onClose}
-            style={{ 
-              background: 'none', 
-              border: 'none', 
-              fontSize: '24px', 
-              cursor: 'pointer',
-              color: '#6b7280'
-            }}
+            className="edit-profile-modal__close-button"
           >
             ×
           </button>
         </div>
 
         {error && (
-          <div style={{ 
-            background: '#fef2f2', 
-            color: '#dc2626', 
-            padding: '12px', 
-            borderRadius: '8px', 
-            marginBottom: '16px',
-            fontSize: '14px'
-          }}>
-            {error}
-          </div>
+          <div className="edit-profile-modal__error">{error}</div>
         )}
 
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: '20px' }}>
-            <label style={{ display: 'block', fontWeight: '600', marginBottom: '4px' }}>
-              Date of Birth
-            </label>
-            <input
-              type="date"
-              name="dateOfBirth"
-              value={formData.dateOfBirth}
-              onChange={handleChange}
-              max={getMaxDate()}
-              style={inputStyle}
-              required
-            />
+        <form onSubmit={handleSubmit} className="edit-profile-modal__form">
+          {/* Profile Picture Upload */}
+          <div className="form-group">
+            <label className="form-label">Profile Picture</label>
+            <div className="edit-profile-modal__picture-upload">
+              <div
+                className={`upload-area ${
+                  isDragOver ? "upload-area--dragover" : ""
+                }`}
+                onClick={() =>
+                  document.getElementById("profilePictureInput")?.click()
+                }
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
+                {previewUrl ? (
+                  <img
+                    src={previewUrl}
+                    alt="Preview"
+                    className="avatar-preview"
+                  />
+                ) : (
+                  <div className="avatar-placeholder">📷</div>
+                )}
+                <span className="upload-text">
+                  Click to upload or drag and drop
+                  <small>PNG, JPG up to 5MB</small>
+                </span>
+                <input
+                  id="profilePictureInput"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden-input"
+                />
+              </div>
+              {previewUrl && (
+                <button
+                  type="button"
+                  onClick={handleRemovePicture}
+                  className="remove-button"
+                  title="Remove picture"
+                >
+                  ×
+                </button>
+              )}
+            </div>
           </div>
 
-          <div style={{ marginBottom: '24px' }}>
-            <label style={{ display: 'block', fontWeight: '600', marginBottom: '4px' }}>
-              Phone Number
-            </label>
+          {/* Date of Birth */}
+          <div className="form-group">
+            <label className="form-label">Date of Birth</label>
+            <div className="edit-profile-modal__calendar-wrapper">
+              <PrimeReactProvider>
+                <Calendar
+                  value={formData.dateOfBirth}
+                  onChange={handleDateChange}
+                  maxDate={getMaxDate()}
+                  placeholder="Select your date of birth"
+                  showIcon={false}
+                  className="custom-calendar"
+                  dateFormat="dd/mm/yy"
+                  yearRange="1900:2025"
+                  changeMonth
+                  changeYear
+                />
+              </PrimeReactProvider>
+            </div>
+          </div>
+
+          {/* Phone Number */}
+          <div className="form-group form-group--last">
+            <label className="form-label">Phone Number</label>
             <input
               type="tel"
               name="phoneNumber"
               value={formData.phoneNumber}
-              onChange={handleChange}
+              onChange={handlePhoneNumberChange}
               placeholder="+212 XXXXXXXXX"
-              style={inputStyle}
-              maxLength={15} 
+              className="form-input"
+              maxLength={15}
             />
           </div>
 
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+          {/* Form Actions */}
+          <div className="edit-profile-modal__actions">
             <button
               type="button"
               onClick={onClose}
-              style={{
-                ...buttonStyle,
-                background: '#f3f4f6',
-                color: '#374151'
-              }}
+              className="btn btn--secondary"
               disabled={loading}
             >
               Cancel
             </button>
             <button
               type="submit"
-              style={{
-                ...buttonStyle,
-                background: '#065A2B',
-                color: '#fff'
-              }}
+              className="btn btn--primary"
               disabled={loading}
             >
-              {loading ? 'Saving...' : 'Save Changes'}
+              {loading ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </form>

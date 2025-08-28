@@ -144,6 +144,7 @@ const avatarImg: React.CSSProperties = {
   width: 96,
   height: 96,
   borderRadius: "50%",
+      border: '1px solid #d1d5db',
   objectFit: "cover",
   display: "block",
 };
@@ -354,6 +355,16 @@ const Profile = () => {
     setMonthsOnPlatform(Math.max(months, 1));
   };
 
+  const getProfilePictureUrl = (profilePicture: string | undefined): string | null => {
+  if (!profilePicture) return null;
+  if (profilePicture.startsWith('http')) {
+    return profilePicture;
+  }
+  const apiUrl = process.env.REACT_APP_API_URL || "http://localhost:5001";
+  return `${apiUrl}/uploads/profile-pictures/${profilePicture}`;
+};
+
+
   const getAvatarLetter = (name?: string) =>
     name ? name.charAt(0).toUpperCase() : "A";
   const formatLocation = () => "Morocco";
@@ -365,8 +376,8 @@ const Profile = () => {
   const userLocation = isAuthenticated && client ? formatLocation() : "";
 
   /** Try common fields that Google OAuth / your API might return */
-  const getAvatarUrl = (u: any): string | null =>
-    u?.profilePicture ||
+const getAvatarUrl = (u: any): string | null => {
+  const profilePicture = u?.profilePicture ||
     u?.avatarUrl ||
     u?.avatar ||
     u?.imageUrl ||
@@ -378,6 +389,9 @@ const Profile = () => {
     u?.profile_picture ||
     u?.profileImageUrl ||
     null;
+    
+  return getProfilePictureUrl(profilePicture);
+};
 
   const avatarUrl = currentClient ? getAvatarUrl(currentClient) : null;
 
