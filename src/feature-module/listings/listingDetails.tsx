@@ -28,7 +28,8 @@ import { useContext } from "react";
 import { useLanguage } from "../../core/context/LanguageContext";
 import format from "date-fns/format";
 import { PrimeReactProvider } from "primereact/api";
-
+import Seo from "../../seo/Seo";
+import JsonLd from "../../seo/JsonLd";
 type LabelMap = Record<string, string>;
 
 const normalize = (val?: string, map: LabelMap = {}) => {
@@ -453,7 +454,31 @@ const listingDetails = () => {
   };
 
   return (
+    
     <div className="main-wrapper">
+      <Seo
+  lang="en"
+  title={`${car.brand} ${car.model} ${car.year} in ${car.city} | Cardnd`}
+  description={`Rent a ${car.brand} ${car.model} in ${car.city}. Verified agencies. Pay online or cash.`}
+  canonical={`https://cardnd.com/listings/listing-details/${car._id}`}
+/>
+
+<JsonLd json={{
+ "@context":"https://schema.org",
+ "@type":"Product",
+ "name": `${car.brand} ${car.model} ${car.year} - ${car.city}`,
+ "category":"Car rental",
+ "brand": car.brand,
+ "model": car.model,
+ "image": car.images?.slice(0,4),
+ "url": `https://cardnd.com/listings/listing-details/${car._id}`,
+ "offers": {
+   "@type":"Offer",
+   "priceCurrency":"MAD",
+   "price": String(car.pricePerDay ?? car.dayPrice ?? ""),
+   "availability":"https://schema.org/InStock"
+ }
+}} />
       <ToastContainer />
 
       <section className="section product-details">

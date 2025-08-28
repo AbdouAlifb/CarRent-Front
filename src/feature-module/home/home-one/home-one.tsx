@@ -25,7 +25,7 @@ import "react-toastify/dist/ReactToastify.css";
 // import { Helmet } from "react-helmet";
 import "../../../style/stylesheet/CategoryChips.css";
 import { useLanguage } from "../../../core/context/LanguageContext";
-
+import JsonLd from "../../../seo/JsonLd";
 const HomeOne = () => {
   const routes = all_routes;
   const { translations } = useLanguage();
@@ -210,7 +210,24 @@ const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lan
   }}
   ogImage="https://cardnd.com/assets/cardnd-og.jpg"
 />
-
+<JsonLd json={{
+ "@context":"https://schema.org",
+ "@type":"Organization",
+ "name":"Cardnd",
+ "url":"https://cardnd.com",
+ "logo":"https://cardnd.com/assets/logo.png",
+ "sameAs":["https://www.linkedin.com/company/cardnd"]
+}} />
+<JsonLd json={{
+ "@context":"https://schema.org",
+ "@type":"WebSite",
+ "url":"https://cardnd.com",
+ "potentialAction":{
+   "@type":"SearchAction",
+   "target":"https://cardnd.com/en/search?query={query}",
+   "query-input":"required name=query"
+ }
+}} />
       {/* categories section */}
       <section className="section popular-services popular-explore">
         <div className="container">

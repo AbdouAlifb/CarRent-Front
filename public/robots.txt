@@ -1,8 +1,16 @@
 User-agent: *
+# Block API and faceted/UTM noise
+Disallow: /api/
 Disallow: /*?*sort=
 Disallow: /*?*filter=
-Disallow: /api/
-Allow: /fr/
-Allow: /ar/
-Allow: /en/
+Disallow: /*?*utm_=
+Disallow: /*?*gclid=
+Disallow: /*?*fbclid=
+
+# Private flows (also keep meta noindex on-page)
+Disallow: /checkout/
+Disallow: /account/
+Disallow: /auth/
+Disallow: /admin/
+
 Sitemap: https://cardnd.com/sitemap.xml
