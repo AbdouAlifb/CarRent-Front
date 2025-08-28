@@ -391,7 +391,19 @@
     "Reviews": "Reviews",
     "Months": "Months on",
     "Language": "Language",
-    "Partner": "Become a partner"
+    "Partner": "Become a partner",
+    "ProfileModal":{
+      "title":"Edit Profile",
+      "picture":"Profile Picture",
+      "upload":"Click to upload or drag and drop",
+      "upload2":"PNG, JPG up to 5MB",
+      "date":"Date of Birth",
+      "phone":"Phone Number",
+      "cancel":"Cancel",
+      "save":"Save Changes",
+      "saving":"Saving...",
+      "error":"Failed to update profile"
+    }
   },
   "joinUs": {
     "breadcrumbs": {

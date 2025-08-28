@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Calendar } from "primereact/calendar";
 import { PrimeReactProvider } from "primereact/api";
 import "../../../style/scss/components/EditProfileModal.scss";
+import { useLanguage } from "../../../core/context/LanguageContext";
 
 interface Client {
   _id: string;
@@ -35,6 +36,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [isDragOver, setIsDragOver] = useState(false);
+    const { translations } = useLanguage();
 
   const getMaxDate = () => {
     const today = new Date();
@@ -180,14 +182,14 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to update profile");
+        throw new Error(errorData.message || translations.Profile.ProfileModal.error);
       }
 
       const data = await response.json();
       onUpdate(data.client);
       onClose();
     } catch (err: any) {
-      setError(err.message || "Failed to update profile");
+      setError(err.message || translations.Profile.ProfileModal.error);
     } finally {
       setLoading(false);
     }
@@ -200,7 +202,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="edit-profile-modal__header">
-          <h2>Edit Profile</h2>
+          <h2>{translations.Profile.ProfileModal.title}</h2>
           <button
             onClick={onClose}
             className="edit-profile-modal__close-button"
@@ -216,7 +218,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
         <form onSubmit={handleSubmit} className="edit-profile-modal__form">
           {/* Profile Picture Upload */}
           <div className="form-group">
-            <label className="form-label">Profile Picture</label>
+            <label className="form-label">{translations.Profile.ProfileModal.picture}</label>
             <div className="edit-profile-modal__picture-upload">
               <div
                 className={`upload-area ${
@@ -239,8 +241,8 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   <div className="avatar-placeholder">📷</div>
                 )}
                 <span className="upload-text">
-                  Click to upload or drag and drop
-                  <small>PNG, JPG up to 5MB</small>
+                  {translations.Profile.ProfileModal.upload}
+                  <small>{translations.Profile.ProfileModal.upload2}</small>
                 </span>
                 <input
                   id="profilePictureInput"
@@ -265,7 +267,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
           {/* Date of Birth */}
           <div className="form-group">
-            <label className="form-label">Date of Birth</label>
+            <label className="form-label">{translations.Profile.ProfileModal.date}</label>
             <div className="edit-profile-modal__calendar-wrapper">
               <PrimeReactProvider>
                 <Calendar
@@ -286,7 +288,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
           {/* Phone Number */}
           <div className="form-group form-group--last">
-            <label className="form-label">Phone Number</label>
+            <label className="form-label">{translations.Profile.ProfileModal.phone}</label>
             <input
               type="tel"
               name="phoneNumber"
@@ -306,14 +308,14 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
               className="btn btn--secondary"
               disabled={loading}
             >
-              Cancel
+              {translations.Profile.ProfileModal.cancel}
             </button>
             <button
               type="submit"
               className="btn btn--primary"
               disabled={loading}
             >
-              {loading ? "Saving..." : "Save Changes"}
+              {loading ? translations.Profile.ProfileModal.saving : translations.Profile.ProfileModal.save}
             </button>
           </div>
         </form>
