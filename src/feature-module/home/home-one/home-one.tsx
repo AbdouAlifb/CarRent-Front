@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-
+import Seo from "../../../seo/Seo";
 // import CountUp from "react-countup";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -22,14 +22,14 @@ import "react-toastify/dist/ReactToastify.css";
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../../core/services/axiosInstance";
 import "react-toastify/dist/ReactToastify.css";
-import { Helmet } from "react-helmet";
+// import { Helmet } from "react-helmet";
 import "../../../style/stylesheet/CategoryChips.css";
 import { useLanguage } from "../../../core/context/LanguageContext";
 
 const HomeOne = () => {
   const routes = all_routes;
   const { translations } = useLanguage();
-
+const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lang;
   // const [selectedItems, setSelectedItems] = useState(Array(10).fill(false));
 
   const { isAuthenticated } = useAuth(); // Access authentication status
@@ -198,14 +198,18 @@ const HomeOne = () => {
     <>
       <Header />
       {/* Banner */}
-      <Helmet>
-        <title>{translations.home.helmet.title}</title>
-        <meta
-          name="description"
-          content={translations.home.helmet.description}
-        />
-        <link rel="canonical" href="https://cardnd.com/" />
-      </Helmet>
+<Seo
+  lang={lang}
+  title={translations.home.helmet.title}
+  description={translations.home.helmet.description}
+  canonical="https://cardnd.com/"
+  alternates={{
+    "fr-MA": "https://cardnd.com/fr/",
+    "ar-MA": "https://cardnd.com/ar/",
+    "en": "https://cardnd.com/en/"
+  }}
+  ogImage="https://cardnd.com/assets/cardnd-og.jpg"
+/>
 
       {/* categories section */}
       <section className="section popular-services popular-explore">

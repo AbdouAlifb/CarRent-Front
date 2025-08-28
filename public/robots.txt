@@ -1,3 +1,8 @@
-# https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Disallow: /*?*sort=
+Disallow: /*?*filter=
+Disallow: /api/
+Allow: /fr/
+Allow: /ar/
+Allow: /en/
+Sitemap: https://cardnd.com/sitemap.xml

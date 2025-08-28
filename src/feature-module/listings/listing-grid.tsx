@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet";
+// import { Helmet } from "react-helmet";
 import { toast, ToastContainer } from "react-toastify";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
@@ -13,6 +13,8 @@ import CarCards from "../home/home-one/CarCards";
 import "../../style/stylesheet/CategoryChips.css";
 import FilterModal from "./FilterModal";
 import { useLanguage } from "../../core/context/LanguageContext";
+import Seo from "../../seo/Seo";
+import JsonLd from "../../seo/JsonLd";
 
 // Add FilterState interface
 interface FilterState {
@@ -64,6 +66,96 @@ const ListingGrid: React.FC = () => {
     vehicleCategories: [],
     seats: 2,
   });
+
+  // Derive current context
+const hasDateParams = !!(startDate || returnDate || pickupTime || returnTime);
+
+// Detect if filters are at defaults
+const isDefaultFilters = (f: FilterState) =>
+  f.vehicleTypes.length === 0 &&
+  f.transmission === "both" &&
+  f.priceRange.min === 1000 && f.priceRange.max === 27000 &&
+  f.fuelType.length === 0 &&
+  f.vehicleCategories.length === 0 &&
+  f.seats === 2;
+
+const filtersActive = !isDefaultFilters(appliedFilters);
+
+// Human titles
+const categoryLabels: Record<string, string> = {
+  economy: "Economy car rental",
+  luxury: "Luxury car rental",
+  "suv-44": "SUV / 4×4 rental",
+};
+const niceCategory = categorySlug ? (categoryLabels[categorySlug] || `${categorySlug} cars`) : null;
+const niceCity = city ? city.charAt(0).toUpperCase() + city.slice(1) : null;
+
+// Canonical base: category > city > listing root
+const baseCanonical =
+  categorySlug
+    ? `https://cardnd.com/listings/listing-grid/${categorySlug}`
+    : (city ? `https://cardnd.com/listings/listing-grid?city=${encodeURIComponent(city)}` 
+            : `https://cardnd.com/listings/listing-grid`);
+
+// Final canonical (strip varying params)
+const canonical = baseCanonical;
+
+// Robots: noindex search with dates/filters; index category & plain city
+const robots = (hasDateParams || filtersActive) ? "noindex,follow" : undefined;
+
+// Titles & descriptions
+const title =
+  categorySlug
+    ? `${niceCategory} in Morocco | Cardnd`
+    : (niceCity ? `Car rental in ${niceCity} | Cardnd` 
+                : `Car rental across Morocco | Cardnd`);
+
+const description =
+  categorySlug
+    ? `Book ${niceCategory} with verified agencies. Pay online or cash.`
+    : (niceCity ? `Rent a car in ${niceCity}. Verified agencies. Pay online or cash.` 
+                : `Secure car rentals across Morocco. Verified agencies. Pay online or cash.`);
+
+// hreflang alternates (same path for all langs in SPA)
+const alternates = {
+  "fr-MA": canonical,
+  "ar-MA": canonical,
+  "en": canonical,
+};
+
+// JSON-LD: ItemList for the cars on this page
+const itemListJson = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "numberOfItems": cars.length,
+  "itemListElement": cars.map((car: any, idx: number) => ({
+    "@type": "ListItem",
+    "position": idx + 1,
+    "url": `https://cardnd.com/listings/listing-details/${car._id}`,
+    "item": {
+      "@type": "Product",
+      "name": `${car.brand ?? ""} ${car.model ?? ""} ${car.year ?? ""}`.trim(),
+      "category": "Car rental",
+      "offers": {
+        "@type": "Offer",
+        "priceCurrency": "MAD",
+        "price": String(car.pricePerDay ?? car.dayPrice ?? ""),
+        "availability": "https://schema.org/InStock"
+      }
+    }
+  }))
+};
+
+// JSON-LD: Breadcrumbs
+const breadcrumbJson = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Listings", "item": "https://cardnd.com/listings/listing-grid" },
+    ...(categorySlug ? [{ "@type": "ListItem", "position": 2, "name": niceCategory, "item": baseCanonical }] : []),
+    ...(niceCity ? [{ "@type": "ListItem", "position": 2, "name": niceCity, "item": baseCanonical }] : [])
+  ]
+};
 
   // Fetch categories
   useEffect(() => {
@@ -313,14 +405,17 @@ if (filters.transmission !== "both") {
 
   return (
     <div className="listing-page">
-      <Helmet>
-        <title>{translations.home.helmet.title}</title>
-        <meta
-          name="description"
-            content={translations.home.helmet.description}
-        />
-        <link rel="canonical" href="https://cardnd.com/listings/listing-grid" />
-      </Helmet>
+    <Seo
+      lang="en"
+      title={title}
+      description={description}
+      canonical={canonical}
+      alternates={alternates}
+      ogImage="https://cardnd.com/assets/cardnd-og.jpg"
+      robots={robots}
+    />
+    {cars.length > 0 && <JsonLd json={itemListJson} />}
+    <JsonLd json={breadcrumbJson} />
 
       {/* Categories section */}
       <section className="section popular-services popular-explore">
