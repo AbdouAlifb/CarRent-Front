@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState ,useMemo} from "react";
 // import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
 import { Calendar } from "primereact/calendar";
@@ -89,7 +89,7 @@ const listingDetails = () => {
   const { setReservationData } = useContext(ReservationContext);
   const [agency, setAgency] = useState(null);
   const [agencyRules, setAgencyRules] = useState([]);
-
+ const [showAgencyRulesModal, setShowAgencyRulesModal] = useState(false);
   /* dates ------------------------------------------------------------ */
   const pickupParam =
     params.get("pickup") || // old name
@@ -129,6 +129,31 @@ const listingDetails = () => {
       setAgencyRules([]);
     }
   };
+  // Build the client-facing statements once (pick default or latest ruleset)
+  const agencyRuleStatements: string[] = useMemo(() => {
+    const pick = Array.isArray(agencyRules)
+      ? agencyRules.find((x: any) => x.isDefault) || agencyRules[0]
+      : null;
+    const items = Array.isArray(pick?.rules) ? pick.rules : [];
+
+    const isBoolLike = (v: any) =>
+      v === true || v === false || v === "true" || v === "false";
+    const toBool = (v: any) => v === true || v === "true";
+
+    return items
+      .map((r: any) => {
+        const val = r?.value;
+        if (isBoolLike(val)) {
+          const on = toBool(val);
+          const text = on ? (r?.clientOn || "") : (r?.clientOff || "");
+          return text?.trim() ? text.trim() : null;
+        }
+        if (typeof val === "string" && val.trim()) return val.trim(); // additional free-text rules
+        return null;
+      })
+      .filter(Boolean) as string[];
+  }, [agencyRules]);
+
 
   // const { isAuthenticated } = useAuth();
   const returnCalRef = useRef<Calendar>(null);
@@ -577,18 +602,6 @@ const listingDetails = () => {
                                 .CancellationPolicy
                             }
                           </h5>
-                          <p>
-                            {
-                              translations.listingDetails.Policies.Cancellation
-                                .PartialRefund
-                            }
-                          </p>
-                          <p>
-                            {
-                              translations.listingDetails.Policies.Cancellation
-                                .Review
-                            }
-                          </p>
                         </div>
                         <button
                           // to={routes.privacyPolicy}
@@ -609,70 +622,30 @@ const listingDetails = () => {
 
                     <div className="policy-item policy-item-expandable">
                       <div className="policy-content">
-                        <div className="policy-info">
-                          <h5>
-                            {
-                              translations.listingDetails.Policies.Rules
-                                .AgencyRules
-                            }
-                          </h5>
-<div className="policy-rules">
-  {Array.isArray(agencyRules) && agencyRules.length > 0 ? (
-    (() => {
-      const pick = agencyRules.find((x) => x.isDefault) || agencyRules[0];
-      const items = Array.isArray(pick?.rules) ? pick.rules : [];
-
-      const isBoolLike = (v) => v === true || v === false || v === "true" || v === "false";
-      const toBool = (v) => v === true || v === "true";
-
-      // Convert to final statements; hide empty ones
-      const statements = items
-        .map((r) => {
-          const val = r?.value;
-          if (isBoolLike(val)) {
-            const on = toBool(val);
-            const text = on ? (r?.clientOn || "") : (r?.clientOff || "");
-            return text.trim() ? text.trim() : null;
-          }
-          if (typeof val === "string" && val.trim()) return val.trim(); // additional rules
-          return null;
-        })
-        .filter(Boolean);
-
-      return statements.length ? (
-        <>
-          <ul className="rules-list">
-            {statements.map((t, i) => (
-              <li key={i}>{t}</li>
-            ))}
-          </ul>
-          <style>{`
-            .rules-list { margin: 0; padding-left: 18px; }
-            .rules-list li { margin: 8px 0; color: #111; }
-          `}</style>
-        </>
-      ) : (
-        <p>Aucune règle active.</p>
-      );
-    })()
-  ) : (
-    <p>Aucune règle active.</p>
-  )}
-</div>
-
-
+                          <div className="policy-info">
+                            <h5>
+                              {
+                                translations.listingDetails.Policies.Rules
+                                  .AgencyRules
+                              }
+                            </h5>
+                          </div>
+                            <button
+                              className="policy-arrow"
+                              onClick={() => setShowAgencyRulesModal(true)}
+                              style={{
+                              border: "none", // remove border
+                              outline: "none", // remove focus outline
+                              background: "none", // remove default background
+                              padding: 0, // optional: remove default padding
+                              cursor: "pointer", // keep it clickable
+                            }}
+                            >
+                              <i className="fa-solid fa-chevron-right"></i>
+                            </button>
                         </div>
                       </div>
-                      {/* <Link
-                        to={routes.privacyPolicy}
-                        className="policy-show-more"
-                      >
-                        <u>
-                          {translations.listingDetails.Policies.Rules.Showmore}
-                        </u>
-                      </Link> */}
                     </div>
-                  </div>
                 </div>
                 {/* /Policies */}
 
@@ -1885,6 +1858,38 @@ const listingDetails = () => {
           </button>
         </Modal.Footer>
       </Modal>
+      <Modal
+  show={showAgencyRulesModal}
+  onHide={() => setShowAgencyRulesModal(false)}
+  centered
+>
+  <Modal.Header closeButton>
+    <Modal.Title>Règles de l’agence</Modal.Title>
+  </Modal.Header>
+  <Modal.Body>
+    {agencyRuleStatements.length ? (
+      <>
+        <ul className="rules-list">
+          {agencyRuleStatements.map((t, i) => (
+            <li key={i}>{t}</li>
+          ))}
+        </ul>
+        <style>{`
+          .rules-list { margin:0; padding-left:18px; }
+          .rules-list li { margin:8px 0; color:#111; line-height:1.45; }
+        `}</style>
+      </>
+    ) : (
+      <p style={{ margin: 0, color: "#666" }}>Aucune règle active.</p>
+    )}
+  </Modal.Body>
+  <Modal.Footer>
+    <button className="btn btn-secondary" onClick={() => setShowAgencyRulesModal(false)}>
+      Fermer
+    </button>
+  </Modal.Footer>
+</Modal>
+
     </div>
   );
 };
