@@ -23,6 +23,7 @@ const BookingDetail = () => {
     useContext(ReservationContext);
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("cash"); // 'card' or 'cash'
+  const [isSubmitting, setIsSubmitting] = useState(false);
   console.log("client data ", client);
   // const navigate = useNavigate();
   // ADD near other useState:
@@ -181,10 +182,12 @@ const BookingDetail = () => {
   };
 
   const handleConfirmAndPay = async () => {
+    if (isSubmitting) return;
     if (!validateFields()) return;
 
     if (paymentType === "cash") {
       try {
+         setIsSubmitting(true); 
         await createReservation(reservationData, client?.clientId || "");
         toast.success(translations.bookingDetails.toastMessages.bookingConfirmed, {
           autoClose: 2500,
@@ -194,6 +197,7 @@ const BookingDetail = () => {
         });
         // navigate(routes.bookingSuccess);
       } catch (err: any) {
+        setIsSubmitting(false); 
         toast.error(
           err.response?.data?.message || translations.bookingDetails.toastMessages.reservationFailed
         );
@@ -250,6 +254,7 @@ const BookingDetail = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return; 
     if (validateFields()) {
       handleConfirmAndPay();
     }
@@ -1112,6 +1117,8 @@ const BookingDetail = () => {
                       <Link
                         to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
                         className="btn btn-secondary"
+                        aria-disabled={isSubmitting}
+                        onClick={(e) => { if (isSubmitting) e.preventDefault(); }}
                       >
                       {translations.bookingDetails.navigation.backToCarDetails}
                       </Link>
@@ -1119,6 +1126,9 @@ const BookingDetail = () => {
                         onClick={handleConfirmAndPay}
                         className="btn btn-primary continue-book-btn"
                         type="button"
+                            disabled={isSubmitting}
+                        aria-busy={isSubmitting}
+                        style={isSubmitting ? { opacity: 0.8, cursor: "not-allowed" } : undefined}
                       >
                         {paymentType === "cash"
                           ? translations.bookingDetails.navigation.confirmBooking
@@ -1401,6 +1411,67 @@ const BookingDetail = () => {
           </div>
         </div>
       </div>
+  {isSubmitting && (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(255,255,255,0.92)",
+        zIndex: 9999,
+        display: "grid",
+        placeItems: "center",
+        pointerEvents: "all",
+        backdropFilter: "blur(2px)",
+      }}
+      aria-live="polite"
+      aria-busy="true"
+      role="alert"
+    >
+      <div style={{ textAlign: "center", userSelect: "none" }}>
+        <div className="cardnd-loader">
+         <div className="road"></div>
+          <div className="car">
+            <i className="bx bx-car" />
+            <div className="wheel left" />
+            <div className="wheel right" />
+          </div>
+       </div>
+        <div style={{ marginTop: 12, fontWeight: 700, color: "#176539" }}>
+          {translations.bookingDetails.toastMessages.processing || "Processing your booking…"}
+        </div>
+        <div style={{ fontSize: 12, color: "#666" }}>
+          {translations.bookingDetails.toastMessages.pleaseWait || "Please wait, do not close the page."}
+        </div>
+      </div>
+      <style>{`
+        .cardnd-loader { position: relative; width: 280px; height: 80px; }
+        .road {
+         position: absolute; left: 0; right: 0; bottom: 10px; height: 4px;
+          background: linear-gradient(90deg, #bcd9c7 30%, #176539 30% 35%, #bcd9c7 35% 65%, #176539 65% 70%, #bcd9c7 70%);
+          background-size: 160px 4px; animation: roadMove 1.2s linear infinite;
+          border-radius: 2px;
+        }
+        .car {
+          position: absolute; left: 0; bottom: 18px; font-size: 28px; color: #176539;
+          animation: carDrive 1.6s ease-in-out infinite;
+          filter: drop-shadow(0 6px 10px rgba(0,0,0,0.15));
+        }
+        .wheel {
+          position: absolute; bottom: -6px; width: 10px; height: 10px; background: #222; border-radius: 50%;
+         animation: wheelSpin 0.6s linear infinite;
+       }
+        .wheel.left { left: 4px; }
+        .wheel.right { right: -4px; }
+        @keyframes roadMove { to { background-position-x: -160px; } }
+        @keyframes carDrive {
+          0%,100% { transform: translateX(0) translateY(0); }
+          50%     { transform: translateX(140px) translateY(-2px); }
+       }
+        @keyframes wheelSpin { to { transform: rotate(360deg); } }
+      `}</style>
+    </div>
+  )}
+ 
     </div>
   );
 };

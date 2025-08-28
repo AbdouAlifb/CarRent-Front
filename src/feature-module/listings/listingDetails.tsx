@@ -616,36 +616,51 @@ const listingDetails = () => {
                                 .AgencyRules
                             }
                           </h5>
-                          <div className="policy-rules">
-                            {agencyRules && agencyRules.length > 0 ? (
-                              agencyRules.map((ruleSet, setIndex) => (
-                                <div key={ruleSet._id || setIndex}>
-                                  {ruleSet.rules && (
-                                    <div>
-                                      {Array.isArray(ruleSet.rules) ? (
-                                        ruleSet.rules.map((rule, ruleIndex) => (
-                                          <p key={ruleIndex}>
-                                            -{typeof rule === "string"
-                                              ? rule
-                                              : rule?.description ||
-                                                String(rule)}
-                                          </p>
-                                        ))
-                                      ) : (
-                                        <p>
-                                          -{typeof ruleSet.rules === "string"
-                                            ? ruleSet.rules
-                                            : "Invalid rule format"}
-                                        </p>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              ))
-                            ) : (
-                              <p>No agency rules available.</p>
-                            )}
-                          </div>
+<div className="policy-rules">
+  {Array.isArray(agencyRules) && agencyRules.length > 0 ? (
+    (() => {
+      const pick = agencyRules.find((x) => x.isDefault) || agencyRules[0];
+      const items = Array.isArray(pick?.rules) ? pick.rules : [];
+
+      const isBoolLike = (v) => v === true || v === false || v === "true" || v === "false";
+      const toBool = (v) => v === true || v === "true";
+
+      // Convert to final statements; hide empty ones
+      const statements = items
+        .map((r) => {
+          const val = r?.value;
+          if (isBoolLike(val)) {
+            const on = toBool(val);
+            const text = on ? (r?.clientOn || "") : (r?.clientOff || "");
+            return text.trim() ? text.trim() : null;
+          }
+          if (typeof val === "string" && val.trim()) return val.trim(); // additional rules
+          return null;
+        })
+        .filter(Boolean);
+
+      return statements.length ? (
+        <>
+          <ul className="rules-list">
+            {statements.map((t, i) => (
+              <li key={i}>{t}</li>
+            ))}
+          </ul>
+          <style>{`
+            .rules-list { margin: 0; padding-left: 18px; }
+            .rules-list li { margin: 8px 0; color: #111; }
+          `}</style>
+        </>
+      ) : (
+        <p>Aucune règle active.</p>
+      );
+    })()
+  ) : (
+    <p>Aucune règle active.</p>
+  )}
+</div>
+
+
                         </div>
                       </div>
                       {/* <Link

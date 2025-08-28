@@ -1,137 +1,217 @@
+// destinations.ts
+
 export interface Destination {
-  value: string;
-  label: string;
+  value: string;        // slug
+  name: string;         // back-compat for legacy code
+  label: string;        // display name
   description: string;
-  icon: string;
+  icon: string;         // Font Awesome class
+  iconColor: string;    // deep/strong icon color
+  iconBg: string;       // light pastel bg for icon container
+  color: string;        // alias of iconColor (back-compat)
 }
 
-export const cities = [
-  //   {
-  //   name: 'Nearby',
-  //   description: 'Find what is around you',
-  //   icon: 'fa fa-location-arrow',
-  //   color: '#b7d2edff'
-  // },
+export const cities: Destination[] = [
   {
+    value: 'casablanca',
     name: 'Casablanca',
+    label: 'Casablanca',
     description: 'Economic capital of Morocco',
     icon: 'fa-solid fa-city',
-    color: '#065A2B'
+    iconColor: '#0E7490',
+    iconBg: '#DFF6FA',
+    color: '#0E7490',
   },
   {
+    value: 'rabat',
     name: 'Rabat',
+    label: 'Rabat',
     description: 'Capital city, rich in culture',
     icon: 'fa-solid fa-building',
-    color: '#065A2B'
+    iconColor: '#1E40AF',
+    iconBg: '#E0E7FF',
+    color: '#1E40AF',
   },
   {
+    value: 'fes',
     name: 'Fes',
+    label: 'Fes',
     description: 'Historic and spiritual heart',
     icon: 'fa-solid fa-landmark',
-    color: '#065A2B'
+    iconColor: '#B45309',
+    iconBg: '#FFF1D6',
+    color: '#B45309',
   },
   {
+    value: 'marrakech',
     name: 'Marrakech',
+    label: 'Marrakech',
     description: 'Vibrant souks and palaces',
     icon: 'fa-solid fa-mosque',
-    color: '#065A2B'
+    iconColor: '#B91C1C',
+    iconBg: '#FEE2E2',
+    color: '#B91C1C',
   },
   {
+    value: 'tangier',
     name: 'Tangier',
+    label: 'Tangier',
     description: 'Gateway to Europe',
     icon: 'fa-solid fa-water',
-    color: '#065A2B'
+    iconColor: '#1D4ED8',
+    iconBg: '#DBEAFE',
+    color: '#1D4ED8',
   },
   {
+    value: 'agadir',
     name: 'Agadir',
+    label: 'Agadir',
     description: 'Popular beach destination',
     icon: 'fa-solid fa-umbrella-beach',
-    color: '#065A2B'
+    iconColor: '#C27803',
+    iconBg: '#FEF3C7',
+    color: '#C27803',
   },
   {
+    value: 'meknes',
     name: 'Meknes',
+    label: 'Meknes',
     description: 'Imperial city charm',
     icon: 'fa-solid fa-monument',
-    color: '#065A2B'
+    iconColor: '#4D7C0F',
+    iconBg: '#F0F8E9',
+    color: '#4D7C0F',
   },
   {
+    value: 'oujda',
     name: 'Oujda',
+    label: 'Oujda',
     description: 'Eastern gateway city',
     icon: 'fa-solid fa-location-dot',
-    color: '#065A2B'
+    iconColor: '#C2410C',
+    iconBg: '#FFEDE5',
+    color: '#C2410C',
   },
   {
+    value: 'kenitra',
     name: 'Kenitra',
+    label: 'Kenitra',
     description: 'Lively coastal city',
     icon: 'fa-solid fa-ship',
-    color: '#065A2B'
+    iconColor: '#166534',
+    iconBg: '#D1FAE5',
+    color: '#166534',
   },
   {
+    value: 'tetouan',
     name: 'Tetouan',
+    label: 'Tetouan',
     description: 'Spanish-influenced mountain town',
     icon: 'fa-solid fa-mountain',
-    color: '#065A2B'
+    iconColor: '#0F6CBD',
+    iconBg: '#E6F4FF',
+    color: '#0F6CBD',
   },
   {
+    value: 'safi',
     name: 'Safi',
+    label: 'Safi',
     description: 'Famous for ceramics & fishing',
     icon: 'fa-solid fa-fish',
-    color: '#065A2B'
+    iconColor: '#0E7490',
+    iconBg: '#E0F7FA',
+    color: '#0E7490',
   },
   {
+    value: 'temara',
     name: 'Temara',
+    label: 'Temara',
     description: 'Quiet coastal suburb',
     icon: 'fa-solid fa-tree',
-    color: '#065A2B'
+    iconColor: '#14532D',
+    iconBg: '#E7F6EA',
+    color: '#14532D',
   },
   {
+    value: 'mohammedia',
     name: 'Mohammedia',
+    label: 'Mohammedia',
     description: 'Industrial and beach city',
     icon: 'fa-solid fa-industry',
-    color: '#065A2B'
+    iconColor: '#0D9488',
+    iconBg: '#E0F2F1',
+    color: '#0D9488',
   },
   {
+    value: 'el-jadida',
     name: 'El Jadida',
+    label: 'El Jadida',
     description: 'Portuguese fortress town',
-    icon: 'fa-solid fa-fort-awesome',
-    color: '#065A2B'
+    icon: 'fa-brands fa-fort-awesome',
+    iconColor: '#0369A1',
+    iconBg: '#E0F2FE',
+    color: '#0369A1',
   },
   {
+    value: 'nador',
     name: 'Nador',
+    label: 'Nador',
     description: 'Mediterranean port city',
     icon: 'fa-solid fa-anchor',
-    color: '#065A2B'
+    iconColor: '#1E3A8A',
+    iconBg: '#DBEAFE',
+    color: '#1E3A8A',
   },
   {
+    value: 'beni-mellal',
     name: 'Beni Mellal',
+    label: 'Beni Mellal',
     description: 'Mountain & agricultural center',
     icon: 'fa-solid fa-seedling',
-    color: '#065A2B'
+    iconColor: '#3F6212',
+    iconBg: '#ECFDF5',
+    color: '#3F6212',
   },
   {
+    value: 'chefchaouen',
     name: 'Chefchaouen',
+    label: 'Chefchaouen',
     description: 'Famous blue city',
     icon: 'fa-solid fa-palette',
-    color: '#065A2B'
+    iconColor: '#1E40AF',
+    iconBg: '#E0E7FF',
+    color: '#1E40AF',
   },
   {
+    value: 'essaouira',
     name: 'Essaouira',
+    label: 'Essaouira',
     description: 'Windy Atlantic fortress',
     icon: 'fa-solid fa-wind',
-    color: '#065A2B'
+    iconColor: '#075985',
+    iconBg: '#E0F2FE',
+    color: '#075985',
   },
   {
+    value: 'ouarzazate',
     name: 'Ouarzazate',
+    label: 'Ouarzazate',
     description: 'Gateway to the Sahara',
     icon: 'fa-solid fa-sun',
-    color: '#065A2B'
+    iconColor: '#9A3412',
+    iconBg: '#FFF1E6',
+    color: '#9A3412',
   },
   {
+    value: 'taroudant',
     name: 'Taroudant',
+    label: 'Taroudant',
     description: 'Mini Marrakech vibe',
     icon: 'fa-solid fa-mug-hot',
-    color: '#065A2B'
-  }
+    iconColor: '#7C2D12',
+    iconBg: '#FFEDE6',
+    color: '#7C2D12',
+  },
 ];
 
 export const timeOptions = [
