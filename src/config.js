@@ -1,2 +1,2 @@
-const BASE_URL = process.env.REACT_APP_BASE_URL || 'https://cardnd.com:5000';
+const BASE_URL = process.env.REACT_APP_BASE_URL || 'https://api.cardnd.com';
 export default BASE_URL;
