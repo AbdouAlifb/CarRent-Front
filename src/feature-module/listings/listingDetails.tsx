@@ -30,6 +30,10 @@ import format from "date-fns/format";
 import { PrimeReactProvider } from "primereact/api";
 import Seo from "../../seo/Seo";
 import JsonLd from "../../seo/JsonLd";
+import LeftIcon from "../../assets/imgs/icons/left.png";
+import RightIcon from "../../assets/imgs/icons/right.png";
+import CardndLogoBlack from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
+
 type LabelMap = Record<string, string>;
 
 const normalize = (val?: string, map: LabelMap = {}) => {
@@ -572,6 +576,78 @@ const listingDetails = () => {
                   </h4>
                 </div>
               )}
+{/* Early Partner badge (same shell as Managed by) */}
+<div className="review-sec agency-manager-section">
+  <div
+    className="agency-manager-card early-partner-card"
+    style={{ minHeight: 68 }} // keeps height consistent with manager card rows
+  >
+    <div
+      className="ep-inner"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        flexWrap: "wrap",
+        columnGap: 12,
+        rowGap: 6,
+        width: "100%",
+      }}
+    >
+      {/* left laurel */}
+      <img
+        src={LeftIcon}
+        alt=""
+        width={45}
+        height={45}
+        style={{ flexShrink: 0, objectFit: "contain" }}
+        aria-hidden
+      />
+
+      {/* stacked title + right laurel */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            fontWeight: 700,
+            fontSize: 20,
+            lineHeight: 1.1,
+            color: "#0D3512",
+            marginTop: 1,
+          }}
+        >
+          <span>Early</span>
+          <span>Partner</span>
+        </div>
+
+        <img
+          src={RightIcon}
+          alt=""
+          width={45}
+          height={45}
+          style={{ objectFit: "contain" }}
+          aria-hidden
+        />
+      </div>
+
+      {/* description */}
+      <div
+        style={{
+          fontSize: 18,
+          color: "#2B2F36",
+          lineHeight: 1.35,
+          flex: 1,
+          minWidth: 220,
+        }}
+      >
+        One of the first agencies to join Cardnd and grow with our community.
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
               <>
                 {/* Agency Manager Section */}
                 {agency && (
@@ -618,59 +694,136 @@ const listingDetails = () => {
                     </h4>
                   </div>
                   <div className="policy-list">
+                    {/* --- Activité de l’agence --- */}
+{/* --- Activité de l’agence + Sécurité (dans le même item) --- */}
+<div className="policy-item policy-item-expandable">
+  <div className="policy-content">
+    <div className="policy-info" style={{ display: "flex", flexDirection: "column" }}>
+      <h5>Activité de l’agence</h5>
+
+      {/* metrics */}
+      <div
+        className="policy-hint"
+        style={{ marginTop: 4, fontSize: 17, color: "#475569", lineHeight: 1.35 }}
+      >
+        <div>
+          <strong>Taux de confirmation&nbsp;:</strong>{" "}
+          {(agency?.stats?.confirmationRate ?? 96)}%
+        </div>
+        <div>
+          <strong>Confirme généralement sous&nbsp;:</strong>{" "}
+          {(() => {
+            const mins = agency?.stats?.avgConfirmMinutes ?? 60;
+            if (mins < 60) return `${mins} minute${mins > 1 ? "s" : ""}`;
+            const h = Math.round(mins / 60);
+            return `${h} heure${h > 1 ? "s" : ""}`;
+          })()}
+        </div>
+      </div>
+
+      {/* security note */}
+      <div
+        className="policy-hint"
+        style={{
+          marginTop: 8,
+          fontSize: 17,
+          color: "#475569",
+          lineHeight: 1.35,
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+        }}
+      >
+        <img
+          src={CardndLogoBlack /* or "/assets/imgs/logo/Cardnd-logo-black.png" */}
+          alt="Cardnd"
+          width={22}
+          height={22}
+          style={{ objectFit: "contain" }}
+        />
+        <span>
+          Pour votre sécurité, coordonnez toujours via Cardnd et laissez notre équipe
+          support vous assister.
+        </span>
+      </div>
+    </div>
+
+    {/* (Optional) arrow if you want to open a modal with more details */}
+    {/* <button
+      className="policy-arrow"
+      onClick={() => setShowAgencyActivity(true)}
+      style={{ border: "none", outline: "none", background: "none", padding: 0, cursor: "pointer" }}
+      aria-label="Voir le détail de l’activité de l’agence"
+    >
+      <i className="fa-solid fa-chevron-right"></i>
+    </button> */}
+  </div>
+</div>
+
+                    <div className="policy-item policy-item-expandable">
+  <div className="policy-content">
+    <div className="policy-info" style={{ display: "flex", flexDirection: "column" }}>
+      <h5>
+        {translations.listingDetails.Policies.Cancellation.CancellationPolicy}
+      </h5>
+
+      {/* rappel (paiements en ligne) */}
+      <p
+        className="policy-hint"
+        style={{ margin: "4px 0 0", fontSize: 17, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}
+      >
+        {"Paiement en ligne : si vous annulez 24 h ou plus avant le départ → remboursement intégral. "}
+        {"À moins de 24 h, la première journée de location est facturée."}
+      </p>
+    </div>
+
+    <button
+      className="policy-arrow"
+      onClick={() => setShowPolicy(true)}
+      style={{ border: "none", outline: "none", background: "none", padding: 0, cursor: "pointer" }}
+      aria-label="Voir la politique d’annulation complète"
+    >
+      <i className="fa-solid fa-chevron-right"></i>
+    </button>
+  </div>
+</div>
+
+
+
                     <div className="policy-item policy-item-expandable">
                       <div className="policy-content">
-                        <div className="policy-info">
+                        <div className="policy-info" style={{ display: "flex", flexDirection: "column" }}>
                           <h5>
-                            {
-                              translations.listingDetails.Policies.Cancellation
-                                .CancellationPolicy
-                            }
+                            {translations.listingDetails.Policies.Rules.AgencyRules}
                           </h5>
+
+                          {/* résumé FR avant ouverture */}
+                          <div
+                            className="policy-hint"
+                            style={{ marginTop: 4, fontSize: 17, color: "#475569", lineHeight: 1.35 }}
+                          >
+                            <div>Les horaires de livraison et de retour doivent être respectés.</div>
+                            <div>Jusqu’à 1 heure de retard est tolérée.</div>
+                            <div style={{ display: "flex", alignItems: "start", gap: 6 }}>
+                              <span aria-hidden>▸</span>
+                              <span>Au-delà d’1 heure = facturé comme <strong>une journée supplémentaire</strong>.</span>
+                            </div>
+                            <div>Carburant : rendre le véhicule avec le <strong>même niveau</strong>.</div>
+                          </div>
                         </div>
+
                         <button
-                          // to={routes.privacyPolicy}
                           className="policy-arrow"
-                          onClick={() => setShowPolicy(true)}
-                          style={{
-                            border: "none", // remove border
-                            outline: "none", // remove focus outline
-                            background: "none", // remove default background
-                            padding: 0, // optional: remove default padding
-                            cursor: "pointer", // keep it clickable
-                          }}
+                          onClick={() => setShowAgencyRulesModal(true)}
+                          style={{ border: "none", outline: "none", background: "none", padding: 0, cursor: "pointer" }}
+                          aria-label="Voir toutes les règles de l’agence"
                         >
                           <i className="fa-solid fa-chevron-right"></i>
                         </button>
                       </div>
                     </div>
-
-                    <div className="policy-item policy-item-expandable">
-                      <div className="policy-content">
-                          <div className="policy-info">
-                            <h5>
-                              {
-                                translations.listingDetails.Policies.Rules
-                                  .AgencyRules
-                              }
-                            </h5>
-                          </div>
-                            <button
-                              className="policy-arrow"
-                              onClick={() => setShowAgencyRulesModal(true)}
-                              style={{
-                              border: "none", // remove border
-                              outline: "none", // remove focus outline
-                              background: "none", // remove default background
-                              padding: 0, // optional: remove default padding
-                              cursor: "pointer", // keep it clickable
-                            }}
-                            >
-                              <i className="fa-solid fa-chevron-right"></i>
-                            </button>
-                        </div>
-                      </div>
                     </div>
+
                 </div>
                 {/* /Policies */}
 
@@ -1905,7 +2058,7 @@ const listingDetails = () => {
         `}</style>
       </>
     ) : (
-      <p style={{ margin: 0, color: "#666" }}>Aucune règle active.</p>
+      <p style={{ margin: 0, color: "#666" }}>Aucune règle Supplémentaire .</p>
     )}
   </Modal.Body>
   <Modal.Footer>

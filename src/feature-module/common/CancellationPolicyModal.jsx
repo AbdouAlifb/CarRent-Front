@@ -69,8 +69,8 @@ export default function CancellationPolicyModal({ show, onHide }) {
             <div className="policy-stack">
               {sortedPolicies.map((p) => (
                 <section key={p._id} className="policy-card">
-                  <h5 className="policy-title">{p.name}</h5>
-                  {p.description ? <p className="policy-desc">{p.description}</p> : null}
+                  {/* <h5 className="policy-title">{p.name}</h5>/ */}
+                  {/* {p.description ? <p className="policy-desc">{p.descriptizon}</p> : null} */}
 
                   <ul className="rule-list">
                     {p.rules.map((r, i) => (
