@@ -462,18 +462,18 @@ const listingDetails = () => {
     <div className="main-wrapper">
       <Seo
   lang="en"
-  title={`${car.brand} ${car.model} ${car.year} in ${car.city} | Cardnd`}
-  description={`Rent a ${car.brand} ${car.model} in ${car.city}. Verified agencies. Pay online or cash.`}
+  title={`${car.brand} ${car.subBrand} ${car.registrationYear} in ${car.city} | Cardnd`}
+  description={`Rent a ${car.brand} ${car.subBrand} in ${car.city}. Verified agencies. Pay online or cash.`}
   canonical={`https://cardnd.com/listings/listing-details/${car._id}`}
 />
 
 <JsonLd json={{
  "@context":"https://schema.org",
  "@type":"Product",
- "name": `${car.brand} ${car.model} ${car.year} - ${car.city}`,
+ "name": `${car.brand} ${car.subBrand} ${car.registrationYear} - ${car.city}`,
  "category":"Car rental",
  "brand": car.brand,
- "model": car.model,
+ "model": car.subBrand,
  "image": car.images?.slice(0,4),
  "url": `https://cardnd.com/listings/listing-details/${car._id}`,
  "offers": {
