@@ -819,6 +819,13 @@
 
   "listingDetails":{
     "NoImages":"Aucune image disponible",
+    "badges": {
+      "earlyPartner": {
+        "first": "Early",
+        "second": "Partner",
+        "description": "One of the first agencies to join Cardnd and grow with our community."
+      }
+    },
     "Policies":{
       "Cancellation":{
         "Policies":"Policies",

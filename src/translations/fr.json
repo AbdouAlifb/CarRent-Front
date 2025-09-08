@@ -823,6 +823,13 @@
 
   "listingDetails": {
     "NoImages": "No Images Available",
+      "badges": {
+      "earlyPartner": {
+        "first": "Partenaire",
+        "second": "Fondateur",
+        "description": "Faison partie de tout premier partenaire de confiance de Cardnd"
+      }
+    },
     "Policies": {
       "Cancellation": {
         "Policies": "Politiques",

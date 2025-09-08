@@ -609,6 +609,7 @@ const listingDetails = () => {
           style={{
             display: "flex",
             flexDirection: "column",
+            textAlign: "center",
             fontWeight: 700,
             fontSize: 20,
             lineHeight: 1.1,
@@ -616,8 +617,8 @@ const listingDetails = () => {
             marginTop: 1,
           }}
         >
-          <span>Early</span>
-          <span>Partner</span>
+          <span>{translations.listingDetails.badges.earlyPartner.first}</span>
+          <span>{translations.listingDetails.badges.earlyPartner.second}</span>
         </div>
 
         <img
@@ -640,7 +641,7 @@ const listingDetails = () => {
           minWidth: 220,
         }}
       >
-        One of the first agencies to join Cardnd and grow with our community.
+       {translations.listingDetails.badges.earlyPartner.description}
       </div>
     </div>
   </div>
