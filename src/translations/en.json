@@ -608,6 +608,23 @@
       "title": "Car Rental in Morocco | Book from Verified Agencies | Cardnd",
       "description": "Book cars from verified agencies across Morocco. Clear pricing, secure checkout, pay cash or online. Marrakech, Casablanca and more."
     },
+    "sort": {
+      "label": "Sort by:",
+      "aria": "Sort options",
+      "separator": " • ",
+      "key": {
+        "price": "Price",
+        "deposit": "Deposit"
+      },
+      "dir": {
+        "asc": "Low to High",
+        "desc": "High to Low"
+      },
+      "reset": {
+        "button": "Reset — Newest",
+        "current": "Newest"
+      }
+    },
     "banner": {
       "exploreText": "100% Trusted car rental platform in the World",
       "heading": {

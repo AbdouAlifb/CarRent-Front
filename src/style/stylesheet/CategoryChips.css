@@ -2,6 +2,7 @@
 .categories-wrapper {
   display: flex;
   flex-wrap: wrap;
+    align-items: center; 
   gap: 16px;
   justify-content: center;
   margin-top: 23px;
@@ -106,4 +107,83 @@
   .filter-count {
     font-size: 11px;
   }
+}
+.sort-label {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;          /* match your chip height */
+  line-height: 38px;
+  margin-left: 12px;
+  margin-right: 6px;
+  color: #475569;
+  font-size: 13px;
+}
+.sort-dropdown {
+  position: relative;
+  display: inline-block;
+  margin-left: 8px;
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid #065A2B;
+  padding-right: 12px; /* room for chevron */
+}
+
+.sort-button .chev {
+  margin-left: 6px;
+  font-size: 12px;
+  line-height: 1;
+  transform: translateY(1px); /* tiny optical centering */
+  opacity: 0.8;
+}
+.sort-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  background: #fff;
+  border: 1px solid #e2e8f0; /* slate-200 */
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.08);
+  padding: 6px;
+  z-index: 40;
+}
+
+.sort-menu button {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #0f172a; /* slate-900 */
+  cursor: pointer;
+}
+
+.sort-menu button:hover {
+  background: #f1f5f9; /* slate-100 */
+}
+
+.sort-menu button.active {
+  background: #065A2B;
+  color: #fff;
+}
+
+.sort-menu button.clear {
+  color: #475569; /* slate-600 */
+}
+
+.sort-menu hr {
+  border: none;
+  height: 1px;
+  background: #e2e8f0;
+  margin: 6px 4px;
+}
+.sort-menu button.clear.active,
+.sort-menu button.active.clear {
+  color: #fff;
 }

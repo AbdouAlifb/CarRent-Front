@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef ,useMemo} from "react";
 import { Link } from "react-router-dom";
 import Seo from "../../../seo/Seo";
 // import CountUp from "react-countup";
@@ -29,8 +29,10 @@ import JsonLd from "../../../seo/JsonLd";
 const HomeOne = () => {
   const routes = all_routes;
   const { translations } = useLanguage();
-const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lang;
+  const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lang;
   // const [selectedItems, setSelectedItems] = useState(Array(10).fill(false));
+  const [sortBy, setSortBy] = useState<"createdAt" | "pricePerDay" | "deposit">("createdAt");
+  const [order, setOrder] = useState<"asc" | "desc">("desc");
 
   const { isAuthenticated } = useAuth(); // Access authentication status
   const navigate = useNavigate(); // For programmatic navigation
@@ -46,6 +48,50 @@ const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lan
   const initialOffset = useRef(0); // Stocke la position initiale
 
   const [, setIsMobile] = useState(false);
+
+
+
+  // Dropdown state/refs
+const [openSort, setOpenSort] = useState(false);
+const sortBtnRef = useRef<HTMLButtonElement | null>(null);
+const sortMenuRef = useRef<HTMLDivElement | null>(null);
+
+const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") => {
+  setSortBy(k);
+  setOrder(d);
+  setOpenSort(false);
+};
+
+const isActive = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") =>
+  sortBy === k && order === d;
+
+ const tSort = translations.home.sort;
+ const currentSortLabel = useMemo(() => {
+   if (sortBy === "createdAt") return tSort.reset.current;
+   const keyLabel = sortBy === "pricePerDay" ? tSort.key.price : tSort.key.deposit;
+   const dirLabel = order === "asc" ? tSort.dir.asc : tSort.dir.desc;
+   return `${keyLabel}${tSort.separator}${dirLabel}`;
+ }, [sortBy, order, tSort]);
+
+// close on outside click / Esc
+useEffect(() => {
+  const onDown = (e: MouseEvent) => {
+    if (!openSort) return;
+    const t = e.target as Node;
+    if (sortBtnRef.current?.contains(t)) return;
+    if (sortMenuRef.current?.contains(t)) return;
+    setOpenSort(false);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "Escape") setOpenSort(false);
+  };
+  document.addEventListener("mousedown", onDown);
+  document.addEventListener("keydown", onKey);
+  return () => {
+    document.removeEventListener("mousedown", onDown);
+    document.removeEventListener("keydown", onKey);
+  };
+}, [openSort]);
 
 
   // Fonction pour détecter la taille de l'écran
@@ -100,9 +146,15 @@ const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lan
     fetchCars();
   }, []);
 
+
+
   const fetchCars = async () => {
     try {
-      const response = await axios.get(`${BASE_URL}/api/client/cars`);
+      // const response = await axios.get(`${BASE_URL}/api/client/cars`);
+       const response = await axios.get(`${BASE_URL}/api/client/cars`, {
+        // NEW: pass sorting params to API
+        params: { sortBy, order },
+      });
       // Access the cars array in the response
       setCars(response.data.cars);
       console.log("cars", response.data.cars);
@@ -193,6 +245,25 @@ const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lan
   useEffect(() => {
     AOS.init({ duration: 1200, once: true });
   }, []);
+//  const activeChipStyle = { background: "#065A2B", color: "#fff", borderColor: "#065A2B" };
+ // NEW: instant client-side sorting
+const sortedCars = useMemo(() => {
+  const key = sortBy;                      // 'pricePerDay' | 'deposit' | 'createdAt'
+  const dir = order === "asc" ? 1 : -1;
+  return [...cars].sort((a: any, b: any) => {
+    // robust numeric read; push missing values to the end
+    const toNum = (v: any) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : (order === "asc" ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY);
+    };
+    const av = toNum(a?.[key]);
+    const bv = toNum(b?.[key]);
+    if (av === bv) return String(a?._id).localeCompare(String(b?._id)); // stable tie-breaker
+    return av > bv ? dir : -dir;
+  });
+}, [cars, sortBy, order]);
+
+
 
   return (
     <>
@@ -232,6 +303,74 @@ const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lan
       <section className="section popular-services popular-explore">
         <div className="container">
           <div className="categories-wrapper">
+            <span className="sort-label">{translations.home.sort.label}</span>
+
+            <div className="sort-dropdown">
+              <button
+                ref={sortBtnRef}
+                type="button"
+                className="category-chip sort-button"
+                onClick={() => setOpenSort((s) => !s)}
+                aria-haspopup="listbox"
+                aria-expanded={openSort}
+                aria-label={translations.home.sort.aria}
+              >
+                {currentSortLabel}
+                <span className="chev">▾</span>
+              </button>
+
+              {openSort && (
+                <div
+                  ref={sortMenuRef}
+                  className="sort-menu"
+                  role="listbox"
+                  tabIndex={-1}
+                  aria-label="Sort options"
+                >
+                  <button
+                    role="option"
+                    className={isActive("pricePerDay", "asc") ? "active" : ""}
+                    onClick={() => selectSort("pricePerDay", "asc")}
+                  >
+                   {translations.home.sort.key.price} — {translations.home.sort.dir.asc}
+                  </button>
+                  <button
+                    role="option"
+                    className={isActive("pricePerDay", "desc") ? "active" : ""}
+                    onClick={() => selectSort("pricePerDay", "desc")}
+                  >
+                   {translations.home.sort.key.price} — {translations.home.sort.dir.desc}
+                  </button>
+
+                  <hr />
+
+                  <button
+                    role="option"
+                    className={isActive("deposit", "asc") ? "active" : ""}
+                    onClick={() => selectSort("deposit", "asc")}
+                  >
+                    {translations.home.sort.key.deposit} — {translations.home.sort.dir.asc}
+                  </button>
+                  <button
+                    role="option"
+                    className={isActive("deposit", "desc") ? "active" : ""}
+                    onClick={() => selectSort("deposit", "desc")}
+                  >
+                 {translations.home.sort.key.deposit} — {translations.home.sort.dir.desc}
+                  </button>
+
+                  <hr />
+
+                  <button
+                    role="option"
+                    className={isActive("createdAt", "desc") ? "active clear" : "clear"}
+                    onClick={() => selectSort("createdAt", "desc")}
+                  >
+                  {translations.home.sort.reset.button}
+                  </button>
+                </div>
+              )}
+            </div>
             {categories.map((cat) => (
               <Link
                 key={cat.id}
@@ -242,15 +381,7 @@ const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lan
               </Link>
             ))}
 
-            {/* Filters – hook up later */}
-            {/* <button
-              type="button"
-              className="category-chip filter-chip"
-              // onClick={onOpenFilters}
-            >
-              <i className="bx bx-filter-alt" />
-              {translations.home.Filters}
-            </button> */}
+
           </div>
         </div>
       </section>
@@ -265,7 +396,7 @@ const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lan
 
       {/* Car Cards Section */}
       <CarCards
-        cars={cars}
+        cars={sortedCars}
         wishlist={wishlist}
         onRentNow={handleRentNow}
         onWishlistClick={handleWishlistClick}

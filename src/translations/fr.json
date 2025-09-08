@@ -611,6 +611,24 @@
       "title": "Location de voiture au Maroc | Agences vérifiées | Cardnd",
       "description": "Louez auprès d’agences vérifiées partout au Maroc. Tarifs clairs, réservation sécurisée, paiement en espèces ou en ligne. Marrakech, Casablanca et plus."
     },
+     "sort": {
+      "label": "Trier par\u00a0:",
+      "aria": "Options de tri",
+      "separator": " \u2022 ",
+      "key": {
+        "price": "Prix",
+        "deposit": "Caution"
+      },
+      "dir": {
+        "asc": "Du plus bas au plus \u00e9lev\u00e9",
+        "desc": "Du plus \u00e9lev\u00e9 au plus bas"
+      },
+      "reset": {
+        "button": "R\u00e9initialiser — Plus r\u00e9cents",
+        "current": "Plus r\u00e9cents"
+      }
+    },
+
     "banner": {
       "exploreText": "Plateforme de location de voitures 100 % fiable dans le monde",
       "heading": {

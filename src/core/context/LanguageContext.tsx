@@ -14,7 +14,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 // Fournisseur de contexte pour gérer la langue
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [selectedLanguage, setSelectedLanguage] = useState<string>('en'); // Langue par défaut
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('fr'); // Langue par défaut
   const [translations, setTranslations] = useState<any>(en); // Chargement initial de la langue par défaut
 
   useEffect(() => {
