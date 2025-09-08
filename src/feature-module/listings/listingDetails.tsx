@@ -33,6 +33,8 @@ import JsonLd from "../../seo/JsonLd";
 import LeftIcon from "../../assets/imgs/icons/left.png";
 import RightIcon from "../../assets/imgs/icons/right.png";
 import CardndLogoBlack from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
+import { toast} from "react-toastify";
+import { useAuth } from "../../core/context/AuthContext";
 
 type LabelMap = Record<string, string>;
 
@@ -85,6 +87,7 @@ export const seatsLabel = (s?: number | string) => {
 };
 const listingDetails = () => {
   const routes = all_routes;
+    const { isAuthenticated } = useAuth();
   const { id } = useParams(); // This will get the id from the URL
   const [car, setCar] = useState(null);
   const navigate = useNavigate();
@@ -246,14 +249,25 @@ const listingDetails = () => {
   };
 
   // ratting logic
-  // const [ratings, setRatings] = useState({
-  //   service: 0,
-  //   carCondition: 0,
-  //   valueForMoney: 0,
-  //   carPerformance: 0,
-  //   cleanliness: 0,
-  // });
-  // const [comment, setComment] = useState("");
+  type RatingKey =
+    | "service"
+    | "carCondition"
+    | "valueForMoney"
+    | "carPerformance"
+    | "cleanliness";
+
+  type RatingsState = Record<RatingKey, number>;
+   const [ratings, setRatings] = useState<RatingsState>({
+    service: 0,
+    carCondition: 0,
+    valueForMoney: 0,
+    carPerformance: 0,
+    cleanliness: 0,
+  });
+    const handleRatingChange = (key: RatingKey, value: number) => {
+    setRatings((prev) => ({ ...prev, [key]: value }));
+  };
+  const [comment, setComment] = useState("");
   const [ratingsData, setRatingsData] = useState([]);
   const [averageRatings, setAverageRatings] = useState(null);
 
@@ -262,59 +276,59 @@ const listingDetails = () => {
     fetchAverageRatings();
   }, [id]);
 
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  //   // Validate that all ratings are provided
-  //   const allRatingsProvided = Object.values(ratings).every(
-  //     (value) => value > 0
-  //   );
-  //   console.log("rating data : ", ratings);
-  //   if (!allRatingsProvided) {
-  //     alert("Please provide ratings for all factors.");
-  //     return;
-  //   }
+    // Validate that all ratings are provided
+    const allRatingsProvided = Object.values(ratings).every(
+      (value) => value > 0
+    );
+    console.log("rating data : ", ratings);
+    if (!allRatingsProvided) {
+      alert("Please provide ratings for all factors.");
+      return;
+    }
 
-  //   try {
-  //     // No need to retrieve the token manually or include headers
-  //     const response = await axiosInstance.post(`/api/cars/${id}/ratings`, {
-  //       ...ratings,
-  //       comment,
-  //     });
+    try {
+      // No need to retrieve the token manually or include headers
+      const response = await axiosInstance.post(`/api/cars/${id}/ratings`, {
+        ...ratings,
+        comment,
+      });
 
-  //     if (response.status === 201) {
-  //       toast.success("Rating submitted successfully!");
-  //       // Optionally reset the form or fetch updated ratings
-  //       setRatings({
-  //         service: 0,
-  //         carCondition: 0,
-  //         valueForMoney: 0,
-  //         carPerformance: 0,
-  //         cleanliness: 0,
-  //       });
-  //       setComment("");
-  //       fetchRatings();
-  //       fetchAverageRatings();
-  //     } else {
-  //       // Handle unexpected status codes
-  //       alert(`Unexpected response status: ${response.status}`);
-  //     }
-  //   } catch (error) {
-  //     // Enhanced error logging
-  //     if (error.response) {
-  //       console.error("Failed to submit rating:", error.response.data);
-  //       alert(
-  //         `Failed to submit rating: ${error.response.data.message || error.response.statusText}`
-  //       );
-  //     } else if (error.request) {
-  //       console.error("No response received:", error.request);
-  //       alert("Failed to submit rating: No response from server.");
-  //     } else {
-  //       console.error("Error setting up request:", error.message);
-  //       alert(`Failed to submit rating: ${error.message}`);
-  //     }
-  //   }
-  // };
+      if (response.status === 201) {
+        toast.success("Rating submitted successfully!");
+        // Optionally reset the form or fetch updated ratings
+        setRatings({
+          service: 0,
+          carCondition: 0,
+          valueForMoney: 0,
+          carPerformance: 0,
+          cleanliness: 0,
+        });
+        setComment("");
+        fetchRatings();
+        fetchAverageRatings();
+      } else {
+        // Handle unexpected status codes
+        alert(`Unexpected response status: ${response.status}`);
+      }
+    } catch (error) {
+      // Enhanced error logging
+      if (error.response) {
+        console.error("Failed to submit rating:", error.response.data);
+        alert(
+          `Failed to submit rating: ${error.response.data.message || error.response.statusText}`
+        );
+      } else if (error.request) {
+        console.error("No response received:", error.request);
+        alert("Failed to submit rating: No response from server.");
+      } else {
+        console.error("Error setting up request:", error.message);
+        alert(`Failed to submit rating: ${error.message}`);
+      }
+    }
+  };
 
   // Define fetchRatings function
   const fetchRatings = async () => {
@@ -1145,18 +1159,18 @@ const listingDetails = () => {
                   })}
                 </div>
 
-                {/* {isAuthenticated ? (
-                  <div className="review-sec leave-reply-form mb-0"> */}
+               {isAuthenticated ? (
+                  <div className="review-sec leave-reply-form mb-0"> 
                 {/* Leave a Reply */}
 
-                {/* <div className="review-header">
+              <div className="review-header">
                       <h4>{translations.listingDetails.LeaveReply}</h4>
                     </div>
                     <div className="review-list-rating">
                       <div className="row">
-                        <div className="col-xl-4 col-md-6"> */}
+                        <div className="col-xl-4 col-md-6"> 
                 {/* Example for Service */}
-                {/* <div className="set-rating">
+             <div className="set-rating">
                             <p>{translations.listingDetails.Reviews.Service}</p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
@@ -1173,8 +1187,8 @@ const listingDetails = () => {
                                   />
                                   <label htmlFor={`service${value}`} />
                                 </React.Fragment>
-                              ))} */}
-                {/* </div>
+                              ))} 
+                </div>
                           </div>
                         </div>
                         <div className="col-xl-4 col-md-6">
@@ -1319,14 +1333,13 @@ const listingDetails = () => {
                       </div>
                     </div>
                   </div>
-                ) : ( */}
-                {/* // <div className="review-sec leave-reply-form mb-0 blur-section">
-                  //   <div className="review-header">
-                  //     <h4> {translations.listingDetails.reserve} </h4>
-                  //   </div>
-                  // </div>
-                // )} */}
-                {/* /Leave a Reply */}
+                ) : ( 
+                 <div className="review-sec leave-reply-form mb-0 blur-section">
+                    <div className="review-header">
+                      <h4> {translations.listingDetails.reserve} </h4>
+                    </div>
+                  </div>
+                )}
               </>
             </div>
 
