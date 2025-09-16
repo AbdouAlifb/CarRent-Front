@@ -137,30 +137,63 @@ const listingDetails = () => {
       setAgencyRules([]);
     }
   };
-  // Build the client-facing statements once (pick default or latest ruleset)
-  const agencyRuleStatements: string[] = useMemo(() => {
-    const pick = Array.isArray(agencyRules)
-      ? agencyRules.find((x: any) => x.isDefault) || agencyRules[0]
-      : null;
-    const items = Array.isArray(pick?.rules) ? pick.rules : [];
+const agencyRuleStatements: string[] = useMemo(() => {
+  const pick = Array.isArray(agencyRules)
+    ? agencyRules.find((x: any) => x.isDefault) || agencyRules[0]
+    : null;
+  const items = Array.isArray(pick?.rules) ? pick.rules : [];
 
-    const isBoolLike = (v: any) =>
-      v === true || v === false || v === "true" || v === "false";
-    const toBool = (v: any) => v === true || v === "true";
+  const isBoolLike = (v: any) =>
+    v === true || v === false || v === "true" || v === "false";
+  const toBool = (v: any) => v === true || v === "true";
 
-    return items
-      .map((r: any) => {
-        const val = r?.value;
-        if (isBoolLike(val)) {
-          const on = toBool(val);
-          const text = on ? (r?.clientOn || "") : (r?.clientOff || "");
-          return text?.trim() ? text.trim() : null;
+  const fmtMoney = (n: any) => {
+    const num = Number(n);
+    if (!Number.isFinite(num)) return "";
+    try {
+      return new Intl.NumberFormat("fr-MA", {
+        style: "currency",
+        currency: "MAD",
+        maximumFractionDigits: 2,
+        minimumFractionDigits: 2,
+      }).format(num);
+    } catch {
+      return `${num.toFixed(2)} MAD`;
+    }
+  };
+
+  return (items as any[])
+    .map((r) => {
+      const val = r?.value;
+
+      // 1) Boolean -> pick on/off message
+      if (isBoolLike(val)) {
+        const on = toBool(val);
+        const text = on ? (r?.clientOn || "") : (r?.clientOff || "");
+        return text?.trim() ? text.trim() : null;
+      }
+
+      // 2) Object (e.g., km rule) -> prefer custom message; else compose
+      if (val && typeof val === "object") {
+        const custom = (r?.clientOn || "").trim();
+        if (custom) return custom; // you already saved: "Au-delà de 500 km/jour : 0,50 MAD/km."
+        const t = Number(val.thresholdPerDay);
+        const p = Number(val.pricePerKm);
+        if (Number.isFinite(t) && Number.isFinite(p)) {
+          return `Au-delà de ${t} km/jour : ${fmtMoney(p)}/km.`;
         }
-        if (typeof val === "string" && val.trim()) return val.trim(); // additional free-text rules
         return null;
-      })
-      .filter(Boolean) as string[];
-  }, [agencyRules]);
+      }
+
+      // 3) Free-text rule
+      if (typeof val === "string" && val.trim()) return val.trim();
+
+      return null;
+    })
+    .filter(Boolean) as string[];
+}, [agencyRules]);
+
+console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
 
 
   // const { isAuthenticated } = useAuth();
@@ -763,15 +796,6 @@ const listingDetails = () => {
       </div>
     </div>
 
-    {/* (Optional) arrow if you want to open a modal with more details */}
-    {/* <button
-      className="policy-arrow"
-      onClick={() => setShowAgencyActivity(true)}
-      style={{ border: "none", outline: "none", background: "none", padding: 0, cursor: "pointer" }}
-      aria-label="Voir le détail de l’activité de l’agence"
-    >
-      <i className="fa-solid fa-chevron-right"></i>
-    </button> */}
   </div>
 </div>
 
@@ -837,7 +861,7 @@ const listingDetails = () => {
                         </button>
                       </div>
                     </div>
-                    </div>
+                  </div>
 
                 </div>
                 {/* /Policies */}
@@ -2050,7 +2074,7 @@ const listingDetails = () => {
           </button>
         </Modal.Footer>
       </Modal>
-      <Modal
+<Modal
   show={showAgencyRulesModal}
   onHide={() => setShowAgencyRulesModal(false)}
   centered
@@ -2058,29 +2082,125 @@ const listingDetails = () => {
   <Modal.Header closeButton>
     <Modal.Title>Règles de l’agence</Modal.Title>
   </Modal.Header>
+
   <Modal.Body>
     {agencyRuleStatements.length ? (
       <>
-        <ul className="rules-list">
-          {agencyRuleStatements.map((t, i) => (
-            <li key={i}>{t}</li>
-          ))}
-        </ul>
-        <style>{`
-          .rules-list { margin:0; padding-left:18px; }
-          .rules-list li { margin:8px 0; color:#111; line-height:1.45; }
-        `}</style>
+        <div className="rules-wrap">
+          {/* brand color scope */}
+          <style>{`
+            .rules-wrap { --brand:#065A2B; }
+
+            /* intro */
+            .rules-intro{
+              margin:0 0 10px;
+              color:#5b6b66; /* muted against green theme */
+              font-size:14px;
+            }
+
+            /* grid: 1 col mobile, 2 cols ≥ 576px */
+            .rules-grid{
+              display:grid;
+              grid-template-columns:1fr;
+              gap:12px 16px;
+            }
+            @media(min-width:576px){
+              .rules-grid{ grid-template-columns:1fr 1fr; }
+            }
+
+            /* rule "card" */
+            .rule-item{
+              display:flex; align-items:flex-start;
+              padding:12px 14px;
+              border:1px solid #e7eee9;  /* greenish tint */
+              border-left:4px solid var(--brand);
+              border-radius:12px;
+              background:#ffffff;
+              box-shadow:0 1px 0 rgba(0,0,0,0.02);
+              transition:transform .05s ease, background .15s ease;
+            }
+            .rule-item:hover{ background:#f7fbf8; }
+
+            /* leading icon (brand) */
+            .rule-icon{
+              width:22px; height:22px; flex:0 0 22px;
+              display:inline-flex; align-items:center; justify-content:center;
+              border-radius:999px; margin-right:10px; margin-top:2px;
+              background:rgba(6,90,43,0.1); color:var(--brand);
+              font-size:12px; font-weight:700;
+            }
+
+            /* text area */
+            .rule-text{ color:#0f172a; line-height:1.45; font-size:15px; }
+
+            /* highlight numbers/units in brand color */
+            .hl{
+              background:rgba(6,90,43,0.08);
+              color:var(--brand);
+              padding:0 6px; border-radius:6px; font-weight:700; white-space:nowrap;
+            }
+
+            /* special accent for km pricing row */
+            .rule-km{
+              border-left-color:#0A7A3C; /* slightly brighter */
+              background:linear-gradient(0deg, rgba(10,122,60,0.05), rgba(10,122,60,0.05)), #fff;
+            }
+            .rule-km .rule-icon{
+              background:rgba(10,122,60,0.12); color:#0A7A3C;
+            }
+
+            /* subtle divider above footer */
+            .rules-footnote{
+              margin-top:12px; padding-top:10px;
+              border-top:1px dashed #dfe7e3;
+              color:#5b6b66; font-size:12.5px;
+            }
+          `}</style>
+
+          <p className="rules-intro">
+            Merci de lire et respecter ces règles avant de confirmer votre réservation.
+          </p>
+
+          <div className="rules-grid">
+            {agencyRuleStatements.map((t, i) => {
+              // brand-aware emphasis for numbers/units
+              const isKmLine = /km\/jour/i.test(t) || /MAD\/km/i.test(t);
+              const html = t
+                .replace(
+                  /(\d+(?:[.,]\d+)?)\s*(km\/jour|km|MAD\/km|MAD)/gi,
+                  '<strong class="hl">$1 $2</strong>'
+                )
+                .replace(/MAD\s*\/\s*km/gi, '<strong class="hl">MAD/km</strong>');
+
+              return (
+                <div key={i} className={`rule-item ${isKmLine ? 'rule-km' : ''}`}>
+                  <span className="rule-icon" aria-hidden>✓</span>
+                  <span
+                    className="rule-text"
+                    dangerouslySetInnerHTML={{ __html: html }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="rules-footnote">
+            Ces règles peuvent varier selon l’agence et le véhicule. En poursuivant, vous acceptez l’ensemble des conditions.
+          </div>
+        </div>
       </>
     ) : (
-      <p style={{ margin: 0, color: "#666" }}>Aucune règle Supplémentaire .</p>
+      <p style={{ margin: 0, color: "#666" }}>Aucune règle supplémentaire.</p>
     )}
   </Modal.Body>
+
   <Modal.Footer>
-    <button className="btn btn-secondary" onClick={() => setShowAgencyRulesModal(false)}>
+    <button className="btn" style={{ background:'#065A2B', color:'#fff' }} onClick={() => setShowAgencyRulesModal(false)}>
       Fermer
     </button>
   </Modal.Footer>
 </Modal>
+
 
     </div>
   );
