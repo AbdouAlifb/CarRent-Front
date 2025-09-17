@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Calendar } from "primereact/calendar";
-import Select from "react-select";
+import Select, { components } from "react-select";
 import { toast } from "react-toastify";
 import { cities, timeOptions } from "../../core/data/dest_time/dest_time";
 import "../../style/stylesheet/searchNav.css";
@@ -15,6 +15,36 @@ import type { SelectInstance } from "react-select";
 interface SearchNavProps {
   toggleSearchVisibility: () => void;
 }
+const MIDDAY = "12:00";
+
+const MenuListWithInitialScroll = (props: any) => {
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    const container = listRef.current;
+    if (!container) return;
+
+    // target label/value to scroll to (custom prop we pass via Select)
+    const target = props.selectProps?.menuTargetScrollValue || MIDDAY;
+
+    // find the option node whose text starts with target (e.g., "12:00")
+    // react-select renders options as divs; safe to search innerText
+    const optionNodes = Array.from(
+      container.querySelectorAll('[id*="-option-"]')
+    ) as HTMLElement[];
+
+    const targetNode =
+      optionNodes.find((el) => el.innerText.trim().startsWith(target)) ||
+      null;
+
+    if (targetNode) {
+      // scroll so target appears near top
+      container.scrollTop = targetNode.offsetTop - 8;
+    }
+  }, []);
+
+  return <components.MenuList {...props} innerRef={listRef} />;
+};
 
 const SearchNav: React.FC<SearchNavProps> = () => {
   const { translations } = useLanguage();
@@ -555,12 +585,13 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     setCity(val);
                     setShowSuggestions(true);
 
-                    if (!isMobile && val.trim()) {
-                      setTimeout(() => {
-                        setShowDateRangePicker(true);
-                        dateInputRef.current?.focus();
-                      }, 0);
-                    }
+                    // if (!isMobile && val.trim()) {
+                    //   setTimeout(() => {
+                    //     setShowDateRangePicker(true);
+                    //     dateInputRef.current?.focus();
+                    //   }, 0);
+                    // }
+                     setShowDateRangePicker(false);
                   }}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder={translations.search.placeholder}
@@ -674,7 +705,8 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     setMenuOpenReturn(true); // 👉 programmatically open Return time
                   }}
                   onMenuOpen={closeDateRangePicker}
-                  components={{ DropdownIndicator: () => null }}
+                  components={{ DropdownIndicator: () => null, MenuList: MenuListWithInitialScroll }}
+                  menuTargetScrollValue="12:00"
                   styles={{
                     control: (p) => ({
                       ...p,
@@ -720,7 +752,8 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     returnSelectRef.current?.blur(); // ✅ force close just in case
                   }}
                   onMenuOpen={closeDateRangePicker}
-                  components={{ DropdownIndicator: () => null }}
+                  components={{ DropdownIndicator: () => null, MenuList: MenuListWithInitialScroll }}
+                  menuTargetScrollValue="12:00"
                   styles={{
                     control: (p) => ({
                       ...p,
