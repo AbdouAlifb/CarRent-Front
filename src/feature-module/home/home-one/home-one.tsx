@@ -300,91 +300,97 @@ const sortedCars = useMemo(() => {
  }
 }} />
       {/* categories section */}
-      <section className="section popular-services popular-explore">
-        <div className="container">
-          <div className="categories-wrapper">
-            <span className="sort-label">{translations.home.sort.label}</span>
+<section className="section popular-services popular-explore">
+  <div className="container">
+    <div className="categories-wrapper">
+      {/* LEFT: sort group */}
+      <div className="sort-group">
+        <span className="sort-label">{translations.home.sort.label}</span>
 
-            <div className="sort-dropdown">
+        <div className="sort-dropdown">
+          <button
+            ref={sortBtnRef}
+            type="button"
+            className="category-chip sort-button"
+            onClick={() => setOpenSort((s) => !s)}
+            aria-haspopup="listbox"
+            aria-expanded={openSort}
+            aria-label={translations.home.sort.aria}
+          >
+            {currentSortLabel}
+            <span className="chev">▾</span>
+          </button>
+
+          {openSort && (
+            <div
+              ref={sortMenuRef}
+              className="sort-menu"
+              role="listbox"
+              tabIndex={-1}
+              aria-label="Sort options"
+            >
               <button
-                ref={sortBtnRef}
-                type="button"
-                className="category-chip sort-button"
-                onClick={() => setOpenSort((s) => !s)}
-                aria-haspopup="listbox"
-                aria-expanded={openSort}
-                aria-label={translations.home.sort.aria}
+                role="option"
+                className={isActive("pricePerDay", "asc") ? "active" : ""}
+                onClick={() => selectSort("pricePerDay", "asc")}
               >
-                {currentSortLabel}
-                <span className="chev">▾</span>
+                {translations.home.sort.key.price} — {translations.home.sort.dir.asc}
+              </button>
+              <button
+                role="option"
+                className={isActive("pricePerDay", "desc") ? "active" : ""}
+                onClick={() => selectSort("pricePerDay", "desc")}
+              >
+                {translations.home.sort.key.price} — {translations.home.sort.dir.desc}
               </button>
 
-              {openSort && (
-                <div
-                  ref={sortMenuRef}
-                  className="sort-menu"
-                  role="listbox"
-                  tabIndex={-1}
-                  aria-label="Sort options"
-                >
-                  <button
-                    role="option"
-                    className={isActive("pricePerDay", "asc") ? "active" : ""}
-                    onClick={() => selectSort("pricePerDay", "asc")}
-                  >
-                   {translations.home.sort.key.price} — {translations.home.sort.dir.asc}
-                  </button>
-                  <button
-                    role="option"
-                    className={isActive("pricePerDay", "desc") ? "active" : ""}
-                    onClick={() => selectSort("pricePerDay", "desc")}
-                  >
-                   {translations.home.sort.key.price} — {translations.home.sort.dir.desc}
-                  </button>
+              <hr />
 
-                  <hr />
-
-                  <button
-                    role="option"
-                    className={isActive("deposit", "asc") ? "active" : ""}
-                    onClick={() => selectSort("deposit", "asc")}
-                  >
-                    {translations.home.sort.key.deposit} — {translations.home.sort.dir.asc}
-                  </button>
-                  <button
-                    role="option"
-                    className={isActive("deposit", "desc") ? "active" : ""}
-                    onClick={() => selectSort("deposit", "desc")}
-                  >
-                 {translations.home.sort.key.deposit} — {translations.home.sort.dir.desc}
-                  </button>
-
-                  <hr />
-
-                  <button
-                    role="option"
-                    className={isActive("createdAt", "desc") ? "active clear" : "clear"}
-                    onClick={() => selectSort("createdAt", "desc")}
-                  >
-                  {translations.home.sort.reset.button}
-                  </button>
-                </div>
-              )}
-            </div>
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                to={`${routes.listingGrid}/${cat.slug}`}
-                className="category-chip"
+              <button
+                role="option"
+                className={isActive("deposit", "asc") ? "active" : ""}
+                onClick={() => selectSort("deposit", "asc")}
               >
-                {cat.name}
-              </Link>
-            ))}
+                {translations.home.sort.key.deposit} — {translations.home.sort.dir.asc}
+              </button>
+              <button
+                role="option"
+                className={isActive("deposit", "desc") ? "active" : ""}
+                onClick={() => selectSort("deposit", "desc")}
+              >
+                {translations.home.sort.key.deposit} — {translations.home.sort.dir.desc}
+              </button>
 
+              <hr />
 
-          </div>
+              <button
+                role="option"
+                className={isActive("createdAt", "desc") ? "active clear" : "clear"}
+                onClick={() => selectSort("createdAt", "desc")}
+              >
+                {translations.home.sort.reset.button}
+              </button>
+            </div>
+          )}
         </div>
-      </section>
+      </div>
+
+      {/* CENTER: categories */}
+      <div className="chips-line">
+        {categories.map((cat) => (
+          <Link
+            key={cat.id}
+            to={`${routes.listingGrid}/${cat.slug}`}
+            className="category-chip"
+          >
+            {cat.name}
+          </Link>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
 
       <section className="vehicle-count-section">
         <div className="container">

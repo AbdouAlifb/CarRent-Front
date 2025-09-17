@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState ,useRef ,useMemo } from "react";
 import { Link } from "react-router-dom";
 // import { Helmet } from "react-helmet";
 import { toast, ToastContainer } from "react-toastify";
@@ -35,7 +35,7 @@ const ListingGrid: React.FC = () => {
   const routes = all_routes;
   const { isAuthenticated } = useAuth();
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [carsPerPage] = useState<number>(20);
+  const [carsPerPage] = useState<number>(100);
   const [totalPages, setTotalPages] = useState<number>(1);
 
   const { categorySlug } = useParams<{ categorySlug?: string }>();
@@ -52,6 +52,49 @@ const ListingGrid: React.FC = () => {
   const [, setWishlistCars] = useState<any[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [hoveredPage, setHoveredPage] = useState<number | null>(null);
+  // sorting
+  const [sortBy, setSortBy] = useState<"createdAt" | "pricePerDay" | "deposit">("createdAt");
+  const [order, setOrder] = useState<"asc" | "desc">("desc");
+  const [openSort, setOpenSort] = useState(false);
+  const sortBtnRef = useRef<HTMLButtonElement | null>(null);
+  const sortMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") => {
+    setSortBy(k);
+    setOrder(d);
+     setCurrentPage(1); 
+    setOpenSort(false);
+  };
+
+  const isActive = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") =>
+    sortBy === k && order === d;
+
+  const tSort = translations.home.sort;
+  const currentSortLabel = useMemo(() => {
+    if (sortBy === "createdAt") return tSort.reset.current;
+    const keyLabel = sortBy === "pricePerDay" ? tSort.key.price : tSort.key.deposit;
+    const dirLabel = order === "asc" ? tSort.dir.asc : tSort.dir.desc;
+    return `${keyLabel}${tSort.separator}${dirLabel}`;
+  }, [sortBy, order, tSort]);
+  // close on outside click / Esc
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (!openSort) return;
+      const t = e.target as Node;
+      if (sortBtnRef.current?.contains(t)) return;
+      if (sortMenuRef.current?.contains(t)) return;
+      setOpenSort(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenSort(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openSort]);
 
   // Add filter modal states
   const [isFilterModalOpen, setIsFilterModalOpen] = useState<boolean>(false);
@@ -188,6 +231,8 @@ const breadcrumbJson = {
     currentPage,
     carsPerPage,
     appliedFilters,
+       sortBy,            // ← added
+   order  
   ]);
 
   const fetchAvailableCars = async (
@@ -200,8 +245,10 @@ const breadcrumbJson = {
         city,
         page: currentPage,
         limit: carsPerPage,
-        sortBy: "createdAt",
-        order: "desc",
+        // sortBy: "createdAt",
+        // order: "desc",
+       sortBy,         // ← use state
+       order, 
         ...buildFilterParams(appliedFilters),
       };
 
@@ -225,8 +272,10 @@ const breadcrumbJson = {
       const params: any = {
         page: currentPage,
         limit: carsPerPage,
-        sortBy: "createdAt",
-        order: "desc",
+        // sortBy: "createdAt",
+        // order: "desc",
+         sortBy,
+       order,
         ...buildFilterParams(appliedFilters),
       };
 
@@ -246,8 +295,10 @@ const breadcrumbJson = {
       const params: any = {
         page: currentPage,
         limit: carsPerPage,
-        sortBy: "createdAt",
-        order: "desc",
+        // sortBy: "createdAt",
+        // order: "desc",
+        sortBy,
+        order,
         ...buildFilterParams(appliedFilters),
       };
 
@@ -418,36 +469,114 @@ if (filters.transmission !== "both") {
     <JsonLd json={breadcrumbJson} />
 
       {/* Categories section */}
-      <section className="section popular-services popular-explore">
-        <div className="container">
-          <div className="categories-wrapper">
-            {categories.map((cat: any) => (
-              <Link
-                key={cat.id}
-                to={`${routes.listingGrid}/${cat.slug}`}
-                className="category-chip"
-              >
-                {cat.name}
-              </Link>
-            ))}
+<section className="section popular-services popular-explore">
+  <div className="container">
+    <div className="categories-wrapper">
+      {/* LEFT: Sort group */}
+      <div className="sort-group">
+        <span className="sort-label">{translations.home.sort.label}</span>
 
-            {/* Filters button */}
-            <button
-              type="button"
-              className="category-chip filter-chip"
-              onClick={handleOpenFilters}
+        <div className="sort-dropdown">
+          <button
+            ref={sortBtnRef}
+            type="button"
+            className="category-chip sort-button"
+            onClick={() => setOpenSort((s) => !s)}
+            aria-haspopup="listbox"
+            aria-expanded={openSort}
+            aria-label={translations.home.sort.aria}
+          >
+            {currentSortLabel}
+            <span className="chev">▾</span>
+          </button>
+
+          {openSort && (
+            <div
+              ref={sortMenuRef}
+              className="sort-menu"
+              role="listbox"
+              tabIndex={-1}
+              aria-label="Sort options"
             >
-              <i className="bx bx-slider-alt" />
-              {translations.home.Filters}
-              {getActiveFiltersCount() > 0 && (
-                <span className="filter-count">
-                  ({getActiveFiltersCount()})
-                </span>
-              )}
-            </button>
-          </div>
+              <button
+                role="option"
+                className={isActive("pricePerDay", "asc") ? "active" : ""}
+                onClick={() => selectSort("pricePerDay", "asc")}
+              >
+                {translations.home.sort.key.price} — {translations.home.sort.dir.asc}
+              </button>
+              <button
+                role="option"
+                className={isActive("pricePerDay", "desc") ? "active" : ""}
+                onClick={() => selectSort("pricePerDay", "desc")}
+              >
+                {translations.home.sort.key.price} — {translations.home.sort.dir.desc}
+              </button>
+
+              <hr />
+
+              <button
+                role="option"
+                className={isActive("deposit", "asc") ? "active" : ""}
+                onClick={() => selectSort("deposit", "asc")}
+              >
+                {translations.home.sort.key.deposit} — {translations.home.sort.dir.asc}
+              </button>
+              <button
+                role="option"
+                className={isActive("deposit", "desc") ? "active" : ""}
+                onClick={() => selectSort("deposit", "desc")}
+              >
+                {translations.home.sort.key.deposit} — {translations.home.sort.dir.desc}
+              </button>
+
+              <hr />
+
+              <button
+                role="option"
+                className={isActive("createdAt", "desc") ? "active clear" : "clear"}
+                onClick={() => selectSort("createdAt", "desc")}
+              >
+                {translations.home.sort.reset.button}
+              </button>
+            </div>
+          )}
         </div>
-      </section>
+      </div>
+
+      {/* CENTER: Categories (absolutely centered as a group) */}
+      <div className="chips-line">
+        {categories.map((cat: any) => (
+          <Link
+            key={cat.id}
+            to={`${routes.listingGrid}/${cat.slug}`}
+            className="category-chip"
+          >
+            {cat.name}
+          </Link>
+        ))}
+      </div>
+
+      {/* RIGHT: Filter button */}
+      <div className="filter-group">
+        <button
+          type="button"
+          className="category-chip filter-chip"
+          onClick={handleOpenFilters}
+        >
+          <i className="bx bx-slider-alt" />
+          {translations.home.Filters}
+          {getActiveFiltersCount() > 0 && (
+            <span className="filter-count">
+              ({getActiveFiltersCount()})
+            </span>
+          )}
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
 
       {/* Vehicle count section */}
       <section className="vehicle-count-section">
