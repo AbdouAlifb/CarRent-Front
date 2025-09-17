@@ -1,4 +1,4 @@
-import React, { useEffect, useState ,useRef ,useMemo } from "react";
+import React, { useEffect, useState ,useRef ,useMemo ,useLayoutEffect  } from "react";
 import { Link } from "react-router-dom";
 // import { Helmet } from "react-helmet";
 import { toast, ToastContainer } from "react-toastify";
@@ -28,7 +28,60 @@ interface FilterState {
   vehicleCategories: string[];
   seats: number;
 }
+useLayoutEffect(() => {
+  function positionMenu() {
+    const btn = sortBtnRef.current as HTMLElement | null;
+    const menu = sortMenuRef.current as HTMLElement | null;
+    if (!openSort || !btn || !menu) return;
 
+    const isMobile = window.innerWidth <= 768;
+
+    // Reset to default on desktop; use CSS absolute there
+    if (!isMobile) {
+      menu.style.position = "";
+      menu.style.left = "";
+      menu.style.right = "";
+      menu.style.top = "";
+      menu.style.maxWidth = "";
+      return;
+    }
+
+    // Force a fixed, viewport-clamped dropdown on mobile
+    menu.style.position = "fixed";
+    menu.style.right = "auto";
+    menu.style.left = "0px";       // will be recalculated below
+    menu.style.top = "0px";
+    const btnRect = btn.getBoundingClientRect();
+
+    // Preferred menu width (auto), capped to viewport
+    // Use current width if rendered; fall back to 280
+    const vwPad = 8; // 8px margin on each side
+    const maxW = Math.max(200, Math.min(window.innerWidth - vwPad * 2, 420));
+    // Ensure the element has a width to measure
+    menu.style.maxWidth = `${maxW}px`;
+    menu.style.width = "max-content";
+
+    // Measure
+    const menuWidth = Math.min(menu.offsetWidth || 280, maxW);
+
+    // Center under button, then clamp to viewport
+    let left = btnRect.left + btnRect.width / 2 - menuWidth / 2;
+    left = Math.max(vwPad, Math.min(left, window.innerWidth - menuWidth - vwPad));
+    const top = Math.round(btnRect.bottom + 8);
+
+    // Apply
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${top}px`;
+  }
+
+  positionMenu();
+  window.addEventListener("resize", positionMenu);
+  window.addEventListener("scroll", positionMenu, true);
+  return () => {
+    window.removeEventListener("resize", positionMenu);
+    window.removeEventListener("scroll", positionMenu, true);
+  };
+}, [openSort]);
 const ListingGrid: React.FC = () => {
   const { translations } = useLanguage();
   const navigate = useNavigate();

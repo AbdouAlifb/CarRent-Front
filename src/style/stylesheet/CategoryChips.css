@@ -122,76 +122,90 @@
 /* Mobile */
 /* Mobile */
 /* Mobile (works with or without .filter-group) */
+/* ===== MOBILE – HOME (no filter button) ===== */
 @media (max-width: 768px) {
-  /* Default: no filter present → 1 column: Sort on top, Chips below */
-  .categories-wrapper {
+  /* Order: chips first, then sort */
+  .categories-wrapper:not(:has(.filter-group)) {
     display: grid;
     grid-template-columns: 1fr;
     grid-template-areas:
-      "sort"
-      "chips";
-    align-items: center;
+      "chips"
+      "sort";
     gap: 10px;
-    margin-top: 15px !important;
-    margin-bottom: 15px !important;
     padding: 0 10px !important;
-    overflow: visible;
   }
 
-  /* When a filter exists → 2 columns: Sort | Filter, then Chips centered */
-  .categories-wrapper:has(.filter-group) {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "sort filter"
-      "chips chips";
+  /* Center the sort control and make it COMPACT (not full-width) */
+  .categories-wrapper:not(:has(.filter-group)) .sort-group {
+    grid-area: sort;
+    justify-self: center;
+    width: auto;
   }
-
-  /* Areas */
-  .sort-group { grid-area: sort; width: 100%; }
-  .filter-group { grid-area: filter; width: 100%; justify-self: end; }
-  .chips-line {
-    grid-area: chips;
-    position: static;        /* reset absolute centering on mobile */
-    transform: none;
-    width: 100%;
-    justify-content: center; /* centered chips */
-    row-gap: 8px;
-    margin-top: 6px;
-  }
-
-  /* Controls sizing */
-  .sort-button,
-  .filter-chip {
-    width: 100%;
+  .categories-wrapper:not(:has(.filter-group)) .sort-label { display: none; }
+  .categories-wrapper:not(:has(.filter-group)) .sort-dropdown { width: auto; }
+  .categories-wrapper:not(:has(.filter-group)) .sort-button {
+    width: auto;
+    min-width: 160px;
+    max-width: 90vw;
+    padding: 6px 12px;      /* tighter */
+    font-size: 14px;
     justify-content: center;
   }
 
-  /* Compact pills */
-  .category-chip { 
-    padding: 8px 16px; 
-    font-size: 14px; 
-    white-space: nowrap; 
-    flex-shrink: 0; 
-  }
-  .filter-chip i, .category-chip i { font-size: 14px; }
-  .filter-count { font-size: 11px; }
-
-  /* Optional: hide 'Trier par :' on very small screens to save space */
-  @media (max-width: 420px) {
-    .sort-label { display: none; }
-  }
-
-  /* Ultra-small phones: stack Sort + Filter vertically for safety */
-  @media (max-width: 360px) {
-    .categories-wrapper:has(.filter-group) {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "sort"
-        "filter"
-        "chips";
-    }
-    .filter-group { justify-self: stretch; }
+  /* Chips row centered */
+  .categories-wrapper:not(:has(.filter-group)) .chips-line {
+    grid-area: chips;
+    position: static;
+    transform: none;
+    justify-content: center;
+    row-gap: 8px;
   }
 }
+
+/* ===== MOBILE – DROPDOWN SIZE (ALL PAGES) ===== */
+/* Center the menu under the button, cap to viewport, allow scroll */
+@media (max-width: 768px) {
+  .sort-menu {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: auto !important;
+    min-width: min(260px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 55vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+  .sort-menu button { white-space: normal; line-height: 1.3; }
+}
+
+/* ===== MOBILE – LISTING GRID (has filter) ===== */
+/* Keep Sort | Filter on top; keep sort pill full width if you like */
+@media (max-width: 768px) {
+  .categories-wrapper:not(:has(.filter-group)) {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "chips"
+      "sort";
+    gap: 10px;
+    padding: 0 10px !important;
+  }
+  .categories-wrapper:not(:has(.filter-group)) .sort-group {
+    grid-area: sort;
+    justify-self: center;
+    width: auto;
+  }
+  .categories-wrapper:not(:has(.filter-group)) .sort-label { display: none; }
+  .categories-wrapper:not(:has(.filter-group)) .sort-button {
+    width: auto;
+    min-width: 160px;
+    max-width: 90vw;
+    padding: 6px 12px;
+    justify-content: center;
+  }
+}
+
+
 
 
