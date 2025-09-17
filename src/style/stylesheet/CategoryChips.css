@@ -1,42 +1,43 @@
 /* Row container */
 .categories-wrapper {
-  position: relative;               /* anchor for centered chips */
-  display: flex;
+  position: relative;
+  display: grid;                         /* was: flex */
+  grid-template-columns: auto 1fr auto;  /* sort | chips | filter (filter column collapses on home) */
+  grid-template-areas: "sort chips filter";
   align-items: center;
   gap: 8px;
   z-index: 10;
-  overflow: visible;                /* prevent dropdown clipping */
+  overflow: visible;
   min-height: 48px;
 }
-
 /* LEFT block */
-.sort-group {
+.sort-group { 
+  grid-area: sort;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex: 0 0 auto;
-  z-index: 2;                       /* above chips if overlap at tight widths */
+  z-index: 2;
 }
 
-/* RIGHT block */
+/* RIGHT block (home page has no .filter-group; this column collapses) */
 .filter-group {
-  margin-left: auto;                /* push to the far right */
-  flex: 0 0 auto;
+  grid-area: filter;
+  justify-self: end;
 }
 
-/* CENTER: truly centered chips */
+/* CENTER: chips — remove absolute centering */
 .chips-line {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  grid-area: chips;
+  position: static;            /* was: absolute */
+  left: auto;                  /* reset from previous */
+  transform: none;             /* reset from previous */
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: wrap;             /* allow multiple rows */
+  justify-content: center;     /* centered within middle column */
   gap: 8px;
-  justify-content: center;
   max-width: 100%;
-  pointer-events: auto;
+  row-gap: 10px;               /* nicer vertical spacing when wrapping */
 }
-
 /* Pills */
 .category-chip {
   display: inline-flex;
@@ -119,34 +120,78 @@
 .sort-menu button.clear.active, .sort-menu button.active.clear { color: #fff; }
 
 /* Mobile */
+/* Mobile */
+/* Mobile (works with or without .filter-group) */
 @media (max-width: 768px) {
+  /* Default: no filter present → 1 column: Sort on top, Chips below */
   .categories-wrapper {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "sort"
+      "chips";
+    align-items: center;
+    gap: 10px;
     margin-top: 15px !important;
     margin-bottom: 15px !important;
     padding: 0 10px !important;
-    gap: 8px;
     overflow: visible;
-    flex-wrap: wrap;
   }
 
-  /* Sort on top (full width) */
-  .sort-group { order: -1; width: 100%; }
-  .sort-button { width: 100%; justify-content: space-between; }
+  /* When a filter exists → 2 columns: Sort | Filter, then Chips centered */
+  .categories-wrapper:has(.filter-group) {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "sort filter"
+      "chips chips";
+  }
 
-  /* Chips below, centered */
+  /* Areas */
+  .sort-group { grid-area: sort; width: 100%; }
+  .filter-group { grid-area: filter; width: 100%; justify-self: end; }
   .chips-line {
-    position: static;
+    grid-area: chips;
+    position: static;        /* reset absolute centering on mobile */
     transform: none;
     width: 100%;
-    justify-content: center;
-    row-gap: 6px;
+    justify-content: center; /* centered chips */
+    row-gap: 8px;
+    margin-top: 6px;
   }
 
-  /* Filter below chips (full width) */
-  .filter-group { width: 100%; }
-  .filter-chip { width: 100%; justify-content: center; }
+  /* Controls sizing */
+  .sort-button,
+  .filter-chip {
+    width: 100%;
+    justify-content: center;
+  }
 
-  .category-chip { padding: 8px 16px; font-size: 14px; white-space: nowrap; flex-shrink: 0; }
+  /* Compact pills */
+  .category-chip { 
+    padding: 8px 16px; 
+    font-size: 14px; 
+    white-space: nowrap; 
+    flex-shrink: 0; 
+  }
   .filter-chip i, .category-chip i { font-size: 14px; }
   .filter-count { font-size: 11px; }
+
+  /* Optional: hide 'Trier par :' on very small screens to save space */
+  @media (max-width: 420px) {
+    .sort-label { display: none; }
+  }
+
+  /* Ultra-small phones: stack Sort + Filter vertically for safety */
+  @media (max-width: 360px) {
+    .categories-wrapper:has(.filter-group) {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "sort"
+        "filter"
+        "chips";
+    }
+    .filter-group { justify-self: stretch; }
+  }
 }
+
+
