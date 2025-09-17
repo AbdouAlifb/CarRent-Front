@@ -28,7 +28,44 @@ interface FilterState {
   vehicleCategories: string[];
   seats: number;
 }
-useLayoutEffect(() => {
+
+const ListingGrid: React.FC = () => {
+  const { translations } = useLanguage();
+  const navigate = useNavigate();
+  const routes = all_routes;
+  const { isAuthenticated } = useAuth();
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [carsPerPage] = useState<number>(100);
+  const [totalPages, setTotalPages] = useState<number>(1);
+
+  const { categorySlug } = useParams<{ categorySlug?: string }>();
+
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const city = queryParams.get("city");
+  const startDate = queryParams.get("startDate");
+  const returnDate = queryParams.get("returnDate");
+  const pickupTime  = queryParams.get("pickupTime");  
+  const returnTime  = queryParams.get("returnTime"); 
+  const [cars, setCars] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [, setWishlistCars] = useState<any[]>([]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [hoveredPage, setHoveredPage] = useState<number | null>(null);
+  // sorting
+  const [sortBy, setSortBy] = useState<"createdAt" | "pricePerDay" | "deposit">("createdAt");
+  const [order, setOrder] = useState<"asc" | "desc">("desc");
+  const [openSort, setOpenSort] = useState(false);
+  const sortBtnRef = useRef<HTMLButtonElement | null>(null);
+  const sortMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") => {
+    setSortBy(k);
+    setOrder(d);
+     setCurrentPage(1); 
+    setOpenSort(false);
+  };
+  useLayoutEffect(() => {
   function positionMenu() {
     const btn = sortBtnRef.current as HTMLElement | null;
     const menu = sortMenuRef.current as HTMLElement | null;
@@ -82,42 +119,6 @@ useLayoutEffect(() => {
     window.removeEventListener("scroll", positionMenu, true);
   };
 }, [openSort]);
-const ListingGrid: React.FC = () => {
-  const { translations } = useLanguage();
-  const navigate = useNavigate();
-  const routes = all_routes;
-  const { isAuthenticated } = useAuth();
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [carsPerPage] = useState<number>(100);
-  const [totalPages, setTotalPages] = useState<number>(1);
-
-  const { categorySlug } = useParams<{ categorySlug?: string }>();
-
-  const location = useLocation();
-  const queryParams = new URLSearchParams(location.search);
-  const city = queryParams.get("city");
-  const startDate = queryParams.get("startDate");
-  const returnDate = queryParams.get("returnDate");
-  const pickupTime  = queryParams.get("pickupTime");  
-  const returnTime  = queryParams.get("returnTime"); 
-  const [cars, setCars] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [, setWishlistCars] = useState<any[]>([]);
-  const [wishlist, setWishlist] = useState<string[]>([]);
-  const [hoveredPage, setHoveredPage] = useState<number | null>(null);
-  // sorting
-  const [sortBy, setSortBy] = useState<"createdAt" | "pricePerDay" | "deposit">("createdAt");
-  const [order, setOrder] = useState<"asc" | "desc">("desc");
-  const [openSort, setOpenSort] = useState(false);
-  const sortBtnRef = useRef<HTMLButtonElement | null>(null);
-  const sortMenuRef = useRef<HTMLDivElement | null>(null);
-
-  const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") => {
-    setSortBy(k);
-    setOrder(d);
-     setCurrentPage(1); 
-    setOpenSort(false);
-  };
 
   const isActive = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") =>
     sortBy === k && order === d;

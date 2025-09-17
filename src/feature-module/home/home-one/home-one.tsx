@@ -26,6 +26,45 @@ import "react-toastify/dist/ReactToastify.css";
 import "../../../style/stylesheet/CategoryChips.css";
 import { useLanguage } from "../../../core/context/LanguageContext";
 import JsonLd from "../../../seo/JsonLd";
+
+const HomeOne = () => {
+  const routes = all_routes;
+  const { translations } = useLanguage();
+  const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lang;
+  // const [selectedItems, setSelectedItems] = useState(Array(10).fill(false));
+  const [sortBy, setSortBy] = useState<"createdAt" | "pricePerDay" | "deposit">("createdAt");
+  const [order, setOrder] = useState<"asc" | "desc">("desc");
+
+  const { isAuthenticated } = useAuth(); // Access authentication status
+  const navigate = useNavigate(); // For programmatic navigation
+
+  const [cars, setCars] = useState([]);
+  const [wishlistCars, setWishlistCars] = useState([]);
+
+  const [wishlist, setWishlist] = useState([]);
+  console.log(wishlistCars);
+
+  const [, setIsSticky] = useState(false); // État pour fixer ou relâcher la barre
+  const searchBarRef = useRef(null); // Référence pour la barre de recherche
+  const initialOffset = useRef(0); // Stocke la position initiale
+
+  const [, setIsMobile] = useState(false);
+
+
+
+  // Dropdown state/refs
+const [openSort, setOpenSort] = useState(false);
+const sortBtnRef = useRef<HTMLButtonElement | null>(null);
+const sortMenuRef = useRef<HTMLDivElement | null>(null);
+
+const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") => {
+  setSortBy(k);
+  setOrder(d);
+  setOpenSort(false);
+};
+
+const isActive = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") =>
+  sortBy === k && order === d;
 useLayoutEffect(() => {
   function positionMenu() {
     const btn = sortBtnRef.current as HTMLElement | null;
@@ -80,45 +119,6 @@ useLayoutEffect(() => {
     window.removeEventListener("scroll", positionMenu, true);
   };
 }, [openSort]);
-const HomeOne = () => {
-  const routes = all_routes;
-  const { translations } = useLanguage();
-  const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lang;
-  // const [selectedItems, setSelectedItems] = useState(Array(10).fill(false));
-  const [sortBy, setSortBy] = useState<"createdAt" | "pricePerDay" | "deposit">("createdAt");
-  const [order, setOrder] = useState<"asc" | "desc">("desc");
-
-  const { isAuthenticated } = useAuth(); // Access authentication status
-  const navigate = useNavigate(); // For programmatic navigation
-
-  const [cars, setCars] = useState([]);
-  const [wishlistCars, setWishlistCars] = useState([]);
-
-  const [wishlist, setWishlist] = useState([]);
-  console.log(wishlistCars);
-
-  const [, setIsSticky] = useState(false); // État pour fixer ou relâcher la barre
-  const searchBarRef = useRef(null); // Référence pour la barre de recherche
-  const initialOffset = useRef(0); // Stocke la position initiale
-
-  const [, setIsMobile] = useState(false);
-
-
-
-  // Dropdown state/refs
-const [openSort, setOpenSort] = useState(false);
-const sortBtnRef = useRef<HTMLButtonElement | null>(null);
-const sortMenuRef = useRef<HTMLDivElement | null>(null);
-
-const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") => {
-  setSortBy(k);
-  setOrder(d);
-  setOpenSort(false);
-};
-
-const isActive = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") =>
-  sortBy === k && order === d;
-
  const tSort = translations.home.sort;
  const currentSortLabel = useMemo(() => {
    if (sortBy === "createdAt") return tSort.reset.current;
