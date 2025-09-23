@@ -269,7 +269,7 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
 
       if (data.available) {
         /* ---------- 3-a. pre-fill ReservationContext ---------- */
-        const rentalDays = differenceInCalendarDays(date2, date1) + 1;
+        const rentalDays = differenceInCalendarDays(date2, date1) ;
         const totalPrice = car.pricePerDay * rentalDays; // simple estimate
 
         setReservationData({
