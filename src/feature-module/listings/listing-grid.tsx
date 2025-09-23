@@ -166,6 +166,42 @@ const ListingGrid: React.FC = () => {
 
   // Derive current context
 const hasDateParams = !!(startDate || returnDate || pickupTime || returnTime);
+// inside component:
+const chipsRef = useRef<HTMLDivElement | null>(null);
+const [showLeft, setShowLeft] = useState(false);
+const [showRight, setShowRight] = useState(false);
+
+useEffect(() => {
+  const el = chipsRef.current;
+  if (!el) return;
+
+  const update = () => {
+    setShowLeft(el.scrollLeft > 0);
+    // +1 to avoid off-by-one when at exact end
+    setShowRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  };
+
+  update();
+
+  el.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+
+  const ro = new ResizeObserver(update);
+  ro.observe(el);
+
+  return () => {
+    el.removeEventListener("scroll", update);
+    window.removeEventListener("resize", update);
+    ro.disconnect();
+  };
+}, []);
+
+const scrollByAmount = (dir: "left" | "right") => {
+  const el = chipsRef.current;
+  if (!el) return;
+  const delta = dir === "left" ? -Math.round(el.clientWidth * 0.8) : Math.round(el.clientWidth * 0.8);
+  el.scrollBy({ left: delta, behavior: "smooth" });
+};
 
 // Detect if filters are at defaults
 const isDefaultFilters = (f: FilterState) =>
@@ -599,16 +635,46 @@ if (filters.transmission !== "both") {
       </div>
 
       {/* CENTER: Categories (absolutely centered as a group) */}
-      <div className="chips-line">
-        {categories.map((cat: any) => (
-          <Link
-            key={cat.id}
-            to={`${routes.listingGrid}/${cat.slug}`}
-            className="category-chip"
+       <div className="chips-rail">
+        {showLeft && (
+          <button
+            type="button"
+            className="scroll-arrow left"
+            aria-label="Scroll categories left"
+            onClick={() => scrollByAmount("left")}
           >
-            {cat.name}
-          </Link>
-        ))}
+            ‹
+          </button>
+        )}
+
+        <div
+          className="chips-line horiz-scroll"
+          ref={chipsRef}
+          role="list"
+          aria-label="Browse categories"
+        >
+          {categories.map((cat) => (
+            <Link
+              key={cat.id}
+              to={`${routes.listingGrid}/${cat.slug}`}
+              className="category-chip"
+              role="listitem"
+            >
+              {cat.name}
+            </Link>
+          ))}
+        </div>
+
+        {showRight && (
+          <button
+            type="button"
+            className="scroll-arrow right"
+            aria-label="Scroll categories right"
+            onClick={() => scrollByAmount("right")}
+          >
+            ›
+          </button>
+        )}
       </div>
 
       {/* RIGHT: Filter button */}
