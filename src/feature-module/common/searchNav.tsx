@@ -775,6 +775,8 @@ useEffect(() => {
                 <label>{translations.search.pickupTime}</label>
                 <Select
                   options={getAvailableTimeOptions(date1)}
+                  ref={pickupSelectRef}                 // ← add
+    menuIsOpen={menuOpenPickup} 
                   value={
                     pickupTime
                       ? timeOptions.find((o) => o.value === pickupTime)
