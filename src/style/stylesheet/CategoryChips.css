@@ -46,12 +46,13 @@
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
-  overflow-y: hidden;
+ overflow-y: visible !important;
   white-space: nowrap;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   scroll-snap-type: x proximity;
-
+  padding-block: 8px;        /* space for the blur */
+  margin-block: -8px;
   /* subtle edge fade to hint overflow */
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
           mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
@@ -96,7 +97,7 @@
   font-weight: 500;
   color: #222;
   text-decoration: none;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+ box-shadow: 0 3px 10px rgba(0,0,0,0.10);
   transition: background 0.15s, box-shadow 0.15s;
   user-select: none;
   -webkit-user-drag: none;

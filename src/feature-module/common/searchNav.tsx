@@ -16,7 +16,7 @@ interface SearchNavProps {
   toggleSearchVisibility: () => void;
 }
 const MIDDAY = "12:00";
-
+const OPEN_SEARCH_EVENT = "cardnd:open-search";
 const MenuListWithInitialScroll = (props: any) => {
   const listRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -127,6 +127,87 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+// ...
+// inside useEffect that adds OPEN_SEARCH_EVENT listener
+useEffect(() => {
+  const onOpen = () => {
+    const hasCity   = !!city?.trim();
+    const hasDates  = !!date1 && !!date2;
+    const hasPick   = !!pickupTime;
+    const hasReturn = !!returnTime;
+
+    // bring bar into view
+    document.querySelector(".search-nav-container")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    if (isMobile) {
+      setShowMobileModal(true);
+
+      if (!hasCity) {
+        setActiveField("where");
+        setShowSuggestions(true);
+        return;
+      }
+      if (!hasDates) {
+        setActiveField("pickup");                 // calendar first (pickup date)
+        setTimeout(() => document.getElementById("pickup-date-input")?.click(), 0);
+        return;
+      }
+      if (!hasPick) {
+        setActiveField("pickup");                 // open pickup time
+        setMenuOpenPickup(true);
+        setTimeout(() => pickupSelectRef.current?.focus(), 0);
+        return;
+      }
+      if (!hasReturn) {
+        setActiveField("return");                 // open return time
+        setMenuOpenReturn(true);
+        setTimeout(() => returnSelectRef.current?.focus(), 0);
+        return;
+      }
+      return; // everything picked → (card will navigate)
+    }
+
+    // Desktop
+    if (!hasCity) {
+      setShowSuggestions(true);
+      setShowDateRangePicker(false);
+      setTimeout(() => {
+        const input = searchRef.current?.querySelector("input") as HTMLInputElement | undefined;
+        input?.focus();
+      }, 0);
+      return;
+    }
+
+    if (!hasDates) {
+      setShowDateRangePicker(true);
+      setShowSuggestions(false);
+      setTimeout(() => dateInputRef.current?.focus(), 0);
+      return;
+    }
+
+    if (!hasPick) {
+      // open pickup time
+      setMenuOpenPickup(true);
+      setShowDateRangePicker(false);
+      setTimeout(() => pickupSelectRef.current?.focus(), 0);
+      return;
+    }
+
+    if (!hasReturn) {
+      // open return time
+      setMenuOpenReturn(true);
+      setShowDateRangePicker(false);
+      setTimeout(() => returnSelectRef.current?.focus(), 0);
+      return;
+    }
+  };
+
+  window.addEventListener(OPEN_SEARCH_EVENT as any, onOpen as EventListener);
+  return () =>
+    window.removeEventListener(OPEN_SEARCH_EVENT as any, onOpen as EventListener);
+}, [isMobile, city, date1, date2, pickupTime, returnTime]);
+
 
   const formatDateForAPI = (date: Date) => format(date, "yyyy-MM-dd");
   const formatDisplayDate = (d: Date | null) =>
@@ -701,10 +782,15 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                   }
                   placeholder={translations.search.addTime}
                   onChange={(s) => {
-                    setPickupTime(s!.value);
-                    setMenuOpenReturn(true); // 👉 programmatically open Return time
-                  }}
-                  onMenuOpen={closeDateRangePicker}
+    setPickupTime(s!.value);
+    setMenuOpenPickup(false);   // ✅ close after selection
+    setMenuOpenReturn(true);    // ✅ open return after
+  }}
+  onMenuOpen={() => {
+    closeDateRangePicker();
+    setMenuOpenPickup(true);    // ✅ open when user clicks
+  }}
+                  openMenuOnFocus
                   components={{ DropdownIndicator: () => null, MenuList: MenuListWithInitialScroll }}
                   menuTargetScrollValue="12:00"
                   styles={{
@@ -746,12 +832,16 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                       : null
                   }
                   placeholder={translations.search.addTime}
+                  onMenuClose={() => setMenuOpenReturn(false)}
                   onChange={(s) => {
                     setReturnTime(s!.value);
                     setMenuOpenReturn(false); // ✅ close after selection
                     returnSelectRef.current?.blur(); // ✅ force close just in case
                   }}
-                  onMenuOpen={closeDateRangePicker}
+                  onMenuOpen={() => {
+    closeDateRangePicker();
+    setMenuOpenReturn(true);                  // ✅ open when user clicks
+  }}
                   components={{ DropdownIndicator: () => null, MenuList: MenuListWithInitialScroll }}
                   menuTargetScrollValue="12:00"
                   styles={{
