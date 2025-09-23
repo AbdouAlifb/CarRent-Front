@@ -9,7 +9,7 @@ import { useLocation } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from "../../config";
 import axiosInstance from "../../core/services/axiosInstance";
-import CarCards from "../home/home-one/CarCards";
+import CarCards  from "../home/home-one/CarCards";
 import "../../style/stylesheet/CategoryChips.css";
 import FilterModal from "./FilterModal";
 import { useLanguage } from "../../core/context/LanguageContext";
@@ -58,6 +58,61 @@ const ListingGrid: React.FC = () => {
   const [openSort, setOpenSort] = useState(false);
   const sortBtnRef = useRef<HTMLButtonElement | null>(null);
   const sortMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // NEW: loading flag + cache + abort controller
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const cacheRef = useRef<Map<string, { cars: any[]; totalPages: number; ts: number }>>(new Map());
+  const abortRef = useRef<AbortController | null>(null);
+  const CACHE_TTL = 5 * 60 * 1000;
+  const buildKey = (endpoint: string, params: Record<string, any>) =>
+  JSON.stringify({
+    endpoint,
+    // Normalize params to avoid misses due to undefined vs null, order etc.
+    params: Object.keys(params)
+      .sort()
+      .reduce((acc, k) => (params[k] == null ? acc : { ...acc, [k]: params[k] }), {}),
+  });
+
+// NEW: generic loader with cache + cancel-in-flight
+const loadCars = async (endpoint: string, params: Record<string, any>) => {
+  const key = buildKey(endpoint, params);
+
+  // serve fresh cache
+  const cached = cacheRef.current.get(key);
+  if (cached && Date.now() - cached.ts < CACHE_TTL) {
+    setCars(cached.cars);
+    setTotalPages(cached.totalPages);
+    setIsLoading(false);
+    return;
+  }
+
+  setIsLoading(true);
+
+  // cancel previous request
+  abortRef.current?.abort();
+  const ctrl = new AbortController();
+  abortRef.current = ctrl;
+
+  try {
+    const resp = await axios.get(`${BASE_URL}${endpoint}`, { params, signal: ctrl.signal });
+    const payload = {
+      cars: resp.data.cars ?? [],
+      totalPages: Number(resp.data.totalPages ?? 1),
+      ts: Date.now(),
+    };
+    cacheRef.current.set(key, payload);
+    setCars(payload.cars);
+    setTotalPages(payload.totalPages);
+  } catch (err: any) {
+    if (err?.name === "CanceledError" || err?.code === "ERR_CANCELED") return; // ignore aborts
+    toast.error("Error fetching cars");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+// abort on unmount
+useEffect(() => () => abortRef.current?.abort(), []);
 
   const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") => {
     setSortBy(k);
@@ -335,8 +390,6 @@ const breadcrumbJson = {
         city,
         page: currentPage,
         limit: carsPerPage,
-        // sortBy: "createdAt",
-        // order: "desc",
        sortBy,         // ← use state
        order, 
         ...buildFilterParams(appliedFilters),
@@ -346,12 +399,11 @@ const breadcrumbJson = {
       if (returnDate) params.returnDate = returnDate;
       if (pickupTime) params.pickupTime = pickupTime;   
       if (returnTime) params.returnTime = returnTime;  
-      const response = await axios.get(
-        `${BASE_URL}/api/client/available-cars`,
-        { params }
-      );
-      setCars(response.data.cars);
-      setTotalPages(response.data.totalPages);
+      // const response = await axios.get(
+      //   `${BASE_URL}/api/client/available-cars`,
+      //   { params }
+      // );
+       await loadCars(`/api/client/available-cars`, params);
     } catch (error) {
       toast.error("Error fetching available cars");
     }
@@ -369,12 +421,7 @@ const breadcrumbJson = {
         ...buildFilterParams(appliedFilters),
       };
 
-      const response = await axios.get(
-        `${BASE_URL}/api/category/${categorySlug}`,
-        { params }
-      );
-      setCars(response.data.cars);
-      setTotalPages(response.data.totalPages);
+      await loadCars(`/api/category/${categorySlug}`, params);
     } catch (error) {
       toast.error("Error fetching cars by category");
     }
@@ -392,11 +439,7 @@ const breadcrumbJson = {
         ...buildFilterParams(appliedFilters),
       };
 
-      const response = await axios.get(`${BASE_URL}/api/client/cars`, {
-        params,
-      });
-      setCars(response.data.cars);
-      setTotalPages(response.data.totalPages);
+     await loadCars(`/api/client/cars`, params);
     } catch (error) {
       toast.error("There was an error fetching the cars!");
     }
@@ -543,6 +586,57 @@ if (filters.transmission !== "both") {
     }
     return count;
   };
+
+
+  // NEW: local skeleton with shimmer (matches your card footprint)
+const SkeletonGrid: React.FC<{ count?: number }> = ({ count = 8 }) => {
+  const items = Array.from({ length: count });
+  return (
+    <div className="container">
+      <style>{`
+        @keyframes shimmer {
+          0% { background-position: -400px 0; }
+          100% { background-position: 400px 0; }
+        }
+        .sk-card {
+          border-radius: 14px;
+          background: #fff;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+          overflow: hidden;
+          padding: 12px;
+          display: grid;
+          gap: 10px;
+        }
+        .sk-line, .sk-thumb {
+          background: #f2f3f5;
+          background-image: linear-gradient(90deg, #f2f3f5 0, #eceff3 40%, #f2f3f5 80%);
+          background-size: 600px 100%;
+          animation: shimmer 1.2s infinite linear;
+        }
+        .sk-thumb { height: 170px; border-radius: 10px; }
+        .sk-line.sm { height: 10px; border-radius: 6px; width: 60%; }
+        .sk-line.md { height: 12px; border-radius: 6px; width: 80%; }
+        .sk-line.lg { height: 14px; border-radius: 6px; width: 40%; }
+      `}</style>
+
+      <div className="row g-3">
+        {items.map((_, i) => (
+          <div key={i} className="col-12 col-sm-6 col-md-4 col-lg-3">
+            <div className="sk-card">
+              <div className="sk-thumb" />
+              <div className="sk-line md" />
+              <div className="sk-line sm" />
+              <div className="sk-line lg" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+
+
 
   return (
     <div className="listing-page">
@@ -710,12 +804,16 @@ if (filters.transmission !== "both") {
       </section>
 
       {/* Car Cards Section */}
-      <CarCards
-        cars={cars}
-        wishlist={wishlist}
-        onRentNow={handleRentNow}
-        onWishlistClick={handleWishlistClick}
-      />
+ {isLoading ? (
+  <SkeletonGrid count={12} />
+) : (
+  <CarCards
+    cars={cars}
+    wishlist={wishlist}
+    onRentNow={handleRentNow}
+    onWishlistClick={handleWishlistClick}
+  />
+)}
 
       {/* Pagination */}
       {totalPages > 1 && (

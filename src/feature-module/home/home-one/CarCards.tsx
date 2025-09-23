@@ -31,6 +31,34 @@ interface CarCardsProps {
   // onRentNow: (carId: string) => void;
   onWishlistClick: (carId: string) => void;
 }
+export const CarCardsSkeleton: React.FC<{ count?: number }> = ({ count = 8 }) => {
+  return (
+    <section className="car-cards-section">
+      <div className="container">
+        <div className="car-cards-grid">
+          {Array.from({ length: count }).map((_, i) => (
+            <div key={i} className="card card--skeleton" aria-hidden="true">
+              <div className="card__header">
+                <div className="sk sk-text sk-text--lg" />
+                <div className="sk sk-text sk-text--sm" />
+              </div>
+              <div className="card__image-container sk sk-rect" />
+              <div className="card__discount-price">
+                <div className="sk sk-pill" />
+                <div className="sk sk-price" />
+              </div>
+              <div className="card__specs">
+                <div className="sk sk-dot" />
+                <div className="sk sk-dot" />
+                <div className="sk sk-dot" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
 
 const CarCards: React.FC<CarCardsProps> = ({
   cars,

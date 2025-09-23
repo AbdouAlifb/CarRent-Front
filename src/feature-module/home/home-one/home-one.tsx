@@ -13,7 +13,7 @@ import "aos/dist/aos.css";
 import { all_routes } from "../../router/all_routes";
 import Footer from "../../common/footer";
 import Header from "../../common/header";
-import CarCards from "./CarCards";
+import CarCards, { CarCardsSkeleton } from "./CarCards";
 import BASE_URL from "../../../config";
 import { toast, ToastContainer } from "react-toastify";
 import axios from "axios";
@@ -49,7 +49,8 @@ const HomeOne = () => {
   const initialOffset = useRef(0); // Stocke la position initiale
 
   const [, setIsMobile] = useState(false);
-
+  const [loading, setLoading] = useState<boolean>(true);           // ← NEW
+  const abortRef = useRef<AbortController | null>(null);  
 
 
   // Dropdown state/refs
@@ -196,27 +197,55 @@ useEffect(() => {
   }, []);
 
   // car fetching logic
+  // useEffect(() => {
+  //   fetchCars();
+  // }, []);
+
   useEffect(() => {
-    fetchCars();
-  }, []);
+    abortRef.current?.abort();                                     // cancel previous
+    const ac = new AbortController();
+    abortRef.current = ac;
 
-
-
-  const fetchCars = async () => {
-    try {
-      // const response = await axios.get(`${BASE_URL}/api/client/cars`);
-       const response = await axios.get(`${BASE_URL}/api/client/cars`, {
-        // NEW: pass sorting params to API
-        params: { sortBy, order },
+    setLoading(true);
+    Promise
+      .all([
+        axios.get(`${BASE_URL}/api/client/cars`, {
+          params: { sortBy, order },
+          signal: ac.signal,                                       // ← cancellable
+        }),
+        axios.get(`${BASE_URL}/api/categories`, { signal: ac.signal }),
+      ])
+      .then(([carsRes, catRes]) => {
+        setCars(carsRes.data?.cars ?? []);
+        setCategories(catRes.data ?? []);
+      })
+      .catch((err) => {
+        if (axios.isCancel?.(err)) return;                         // ignore cancel
+        console.error("Fetch failed", err);
+        toast.error("Failed to load data.");
+      })
+      .finally(() => {
+        setLoading(false);
       });
-      // Access the cars array in the response
-      setCars(response.data.cars);
-      console.log("cars", response.data.cars);
-    } catch (error) {
-      console.error("There was an error fetching the cars!", error);
-      toast.error("Failed to load cars.");
-    }
-  };
+
+    return () => ac.abort();
+  }, [sortBy, order]);   
+
+  // const fetchCars = async () => {
+  //   try {
+  //     // const response = await axios.get(`${BASE_URL}/api/client/cars`);
+  //      const response = await axios.get(`${BASE_URL}/api/client/cars`, {
+  //       // NEW: pass sorting params to API
+  //       params: { sortBy, order },
+  //     });
+  //     // Access the cars array in the response
+  //     setCars(response.data.cars);
+  //     console.log("cars", response.data.cars);
+  //   } catch (error) {
+  //     console.error("There was an error fetching the cars!", error);
+  //     toast.error("Failed to load cars.");
+  //   }
+  // };
 
   //handle auth when clicking on rent now
   // Handler for "Rent Now" button
@@ -299,24 +328,37 @@ useEffect(() => {
   useEffect(() => {
     AOS.init({ duration: 1200, once: true });
   }, []);
-//  const activeChipStyle = { background: "#065A2B", color: "#fff", borderColor: "#065A2B" };
- // NEW: instant client-side sorting
-const sortedCars = useMemo(() => {
-  const key = sortBy;                      // 'pricePerDay' | 'deposit' | 'createdAt'
-  const dir = order === "asc" ? 1 : -1;
-  return [...cars].sort((a: any, b: any) => {
-    // robust numeric read; push missing values to the end
-    const toNum = (v: any) => {
-      const n = Number(v);
-      return Number.isFinite(n) ? n : (order === "asc" ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY);
-    };
-    const av = toNum(a?.[key]);
-    const bv = toNum(b?.[key]);
-    if (av === bv) return String(a?._id).localeCompare(String(b?._id)); // stable tie-breaker
-    return av > bv ? dir : -dir;
-  });
-}, [cars, sortBy, order]);
-
+  //  const activeChipStyle = { background: "#065A2B", color: "#fff", borderColor: "#065A2B" };
+  // NEW: instant client-side sorting
+  // const sortedCars = useMemo(() => {
+  //   const key = sortBy;                      // 'pricePerDay' | 'deposit' | 'createdAt'
+  //   const dir = order === "asc" ? 1 : -1;
+  //   return [...cars].sort((a: any, b: any) => {
+  //     // robust numeric read; push missing values to the end
+  //     const toNum = (v: any) => {
+  //       const n = Number(v);
+  //       return Number.isFinite(n) ? n : (order === "asc" ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY);
+  //     };
+  //     const av = toNum(a?.[key]);
+  //     const bv = toNum(b?.[key]);
+  //     if (av === bv) return String(a?._id).localeCompare(String(b?._id)); // stable tie-breaker
+  //     return av > bv ? dir : -dir;
+  //   });
+  // }, [cars, sortBy, order]);
+  const sortedCars = useMemo(() => {
+    const key = sortBy;
+    const dir = order === "asc" ? 1 : -1;
+    return [...cars].sort((a: any, b: any) => {
+      const toNum = (v: any) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : (order === "asc" ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY);
+      };
+      const av = toNum(a?.[key]);
+      const bv = toNum(b?.[key]);
+      if (av === bv) return String(a?._id).localeCompare(String(b?._id));
+      return av > bv ? dir : -dir;
+    });
+  }, [cars, sortBy, order]);
 
 
   return (
@@ -455,12 +497,16 @@ const sortedCars = useMemo(() => {
       </section>
 
       {/* Car Cards Section */}
-      <CarCards
-        cars={sortedCars}
-        wishlist={wishlist}
-        onRentNow={handleRentNow}
-        onWishlistClick={handleWishlistClick}
-      />
+      {loading ? (
+        <CarCardsSkeleton count={8} />                 
+      ) : (
+        <CarCards
+          cars={sortedCars}
+          wishlist={wishlist}
+          onRentNow={handleRentNow}
+          onWishlistClick={handleWishlistClick}
+        />
+      )}
 
       <ToastContainer />
       <Footer />

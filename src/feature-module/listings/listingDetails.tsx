@@ -35,7 +35,7 @@ import RightIcon from "../../assets/imgs/icons/right.png";
 import CardndLogoBlack from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
 import { toast} from "react-toastify";
 import { useAuth } from "../../core/context/AuthContext";
-
+import AuthGate from "./AuthGate";
 type LabelMap = Record<string, string>;
 
 const normalize = (val?: string, map: LabelMap = {}) => {
@@ -87,7 +87,10 @@ export const seatsLabel = (s?: number | string) => {
 };
 const listingDetails = () => {
   const routes = all_routes;
-    const { isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth(); 
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const resumeReserveRef = useRef<null | (() => void)>(null);
+
   const { id } = useParams(); // This will get the id from the URL
   const [car, setCar] = useState(null);
   const navigate = useNavigate();
@@ -97,7 +100,14 @@ const listingDetails = () => {
   const { setReservationData } = useContext(ReservationContext);
   const [agency, setAgency] = useState(null);
   const [agencyRules, setAgencyRules] = useState([]);
- const [showAgencyRulesModal, setShowAgencyRulesModal] = useState(false);
+  const [showAgencyRulesModal, setShowAgencyRulesModal] = useState(false);
+  const onAuthSuccess = () => {
+    setShowAuthModal(false);
+    const fn = resumeReserveRef.current;
+    resumeReserveRef.current = null;
+    fn?.(); // resume the blocked action
+  };
+
   /* dates ------------------------------------------------------------ */
   const pickupParam =
     params.get("pickup") || // old name
@@ -211,7 +221,17 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
     }
   }, [pickupTime]);
 
-  const handleRentNow = async (carId) => {
+    const handleRentNow = async (carId) => {
+    // 🔐 gate: if NOT authenticated, open modal and resume after success
+    if (!isAuthenticated) {
+      resumeReserveRef.current = () => proceedReserve(carId);
+      setShowAuthModal(true);
+      return;
+    }
+    // otherwise go directly
+    proceedReserve(carId);
+  };
+  const proceedReserve = async (carId) => {
     /* ---- 1. Basic date validation ---- */
     if (!date1 || !date2) {
       setModalMessage("Please select both pickup and return dates.");
@@ -2060,6 +2080,18 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
           </div>
         </div>
       </div>
+      {/* auth modal  */}
+      <Modal
+        show={showAuthModal}
+        onHide={() => setShowAuthModal(false)}
+        centered
+        backdrop="static"
+        keyboard
+      >
+        <div style={{ padding: 20 }}>
+          <AuthGate onSuccess={onAuthSuccess} />
+        </div>
+      </Modal>
       <Modal show={showModal} onHide={() => setShowModal(false)}>
         <Modal.Header closeButton>
           <Modal.Title>Notification</Modal.Title>
