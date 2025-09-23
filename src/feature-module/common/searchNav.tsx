@@ -776,7 +776,7 @@ useEffect(() => {
                 <Select
                   options={getAvailableTimeOptions(date1)}
                   ref={pickupSelectRef}                 // ← add
-    menuIsOpen={menuOpenPickup} 
+                  menuIsOpen={menuOpenPickup} 
                   value={
                     pickupTime
                       ? timeOptions.find((o) => o.value === pickupTime)
@@ -784,14 +784,14 @@ useEffect(() => {
                   }
                   placeholder={translations.search.addTime}
                   onChange={(s) => {
-    setPickupTime(s!.value);
-    setMenuOpenPickup(false);   // ✅ close after selection
-    setMenuOpenReturn(true);    // ✅ open return after
-  }}
-  onMenuOpen={() => {
-    closeDateRangePicker();
-    setMenuOpenPickup(true);    // ✅ open when user clicks
-  }}
+                    setPickupTime(s!.value);
+                    setMenuOpenPickup(false);   // ✅ close after selection
+                    setMenuOpenReturn(true);    // ✅ open return after
+                  }}
+                  onMenuOpen={() => {
+                    closeDateRangePicker();
+                    setMenuOpenPickup(true);    // ✅ open when user clicks
+                  }}
                   openMenuOnFocus
                   components={{ DropdownIndicator: () => null, MenuList: MenuListWithInitialScroll }}
                   menuTargetScrollValue="12:00"
