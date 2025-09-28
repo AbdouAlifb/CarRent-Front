@@ -36,6 +36,7 @@ import CardndLogoBlack from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
 import { toast} from "react-toastify";
 import { useAuth } from "../../core/context/AuthContext";
 import AuthGate from "./AuthGate";
+import isValid from "date-fns/isValid";
 type LabelMap = Record<string, string>;
 
 const normalize = (val?: string, map: LabelMap = {}) => {
@@ -101,13 +102,20 @@ const listingDetails = () => {
   const [agency, setAgency] = useState(null);
   const [agencyRules, setAgencyRules] = useState([]);
   const [showAgencyRulesModal, setShowAgencyRulesModal] = useState(false);
+  const [notAvailable, setNotAvailable] = useState(false);
+const [availableHref, setAvailableHref] = useState<string>("");
   const onAuthSuccess = () => {
     setShowAuthModal(false);
     const fn = resumeReserveRef.current;
     resumeReserveRef.current = null;
     fn?.(); // resume the blocked action
   };
-
+const onGuestContinue = () => {
+  // guest → close & still resume the reserve flow
+  setShowAuthModal(false);
+  resumeReserveRef.current?.();
+  // if you want guest to ONLY close (not proceed), remove the line above
+};
   /* dates ------------------------------------------------------------ */
   const pickupParam =
     params.get("pickup") || // old name
@@ -121,14 +129,49 @@ const listingDetails = () => {
   const initialReturnDate = returnParam ? parseISO(returnParam) : null;
 
   /* times ------------------------------------------------------------ */
-  const initialPickupTime = params.get("pickupTime") || "]"; // already matches URL
+  const initialPickupTime = params.get("pickupTime") || ""; // already matches URL
   const initialReturnTime = params.get("returnTime") || "";
+  // const TIME_BEHAVIOR: "auto" | "prompt" = "auto";
+  // const [showTimePrompt, setShowTimePrompt] = useState(false);
+  // const pendingCarIdRef = useRef<string | null>(null);
+  const pickupCalRef = useRef<Calendar>(null);
+const dateTimeBoxRef = useRef<HTMLDivElement>(null); // wrapper of the in-page search box
+
+// const scrollToInPageSearch = (field: "pickupDate" | "returnDate" | "pickupTime" | "returnTime") => {
+//   // Smooth scroll the in-page box into view
+//   dateTimeBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+//   // Focus/open the exact control after a tick
+//   setTimeout(() => {
+//     if (field === "pickupDate") pickupCalRef.current?.show?.();
+//     if (field === "returnDate") returnCalRef.current?.show?.();
+//     if (field === "pickupTime") {
+//       // open react-select by focusing; user can click to open
+//       // (programmatic menu open is tricky; focus is enough)
+//     }
+//     if (field === "returnTime") returnTimeRef.current?.focus?.();
+//   }, 250);
+// };
+//   const fmtDate = (d: Date | null) =>
+//   d && isValid(d) ? format(d, "dd MMM yyyy") : translations.listingDetails.timeConfirm.pickDate;
+
 
   const [date1, setDate1] = useState<Date | null>(initialPickupDate);
   const [date2, setDate2] = useState<Date | null>(initialReturnDate);
   const [pickupTime, setPickupTime] = useState(initialPickupTime);
   const [returnTime, setReturnTime] = useState(initialReturnTime);
-
+  
+  const [showTimeConfirm, setShowTimeConfirm] = useState(false);
+  const [autoFilledTimes, setAutoFilledTimes] = useState(false);
+  const [pendingCarId, setPendingCarId] = useState<string | null>(null);
+  const hasBothDates = useMemo(
+  () => isValid(date1 as any) && isValid(date2 as any),
+  [date1, date2]
+);
+  // const OPEN_SEARCH_EVENT = "cardnd:open-search";
+  // const openTimePicker = () => {
+  //   const field = !pickupTime ? "pickupTime" : (!returnTime ? "returnTime" : "pickupTime");
+  //   window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT, { detail: { field } }));
+  // };
   // Modal state
   const [showPolicy, setShowPolicy] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -221,16 +264,44 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
     }
   }, [pickupTime]);
 
-    const handleRentNow = async (carId) => {
-    // 🔐 gate: if NOT authenticated, open modal and resume after success
-    if (!isAuthenticated) {
-      resumeReserveRef.current = () => proceedReserve(carId);
-      setShowAuthModal(true);
-      return;
-    }
-    // otherwise go directly
-    proceedReserve(carId);
-  };
+// const handleRentNow = async (carId: string) => {
+//   // If times missing, handle according to setting
+//   const needsTimes = !pickupTime || !returnTime;
+
+//   if (needsTimes) {
+//     if (TIME_BEHAVIOR === "auto") {
+//       // silently normalize to 12:00 and continue
+//       if (!pickupTime) setPickupTime("12:00");
+//       if (!returnTime) setReturnTime("12:00");
+//     } else {
+//       // prompt user once, then continue
+//       pendingCarIdRef.current = carId;
+//       setShowTimePrompt(true);
+//       return;
+//     }
+//   }
+
+//   if (!isAuthenticated) {
+//     resumeReserveRef.current = () => proceedReserve(carId);
+//     setShowAuthModal(true);
+//     return;
+//   }
+//   proceedReserve(carId);
+// };
+
+const handleRentNow = (carId: string) => {
+  const missingPickup = !pickupTime;
+  const missingReturn = !returnTime;
+  if (missingPickup) setPickupTime("12:00");
+  if (missingReturn) setReturnTime("12:00");
+  setAutoFilledTimes(missingPickup || missingReturn);
+
+  setPendingCarId(carId);
+  setShowTimeConfirm(true); // always show confirm modal now
+};
+
+
+
   const proceedReserve = async (carId) => {
     /* ---- 1. Basic date validation ---- */
     if (!date1 || !date2) {
@@ -287,10 +358,15 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
         /* ---------- 3-b. go straight to BookingDetail ---------- */
         navigate(`/pages/booking-detail/${carId}`);
       } else {
-        setModalMessage(
-          "The car is not available for the selected dates. Please choose different dates."
-        );
-        setShowModal(true);
+         const q = new URLSearchParams({
+          city: car.city,
+          startDate,
+          returnDate,
+          pickupTime: selectedPickupTime,
+          returnTime: selectedReturnTime,
+        });
+        setAvailableHref(`/listings/listing-grid?${q.toString()}`);
+        setNotAvailable(true);
       }
     } catch (error) {
       console.error("Error checking car availability:", error);
@@ -604,7 +680,22 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
                   )}
                 </div>
               </div>
-              <div className="car-features">
+              <h2
+                className="car-title"
+                style={{
+                  textAlign: "center",
+                  fontWeight: 500,
+                  fontSize: 22,
+                  margin: "12px 0 6px",
+                  color: "#0D3512",
+                }}
+              >
+                {car.brand} {car.subBrand} {car.registrationYear}{" "}
+                <span style={{ fontWeight: 500, color: "#334155" }}>
+                  {translations.listingDetails.title.in} {car.city}
+                </span>
+              </h2>
+              <div  className="car-features car-features--left" style={{ display:'flex', justifyContent:'flex-start' , marginTop: 10 ,marginLeft:20}}>
                 {car && (
                   <>
                     <div className="feature-item">
@@ -635,6 +726,39 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
                   </>
                 )}
               </div>
+              {notAvailable && (
+  <div
+    className="not-available-banner"
+    style={{
+      background: "#FFF7E6",
+      border: "1px solid #F4E0B2",
+      borderRadius: 12,
+      padding: 14,
+      margin: "10px 16px 0",
+    }}
+    role="status"
+    aria-live="polite"
+  >
+    <div style={{ fontWeight: 800, fontSize: 16, color: "#0f172a", marginBottom: 10 }}>
+      {translations.listingDetails.unavailable.title}
+    </div>
+
+    <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+      <a
+        href={availableHref}
+        className="btn btn-success"
+        style={{ borderRadius: 12, padding: "10px 14px", fontWeight: 700 }}
+      >
+        {translations.listingDetails.unavailable.cta}
+      </a>
+      {/* optional helper text; safe to remove if you don’t want extra copy */}
+      <span style={{ color: "#334155", fontSize: 14 }}>
+        {translations.listingDetails.unavailable.helper}
+      </span>
+    </div>
+  </div>
+)}
+
               {car && (
                 <div className="review-sec agency-manager-section">
                   <h4 className="">
@@ -1454,6 +1578,7 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
                           <div className="date-time-selection">
                             <div
                               className="date-container"
+                              ref={dateTimeBoxRef}
                               style={{
                                 border: "1px solid #333", // ← full border (not only top/left/right)
                                 borderRadius: "12px", // ← rounded all around
@@ -1499,6 +1624,7 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
                                             translations.listingDetails
                                               .ReservationSection.select1
                                           }
+                                          ref={pickupCalRef} 
                                           minDate={new Date()}
                                           className="form-control"
                                           style={{
@@ -1562,6 +1688,7 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
                                             translations.listingDetails
                                               .ReservationSection.select2
                                           }
+                                       
                                           minDate={date1 || new Date()}
                                           className="form-control"
                                           style={{
@@ -1631,6 +1758,7 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
                                               )
                                             : null
                                         }
+                                        ref={returnTimeRef}
                                         placeholder={
                                           translations.search.addTime
                                         }
@@ -2088,9 +2216,9 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
         backdrop="static"
         keyboard
       >
-        <div style={{ padding: 20 }}>
-          <AuthGate onSuccess={onAuthSuccess} />
-        </div>
+        {/* <div style={{ padding: 20 }}> */}
+         <AuthGate onSuccess={onAuthSuccess} onDismiss={onGuestContinue} />
+        {/* </div> */}
       </Modal>
       <Modal show={showModal} onHide={() => setShowModal(false)}>
         <Modal.Header closeButton>
@@ -2106,6 +2234,117 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
           </button>
         </Modal.Footer>
       </Modal>
+<Modal show={showTimeConfirm} onHide={() => setShowTimeConfirm(false)} centered>
+  <Modal.Header closeButton>
+    <Modal.Title>{translations.listingDetails.timeConfirm.title}</Modal.Title>
+  </Modal.Header>
+
+  <Modal.Body>
+    {!hasBothDates ? (
+      // ---------------- NO DATES -> simple hint only ----------------
+      <p style={{ marginTop: 0 }}>
+        {translations.listingDetails.timeConfirm.needDates}
+      </p>
+    ) : (
+      <>
+        {/* with dates: show either "auto-filled to 12:00" or normal confirm */}
+        <p style={{ marginTop: 0 }}>
+          {autoFilledTimes
+            ? translations.listingDetails.timeConfirm.descAuto
+            : translations.listingDetails.timeConfirm.desc}
+        </p>
+
+        {/* summary card ONLY when dates exist */}
+        <div
+          style={{
+            marginTop: 10,
+            display: "grid",
+            gap: 10,
+            background: "#f8fafc",
+            border: "1px solid #e2e8f0",
+            borderRadius: 12,
+            padding: 12,
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <strong>{translations.listingDetails.timeConfirm.pickup}</strong>
+            <span>
+              {format(date1!, "dd MMM yyyy")} • {(pickupTime || "12:00")}
+            </span>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <strong>{translations.listingDetails.timeConfirm.return}</strong>
+            <span>
+              {format(date2!, "dd MMM yyyy")} • {(returnTime || "12:00")}
+            </span>
+          </div>
+        </div>
+      </>
+    )}
+  </Modal.Body>
+
+  <Modal.Footer>
+    {!hasBothDates ? (
+      // ---------------- NO DATES -> one close button that scrolls to in-page date picker ----------------
+      <button
+         className="btn btn-primary"
+        onClick={() => {
+          setShowTimeConfirm(false);
+          // smooth scroll to in-page date box and open pickup calendar
+          dateTimeBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => pickupCalRef.current?.show?.(), 250);
+        }}
+      >
+        {translations.listingDetails.timeConfirm.btnClose}
+      </button>
+    ) : (
+      <>
+        <button
+      className="btn btn-primary" 
+       
+          onClick={() => {
+            setShowTimeConfirm(false);
+            // edit in-page controls (no big global search)
+            dateTimeBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => {
+              if (autoFilledTimes) {
+                // open whichever time we auto-set first
+                if (!pickupTime) returnTimeRef.current?.focus?.();
+                else if (!returnTime) returnTimeRef.current?.focus?.();
+                else returnTimeRef.current?.focus?.();
+              } else {
+                returnTimeRef.current?.focus?.();
+              }
+            }, 250);
+          }}
+        >
+          {translations.listingDetails.timeConfirm.btnEdit}
+        </button>
+
+        <button
+       className="btn btn-secondary" 
+
+          onClick={() => {
+            setShowTimeConfirm(false);
+            if (!pendingCarId) return;
+            if (!isAuthenticated) {
+              resumeReserveRef.current = () => proceedReserve(pendingCarId);
+              setShowAuthModal(true);
+            } else {
+              proceedReserve(pendingCarId);
+            }
+          }}
+        >
+          {translations.listingDetails.timeConfirm.btnContinue}
+        </button>
+      </>
+    )}
+  </Modal.Footer>
+</Modal>
+
+
+
+
 <Modal
   show={showAgencyRulesModal}
   onHide={() => setShowAgencyRulesModal(false)}

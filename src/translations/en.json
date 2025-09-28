@@ -13,6 +13,7 @@
     "returnTime": "Return Time",
     "addDates": "Add date",
     "clearAll": "Clear all",
+     "next": "Next",
     "searchButton": "Search"
   },
 "terms": {
@@ -819,6 +820,31 @@
 
   "listingDetails":{
     "NoImages":"Aucune image disponible",
+     "title": {
+      "in": "in"
+    },
+        "unavailable": {
+      "title": "This car isn’t available for your dates",
+      "cta": "See available cars for these dates",
+      "helper": "We’ll show you similar cars in the same city."
+    },
+     "timePrompt": {
+      "title": "Add pickup & return times?",
+      "desc": "For accurate availability and pricing, add times. You can also use 12:00 by default.",
+      "useDefault": "Use 12:00 for both",
+      "selectTimes": "Choose times"
+    },
+    "timeConfirm": {
+     "needDates": "Please enter your pickup and return dates to continue.",
+      "btnClose": "Close",
+      "title": "Confirm dates & times",
+      "descAuto": "We set both times to 12:00 by default. You can change them for more accurate pricing.",
+      "desc": "Please confirm your pickup and return times.",
+      "pickup": "Pickup",
+      "return": "Return",
+      "btnEdit": "Change times",
+      "btnContinue": "Continue"
+    },
     "badges": {
       "earlyPartner": {
         "first": "Early",

@@ -749,12 +749,26 @@ useEffect(() => {
                         selectionMode="range"
                         numberOfMonths={2}
                         minDate={new Date()}
-                        className="airbnb-calendar"
+                        className="airbnb-calendar calendar-compact" 
                         dateTemplate={dateTemplate}
                         touchUI={false}
                         showIcon={false}
                       />
                     </PrimeReactProvider>
+                    {date1 && date2 && (
+  <button
+    type="button"
+    className="date-range-next"
+    onClick={() => {
+      setShowDateRangePicker(false);
+      setMenuOpenPickup(true);
+      setTimeout(() => pickupSelectRef.current?.focus(), 0);
+    }}
+    aria-label={translations.search.next}
+  >
+    {translations.search.next}
+  </button>
+)}
 
                     {/* <div className="date-range-footer">
                       <button type="button" className="clear-all-button" onClick={clearAll}>
@@ -795,6 +809,15 @@ useEffect(() => {
                   openMenuOnFocus
                   components={{ DropdownIndicator: () => null, MenuList: MenuListWithInitialScroll }}
                   menuTargetScrollValue="12:00"
+                  theme={(t) => ({
+                    ...t,
+                    colors: {
+                      ...t.colors,
+                      primary: "#000000",   // selected state (no blue)
+                      primary25: "#f2f2f2", // hover state (light grey)
+                    },
+                  })}
+                  
                   styles={{
                     control: (p) => ({
                       ...p,
@@ -816,7 +839,24 @@ useEffect(() => {
                       fontSize: "14px",
                     }),
                     indicatorSeparator: () => ({ display: "none" }),
+                    menuList: (p) => ({ ...p, padding: 6 }),
+                    option: (p, state) => ({
+                      ...p,
+                      borderRadius: 8,
+                      // margin: "2px 6px",
+                      cursor: "pointer",
+                      backgroundColor: state.isSelected
+                        ? "#000000"                  // selected = black bg
+                        : state.isFocused
+                        ? "#f2f2f2"                  // hover = light grey
+                        : "transparent",
+                      color: state.isSelected ? "#ffffff" : "#111111",
+                      ":active": {
+                        backgroundColor: state.isSelected ? "#000000" : "#e8e8e8",
+                      },
+                    }),
                   }}
+                  
                 />
               </div>
 
@@ -841,11 +881,19 @@ useEffect(() => {
                     returnSelectRef.current?.blur(); // ✅ force close just in case
                   }}
                   onMenuOpen={() => {
-    closeDateRangePicker();
-    setMenuOpenReturn(true);                  // ✅ open when user clicks
-  }}
+                    closeDateRangePicker();
+                    setMenuOpenReturn(true);                  // ✅ open when user clicks
+                  }}
                   components={{ DropdownIndicator: () => null, MenuList: MenuListWithInitialScroll }}
                   menuTargetScrollValue="12:00"
+                       theme={(t) => ({
+                    ...t,
+                    colors: {
+                      ...t.colors,
+                      primary: "#000000",   // selected state (no blue)
+                      primary25: "#f2f2f2", // hover state (light grey)
+                    },
+                  })}
                   styles={{
                     control: (p) => ({
                       ...p,
@@ -867,6 +915,22 @@ useEffect(() => {
                       fontSize: "14px",
                     }),
                     indicatorSeparator: () => ({ display: "none" }),
+                     menuList: (p) => ({ ...p, padding: 6 }),
+                    option: (p, state) => ({
+                      ...p,
+                      borderRadius: 8,
+                      // margin: "2px 6px",
+                      cursor: "pointer",
+                      backgroundColor: state.isSelected
+                        ? "#000000"                  // selected = black bg
+                        : state.isFocused
+                        ? "#f2f2f2"                  // hover = light grey
+                        : "transparent",
+                      color: state.isSelected ? "#ffffff" : "#111111",
+                      ":active": {
+                        backgroundColor: state.isSelected ? "#000000" : "#e8e8e8",
+                      },
+                    }),
                   }}
                 />
               </div>

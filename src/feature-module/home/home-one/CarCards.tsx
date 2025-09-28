@@ -6,7 +6,7 @@ import BASE_URL from "../../../config";
 import "../../../style/scss/components/CarCards.scss";
 import { useLanguage } from "../../../core/context/LanguageContext";
 
-const OPEN_SEARCH_EVENT = "cardnd:open-search";
+// const OPEN_SEARCH_EVENT = "cardnd:open-search";
 interface Car {
   _id: string;
   name: string;
@@ -70,17 +70,17 @@ const CarCards: React.FC<CarCardsProps> = ({
     
     const routes = all_routes;
     const { search } = useLocation();
-    const handleCardClick: React.MouseEventHandler<HTMLAnchorElement> = (e) => {
-    const qp = new URLSearchParams(search);
-    const hasCity = !!qp.get("city");
-    const hasDates = !!qp.get("startDate") && !!qp.get("returnDate");
-    const hasTimes = !!qp.get("pickupTime") && !!qp.get("returnTime");
+  //   const handleCardClick: React.MouseEventHandler<HTMLAnchorElement> = (e) => {
+  //   const qp = new URLSearchParams(search);
+  //   const hasCity = !!qp.get("city");
+  //   const hasDates = !!qp.get("startDate") && !!qp.get("returnDate");
+  //   const hasTimes = !!qp.get("pickupTime") && !!qp.get("returnTime");
 
-    if (!(hasCity && hasDates && hasTimes)) {
-      e.preventDefault();                           // stop navigation
-      window.dispatchEvent(new Event(OPEN_SEARCH_EVENT)); // ask SearchNav to open
-    }
-  };
+  //   if (!(hasCity && hasDates && hasTimes)) {
+  //     e.preventDefault();                           // stop navigation
+  //     window.dispatchEvent(new Event(OPEN_SEARCH_EVENT)); // ask SearchNav to open
+  //   }
+  // };
 
   if (!cars || cars.length === 0) {
     return (
@@ -112,7 +112,7 @@ const CarCards: React.FC<CarCardsProps> = ({
               {/* Image */}
               <div className="card__image-container">
                 <Link to={`${routes.listingDetails}/${car._id}${search}`}
-                onClick={handleCardClick}
+                // onClick={handleCardClick}
                 >
                   <ImageWithBasePath
                     src={

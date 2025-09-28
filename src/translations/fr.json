@@ -14,6 +14,7 @@
     "returnTime": "Heure de retour",
     "addDates": "Ajouter une date",
     "clearAll": "Effacer Tout",
+     "next": "Suivant",
     "searchButton": "Rechercher "
   },
 
@@ -823,6 +824,31 @@
 
   "listingDetails": {
     "NoImages": "No Images Available",
+     "title": {
+      "in": "À"
+    },
+     "timePrompt": {
+      "title": "Ajouter les heures de départ et de retour ?",
+      "desc": "Pour une disponibilité et un prix précis, ajoutez les heures. Vous pouvez aussi utiliser 12:00 par défaut.",
+      "useDefault": "Utiliser 12:00 pour les deux",
+      "selectTimes": "Choisir les heures"
+    },
+      "timeConfirm": {
+          "needDates": "Veuillez saisir vos dates de départ et de retour pour continuer.",
+      "btnClose": "Fermer",
+      "title": "Confirmer les dates et heures",
+      "descAuto": "Nous avons défini 12:00 par défaut pour les deux heures. Vous pouvez les modifier pour plus de précision.",
+      "desc": "Merci de confirmer vos heures de départ et de retour.",
+      "pickup": "Départ",
+      "return": "Retour",
+      "btnEdit": "Modifier les heures",
+      "btnContinue": "Continuer"
+    },
+       "unavailable": {
+      "title": "Cette voiture n’est pas disponible aux dates choisies",
+      "cta": "Voir les voitures disponibles pour ces dates",
+      "helper": "Nous vous afficherons des voitures similaires dans la même ville."
+    },
       "badges": {
       "earlyPartner": {
         "first": "Partenaire",

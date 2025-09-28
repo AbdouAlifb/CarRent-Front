@@ -1,24 +1,55 @@
 /* Remove card look from desktop date picker */
+/* Compact calendar: tune these 3 vars to resize quickly */
 @media (min-width: 992px) {
+  .calendar-compact {
+    --cal-cell: 32px;     /* day width/height (default was ~40px) */
+    --cal-gap: 2px;       /* table border-spacing (default 4px)   */
+    --cal-pad: 8px;       /* outer padding (default 16px/20px)    */
+  }
+    .date-range-picker-container .p-datepicker {
+    background: transparent !important;   /* no inner white box */
+    box-shadow: none !important;          /* remove inner shadow */
+    border-radius: 0 !important;          /* only the outer container is rounded */
+    margin: 0 !important;                 /* cancels the global -25px left margin */
+    padding: var(--cal-pad, 8px) !important; /* keep compact padding */
+     padding-bottom: 36px !important;
+  }
+
+  /* Container footprint */
+  .calendar-compact.p-datepicker {
+    padding: var(--cal-pad) !important;
+  }
   .date-range-picker-container {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
+    min-width: 360px;             /* was 400px; tighten panel */
+    padding: calc(var(--cal-pad) + 4px) !important;
   }
 
-  /* PrimeReact datepicker container */
-  .airbnb-calendar.p-datepicker {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
+  /* Month groups padding */
+  .calendar-compact .p-datepicker-group {
+    padding: 4px 6px 8px !important; /* was 6px 10px 12px */
   }
 
-  /* Remove rounded corners */
-  .airbnb-calendar .p-datepicker-group {
-    border-radius: 0 !important;
+  /* Grid spacing & cell size */
+  .calendar-compact .p-datepicker-calendar {
+    border-spacing: var(--cal-gap) !important; /* was 4px */
+  }
+  .calendar-compact .p-datepicker-calendar td span {
+    width: var(--cal-cell) !important;   /* was 40px */
+    height: var(--cal-cell) !important;  /* was 40px */
+    font-size: 12px !important;          /* was 13–14px */
+  }
+
+  /* Your custom AirBnB pill sizing (if used in desktop) */
+  .calendar-compact .airbnb-day {
+    width: var(--cal-cell) !important;
+    height: var(--cal-cell) !important;
+  }
+  .calendar-compact .airbnb-day.in-range {
+    height: calc(var(--cal-cell) - 8px) !important; /* keep strip proportionate */
+    margin: 4px 0 !important;
   }
 }
+
 
 .airbnb-calendar { padding: 8px 8px 0 8px; }
 .date-range-picker-container {
@@ -1235,3 +1266,29 @@
   color: #9ca3af;
   font-weight: 500;
 }
+/* floating "Suivant" button */
+/* Compact floating Next button */
+.date-range-next {
+  position: absolute;
+  right: 20px;
+  bottom: 10px;                 /* sits just outside → never covers cells */
+  z-index: 2;
+
+  font-size: 12px;              /* smaller */
+  line-height: 1;
+  padding: 8px 12px;            /* smaller */
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-weight: 500;
+  background: #000;             /* black */
+  color: #fff;                  /* white */
+  box-shadow: 0 4px 12px rgba(0,0,0,.16);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .05s ease;
+}
+.date-range-next:hover {
+  background: #fff;             /* invert on hover */
+  color: #000;
+  border-color: #000;
+}
+.date-range-next:active { transform: translateY(1px); }

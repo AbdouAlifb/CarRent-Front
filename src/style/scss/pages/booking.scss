@@ -1808,38 +1808,41 @@
         border-radius: 8px;
       }
     }
+  .car-title{ text-align:center; font-weight:800; font-size:22px; margin:12px 0 6px; color:#0D3512; }
+.car-title span{ font-weight:700; color:#334155; }
 
-    .car-features {
-      display: flex;
-      justify-content: space-around;
-      margin: 20px 0px;
-      padding: 15px;
-      background: #f8f9fa;
-      border-radius: 8px;
+/* variant still ok */
+.car-features.car-features--left{
+  justify-content:flex-start !important;
+  text-align:left;
+}
 
-      .feature-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 5px;
+/* FIX: add display:flex back + tidy spacing */
+.car-features{
+  display:flex;                    /* <— REQUIRED */
+  justify-content:flex-start;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:12px 28px;
+  margin:20px 0px;
+  padding:20px 16px 16px;          /* extra top padding for balance */
+  background:#f8f9fa;
+  border-radius:8px;
 
-        i {
-          font-size: 20px;
-          color: #969595;
-        }
+  .feature-item{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    text-align:left;
+    gap:5px;
+    min-width:110px;               /* optional: keeps columns steady */
 
-        span {
-          font-size: 12px;
-          color: #666;
-          font-weight: 500;
-        }
+    i{ font-size:20px; color:#969595; margin-top:2px; }
+    span{ font-size:12px; color:#666; font-weight:500; }
+    img{ opacity:.7; display:block; }
+  }
+}
 
-        img {
-          opacity: 0.7;
-          display: block;
-        }
-      }
-    }
 
     .car-benefits {
       display: grid;
