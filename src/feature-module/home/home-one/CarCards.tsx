@@ -268,7 +268,7 @@ const bestDealIds = React.useMemo(() => {
   
 }
 .card__deal-banner.is-discount{ background:#065A2B;justify-content:center;  } /* green */
-.card__deal-banner.is-best{ background:#DC2626;
+.card__deal-banner.is-best{ background:#000;
 justify-content:center; }     /* red */
 .card__deal-banner .bx{ font-size:14px; }
 

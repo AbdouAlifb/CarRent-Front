@@ -93,8 +93,9 @@ const Header = () => {
     <>
       <header className="header">
         <div className="container-fluid">
+          <div className="d-none d-md-block">
           <nav className="navbar navbar-expand-lg header-nav">
-            <div className="navbar-header">
+            <div className="navbar-header d-none d-md-flex">
               {/* <Link id="mobile_btn" to="#" onClick={handleClick}>
                 <span className="bar-icon">
                   <span />
@@ -304,6 +305,7 @@ Profile
             
 
           </nav>
+        </div>
         </div>
         {/* Search Navigation Section */}
         <div className="search-nav-wrapper">
