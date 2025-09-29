@@ -729,47 +729,51 @@ const SkeletonGrid: React.FC<{ count?: number }> = ({ count = 8 }) => {
       </div>
 
       {/* CENTER: Categories (absolutely centered as a group) */}
-       <div className="chips-rail">
-        {showLeft && (
-          <button
-            type="button"
-            className="scroll-arrow left"
-            aria-label="Scroll categories left"
-            onClick={() => scrollByAmount("left")}
-          >
-            ‹
-          </button>
-        )}
+      {/* CENTER: Categories (absolutely centered as a group) */}
+{!hasDateParams && (
+  <div className="chips-rail">
+    {showLeft && (
+      <button
+        type="button"
+        className="scroll-arrow left"
+        aria-label="Scroll categories left"
+        onClick={() => scrollByAmount("left")}
+      >
+        ‹
+      </button>
+    )}
 
-        <div
-          className="chips-line horiz-scroll"
-          ref={chipsRef}
-          role="list"
-          aria-label="Browse categories"
+    <div
+      className="chips-line horiz-scroll"
+      ref={chipsRef}
+      role="list"
+      aria-label="Browse categories"
+    >
+      {categories.map((cat) => (
+        <Link
+          key={cat.id}
+          to={`${routes.listingGrid}/${cat.slug}`}
+          className="category-chip"
+          role="listitem"
         >
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              to={`${routes.listingGrid}/${cat.slug}`}
-              className="category-chip"
-              role="listitem"
-            >
-              {cat.name}
-            </Link>
-          ))}
-        </div>
+          {cat.name}
+        </Link>
+      ))}
+    </div>
 
-        {showRight && (
-          <button
-            type="button"
-            className="scroll-arrow right"
-            aria-label="Scroll categories right"
-            onClick={() => scrollByAmount("right")}
-          >
-            ›
-          </button>
-        )}
-      </div>
+    {showRight && (
+      <button
+        type="button"
+        className="scroll-arrow right"
+        aria-label="Scroll categories right"
+        onClick={() => scrollByAmount("right")}
+      >
+        ›
+      </button>
+    )}
+  </div>
+)}
+
 
       {/* RIGHT: Filter button */}
       <div className="filter-group">

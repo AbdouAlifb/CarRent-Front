@@ -666,6 +666,11 @@
             "pOne":"No cars available for the selected criteria.",
             "pTwo":"Please adjust your search parameters."
         },
+         "dealLabel": "Days Special Deal",
+          "discount": {
+      "badgeWeekly": "-{{pct}}% from 7 days",
+      "badgeMonthly": "-{{pct}}% from 28 days"
+    },
         "day":"day",
         "for":"for",
         "Deposit":"Deposit"

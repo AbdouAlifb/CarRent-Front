@@ -23,6 +23,8 @@ interface Car {
   subBrand?: string;
   registrationYear?: number | string;
   deposit?: number;
+   pricePerDayDiscounted?: number;
+  discountMeta?: { pct: number; type?: string; fromDays?: number; basePricePerDay?: number };
 }
 
 interface CarCardsProps {
@@ -67,7 +69,10 @@ const CarCards: React.FC<CarCardsProps> = ({
   onWishlistClick,
 }) => {
     const { translations } = useLanguage();
-    
+    // show integer MAD (trim decimals without rounding up visual noise)
+const fmtMAD = (n: number) =>
+  Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
+
     const routes = all_routes;
     const { search } = useLocation();
   //   const handleCardClick: React.MouseEventHandler<HTMLAnchorElement> = (e) => {
@@ -100,13 +105,32 @@ const CarCards: React.FC<CarCardsProps> = ({
       <div className="container">
         <div className="car-cards-grid">
           {cars.map((car) => (
-            <div key={car._id} className="card" data-aos="fade-up">
+            <div key={car._id} className={`card ${car.discountMeta?.pct ? "has-deal" : ""}`} data-aos="fade-up">
               {/* Header */}
+              {/* DEAL BANNER (only if discounted) */}
+              {car.discountMeta?.pct ? (
+                <div className="card__deal-banner">
+                  <i className="bx bx-calendar" aria-hidden="true" />
+                  <span>
+                    {(car.discountMeta?.fromDays || 7)}+ {translations.home.CarCard.dealLabel}
+                  </span>
+                </div>
+              ) : null}
+
               <div className="card__header">
                 <div className="card__brand-info">
                   <h3 className="card__brand">{car.brand}</h3>
                   <p className="card__category">{car.subBrand} {car.registrationYear}</p>
                 </div>
+                {/* Wishlist moved into header so it aligns with brand line */}
+                <button
+                  className={`card__wishlist-btn ${wishlist.includes(car._id) ? "selected" : ""}`}
+                  onClick={() => onWishlistClick(car._id)}
+                  title={wishlist.includes(car._id) ? "Remove from wishlist" : "Add to wishlist"}
+                  aria-label="wishlist"
+                >
+                  <i className={`fas fa-heart ${wishlist.includes(car._id) ? "filled" : ""}`} />
+                </button>
               </div>
 
               {/* Image */}
@@ -126,25 +150,44 @@ const CarCards: React.FC<CarCardsProps> = ({
                 </Link>
               </div>
 
-              <div className="card__discount-price">
-                {/* Discount */}
-                {/* {car.discount && ( */}
-                <div className="card__discount">
-                  <span className="card__discount-badge">-20%</span>
-                </div>
-                {/* )} */}
+  <div className="card__pricing-v2">
+  {car.pricePerDayDiscounted ? (
+    <div className="price-panel">
+      {/* <div className="panel-top">*/}
+        {/* keep top-right empty for balance; add min-days later if you want */}
+      {/* </div> */}
 
-                {/* Price */}
-                <div className="card__price">
-                  <span className="card__amount">
-                    {/* {car.discount
-                    ?  */}
-                    {(car.pricePerDay).toFixed(2)} MAD
-                    {/* : `${car.pricePerDay} MAD`} */}
-                  </span>
-                  <span className="card__period">/{translations.home.CarCard.day}</span>
-                </div>
-              </div>
+     <div className="card__pricing-v2 compact">
+      <div className="price-inline">
+        <span className="price-new">
+          {fmtMAD(car.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
+        </span>
+
+        {car.discountMeta?.pct ? (
+          <>
+            <span className="price-old">{fmtMAD(car.discountMeta.basePricePerDay ?? car.pricePerDay)}</span>
+            <span className="pct">-{car.discountMeta.pct}%</span>
+          </>
+        ) : null}
+      </div>
+
+      {/* optional microcopy on the right; keep or drop */}
+      {/* {car.discountMeta?.minDays ? (
+        <div className="price-hint">Min. {car.discountMeta.minDays} {translations.home.CarCard.day}s</div>
+      ) : null} */}
+    </div>
+
+    </div>
+  ) : (
+    <div className="price-row-flat">
+      <span className="price-new">{fmtMAD(car.pricePerDay)}</span>
+      <span className="price-currency">MAD</span>
+      <span className="price-period">/{translations.home.CarCard.day}</span>
+    </div>
+  )}
+</div>
+
+
                 <p style={{ fontSize: '0.80rem', marginLeft: "3px" }}>
                 {translations.home.CarCard.Deposit} : {car.deposit} Mad</p>
 
@@ -186,17 +229,177 @@ const CarCards: React.FC<CarCardsProps> = ({
               </div> */}
 
               {/* Wishlist Button */}
-              <button
+              {/* <button
                 className={`card__wishlist-btn ${wishlist.includes(car._id) ? "selected" : ""}`}
                 onClick={() => onWishlistClick(car._id)}
                 title={wishlist.includes(car._id) ? "Remove from wishlist" : "Add to wishlist"}
               >
                 <i className={`fas fa-heart ${wishlist.includes(car._id) ? "filled" : ""}`} />
-              </button>
+              </button> */}
             </div>
           ))}
         </div>
       </div>
+<style>{`
+/* Card basics */
+.card{ position:relative; overflow:hidden; border-radius:12px; }
+
+/* 1) FULL-BLEED BANNER (flush to rounded corners) */
+.card__deal-banner{
+  position:absolute;
+  top:0; left:0; right:0;
+  height:32px;                    /* compact */
+  background:#065A2B;
+  color:#fff;
+  display:flex; align-items:center; gap:8px;
+  padding:0 12px;
+  border-top-left-radius:inherit;  /* match card radius */
+  border-top-right-radius:inherit;
+  z-index:1;
+  font-size:12px; font-weight:700;
+}
+.card__deal-banner .bx{ font-size:14px; }
+
+/* create space so header doesn’t sit under the absolute banner */
+.card.has-deal .card__header{ padding-top:20px; } /* 32px + breathing */
+
+/* 2) HEADER ROW WITH WISHLIST ON THE RIGHT */
+.card__header{
+  display:flex; align-items:baseline; justify-content:space-between;
+  padding:0px 5px 6px;
+}
+
+/* Wishlist inside header (no absolute) */
+.card__wishlist-btn{
+  position:static;
+  border:0; background:#fff; border-radius:999px;
+  width:34px; height:34px;
+  display:grid; place-items:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+  cursor:pointer;
+}
+.card__wishlist-btn .fas.fa-heart{ font-size:16px; color:#9CA3AF; }
+.card__wishlist-btn .fas.fa-heart.filled{ color:#e11d48; }
+
+/* Brand typography keeps same styles as you had */
+.card__brand{ margin:0; font-size:16px; font-weight:700; line-height:1.2; }
+.card__category{ margin:2px 0 0; font-size:12px; color:#6b7280; }
+
+/* Mobile tighten */
+@media (max-width:480px){
+  .card__deal-banner{ height:30px; font-size:11px; }
+  .card.has-deal .card__header{ padding-top:36px; }
+  .card__wishlist-btn{ width:30px; height:30px; }
+}
+
+.card__pricing-v2.compact{
+  margin:6px 0 0 0;
+}
+
+.price-inline{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  flex-wrap:nowrap;
+  white-space:nowrap;
+}
+
+.price-new{
+  font-weight:700;
+  font-size:18px;
+  line-height:1;
+  color:#0f172a;
+}
+
+.unit{
+  font-weight:600;
+  font-size:11px;
+  opacity:.85;
+  margin-left:4px;
+}
+
+.price-old{
+  text-decoration:line-through;
+  color:#9ca3af;
+  font-weight:600;
+  font-size:12px;
+  line-height:1;
+}
+
+.pct{
+  font-weight:700;
+  font-size:11px;
+  color:#0a7a3c;
+  background:#e8f6ee;
+  border:1px solid #daf0e4;
+  padding:2px 6px;
+  border-radius:999px;
+  line-height:1;
+}
+
+.price-hint{
+  margin-top:4px;
+  font-size:11px;
+  color:#6b7280;
+}
+
+/* smaller on mobile */
+@media (max-width:480px){
+  .price-new{ font-size:16px; }
+  .price-old{ font-size:11px; }
+  .pct{ font-size:10px; padding:2px 5px; }
+}
+
+/* wrapper keeps things from stretching the card */
+.card__pricing-v2{ margin:8px 2px 0 2px; }
+
+/* flat row when no discount */
+.price-row-flat{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+
+/* tinted panel layout */
+.price-panel{
+  background:#f4fbf6;               /* very light green */
+  border:1px solid #dff3e7;
+  border-radius:12px;
+  padding:8px 10px;
+  display:grid;
+  gap:8px;
+}
+
+/* top row: left pill, empty right spacer (keeps structure tidy) */
+.panel-top{ display:flex; align-items:center; justify-content:space-between; }
+.discount-pill{
+  display:inline-flex; align-items:center; justify-content:center;
+  height:22px; padding:0 10px; border-radius:10px;
+  background:#0a7a3c; color:#fff; font-size:12px;
+}
+
+/* main row: new price left, old price right */
+.panel-main{
+  display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+}
+.main-left{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; min-width:0; }
+
+/* typography */
+.price-new{ font-weight:500; font-size:18px; color:#0f172a; line-height:1; }
+.price-old{
+  text-decoration:line-through; color:#9ca3af; font-weight:600; font-size:13px; line-height:1;
+}
+.price-currency{ font-weight:700; font-size:11px; color:#111; opacity:.85; }
+.price-period{ font-weight:600; font-size:11px; color:#6b7280; }
+
+/* responsive tightening */
+@media (max-width:480px){
+  .price-new{ font-size:16px; }
+  .price-old{ font-size:12px; }
+  .discount-pill{ height:20px; font-size:11px; padding:0 8px; }
+  .price-panel{ padding:8px; }
+}
+`}</style>
+
+
+
+
     </section>
   );
 };

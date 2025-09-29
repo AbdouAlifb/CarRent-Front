@@ -670,6 +670,11 @@
         "pOne": "Aucune voiture disponible pour les critères sélectionnés.",
         "pTwo": "Veuillez ajuster vos paramètres de recherche."
       },
+       "discount": {
+      "badgeWeekly": "-{{pct}}% dès 7 jours",
+      "badgeMonthly": "-{{pct}}% dès 28 jours"
+    },
+     "dealLabel": "jours — Offre spéciale",
       "day": "jour",
       "for": "pour",
       "Deposit": "Dépôt"
