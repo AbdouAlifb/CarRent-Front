@@ -666,6 +666,7 @@
             "pOne":"No cars available for the selected criteria.",
             "pTwo":"Please adjust your search parameters."
         },
+         "bestDeal": "Best deal",
          "dealLabel": "Days Special Deal",
           "discount": {
       "badgeWeekly": "-{{pct}}% from 7 days",
@@ -828,6 +829,16 @@
      "title": {
       "in": "in"
     },
+    "promo": {
+    "longStay": {
+      "title": "Long-stay discounts",
+      "desc_week_month": "This agency offers automatic discounts: {{weekPct}}% for 7+ days or {{monthPct}}% for 28+ days. Pick your dates and the best discount will apply.",
+      "desc_week_only": "This agency offers an automatic {{weekPct}}% discount for 7+ days. Pick your dates and it will apply.",
+      "cta": "Got it"
+    }},
+    "pricing": {
+    "longStay": "Long-stay discount applied"
+  },
         "unavailable": {
       "title": "This car isn’t available for your dates",
       "cta": "See available cars for these dates",

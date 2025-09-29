@@ -37,6 +37,8 @@ import { toast} from "react-toastify";
 import { useAuth } from "../../core/context/AuthContext";
 import AuthGate from "./AuthGate";
 import isValid from "date-fns/isValid";
+import InfoPopup from "../common/InfoPopup";
+
 type LabelMap = Record<string, string>;
 
 const normalize = (val?: string, map: LabelMap = {}) => {
@@ -103,19 +105,22 @@ const listingDetails = () => {
   const [agencyRules, setAgencyRules] = useState([]);
   const [showAgencyRulesModal, setShowAgencyRulesModal] = useState(false);
   const [notAvailable, setNotAvailable] = useState(false);
-const [availableHref, setAvailableHref] = useState<string>("");
-  const onAuthSuccess = () => {
+  const [showDealPopup, setShowDealPopup] = useState(false);
+  const [dealText, setDealText] = useState<string>("");
+
+  const [availableHref, setAvailableHref] = useState<string>("");
+    const onAuthSuccess = () => {
+      setShowAuthModal(false);
+      const fn = resumeReserveRef.current;
+      resumeReserveRef.current = null;
+      fn?.(); // resume the blocked action
+    };
+  const onGuestContinue = () => {
+    // guest → close & still resume the reserve flow
     setShowAuthModal(false);
-    const fn = resumeReserveRef.current;
-    resumeReserveRef.current = null;
-    fn?.(); // resume the blocked action
+    resumeReserveRef.current?.();
+    // if you want guest to ONLY close (not proceed), remove the line above
   };
-const onGuestContinue = () => {
-  // guest → close & still resume the reserve flow
-  setShowAuthModal(false);
-  resumeReserveRef.current?.();
-  // if you want guest to ONLY close (not proceed), remove the line above
-};
   /* dates ------------------------------------------------------------ */
   const pickupParam =
     params.get("pickup") || // old name
@@ -136,6 +141,7 @@ const onGuestContinue = () => {
   // const pendingCarIdRef = useRef<string | null>(null);
   const pickupCalRef = useRef<Calendar>(null);
 const dateTimeBoxRef = useRef<HTMLDivElement>(null); // wrapper of the in-page search box
+
 
 // const scrollToInPageSearch = (field: "pickupDate" | "returnDate" | "pickupTime" | "returnTime") => {
 //   // Smooth scroll the in-page box into view
@@ -166,16 +172,79 @@ const dateTimeBoxRef = useRef<HTMLDivElement>(null); // wrapper of the in-page s
   const hasBothDates = useMemo(
   () => isValid(date1 as any) && isValid(date2 as any),
   [date1, date2]
-);
-  // const OPEN_SEARCH_EVENT = "cardnd:open-search";
-  // const openTimePicker = () => {
-  //   const field = !pickupTime ? "pickupTime" : (!returnTime ? "returnTime" : "pickupTime");
-  //   window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT, { detail: { field } }));
-  // };
-  // Modal state
+  );
+
+
+  // ---------- price helpers ----------
+  const fmtMAD = (n: number) =>
+    Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
+
+  /** nights (not hours) between the 2 dates, min 0 */
+  const rentalNights = useMemo(() => {
+    if (!date1 || !date2 || !isValid(date1) || !isValid(date2)) return 0;
+    const n = differenceInCalendarDays(date2, date1);
+    return n > 0 ? n : 0;
+  }, [date1, date2]);
+
+  /** Normalize any backend shape to a single object */
+ 
+
+  /** Pick applied tier (≥28 overrides ≥7) */
+  type LongStayTier = "weekly" | "monthly" | null;
+  type LongStay = { pct: number; fromDays: 0 | 7 | 28; tier: LongStayTier };
+
+  const longStay = useMemo<LongStay>(() => {
+    const cfg = getLongStayConfig(agency);
+    if (!cfg.enabled || rentalNights <= 0) return { pct: 0, fromDays: 0, tier: null };
+
+    if (rentalNights >= 28 && cfg.month > 0) return { pct: cfg.month, fromDays: 28, tier: "monthly" };
+    if (rentalNights >= 7  && cfg.week  > 0) return { pct: cfg.week,  fromDays: 7,  tier: "weekly"  };
+    return { pct: 0, fromDays: 0, tier: null };
+  }, [agency, rentalNights]);
+
+  // base / applied per-day + totals
+  const basePerDay     = Number(car?.pricePerDay || 0);
+  const appliedPerDay  = longStay.pct ? basePerDay * (1 - longStay.pct / 100) : basePerDay;
+  const totalBase      = rentalNights > 0 ? basePerDay    * rentalNights : basePerDay;
+  const totalAfter     = rentalNights > 0 ? appliedPerDay * rentalNights : basePerDay;
+
+  function getLongStayConfig(a?: any) {
+    if (!a) return { enabled: false, week: 0, month: 0 };
+    const root = a.longStayDiscounts ?? a.longStayDiscount ?? {};
+    return {
+      enabled: Boolean(root.enabled),
+      week: Number(root.weeklyPct || 0),
+      month: Number(root.monthlyPct || 0),
+    };
+  }
+
   const [showPolicy, setShowPolicy] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
+
+
+  useEffect(() => {
+  if (!agency) return;
+
+  const hasSearchParams = Boolean(pickupParam || returnParam);
+  const { enabled, week, month } = getLongStayConfig(agency);
+  const hasDeal = enabled && (week > 0 || month > 0);
+
+  const seenKey = `cardnd:lsHint:${id}`;
+  if (!hasSearchParams && hasDeal && !sessionStorage.getItem(seenKey)) {
+    // build localized body
+    const t = translations.listingDetails.promo.longStay;
+    const body =
+      month > 0
+        ? t.desc_week_month.replace("{{weekPct}}", String(week)).replace("{{monthPct}}", String(month))
+        : t.desc_week_only.replace("{{weekPct}}", String(week));
+
+    setDealText(body);
+    setShowDealPopup(true);
+    sessionStorage.setItem(seenKey, "1");
+  }
+}, [agency, id, pickupParam, returnParam, translations]);
+
 
   // fetch agency rules
   const fetchAgencyRules = async (agencyId) => {
@@ -340,9 +409,12 @@ const handleRentNow = (carId: string) => {
 
       if (data.available) {
         /* ---------- 3-a. pre-fill ReservationContext ---------- */
-        const rentalDays = differenceInCalendarDays(date2, date1) ;
-        const totalPrice = car.pricePerDay * rentalDays; // simple estimate
-
+const rentalDays = differenceInCalendarDays(date2, date1);
+ const basePerDay = Number(car.pricePerDay || 0);
+ const discPct =
+   longStay.pct || 0; // reuse computed longStay
+ const unit = discPct ? basePerDay * (1 - discPct / 100) : basePerDay;
+ const totalPrice = unit * rentalDays;
         setReservationData({
           /* minimum fields BookingDetail needs */
           car,
@@ -353,6 +425,9 @@ const handleRentNow = (carId: string) => {
           pickupTime: selectedPickupTime,
           returnTime: selectedReturnTime,
           totalPrice,
+  discountMeta: discPct
+    ? { pct: discPct, fromDays: longStay.fromDays, basePricePerDay: basePerDay }
+    : undefined,
         });
 
         /* ---------- 3-b. go straight to BookingDetail ---------- */
@@ -627,6 +702,15 @@ const handleRentNow = (carId: string) => {
  }
 }} />
       <ToastContainer />
+          <InfoPopup
+            show={showDealPopup}
+            onClose={() => setShowDealPopup(false)}
+            title={translations.listingDetails.promo.longStay.title}
+            description={<span>{dealText}</span>}
+            imageSrc="assets/img/logo/Cardnd-Logo-Black.png"
+            ctaLabel={translations.listingDetails.promo.longStay.cta}
+          />
+
 
       <section className="section product-details">
         <CancellationPolicyModal
@@ -1525,54 +1609,135 @@ const handleRentNow = (carId: string) => {
                       <div className="tab-pane fade active show" id="delivery">
                         <form onSubmit={(e) => e.preventDefault()}>
                           {/* Price Display */}
-                          <div className="price-display text-start">
-                            <h3
-                              style={{
-                                fontSize: "24px",
-                                fontWeight: "500",
-                                color: "#333",
-                                marginBottom: "5px",
-                                marginTop: "40px",
-                              }}
-                            >
-                              MAD
-                              {car?.pricePerDay *
-                                (date1 && date2
-                                  ? Math.ceil(
-                                      (date2 - date1) / (1000 * 60 * 60 * 24)
-                                    )
-                                  : 1) || car?.pricePerDay}
-                              <span
-                                style={{
-                                  fontSize: "14px",
-                                  fontWeight: "300",
-                                  color: "#666",
-                                  marginLeft: "5px",
-                                }}
-                              >
-                                {
-                                  translations.listingDetails.ReservationSection
-                                    .for
-                                }{" "}
-                                {date1 && date2
-                                  ? Math.ceil(
-                                      (date2 - date1) / (1000 * 60 * 60 * 24)
-                                    )
-                                  : 1}{" "}
-                                {
-                                  translations.listingDetails.ReservationSection
-                                    .night
-                                }
-                                {date1 &&
-                                date2 &&
-                                Math.ceil(
-                                  (date2 - date1) / (1000 * 60 * 60 * 24)
-                                ) > 1
-                                  ? "s"
-                                  : ""}
-                              </span>
-                            </h3>
-                          </div>
+                         {/* Price Display (discount-aware) */}
+                         {/* Price Display */}
+                        <div className="price-display text-start" style={{ marginTop: 24 }}>
+  {rentalNights > 0 && longStay.pct ? (
+    <div
+      style={{
+        background: "#f4fbf6",
+        border: "1px solid #dff3e7",
+        borderRadius: 12,
+        padding: 12,
+        display: "grid",
+        gap: 8,
+        marginBottom : 10 
+      }}
+    >
+      {/* top row: green badge + microcopy */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+        }}
+      >
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            height: 22,
+            padding: "0 10px",
+            borderRadius: 999,
+            background: "#065A2B",
+            color: "#fff",
+            fontSize: 12,
+            fontWeight: 800,
+            lineHeight: 1,
+          }}
+        >
+          -{longStay.pct}%
+        </span>
+
+        <span
+          style={{
+            fontSize: 12,
+            color: "#065A2B",
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {/* “Discount applied for N days” – translate as you wish */}
+          {translations.listingDetails?.pricing?.applied
+            ? translations.listingDetails.pricing.applied.replace(
+                "{{days}}",
+                String(rentalNights)
+              )
+            : `${rentalNights}+ ${translations.listingDetails.ReservationSection.night}${
+                rentalNights > 1 ? "s" : ""
+              } ${translations.listingDetails.ReservationSection.applied ?? "appliquée"}`}
+        </span>
+      </div>
+
+      {/* per-day row: new on left, old on right */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: 10,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "baseline",
+            gap: 8,
+            whiteSpace: "nowrap",
+          }}
+        >
+          <span
+            style={{ fontWeight: 600, fontSize: 18, color: "#0f172a", lineHeight: 1 }}
+          >
+            {fmtMAD(appliedPerDay)} MAD
+          </span>
+          <span
+            style={{ fontWeight: 600, fontSize: 11, color: "#6b7280", lineHeight: 1 }}
+          >
+            /{translations.listingDetails.ReservationSection.night}
+          </span>
+        </div>
+
+        <span
+          style={{
+            textDecoration: "line-through",
+            color: "#9ca3af",
+            fontWeight: 600,
+            fontSize: 13,
+            lineHeight: 1,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {fmtMAD(basePerDay)} MAD
+        </span>
+      </div>
+
+      {/* total for N days */}
+      <div style={{ marginTop: 2, fontSize: 13, color: "#334155" }}>
+        {translations.listingDetails.ReservationSection.for} {rentalNights}{" "}
+        {translations.listingDetails.ReservationSection.night}
+        {rentalNights > 1 ? "s" : ""} :
+        <strong style={{ marginLeft: 6 }}>{fmtMAD(totalAfter)} MAD</strong>
+      </div>
+      
+    </div>
+  ) : (
+    <h3 style={{ fontSize: 24, fontWeight: 300, color: "#333", marginBottom: 6 }}>
+      {fmtMAD(totalBase || basePerDay)} MAD
+      <span style={{ fontSize: 14, fontWeight: 300, color: "#666", marginLeft: 6 }}>
+        {translations.listingDetails.ReservationSection.for} {rentalNights || 1}{" "}
+        {translations.listingDetails.ReservationSection.night}
+        {rentalNights > 1 ? "s" : ""}
+      </span>
+    
+    </h3>
+  )}
+</div>
+
+
+
 
                           {/* Date and Time Selection */}
                           <div className="date-time-selection">

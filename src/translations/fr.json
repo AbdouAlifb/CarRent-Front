@@ -670,6 +670,7 @@
         "pOne": "Aucune voiture disponible pour les critères sélectionnés.",
         "pTwo": "Veuillez ajuster vos paramètres de recherche."
       },
+      "bestDeal": "Meilleure offre",
        "discount": {
       "badgeWeekly": "-{{pct}}% dès 7 jours",
       "badgeMonthly": "-{{pct}}% dès 28 jours"
@@ -832,6 +833,16 @@
      "title": {
       "in": "À"
     },
+     "pricing": {
+    "longStay": "Réduction longue durée appliquée"
+  },
+  "promo": {
+    "longStay": {
+      "title": "Réductions longue durée",
+      "desc_week_month": "Cette agence propose des remises automatiques : {{weekPct}} % dès 7+ jours ou {{monthPct}} % dès 28+ jours. Choisissez vos dates, la meilleure remise s’appliquera.",
+      "desc_week_only": "Cette agence propose une remise automatique de {{weekPct}} % pour 7+ jours. Choisissez vos dates, elle s’appliquera.",
+      "cta": "Compris"
+    }},
      "timePrompt": {
       "title": "Ajouter les heures de départ et de retour ?",
       "desc": "Pour une disponibilité et un prix précis, ajoutez les heures. Vous pouvez aussi utiliser 12:00 par défaut.",

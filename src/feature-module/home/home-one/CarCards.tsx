@@ -72,6 +72,22 @@ const CarCards: React.FC<CarCardsProps> = ({
     // show integer MAD (trim decimals without rounding up visual noise)
 const fmtMAD = (n: number) =>
   Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
+// How many "best deal" tags to show
+const TOP_BEST = 10;
+
+// Effective per-day price (use discounted if present)
+const unitPrice = (c: Car) =>
+  Number(c.pricePerDayDiscounted ?? c.pricePerDay ?? Number.POSITIVE_INFINITY);
+
+// Pick the TOP_BEST cheapest ids from *current list*
+const bestDealIds = React.useMemo(() => {
+  const sorted = [...cars].sort((a, b) => {
+    const av = unitPrice(a), bv = unitPrice(b);
+    if (av === bv) return String(a._id).localeCompare(String(b._id)); // stable tie-break
+    return av - bv;
+  });
+  return new Set(sorted.slice(0, Math.min(TOP_BEST, sorted.length)).map((x) => x._id));
+}, [cars]);
 
     const routes = all_routes;
     const { search } = useLocation();
@@ -104,18 +120,33 @@ const fmtMAD = (n: number) =>
     <section className="car-cards-section">
       <div className="container">
         <div className="car-cards-grid">
-          {cars.map((car) => (
-            <div key={car._id} className={`card ${car.discountMeta?.pct ? "has-deal" : ""}`} data-aos="fade-up">
+          {cars.map((car) => {
+           
+           const hasDiscount = !!car.discountMeta?.pct && car.pricePerDayDiscounted != null;
+          const isBestDeal = !hasDiscount && bestDealIds.has(car._id); // suppress if discounted
+          const hasBanner = hasDiscount || isBestDeal;
+          return (
+           <div key={car._id} className={`card ${hasBanner ? "has-deal" : ""}`} data-aos="fade-up">
               {/* Header */}
               {/* DEAL BANNER (only if discounted) */}
-              {car.discountMeta?.pct ? (
+              {/* {car.discountMeta?.pct ? (
                 <div className="card__deal-banner">
                   <i className="bx bx-calendar" aria-hidden="true" />
                   <span>
                     {(car.discountMeta?.fromDays || 7)}+ {translations.home.CarCard.dealLabel}
                   </span>
                 </div>
-              ) : null}
+              ) : null} */}
+               {hasBanner && (
+                  <div className={`card__deal-banner ${hasDiscount ? "is-discount" : "is-best"}`}>
+                    <i className={hasDiscount ? "bx bx-calendar" : "bx bxs-trophy"} aria-hidden="true" />
+                    <span>
+                      {hasDiscount
+                        ? `${car.discountMeta?.fromDays || 7}+ ${translations.home.CarCard.dealLabel}`
+                        : translations.home.CarCard.bestDeal}
+                    </span>
+                  </div>
+                )}
 
               <div className="card__header">
                 <div className="card__brand-info">
@@ -150,42 +181,42 @@ const fmtMAD = (n: number) =>
                 </Link>
               </div>
 
-  <div className="card__pricing-v2">
-  {car.pricePerDayDiscounted ? (
-    <div className="price-panel">
-      {/* <div className="panel-top">*/}
-        {/* keep top-right empty for balance; add min-days later if you want */}
-      {/* </div> */}
+                <div className="card__pricing-v2">
+                {car.pricePerDayDiscounted ? (
+                  <div className="price-panel">
+                    {/* <div className="panel-top">*/}
+                      {/* keep top-right empty for balance; add min-days later if you want */}
+                    {/* </div> */}
 
-     <div className="card__pricing-v2 compact">
-      <div className="price-inline">
-        <span className="price-new">
-          {fmtMAD(car.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
-        </span>
+                  <div className="card__pricing-v2 compact">
+                    <div className="price-inline">
+                      <span className="price-new">
+                        {fmtMAD(car.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
+                      </span>
 
-        {car.discountMeta?.pct ? (
-          <>
-            <span className="price-old">{fmtMAD(car.discountMeta.basePricePerDay ?? car.pricePerDay)}</span>
-            <span className="pct">-{car.discountMeta.pct}%</span>
-          </>
-        ) : null}
-      </div>
+                      {car.discountMeta?.pct ? (
+                        <>
+                          <span className="price-old">{fmtMAD(car.discountMeta.basePricePerDay ?? car.pricePerDay)}</span>
+                          <span className="pct">-{car.discountMeta.pct}%</span>
+                        </>
+                      ) : null}
+                    </div>
 
-      {/* optional microcopy on the right; keep or drop */}
-      {/* {car.discountMeta?.minDays ? (
-        <div className="price-hint">Min. {car.discountMeta.minDays} {translations.home.CarCard.day}s</div>
-      ) : null} */}
-    </div>
+                    {/* optional microcopy on the right; keep or drop */}
+                    {/* {car.discountMeta?.minDays ? (
+                      <div className="price-hint">Min. {car.discountMeta.minDays} {translations.home.CarCard.day}s</div>
+                    ) : null} */}
+                  </div>
 
-    </div>
-  ) : (
-    <div className="price-row-flat">
-      <span className="price-new">{fmtMAD(car.pricePerDay)}</span>
-      <span className="price-currency">MAD</span>
-      <span className="price-period">/{translations.home.CarCard.day}</span>
-    </div>
-  )}
-</div>
+                  </div>
+                ) : (
+                  <div className="price-row-flat">
+                    <span className="price-new">{fmtMAD(car.pricePerDay)}</span>
+                    <span className="price-currency">MAD</span>
+                    <span className="price-period">/{translations.home.CarCard.day}</span>
+                  </div>
+                )}
+              </div>
 
 
                 <p style={{ fontSize: '0.80rem', marginLeft: "3px" }}>
@@ -218,26 +249,10 @@ const fmtMAD = (n: number) =>
                 </div>
               </div>
 
-              {/* Reserve Button */}
-              {/* <div className="card__button-wrapper">
-                <button
-                  className="card__reserve-btn"
-                  onClick={() => onRentNow(car._id)}
-                >
-                  Reserve This Car
-                </button>
-              </div> */}
-
-              {/* Wishlist Button */}
-              {/* <button
-                className={`card__wishlist-btn ${wishlist.includes(car._id) ? "selected" : ""}`}
-                onClick={() => onWishlistClick(car._id)}
-                title={wishlist.includes(car._id) ? "Remove from wishlist" : "Add to wishlist"}
-              >
-                <i className={`fas fa-heart ${wishlist.includes(car._id) ? "filled" : ""}`} />
-              </button> */}
+            
             </div>
-          ))}
+            );
+        })}
         </div>
       </div>
 <style>{`
@@ -246,18 +261,18 @@ const fmtMAD = (n: number) =>
 
 /* 1) FULL-BLEED BANNER (flush to rounded corners) */
 .card__deal-banner{
-  position:absolute;
-  top:0; left:0; right:0;
-  height:32px;                    /* compact */
-  background:#065A2B;
-  color:#fff;
-  display:flex; align-items:center; gap:8px;
-  padding:0 12px;
-  border-top-left-radius:inherit;  /* match card radius */
-  border-top-right-radius:inherit;
-  z-index:1;
-  font-size:12px; font-weight:700;
+  position:absolute; top:0; left:0; right:0; height:32px;
+  color:#fff; display:flex; align-items:center; gap:8px;
+  padding:0 12px; border-top-left-radius:inherit; border-top-right-radius:inherit;
+  z-index:1; font-size:12px; font-weight:700;
 }
+.card__deal-banner.is-discount{ background:#065A2B; } /* green */
+.card__deal-banner.is-best{ background:#DC2626; }     /* red */
+.card__deal-banner .bx{ font-size:14px; }
+
+/* keep space if any banner is present */
+.card.has-deal .card__header{ padding-top:20px; }
+
 .card__deal-banner .bx{ font-size:14px; }
 
 /* create space so header doesn’t sit under the absolute banner */

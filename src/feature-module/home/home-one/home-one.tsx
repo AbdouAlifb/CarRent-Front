@@ -53,6 +53,9 @@ const HomeOne = () => {
   const abortRef = useRef<AbortController | null>(null);  
 
 
+  const [hasUserSorted, setHasUserSorted] = useState(false);
+
+
   // Dropdown state/refs
 const [openSort, setOpenSort] = useState(false);
 const sortBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -61,6 +64,7 @@ const sortMenuRef = useRef<HTMLDivElement | null>(null);
 const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") => {
   setSortBy(k);
   setOrder(d);
+  setHasUserSorted(true);
   setOpenSort(false);
 };
 
@@ -263,6 +267,8 @@ useEffect(() => {
     }
   };
 
+
+  
   useEffect(() => {
     if (isAuthenticated) {
       const fetchWishlistCars = async () => {
@@ -360,6 +366,24 @@ useEffect(() => {
     });
   }, [cars, sortBy, order]);
 
+
+  // effective unit price (discounted if present)
+const unitPriceAny = (c: any) =>
+  Number(c?.pricePerDayDiscounted ?? c?.pricePerDay ?? Number.POSITIVE_INFINITY);
+
+// On initial load (no user sort), pin the top-10 cheapest cars first
+const bestDealFirstCars = useMemo(() => {
+  if (hasUserSorted) return sortedCars;
+
+  // find top-10 by unit price
+  const byPrice = [...sortedCars].sort((a, b) => unitPriceAny(a) - unitPriceAny(b));
+  const top = byPrice.slice(0, 10);
+  const topSet = new Set(top.map((c) => c._id));
+
+  // keep top ordered by price asc, then the rest in the current order
+  const rest = sortedCars.filter((c: any) => !topSet.has(c._id));
+  return [...top, ...rest];
+}, [sortedCars, hasUserSorted]);
 
   return (
     <>
@@ -501,7 +525,8 @@ useEffect(() => {
         <CarCardsSkeleton count={8} />                 
       ) : (
         <CarCards
-          cars={sortedCars}
+          // cars={sortedCars}
+          cars={bestDealFirstCars}
           wishlist={wishlist}
           onRentNow={handleRentNow}
           onWishlistClick={handleWishlistClick}
