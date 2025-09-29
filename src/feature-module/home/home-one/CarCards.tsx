@@ -265,9 +265,11 @@ const bestDealIds = React.useMemo(() => {
   color:#fff; display:flex; align-items:center; gap:8px;
   padding:0 12px; border-top-left-radius:inherit; border-top-right-radius:inherit;
   z-index:1; font-size:12px; font-weight:700;
+  
 }
-.card__deal-banner.is-discount{ background:#065A2B; } /* green */
-.card__deal-banner.is-best{ background:#DC2626; }     /* red */
+.card__deal-banner.is-discount{ background:#065A2B;justify-content:center;  } /* green */
+.card__deal-banner.is-best{ background:#DC2626;
+justify-content:center; }     /* red */
 .card__deal-banner .bx{ font-size:14px; }
 
 /* keep space if any banner is present */
