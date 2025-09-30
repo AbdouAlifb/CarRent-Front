@@ -39,6 +39,10 @@ import AuthGate from "./AuthGate";
 import isValid from "date-fns/isValid";
 import InfoPopup from "../common/InfoPopup";
 import AvailableCarsModal from "../common/AvailableCarsModal";
+import MapMini from "../../core/maps/MapMini";
+import { getZoneGeo } from "../../core/maps/cityZonesGeo";
+
+
 type LabelMap = Record<string, string>;
 
 const normalize = (val?: string, map: LabelMap = {}) => {
@@ -692,6 +696,18 @@ const rentalDays = differenceInCalendarDays(date2, date1);
 
     return timeOptions.filter((option) => option.value >= cutoffTime);
   };
+  const tpl = (s: string, vars: Record<string, string>) =>
+  (s || "")
+    .replace("{{city}}", vars.city ?? "")
+    .replace("{{zone}}", vars.zone ?? "");
+    const lc = translations?.listingDetails?.locationCard ?? {};
+    const displayCity = (agency?.city || car?.city || "").toLowerCase();
+    const displayZone = (agency?.zone || "").toLowerCase();
+    const titleText = tpl(lc.title || "{{city}} — {{zone}}", {
+      city: displayCity,
+      zone: displayZone,
+    });
+
 
   return (
     
@@ -2227,15 +2243,24 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                   </div>
                 </div>
 
-                {/* <div className="review-sec share-car mt-0">
-                  <div className="review-header">
-                    <h4>View Car Location</h4>
+                <div className="review-sec" style={{ borderRadius: 12, border: "1px solid #eee", padding: 16 }}>
+                  <div className="review-header" style={{ marginBottom: 10 }}>
+                    <h4 className="m-0">{titleText}</h4>
+
+                    {/* <div className="flex items-center gap-2 text-sm text-slate-600">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full border text-xs">
+                        {lc.badge}
+                      </span>
+                      <span>— {lc.subtitleShort}</span>
+                    </div> */}
+               
                   </div>
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d6509170.989457427!2d-123.80081967108484!3d37.192957227641294!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808fb9fe5f285e3d%3A0x8b5109a227086f55!2sCalifornia%2C%20USA!5e0!3m2!1sen!2sin!4v1669181581381!5m2!1sen!2sin"
-                    className="iframe-video"
-                  />
-                </div> */}
+                  {(() => {
+                    const center = getZoneGeo(agency?.city || car?.city, agency?.zone);
+                    return <MapMini center={center} base="light" variant="ring" interactive />
+;
+                  })()}
+                </div>
                 {/* <div className="review-sec share-car mt-0 mb-0">
                   <div className="review-header">
                     <h4>Share</h4>

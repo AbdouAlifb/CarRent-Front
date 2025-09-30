@@ -3,7 +3,7 @@
 @import "primeicons/primeicons.css";
 @import "primereact/resources/primereact.css";
 @import "primereact/resources/themes/lara-light-indigo/theme.css";
-
+@import "leaflet/dist/leaflet.css";
 .stickybar {
   top: 0;
   position: sticky;

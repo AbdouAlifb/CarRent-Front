@@ -855,6 +855,16 @@
       "close": "Fermer",
       "loadError": "Impossible de charger les voitures disponibles."
     },
+     "locationCard": {
+      "title": "{{city}} — {{zone}}",
+      "badge": "Zone indicative",
+      "subtitle": "Par confidentialité, nous affichons uniquement une zone approximative. L’adresse exacte est communiquée après la réservation.",
+      "subtitleShort": "Zone indicative — adresse exacte après réservation.",
+      "legend": "Le cercle met en évidence la zone approximative.",
+      "actions": {
+        "expand": "Explorer la carte",
+        "collapse": "Masquer la carte"
+      }},
      "timePrompt": {
       "title": "Ajouter les heures de départ et de retour ?",
       "desc": "Pour une disponibilité et un prix précis, ajoutez les heures. Vous pouvez aussi utiliser 12:00 par défaut.",

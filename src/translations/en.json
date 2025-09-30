@@ -848,6 +848,16 @@
       "close": "Close",
       "loadError": "Unable to load alternative cars."
     },
+    "locationCard": {
+      "title": "{{city}} — {{zone}}",
+      "badge": "Approximate zone",
+      "subtitle": "For privacy, we only show an indicative area. The exact pickup address is shared after booking.",
+      "subtitleShort": "Indicative area — exact address after booking.",
+      "legend": "Highlighted circle shows the approximate area.",
+      "actions": {
+        "expand": "Explore map",
+        "collapse": "Hide map"
+      }},
     "pricing": {
     "longStay": "Long-stay discount applied"
   },
