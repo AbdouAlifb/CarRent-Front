@@ -12,7 +12,7 @@ import axios from "axios";
 import { useLanguage } from "../../core/context/LanguageContext";
 import Header2 from "../common/header2";
 import Footer from "../common/footer";
-import { cities } from "../../core/data/dest_time/dest_time";
+import { cities ,getZonesForCity } from "../../core/data/dest_time/dest_time";
 import BASE_URL from "../../config";
 
 import partner1 from "../../assets/imgs/joinus/partner1.png";
@@ -34,6 +34,32 @@ const btnWrapStyle: React.CSSProperties = {
   flexWrap: "wrap",
 };
 
+// const CITY_ZONES: Record<string, { label: string; value: string }[]> = {
+//   Marrakech: [
+//     { label: "Guéliz", value: "Gueliz" },
+//     { label: "Hivernage", value: "Hivernage" },
+//     { label: "M’Hamid", value: "Mhamid" },
+//     { label: "Médina", value: "Medina" },
+//     { label: "Sidi Ghanem", value: "Sidi Ghanem" },
+//     { label: "Massira", value: "Massira" },
+//     { label: "Agdal", value: "Agdal" },
+//     { label: "Targa", value: "Targa" },
+//   ],
+//   Casablanca: [
+//     { label: "Maarif", value: "Maarif" },
+//     { label: "Gauthier", value: "Gauthier" },
+//     { label: "Ain Diab", value: "Ain Diab" },
+//     { label: "Sidi Maarouf", value: "Sidi Maarouf" },
+//     { label: "Anfa", value: "Anfa" },
+//   ],
+//   Rabat: [
+//     { label: "Agdal", value: "Agdal" },
+//     { label: "Hay Riad", value: "Hay Riad" },
+//     { label: "Océan", value: "Ocean" },
+//     { label: "Yacoub El Mansour", value: "Yacoub El Mansour" },
+//   ],
+//   // … add others gradually
+// };
 const primaryBtnStyle: React.CSSProperties = {
   padding: "12px 20px",
   minWidth: 140,
@@ -91,10 +117,11 @@ const { isAuthenticated, client } = useAuth();
   const [formData, setFormData] = useState({
     agencyName: "",
     managerName: "",
-    phoneNumber: "",
+    phoneNumbers: [""],
     capacity: "",
     email: "",
     city: "",
+    zone: "",
     address: "",
   });
    const [managerAvatar, setManagerAvatar] = useState<File | null>(null);
@@ -152,7 +179,15 @@ const { isAuthenticated, client } = useAuth();
         return;
       }
       const fd = new FormData();
-      Object.entries(formData).forEach(([k, v]) => fd.append(k, String(v)));
+       Object.entries(formData).forEach(([k, v]) => {
+
+        if (k === "phoneNumbers" && Array.isArray(v)) {
+          v.forEach(p => fd.append("phoneNumbers[]", p));
+        } else {
+          fd.append(k, String(v));
+        }
+      });
+
       if (managerAvatar) fd.append("managerAvatar", managerAvatar); // field name expected by backend
       const res = await axios.post(`${BASE_URL}/api/agencyRequests`, fd, {
         headers: { Authorization: `Bearer ${token}` },
@@ -162,10 +197,11 @@ const { isAuthenticated, client } = useAuth();
         setFormData({
           agencyName: "",
           managerName: "",
-          phoneNumber: "",
+         phoneNumbers: [""],
           capacity: "",
           email: "",
           city: "",
+          zone: "",
           address: "",
         });
         setManagerAvatar(null);
@@ -196,6 +232,21 @@ const { isAuthenticated, client } = useAuth();
       }));
     }
   }, [showModal, client]);
+  const handlePhoneChange = (idx: number, v: string) => {
+  setFormData(d => {
+    const next = [...d.phoneNumbers];
+    next[idx] = v;
+    return { ...d, phoneNumbers: next };
+  });
+};
+const addPhone = () =>
+  setFormData(d => ({ ...d, phoneNumbers: [...d.phoneNumbers, ""] }));
+const removePhone = (idx: number) =>
+  setFormData(d => {
+    const next = d.phoneNumbers.filter((_, i) => i !== idx);
+    return { ...d, phoneNumbers: next.length ? next : [""] };
+  });
+
   return (
     <>
       <Header2 />
@@ -281,14 +332,27 @@ const { isAuthenticated, client } = useAuth();
               required
             />
 
-            <input
-              type="tel"
-              name="phoneNumber"
-              placeholder={translations.joinUs.form.phoneNumber}
-              value={formData.phoneNumber}
-              onChange={handleInputChange}
-              required
-            />
+ {/* Phone numbers (dynamic list) */}
+ <div className="phones-group">
+   {formData.phoneNumbers.map((p, idx) => (
+     <div key={idx} className="phone-row" style={{ display: "flex", gap: 8 }}>
+       <input
+         type="tel"
+         placeholder={`${translations.joinUs?.form?.phoneNumber ?? "Téléphone"} ${idx === 0 ? "(principal)" : ""}`}
+        value={p}
+         onChange={(e) => handlePhoneChange(idx, e.target.value)}
+         required={idx === 0}
+         style={{ flex: 1 }}
+       />
+       {idx === formData.phoneNumbers.length - 1 && (
+         <button type="button" onClick={addPhone} className="btn btn-light">＋</button>
+       )}
+       {formData.phoneNumbers.length > 1 && (
+         <button type="button" onClick={() => removePhone(idx)} className="btn btn-light">—</button>
+       )}
+     </div>
+   ))}
+ </div>
 
             <input
               type="number"
@@ -312,13 +376,23 @@ const { isAuthenticated, client } = useAuth();
               value={formData.city}
               options={cities}
               optionLabel="name"
-              optionValue="name"
+              optionValue="value"
               placeholder={translations.joinUs.form.selectCity}
               onChange={(e) =>
                 setFormData((d) => ({ ...d, city: e.value as string }))
               }
               className="w-100"
             />
+          <Dropdown
+            value={formData.zone}
+            options={getZonesForCity(formData.city)}
+            optionLabel="label"
+            optionValue="value"
+            placeholder={translations.joinUs?.form?.selectZone ?? "Sélectionnez la zone"}
+            onChange={(e) => setFormData((d) => ({ ...d, zone: e.value as string }))}
+            className="w-100"
+            disabled={!formData.city}
+          />
 
             <input
               name="address"

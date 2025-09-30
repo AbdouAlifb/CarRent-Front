@@ -10,7 +10,7 @@ export interface Destination {
   iconBg: string;       // light pastel bg for icon container
   color: string;        // alias of iconColor (back-compat)
 }
-
+export type Zone = { label: string; value: string };
 export const cities: Destination[] = [
   {
     value: 'casablanca',
@@ -213,6 +213,275 @@ export const cities: Destination[] = [
     color: '#7C2D12',
   },
 ];
+export const CITY_ZONES: Record<string, Zone[]> = {
+  // ——— CASABLANCA ———
+  casablanca: [
+    { label: "Anfa", value: "anfa" },
+    { label: "Aïn Diab", value: "ain-diab" },
+    { label: "Bourgogne", value: "bourgogne" },
+    { label: "Racine", value: "racine" },
+    { label: "Gauthier", value: "gauthier" },
+    { label: "Maârif", value: "maarif" },
+    { label: "Maârif Extension", value: "maarif-extension" },
+    { label: "Californie", value: "californie" },
+    { label: "Beauséjour", value: "beausejour" },
+    { label: "Oasis", value: "oasis" },
+    { label: "Aïn Chock", value: "ain-chock" },
+    { label: "Hay Hassani", value: "hay-hassani" },
+    { label: "Oulfa", value: "oulfa" },
+    { label: "Sidi Maarouf", value: "sidi-maarouf" },
+    { label: "Sidi Othmane", value: "sidi-othmane" },
+    { label: "Ben M'Sick", value: "ben-msick" },
+    { label: "Sbata", value: "sbata" },
+    { label: "Derb Sultan", value: "derb-sultan" },
+    { label: "Mers Sultan", value: "mers-sultan" },
+    { label: "Roches Noires", value: "roches-noires" },
+    { label: "Aïn Sebaâ", value: "ain-sebaa" },
+    { label: "Sidi Bernoussi", value: "sidi-bernoussi" },
+    { label: "La Corniche", value: "corniche" },
+    { label: "Ancienne Médina", value: "ancienne-medina" },
+    { label: "Port / Marina", value: "port-marina" },
+    { label: "Zenata (axe)", value: "zenata" },
+  ],
+
+  // ——— RABAT ———
+  rabat: [
+    { label: "Agdal", value: "agdal" },
+    { label: "Hay Riad", value: "hay-riad" },
+    { label: "Souissi", value: "souissi" },
+    { label: "Hassan", value: "hassan" },
+    { label: "Océan", value: "ocean" },
+    { label: "Yacoub El Mansour", value: "yacoub-el-mansour" },
+    { label: "Akkari", value: "akkari" },
+    { label: "Médina", value: "medina" },
+    { label: "Les Orangers", value: "les-orangers" },
+    { label: "Aviation", value: "aviation" },
+    { label: "Diour Jamaa", value: "diour-jamaa" },
+    { label: "El Irfane / Universités", value: "el-irfane" },
+  ],
+
+  // ——— FÈS ———
+  fes: [
+    { label: "Fès el-Bali (Médina)", value: "fes-el-bali" },
+    { label: "Fès Jdid", value: "fes-jdid" },
+    { label: "Ville Nouvelle", value: "ville-nouvelle" },
+    { label: "Zouagha", value: "zouagha" },
+    { label: "Saïs", value: "sais" },
+    { label: "Narjiss", value: "narjiss" },
+    { label: "Mont Fleuri", value: "mont-fleuri" },
+    { label: "Agdal (Fès)", value: "agdal-fes" },
+    { label: "Aïn Smen", value: "ain-smen" },
+    { label: "Andalous", value: "andalous" },
+  ],
+
+  // ——— MARRAKECH ———
+  marrakech: [
+    { label: "Guéliz", value: "gueliz" },
+    { label: "Hivernage", value: "hivernage" },
+    { label: "Médina", value: "medina" },
+    { label: "M’Hamid", value: "mhamid" },
+    { label: "Sidi Ghanem (indus.)", value: "sidi-ghanem" },
+    { label: "Targa", value: "targa" },
+    { label: "Massira", value: "massira" },
+    { label: "Agdal", value: "agdal" },
+    { label: "Sidi Youssef Ben Ali", value: "syba" },
+    { label: "Daoudiate", value: "daoudiate" },
+    { label: "Amerchich", value: "amerchich" },
+    { label: "Bab Doukkala", value: "bab-doukkala" },
+    { label: "Sidi Mimoun", value: "sidi-mimoun" },
+    { label: "Menara / Aéroport", value: "menara" },
+    { label: "Palmeraie (axe)", value: "palmeraie" },
+    { label: "Bab El Khemis", value: "bab-el-khemis" },
+    { label: "Semlalia", value: "semlalia" },
+  ],
+
+  // ——— TANGIER ———
+  tangier: [
+    { label: "Malabata", value: "malabata" },
+    { label: "Marshan", value: "marshan" },
+    { label: "Iberia", value: "iberia" },
+    { label: "Boubana", value: "boubana" },
+    { label: "Achakkar / Plages", value: "achakkar" },
+    { label: "Kasbah", value: "kasbah" },
+    { label: "Médina", value: "medina" },
+    { label: "Charf", value: "charf" },
+    { label: "Charf Souani", value: "charf-souani" },
+    { label: "Moghogha", value: "moghogha" },
+    { label: "Gzenaya (aéroport)", value: "gzenaya" },
+    { label: "Dradeb", value: "dradeb" },
+    { label: "Castilla", value: "castilla" },
+  ],
+
+  // ——— AGADIR ———
+  agadir: [
+    { label: "Founty / Baie des Palmiers", value: "founty" },
+    { label: "Marina", value: "marina" },
+    { label: "Talborjt", value: "talborjt" },
+    { label: "Hay Essalam", value: "hay-essalam" },
+    { label: "Dakhla (Agadir)", value: "dakhla" },
+    { label: "Bensergao", value: "bensergao" },
+    { label: "Tikiouine", value: "tikiouine" },
+    { label: "Hay Mohammadi (Agadir)", value: "hay-mohammadi" },
+    { label: "Anza", value: "anza" },
+    { label: "Cité Suisse", value: "cite-suisse" },
+  ],
+
+  // ——— MEKNÈS ———
+  meknes: [
+    { label: "Hamria (centre)", value: "hamria" },
+    { label: "Ville Nouvelle", value: "ville-nouvelle" },
+    { label: "Médina", value: "medina" },
+    { label: "Marjane / Toulal", value: "marjane-toulal" },
+    { label: "Ouislane", value: "ouislane" },
+    { label: "Sidi Bouzekri", value: "sidi-bouzekri" },
+    { label: "Beni M'Hamed", value: "beni-mhamed" },
+    { label: "Aïn Sloughi", value: "ain-sloughi" },
+    { label: "Al Ismaïlia", value: "al-ismailia" },
+  ],
+
+  // ——— OUJDA ———
+  oujda: [
+    { label: "Hay Al Qods", value: "hay-al-qods" },
+    { label: "Sidi Yahya", value: "sidi-yahya" },
+    { label: "Al Andalus", value: "al-andalus" },
+    { label: "Al Massira", value: "al-massira" },
+    { label: "Lazaret", value: "lazaret" },
+    { label: "Anoual / Anoual", value: "anoual" },
+    { label: "Médina", value: "medina" },
+    { label: "Al Boustane", value: "al-boustane" },
+  ],
+
+  // ——— KÉNITRA ———
+  kenitra: [
+    { label: "Plateau", value: "plateau" },
+    { label: "Bir Rami (Est/Ouest)", value: "bir-rami" },
+    { label: "Saknia", value: "saknia" },
+    { label: "Ouled Oujih", value: "ouled-oujih" },
+    { label: "Wifaq", value: "wifaq" },
+    { label: "Maghreb Al Arabi", value: "maghreb-al-arabi" },
+    { label: "Val Fleuri", value: "val-fleuri" },
+    { label: "Mehdia (plage/axe)", value: "mehdia" },
+    { label: "Ville Haute", value: "ville-haute" },
+  ],
+
+  // ——— TÉTOUAN ———
+  tetouan: [
+    { label: "M'hannech I/II", value: "mhannech" },
+    { label: "Moulay El Mehdi", value: "moulay-el-mehdi" },
+    { label: "El Bario Malága", value: "el-bario-malaga" },
+    { label: "Jamaa Mezouak", value: "jamaa-mezouak" },
+    { label: "Médina (El Blad)", value: "medina" },
+    { label: "Sania Rmel (aéroport)", value: "sania-rmel" },
+    { label: "Ziana / Boulevard", value: "ziana" },
+  ],
+
+  // ——— SAFI ———
+  safi: [
+    { label: "Sidi Bouzid (plage)", value: "sidi-bouzid" },
+    { label: "Médina / Ksar El Bahr", value: "medina" },
+    { label: "Hay Salam", value: "hay-salam" },
+    { label: "Hay Riad", value: "hay-riad" },
+    { label: "Saknia", value: "saknia" },
+    { label: "Zone Industrielle", value: "zone-industrielle" },
+    { label: "Cité Chabab", value: "cite-chabab" },
+  ],
+
+  // ——— TÉMARA ———
+  temara: [
+    { label: "Wifaq", value: "wifaq" },
+    { label: "Hay Mohammadi (Témara)", value: "hay-mohammadi" },
+    { label: "Massira", value: "massira" },
+    { label: "Harhoura (plages)", value: "harhoura" },
+    { label: "Mers El Kheir (axe)", value: "mers-el-kheir" },
+    { label: "Al Hana", value: "al-hana" },
+  ],
+
+  // ——— MOHAMMEDIA ———
+  mohammedia: [
+    { label: "La Siesta", value: "la-siesta" },
+    { label: "Sablettes", value: "sablettes" },
+    { label: "Al Alia", value: "al-alia" },
+    { label: "Wafa", value: "wafa" },
+    { label: "Riad Mohammedia", value: "riad-mohammedia" },
+    { label: "Hay Assalam", value: "hay-assalam" },
+    { label: "Manesmann", value: "manesmann" },
+    { label: "Mimosa", value: "mimosa" },
+    { label: "Centre / Gare", value: "centre-gare" },
+  ],
+
+  // ——— EL JADIDA ———
+  "el-jadida": [
+    { label: "Cité Portugaise (Médina)", value: "cite-portugaise" },
+    { label: "Centre / Port", value: "centre-port" },
+    { label: "Sidi Bouzid (plage)", value: "sidi-bouzid" },
+    { label: "Hay Essalam", value: "hay-essalam" },
+    { label: "Hay Ennakhil", value: "hay-ennakhil" },
+    { label: "Hay Al Matar", value: "hay-al-matar" },
+    { label: "Mazagan (axe)", value: "mazagan" },
+  ],
+
+  // ——— NADOR ———
+  nador: [
+    { label: "Corniche / Marina", value: "corniche" },
+    { label: "Al Matar", value: "al-matar" },
+    { label: "Taouima", value: "taouima" },
+    { label: "Beni Ensar (port/axe)", value: "beni-ensar" },
+    { label: "El Hassani", value: "el-hassani" },
+    { label: "Selouane (axe)", value: "selouane" },
+  ],
+
+  // ——— BENI MELLAL ———
+  "beni-mellal": [
+    { label: "Hay Al Massira", value: "hay-al-massira" },
+    { label: "Hay Ennasr / Ennasim", value: "hay-ennasr" },
+    { label: "Hay Atlas", value: "hay-atlas" },
+    { label: "Oulad Hamdane", value: "oulad-hamdane" },
+    { label: "Cité Administratif", value: "cite-administratif" },
+    { label: "Gare / Centre", value: "gare-centre" },
+  ],
+
+  // ——— CHEFCHAOUEN ———
+  chefchaouen: [
+    { label: "Médina / Outa El Hammam", value: "medina" },
+    { label: "Souika", value: "souika" },
+    { label: "El Onsar", value: "el-onsar" },
+    { label: "Ras El Ma", value: "ras-el-ma" },
+    { label: "Sebbanin", value: "sebbanin" },
+  ],
+
+  // ——— ESSAOUIRA ———
+  essaouira: [
+    { label: "Médina", value: "medina" },
+    { label: "Diabat (golf/plage)", value: "diabat" },
+    { label: "Ghazoua (axe)", value: "ghazoua" },
+    { label: "Azlef", value: "azlef" },
+    { label: "Quartier Industriel", value: "zone-industrielle" },
+  ],
+
+  // ——— OUARZAZATE ———
+  ouarzazate: [
+    { label: "Taourirt (kasbah)", value: "taourirt" },
+    { label: "Aït Kdif", value: "ait-kdif" },
+    { label: "Tassoumaat", value: "tassoumaat" },
+    { label: "Tabounte", value: "tabounte" },
+    { label: "Hay Mohammadi", value: "hay-mohammadi" },
+    { label: "Centre Ville", value: "centre-ville" },
+  ],
+
+  // ——— TAROUDANT ———
+  taroudant: [
+    { label: "Médina / Remparts", value: "medina" },
+    { label: "Hay Essalam", value: "hay-essalam" },
+    { label: "Ouled Bounouna", value: "ouled-bounouna" },
+    { label: "Hay Zerktouni", value: "hay-zerktouni" },
+    { label: "Foum Lahcen", value: "foum-lahcen" },
+    { label: "Douar Beni Ziad (axe)", value: "beni-ziad" },
+  ],
+};
+
+// tiny helper
+export const getZonesForCity = (cityValue: string): Zone[] =>
+  CITY_ZONES[cityValue] ?? [];
 
 export const timeOptions = [
   '00:00','00:30', '01:00','01:30', '02:00','02:30', '03:00','03:30', '04:00','04:30', '05:00','05:30',
