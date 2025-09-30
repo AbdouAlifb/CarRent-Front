@@ -412,6 +412,40 @@ justify-content:center; }     /* red */
   .discount-pill{ height:20px; font-size:11px; padding:0 8px; }
   .price-panel{ padding:8px; }
 }
+  .card__deal-banner span{
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+@media (max-width: 420px){
+  .card__deal-banner{ height:28px; font-size:10.5px; padding:0 8px; }
+  .card.has-deal .card__header{ padding-top:32px; } /* keep header clear of banner */
+}
+/* super-narrow devices: drop the icon to gain space */
+@media (max-width: 340px){
+  .card__deal-banner .bx{ display:none; }
+}
+
+/* 2) Price row: let it wrap; if tight, push -% to the next line cleanly */
+@media (max-width: 420px){
+  .price-inline{
+    flex-wrap: wrap;       /* was nowrap */
+    white-space: normal;   /* allow wrapping inside */
+    column-gap: 6px;
+    row-gap: 2px;
+  }
+  .price-inline .price-old{ order: 2; } /* old price before % */
+  .price-inline .pct{
+    order: 3;
+    margin-left: 0;        /* no forced spacing that causes overflow */
+    flex: 0 0 auto;
+  }
+  .price-inline .unit{ font-size: 10px; }
+  .price-new{ font-size: 16px; }        /* tighten a bit */
+  .price-old{ font-size: 11px; }
+}
 `}</style>
 
 

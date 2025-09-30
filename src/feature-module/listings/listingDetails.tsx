@@ -38,7 +38,7 @@ import { useAuth } from "../../core/context/AuthContext";
 import AuthGate from "./AuthGate";
 import isValid from "date-fns/isValid";
 import InfoPopup from "../common/InfoPopup";
-
+import AvailableCarsModal from "../common/AvailableCarsModal";
 type LabelMap = Record<string, string>;
 
 const normalize = (val?: string, map: LabelMap = {}) => {
@@ -108,7 +108,14 @@ const listingDetails = () => {
   const [showDealPopup, setShowDealPopup] = useState(false);
   const [dealText, setDealText] = useState<string>("");
 
+
+
   const [availableHref, setAvailableHref] = useState<string>("");
+  useEffect(() => {
+  setNotAvailable(false);
+  setAvailableHref("");
+  setAltOpen(false);
+}, [id]);
     const onAuthSuccess = () => {
       setShowAuthModal(false);
       const fn = resumeReserveRef.current;
@@ -174,7 +181,10 @@ const dateTimeBoxRef = useRef<HTMLDivElement>(null); // wrapper of the in-page s
   [date1, date2]
   );
 
-
+  const [altOpen, setAltOpen] = useState(false);
+  const [altParams, setAltParams] = useState<{
+    city: string; startDate: string; returnDate: string; pickupTime: string; returnTime: string;
+  } | null>(null);
   // ---------- price helpers ----------
   const fmtMAD = (n: number) =>
     Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
@@ -442,6 +452,14 @@ const rentalDays = differenceInCalendarDays(date2, date1);
         });
         setAvailableHref(`/listings/listing-grid?${q.toString()}`);
         setNotAvailable(true);
+          setAltParams({
+          city: car.city,
+          startDate,
+          returnDate,
+          pickupTime: selectedPickupTime,
+          returnTime: selectedReturnTime,
+        });
+        setAltOpen(true);
       }
     } catch (error) {
       console.error("Error checking car availability:", error);
@@ -2637,6 +2655,26 @@ const rentalDays = differenceInCalendarDays(date2, date1);
   </Modal.Footer>
 </Modal>
 
+
+{altParams && (
+  <AvailableCarsModal
+    open={altOpen}
+    onClose={() => setAltOpen(false)}
+    city={altParams.city}
+    startDate={altParams.startDate}
+    returnDate={altParams.returnDate}
+    pickupTime={altParams.pickupTime}
+    returnTime={altParams.returnTime}
+    headline={translations?.listingDetails?.alternatives?.title 
+      ?? "Other cars available"}
+    subline={
+      translations?.listingDetails?.alternatives?.subtitle
+        ? translations.listingDetails.alternatives.subtitle
+            .replace("{city}", altParams.city)
+        : `in ${altParams.city}`
+    }
+  />
+)}
 
     </div>
   );

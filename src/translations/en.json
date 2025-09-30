@@ -836,6 +836,18 @@
       "desc_week_only": "This agency offers an automatic {{weekPct}}% discount for 7+ days. Pick your dates and it will apply.",
       "cta": "Got it"
     }},
+     "alternativesModal": {
+      "titleBlack": "This car isn’t available",
+      "titleGreen": "for the selected dates",
+      "subtitle": "in {city} from {start} to {end}",
+      "kickerLeft": "Below",
+      "kickerRight": "find cars available for the same dates",
+      "viewAll": "See all results",
+      "loading": "Loading available cars…",
+      "empty": "No cars found for these dates.",
+      "close": "Close",
+      "loadError": "Unable to load alternative cars."
+    },
     "pricing": {
     "longStay": "Long-stay discount applied"
   },

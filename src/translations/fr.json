@@ -843,6 +843,18 @@
       "desc_week_only": "Cette agence propose une remise automatique de {{weekPct}} % pour 7+ jours. Choisissez vos dates, elle s’appliquera.",
       "cta": "Compris"
     }},
+     "alternativesModal": {
+      "titleBlack": "Cette voiture n’est pas disponible",
+      "titleGreen": "aux dates sélectionnées",
+      "subtitle": "à {city} du {start} au {end}",
+      "kickerLeft": "Ci-dessous",
+      "kickerRight": "voitures disponibles pour les mêmes dates",
+      "viewAll": "Voir tous les résultats",
+      "loading": "Chargement des voitures disponibles…",
+      "empty": "Aucune voiture trouvée pour ces dates.",
+      "close": "Fermer",
+      "loadError": "Impossible de charger les voitures disponibles."
+    },
      "timePrompt": {
       "title": "Ajouter les heures de départ et de retour ?",
       "desc": "Pour une disponibilité et un prix précis, ajoutez les heures. Vous pouvez aussi utiliser 12:00 par défaut.",
