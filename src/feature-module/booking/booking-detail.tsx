@@ -379,7 +379,8 @@ const BookingDetail = () => {
                         {/* name & city */}
                         <div>
                           <h4 style={{ margin: 0 }}>
-                            {reservationData.car.name}
+                            {reservationData.car.brand} {reservationData.car.subBrand} {reservationData.car.registrationYear}
+
                           </h4>
                           <p
                             style={{

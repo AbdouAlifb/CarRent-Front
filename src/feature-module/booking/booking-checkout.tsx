@@ -469,7 +469,7 @@ useEffect(() => {
                               )}
                             </span>
                             <div className="care-more-info">
-                              <h5>{reservationData.car.name}</h5>
+                              <h5> {reservationData.car.brand} {reservationData.car.subBrand} {reservationData.car.registrationYear}</h5>
                               <p>{reservationData.car.city}</p>
                               <Link
                                 to={`${routes.listingDetails}/${reservationData.car._id}`}

@@ -219,7 +219,7 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                   
                   <div className="car-info">
                     <div className="car-name">
-                      <strong>{reservationData.car.name}</strong>
+                      <strong>{reservationData.car.brand} {reservationData.car.subBrand}</strong>
                       <div className="car-model">{reservationData.car.category}</div>
                     </div>
                     
