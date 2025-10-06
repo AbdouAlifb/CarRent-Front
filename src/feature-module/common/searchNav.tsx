@@ -34,8 +34,7 @@ const MenuListWithInitialScroll = (props: any) => {
     ) as HTMLElement[];
 
     const targetNode =
-      optionNodes.find((el) => el.innerText.trim().startsWith(target)) ||
-      null;
+      optionNodes.find((el) => el.innerText.trim().startsWith(target)) || null;
 
     if (targetNode) {
       // scroll so target appears near top
@@ -127,87 +126,95 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-// ...
-// inside useEffect that adds OPEN_SEARCH_EVENT listener
-useEffect(() => {
-  const onOpen = () => {
-    const hasCity   = !!city?.trim();
-    const hasDates  = !!date1 && !!date2;
-    const hasPick   = !!pickupTime;
-    const hasReturn = !!returnTime;
+  // ...
+  // inside useEffect that adds OPEN_SEARCH_EVENT listener
+  useEffect(() => {
+    const onOpen = () => {
+      const hasCity = !!city?.trim();
+      const hasDates = !!date1 && !!date2;
+      const hasPick = !!pickupTime;
+      const hasReturn = !!returnTime;
 
-    // bring bar into view
-    document.querySelector(".search-nav-container")
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      // bring bar into view
+      document
+        .querySelector(".search-nav-container")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
 
-    if (isMobile) {
-      setShowMobileModal(true);
+      if (isMobile) {
+        setShowMobileModal(true);
 
+        if (!hasCity) {
+          setActiveField("where");
+          setShowSuggestions(true);
+          return;
+        }
+        if (!hasDates) {
+          setActiveField("pickup"); // calendar first (pickup date)
+          setTimeout(
+            () => document.getElementById("pickup-date-input")?.click(),
+            0
+          );
+          return;
+        }
+        if (!hasPick) {
+          setActiveField("pickup"); // open pickup time
+          setMenuOpenPickup(true);
+          setTimeout(() => pickupSelectRef.current?.focus(), 0);
+          return;
+        }
+        if (!hasReturn) {
+          setActiveField("return"); // open return time
+          setMenuOpenReturn(true);
+          setTimeout(() => returnSelectRef.current?.focus(), 0);
+          return;
+        }
+        return; // everything picked → (card will navigate)
+      }
+
+      // Desktop
       if (!hasCity) {
-        setActiveField("where");
         setShowSuggestions(true);
+        setShowDateRangePicker(false);
+        setTimeout(() => {
+          const input = searchRef.current?.querySelector("input") as
+            | HTMLInputElement
+            | undefined;
+          input?.focus();
+        }, 0);
         return;
       }
+
       if (!hasDates) {
-        setActiveField("pickup");                 // calendar first (pickup date)
-        setTimeout(() => document.getElementById("pickup-date-input")?.click(), 0);
+        setShowDateRangePicker(true);
+        setShowSuggestions(false);
+        setTimeout(() => dateInputRef.current?.focus(), 0);
         return;
       }
+
       if (!hasPick) {
-        setActiveField("pickup");                 // open pickup time
+        // open pickup time
         setMenuOpenPickup(true);
+        setShowDateRangePicker(false);
         setTimeout(() => pickupSelectRef.current?.focus(), 0);
         return;
       }
+
       if (!hasReturn) {
-        setActiveField("return");                 // open return time
+        // open return time
         setMenuOpenReturn(true);
+        setShowDateRangePicker(false);
         setTimeout(() => returnSelectRef.current?.focus(), 0);
         return;
       }
-      return; // everything picked → (card will navigate)
-    }
+    };
 
-    // Desktop
-    if (!hasCity) {
-      setShowSuggestions(true);
-      setShowDateRangePicker(false);
-      setTimeout(() => {
-        const input = searchRef.current?.querySelector("input") as HTMLInputElement | undefined;
-        input?.focus();
-      }, 0);
-      return;
-    }
-
-    if (!hasDates) {
-      setShowDateRangePicker(true);
-      setShowSuggestions(false);
-      setTimeout(() => dateInputRef.current?.focus(), 0);
-      return;
-    }
-
-    if (!hasPick) {
-      // open pickup time
-      setMenuOpenPickup(true);
-      setShowDateRangePicker(false);
-      setTimeout(() => pickupSelectRef.current?.focus(), 0);
-      return;
-    }
-
-    if (!hasReturn) {
-      // open return time
-      setMenuOpenReturn(true);
-      setShowDateRangePicker(false);
-      setTimeout(() => returnSelectRef.current?.focus(), 0);
-      return;
-    }
-  };
-
-  window.addEventListener(OPEN_SEARCH_EVENT as any, onOpen as EventListener);
-  return () =>
-    window.removeEventListener(OPEN_SEARCH_EVENT as any, onOpen as EventListener);
-}, [isMobile, city, date1, date2, pickupTime, returnTime]);
-
+    window.addEventListener(OPEN_SEARCH_EVENT as any, onOpen as EventListener);
+    return () =>
+      window.removeEventListener(
+        OPEN_SEARCH_EVENT as any,
+        onOpen as EventListener
+      );
+  }, [isMobile, city, date1, date2, pickupTime, returnTime]);
 
   const formatDateForAPI = (date: Date) => format(date, "yyyy-MM-dd");
   const formatDisplayDate = (d: Date | null) =>
@@ -215,7 +222,7 @@ useEffect(() => {
       ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
       : translations.search.addDates;
   const formatDisplayTime = (time: string) =>
-    time || translations.search.addTime || "Add time";
+    time || translations.search.addTime || "une heure";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -464,6 +471,12 @@ useEffect(() => {
                             onChange={(e) => {
                               const d = e.value as Date | null;
                               setDate1(d);
+
+                              if (d && date2 && d > date2) {
+                                setDate2(null);
+                                setReturnTime("");
+                              }
+                              
                               if (d) {
                                 setMenuOpenPickup(true);
                                 // ensure menu anchors correctly
@@ -487,7 +500,7 @@ useEffect(() => {
 
                         {/* optional: show a chevron like react-select */}
                         <i
-                          className="fa fa-chevron-down mobile-like-chevron"
+                          className="far fa-calendar mobile-like-chevron"
                           aria-hidden="true"
                         />
                       </div>
@@ -585,7 +598,7 @@ useEffect(() => {
 
                         {/* same chevron as Pickup */}
                         <i
-                          className="fa fa-chevron-down mobile-like-chevron"
+                          className="far fa-calendar mobile-like-chevron"
                           aria-hidden="true"
                         />
                       </div>
@@ -672,7 +685,7 @@ useEffect(() => {
                     //     dateInputRef.current?.focus();
                     //   }, 0);
                     // }
-                     setShowDateRangePicker(false);
+                    setShowDateRangePicker(false);
                   }}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder={translations.search.placeholder}
@@ -749,26 +762,26 @@ useEffect(() => {
                         selectionMode="range"
                         numberOfMonths={2}
                         minDate={new Date()}
-                        className="airbnb-calendar calendar-compact" 
+                        className="airbnb-calendar calendar-compact"
                         dateTemplate={dateTemplate}
                         touchUI={false}
                         showIcon={false}
                       />
                     </PrimeReactProvider>
                     {date1 && date2 && (
-  <button
-    type="button"
-    className="date-range-next"
-    onClick={() => {
-      setShowDateRangePicker(false);
-      setMenuOpenPickup(true);
-      setTimeout(() => pickupSelectRef.current?.focus(), 0);
-    }}
-    aria-label={translations.search.next}
-  >
-    {translations.search.next}
-  </button>
-)}
+                      <button
+                        type="button"
+                        className="date-range-next"
+                        onClick={() => {
+                          setShowDateRangePicker(false);
+                          setMenuOpenPickup(true);
+                          setTimeout(() => pickupSelectRef.current?.focus(), 0);
+                        }}
+                        aria-label={translations.search.next}
+                      >
+                        {translations.search.next}
+                      </button>
+                    )}
 
                     {/* <div className="date-range-footer">
                       <button type="button" className="clear-all-button" onClick={clearAll}>
@@ -789,8 +802,8 @@ useEffect(() => {
                 <label>{translations.search.pickupTime}</label>
                 <Select
                   options={getAvailableTimeOptions(date1)}
-                  ref={pickupSelectRef}                 // ← add
-                  menuIsOpen={menuOpenPickup} 
+                  ref={pickupSelectRef} // ← add
+                  menuIsOpen={menuOpenPickup}
                   value={
                     pickupTime
                       ? timeOptions.find((o) => o.value === pickupTime)
@@ -799,25 +812,27 @@ useEffect(() => {
                   placeholder={translations.search.addTime}
                   onChange={(s) => {
                     setPickupTime(s!.value);
-                    setMenuOpenPickup(false);   // ✅ close after selection
-                    setMenuOpenReturn(true);    // ✅ open return after
+                    setMenuOpenPickup(false); // ✅ close after selection
+                    setMenuOpenReturn(true); // ✅ open return after
                   }}
                   onMenuOpen={() => {
                     closeDateRangePicker();
-                    setMenuOpenPickup(true);    // ✅ open when user clicks
+                    setMenuOpenPickup(true); // ✅ open when user clicks
                   }}
-                  openMenuOnFocus
-                  components={{ DropdownIndicator: () => null, MenuList: MenuListWithInitialScroll }}
+                  onMenuClose={() => setMenuOpenPickup(false)}
+                  components={{
+                    DropdownIndicator: () => null,
+                    MenuList: MenuListWithInitialScroll,
+                  }}
                   menuTargetScrollValue="12:00"
                   theme={(t) => ({
                     ...t,
                     colors: {
                       ...t.colors,
-                      primary: "#000000",   // selected state (no blue)
+                      primary: "#000000", // selected state (no blue)
                       primary25: "#f2f2f2", // hover state (light grey)
                     },
                   })}
-                  
                   styles={{
                     control: (p) => ({
                       ...p,
@@ -846,17 +861,18 @@ useEffect(() => {
                       // margin: "2px 6px",
                       cursor: "pointer",
                       backgroundColor: state.isSelected
-                        ? "#000000"                  // selected = black bg
+                        ? "#000000" // selected = black bg
                         : state.isFocused
-                        ? "#f2f2f2"                  // hover = light grey
-                        : "transparent",
+                          ? "#f2f2f2" // hover = light grey
+                          : "transparent",
                       color: state.isSelected ? "#ffffff" : "#111111",
                       ":active": {
-                        backgroundColor: state.isSelected ? "#000000" : "#e8e8e8",
+                        backgroundColor: state.isSelected
+                          ? "#000000"
+                          : "#e8e8e8",
                       },
                     }),
                   }}
-                  
                 />
               </div>
 
@@ -882,15 +898,18 @@ useEffect(() => {
                   }}
                   onMenuOpen={() => {
                     closeDateRangePicker();
-                    setMenuOpenReturn(true);                  // ✅ open when user clicks
+                    setMenuOpenReturn(true); // ✅ open when user clicks
                   }}
-                  components={{ DropdownIndicator: () => null, MenuList: MenuListWithInitialScroll }}
+                  components={{
+                    DropdownIndicator: () => null,
+                    MenuList: MenuListWithInitialScroll,
+                  }}
                   menuTargetScrollValue="12:00"
-                       theme={(t) => ({
+                  theme={(t) => ({
                     ...t,
                     colors: {
                       ...t.colors,
-                      primary: "#000000",   // selected state (no blue)
+                      primary: "#000000", // selected state (no blue)
                       primary25: "#f2f2f2", // hover state (light grey)
                     },
                   })}
@@ -915,20 +934,22 @@ useEffect(() => {
                       fontSize: "14px",
                     }),
                     indicatorSeparator: () => ({ display: "none" }),
-                     menuList: (p) => ({ ...p, padding: 6 }),
+                    menuList: (p) => ({ ...p, padding: 6 }),
                     option: (p, state) => ({
                       ...p,
                       borderRadius: 8,
                       // margin: "2px 6px",
                       cursor: "pointer",
                       backgroundColor: state.isSelected
-                        ? "#000000"                  // selected = black bg
+                        ? "#000000" // selected = black bg
                         : state.isFocused
-                        ? "#f2f2f2"                  // hover = light grey
-                        : "transparent",
+                          ? "#f2f2f2" // hover = light grey
+                          : "transparent",
                       color: state.isSelected ? "#ffffff" : "#111111",
                       ":active": {
-                        backgroundColor: state.isSelected ? "#000000" : "#e8e8e8",
+                        backgroundColor: state.isSelected
+                          ? "#000000"
+                          : "#e8e8e8",
                       },
                     }),
                   }}

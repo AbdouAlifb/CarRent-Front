@@ -11,7 +11,8 @@
     "returnDate": "Return Date",
     "pickupTime": "Pickup Time",
     "returnTime": "Return Time",
-    "addDates": "Add date",
+    "addDates": "Add Date",
+    "addTime": "Add Time",
     "clearAll": "Clear all",
      "next": "Next",
     "searchButton": "Search"
