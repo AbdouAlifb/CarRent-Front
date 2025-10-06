@@ -1380,19 +1380,34 @@
   align-items: center;
   padding-top: 8px;
 }
+/* Delivery row */
+.adv-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 13px;
+  line-height: 18px;          /* lock to checkbox height for perfect centering */
+  cursor: pointer;            /* whole row clickable */
+ user-select: none;
+}
+.adv-checkbox input {
+  margin: 10;                  /* kill default baseline offset */
+  width: 18px;
+  height: 18px;
+  accent-color: #111;         /* modern browsers; remove if you prefer default */
+  transform: translateY(0.5px); /* tiny optical tweak for cross-browser centering */
+  flex: 0 0 auto;
+}
+.adv-checkbox span {
+  display: inline-block;
+  line-height: 18px;          /* text aligns to the control’s box perfectly */
+}
+.adv-checkbox input:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
 
 /* Mobile modal context: make popover full width & flat */
 @media (max-width: 991px) {
   .advanced-popover { position: static; width: 100%; box-shadow: none; border-radius: 12px; }
-}
-.adv-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 1.2;
-}
-.adv-checkbox input {
-  width: 16px;
-  height: 16px;
 }

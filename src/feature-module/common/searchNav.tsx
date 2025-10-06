@@ -610,9 +610,16 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
                           setMenuOpenReturn(false); // (keep your flow) open Return time next if you like
                           setTimeout(() => returnSelectRef.current?.focus(), 0);
                         }}
-                        onMenuClose={() => setMenuOpenPickup(false)}
-                        menuIsOpen={menuOpenPickup}
-                        openMenuOnFocus
+ onMenuOpen={() => setMenuOpenPickup(true)}
+ onMenuClose={() => setMenuOpenPickup(false)}
+ onFocus={() => setMenuOpenPickup(true)}
+ onTouchStart={() => setMenuOpenPickup(true)}
+ menuIsOpen={menuOpenPickup}
+ openMenuOnFocus
+ closeMenuOnScroll={false}
+ menuPortalTarget={document.body}
+ menuPosition="fixed"
+
                         isSearchable={false}
                         className="mobile-time-select"
                         styles={{
@@ -626,6 +633,7 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
                             color: "#666",
                             fontSize: "14px",
                           }),
+                          menuPortal: (base) => ({ ...base, zIndex: 9999 }),
                         }}
                       />
                     </div>
@@ -706,9 +714,15 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
                           setReturnTime(s!.value);
                           setMenuOpenReturn(false); // close after selection
                         }}
-                        onMenuClose={() => setMenuOpenReturn(false)}
-                        menuIsOpen={menuOpenReturn}
-                        openMenuOnFocus
+onMenuOpen={() => setMenuOpenReturn(true)}
+ onMenuClose={() => setMenuOpenReturn(false)}
+ onFocus={() => setMenuOpenReturn(true)}
+ onTouchStart={() => setMenuOpenReturn(true)}
+ menuIsOpen={menuOpenReturn}
+ openMenuOnFocus
+ closeMenuOnScroll={false}
+ menuPortalTarget={document.body}
+ menuPosition="fixed"
                         isSearchable={false}
                         styles={{
                           control: (p) => ({
@@ -721,6 +735,7 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
                             color: "#666",
                             fontSize: "14px",
                           }),
+                          menuPortal: (base) => ({ ...base, zIndex: 9999 }),
                         }}
                         className="mobile-time-select"
                       />
@@ -1160,18 +1175,23 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
                 {advOpen && (
                   <div className="advanced-popover" role="dialog" aria-label="Options avancées">
                     {/* Seats */}
-                  <div className="adv-section">
-                      <div className="adv-title">Livraison</div>
-                      <label className="adv-checkbox">
-                        
-                        <span>Afficher uniquement les agences qui livrent </span>
-                        <input
-                          type="checkbox"
-                          checked={advDelivery}
-                          onChange={(e) => setAdvDelivery(e.target.checked)}
-                        />
-                      </label>
-                    </div>
+ <div className="adv-section">
+   <div className="adv-title">Livraison</div>
+    <label className="adv-checkbox" htmlFor="adv-delivery">
+      
+      <span>Afficher uniquement les agences qui livrent </span>
+
+        <input
+        id="adv-delivery"
+        type="checkbox"
+        checked={advDelivery}
+        style={{
+          marginLeft : 20 ,
+        }}
+        onChange={(e) => setAdvDelivery(e.target.checked)}
+      /> 
+    </label>
+  </div>
                     <div className="divider-line" />
                     <div className="adv-section">
                       <div className="adv-title">Sièges</div>
