@@ -12,6 +12,11 @@ import isSameDay from "date-fns/isSameDay";
 import isAfter from "date-fns/isAfter";
 import isBefore from "date-fns/isBefore";
 import type { SelectInstance } from "react-select";
+
+  type Transmission = "Manual" | "Automatic";
+  type Fuel = "Essence" | "Diesel" | "Hybride" | "Électrique";
+  const SEAT_OPTIONS = [2, 4, 5, 7, 9] as const;
+  const FUEL_OPTIONS: Fuel[] = ["Essence", "Diesel", "Hybride", "Électrique"];
 interface SearchNavProps {
   toggleSearchVisibility: () => void;
 }
@@ -61,6 +66,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
   const initialPickupTime = params.get("pickupTime") || "";
   const initialReturnTime = params.get("returnTime") || "";
 
+
   const [city, setCity] = useState(initialCity);
   const [date1, setDate1] = useState<Date | null>(initialDate1);
   const [date2, setDate2] = useState<Date | null>(initialDate2);
@@ -89,6 +95,51 @@ const SearchNav: React.FC<SearchNavProps> = () => {
 
   // menu open states
   const [menuOpenPickup, setMenuOpenPickup] = useState(false);
+const [focusedField, setFocusedField] = useState<string | null>(null);
+
+  const [advOpen, setAdvOpen] = useState(false);
+  const [advSeats, setAdvSeats] = useState<number | null>(null);
+  const [advTransmission, setAdvTransmission] = useState<Transmission | null>(null);
+  const [advFuel, setAdvFuel] = useState<Fuel[]>([]);
+  const [advDelivery, setAdvDelivery] = useState(false);
+  const advancedRef = useRef<HTMLDivElement>(null);
+
+ // Advanced URL params → initial values
+  const initialSeatsParam = params.get("seats");
+  const initialAdvSeats = initialSeatsParam ? Number(initialSeatsParam) : null;
+  const normalizeTransmission = (v: string | null): Transmission | null => {
+    if (!v) return null;
+    const s = v.toLowerCase();
+    if (s.startsWith("man")) return "Manual";
+    if (s.startsWith("auto")) return "Automatic";
+   return null;
+  };
+  const initialAdvTransmission = normalizeTransmission(params.get("transmission"));
+  // Map fuel tokens in URL → display chips (FR labels you use in UI)
+  const toASCII = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const FUEL_DISPLAY_MAP = new Map<string, Fuel>([
+    ["diesel","Diesel"],
+    ["essence","Essence"], ["petrol","Essence"], ["gasoline","Essence"],
+    ["hybrid","Hybride"], ["hybride","Hybride"],
+   ["electric","Électrique"], ["electrique","Électrique"], ["électrique","Électrique"],
+  ]);
+  const parseFuelDisplayList = (raw: string | null): Fuel[] => {
+    if (!raw) return [];
+    const out: Fuel[] = [];
+    raw.split(",").map(s => s.trim()).filter(Boolean).forEach(tok => {
+      const k = toASCII(tok).toLowerCase();
+      const mapped = FUEL_DISPLAY_MAP.get(k);
+    if (mapped && !out.includes(mapped)) out.push(mapped);
+    });
+    return out;
+  };
+ const initialAdvFuel = parseFuelDisplayList(params.get("fuelType"));
+  const initialAdvDelivery = (() => {
+    const q = params.get("delivery");
+    return !!(q && ["true","1","yes"].includes(q.toLowerCase()));
+  })();
+
+
 
   useEffect(() => {
     if (showMobileModal) document.body.style.overflow = "hidden";
@@ -121,6 +172,14 @@ const SearchNav: React.FC<SearchNavProps> = () => {
         !dateRangeRef.current.contains(event.target as Node)
       ) {
         setShowDateRangePicker(false);
+        setFocusedField(null);
+      }
+    if (
+        advancedRef.current &&
+        !advancedRef.current.contains(event.target as Node)
+      ) {
+        setAdvOpen(false);
+        setFocusedField(null);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -128,6 +187,12 @@ const SearchNav: React.FC<SearchNavProps> = () => {
   }, []);
   // ...
   // inside useEffect that adds OPEN_SEARCH_EVENT listener
+ useEffect(() => {
+    setAdvSeats(initialAdvSeats);
+    setAdvTransmission(initialAdvTransmission);
+    setAdvFuel(initialAdvFuel);
+   setAdvDelivery(initialAdvDelivery);
+  }, [location.search]);
   useEffect(() => {
     const onOpen = () => {
       const hasCity = !!city?.trim();
@@ -245,7 +310,10 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     if (date2) queryParams.append("returnDate", formatDateForAPI(date2));
     if (pickupTime) queryParams.append("pickupTime", pickupTime);
     if (returnTime) queryParams.append("returnTime", returnTime);
-
+    if (advSeats) queryParams.append("seats", String(advSeats));
+    if (advTransmission) queryParams.append("transmission", advTransmission);
+    if (advFuel.length) queryParams.append("fuelType", advFuel.join(","));
+    if (advDelivery) queryParams.append("delivery", "true");
     navigate(`/listings/listing-grid?${queryParams.toString()}`);
     setShowMobileModal(false);
   };
@@ -280,6 +348,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     setReturnTime("");
     setActiveField(null);
     setShowDateRangePicker(false);
+    clearAdvanced();
   };
 
   const getAvailableTimeOptions = (selectedDate: Date | null) => {
@@ -300,12 +369,32 @@ const SearchNav: React.FC<SearchNavProps> = () => {
     return timeOptions.filter((option) => option.value >= cutoffTime);
   };
 
-  const closeDateRangePicker = () => setShowDateRangePicker(false);
+  // const closeDateRangePicker = () => setShowDateRangePicker(false);
 
   const handleFieldClick = (fieldName: string) =>
     setActiveField(activeField === fieldName ? null : fieldName);
 
   const handleDateFieldClick = () => setShowDateRangePicker(true);
+
+ const closeDateRangePicker = () => {
+    setShowDateRangePicker(false);
+    setFocusedField(null);
+  };
+  const clearAdvanced = () => {
+    setAdvSeats(null);
+    setAdvTransmission(null);
+    setAdvFuel([]);
+    setAdvDelivery(false);
+  };
+
+  const renderAdvancedSummary = () => {
+    const parts: string[] = [];
+    if (advSeats) parts.push(`${advSeats} sièges`);
+    if (advTransmission) parts.push(advTransmission);
+    if (advFuel.length) parts.push(advFuel.join("+"));
+     if (advDelivery) parts.push("Livraison");
+    return parts.join(" · ");
+ };
 
   // Airbnb-like day cell for PrimeReact
   // dateTemplate
@@ -640,6 +729,92 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                 </div>
               )}
             </div>
+           {/* ADVANCED (optionnel) */}
+            <div
+              className={`mobile-field-container ${activeField === "advanced" ? "active" : ""}`}
+            >
+              <div
+               className="mobile-field-header"
+                onClick={() => handleFieldClick("advanced")}
+              >
+                <h3>Options (optionnel)</h3>
+                <div className="mobile-field-value">
+                 {renderAdvancedSummary() || "Optionnel"}
+                </div>
+              </div>
+
+             {activeField === "advanced" && (
+                <div className="mobile-field-content">
+                  <div className="adv-section">
+                    <div className="adv-title">Livraison</div>
+                    <label className="adv-checkbox">
+                     
+                      <span>Afficher uniquement les agences qui livrent</span>
+
+                       <input
+                        type="checkbox"
+                        checked={advDelivery}
+                        onChange={(e) => setAdvDelivery(e.target.checked)}
+                      />
+                    </label>
+                  </div>
+                  <div className="adv-section">
+                   <div className="adv-title">Sièges</div>
+                    <div className="chip-row">
+                    {SEAT_OPTIONS.map((n) => (
+                       <button
+                         key={n}
+                          type="button"
+                          className={`chip ${advSeats === n ? "selected" : ""}`}
+                          onClick={() => setAdvSeats(advSeats === n ? null : n)}
+                       >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+             </div>
+                <div className="divider-line" />
+                 <div className="adv-section">
+                    <div className="adv-title">Boîte</div>
+                    <div className="chip-row">
+                      {(["Manual", "Automatic"] as Transmission[]).map((t) => (
+                       <button
+                          key={t}
+                          type="button"
+                          className={`chip ${advTransmission === t ? "selected" : ""}`}
+                         onClick={() => setAdvTransmission(advTransmission === t ? null : t)}
+                        >
+                          {t}
+                        </button>
+                     ))}
+                    </div>
+                  </div>
+                <div className="divider-line" />
+                  <div className="adv-section">
+                    <div className="adv-title">Carburant</div>
+                      <div className="chip-row wrap">
+                          {FUEL_OPTIONS.map((f) => (
+                          <button
+                              key={f}
+                              type="button"
+                            className={`chip ${advFuel.includes(f) ? "selected" : ""}`}
+                              onClick={() =>
+                            setAdvFuel((prev) =>
+                                prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]
+                                )
+                              }
+                          >
+                            {f}
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  
+                    </div>
+           
+                    )}
+                    
+                  </div>
 
             <div className="mobile-search-footer">
               <button
@@ -666,9 +841,12 @@ const SearchNav: React.FC<SearchNavProps> = () => {
       <div className={`search-nav-container ${isScrolled ? "shrink" : ""}`}>
         <div className="search-nav-form">
           <form onSubmit={handleSubmit}>
-            <div className="search-fields-row">
+             <div className={`search-fields-row ${focusedField ? "has-focus" : ""}`}>
               {/* Where */}
-              <div className="search-field search-field-city" ref={searchRef}>
+            <div
+                className={`search-field search-field-city ${focusedField==="city" ? "is-focused" : ""}`}
+                ref={searchRef}
+              >
                 <label>{translations.search.where}</label>
                 <input
                   type="text"
@@ -687,7 +865,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     // }
                     setShowDateRangePicker(false);
                   }}
-                  onFocus={() => setShowSuggestions(true)}
+                    onFocus={() => { setShowSuggestions(true); setFocusedField("city"); }}
                   placeholder={translations.search.placeholder}
                 />
                 {showSuggestions && (
@@ -729,13 +907,18 @@ const SearchNav: React.FC<SearchNavProps> = () => {
               <div className="field-divider"></div>
 
               {/* Airbnb-like Date Range */}
-              <div className="search-field date-range-field" ref={dateRangeRef}>
+              {/* <div className="search-field date-range-field" ref={dateRangeRef}> */}
+              <div
+                className={`search-field date-range-field ${focusedField==="dates" ? "is-focused" : ""}`}
+                ref={dateRangeRef}
+              >
                 <label>{translations.search.when}</label>
                 <input
                   type="text"
                   ref={dateInputRef}
                   value={`${formatDisplayDate(date1)} - ${formatDisplayDate(date2)}`}
-                  onClick={handleDateFieldClick}
+                  // onClick={handleDateFieldClick}
+                  onClick={() => { handleDateFieldClick(); setFocusedField("dates"); }}
                   placeholder={`${translations.search.addDates} - ${translations.search.addDates}`}
                   readOnly
                   className="date-range-input"
@@ -773,7 +956,8 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                         type="button"
                         className="date-range-next"
                         onClick={() => {
-                          setShowDateRangePicker(false);
+                          // setShowDateRangePicker(false);
+                          closeDateRangePicker();
                           setMenuOpenPickup(true);
                           setTimeout(() => pickupSelectRef.current?.focus(), 0);
                         }}
@@ -798,7 +982,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
               <div className="field-divider"></div>
 
               {/* Pickup Time */}
-              <div className="search-field time-field">
+              <div className={`search-field time-field ${focusedField==="pickupTime" ? "is-focused" : ""}`}>
                 <label>{translations.search.pickupTime}</label>
                 <Select
                   options={getAvailableTimeOptions(date1)}
@@ -818,8 +1002,9 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                   onMenuOpen={() => {
                     closeDateRangePicker();
                     setMenuOpenPickup(true); // ✅ open when user clicks
+                     setFocusedField("pickupTime");
                   }}
-                  onMenuClose={() => setMenuOpenPickup(false)}
+                   onMenuClose={() => { setMenuOpenPickup(false); setFocusedField(null); }}
                   components={{
                     DropdownIndicator: () => null,
                     MenuList: MenuListWithInitialScroll,
@@ -879,7 +1064,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
               <div className="field-divider"></div>
 
               {/* Return Time */}
-              <div className="search-field time-field">
+              <div className={`search-field time-field ${focusedField==="returnTime" ? "is-focused" : ""}`}>
                 <label>{translations.search.returnTime}</label>
                 <Select
                   options={getAvailableTimeOptions(date2)}
@@ -899,6 +1084,7 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                   onMenuOpen={() => {
                     closeDateRangePicker();
                     setMenuOpenReturn(true); // ✅ open when user clicks
+                    setFocusedField("returnTime");
                   }}
                   components={{
                     DropdownIndicator: () => null,
@@ -954,6 +1140,105 @@ const SearchNav: React.FC<SearchNavProps> = () => {
                     }),
                   }}
                 />
+              </div>
+               <div className="field-divider"></div>
+
+              {/* Advanced (optionnel) */}
+            <div
+                className={`search-field advanced-field ${focusedField==="advanced" ? "is-focused" : ""}`}
+                ref={advancedRef}
+              >
+                <label>{translations.search?.advanced ?? "Options (optionnel)"}</label>
+                <input
+                  type="text"
+                  className="advanced-input"
+                  placeholder="Optionnel"
+                  value={renderAdvancedSummary()}
+                 onClick={() => { setAdvOpen((v) => !v); setFocusedField("advanced"); }}
+                 readOnly
+                />
+                {advOpen && (
+                  <div className="advanced-popover" role="dialog" aria-label="Options avancées">
+                    {/* Seats */}
+                  <div className="adv-section">
+                      <div className="adv-title">Livraison</div>
+                      <label className="adv-checkbox">
+                        
+                        <span>Afficher uniquement les agences qui livrent </span>
+                        <input
+                          type="checkbox"
+                          checked={advDelivery}
+                          onChange={(e) => setAdvDelivery(e.target.checked)}
+                        />
+                      </label>
+                    </div>
+                    <div className="divider-line" />
+                    <div className="adv-section">
+                      <div className="adv-title">Sièges</div>
+                      <div className="chip-row">
+                        {SEAT_OPTIONS.map((n) => (
+                          <button
+                           key={n}
+                            type="button"
+                            className={`chip ${advSeats === n ? "selected" : ""}`}
+                            onClick={() => setAdvSeats(advSeats === n ? null : n)}
+                         >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                   </div>
+                    <div className="divider-line" />
+
+                    {/* Transmission */}
+                    <div className="adv-section">
+                      <div className="adv-title">Boîte</div>
+                     <div className="chip-row">
+                        {(["Manual", "Automatic"] as Transmission[]).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            className={`chip ${advTransmission === t ? "selected" : ""}`}
+                            onClick={() => setAdvTransmission(advTransmission === t ? null : t)}
+                         >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="divider-line" />
+                    {/* Fuel */}
+                   <div className="adv-section">
+                      <div className="adv-title">Carburant</div>
+                      <div className="chip-row wrap">
+                        {FUEL_OPTIONS.map((f) => (
+                          <button
+                            key={f}
+                            type="button"
+                            className={`chip ${advFuel.includes(f) ? "selected" : ""}`}
+                           onClick={() =>
+                              setAdvFuel((prev) =>
+                                prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]
+                            )
+                            }
+                          >
+                            {f}
+                         </button>
+                        ))}
+                      </div>
+                    </div>
+                 
+
+                   <div className="adv-footer">
+                      <button type="button" className="clear-all-button" onClick={clearAdvanced}>
+                        Réinitialiser
+                     </button>
+                      <button type="button" className="btn btn-secondary" onClick={() => setAdvOpen(false)}>
+                      Appliquer
+                      </button>
+                    </div>
+                 </div>
+                )}
               </div>
 
               {/* Search */}
