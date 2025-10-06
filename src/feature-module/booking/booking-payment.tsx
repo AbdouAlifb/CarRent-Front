@@ -163,7 +163,7 @@ const BookingPayment = () => {
                           )}
                         </span>
                         <div className="care-more-info">
-                          <h5> {reservationData.car.brand} {reservationData.car.subBrand} {reservationData.car.registrationYear}</h5>
+                          <h5>{reservationData.car.brand} {reservationData.car.subBrand} {reservationData.car.registrationYear}</h5>
                           <p>{reservationData.car.location}</p>
                           <Link
                             to={`${routes.listingDetails}/${reservationData.car._id}`}
