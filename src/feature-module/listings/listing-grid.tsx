@@ -47,6 +47,10 @@ const ListingGrid: React.FC = () => {
   const returnDate = queryParams.get("returnDate");
   const pickupTime  = queryParams.get("pickupTime");  
   const returnTime  = queryParams.get("returnTime"); 
+  const seatsParam = queryParams.get("seats");
+  const transmissionParam = queryParams.get("transmission");
+  const fuelTypeParam = queryParams.get("fuelType");
+  const deliveryParam = queryParams.get("delivery");
   const [cars, setCars] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [, setWishlistCars] = useState<any[]>([]);
@@ -377,7 +381,8 @@ const breadcrumbJson = {
     carsPerPage,
     appliedFilters,
        sortBy,            // ← added
-   order  
+   order  ,
+   location.search
   ]);
 
   const fetchAvailableCars = async (
@@ -399,10 +404,10 @@ const breadcrumbJson = {
       if (returnDate) params.returnDate = returnDate;
       if (pickupTime) params.pickupTime = pickupTime;   
       if (returnTime) params.returnTime = returnTime;  
-      // const response = await axios.get(
-      //   `${BASE_URL}/api/client/available-cars`,
-      //   { params }
-      // );
+      if (seatsParam)        params.seats = Number(seatsParam);
+      if (transmissionParam) params.transmission = transmissionParam; // e.g., "Manual"
+      if (fuelTypeParam)     params.fuelType = fuelTypeParam;         // comma-separated
+      if (deliveryParam)     params.delivery = deliveryParam;         // "true"
        await loadCars(`/api/client/available-cars`, params);
     } catch (error) {
       toast.error("Error fetching available cars");

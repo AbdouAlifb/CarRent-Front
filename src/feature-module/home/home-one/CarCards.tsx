@@ -127,19 +127,9 @@ const bestDealIds = React.useMemo(() => {
           const hasBanner = hasDiscount || isBestDeal;
           return (
            <div key={car._id} className={`card ${hasBanner ? "has-deal" : ""}`} data-aos="fade-up">
-              {/* Header */}
-              {/* DEAL BANNER (only if discounted) */}
-              {/* {car.discountMeta?.pct ? (
-                <div className="card__deal-banner">
-                  <i className="bx bx-calendar" aria-hidden="true" />
-                  <span>
-                    {(car.discountMeta?.fromDays || 7)}+ {translations.home.CarCard.dealLabel}
-                  </span>
-                </div>
-              ) : null} */}
                {hasBanner && (
                   <div className={`card__deal-banner ${hasDiscount ? "is-discount" : "is-best"}`}>
-                    <i className={hasDiscount ? "bx bx-calendar" : "bx bxs-trophy"} aria-hidden="true" />
+                    {/* <i className={hasDiscount ? "bx bx-calendar" : "bx bxs-trophy"} aria-hidden="true" /> */}
                     <span>
                       {hasDiscount
                         ? `${car.discountMeta?.fromDays || 7}+ ${translations.home.CarCard.dealLabel}`

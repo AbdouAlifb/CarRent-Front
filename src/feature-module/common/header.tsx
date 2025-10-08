@@ -258,24 +258,10 @@ const Header = () => {
                     <li>
                       <Link className="dropdown-item" to="/user/user-profile/profile">
                                                <i className="fa-solid fa-user me-2"></i>
-Profile
+                                            Profile
                       </Link>
                     </li>
-                    {/* <li>
-                      <Link className="dropdown-item" to="/user/user-dashboard">
-                        <i className="fa-solid fa-tachometer-alt me-2"></i>{translations.nav.dashboard}
-                      </Link>
-                    </li> */}
-                    {/* <li>
-                      <Link className="dropdown-item" to="/user/user-reviews">
-                        <i className="fa-solid fa-star me-2"></i>{translations.nav.reviews}
-                      </Link>
-                    </li> */}
-                    {/* <li>
-                      <Link className="dropdown-item" to="/user/user-messages">
-                        <i className="fa-solid fa-envelope me-2"></i>{translations.nav.messages}
-                      </Link>
-                    </li> */}
+             
                     <li><hr className="dropdown-divider" /></li>
                     <li>
                       <button className="dropdown-item" onClick={handleLogout}>
@@ -285,6 +271,7 @@ Profile
                   </ul>
                 </li>
               ) : (
+                 !isScrolled && (
                 <>
                   <li className="nav-item me-2">
                     <Link className="btn btn-primary" to={routes.login}>
@@ -299,6 +286,7 @@ Profile
                     </Link>
                   </li>
                 </>
+                 )
               )}
             </ul>
 
