@@ -3,6 +3,7 @@ import { Calendar } from "primereact/calendar";
 import { PrimeReactProvider } from "primereact/api";
 import "../../../style/scss/components/EditProfileModal.scss";
 import { useLanguage } from "../../../core/context/LanguageContext";
+import BASE_URL from "../../../config";
 
 interface Client {
   _id: string;
@@ -59,7 +60,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
           setPreviewUrl(client.profilePicture);
         } else {
           const apiUrl =
-            process.env.REACT_APP_API_URL || "http://localhost:5001";
+             BASE_URL;
           setPreviewUrl(
             `${apiUrl}/uploads/profile-pictures/${client.profilePicture}`
           );
@@ -154,7 +155,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
     try {
       const token = localStorage.getItem("jwt_token");
-      const apiUrl = process.env.REACT_APP_API_URL || "http://localhost:5001";
+      const apiUrl = BASE_URL;
 
       const formDataToSend = new FormData();
 

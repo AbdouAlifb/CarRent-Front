@@ -310,7 +310,7 @@ const Profile = () => {
       const token = localStorage.getItem("jwt_token");
       if (!token) throw new Error("No authentication token found");
 
-      const apiUrl = process.env.REACT_APP_API_URL || "http://localhost:5001";
+      const apiUrl = BASE_URL;
       const url = `${apiUrl}/api/stats/client/dashboard`;
 
       const response = await fetch(url, {
@@ -360,8 +360,10 @@ const Profile = () => {
   if (profilePicture.startsWith('http')) {
     return profilePicture;
   }
-  const apiUrl = process.env.REACT_APP_API_URL || "http://localhost:5001";
+  const apiUrl = BASE_URL;
+  
   return `${apiUrl}/uploads/profile-pictures/${profilePicture}`;
+
 };
 
 
