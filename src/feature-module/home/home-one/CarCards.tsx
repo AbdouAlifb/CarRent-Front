@@ -25,6 +25,7 @@ interface Car {
   deposit?: number;
    pricePerDayDiscounted?: number;
   discountMeta?: { pct: number; type?: string; fromDays?: number; basePricePerDay?: number };
+  deliveryEnabled?: boolean;
 }
 
 interface CarCardsProps {
@@ -239,6 +240,12 @@ const bestDealIds = React.useMemo(() => {
                 </div>
               </div>
 
+{car.deliveryEnabled && (
+  <div className="delivery-badge">
+    <i className="bx bx-package" aria-hidden="true" />
+    <span>{translations.home.CarCard.freeDelivery || "Free Delivery"}</span>
+  </div>
+)}
             
             </div>
             );
@@ -435,6 +442,24 @@ justify-content:center; }     /* red */
   .price-inline .unit{ font-size: 10px; }
   .price-new{ font-size: 16px; }        /* tighten a bit */
   .price-old{ font-size: 11px; }
+}
+  .delivery-badge{
+  display: flex;
+  align-items: center;
+  justify-content: center; 
+  gap: 6px;
+  padding: 4px 10px;
+  margin: 10px auto 0;   
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #065f46;
+  width: fit-content;
+}
+.delivery-badge .bx{
+  font-size: 14px;
 }
 `}</style>
 
