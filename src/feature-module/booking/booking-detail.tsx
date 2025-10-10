@@ -24,7 +24,10 @@ const BookingDetail = () => {
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("cash"); // 'card' or 'cash'
   const [isSubmitting, setIsSubmitting] = useState(false);
-  console.log("client data ", client);
+  const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
+const [deliveryLocation, setDeliveryLocation] = useState("");
+
+console.log("client data ", client);
   // const navigate = useNavigate();
   // ADD near other useState:
   const [errors, setErrors] = useState<{
@@ -34,9 +37,63 @@ const BookingDetail = () => {
     country?: string;
     phoneNumber?: string;
     termsAccepted?: string;
+    deliveryLocation?: string;
   }>({});
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  // Fetch deliveryPrice
+useEffect(() => {
+  const fetchDeliveryPrice = async () => {
+    if (!reservationData.car?.agencyId || !reservationData.startDate || !reservationData.returnDate) {
+      return;
+    }
+
+    try {
+      const { data } = await axios.get(`${BASE_URL}/api/agencies/${reservationData.car.agencyId}`);
+      const price = Number(data.deliveryPrice) || 0;
+      const enabled = data.deliveryEnabled === true || data.deliveryEnabled === "true";
+      
+      if (enabled) {
+        setDeliveryFee(price);
+      } else {
+        setDeliveryFee(null); 
+      }
+      
+      // Calculate total price based on current rental type
+      const days = Math.ceil(
+        (reservationData.returnDate.getTime() - reservationData.startDate.getTime()) / (1000 * 60 * 60 * 24)
+      );
+      const basePrice = reservationData.car.pricePerDay * days;
+      
+      if (reservationData.rentalType === "delivery" && enabled) {
+        setReservationData(prev => ({
+          ...prev,
+          totalPrice: basePrice + price
+        }));
+      } else {
+        setReservationData(prev => ({
+          ...prev,
+          totalPrice: basePrice
+        }));
+      }
+    } catch (err) {
+      console.error("Failed to fetch delivery price:", err);
+      setDeliveryFee(null);
+    }
+  };
+
+  fetchDeliveryPrice();
+}, [reservationData.car?.agencyId, reservationData.startDate, reservationData.returnDate]);
+
+console.log("🚗 Car deliveryEnabled check:", {
+  deliveryEnabled: reservationData.car?.deliveryEnabled,
+  type: typeof reservationData.car?.deliveryEnabled,
+  freeDelivery: reservationData.car?.freeDelivery,
+  agencyId: reservationData.car?.agencyId,
+  fullCar: reservationData.car,
+  price : reservationData.car.deliveryFee
+});
 
   // ADD utils:
   const digitsOnly = (s: string) => (s || "").replace(/\D/g, "");
@@ -143,7 +200,7 @@ const BookingDetail = () => {
 
   const validateFields = () => {
     const errs: typeof errors = {};
-    const { firstName, lastName, email, country, termsAccepted } =
+    const { firstName, lastName, email, country, termsAccepted, rentalType  } =
       reservationData;
 
     if (!firstName) errs.firstName = "Required";
@@ -160,6 +217,10 @@ const BookingDetail = () => {
       errs.phoneNumber = translations.bookingDetails.validationMessages.phoneRequired;
     }
 
+    if (rentalType === "delivery" && !deliveryLocation.trim()) {
+    errs.deliveryLocation = translations.bookingDetails.validationMessages.deliveryAddressRequired || "Delivery address is required";
+  }
+
     if (!termsAccepted) errs.termsAccepted = "Required";
 
     setErrors(errs);
@@ -174,6 +235,8 @@ const BookingDetail = () => {
         country: translations.bookingDetails.validationMessages.countryRequired,
         phoneNumber:translations.bookingDetails.validationMessages.phoneRequired,
         termsAccepted: translations.bookingDetails.validationMessages.termsRequired,
+        deliveryLocation: translations.bookingDetails.validationMessages.deliveryAddressRequired || "Delivery address required",
+
       };
       toast.error(map[first] || translations.bookingDetails.validationMessages.fixErrors);
       return false;
@@ -283,7 +346,11 @@ const BookingDetail = () => {
     fd.append("startDate", data.startDate.toISOString());
     fd.append("returnDate", data.returnDate.toISOString());
     fd.append("totalPrice", String(data.totalPrice));
-    fd.append("deliveryLocation", data.deliveryLocation || "");
+    // fd.append("deliveryLocation", data.deliveryLocation || "");
+    if (data.rentalType === "delivery" && deliveryLocation) {
+    fd.append("deliveryLocation", deliveryLocation);
+    fd.append("deliveryFee", String(deliveryFee));
+  }
     fd.append("returnLocation", data.returnLocation || "");
     fd.append("pickupTime", data.pickupTime || "");
     fd.append("returnTime", data.returnTime || "");
@@ -463,6 +530,41 @@ const BookingDetail = () => {
 
                       <div className="booking-vehicle-rates">
                         <ul>
+                          <li>
+  <h6>{translations.bookingDetails.carDetails.carRental || "Car Rental"}</h6>
+  <h5>
+    {reservationData.rentalType === "delivery" && deliveryFee > 0
+      ? (reservationData.totalPrice - deliveryFee).toFixed(2)
+      : reservationData.totalPrice.toFixed(2)
+    } MAD
+  </h5>
+</li>
+    
+    {/* Show delivery fee if applicable */}
+    {reservationData.rentalType === "delivery" && deliveryFee > 0 && (
+      <li>
+        <h6>{translations.bookingDetails.carDetails.deliveryFee || "Delivery Fee"}</h6>
+        <h5>{deliveryFee.toFixed(2)} MAD</h5>
+      </li>
+    )}
+    
+    {/* Show free delivery badge if delivery is selected but fee is 0 */}
+    {reservationData.rentalType === "delivery" && deliveryFee === 0 && (
+      <li>
+        <h6>{translations.bookingDetails.carDetails.deliveryFee || "Delivery Fee"}</h6>
+        <h5>
+          <span 
+            style={{
+              color: "#176539",
+              fontWeight: 600,
+              fontSize: 14
+            }}
+          >
+            {translations.bookingDetails.carDetails.freeDelivery || "FREE"}
+          </span>
+        </h5>
+      </li>
+    )}
                           <li className="total-rate">
                             <h6>
                               {translations.bookingDetails.carDetails.subtotal}
@@ -978,6 +1080,144 @@ const BookingDetail = () => {
                       </div>
                     </div>
 
+                    {/* Rental Type & Delivery section */}
+{(deliveryFee !== null) && (
+  <div className="booking-information-card">
+    <div className="booking-info-head">
+      <div className="d-flex align-items-center">
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 32,
+            height: 32,
+            borderRadius: 6,
+            backgroundColor: "#176539",
+            color: "#fff",
+          }}
+        >
+          <i className="bx bx-car" />
+        </span>
+        <h5>{translations.bookingDetails.rentalType?.title || "Rental Type"}</h5>
+      </div>
+    </div>
+    <div className="booking-info-body">
+      <div className="row">
+        <div className="col-12">
+          <div className="rental-type-options">
+            <label className="rental-option-card" style={{borderRadius:"20px"}}>
+              <input
+                type="radio"
+                name="rentalType"
+                value="self-pickup"
+                checked={reservationData.rentalType === "self-pickup"}
+                onChange={() => {
+                  setReservationData(prev => {
+                    const days = Math.ceil(
+                      (prev.returnDate.getTime() - prev.startDate.getTime()) / (1000 * 60 * 60 * 24)
+                    );
+                    return {
+                      ...prev,
+                      rentalType: "self-pickup",
+                      totalPrice: prev.car.pricePerDay * days
+                    };
+                  });
+                  setDeliveryLocation("");
+                }}
+              />
+              <div className="option-content">
+                <i className="bx bx-store" />
+                <div style={{fontSize:"14px"}}>
+                  <h6>{translations.bookingDetails.rentalType?.selfPickup || "Self Pickup"}</h6>
+                  <p>{translations.bookingDetails.rentalType?.selfPickupDesc || "Pick up the car from agency location"}</p>
+                </div>
+              </div>
+            </label>
+
+            <label className="rental-option-card" style={{borderRadius:"20px"}}>
+              <input
+                type="radio"
+                name="rentalType"
+                value="delivery"
+                checked={reservationData.rentalType === "delivery"}
+                onChange={() => {
+                  setReservationData(prev => {
+                    const days = Math.ceil(
+                      (prev.returnDate.getTime() - prev.startDate.getTime()) / (1000 * 60 * 60 * 24)
+                    );
+                    const basePrice = prev.car.pricePerDay * days;
+                    return {
+                      ...prev,
+                      rentalType: "delivery",
+                      totalPrice: basePrice + deliveryFee
+                    };
+                  });
+                }}
+              />
+              <div className="option-content">
+                <i className="bx bx-map-pin" />
+                <div style={{fontSize:"14px"}}>
+                  <h6>
+                    {translations.bookingDetails.rentalType?.delivery || "Delivery"}
+                  </h6>
+                  <p>{translations.bookingDetails.rentalType?.deliveryDesc || "We deliver the car to your location"}</p>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          {/* Delivery Location Input - only if delivery is selected */}
+          {reservationData.rentalType === "delivery" && (
+            <div className="mt-3">
+              <label className="form-label">
+                {translations.bookingDetails.delivery?.address || "Delivery Address"}
+                <span className="text-danger"> *</span>
+              </label>
+              <input
+                type="text"
+                className={`form-control ${touched.deliveryLocation && errors.deliveryLocation ? "is-invalid" : ""}`}
+                placeholder={translations.bookingDetails.placeholders?.addressPlaceholder || "Enter delivery address"}
+                value={deliveryLocation}
+                onChange={(e) => setDeliveryLocation(e.target.value)}
+                onBlur={() => setTouched(t => ({ ...t, deliveryLocation: true }))}
+              />
+              {touched.deliveryLocation && errors.deliveryLocation && (
+                <div className="invalid-feedback d-block">
+                  {errors.deliveryLocation}
+                </div>
+              )}
+              
+              {/* City limitation notice */}
+              <div 
+                className="alert mt-2 mb-0" 
+                style={{
+                  backgroundColor: "#f0f7f3",
+                  border: "1px solid #c6e7d4",
+                  borderRadius: 8,
+                  padding: "12px 16px"
+                }}
+              >
+                <div className="d-flex align-items-start">
+                  <i className="bx bx-info-circle me-2" style={{ fontSize: 18, color: "#176539", marginTop: 2 }} />
+                  <div style={{ fontSize: 14 }}>
+                    <strong style={{ color: "#176539" }}>
+                      {translations.bookingDetails.delivery?.cityLimitNotice || "Delivery Zone"}
+                    </strong>
+                    <p className="mb-0" style={{ marginTop: 2 }}>
+                      {translations.bookingDetails.delivery?.cityLimit || "Delivery is limited to"}: <strong>{reservationData.car.city}</strong>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
                     {/* Payment Type Selection */}
                     <div className="booking-information-card">
                       <div className="booking-info-head justify-content-between">
@@ -1470,8 +1710,70 @@ const BookingDetail = () => {
        }
         @keyframes wheelSpin { to { transform: rotate(360deg); } }
       `}</style>
+      
     </div>
   )}
+
+  <style>{`
+  .rental-type-options {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  
+  .rental-option-card {
+    flex: 1;
+    border: 1px solid #e6e6e6;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  
+  .rental-option-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+  }
+  
+  .rental-option-card input[type="radio"]:checked + .option-content {
+    border-color: #176539;
+  }
+  
+  .rental-option-card:has(input:checked) {
+    border-color: #176539;
+    background-color: #f0f7f3;
+  }
+  
+  .option-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .option-content i {
+    fontSize: 24px;
+    color: #176539;
+    marginTop: 4px;
+  }
+  
+  .option-content h6 {
+    margin: 0;
+    fontWeight: 600;
+    fontSize: 16px;
+  }
+  
+  .option-content p {
+    margin: 4px 0 0;
+    fontSize: 13px;
+    color: #666;
+  }
+  
+  @media (max-width: 768px) {
+    .rental-type-options {
+      flex-direction: column;
+    }
+  }
+`}</style>
  
     </div>
   );

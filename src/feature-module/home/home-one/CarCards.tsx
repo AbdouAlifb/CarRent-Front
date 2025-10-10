@@ -26,6 +26,7 @@ interface Car {
    pricePerDayDiscounted?: number;
   discountMeta?: { pct: number; type?: string; fromDays?: number; basePricePerDay?: number };
   deliveryEnabled?: boolean;
+  freeDelivery : boolean;
 }
 
 interface CarCardsProps {
@@ -35,6 +36,7 @@ interface CarCardsProps {
   onWishlistClick: (carId: string) => void;
 }
 export const CarCardsSkeleton: React.FC<{ count?: number }> = ({ count = 8 }) => {
+  
   return (
     <section className="car-cards-section">
       <div className="container">
@@ -70,6 +72,16 @@ const CarCards: React.FC<CarCardsProps> = ({
   onWishlistClick,
 }) => {
     const { translations } = useLanguage();
+
+    console.log('=== ALL CARS DELIVERY STATUS ===');
+    cars.forEach(car => {
+      console.log(`Car ${car._id} - Brand: ${car.brand} ${car.subBrand}`, {
+        freeDelivery : car.freeDelivery,
+        deliveryEnabled: car.deliveryEnabled,
+        type: typeof car.deliveryEnabled,
+        agencyId: car.agencyId
+      });
+    });
     // show integer MAD (trim decimals without rounding up visual noise)
 const fmtMAD = (n: number) =>
   Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
@@ -240,12 +252,13 @@ const bestDealIds = React.useMemo(() => {
                 </div>
               </div>
 
-{car.deliveryEnabled && (
+{car.freeDelivery && (
   <div className="delivery-badge">
     <i className="bx bx-package" aria-hidden="true" />
     <span>{translations.home.CarCard.freeDelivery || "Free Delivery"}</span>
   </div>
 )}
+
             
             </div>
             );

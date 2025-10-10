@@ -687,8 +687,18 @@
       "title": "Détails de la Voiture",
       "noImage": "Aucune Image",
       "viewCarDetails": "Voir Détails de la Voiture",
-      "subtotal": "Sous-total"
+      "carRental": "Location de voiture",
+    "deliveryFee": "Frais de livraison",
+    "freeDelivery": "GRATUIT",
+    "subtotal": "Total"
     },
+    "rentalType": {
+  "title": "Type de Location",
+  "delivery": "Livraison",
+  "deliveryDesc": "Nous livrons la voiture à l'adresse",
+  "selfPickup": "Récupération",
+  "selfPickupDesc": "Récupérez la voiture à l'agence"
+},
     "locationTimeCard": {
       "title": "Lieu et Heure",
       "edit": "Modifier",
@@ -716,6 +726,14 @@
       "privacyConsent": "Oui, je donne mon consentement pour recevoir des informations et des offres personnalisées de",
       "viewPrivacyPolicy": "Voir notre"
     },
+    "delivery": {
+    "title": "Informations de livraison",
+    "cityLimitNotice": "Zone de livraison",
+    "cityLimit": "La livraison est limitée à",
+    "address": "Adresse de livraison",
+    "addressPlaceholder": "Entrez l'adresse complète de livraison",
+    "addressHelper": "Incluez le nom de la rue, le numéro du bâtiment et tout point de repère utile"
+  },
     "paymentType": {
       "title": "Sélectionner le type de paiement",
       "creditCard": "Carte de crédit ou de débit",
@@ -744,7 +762,9 @@
       "enterName": "Entrez le Prénom",
       "enterLastName": "Entrez le nom de famille",
       "enterEmail": "vous@exemple.com",
-      "selectCountry": "Sélectionner un Pays"
+      "selectCountry": "Sélectionner un Pays",
+      "addressPlaceholder": "Entrez l'adresse complète de livraison"
+
     },
     "validationMessages": {
       "required": "Obligatoire",
@@ -760,7 +780,9 @@
     "toastMessages": {
       "bookingConfirmed": "Réservation confirmée ! Payez en espèces à la livraison.",
       "reservationFailed": "Échec de la création de la réservation",
-      "carNotAvailable": "Cette voiture n'est pas disponible pour les dates sélectionnées. Veuillez choisir une autre période."
+      "carNotAvailable": "Cette voiture n'est pas disponible pour les dates sélectionnées. Veuillez choisir une autre période.",
+      "deliveryAddressRequired": "L'adresse de livraison est obligatoire"
+
     },
     "countries": {
       "morocco": "Maroc",
