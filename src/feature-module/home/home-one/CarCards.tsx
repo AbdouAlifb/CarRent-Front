@@ -133,136 +133,120 @@ const bestDealIds = React.useMemo(() => {
     <section className="car-cards-section">
       <div className="container">
         <div className="car-cards-grid">
-          {cars.map((car) => {
-           
-           const hasDiscount = !!car.discountMeta?.pct && car.pricePerDayDiscounted != null;
-          const isBestDeal = !hasDiscount && bestDealIds.has(car._id); // suppress if discounted
-          const hasBanner = hasDiscount || isBestDeal;
-          return (
-           <div key={car._id} className={`card ${hasBanner ? "has-deal" : ""}`} data-aos="fade-up">
-               {hasBanner && (
-                  <div className={`card__deal-banner ${hasDiscount ? "is-discount" : "is-best"}`}>
-                    {/* <i className={hasDiscount ? "bx bx-calendar" : "bx bxs-trophy"} aria-hidden="true" /> */}
-                    <span>
-                      {hasDiscount
-                        ? `${car.discountMeta?.fromDays || 7}+ ${translations.home.CarCard.dealLabel}`
-                        : translations.home.CarCard.bestDeal}
-                    </span>
-                  </div>
-                )}
+    {cars.map((car) => {
+  const hasDiscount = !!car.discountMeta?.pct && car.pricePerDayDiscounted != null;
+  const isBestDeal = !hasDiscount && bestDealIds.has(car._id);
+  const hasBanner = hasDiscount || isBestDeal;
 
-              <div className="card__header">
-                <div className="card__brand-info">
-                  <h3 className="card__brand">{car.brand}</h3>
-                  <p className="card__category">{car.subBrand} {car.registrationYear}</p>
-                </div>
-                {/* Wishlist moved into header so it aligns with brand line */}
-                <button
-                  className={`card__wishlist-btn ${wishlist.includes(car._id) ? "selected" : ""}`}
-                  onClick={() => onWishlistClick(car._id)}
-                  title={wishlist.includes(car._id) ? "Remove from wishlist" : "Add to wishlist"}
-                  aria-label="wishlist"
-                >
-                  <i className={`fas fa-heart ${wishlist.includes(car._id) ? "filled" : ""}`} />
-                </button>
-              </div>
+  return (
+    <div key={car._id} className="card-item" data-aos="fade-up">
+      <div className={`card ${hasBanner ? "has-deal" : ""}`}>
+        {hasBanner && (
+          <div className={`card__deal-banner ${hasDiscount ? "is-discount" : "is-best"}`}>
+            <span>
+              {hasDiscount
+                ? `${car.discountMeta?.fromDays || 7}+ ${translations.home.CarCard.dealLabel}`
+                : translations.home.CarCard.bestDeal}
+            </span>
+          </div>
+        )}
 
-              {/* Image */}
-              <div className="card__image-container">
-                <Link to={`${routes.listingDetails}/${car._id}${search}`}
-                // onClick={handleCardClick}
-                >
-                  <ImageWithBasePath
-                    src={
-                      car.images && car.images.length > 0
-                        ? `${BASE_URL}/api${car.images[0]}`
-                        : "assets/img/cars/voiture_3.jpg"
-                    }
-                    className="carimage"
-                    alt={car.name}
-                  />
-                </Link>
-              </div>
+        <div className="card__header">
+          <div className="card__brand-info">
+            <h3 className="card__brand">{car.brand}</h3>
+            <p className="card__category">{car.subBrand} {car.registrationYear}</p>
+          </div>
+          <button
+            className={`card__wishlist-btn ${wishlist.includes(car._id) ? "selected" : ""}`}
+            onClick={() => onWishlistClick(car._id)}
+            title={wishlist.includes(car._id) ? "Remove from wishlist" : "Add to wishlist"}
+            aria-label="wishlist"
+          >
+            <i className={`fas fa-heart ${wishlist.includes(car._id) ? "filled" : ""}`} />
+          </button>
+        </div>
 
-                <div className="card__pricing-v2">
-                {car.pricePerDayDiscounted ? (
-                  <div className="price-panel">
-                    {/* <div className="panel-top">*/}
-                      {/* keep top-right empty for balance; add min-days later if you want */}
-                    {/* </div> */}
+        <div className="card__image-container">
+          <Link to={`${routes.listingDetails}/${car._id}${search}`}>
+            <ImageWithBasePath
+              src={
+                car.images && car.images.length > 0
+                  ? `${BASE_URL}/api${car.images[0]}`
+                  : "assets/img/cars/voiture_3.jpg"
+              }
+              className="carimage"
+              alt={car.name}
+            />
+          </Link>
+        </div>
 
-                  <div className="card__pricing-v2 compact">
-                    <div className="price-inline">
-                      <span className="price-new">
-                        {fmtMAD(car.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
-                      </span>
-
-                      {car.discountMeta?.pct ? (
-                        <>
-                          <span className="price-old">{fmtMAD(car.discountMeta.basePricePerDay ?? car.pricePerDay)}</span>
-                          <span className="pct">-{car.discountMeta.pct}%</span>
-                        </>
-                      ) : null}
-                    </div>
-
-                    {/* optional microcopy on the right; keep or drop */}
-                    {/* {car.discountMeta?.minDays ? (
-                      <div className="price-hint">Min. {car.discountMeta.minDays} {translations.home.CarCard.day}s</div>
-                    ) : null} */}
-                  </div>
-
-                  </div>
-                ) : (
-                  <div className="price-row-flat">
-                    <span className="price-new">{fmtMAD(car.pricePerDay)}</span>
-                    <span className="price-currency">MAD</span>
-                    <span className="price-period">/{translations.home.CarCard.day}</span>
-                  </div>
-                )}
-              </div>
-
-
-                <p style={{ fontSize: '0.80rem', marginLeft: "3px" }}>
-                {translations.home.CarCard.Deposit} : {car.deposit} Mad</p>
-
-              {/* Specifications */}
-              <div className="card__specs">
-                <div className="card__spec">
-                  <i className="bx bx-user"></i>
-                  <span>{car.seats}</span>
-                </div>
-                <div className="card__spec">
-                  <img
-                    src="/assets/img/icons/car-parts-01.svg"
-                    alt="Transmission"
-                  />
-                  <span>{car.transmission === "Manual" ? "M" : "A"}</span>
-                </div>
-                <div className="card__spec">
-                  <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
-                  <span>
-                    {car.fuelType === "Gasoline"
-                      ? "P"
-                      : car.fuelType === "Diesel"
-                        ? "D"
-                        : car.fuelType === "Hybrid"
-                          ? "H"
-                          : "E"}
+        <div className="card__pricing-v2">
+          {car.pricePerDayDiscounted ? (
+            <div className="price-panel">
+              <div className="card__pricing-v2 compact">
+                <div className="price-inline">
+                  <span className="price-new">
+                    {fmtMAD(car.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
                   </span>
+                  {car.discountMeta?.pct ? (
+                    <>
+                      <span className="price-old">{fmtMAD(car.discountMeta.basePricePerDay ?? car.pricePerDay)}</span>
+                      <span className="pct">-{car.discountMeta.pct}%</span>
+                    </>
+                  ) : null}
                 </div>
               </div>
-
-{car.freeDelivery && (
-  <div className="delivery-badge">
-    <i className="bx bx-package" aria-hidden="true" />
-    <span>{translations.home.CarCard.freeDelivery || "Free Delivery"}</span>
-  </div>
-)}
-
-            
             </div>
-            );
-        })}
+          ) : (
+            <div className="price-row-flat">
+              <span className="price-new">{fmtMAD(car.pricePerDay)}</span>
+              <span className="price-currency">MAD</span>
+              <span className="price-period">/{translations.home.CarCard.day}</span>
+            </div>
+          )}
+        </div>
+
+        <p style={{ fontSize: '0.80rem', marginLeft: "3px" }}>
+          {translations.home.CarCard.Deposit} : {car.deposit} Mad
+        </p>
+
+        <div className="card__specs">
+          <div className="card__spec">
+            <i className="bx bx-user"></i>
+            <span>{car.seats}</span>
+          </div>
+          <div className="card__spec">
+            <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
+            <span>{car.transmission === "Manual" ? "M" : "A"}</span>
+          </div>
+          <div className="card__spec">
+            <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
+            <span>
+              {car.fuelType === "Gasoline" ? "P" :
+               car.fuelType === "Diesel"   ? "D" :
+               car.fuelType === "Hybrid"   ? "H" : "E"}
+            </span>
+          </div>
+        </div>
+
+        {/* REMOVED: old in-card delivery-badge */}
+      </div>
+
+      {/* NEW: delivery status UNDER the card */}
+            {(car.freeDelivery || car.deliveryEnabled) && (
+              <div className={`delivery-row ${car.freeDelivery ? "is-free" : "is-available"}`}>
+                <i className="bx bx-package" aria-hidden="true" />
+                <span>
+                  {car.freeDelivery
+                    ? (translations.home.CarCard.freeDelivery || " Free Delivery")
+                    : (translations.home.CarCard.deliveryAvailable || " Delivery available")}
+                </span>
+              </div>
+            )}
+          </div>
+        );
+      })}
+
         </div>
       </div>
 <style>{`
@@ -311,6 +295,34 @@ justify-content:center; }     /* red */
 /* Brand typography keeps same styles as you had */
 .card__brand{ margin:0; font-size:16px; font-weight:700; line-height:1.2; }
 .card__category{ margin:2px 0 0; font-size:12px; color:#6b7280; }
+
+/* one grid item containing the card and the row underneath */
+.card-item{
+  display: flex;
+  flex-direction: column;
+}
+
+/* delivery line shown under the card */
+.delivery-row{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+ margin-Top  :  -20px ; 
+  font-size: 12px;
+  font-weight: 600;
+  color: #065f46;
+}
+
+
+.delivery-row.is-available{
+  background: #f9fafb;
+  border-color: #e5e7eb;
+  color: #374151;
+}
+
+.delivery-row .bx{
+  font-size: 14px;
+}
 
 /* Mobile tighten */
 @media (max-width:480px){

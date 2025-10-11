@@ -670,6 +670,8 @@
         "pOne": "Aucune voiture disponible pour les critères sélectionnés.",
         "pTwo": "Veuillez ajuster vos paramètres de recherche."
       },
+        "freeDelivery":" Livraison Gratuite",
+
       "bestDeal": "Meilleure offre",
        "discount": {
       "badgeWeekly": "-{{pct}}% dès 7 jours",
