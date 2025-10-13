@@ -853,9 +853,16 @@
   },
 
   "listingDetails": {
-    "NoImages": "No Images Available",
+    "NoImages":"Aucune image disponible",
      "title": {
       "in": "À"
+    },
+    "agencyDuration": {
+      "lessThanMonth": "Moins d'un mois sur Cardnd",
+      "month": "mois",
+      "months": "mois",
+      "year": "an",
+      "years": "ans"
     },
      "pricing": {
     "longStay": "Réduction longue durée appliquée"

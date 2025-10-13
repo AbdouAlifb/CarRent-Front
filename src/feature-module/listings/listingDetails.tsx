@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState ,useMemo} from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 // import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { Link } from "react-router-dom";
 import { Calendar } from "primereact/calendar";
@@ -33,7 +33,7 @@ import JsonLd from "../../seo/JsonLd";
 import LeftIcon from "../../assets/imgs/icons/left.png";
 import RightIcon from "../../assets/imgs/icons/right.png";
 import CardndLogoBlack from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
-import { toast} from "react-toastify";
+import { toast } from "react-toastify";
 import { useAuth } from "../../core/context/AuthContext";
 import AuthGate from "./AuthGate";
 import isValid from "date-fns/isValid";
@@ -42,8 +42,68 @@ import AvailableCarsModal from "../common/AvailableCarsModal";
 import MapMini from "../../core/maps/MapMini";
 import { getZoneGeo } from "../../core/maps/cityZonesGeo";
 
-
 type LabelMap = Record<string, string>;
+
+interface Agency {
+  createdAt: string;
+  city?: string;
+  zone?: string;
+  managerName?: string;
+  managerAvatar?: string;
+   stats?: {
+    confirmationRate?: number;
+    avgConfirmMinutes?: number;
+  };
+}
+
+interface Car {
+  _id: string;
+  brand: string;
+  subBrand: string;
+  registrationYear: number;
+  city: string;
+  pricePerDay: number;
+  dayPrice?: number;
+  images: string[];
+  seats: number;
+  transmission: string;
+  fuelType: string;
+  agencyId: string;
+}
+
+interface AgencyRule {
+  isDefault?: boolean;
+  rules?: Array<{
+    value: any;
+    clientOn?: string;
+    clientOff?: string;
+  }>;
+}
+
+interface AverageRatings {
+  totalReviews: number;
+  averageRating: number;
+  service: number;
+  carCondition: number;
+  valueForMoney: number;
+  carPerformance: number;
+  cleanliness: number;
+}
+
+interface Rating {
+  _id: string;
+  clientId?: {
+    clientname?: string;
+  };
+  createdAt: string;
+  averageRating?: number;
+  comment?: string;
+  service: number;
+  carCondition: number;
+  valueForMoney: number;
+  carPerformance: number;
+  cleanliness: number;
+}
 
 const normalize = (val?: string, map: LabelMap = {}) => {
   if (!val) return "—";
@@ -94,38 +154,80 @@ export const seatsLabel = (s?: number | string) => {
 };
 const listingDetails = () => {
   const routes = all_routes;
-  const { isAuthenticated } = useAuth(); 
+  const { isAuthenticated } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const resumeReserveRef = useRef<null | (() => void)>(null);
 
   const { id } = useParams(); // This will get the id from the URL
-  const [car, setCar] = useState(null);
+  const [car, setCar] = useState<Car | null>(null);
   const navigate = useNavigate();
   const { translations } = useLanguage();
   const { search } = useLocation();
   const params = new URLSearchParams(search);
   const { setReservationData } = useContext(ReservationContext);
-  const [agency, setAgency] = useState(null);
-  const [agencyRules, setAgencyRules] = useState([]);
+  const [agency, setAgency] = useState<Agency | null>(null);
+  const [agencyRules, setAgencyRules] = useState<AgencyRule[]>([]);
   const [showAgencyRulesModal, setShowAgencyRulesModal] = useState(false);
   const [notAvailable, setNotAvailable] = useState(false);
   const [showDealPopup, setShowDealPopup] = useState(false);
   const [dealText, setDealText] = useState<string>("");
-
-
-
   const [availableHref, setAvailableHref] = useState<string>("");
+  const [agencyMonthsOnPlatform, setAgencyMonthsOnPlatform] = useState(0);
+
+  //Agency duration on the plateform
+  const calculateAgencyMonthsOnPlatform = () => {
+    if (!agency?.createdAt) return setAgencyMonthsOnPlatform(0);
+    const join = new Date(agency.createdAt);
+    const now = new Date();
+    const months =
+      (now.getFullYear() - join.getFullYear()) * 12 +
+      (now.getMonth() - join.getMonth());
+    setAgencyMonthsOnPlatform(Math.max(months, 0));
+  };
+
   useEffect(() => {
-  setNotAvailable(false);
-  setAvailableHref("");
-  setAltOpen(false);
-}, [id]);
-    const onAuthSuccess = () => {
-      setShowAuthModal(false);
-      const fn = resumeReserveRef.current;
-      resumeReserveRef.current = null;
-      fn?.(); // resume the blocked action
-    };
+    if (agency) {
+      calculateAgencyMonthsOnPlatform();
+      console.log("date of creation " + agency.createdAt);
+    }
+  }, [agency]);
+
+  const formatAgencyDuration = (months: number) => {
+    if (months < 1) {
+      return (
+        translations.listingDetails?.agencyDuration?.lessThanMonth ||
+        "Moins d'un mois sur Cardnd"
+      );
+    }
+
+    if (months < 12) {
+      const monthLabel =
+        months === 1
+          ? translations.listingDetails?.agencyDuration?.month || "mois"
+          : translations.listingDetails?.agencyDuration?.months || "mois";
+      return `${months} ${monthLabel} sur Cardnd`;
+    }
+
+    const years = Math.floor(months / 12);
+    const yearLabel =
+      years === 1
+        ? translations.listingDetails?.agencyDuration?.year || "an"
+        : translations.listingDetails?.agencyDuration?.years || "ans";
+    return `${years} ${yearLabel} sur Cardnd`;
+  };
+  /////////////////////////////////////////////////////////////
+
+  useEffect(() => {
+    setNotAvailable(false);
+    setAvailableHref("");
+    setAltOpen(false);
+  }, [id]);
+  const onAuthSuccess = () => {
+    setShowAuthModal(false);
+    const fn = resumeReserveRef.current;
+    resumeReserveRef.current = null;
+    fn?.(); // resume the blocked action
+  };
   const onGuestContinue = () => {
     // guest → close & still resume the reserve flow
     setShowAuthModal(false);
@@ -151,43 +253,45 @@ const listingDetails = () => {
   // const [showTimePrompt, setShowTimePrompt] = useState(false);
   // const pendingCarIdRef = useRef<string | null>(null);
   const pickupCalRef = useRef<Calendar>(null);
-const dateTimeBoxRef = useRef<HTMLDivElement>(null); // wrapper of the in-page search box
+  const dateTimeBoxRef = useRef<HTMLDivElement>(null); // wrapper of the in-page search box
 
-
-// const scrollToInPageSearch = (field: "pickupDate" | "returnDate" | "pickupTime" | "returnTime") => {
-//   // Smooth scroll the in-page box into view
-//   dateTimeBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-//   // Focus/open the exact control after a tick
-//   setTimeout(() => {
-//     if (field === "pickupDate") pickupCalRef.current?.show?.();
-//     if (field === "returnDate") returnCalRef.current?.show?.();
-//     if (field === "pickupTime") {
-//       // open react-select by focusing; user can click to open
-//       // (programmatic menu open is tricky; focus is enough)
-//     }
-//     if (field === "returnTime") returnTimeRef.current?.focus?.();
-//   }, 250);
-// };
-//   const fmtDate = (d: Date | null) =>
-//   d && isValid(d) ? format(d, "dd MMM yyyy") : translations.listingDetails.timeConfirm.pickDate;
-
+  // const scrollToInPageSearch = (field: "pickupDate" | "returnDate" | "pickupTime" | "returnTime") => {
+  //   // Smooth scroll the in-page box into view
+  //   dateTimeBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  //   // Focus/open the exact control after a tick
+  //   setTimeout(() => {
+  //     if (field === "pickupDate") pickupCalRef.current?.show?.();
+  //     if (field === "returnDate") returnCalRef.current?.show?.();
+  //     if (field === "pickupTime") {
+  //       // open react-select by focusing; user can click to open
+  //       // (programmatic menu open is tricky; focus is enough)
+  //     }
+  //     if (field === "returnTime") returnTimeRef.current?.focus?.();
+  //   }, 250);
+  // };
+  //   const fmtDate = (d: Date | null) =>
+  //   d && isValid(d) ? format(d, "dd MMM yyyy") : translations.listingDetails.timeConfirm.pickDate;
 
   const [date1, setDate1] = useState<Date | null>(initialPickupDate);
   const [date2, setDate2] = useState<Date | null>(initialReturnDate);
   const [pickupTime, setPickupTime] = useState(initialPickupTime);
   const [returnTime, setReturnTime] = useState(initialReturnTime);
-  
+
   const [showTimeConfirm, setShowTimeConfirm] = useState(false);
   const [autoFilledTimes, setAutoFilledTimes] = useState(false);
   const [pendingCarId, setPendingCarId] = useState<string | null>(null);
   const hasBothDates = useMemo(
-  () => isValid(date1 as any) && isValid(date2 as any),
-  [date1, date2]
+    () => isValid(date1 as any) && isValid(date2 as any),
+    [date1, date2]
   );
 
   const [altOpen, setAltOpen] = useState(false);
   const [altParams, setAltParams] = useState<{
-    city: string; startDate: string; returnDate: string; pickupTime: string; returnTime: string;
+    city: string;
+    startDate: string;
+    returnDate: string;
+    pickupTime: string;
+    returnTime: string;
   } | null>(null);
   // ---------- price helpers ----------
   const fmtMAD = (n: number) =>
@@ -201,7 +305,6 @@ const dateTimeBoxRef = useRef<HTMLDivElement>(null); // wrapper of the in-page s
   }, [date1, date2]);
 
   /** Normalize any backend shape to a single object */
- 
 
   /** Pick applied tier (≥28 overrides ≥7) */
   type LongStayTier = "weekly" | "monthly" | null;
@@ -209,18 +312,24 @@ const dateTimeBoxRef = useRef<HTMLDivElement>(null); // wrapper of the in-page s
 
   const longStay = useMemo<LongStay>(() => {
     const cfg = getLongStayConfig(agency);
-    if (!cfg.enabled || rentalNights <= 0) return { pct: 0, fromDays: 0, tier: null };
+    if (!cfg.enabled || rentalNights <= 0)
+      return { pct: 0, fromDays: 0, tier: null };
 
-    if (rentalNights >= 28 && cfg.month > 0) return { pct: cfg.month, fromDays: 28, tier: "monthly" };
-    if (rentalNights >= 7  && cfg.week  > 0) return { pct: cfg.week,  fromDays: 7,  tier: "weekly"  };
+    if (rentalNights >= 28 && cfg.month > 0)
+      return { pct: cfg.month, fromDays: 28, tier: "monthly" };
+    if (rentalNights >= 7 && cfg.week > 0)
+      return { pct: cfg.week, fromDays: 7, tier: "weekly" };
     return { pct: 0, fromDays: 0, tier: null };
   }, [agency, rentalNights]);
 
   // base / applied per-day + totals
-  const basePerDay     = Number(car?.pricePerDay || 0);
-  const appliedPerDay  = longStay.pct ? basePerDay * (1 - longStay.pct / 100) : basePerDay;
-  const totalBase      = rentalNights > 0 ? basePerDay    * rentalNights : basePerDay;
-  const totalAfter     = rentalNights > 0 ? appliedPerDay * rentalNights : basePerDay;
+  const basePerDay = Number(car?.pricePerDay || 0);
+  const appliedPerDay = longStay.pct
+    ? basePerDay * (1 - longStay.pct / 100)
+    : basePerDay;
+  const totalBase = rentalNights > 0 ? basePerDay * rentalNights : basePerDay;
+  const totalAfter =
+    rentalNights > 0 ? appliedPerDay * rentalNights : basePerDay;
 
   function getLongStayConfig(a?: any) {
     if (!a) return { enabled: false, week: 0, month: 0 };
@@ -236,32 +345,32 @@ const dateTimeBoxRef = useRef<HTMLDivElement>(null); // wrapper of the in-page s
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
 
-
   useEffect(() => {
-  if (!agency) return;
+    if (!agency) return;
 
-  const hasSearchParams = Boolean(pickupParam || returnParam);
-  const { enabled, week, month } = getLongStayConfig(agency);
-  const hasDeal = enabled && (week > 0 || month > 0);
+    const hasSearchParams = Boolean(pickupParam || returnParam);
+    const { enabled, week, month } = getLongStayConfig(agency);
+    const hasDeal = enabled && (week > 0 || month > 0);
 
-  const seenKey = `cardnd:lsHint:${id}`;
-  if (!hasSearchParams && hasDeal && !sessionStorage.getItem(seenKey)) {
-    // build localized body
-    const t = translations.listingDetails.promo.longStay;
-    const body =
-      month > 0
-        ? t.desc_week_month.replace("{{weekPct}}", String(week)).replace("{{monthPct}}", String(month))
-        : t.desc_week_only.replace("{{weekPct}}", String(week));
+    const seenKey = `cardnd:lsHint:${id}`;
+    if (!hasSearchParams && hasDeal && !sessionStorage.getItem(seenKey)) {
+      // build localized body
+      const t = translations.listingDetails.promo.longStay;
+      const body =
+        month > 0
+          ? t.desc_week_month
+              .replace("{{weekPct}}", String(week))
+              .replace("{{monthPct}}", String(month))
+          : t.desc_week_only.replace("{{weekPct}}", String(week));
 
-    setDealText(body);
-    setShowDealPopup(true);
-    sessionStorage.setItem(seenKey, "1");
-  }
-}, [agency, id, pickupParam, returnParam, translations]);
-
+      setDealText(body);
+      setShowDealPopup(true);
+      sessionStorage.setItem(seenKey, "1");
+    }
+  }, [agency, id, pickupParam, returnParam, translations]);
 
   // fetch agency rules
-  const fetchAgencyRules = async (agencyId) => {
+  const fetchAgencyRules = async (agencyId: any) => {
     try {
       const response = await axios.get(
         `${BASE_URL}/api/agency-rules/public/${agencyId}`
@@ -273,64 +382,63 @@ const dateTimeBoxRef = useRef<HTMLDivElement>(null); // wrapper of the in-page s
       setAgencyRules([]);
     }
   };
-const agencyRuleStatements: string[] = useMemo(() => {
-  const pick = Array.isArray(agencyRules)
-    ? agencyRules.find((x: any) => x.isDefault) || agencyRules[0]
-    : null;
-  const items = Array.isArray(pick?.rules) ? pick.rules : [];
+  const agencyRuleStatements: string[] = useMemo(() => {
+    const pick = Array.isArray(agencyRules)
+      ? agencyRules.find((x: any) => x.isDefault) || agencyRules[0]
+      : null;
+    const items = Array.isArray(pick?.rules) ? pick.rules : [];
 
-  const isBoolLike = (v: any) =>
-    v === true || v === false || v === "true" || v === "false";
-  const toBool = (v: any) => v === true || v === "true";
+    const isBoolLike = (v: any) =>
+      v === true || v === false || v === "true" || v === "false";
+    const toBool = (v: any) => v === true || v === "true";
 
-  const fmtMoney = (n: any) => {
-    const num = Number(n);
-    if (!Number.isFinite(num)) return "";
-    try {
-      return new Intl.NumberFormat("fr-MA", {
-        style: "currency",
-        currency: "MAD",
-        maximumFractionDigits: 2,
-        minimumFractionDigits: 2,
-      }).format(num);
-    } catch {
-      return `${num.toFixed(2)} MAD`;
-    }
-  };
-
-  return (items as any[])
-    .map((r) => {
-      const val = r?.value;
-
-      // 1) Boolean -> pick on/off message
-      if (isBoolLike(val)) {
-        const on = toBool(val);
-        const text = on ? (r?.clientOn || "") : (r?.clientOff || "");
-        return text?.trim() ? text.trim() : null;
+    const fmtMoney = (n: any) => {
+      const num = Number(n);
+      if (!Number.isFinite(num)) return "";
+      try {
+        return new Intl.NumberFormat("fr-MA", {
+          style: "currency",
+          currency: "MAD",
+          maximumFractionDigits: 2,
+          minimumFractionDigits: 2,
+        }).format(num);
+      } catch {
+        return `${num.toFixed(2)} MAD`;
       }
+    };
 
-      // 2) Object (e.g., km rule) -> prefer custom message; else compose
-      if (val && typeof val === "object") {
-        const custom = (r?.clientOn || "").trim();
-        if (custom) return custom; // you already saved: "Au-delà de 500 km/jour : 0,50 MAD/km."
-        const t = Number(val.thresholdPerDay);
-        const p = Number(val.pricePerKm);
-        if (Number.isFinite(t) && Number.isFinite(p)) {
-          return `Au-delà de ${t} km/jour : ${fmtMoney(p)}/km.`;
+    return (items as any[])
+      .map((r) => {
+        const val = r?.value;
+
+        // 1) Boolean -> pick on/off message
+        if (isBoolLike(val)) {
+          const on = toBool(val);
+          const text = on ? r?.clientOn || "" : r?.clientOff || "";
+          return text?.trim() ? text.trim() : null;
         }
+
+        // 2) Object (e.g., km rule) -> prefer custom message; else compose
+        if (val && typeof val === "object") {
+          const custom = (r?.clientOn || "").trim();
+          if (custom) return custom; // you already saved: "Au-delà de 500 km/jour : 0,50 MAD/km."
+          const t = Number(val.thresholdPerDay);
+          const p = Number(val.pricePerKm);
+          if (Number.isFinite(t) && Number.isFinite(p)) {
+            return `Au-delà de ${t} km/jour : ${fmtMoney(p)}/km.`;
+          }
+          return null;
+        }
+
+        // 3) Free-text rule
+        if (typeof val === "string" && val.trim()) return val.trim();
+
         return null;
-      }
+      })
+      .filter(Boolean) as string[];
+  }, [agencyRules]);
 
-      // 3) Free-text rule
-      if (typeof val === "string" && val.trim()) return val.trim();
-
-      return null;
-    })
-    .filter(Boolean) as string[];
-}, [agencyRules]);
-
-console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
-
+  console.log("one rule sample", agencyRules?.[0]?.rules?.[0]);
 
   // const { isAuthenticated } = useAuth();
   const returnCalRef = useRef<Calendar>(null);
@@ -347,45 +455,43 @@ console.log('one rule sample', agencyRules?.[0]?.rules?.[0]);
     }
   }, [pickupTime]);
 
-// const handleRentNow = async (carId: string) => {
-//   // If times missing, handle according to setting
-//   const needsTimes = !pickupTime || !returnTime;
+  // const handleRentNow = async (carId: string) => {
+  //   // If times missing, handle according to setting
+  //   const needsTimes = !pickupTime || !returnTime;
 
-//   if (needsTimes) {
-//     if (TIME_BEHAVIOR === "auto") {
-//       // silently normalize to 12:00 and continue
-//       if (!pickupTime) setPickupTime("12:00");
-//       if (!returnTime) setReturnTime("12:00");
-//     } else {
-//       // prompt user once, then continue
-//       pendingCarIdRef.current = carId;
-//       setShowTimePrompt(true);
-//       return;
-//     }
-//   }
+  //   if (needsTimes) {
+  //     if (TIME_BEHAVIOR === "auto") {
+  //       // silently normalize to 12:00 and continue
+  //       if (!pickupTime) setPickupTime("12:00");
+  //       if (!returnTime) setReturnTime("12:00");
+  //     } else {
+  //       // prompt user once, then continue
+  //       pendingCarIdRef.current = carId;
+  //       setShowTimePrompt(true);
+  //       return;
+  //     }
+  //   }
 
-//   if (!isAuthenticated) {
-//     resumeReserveRef.current = () => proceedReserve(carId);
-//     setShowAuthModal(true);
-//     return;
-//   }
-//   proceedReserve(carId);
-// };
+  //   if (!isAuthenticated) {
+  //     resumeReserveRef.current = () => proceedReserve(carId);
+  //     setShowAuthModal(true);
+  //     return;
+  //   }
+  //   proceedReserve(carId);
+  // };
 
-const handleRentNow = (carId: string) => {
-  const missingPickup = !pickupTime;
-  const missingReturn = !returnTime;
-  if (missingPickup) setPickupTime("12:00");
-  if (missingReturn) setReturnTime("12:00");
-  setAutoFilledTimes(missingPickup || missingReturn);
+  const handleRentNow = (carId: string) => {
+    const missingPickup = !pickupTime;
+    const missingReturn = !returnTime;
+    if (missingPickup) setPickupTime("12:00");
+    if (missingReturn) setReturnTime("12:00");
+    setAutoFilledTimes(missingPickup || missingReturn);
 
-  setPendingCarId(carId);
-  setShowTimeConfirm(true); // always show confirm modal now
-};
+    setPendingCarId(carId);
+    setShowTimeConfirm(true); // always show confirm modal now
+  };
 
-
-
-  const proceedReserve = async (carId) => {
+  const proceedReserve = async (carId: any) => {
     /* ---- 1. Basic date validation ---- */
     if (!date1 || !date2) {
       setModalMessage("Please select both pickup and return dates.");
@@ -422,13 +528,17 @@ const handleRentNow = (carId: string) => {
       );
 
       if (data.available) {
+         if (!car) {
+    console.error("Car data not loaded");
+    return;
+  }
+  
         /* ---------- 3-a. pre-fill ReservationContext ---------- */
-const rentalDays = differenceInCalendarDays(date2, date1);
- const basePerDay = Number(car.pricePerDay || 0);
- const discPct =
-   longStay.pct || 0; // reuse computed longStay
- const unit = discPct ? basePerDay * (1 - discPct / 100) : basePerDay;
- const totalPrice = unit * rentalDays;
+        const rentalDays = differenceInCalendarDays(date2, date1);
+        const basePerDay = Number(car?.pricePerDay || 0);
+        const discPct = longStay.pct || 0; // reuse computed longStay
+        const unit = discPct ? basePerDay * (1 - discPct / 100) : basePerDay;
+        const totalPrice = unit * rentalDays;
         setReservationData({
           /* minimum fields BookingDetail needs */
           car,
@@ -439,15 +549,20 @@ const rentalDays = differenceInCalendarDays(date2, date1);
           pickupTime: selectedPickupTime,
           returnTime: selectedReturnTime,
           totalPrice,
-  discountMeta: discPct
-    ? { pct: discPct, fromDays: longStay.fromDays, basePricePerDay: basePerDay }
-    : undefined,
+          discountMeta: discPct
+            ? {
+                pct: discPct,
+                fromDays: longStay.fromDays,
+                basePricePerDay: basePerDay,
+              }
+            : undefined,
         });
 
         /* ---------- 3-b. go straight to BookingDetail ---------- */
         navigate(`/pages/booking-detail/${carId}`);
       } else {
-         const q = new URLSearchParams({
+        if (!car) return;
+        const q = new URLSearchParams({
           city: car.city,
           startDate,
           returnDate,
@@ -456,7 +571,7 @@ const rentalDays = differenceInCalendarDays(date2, date1);
         });
         setAvailableHref(`/listings/listing-grid?${q.toString()}`);
         setNotAvailable(true);
-          setAltParams({
+        setAltParams({
           city: car.city,
           startDate,
           returnDate,
@@ -483,26 +598,26 @@ const rentalDays = differenceInCalendarDays(date2, date1);
     | "cleanliness";
 
   type RatingsState = Record<RatingKey, number>;
-   const [ratings, setRatings] = useState<RatingsState>({
+  const [ratings, setRatings] = useState<RatingsState>({
     service: 0,
     carCondition: 0,
     valueForMoney: 0,
     carPerformance: 0,
     cleanliness: 0,
   });
-    const handleRatingChange = (key: RatingKey, value: number) => {
+  const handleRatingChange = (key: RatingKey, value: number) => {
     setRatings((prev) => ({ ...prev, [key]: value }));
   };
   const [comment, setComment] = useState("");
-  const [ratingsData, setRatingsData] = useState([]);
-  const [averageRatings, setAverageRatings] = useState(null);
+  const [ratingsData, setRatingsData] = useState<Rating[]>([]);
+  const [averageRatings, setAverageRatings] = useState<AverageRatings | null>(null);
 
   useEffect(() => {
     fetchRatings();
     fetchAverageRatings();
   }, [id]);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e:any) => {
     e.preventDefault();
 
     // Validate that all ratings are provided
@@ -539,19 +654,23 @@ const rentalDays = differenceInCalendarDays(date2, date1);
         // Handle unexpected status codes
         alert(`Unexpected response status: ${response.status}`);
       }
-    } catch (error) {
-      // Enhanced error logging
-      if (error.response) {
-        console.error("Failed to submit rating:", error.response.data);
-        alert(
-          `Failed to submit rating: ${error.response.data.message || error.response.statusText}`
-        );
-      } else if (error.request) {
-        console.error("No response received:", error.request);
-        alert("Failed to submit rating: No response from server.");
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        if (err.response) {
+          console.error("Failed to submit rating:", err.response.data);
+          alert(
+            `Failed to submit rating: ${err.response.data.message || err.response.statusText}`
+          );
+        } else if (err.request) {
+          console.error("No response received:", err.request);
+          alert("Failed to submit rating: No response from server.");
+        } else {
+          console.error("Error setting up request:", err.message);
+          alert(`Failed to submit rating: ${err.message}`);
+        }
       } else {
-        console.error("Error setting up request:", error.message);
-        alert(`Failed to submit rating: ${error.message}`);
+        console.error("Unexpected error:", err);
+        alert("An unexpected error occurred.");
       }
     }
   };
@@ -598,8 +717,8 @@ const rentalDays = differenceInCalendarDays(date2, date1);
     indexOfLastReview
   );
 
-  const bigImgSliderRef = useRef(null);
-  const thumbnailSliderRef = useRef(null);
+  const bigImgSliderRef = useRef<Slider>(null);
+  const thumbnailSliderRef = useRef<Slider>(null);
   useEffect(() => {
     const fetchCarDetails = async () => {
       try {
@@ -667,7 +786,7 @@ const rentalDays = differenceInCalendarDays(date2, date1);
   if (!car || !agency) {
     return <div>Loading...</div>;
   }
-  
+
   const images = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
   const hasMany = images.length > 1;
   const sliderSettings = {
@@ -697,54 +816,53 @@ const rentalDays = differenceInCalendarDays(date2, date1);
     return timeOptions.filter((option) => option.value >= cutoffTime);
   };
   const tpl = (s: string, vars: Record<string, string>) =>
-  (s || "")
-    .replace("{{city}}", vars.city ?? "")
-    .replace("{{zone}}", vars.zone ?? "");
-    const lc = translations?.listingDetails?.locationCard ?? {};
-    const displayCity = (agency?.city || car?.city || "").toLowerCase();
-    const displayZone = (agency?.zone || "").toLowerCase();
-    const titleText = tpl(lc.title || "{{city}} — {{zone}}", {
-      city: displayCity,
-      zone: displayZone,
-    });
-
+    (s || "")
+      .replace("{{city}}", vars.city ?? "")
+      .replace("{{zone}}", vars.zone ?? "");
+  const lc = translations?.listingDetails?.locationCard ?? {};
+  const displayCity = (agency?.city || car?.city || "").toLowerCase();
+  const displayZone = (agency?.zone || "").toLowerCase();
+  const titleText = tpl(lc.title || "{{city}} — {{zone}}", {
+    city: displayCity,
+    zone: displayZone,
+  });
 
   return (
-    
     <div className="main-wrapper">
       <Seo
-  lang="en"
-  title={`${car.brand} ${car.subBrand} ${car.registrationYear} in ${car.city} | Cardnd`}
-  description={`Rent a ${car.brand} ${car.subBrand} in ${car.city}. Verified agencies. Pay online or cash.`}
-  canonical={`https://cardnd.com/listings/listing-details/${car._id}`}
-/>
+        lang="en"
+        title={`${car.brand} ${car.subBrand} ${car.registrationYear} in ${car.city} | Cardnd`}
+        description={`Rent a ${car.brand} ${car.subBrand} in ${car.city}. Verified agencies. Pay online or cash.`}
+        canonical={`https://cardnd.com/listings/listing-details/${car._id}`}
+      />
 
-<JsonLd json={{
- "@context":"https://schema.org",
- "@type":"Product",
- "name": `${car.brand} ${car.subBrand} ${car.registrationYear} - ${car.city}`,
- "category":"Car rental",
- "brand": car.brand,
- "model": car.subBrand,
- "image": car.images?.slice(0,4),
- "url": `https://cardnd.com/listings/listing-details/${car._id}`,
- "offers": {
-   "@type":"Offer",
-   "priceCurrency":"MAD",
-   "price": String(car.pricePerDay ?? car.dayPrice ?? ""),
-   "availability":"https://schema.org/InStock"
- }
-}} />
+      <JsonLd
+        json={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: `${car.brand} ${car.subBrand} ${car.registrationYear} - ${car.city}`,
+          category: "Car rental",
+          brand: car.brand,
+          model: car.subBrand,
+          image: car.images?.slice(0, 4),
+          url: `https://cardnd.com/listings/listing-details/${car._id}`,
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "MAD",
+            price: String(car.pricePerDay ?? car.dayPrice ?? ""),
+            availability: "https://schema.org/InStock",
+          },
+        }}
+      />
       <ToastContainer />
-          <InfoPopup
-            show={showDealPopup}
-            onClose={() => setShowDealPopup(false)}
-            title={translations.listingDetails.promo.longStay.title}
-            description={<span>{dealText}</span>}
-            imageSrc="assets/img/logo/Cardnd-Logo-Black.png"
-            ctaLabel={translations.listingDetails.promo.longStay.cta}
-          />
-
+      <InfoPopup
+        show={showDealPopup}
+        onClose={() => setShowDealPopup(false)}
+        title={translations.listingDetails.promo.longStay.title}
+        description={<span>{dealText}</span>}
+        imageSrc="assets/img/logo/Cardnd-Logo-Black.png"
+        ctaLabel={translations.listingDetails.promo.longStay.cta}
+      />
 
       <section className="section product-details">
         <CancellationPolicyModal
@@ -770,7 +888,7 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                   {images.length === 0 ? (
                     <div>{translations.listingDetails.NoImages}</div>
                   ) : hasMany ? (
-                    <Slider {...sliderSettings} ref={slider1} asNavFor={nav2}>
+                    <Slider {...sliderSettings} ref={slider1} asNavFor={nav2 || undefined}>
                       {images.map((image, index) => (
                         <div key={index} className="product-img">
                           <img
@@ -813,7 +931,15 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                   {translations.listingDetails.title.in} {car.city}
                 </span>
               </h2>
-              <div  className="car-features car-features--left" style={{ display:'flex', justifyContent:'flex-start' , marginTop: 10 ,marginLeft:20}}>
+              <div
+                className="car-features car-features--left"
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-start",
+                  marginTop: 10,
+                  marginLeft: 20,
+                }}
+              >
                 {car && (
                   <>
                     <div className="feature-item">
@@ -845,37 +971,55 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                 )}
               </div>
               {notAvailable && (
-  <div
-    className="not-available-banner"
-    style={{
-      background: "#FFF7E6",
-      border: "1px solid #F4E0B2",
-      borderRadius: 12,
-      padding: 14,
-      margin: "10px 16px 0",
-    }}
-    role="status"
-    aria-live="polite"
-  >
-    <div style={{ fontWeight: 800, fontSize: 16, color: "#0f172a", marginBottom: 10 }}>
-      {translations.listingDetails.unavailable.title}
-    </div>
+                <div
+                  className="not-available-banner"
+                  style={{
+                    background: "#FFF7E6",
+                    border: "1px solid #F4E0B2",
+                    borderRadius: 12,
+                    padding: 14,
+                    margin: "10px 16px 0",
+                  }}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div
+                    style={{
+                      fontWeight: 800,
+                      fontSize: 16,
+                      color: "#0f172a",
+                      marginBottom: 10,
+                    }}
+                  >
+                    {translations.listingDetails.unavailable.title}
+                  </div>
 
-    <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-      <a
-        href={availableHref}
-        className="btn btn-success"
-        style={{ borderRadius: 12, padding: "10px 14px", fontWeight: 700 }}
-      >
-        {translations.listingDetails.unavailable.cta}
-      </a>
-      {/* optional helper text; safe to remove if you don’t want extra copy */}
-      <span style={{ color: "#334155", fontSize: 14 }}>
-        {translations.listingDetails.unavailable.helper}
-      </span>
-    </div>
-  </div>
-)}
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 12,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <a
+                      href={availableHref}
+                      className="btn btn-success"
+                      style={{
+                        borderRadius: 12,
+                        padding: "10px 14px",
+                        fontWeight: 700,
+                      }}
+                    >
+                      {translations.listingDetails.unavailable.cta}
+                    </a>
+                    {/* optional helper text; safe to remove if you don’t want extra copy */}
+                    <span style={{ color: "#334155", fontSize: 14 }}>
+                      {translations.listingDetails.unavailable.helper}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {car && (
                 <div className="review-sec agency-manager-section">
@@ -885,78 +1029,91 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                   </h4>
                 </div>
               )}
-{/* Early Partner badge (same shell as Managed by) */}
-<div className="review-sec agency-manager-section">
-  <div
-    className="agency-manager-card early-partner-card"
-    style={{ minHeight: 68 }} // keeps height consistent with manager card rows
-  >
-    <div
-      className="ep-inner"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        flexWrap: "wrap",
-        columnGap: 12,
-        rowGap: 6,
-        width: "100%",
-      }}
-    >
-      {/* left laurel */}
-      <img
-        src={LeftIcon}
-        alt=""
-        width={45}
-        height={45}
-        style={{ flexShrink: 0, objectFit: "contain" }}
-        aria-hidden
-      />
+              {/* Early Partner badge (same shell as Managed by) */}
+              <div className="review-sec agency-manager-section">
+                <div
+                  className="agency-manager-card early-partner-card"
+                  style={{ minHeight: 68 }} // keeps height consistent with manager card rows
+                >
+                  <div
+                    className="ep-inner"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      columnGap: 12,
+                      rowGap: 6,
+                      width: "100%",
+                    }}
+                  >
+                    {/* left laurel */}
+                    <img
+                      src={LeftIcon}
+                      alt=""
+                      width={45}
+                      height={45}
+                      style={{ flexShrink: 0, objectFit: "contain" }}
+                      aria-hidden
+                    />
 
-      {/* stacked title + right laurel */}
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            textAlign: "center",
-            fontWeight: 700,
-            fontSize: 20,
-            lineHeight: 1.1,
-            color: "#0D3512",
-            marginTop: 1,
-          }}
-        >
-          <span>{translations.listingDetails.badges.earlyPartner.first}</span>
-          <span>{translations.listingDetails.badges.earlyPartner.second}</span>
-        </div>
+                    {/* stacked title + right laurel */}
+                    <div
+                      style={{ display: "flex", alignItems: "center", gap: 8 }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          textAlign: "center",
+                          fontWeight: 700,
+                          fontSize: 20,
+                          lineHeight: 1.1,
+                          color: "#0D3512",
+                          marginTop: 1,
+                        }}
+                      >
+                        <span>
+                          {
+                            translations.listingDetails.badges.earlyPartner
+                              .first
+                          }
+                        </span>
+                        <span>
+                          {
+                            translations.listingDetails.badges.earlyPartner
+                              .second
+                          }
+                        </span>
+                      </div>
 
-        <img
-          src={RightIcon}
-          alt=""
-          width={45}
-          height={45}
-          style={{ objectFit: "contain" }}
-          aria-hidden
-        />
-      </div>
+                      <img
+                        src={RightIcon}
+                        alt=""
+                        width={45}
+                        height={45}
+                        style={{ objectFit: "contain" }}
+                        aria-hidden
+                      />
+                    </div>
 
-      {/* description */}
-      <div
-        style={{
-          fontSize: 18,
-          color: "#2B2F36",
-          lineHeight: 1.35,
-          flex: 1,
-          minWidth: 220,
-        }}
-      >
-       {translations.listingDetails.badges.earlyPartner.description}
-      </div>
-    </div>
-  </div>
-</div>
-
-
+                    {/* description */}
+                    <div
+                      style={{
+                        fontSize: 18,
+                        color: "#2B2F36",
+                        lineHeight: 1.35,
+                        flex: 1,
+                        minWidth: 220,
+                      }}
+                    >
+                      {
+                        translations.listingDetails.badges.earlyPartner
+                          .description
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <>
                 {/* Agency Manager Section */}
@@ -984,9 +1141,7 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                             {agency.managerName}
                           </h4>
                           <p className="time-on-platform">
-                            {" "}
-                            1 {translations.listingDetails.YearOnPlatform}{" "}
-                            Cardnd
+                            {formatAgencyDuration(agencyMonthsOnPlatform)}
                           </p>
                         </div>
                       </div>
@@ -1005,118 +1160,183 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                   </div>
                   <div className="policy-list">
                     {/* --- Activité de l’agence --- */}
-{/* --- Activité de l’agence + Sécurité (dans le même item) --- */}
-<div className="policy-item policy-item-expandable">
-  <div className="policy-content">
-    <div className="policy-info" style={{ display: "flex", flexDirection: "column" }}>
-      <h5>Activité de l’agence</h5>
-
-      {/* metrics */}
-      <div
-        className="policy-hint"
-        style={{ marginTop: 4, fontSize: 17, color: "#475569", lineHeight: 1.35 }}
-      >
-        <div>
-          <strong>Taux de confirmation&nbsp;:</strong>{" "}
-          {(agency?.stats?.confirmationRate ?? 96)}%
-        </div>
-        <div>
-          <strong>Confirme généralement sous&nbsp;:</strong>{" "}
-          {(() => {
-            const mins = agency?.stats?.avgConfirmMinutes ?? 60;
-            if (mins < 60) return `${mins} minute${mins > 1 ? "s" : ""}`;
-            const h = Math.round(mins / 60);
-            return `${h} heure${h > 1 ? "s" : ""}`;
-          })()}
-        </div>
-      </div>
-
-      {/* security note */}
-      <div
-        className="policy-hint"
-        style={{
-          marginTop: 8,
-          fontSize: 17,
-          color: "#475569",
-          lineHeight: 1.35,
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-        }}
-      >
-        <img
-          src={CardndLogoBlack /* or "/assets/imgs/logo/Cardnd-logo-black.png" */}
-          alt="Cardnd"
-          width={22}
-          height={22}
-          style={{ objectFit: "contain" }}
-        />
-        <span>
-          Pour votre sécurité, coordonnez toujours via Cardnd et laissez notre équipe
-          support vous assister.
-        </span>
-      </div>
-    </div>
-
-  </div>
-</div>
-
+                    {/* --- Activité de l’agence + Sécurité (dans le même item) --- */}
                     <div className="policy-item policy-item-expandable">
-  <div className="policy-content">
-    <div className="policy-info" style={{ display: "flex", flexDirection: "column" }}>
-      <h5>
-        {translations.listingDetails.Policies.Cancellation.CancellationPolicy}
-      </h5>
+                      <div className="policy-content">
+                        <div
+                          className="policy-info"
+                          style={{ display: "flex", flexDirection: "column" }}
+                        >
+                          <h5>Activité de l’agence</h5>
 
-      {/* rappel (paiements en ligne) */}
-      <p
-        className="policy-hint"
-        style={{ margin: "4px 0 0", fontSize: 17, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}
-      >
-        {"Paiement en ligne : si vous annulez 24 h ou plus avant le départ → remboursement intégral. "}
-        {"À moins de 24 h, la première journée de location est facturée."}
-      </p>
-    </div>
+                          {/* metrics */}
+                          <div
+                            className="policy-hint"
+                            style={{
+                              marginTop: 4,
+                              fontSize: 17,
+                              color: "#475569",
+                              lineHeight: 1.35,
+                            }}
+                          >
+                            <div>
+                              <strong>Taux de confirmation&nbsp;:</strong>{" "}
+                              {agency?.stats?.confirmationRate ?? 96}%
+                            </div>
+                            <div>
+                              <strong>Confirme généralement sous&nbsp;:</strong>{" "}
+                              {(() => {
+                                const mins =
+                                  agency?.stats?.avgConfirmMinutes ?? 60;
+                                if (mins < 60)
+                                  return `${mins} minute${mins > 1 ? "s" : ""}`;
+                                const h = Math.round(mins / 60);
+                                return `${h} heure${h > 1 ? "s" : ""}`;
+                              })()}
+                            </div>
+                          </div>
 
-    <button
-      className="policy-arrow"
-      onClick={() => setShowPolicy(true)}
-      style={{ border: "none", outline: "none", background: "none", padding: 0, cursor: "pointer" }}
-      aria-label="Voir la politique d’annulation complète"
-    >
-      <i className="fa-solid fa-chevron-right"></i>
-    </button>
-  </div>
-</div>
-
-
+                          {/* security note */}
+                          <div
+                            className="policy-hint"
+                            style={{
+                              marginTop: 8,
+                              fontSize: 17,
+                              color: "#475569",
+                              lineHeight: 1.35,
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 10,
+                            }}
+                          >
+                            <img
+                              src={
+                                CardndLogoBlack /* or "/assets/imgs/logo/Cardnd-logo-black.png" */
+                              }
+                              alt="Cardnd"
+                              width={22}
+                              height={22}
+                              style={{ objectFit: "contain" }}
+                            />
+                            <span>
+                              Pour votre sécurité, coordonnez toujours via
+                              Cardnd et laissez notre équipe support vous
+                              assister.
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
                     <div className="policy-item policy-item-expandable">
                       <div className="policy-content">
-                        <div className="policy-info" style={{ display: "flex", flexDirection: "column" }}>
+                        <div
+                          className="policy-info"
+                          style={{ display: "flex", flexDirection: "column" }}
+                        >
                           <h5>
-                            {translations.listingDetails.Policies.Rules.AgencyRules}
+                            {
+                              translations.listingDetails.Policies.Cancellation
+                                .CancellationPolicy
+                            }
+                          </h5>
+
+                          {/* rappel (paiements en ligne) */}
+                          <p
+                            className="policy-hint"
+                            style={{
+                              margin: "4px 0 0",
+                              fontSize: 17,
+                              color: "#475569",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 6,
+                            }}
+                          >
+                            {
+                              "Paiement en ligne : si vous annulez 24 h ou plus avant le départ → remboursement intégral. "
+                            }
+                            {
+                              "À moins de 24 h, la première journée de location est facturée."
+                            }
+                          </p>
+                        </div>
+
+                        <button
+                          className="policy-arrow"
+                          onClick={() => setShowPolicy(true)}
+                          style={{
+                            border: "none",
+                            outline: "none",
+                            background: "none",
+                            padding: 0,
+                            cursor: "pointer",
+                          }}
+                          aria-label="Voir la politique d’annulation complète"
+                        >
+                          <i className="fa-solid fa-chevron-right"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="policy-item policy-item-expandable">
+                      <div className="policy-content">
+                        <div
+                          className="policy-info"
+                          style={{ display: "flex", flexDirection: "column" }}
+                        >
+                          <h5>
+                            {
+                              translations.listingDetails.Policies.Rules
+                                .AgencyRules
+                            }
                           </h5>
 
                           {/* résumé FR avant ouverture */}
                           <div
                             className="policy-hint"
-                            style={{ marginTop: 4, fontSize: 17, color: "#475569", lineHeight: 1.35 }}
+                            style={{
+                              marginTop: 4,
+                              fontSize: 17,
+                              color: "#475569",
+                              lineHeight: 1.35,
+                            }}
                           >
-                            <div>Les horaires de livraison et de retour doivent être respectés.</div>
-                            <div>Jusqu’à 1 heure de retard est tolérée.</div>
-                            <div style={{ display: "flex", alignItems: "start", gap: 6 }}>
-                              <span aria-hidden>▸</span>
-                              <span>Au-delà d’1 heure = facturé comme <strong>une journée supplémentaire</strong>.</span>
+                            <div>
+                              Les horaires de livraison et de retour doivent
+                              être respectés.
                             </div>
-                            <div>Carburant : rendre le véhicule avec le <strong>même niveau</strong>.</div>
+                            <div>Jusqu’à 1 heure de retard est tolérée.</div>
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "start",
+                                gap: 6,
+                              }}
+                            >
+                              <span aria-hidden>▸</span>
+                              <span>
+                                Au-delà d’1 heure = facturé comme{" "}
+                                <strong>une journée supplémentaire</strong>.
+                              </span>
+                            </div>
+                            <div>
+                              Carburant : rendre le véhicule avec le{" "}
+                              <strong>même niveau</strong>.
+                            </div>
                           </div>
                         </div>
 
                         <button
                           className="policy-arrow"
                           onClick={() => setShowAgencyRulesModal(true)}
-                          style={{ border: "none", outline: "none", background: "none", padding: 0, cursor: "pointer" }}
+                          style={{
+                            border: "none",
+                            outline: "none",
+                            background: "none",
+                            padding: 0,
+                            cursor: "pointer",
+                          }}
                           aria-label="Voir toutes les règles de l’agence"
                         >
                           <i className="fa-solid fa-chevron-right"></i>
@@ -1124,7 +1344,6 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                       </div>
                     </div>
                   </div>
-
                 </div>
                 {/* /Policies */}
 
@@ -1445,18 +1664,18 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                   })}
                 </div>
 
-               {isAuthenticated ? (
-                  <div className="review-sec leave-reply-form mb-0"> 
-                {/* Leave a Reply */}
+                {isAuthenticated ? (
+                  <div className="review-sec leave-reply-form mb-0">
+                    {/* Leave a Reply */}
 
-              <div className="review-header">
+                    <div className="review-header">
                       <h4>{translations.listingDetails.LeaveReply}</h4>
                     </div>
                     <div className="review-list-rating">
                       <div className="row">
-                        <div className="col-xl-4 col-md-6"> 
-                {/* Example for Service */}
-             <div className="set-rating">
+                        <div className="col-xl-4 col-md-6">
+                          {/* Example for Service */}
+                          <div className="set-rating">
                             <p>{translations.listingDetails.Reviews.Service}</p>
                             <div className="rating-selection">
                               {[5, 4, 3, 2, 1].map((value) => (
@@ -1473,8 +1692,8 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                                   />
                                   <label htmlFor={`service${value}`} />
                                 </React.Fragment>
-                              ))} 
-                </div>
+                              ))}
+                            </div>
                           </div>
                         </div>
                         <div className="col-xl-4 col-md-6">
@@ -1619,8 +1838,8 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                       </div>
                     </div>
                   </div>
-                ) : ( 
-                 <div className="review-sec leave-reply-form mb-0 blur-section">
+                ) : (
+                  <div className="review-sec leave-reply-form mb-0 blur-section">
                     <div className="review-header">
                       <h4> {translations.listingDetails.reserve} </h4>
                     </div>
@@ -1643,135 +1862,184 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                       <div className="tab-pane fade active show" id="delivery">
                         <form onSubmit={(e) => e.preventDefault()}>
                           {/* Price Display */}
-                         {/* Price Display (discount-aware) */}
-                         {/* Price Display */}
-                        <div className="price-display text-start" style={{ marginTop: 24 }}>
-  {rentalNights > 0 && longStay.pct ? (
-    <div
-      style={{
-        background: "#f4fbf6",
-        border: "1px solid #dff3e7",
-        borderRadius: 12,
-        padding: 12,
-        display: "grid",
-        gap: 8,
-        marginBottom : 10 
-      }}
-    >
-      {/* top row: green badge + microcopy */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8,
-        }}
-      >
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            height: 22,
-            padding: "0 10px",
-            borderRadius: 999,
-            background: "#065A2B",
-            color: "#fff",
-            fontSize: 12,
-            fontWeight: 800,
-            lineHeight: 1,
-          }}
-        >
-          -{longStay.pct}%
-        </span>
+                          {/* Price Display (discount-aware) */}
+                          {/* Price Display */}
+                          <div
+                            className="price-display text-start"
+                            style={{ marginTop: 24 }}
+                          >
+                            {rentalNights > 0 && longStay.pct ? (
+                              <div
+                                style={{
+                                  background: "#f4fbf6",
+                                  border: "1px solid #dff3e7",
+                                  borderRadius: 12,
+                                  padding: 12,
+                                  display: "grid",
+                                  gap: 8,
+                                  marginBottom: 10,
+                                }}
+                              >
+                                {/* top row: green badge + microcopy */}
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    gap: 8,
+                                  }}
+                                >
+                                  <span
+                                    style={{
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      height: 22,
+                                      padding: "0 10px",
+                                      borderRadius: 999,
+                                      background: "#065A2B",
+                                      color: "#fff",
+                                      fontSize: 12,
+                                      fontWeight: 800,
+                                      lineHeight: 1,
+                                    }}
+                                  >
+                                    -{longStay.pct}%
+                                  </span>
 
-        <span
-          style={{
-            fontSize: 12,
-            color: "#065A2B",
-            fontWeight: 700,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {/* “Discount applied for N days” – translate as you wish */}
-          {translations.listingDetails?.pricing?.applied
-            ? translations.listingDetails.pricing.applied.replace(
-                "{{days}}",
-                String(rentalNights)
-              )
-            : `${rentalNights}+ ${translations.listingDetails.ReservationSection.night}${
-                rentalNights > 1 ? "s" : ""
-              } ${translations.listingDetails.ReservationSection.applied ?? "appliquée"}`}
-        </span>
-      </div>
+                                  <span
+                                    style={{
+                                      fontSize: 12,
+                                      color: "#065A2B",
+                                      fontWeight: 700,
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
+                                    {/* “Discount applied for N days” – translate as you wish */}
+                                    {translations.listingDetails?.pricing
+                                      ?.applied
+                                      ? translations.listingDetails.pricing.applied.replace(
+                                          "{{days}}",
+                                          String(rentalNights)
+                                        )
+                                      : `${rentalNights}+ ${translations.listingDetails.ReservationSection.night}${
+                                          rentalNights > 1 ? "s" : ""
+                                        } ${translations.listingDetails.ReservationSection.applied ?? "appliquée"}`}
+                                  </span>
+                                </div>
 
-      {/* per-day row: new on left, old on right */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          justifyContent: "space-between",
-          gap: 10,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            gap: 8,
-            whiteSpace: "nowrap",
-          }}
-        >
-          <span
-            style={{ fontWeight: 600, fontSize: 18, color: "#0f172a", lineHeight: 1 }}
-          >
-            {fmtMAD(appliedPerDay)} MAD
-          </span>
-          <span
-            style={{ fontWeight: 600, fontSize: 11, color: "#6b7280", lineHeight: 1 }}
-          >
-            /{translations.listingDetails.ReservationSection.night}
-          </span>
-        </div>
+                                {/* per-day row: new on left, old on right */}
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "baseline",
+                                    justifyContent: "space-between",
+                                    gap: 10,
+                                  }}
+                                >
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      alignItems: "baseline",
+                                      gap: 8,
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        fontWeight: 600,
+                                        fontSize: 18,
+                                        color: "#0f172a",
+                                        lineHeight: 1,
+                                      }}
+                                    >
+                                      {fmtMAD(appliedPerDay)} MAD
+                                    </span>
+                                    <span
+                                      style={{
+                                        fontWeight: 600,
+                                        fontSize: 11,
+                                        color: "#6b7280",
+                                        lineHeight: 1,
+                                      }}
+                                    >
+                                      /
+                                      {
+                                        translations.listingDetails
+                                          .ReservationSection.night
+                                      }
+                                    </span>
+                                  </div>
 
-        <span
-          style={{
-            textDecoration: "line-through",
-            color: "#9ca3af",
-            fontWeight: 600,
-            fontSize: 13,
-            lineHeight: 1,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {fmtMAD(basePerDay)} MAD
-        </span>
-      </div>
+                                  <span
+                                    style={{
+                                      textDecoration: "line-through",
+                                      color: "#9ca3af",
+                                      fontWeight: 600,
+                                      fontSize: 13,
+                                      lineHeight: 1,
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
+                                    {fmtMAD(basePerDay)} MAD
+                                  </span>
+                                </div>
 
-      {/* total for N days */}
-      <div style={{ marginTop: 2, fontSize: 13, color: "#334155" }}>
-        {translations.listingDetails.ReservationSection.for} {rentalNights}{" "}
-        {translations.listingDetails.ReservationSection.night}
-        {rentalNights > 1 ? "s" : ""} :
-        <strong style={{ marginLeft: 6 }}>{fmtMAD(totalAfter)} MAD</strong>
-      </div>
-      
-    </div>
-  ) : (
-    <h3 style={{ fontSize: 24, fontWeight: 300, color: "#333", marginBottom: 6 }}>
-      {fmtMAD(totalBase || basePerDay)} MAD
-      <span style={{ fontSize: 14, fontWeight: 300, color: "#666", marginLeft: 6 }}>
-        {translations.listingDetails.ReservationSection.for} {rentalNights || 1}{" "}
-        {translations.listingDetails.ReservationSection.night}
-        {rentalNights > 1 ? "s" : ""}
-      </span>
-    
-    </h3>
-  )}
-</div>
-
-
-
+                                {/* total for N days */}
+                                <div
+                                  style={{
+                                    marginTop: 2,
+                                    fontSize: 13,
+                                    color: "#334155",
+                                  }}
+                                >
+                                  {
+                                    translations.listingDetails
+                                      .ReservationSection.for
+                                  }{" "}
+                                  {rentalNights}{" "}
+                                  {
+                                    translations.listingDetails
+                                      .ReservationSection.night
+                                  }
+                                  {rentalNights > 1 ? "s" : ""} :
+                                  <strong style={{ marginLeft: 6 }}>
+                                    {fmtMAD(totalAfter)} MAD
+                                  </strong>
+                                </div>
+                              </div>
+                            ) : (
+                              <h3
+                                style={{
+                                  fontSize: 24,
+                                  fontWeight: 300,
+                                  color: "#333",
+                                  marginBottom: 6,
+                                }}
+                              >
+                                {fmtMAD(totalBase || basePerDay)} MAD
+                                <span
+                                  style={{
+                                    fontSize: 14,
+                                    fontWeight: 300,
+                                    color: "#666",
+                                    marginLeft: 6,
+                                  }}
+                                >
+                                  {
+                                    translations.listingDetails
+                                      .ReservationSection.for
+                                  }{" "}
+                                  {rentalNights || 1}{" "}
+                                  {
+                                    translations.listingDetails
+                                      .ReservationSection.night
+                                  }
+                                  {rentalNights > 1 ? "s" : ""}
+                                </span>
+                              </h3>
+                            )}
+                          </div>
 
                           {/* Date and Time Selection */}
                           <div className="date-time-selection">
@@ -1818,12 +2086,12 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                                       <PrimeReactProvider>
                                         <Calendar
                                           value={date1}
-                                          onChange={(e) => setDate1(e.value)}
+                                          onChange={(e) => setDate1(e.value ?? null)}
                                           placeholder={
                                             translations.listingDetails
                                               .ReservationSection.select1
                                           }
-                                          ref={pickupCalRef} 
+                                          ref={pickupCalRef}
                                           minDate={new Date()}
                                           className="form-control"
                                           style={{
@@ -1882,12 +2150,11 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                                         <Calendar
                                           value={date2}
                                           ref={returnCalRef}
-                                          onChange={(e) => setDate2(e.value)}
+                                          onChange={(e) => setDate2(e.value ?? null)}
                                           placeholder={
                                             translations.listingDetails
                                               .ReservationSection.select2
                                           }
-                                       
                                           minDate={date1 || new Date()}
                                           className="form-control"
                                           style={{
@@ -2243,7 +2510,14 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                   </div>
                 </div>
 
-                <div className="review-sec" style={{ borderRadius: 12, border: "1px solid #eee", padding: 16 }}>
+                <div
+                  className="review-sec"
+                  style={{
+                    borderRadius: 12,
+                    border: "1px solid #eee",
+                    padding: 16,
+                  }}
+                >
                   <div className="review-header" style={{ marginBottom: 10 }}>
                     <h4 className="m-0">{titleText}</h4>
 
@@ -2253,12 +2527,20 @@ const rentalDays = differenceInCalendarDays(date2, date1);
                       </span>
                       <span>— {lc.subtitleShort}</span>
                     </div> */}
-               
                   </div>
                   {(() => {
-                    const center = getZoneGeo(agency?.city || car?.city, agency?.zone);
-                    return <MapMini center={center} base="light" variant="ring" interactive />
-;
+                    const center = getZoneGeo(
+                      agency?.city || car?.city,
+                      agency?.zone
+                    );
+                    return (
+                      <MapMini
+                        center={center}
+                        base="light"
+                        variant="ring"
+                        interactive
+                      />
+                    );
                   })()}
                 </div>
                 {/* <div className="review-sec share-car mt-0 mb-0">
@@ -2425,7 +2707,7 @@ const rentalDays = differenceInCalendarDays(date2, date1);
         keyboard
       >
         {/* <div style={{ padding: 20 }}> */}
-         <AuthGate onSuccess={onAuthSuccess} onDismiss={onGuestContinue} />
+        <AuthGate onSuccess={onAuthSuccess} onDismiss={onGuestContinue} />
         {/* </div> */}
       </Modal>
       <Modal show={showModal} onHide={() => setShowModal(false)}>
@@ -2442,132 +2724,148 @@ const rentalDays = differenceInCalendarDays(date2, date1);
           </button>
         </Modal.Footer>
       </Modal>
-<Modal show={showTimeConfirm} onHide={() => setShowTimeConfirm(false)} centered>
-  <Modal.Header closeButton>
-    <Modal.Title>{translations.listingDetails.timeConfirm.title}</Modal.Title>
-  </Modal.Header>
-
-  <Modal.Body>
-    {!hasBothDates ? (
-      // ---------------- NO DATES -> simple hint only ----------------
-      <p style={{ marginTop: 0 }}>
-        {translations.listingDetails.timeConfirm.needDates}
-      </p>
-    ) : (
-      <>
-        {/* with dates: show either "auto-filled to 12:00" or normal confirm */}
-        <p style={{ marginTop: 0 }}>
-          {autoFilledTimes
-            ? translations.listingDetails.timeConfirm.descAuto
-            : translations.listingDetails.timeConfirm.desc}
-        </p>
-
-        {/* summary card ONLY when dates exist */}
-        <div
-          style={{
-            marginTop: 10,
-            display: "grid",
-            gap: 10,
-            background: "#f8fafc",
-            border: "1px solid #e2e8f0",
-            borderRadius: 12,
-            padding: 12,
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <strong>{translations.listingDetails.timeConfirm.pickup}</strong>
-            <span>
-              {format(date1!, "dd MMM yyyy")} • {(pickupTime || "12:00")}
-            </span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <strong>{translations.listingDetails.timeConfirm.return}</strong>
-            <span>
-              {format(date2!, "dd MMM yyyy")} • {(returnTime || "12:00")}
-            </span>
-          </div>
-        </div>
-      </>
-    )}
-  </Modal.Body>
-
-  <Modal.Footer>
-    {!hasBothDates ? (
-      // ---------------- NO DATES -> one close button that scrolls to in-page date picker ----------------
-      <button
-         className="btn btn-primary"
-        onClick={() => {
-          setShowTimeConfirm(false);
-          // smooth scroll to in-page date box and open pickup calendar
-          dateTimeBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-          setTimeout(() => pickupCalRef.current?.show?.(), 250);
-        }}
+      <Modal
+        show={showTimeConfirm}
+        onHide={() => setShowTimeConfirm(false)}
+        centered
       >
-        {translations.listingDetails.timeConfirm.btnClose}
-      </button>
-    ) : (
-      <>
-        <button
-      className="btn btn-primary" 
-       
-          onClick={() => {
-            setShowTimeConfirm(false);
-            // edit in-page controls (no big global search)
-            dateTimeBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-            setTimeout(() => {
-              if (autoFilledTimes) {
-                // open whichever time we auto-set first
-                if (!pickupTime) returnTimeRef.current?.focus?.();
-                else if (!returnTime) returnTimeRef.current?.focus?.();
-                else returnTimeRef.current?.focus?.();
-              } else {
-                returnTimeRef.current?.focus?.();
-              }
-            }, 250);
-          }}
-        >
-          {translations.listingDetails.timeConfirm.btnEdit}
-        </button>
+        <Modal.Header closeButton>
+          <Modal.Title>
+            {translations.listingDetails.timeConfirm.title}
+          </Modal.Title>
+        </Modal.Header>
 
-        <button
-       className="btn btn-secondary" 
+        <Modal.Body>
+          {!hasBothDates ? (
+            // ---------------- NO DATES -> simple hint only ----------------
+            <p style={{ marginTop: 0 }}>
+              {translations.listingDetails.timeConfirm.needDates}
+            </p>
+          ) : (
+            <>
+              {/* with dates: show either "auto-filled to 12:00" or normal confirm */}
+              <p style={{ marginTop: 0 }}>
+                {autoFilledTimes
+                  ? translations.listingDetails.timeConfirm.descAuto
+                  : translations.listingDetails.timeConfirm.desc}
+              </p>
 
-          onClick={() => {
-            setShowTimeConfirm(false);
-            if (!pendingCarId) return;
-            if (!isAuthenticated) {
-              resumeReserveRef.current = () => proceedReserve(pendingCarId);
-              setShowAuthModal(true);
-            } else {
-              proceedReserve(pendingCarId);
-            }
-          }}
-        >
-          {translations.listingDetails.timeConfirm.btnContinue}
-        </button>
-      </>
-    )}
-  </Modal.Footer>
-</Modal>
+              {/* summary card ONLY when dates exist */}
+              <div
+                style={{
+                  marginTop: 10,
+                  display: "grid",
+                  gap: 10,
+                  background: "#f8fafc",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: 12,
+                  padding: 12,
+                }}
+              >
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <strong>
+                    {translations.listingDetails.timeConfirm.pickup}
+                  </strong>
+                  <span>
+                    {format(date1!, "dd MMM yyyy")} • {pickupTime || "12:00"}
+                  </span>
+                </div>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <strong>
+                    {translations.listingDetails.timeConfirm.return}
+                  </strong>
+                  <span>
+                    {format(date2!, "dd MMM yyyy")} • {returnTime || "12:00"}
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+        </Modal.Body>
 
+        <Modal.Footer>
+          {!hasBothDates ? (
+            // ---------------- NO DATES -> one close button that scrolls to in-page date picker ----------------
+            <button
+              className="btn btn-primary"
+              onClick={() => {
+                setShowTimeConfirm(false);
+                // smooth scroll to in-page date box and open pickup calendar
+                dateTimeBoxRef.current?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                });
+                setTimeout(() => pickupCalRef.current?.show?.(), 250);
+              }}
+            >
+              {translations.listingDetails.timeConfirm.btnClose}
+            </button>
+          ) : (
+            <>
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  setShowTimeConfirm(false);
+                  // edit in-page controls (no big global search)
+                  dateTimeBoxRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center",
+                  });
+                  setTimeout(() => {
+                    if (autoFilledTimes) {
+                      // open whichever time we auto-set first
+                      if (!pickupTime) returnTimeRef.current?.focus?.();
+                      else if (!returnTime) returnTimeRef.current?.focus?.();
+                      else returnTimeRef.current?.focus?.();
+                    } else {
+                      returnTimeRef.current?.focus?.();
+                    }
+                  }, 250);
+                }}
+              >
+                {translations.listingDetails.timeConfirm.btnEdit}
+              </button>
 
+              <button
+                className="btn btn-secondary"
+                onClick={() => {
+                  setShowTimeConfirm(false);
+                  if (!pendingCarId) return;
+                  if (!isAuthenticated) {
+                    resumeReserveRef.current = () =>
+                      proceedReserve(pendingCarId);
+                    setShowAuthModal(true);
+                  } else {
+                    proceedReserve(pendingCarId);
+                  }
+                }}
+              >
+                {translations.listingDetails.timeConfirm.btnContinue}
+              </button>
+            </>
+          )}
+        </Modal.Footer>
+      </Modal>
 
+      <Modal
+        show={showAgencyRulesModal}
+        onHide={() => setShowAgencyRulesModal(false)}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Règles de l’agence</Modal.Title>
+        </Modal.Header>
 
-<Modal
-  show={showAgencyRulesModal}
-  onHide={() => setShowAgencyRulesModal(false)}
-  centered
->
-  <Modal.Header closeButton>
-    <Modal.Title>Règles de l’agence</Modal.Title>
-  </Modal.Header>
-
-  <Modal.Body>
-    {agencyRuleStatements.length ? (
-      <>
-        <div className="rules-wrap">
-          {/* brand color scope */}
-          <style>{`
+        <Modal.Body>
+          {agencyRuleStatements.length ? (
+            <>
+              <div className="rules-wrap">
+                {/* brand color scope */}
+                <style>{`
             .rules-wrap { --brand:#065A2B; }
 
             /* intro */
@@ -2636,71 +2934,89 @@ const rentalDays = differenceInCalendarDays(date2, date1);
             }
           `}</style>
 
-          <p className="rules-intro">
-            Merci de lire et respecter ces règles avant de confirmer votre réservation.
-          </p>
+                <p className="rules-intro">
+                  Merci de lire et respecter ces règles avant de confirmer votre
+                  réservation.
+                </p>
 
-          <div className="rules-grid">
-            {agencyRuleStatements.map((t, i) => {
-              // brand-aware emphasis for numbers/units
-              const isKmLine = /km\/jour/i.test(t) || /MAD\/km/i.test(t);
-              const html = t
-                .replace(
-                  /(\d+(?:[.,]\d+)?)\s*(km\/jour|km|MAD\/km|MAD)/gi,
-                  '<strong class="hl">$1 $2</strong>'
-                )
-                .replace(/MAD\s*\/\s*km/gi, '<strong class="hl">MAD/km</strong>');
+                <div className="rules-grid">
+                  {agencyRuleStatements.map((t, i) => {
+                    // brand-aware emphasis for numbers/units
+                    const isKmLine = /km\/jour/i.test(t) || /MAD\/km/i.test(t);
+                    const html = t
+                      .replace(
+                        /(\d+(?:[.,]\d+)?)\s*(km\/jour|km|MAD\/km|MAD)/gi,
+                        '<strong class="hl">$1 $2</strong>'
+                      )
+                      .replace(
+                        /MAD\s*\/\s*km/gi,
+                        '<strong class="hl">MAD/km</strong>'
+                      );
 
-              return (
-                <div key={i} className={`rule-item ${isKmLine ? 'rule-km' : ''}`}>
-                  <span className="rule-icon" aria-hidden>✓</span>
-                  <span
-                    className="rule-text"
-                    dangerouslySetInnerHTML={{ __html: html }}
-                  />
+                    return (
+                      <div
+                        key={i}
+                        className={`rule-item ${isKmLine ? "rule-km" : ""}`}
+                      >
+                        <span className="rule-icon" aria-hidden>
+                          ✓
+                        </span>
+                        <span
+                          className="rule-text"
+                          dangerouslySetInnerHTML={{ __html: html }}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
 
-          <div className="rules-footnote">
-            Ces règles peuvent varier selon l’agence et le véhicule. En poursuivant, vous acceptez l’ensemble des conditions.
-          </div>
-        </div>
-      </>
-    ) : (
-      <p style={{ margin: 0, color: "#666" }}>Aucune règle supplémentaire.</p>
-    )}
-  </Modal.Body>
+                <div className="rules-footnote">
+                  Ces règles peuvent varier selon l’agence et le véhicule. En
+                  poursuivant, vous acceptez l’ensemble des conditions.
+                </div>
+              </div>
+            </>
+          ) : (
+            <p style={{ margin: 0, color: "#666" }}>
+              Aucune règle supplémentaire.
+            </p>
+          )}
+        </Modal.Body>
 
-  <Modal.Footer>
-    <button className="btn" style={{ background:'#065A2B', color:'#fff' }} onClick={() => setShowAgencyRulesModal(false)}>
-      Fermer
-    </button>
-  </Modal.Footer>
-</Modal>
+        <Modal.Footer>
+          <button
+            className="btn"
+            style={{ background: "#065A2B", color: "#fff" }}
+            onClick={() => setShowAgencyRulesModal(false)}
+          >
+            Fermer
+          </button>
+        </Modal.Footer>
+      </Modal>
 
-
-{altParams && (
-  <AvailableCarsModal
-    open={altOpen}
-    onClose={() => setAltOpen(false)}
-    city={altParams.city}
-    startDate={altParams.startDate}
-    returnDate={altParams.returnDate}
-    pickupTime={altParams.pickupTime}
-    returnTime={altParams.returnTime}
-    headline={translations?.listingDetails?.alternatives?.title 
-      ?? "Other cars available"}
-    subline={
-      translations?.listingDetails?.alternatives?.subtitle
-        ? translations.listingDetails.alternatives.subtitle
-            .replace("{city}", altParams.city)
-        : `in ${altParams.city}`
-    }
-  />
-)}
-
+      {altParams && (
+        <AvailableCarsModal
+          open={altOpen}
+          onClose={() => setAltOpen(false)}
+          city={altParams.city}
+          startDate={altParams.startDate}
+          returnDate={altParams.returnDate}
+          pickupTime={altParams.pickupTime}
+          returnTime={altParams.returnTime}
+          headline={
+            translations?.listingDetails?.alternatives?.title ??
+            "Other cars available"
+          }
+          subline={
+            translations?.listingDetails?.alternatives?.subtitle
+              ? translations.listingDetails.alternatives.subtitle.replace(
+                  "{city}",
+                  altParams.city
+                )
+              : `in ${altParams.city}`
+          }
+        />
+      )}
     </div>
   );
 };

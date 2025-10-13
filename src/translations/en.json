@@ -827,9 +827,16 @@
   },
 
   "listingDetails":{
-    "NoImages":"Aucune image disponible",
+    "NoImages": "No Images Available",
      "title": {
       "in": "in"
+    },
+    "agencyDuration": {
+      "lessThanMonth": "Less than a month on Cardnd",
+      "month": "month",
+      "months": "months",
+      "year": "year",
+      "years": "years"
     },
     "promo": {
     "longStay": {
