@@ -307,6 +307,7 @@
   },
   "SignIn" :{
     "BackHome":"Back To Home",
+    "BackOptions":"Back To Options",
     "confirmation":"We will send a confirmation code to your email.",
     "Name":"Name",
     "NamePlaceholder":"Enter Your Name",
@@ -319,12 +320,15 @@
     "emailLogin":" Or, log in with your email",
     "emailCreate":"Or, Create an account with your email",
     "alreadyhave":"Already have an Account?",
-    "signUp": "Sign Up",
+    "donthaveanAcoount":"Don't have an account ? ",
+    "signUp": "Create an account with email and password",
+    "or": "or",
+    "signInwithemail": "Sign In with email and password",
     "signIn": "Sign In",
     "signInWithGoogle": "Sign in with Google",
     "googleSuccess": "Successfully logged in with Google!",
     "googleError": "Google sign-in failed. Please try again.",
-    "Register":" Register"
+    "Register":" Create an account"
   },
 
   "nav": {

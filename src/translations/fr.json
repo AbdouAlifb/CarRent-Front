@@ -20,6 +20,7 @@
 
   "SignIn": {
     "BackHome": "Retour à l'accueil",
+    "BackOptions":"Retour aux Options",
     "confirmation": "Nous vous enverrons un code de confirmation par e-mail.",
     "Name": "Nom",
     "NamePlaceholder": "Entrez votre Nom",
@@ -32,12 +33,15 @@
     "emailLogin": "Ou connectez avec e-mail",
     "emailCreate": "Ou, créez un compte avec votre email",
     "aalreadyhave": "Vous avez déjà un compte ?",
-    "signUp": "S'inscrire",
+    "donthaveanAcoount":"Vous n'avez pas de compte ? ",
+    "signUp": "S'inscrire avec email et mot de passe",
+    "or": "ou",
+    "signInwithemail": "Se connecter avec email et mot de passe",
     "signIn": "Se connecter",
     "signInWithGoogle": "Se connecter avec Google",
     "googleSuccess": "Connexion réussie avec Google !",
     "googleError": "Échec de la connexion Google. Veuillez réessayer.",
-    "Register": "S'inscrire"
+    "Register": "créer un compte"
   },
 
   "nav": {
