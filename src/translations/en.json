@@ -319,7 +319,7 @@
     "remember":"Remember me",
     "emailLogin":" Or, log in with your email",
     "emailCreate":"Or, Create an account with your email",
-    "alreadyhave":"Already have an Account?",
+    "alreadyhave":"Already have an Account ? ",
     "donthaveanAcoount":"Don't have an account ? ",
     "signUp": "Create an account with email and password",
     "or": "or",
@@ -328,7 +328,11 @@
     "signInWithGoogle": "Sign in with Google",
     "googleSuccess": "Successfully logged in with Google!",
     "googleError": "Google sign-in failed. Please try again.",
-    "Register":" Create an account"
+    "Register":" Create an account",
+    "Guest":"Continue as a Guest",
+    "hint":"At least 8 characters or letters",
+    "connectToContinue":"sign In to continue with your reservation",
+    "createToContinue": "Create an account to continue"
   },
 
   "nav": {

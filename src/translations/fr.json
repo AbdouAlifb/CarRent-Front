@@ -32,7 +32,7 @@
     "remember": "Se souvenir de moi",
     "emailLogin": "Ou connectez avec e-mail",
     "emailCreate": "Ou, créez un compte avec votre email",
-    "aalreadyhave": "Vous avez déjà un compte ?",
+    "alreadyhave": "Vous avez déjà un compte ? ",
     "donthaveanAcoount":"Vous n'avez pas de compte ? ",
     "signUp": "S'inscrire avec email et mot de passe",
     "or": "ou",
@@ -41,7 +41,11 @@
     "signInWithGoogle": "Se connecter avec Google",
     "googleSuccess": "Connexion réussie avec Google !",
     "googleError": "Échec de la connexion Google. Veuillez réessayer.",
-    "Register": "créer un compte"
+    "Register": "créer un compte",
+    "Guest":"Continuer en invité",
+    "hint":"Au moins 8 caractères et une lettre.",
+    "connectToContinue":"Connectez-vous pour continuer votre réservation",
+    "createToContinue": "Créez un compte pour continuer"
   },
 
   "nav": {
