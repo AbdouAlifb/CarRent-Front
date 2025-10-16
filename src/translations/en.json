@@ -781,6 +781,7 @@
   "bookingSuccess": {
     "confirmation": "Your reservation is confirmed!",
     "Emailed": "We emailed the details to ",
+    "support":"One of our support agents may reach out shortly to confirm your booking details and assist with any questions you might have.",
     "Thankyou": "Thank you for Choosing",
     "PickUp": "Pick-Up",
     "DropOff": "Drop-Off",
