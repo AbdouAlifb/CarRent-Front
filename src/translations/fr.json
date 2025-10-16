@@ -873,7 +873,8 @@
       "month": "mois",
       "months": "mois",
       "year": "an",
-      "years": "ans"
+      "years": "ans",
+      "onCardnd": "sur Cardnd"
     },
      "pricing": {
     "longStay": "Réduction longue durée appliquée"

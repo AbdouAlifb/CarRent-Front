@@ -205,7 +205,7 @@ const listingDetails = () => {
         months === 1
           ? translations.listingDetails?.agencyDuration?.month || "mois"
           : translations.listingDetails?.agencyDuration?.months || "mois";
-      return `${months} ${monthLabel} sur Cardnd`;
+      return `${months} ${monthLabel} ${translations.listingDetails?.agencyDuration?.onCardnd}`;
     }
 
     const years = Math.floor(months / 12);
@@ -213,7 +213,7 @@ const listingDetails = () => {
       years === 1
         ? translations.listingDetails?.agencyDuration?.year || "an"
         : translations.listingDetails?.agencyDuration?.years || "ans";
-    return `${years} ${yearLabel} sur Cardnd`;
+    return `${years} ${yearLabel} ${translations.listingDetails?.agencyDuration?.onCardnd}`;
   };
   /////////////////////////////////////////////////////////////
 
