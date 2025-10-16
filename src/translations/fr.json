@@ -747,7 +747,7 @@
     "paymentType": {
       "title": "Sélectionner le type de paiement",
       "creditCard": "Carte de crédit ou de débit",
-      "cashOnDelivery": "Paiement à la Livraison",
+      "cashOnDelivery": "Paiement à la récupération",
       "comingSoon": "Bientôt Disponible"
     },
     "cashNotice": {
@@ -791,7 +791,9 @@
       "bookingConfirmed": "Réservation confirmée ! Payez en espèces à la livraison.",
       "reservationFailed": "Échec de la création de la réservation",
       "carNotAvailable": "Cette voiture n'est pas disponible pour les dates sélectionnées. Veuillez choisir une autre période.",
-      "deliveryAddressRequired": "L'adresse de livraison est obligatoire"
+      "deliveryAddressRequired": "L'adresse de livraison est obligatoire",
+      "processing":"Traitement de votre réservation…",
+      "pleaseWait": "Veuillez patienter, ne fermez pas la page."
 
     },
     "countries": {
@@ -930,7 +932,7 @@
       "earlyPartner": {
         "first": "Partenaire",
         "second": "Fondateur",
-        "description": "Faison partie de tout premier partenaire de confiance de Cardnd"
+        "description": "Fait partie des premiers partenaires de confiance de Cardnd"
       }
     },
     "Policies": {

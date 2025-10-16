@@ -766,7 +766,9 @@
     "toastMessages": {
       "bookingConfirmed": "Booking confirmed! Pay cash on delivery.",
       "reservationFailed": "Failed to create reservation",
-      "carNotAvailable": "This car is not available for the selected dates. Please pick another range."
+      "carNotAvailable": "This car is not available for the selected dates. Please pick another range.",
+      "processing":"Processing your booking…",
+      "pleaseWait":"Please wait, do not close the page."
     },
     "countries": {
       "morocco": "Morocco",
@@ -904,7 +906,7 @@
       "earlyPartner": {
         "first": "Early",
         "second": "Partner",
-        "description": "One of the first agencies to join Cardnd and grow with our community."
+        "description": "One of the first agencies to join our trusted Cardnd community."
       }
     },
     "Policies":{
