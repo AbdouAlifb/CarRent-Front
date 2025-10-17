@@ -68,20 +68,37 @@ const Header2 = () => {
                   <span />
                 </span>
               </Link> */}
-              <Link to={routes.homeOne} className="navbar-brand logo">
-                <ImageWithBasePath
-                  src="assets/img/logon.svg"
-                  className="img-fluid"
-                  alt="Logo"
-                />
-              </Link>
-              <Link to={routes.homeOne} className="navbar-brand logo-small">
-                <ImageWithBasePath
-                  src="assets/img/logo-smalln.png"
-                  className="img-fluid"
-                  alt="Logo"
-                />
-              </Link>
+             <Link id="desktopLogo" to={routes.homeOne} className="navbar-brand logo" style={{ marginRight: 16 }}>
+               <ImageWithBasePath
+                 src="assets/img/logon.svg"
+                 className="img-fluid"   // keep it; we’ll override it
+                 alt="Logo"
+               />
+             </Link>
+             
+             {/* Small/compact logo */}
+             <Link id="desktopLogoSmall" to={routes.homeOne} className="navbar-brand logo-small">
+               <ImageWithBasePath
+                 src="assets/img/logo-smalln.png"
+                 className="img-fluid"   // keep it; we’ll override it
+                 alt="Logo"
+               />
+             </Link>
+             <style>{`
+               /* Desktop: smash any previous rules from Bootstrap or your SCSS */
+               @media (min-width: 992px) {
+                 #desktopLogo img {
+                   height: 47px !important;
+                   width: auto !important;
+                   max-height: none !important;
+                 }
+                 #desktopLogoSmall img {
+                   height: 48px !important;
+                   width: auto !important;
+                   max-height: none !important;
+                 }
+               }
+             `}</style>
             </div>
 
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
@@ -115,151 +132,127 @@ const Header2 = () => {
               )} */}
 
               {/* Language Dropdown */}
-              {(!isScrolled || isAuthenticated) && (
-                <li
-                  className="dropdown"
-                  style={{ position: "relative", marginRight: "8px" }}
-                >
-                  <a
-                    href="#"
-                    className="dropdown-toggle"
-                    data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      fontWeight: "600",
-                      padding: "8px 12px",
-                      borderRadius: "12px",
-                      background: "linear-gradient(135deg, #f0f0f0, #e0e0e0)",
-                      boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-                      color: "#333",
-                      textDecoration: "none",
-                    }}
-                  >
-                    <i
-                      className="fas fa-globe"
-                      style={{
-                        fontSize: "20px",
-                        color: "black",
-                      }}
-                    ></i>
-                  </a>
-
-                  <ul className="dropdown-menu" style={{ minWidth: "200px" }}>
-                    <li>
-                      <a
-                        className="dropdown-item"
-                        onClick={() => setSelectedLanguage("en")} // Change la langue en anglais
-                        style={{
-                          padding: "8px 12px",
-                          fontWeight:
-                            selectedLanguage === "en" ? "bold" : "normal",
-                        }}
-                      >
-                        English
-                      </a>
-                    </li>
-                    <li>
-                      <a
-                        className="dropdown-item"
-                        onClick={() => setSelectedLanguage("fr")} // Change la langue en français
-                        style={{
-                          padding: "8px 12px",
-                          fontWeight:
-                            selectedLanguage === "fr" ? "bold" : "normal",
-                        }}
-                      >
-                        Français
-                      </a>
-                    </li>
-                  </ul>
-                </li>
-              )}
-
-              {isAuthenticated && client ? (
-                <li className="nav-item dropdown">
-                  <a
-                    className="nav-link dropdown-toggle d-flex align-items-center"
-                    href="#"
-                    id="userDropdown"
-                    role="button"
-                    data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                  >
-                    <i
-                      className="fa-regular fa-user me-2"
-                      aria-hidden="true"
-                    ></i>
-                    <span>{client.clientname}</span>
-                  </a>
-                  <ul
-                    className="dropdown-menu dropdown-menu-end"
-                    aria-labelledby="userDropdown"
-                  >
-                    <li>
-                      <Link className="dropdown-item" to="/user/user-wishlist">
-                        <i className="fa-solid fa-heart me-2"></i>
-                        {translations.nav.wishlist}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        className="dropdown-item"
-                        to={routes.userProfile}
-                      >
-                        <i className="fa-solid fa-user me-2"></i>
-                        profile
-                      </Link>
-                    </li>
-                    {/* <li>
-                      <Link className="dropdown-item" to="/user/user-dashboard">
-                        <i className="fa-solid fa-tachometer-alt me-2"></i>{translations.nav.dashboard}
-                      </Link>
-                    </li> */}
-                    {/* <li>
-                      <Link className="dropdown-item" to="/user/user-reviews">
-                        <i className="fa-solid fa-star me-2"></i>{translations.nav.reviews}
-                      </Link>
-                    </li> */}
-                    {/* <li>
-                      <Link className="dropdown-item" to="/user/user-messages">
-                        <i className="fa-solid fa-envelope me-2"></i>{translations.nav.messages}
-                      </Link>
-                    </li> */}
-                    <li>
-                      <hr className="dropdown-divider" />
-                    </li>
-                    <li>
-                      <button className="dropdown-item" onClick={handleLogout}>
-                        <i className="fa-solid fa-sign-out-alt me-2"></i>
-                        {translations.nav.logout}
-                      </button>
-                    </li>
-                  </ul>
-                </li>
-              ) : (
-                <>
-                  <li className="nav-item me-2">
-                    <Link className="btn btn-primary" to={routes.login}>
-                      <i
-                        className="fa-regular fa-user me-2"
-                        aria-hidden="true"
-                      ></i>
-                      Sign In
-                    </Link>
-                  </li>
-                  <li className="nav-item me-2">
-                    <Link className="btn btn-secondary" to={routes.register}>
-                      <i
-                        className="fa-solid fa-lock me-2"
-                        aria-hidden="true"
-                      ></i>
-                      Sign Up
-                    </Link>
-                  </li>
-                </>
-              )}
+               {(!isScrolled || isAuthenticated) && (
+               <li className="dropdown d-none d-lg-block" style={{ position: 'relative', marginRight: 12 }}>
+   <button
+     type="button"
+     className="dropdown-toggle"
+     data-bs-toggle="dropdown"
+     aria-expanded="false"
+     style={{
+       display: 'inline-flex',
+       alignItems: 'center',
+       justifyContent: 'center',
+       width: 44,
+       height: 44,
+       borderRadius: '9999px',
+       backgroundColor: '#F2F2F2',
+       border: 'none',
+       padding: 0,
+       cursor: 'pointer'
+     }}
+   >
+     <i className="fas fa-globe" style={{ fontSize: 18, color: '#000' }} />
+   </button>
+ 
+   <ul
+     className="dropdown-menu dropdown-menu-end mt-2 shadow-sm"
+     style={{ minWidth: 180, zIndex: 2000 }}
+   >
+     <li>
+       <button
+         className="dropdown-item"
+         onClick={() => setSelectedLanguage('en')}
+         style={{ fontWeight: selectedLanguage === 'en' ? 'bold' : 'normal' }}
+       >
+         English
+       </button>
+     </li>
+     <li>
+       <button
+         className="dropdown-item"
+         onClick={() => setSelectedLanguage('fr')}
+         style={{ fontWeight: selectedLanguage === 'fr' ? 'bold' : 'normal' }}
+       >
+         Français
+       </button>
+     </li>
+   </ul>
+ </li>
+ 
+               )}
+ 
+               {/* NEW: Desktop hamburger menu that holds auth/account links */}
+               <li className="dropdown d-none d-lg-block" style={{ position: 'relative', marginRight: 8 }}>
+   <button
+     type="button"
+     className="dropdown-toggle"
+     data-bs-toggle="dropdown"
+     aria-expanded="false"
+     aria-label="Menu"
+     style={{
+       display: 'inline-flex',
+       alignItems: 'center',
+       justifyContent: 'center',
+       width: 44,
+       height: 44,
+       borderRadius: '9999px',
+       backgroundColor: '#F2F2F2',
+       border: 'none',
+       padding: 0,
+       cursor: 'pointer'
+     }}
+   >
+     <i className="fas fa-bars" style={{ fontSize: 18, color: '#000' }} />
+   </button>
+ 
+   {/* Unauthenticated */}
+   {!isAuthenticated && (
+     <ul className="dropdown-menu dropdown-menu-end mt-2 shadow-sm" style={{ zIndex: 2000 }}>
+       <li>
+         <Link className="dropdown-item" to={routes.login}>
+           <i className="fa-regular fa-user me-2" /> {translations.nav.signIn}
+         </Link>
+       </li>
+       <li>
+         <Link className="dropdown-item" to={routes.register}>
+           <i className="fa-solid fa-lock me-2" /> {translations.nav.signUp}
+         </Link>
+       </li>
+     </ul>
+   )}
+ 
+   {/* Authenticated */}
+   {isAuthenticated && client && (
+     <ul className="dropdown-menu dropdown-menu-end mt-2 shadow-sm" style={{ zIndex: 2000 }}>
+       <li className="dropdown-header">{client.clientname}</li>
+       <li>
+         <Link className="dropdown-item" to="/user/user-wishlist">
+           <i className="fa-solid fa-heart me-2" /> {translations.nav.wishlist}
+         </Link>
+       </li>
+       <li>
+         <Link className="dropdown-item" to="/user/user-profile/profile">
+           <i className="fa-solid fa-user me-2" /> Profile
+         </Link>
+       </li>
+       <li><hr className="dropdown-divider" /></li>
+       <li>
+         <button className="dropdown-item" onClick={handleLogout}>
+           <i className="fa-solid fa-sign-out-alt me-2" /> {translations.nav.logout}
+         </button>
+       </li>
+     </ul>
+   )}
+ </li>
+             
+             
+                          {false && (
+                             <>
+                               <li className="nav-item me-2">{/* moved to hamburger */}</li>
+                               <li className="nav-item me-2">{/* moved to hamburger */}</li>
+                             </>
+                           )}
             </ul>
           </nav>
         </div>
