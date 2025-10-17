@@ -766,7 +766,9 @@
     "toastMessages": {
       "bookingConfirmed": "Booking confirmed! Pay cash on delivery.",
       "reservationFailed": "Failed to create reservation",
-      "carNotAvailable": "This car is not available for the selected dates. Please pick another range."
+      "carNotAvailable": "This car is not available for the selected dates. Please pick another range.",
+      "processing":"Processing your booking…",
+      "pleaseWait":"Please wait, do not close the page."
     },
     "countries": {
       "morocco": "Morocco",
@@ -779,6 +781,7 @@
   "bookingSuccess": {
     "confirmation": "Your reservation is confirmed!",
     "Emailed": "We emailed the details to ",
+    "support":"One of our support agents may reach out shortly to confirm your booking details and assist with any questions you might have.",
     "Thankyou": "Thank you for Choosing",
     "PickUp": "Pick-Up",
     "DropOff": "Drop-Off",
@@ -844,7 +847,8 @@
       "month": "month",
       "months": "months",
       "year": "year",
-      "years": "years"
+      "years": "years",
+      "onCardnd": "on Cardnd"
     },
     "promo": {
     "longStay": {
@@ -904,7 +908,7 @@
       "earlyPartner": {
         "first": "Early",
         "second": "Partner",
-        "description": "One of the first agencies to join Cardnd and grow with our community."
+        "description": "One of the first agencies to join our trusted Cardnd community."
       }
     },
     "Policies":{

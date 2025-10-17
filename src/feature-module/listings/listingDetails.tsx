@@ -41,6 +41,9 @@ import InfoPopup from "../common/InfoPopup";
 import AvailableCarsModal from "../common/AvailableCarsModal";
 import MapMini from "../../core/maps/MapMini";
 import { getZoneGeo } from "../../core/maps/cityZonesGeo";
+import isSameDay from "date-fns/isSameDay";
+import isAfter from "date-fns/isAfter";
+import isBefore from "date-fns/isBefore";
 
 type LabelMap = Record<string, string>;
 
@@ -50,7 +53,7 @@ interface Agency {
   zone?: string;
   managerName?: string;
   managerAvatar?: string;
-   stats?: {
+  stats?: {
     confirmationRate?: number;
     avgConfirmMinutes?: number;
   };
@@ -174,6 +177,29 @@ const listingDetails = () => {
   const [availableHref, setAvailableHref] = useState<string>("");
   const [agencyMonthsOnPlatform, setAgencyMonthsOnPlatform] = useState(0);
 
+  const [showFloatingButton, setShowFloatingButton] = useState(true);
+const formRef = useRef<HTMLDivElement>(null);
+
+useEffect(() => {
+  const handleScroll = () => {
+    if (!formRef.current) return;
+    
+    const formTop = formRef.current.getBoundingClientRect().top;
+    const windowHeight = window.innerHeight;
+    
+    if (formTop < windowHeight - 100) {
+      setShowFloatingButton(false);
+    } else {
+      setShowFloatingButton(true);
+    }
+  };
+
+  window.addEventListener('scroll', handleScroll);
+  handleScroll();
+  
+  return () => window.removeEventListener('scroll', handleScroll);
+}, []);
+
   //Agency duration on the plateform
   const calculateAgencyMonthsOnPlatform = () => {
     if (!agency?.createdAt) return setAgencyMonthsOnPlatform(0);
@@ -205,7 +231,7 @@ const listingDetails = () => {
         months === 1
           ? translations.listingDetails?.agencyDuration?.month || "mois"
           : translations.listingDetails?.agencyDuration?.months || "mois";
-      return `${months} ${monthLabel} sur Cardnd`;
+      return `${months} ${monthLabel} ${translations.listingDetails?.agencyDuration?.onCardnd}`;
     }
 
     const years = Math.floor(months / 12);
@@ -213,7 +239,7 @@ const listingDetails = () => {
       years === 1
         ? translations.listingDetails?.agencyDuration?.year || "an"
         : translations.listingDetails?.agencyDuration?.years || "ans";
-    return `${years} ${yearLabel} sur Cardnd`;
+    return `${years} ${yearLabel} ${translations.listingDetails?.agencyDuration?.onCardnd}`;
   };
   /////////////////////////////////////////////////////////////
 
@@ -271,9 +297,14 @@ const listingDetails = () => {
   // };
   //   const fmtDate = (d: Date | null) =>
   //   d && isValid(d) ? format(d, "dd MMM yyyy") : translations.listingDetails.timeConfirm.pickDate;
-
   const [date1, setDate1] = useState<Date | null>(initialPickupDate);
   const [date2, setDate2] = useState<Date | null>(initialReturnDate);
+  const [range, setRange] = useState<Date[] | null>(
+    initialPickupDate && initialReturnDate
+      ? [initialPickupDate, initialReturnDate]
+      : null
+  );
+
   const [pickupTime, setPickupTime] = useState(initialPickupTime);
   const [returnTime, setReturnTime] = useState(initialReturnTime);
 
@@ -441,14 +472,8 @@ const listingDetails = () => {
   console.log("one rule sample", agencyRules?.[0]?.rules?.[0]);
 
   // const { isAuthenticated } = useAuth();
-  const returnCalRef = useRef<Calendar>(null);
+
   const returnTimeRef = useRef<any>(null);
-  // const pickupTimeRef = useRef<any>(null);
-  useEffect(() => {
-    if (date1) {
-      setTimeout(() => returnCalRef.current?.show?.(), 0);
-    }
-  }, [date1]);
   useEffect(() => {
     if (pickupTime) {
       setTimeout(() => returnTimeRef.current?.focus?.(), 0);
@@ -528,11 +553,11 @@ const listingDetails = () => {
       );
 
       if (data.available) {
-         if (!car) {
-    console.error("Car data not loaded");
-    return;
-  }
-  
+        if (!car) {
+          console.error("Car data not loaded");
+          return;
+        }
+
         /* ---------- 3-a. pre-fill ReservationContext ---------- */
         const rentalDays = differenceInCalendarDays(date2, date1);
         const basePerDay = Number(car?.pricePerDay || 0);
@@ -610,14 +635,16 @@ const listingDetails = () => {
   };
   const [comment, setComment] = useState("");
   const [ratingsData, setRatingsData] = useState<Rating[]>([]);
-  const [averageRatings, setAverageRatings] = useState<AverageRatings | null>(null);
+  const [averageRatings, setAverageRatings] = useState<AverageRatings | null>(
+    null
+  );
 
   useEffect(() => {
     fetchRatings();
     fetchAverageRatings();
   }, [id]);
 
-  const handleSubmit = async (e:any) => {
+  const handleSubmit = async (e: any) => {
     e.preventDefault();
 
     // Validate that all ratings are provided
@@ -827,6 +854,28 @@ const listingDetails = () => {
     zone: displayZone,
   });
 
+  const dateTemplate = (dateObj: any) => {
+    const current = new Date(dateObj.year, dateObj.month, dateObj.day);
+    const start = Array.isArray(range) ? range[0] : null;
+    const end = Array.isArray(range) ? range[1] : null;
+
+    const isStart = !!(start && isSameDay(current, start));
+    const isEnd = !!(end && isSameDay(current, end));
+    const inRange = !!(
+      start &&
+      end &&
+      isAfter(current, start) &&
+      isBefore(current, end)
+    );
+
+    let cls = "airbnb-day";
+    if (isStart) cls += " start";
+    if (isEnd) cls += " end";
+    if (inRange) cls += " in-range";
+
+    return <span className={cls}>{dateObj.day}</span>;
+  };
+
   return (
     <div className="main-wrapper">
       <Seo
@@ -888,7 +937,11 @@ const listingDetails = () => {
                   {images.length === 0 ? (
                     <div>{translations.listingDetails.NoImages}</div>
                   ) : hasMany ? (
-                    <Slider {...sliderSettings} ref={slider1} asNavFor={nav2 || undefined}>
+                    <Slider
+                      {...sliderSettings}
+                      ref={slider1}
+                      asNavFor={nav2 || undefined}
+                    >
                       {images.map((image, index) => (
                         <div key={index} className="product-img">
                           <img
@@ -2042,17 +2095,17 @@ const listingDetails = () => {
                           </div>
 
                           {/* Date and Time Selection */}
-                          <div className="date-time-selection">
+                          <div className="date-time-selection" ref={formRef}>
                             <div
                               className="date-container"
                               ref={dateTimeBoxRef}
                               style={{
-                                border: "1px solid #333", // ← full border (not only top/left/right)
-                                borderRadius: "12px", // ← rounded all around
-                                padding: "0 0 8px 0", // ← a little bottom breathing room
+                                border: "1px solid #333",
+                                borderRadius: "12px",
+                                padding: "0 0 8px 0",
                                 overflow: "hidden",
                                 backgroundColor: "#fff",
-                                boxShadow: "0 2px 8px rgba(0,0,0,0.06)", // (optional) subtle card feel
+                                boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
                               }}
                             >
                               <div
@@ -2083,29 +2136,34 @@ const listingDetails = () => {
                                       className="form-wrap"
                                       style={{ position: "relative" }}
                                     >
-                                      <PrimeReactProvider>
-                                        <Calendar
-                                          value={date1}
-                                          onChange={(e) => setDate1(e.value ?? null)}
-                                          placeholder={
-                                            translations.listingDetails
-                                              .ReservationSection.select1
-                                          }
-                                          ref={pickupCalRef}
-                                          minDate={new Date()}
-                                          className="form-control"
-                                          style={{
-                                            border: "none",
-                                            borderRadius: "0",
-                                            padding: "8px 35px 8px 10px",
-                                            fontSize: "14px",
-                                            color: "#999",
-                                            width: "100%",
-                                            boxShadow: "none",
-                                            outline: "none",
-                                          }}
-                                        />
-                                      </PrimeReactProvider>
+                                      <input
+                                        type="text"
+                                        value={
+                                          date1
+                                            ? format(date1, "MMM dd, yyyy")
+                                            : ""
+                                        }
+                                        placeholder={
+                                          translations.listingDetails
+                                            .ReservationSection.select1
+                                        }
+                                        readOnly
+                                        onClick={() =>
+                                          pickupCalRef.current?.show?.()
+                                        }
+                                        style={{
+                                          border: "none",
+                                          borderRadius: "0",
+                                          padding: "8px 35px 8px 10px",
+                                          fontSize: "14px",
+                                          color: date1 ? "#333" : "#999",
+                                          width: "100%",
+                                          boxShadow: "none",
+                                          outline: "none",
+                                          background: "transparent",
+                                          cursor: "pointer",
+                                        }}
+                                      />
                                       <i
                                         className="bx bx-calendar"
                                         style={{
@@ -2146,29 +2204,34 @@ const listingDetails = () => {
                                       className="form-wrap"
                                       style={{ position: "relative" }}
                                     >
-                                      <PrimeReactProvider>
-                                        <Calendar
-                                          value={date2}
-                                          ref={returnCalRef}
-                                          onChange={(e) => setDate2(e.value ?? null)}
-                                          placeholder={
-                                            translations.listingDetails
-                                              .ReservationSection.select2
-                                          }
-                                          minDate={date1 || new Date()}
-                                          className="form-control"
-                                          style={{
-                                            border: "none",
-                                            borderRadius: "0",
-                                            padding: "8px 35px 8px 10px",
-                                            fontSize: "14px",
-                                            color: "#999",
-                                            width: "100%",
-                                            boxShadow: "none",
-                                            outline: "none",
-                                          }}
-                                        />
-                                      </PrimeReactProvider>
+                                      <input
+                                        type="text"
+                                        value={
+                                          date2
+                                            ? format(date2, "MMM dd, yyyy")
+                                            : ""
+                                        }
+                                        placeholder={
+                                          translations.listingDetails
+                                            .ReservationSection.select2
+                                        }
+                                        readOnly
+                                        onClick={() =>
+                                          pickupCalRef.current?.show?.()
+                                        }
+                                        style={{
+                                          border: "none",
+                                          borderRadius: "0",
+                                          padding: "8px 35px 8px 10px",
+                                          fontSize: "14px",
+                                          color: date2 ? "#333" : "#999",
+                                          width: "100%",
+                                          boxShadow: "none",
+                                          outline: "none",
+                                          background: "transparent",
+                                          cursor: "pointer",
+                                        }}
+                                      />
                                       <i
                                         className="bx bx-calendar"
                                         style={{
@@ -2185,6 +2248,50 @@ const listingDetails = () => {
                                   </div>
                                 </div>
 
+                                {/* Hidden Calendar - Single instance for range selection */}
+                                <div
+                                  style={{
+                                    position: "absolute",
+                                    visibility: "hidden",
+                                    pointerEvents: "none",
+                                    zIndex: -1,
+                                  }}
+                                >
+                                  <PrimeReactProvider>
+                                    <Calendar
+                                      ref={pickupCalRef}
+                                      value={range}
+                                      onChange={(e) => {
+                                        const val = e.value as [
+                                          Date | null,
+                                          Date | null,
+                                        ];
+                                        setRange(val);
+                                        if (val && val[0] && val[1]) {
+                                          const [start, end] =
+                                            val[0] <= val[1]
+                                              ? val
+                                              : [val[1], val[0]];
+                                          setDate1(start);
+                                          setDate2(end);
+                                        }
+                                      }}
+                                      selectionMode="range"
+                                      numberOfMonths={
+                                        window.innerWidth < 768 ? 1 : 2
+                                      }
+                                      minDate={new Date()}
+                                      className="form-control airbnb-calendar"
+                                      dateTemplate={dateTemplate}
+                                      readOnlyInput
+                                      touchUI={window.innerWidth < 768}
+                                      showIcon={false}
+                                      inline={false}
+                                    />
+                                  </PrimeReactProvider>
+                                </div>
+
+                                {/* Pickup Time */}
                                 <div
                                   className="col-6"
                                   style={{
@@ -2194,7 +2301,6 @@ const listingDetails = () => {
                                     zIndex: "1",
                                   }}
                                 >
-                                  {/* Pickup Time */}
                                   <div className="input-block-date">
                                     <label
                                       style={{
@@ -3017,6 +3123,69 @@ const listingDetails = () => {
           }
         />
       )}
+
+      {/* Floating Reserve Button in Mobile */}
+      {showFloatingButton && (
+        <button
+          className="floating-reserve-btn d-lg-none"
+          onClick={() => {
+            formRef.current?.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
+          }}
+          style={{
+            position: "fixed",
+            bottom: "75px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: "80%",
+            backgroundColor: "#065a2b",
+            color: "#fff",
+            border: "none",
+            borderRadius: "25px",
+            padding: "14px 32px",
+            fontSize: "16px",
+            fontWeight: "600",
+            zIndex: 1000,
+            boxShadow: "0 4px 12px rgba(6, 90, 43, 0.3)",
+            cursor: "pointer",
+            transition: "all 0.3s ease",
+            animation: "slideUp 0.3s ease",
+          }}
+          onMouseDown={(e) => {
+            e.currentTarget.style.transform = "translateX(-50%) scale(0.95)";
+          }}
+          onMouseUp={(e) => {
+            e.currentTarget.style.transform = "translateX(-50%) scale(1)";
+          }}
+        >
+          {translations.listingDetails.ReservationSection.reserveButton}
+        </button>
+      )}
+
+      <style>{`
+        @keyframes slideUp {
+          from {
+            opacity: 0;
+            transform: translateX(-50%) translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+          }
+        }
+
+        .floating-reserve-btn:active {
+          transform: translateX(-50%) scale(0.95) !important;
+        }
+
+        @media (min-width: 992px) {
+          .floating-reserve-btn {
+            display: none !important;
+          }
+        }
+      `}</style>
     </div>
   );
 };
