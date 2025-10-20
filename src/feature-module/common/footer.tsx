@@ -107,9 +107,9 @@ const Footer = () => {
                 <div className="col-lg-3 col-md-6">
                   {/* first line*/}
                   <div className="footer-widget footer-menu">
-                    <h5 className="footer-title">
+                    <h2 className="footer-title">
                       {translations.Footer.Explore.ExploreTitle}
-                    </h5>
+                    </h2>
                     <ul>
                       <li>
                         <Link to="/listings/listing-grid">
@@ -136,9 +136,9 @@ const Footer = () => {
                 <div className="col-lg-3 col-md-6">
                   {/* second  line */}
                   <div className="footer-widget footer-menu">
-                    <h5 className="footer-title">
+                    <h2 className="footer-title">
                       {translations.Footer.Partners.PartnersTitle}
-                    </h5>
+                    </h2>
                     <ul>
                       <li>
                         <Link to="/join-us">
@@ -163,9 +163,9 @@ const Footer = () => {
                 <div className="col-lg-3 col-md-6">
                   {/* third line */}
                   <div className="footer-widget footer-menu">
-                    <h5 className="footer-title">
+                    <h2 className="footer-title">
                       {translations.Footer.Support.SupportTitle}
-                    </h5>
+                    </h2>
                     <ul>
                       {/* <li>
                         <Link to="/contact-us">Help Center</Link>
@@ -191,9 +191,9 @@ const Footer = () => {
 
                 <div className="col-lg-3 col-md-6">
                   <div className="footer-contact footer-widget">
-                    <h5 className="footer-title">
+                    <h2 className="footer-title">
                       {translations.Footer.Contact}
-                    </h5>
+                    </h2>
                     <div className="footer-contact-info">
                       <div className="footer-address">
                         <span>
@@ -209,7 +209,7 @@ const Footer = () => {
                         </span>
                         <div className="addr-info">
                           <Link to="mailto:contact@openlluna.com">
-                            contact@cardnd.com
+                           contact.cardnd@gmail.com
                           </Link>
                         </div>
                       </div>
@@ -227,7 +227,7 @@ const Footer = () => {
                             onChange={(e) => setNewsletterEmail(e.target.value)}
                             required
                           />
-                          <button type="submit" className="btn btn-subscribe">
+                          <button type="submit" className="btn btn-subscribe" aria-label="Subscribe to Cardnd newsletter">
                             <span>
                               <i className="feather icon-send" />
                             </span>
@@ -312,26 +312,19 @@ const Footer = () => {
                         <div className="footer-social-widget">
                           <ul className="nav-social">
                             <li>
-                              <a
-                                target="_blank "
-                                href="https://web.facebook.com/profile.php?id=61572741299827"
-                                className="simple-social-icon"
-                              >
-                                <i className="bx bxl-facebook" />
+                              <a target="_blank" rel="noopener noreferrer"
+                                  href="https://web.facebook.com/profile.php?id=61572741299827"
+                                  className="simple-social-icon"
+                                  aria-label="Facebook (opens in new tab)">
+                                <i className="bx bxl-facebook" aria-hidden="true" />
                               </a>
-                            </li>
-                            {/* <li>
-                              <Link to="#" className="simple-social-icon">
-                                <i className="bx bxl-twitter" />
-                              </Link>
-                            </li> */}
+                           </li>
                             <li>
-                              <a
-                                target="_blank "
-                                href="https://www.instagram.com/cardnd._/?utm_source=ig_web_button_share_sheet"
-                                className="simple-social-icon"
-                              >
-                                <i className="bx bxl-instagram" />
+                              <a target="_blank" rel="noopener noreferrer"
+                                  href="https://www.instagram.com/cardnd._/?utm_source=ig_web_button_share_sheet"
+                                  className="simple-social-icon"
+                                  aria-label="Instagram (opens in new tab)">
+                                <i className="bx bxl-instagram" aria-hidden="true" />
                               </a>
                             </li>
                           </ul>

@@ -10,11 +10,14 @@ import SearchNav from "./searchNav";
 
 const Header = () => {
   const routes = all_routes;
-  // const location = useLocation();
-
   const { translations, selectedLanguage, setSelectedLanguage } = useLanguage();
+  useEffect(() => {
+    const lang = selectedLanguage === 'fr' ? 'fr' : 'en';
+    if (document.documentElement.getAttribute('lang') !== lang) {
+      document.documentElement.setAttribute('lang', lang);
+    }
+  }, [selectedLanguage]);
 
-  //track scroll position
   const [isScrolled, setIsScrolled] = useState(false);
   useEffect(() => {
   const onShrink = (e: Event) => {
@@ -66,9 +69,6 @@ const Header = () => {
     };
    loadPartnerStatus();
  }, [isAuthenticated, client]);
-
-  // const [categories, setCategories] = useState([]);
-
   useEffect(() => {
     fetchCategories();
   }, []);
@@ -247,7 +247,9 @@ const Header = () => {
                   className="dropdown-toggle"
                   data-bs-toggle="dropdown"
                   aria-expanded="false"
-                  aria-label="Menu"
+                  aria-haspopup="menu"
+                  aria-controls="lang-menu"
+                  aria-label="Language menu"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -282,7 +284,9 @@ const Header = () => {
 
                 {/* Authenticated */}
                 {isAuthenticated && client && (
-                  <ul className="dropdown-menu dropdown-menu-end mt-2 shadow-sm" style={{ zIndex: 2000 }}>
+                  <ul id="lang-menu" role="menu" aria-label="Language options"
+                    className="dropdown-menu dropdown-menu-end mt-2 shadow-sm"
+                    style={{ minWidth: 180, zIndex: 2000 }}>
                     <li className="dropdown-header">{client.clientname}</li>
                     <li>
                       <Link className="dropdown-item" to="/user/user-wishlist">

@@ -450,6 +450,7 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
             <button
               className="modal-close-button"
               onClick={() => setShowMobileModal(false)}
+              aria-label="Close search"
             >
               <i className="fa fa-times" />
             </button>
@@ -595,8 +596,10 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
                       </div>
                     </div>
                     <div className="mobile-time-field">
-                      <label>{translations.search.pickupTime}</label>
+                      <label id="label-pickup-time" htmlFor="pickup-time">{translations.search.pickupTime}</label>
                       <Select
+                        inputId="pickup-time"
+                        aria-labelledby="label-pickup-time"
                         options={getAvailableTimeOptions(date1)}
                         value={
                           pickupTime
@@ -610,15 +613,15 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
                           setMenuOpenReturn(false); // (keep your flow) open Return time next if you like
                           setTimeout(() => returnSelectRef.current?.focus(), 0);
                         }}
- onMenuOpen={() => setMenuOpenPickup(true)}
- onMenuClose={() => setMenuOpenPickup(false)}
- onFocus={() => setMenuOpenPickup(true)}
- onTouchStart={() => setMenuOpenPickup(true)}
- menuIsOpen={menuOpenPickup}
- openMenuOnFocus
- closeMenuOnScroll={false}
- menuPortalTarget={document.body}
- menuPosition="fixed"
+                        onMenuOpen={() => setMenuOpenPickup(true)}
+                        onMenuClose={() => setMenuOpenPickup(false)}
+                        onFocus={() => setMenuOpenPickup(true)}
+                        onTouchStart={() => setMenuOpenPickup(true)}
+                        menuIsOpen={menuOpenPickup}
+                        openMenuOnFocus
+                        closeMenuOnScroll={false}
+                        menuPortalTarget={document.body}
+                        menuPosition="fixed"
 
                         isSearchable={false}
                         className="mobile-time-select"
@@ -701,8 +704,10 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
                       </div>
                     </div>
                     <div className="mobile-time-field">
-                      <label>{translations.search.returnTime}</label>
+                      <label id="label-return-time" htmlFor="return-time">{translations.search.returnTime}</label>
                       <Select
+                        inputId="return-time"
+                        aria-labelledby="label-return-time"
                         options={getAvailableTimeOptions(date2)}
                         value={
                           returnTime
@@ -839,7 +844,7 @@ onMenuOpen={() => setMenuOpenReturn(true)}
               >
                 {translations.search.clearAll}
               </button>
-              <button type="submit" className="mobile-search-submit">
+              <button type="submit"  className="mobile-search-submit" aria-label="Search">
                 <i className="fa fa-search" />
                 {translations.search.searchButton}
               </button>
@@ -862,8 +867,9 @@ onMenuOpen={() => setMenuOpenReturn(true)}
                 className={`search-field search-field-city ${focusedField==="city" ? "is-focused" : ""}`}
                 ref={searchRef}
               >
-                <label>{translations.search.where}</label>
+                <label htmlFor="search-city">{translations.search.where}</label>
                 <input
+                 id="search-city"
                   type="text"
                   value={searchValue}
                   onChange={(e) => {
@@ -927,8 +933,10 @@ onMenuOpen={() => setMenuOpenReturn(true)}
                 className={`search-field date-range-field ${focusedField==="dates" ? "is-focused" : ""}`}
                 ref={dateRangeRef}
               >
-                <label>{translations.search.when}</label>
+                <label id="label-dates" htmlFor="date-range-input">{translations.search.when}</label>
                 <input
+                 id="date-range-input"
+                 aria-labelledby="label-dates"
                   type="text"
                   ref={dateInputRef}
                   value={`${formatDisplayDate(date1)} - ${formatDisplayDate(date2)}`}
@@ -998,8 +1006,10 @@ onMenuOpen={() => setMenuOpenReturn(true)}
 
               {/* Pickup Time */}
               <div className={`search-field time-field ${focusedField==="pickupTime" ? "is-focused" : ""}`}>
-                <label>{translations.search.pickupTime}</label>
+                <label id="label-pickup-time" htmlFor="pickup-time">{translations.search.pickupTime}</label>
                 <Select
+                  inputId="pickup-time"
+                  aria-labelledby="label-pickup-time"
                   options={getAvailableTimeOptions(date1)}
                   ref={pickupSelectRef} // ← add
                   menuIsOpen={menuOpenPickup}
@@ -1080,8 +1090,10 @@ onMenuOpen={() => setMenuOpenReturn(true)}
 
               {/* Return Time */}
               <div className={`search-field time-field ${focusedField==="returnTime" ? "is-focused" : ""}`}>
-                <label>{translations.search.returnTime}</label>
+                <label id="label-mobile-ret" htmlFor="mobile-return-time">{translations.search.returnTime}</label>
                 <Select
+                  inputId="mobile-return-time"
+                  aria-labelledby="label-mobile-ret"
                   options={getAvailableTimeOptions(date2)}
                   menuIsOpen={menuOpenReturn}
                   value={
@@ -1263,7 +1275,7 @@ onMenuOpen={() => setMenuOpenReturn(true)}
 
               {/* Search */}
               <div className="search-field button-field">
-                <button className="search-button2" type="submit">
+                <button className="search-button2" type="submit" aria-label="Search">
                   <i className="fa fa-search" aria-hidden="true" />
                 </button>
               </div>
