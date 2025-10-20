@@ -1,15 +1,8 @@
 import React, { useEffect, useState, useRef ,useMemo ,useLayoutEffect} from "react";
 import { Link } from "react-router-dom";
 import Seo from "../../../seo/Seo";
-// import CountUp from "react-countup";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-// import Slider from "react-slick";
 import AOS from "aos";
 import "aos/dist/aos.css";
-// import type { Dayjs } from "dayjs";
-// import dayjs from "dayjs";
-// import { TimePicker } from "antd";
 import { all_routes } from "../../router/all_routes";
 import Footer from "../../common/footer";
 import Header from "../../common/header";
@@ -30,8 +23,7 @@ import JsonLd from "../../../seo/JsonLd";
 const HomeOne = () => {
   const routes = all_routes;
   const { translations } = useLanguage();
-  const lang = /* 'fr' | 'ar' | 'en' from your LanguageContext */ translations.lang;
-  // const [selectedItems, setSelectedItems] = useState(Array(10).fill(false));
+  const lang =translations.lang;
   const [sortBy, setSortBy] = useState<"createdAt" | "pricePerDay" | "deposit">("createdAt");
   const [order, setOrder] = useState<"asc" | "desc">("desc");
 
@@ -200,10 +192,6 @@ useEffect(() => {
     };
   }, []);
 
-  // car fetching logic
-  // useEffect(() => {
-  //   fetchCars();
-  // }, []);
 
   useEffect(() => {
     abortRef.current?.abort();                                     // cancel previous
@@ -235,23 +223,6 @@ useEffect(() => {
     return () => ac.abort();
   }, [sortBy, order]);   
 
-  // const fetchCars = async () => {
-  //   try {
-  //     // const response = await axios.get(`${BASE_URL}/api/client/cars`);
-  //      const response = await axios.get(`${BASE_URL}/api/client/cars`, {
-  //       // NEW: pass sorting params to API
-  //       params: { sortBy, order },
-  //     });
-  //     // Access the cars array in the response
-  //     setCars(response.data.cars);
-  //     console.log("cars", response.data.cars);
-  //   } catch (error) {
-  //     console.error("There was an error fetching the cars!", error);
-  //     toast.error("Failed to load cars.");
-  //   }
-  // };
-
-  //handle auth when clicking on rent now
   // Handler for "Rent Now" button
   const handleRentNow = (carId) => {
     console.log("Car ID for future use:", carId); // Placeholder for future logic

@@ -72,49 +72,28 @@ const CarCards: React.FC<CarCardsProps> = ({
   onWishlistClick,
 }) => {
     const { translations } = useLanguage();
+    const fmtMAD = (n: number) =>
+      Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    // How many "best deal" tags to show
+    const TOP_BEST = 10;
+    const SHOW_DISCOUNT_BANNER = true; 
+    const SHOW_BEST_BANNER = false; 
+    // Effective per-day price (use discounted if present)
+    const unitPrice = (c: Car) =>
+      Number(c.pricePerDayDiscounted ?? c.pricePerDay ?? Number.POSITIVE_INFINITY);
 
-    console.log('=== ALL CARS DELIVERY STATUS ===');
-    cars.forEach(car => {
-      console.log(`Car ${car._id} - Brand: ${car.brand} ${car.subBrand}`, {
-        freeDelivery : car.freeDelivery,
-        deliveryEnabled: car.deliveryEnabled,
-        type: typeof car.deliveryEnabled,
-        agencyId: car.agencyId
+    // Pick the TOP_BEST cheapest ids from *current list*
+    const bestDealIds = React.useMemo(() => {
+      const sorted = [...cars].sort((a, b) => {
+        const av = unitPrice(a), bv = unitPrice(b);
+        if (av === bv) return String(a._id).localeCompare(String(b._id)); // stable tie-break
+        return av - bv;
       });
-    });
-    // show integer MAD (trim decimals without rounding up visual noise)
-const fmtMAD = (n: number) =>
-  Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
-// How many "best deal" tags to show
-const TOP_BEST = 10;
-
-// Effective per-day price (use discounted if present)
-const unitPrice = (c: Car) =>
-  Number(c.pricePerDayDiscounted ?? c.pricePerDay ?? Number.POSITIVE_INFINITY);
-
-// Pick the TOP_BEST cheapest ids from *current list*
-const bestDealIds = React.useMemo(() => {
-  const sorted = [...cars].sort((a, b) => {
-    const av = unitPrice(a), bv = unitPrice(b);
-    if (av === bv) return String(a._id).localeCompare(String(b._id)); // stable tie-break
-    return av - bv;
-  });
-  return new Set(sorted.slice(0, Math.min(TOP_BEST, sorted.length)).map((x) => x._id));
-}, [cars]);
+      return new Set(sorted.slice(0, Math.min(TOP_BEST, sorted.length)).map((x) => x._id));
+    }, [cars]);
 
     const routes = all_routes;
     const { search } = useLocation();
-  //   const handleCardClick: React.MouseEventHandler<HTMLAnchorElement> = (e) => {
-  //   const qp = new URLSearchParams(search);
-  //   const hasCity = !!qp.get("city");
-  //   const hasDates = !!qp.get("startDate") && !!qp.get("returnDate");
-  //   const hasTimes = !!qp.get("pickupTime") && !!qp.get("returnTime");
-
-  //   if (!(hasCity && hasDates && hasTimes)) {
-  //     e.preventDefault();                           // stop navigation
-  //     window.dispatchEvent(new Event(OPEN_SEARCH_EVENT)); // ask SearchNav to open
-  //   }
-  // };
 
   if (!cars || cars.length === 0) {
     return (
@@ -135,11 +114,11 @@ const bestDealIds = React.useMemo(() => {
         <div className="car-cards-grid">
     {cars.map((car) => {
   const hasDiscount = !!car.discountMeta?.pct && car.pricePerDayDiscounted != null;
-  const isBestDeal = !hasDiscount && bestDealIds.has(car._id);
-  const hasBanner = hasDiscount || isBestDeal;
+  const isBestDeal = SHOW_BEST_BANNER && !hasDiscount && bestDealIds.has(car._id);
+  const hasBanner = (SHOW_DISCOUNT_BANNER && hasDiscount) || isBestDeal;
 
   return (
-    <div key={car._id} className="card-item" data-aos="fade-up">
+    <div key={car._id} className="card-item">
       <div className={`card ${hasBanner ? "has-deal" : ""}`}>
         {hasBanner && (
           <div className={`card__deal-banner ${hasDiscount ? "is-discount" : "is-best"}`}>
@@ -176,6 +155,11 @@ const bestDealIds = React.useMemo(() => {
               }
               className="carimage"
               alt={car.name}
+              loading="lazy"
+              decoding="async"
+              width={384} 
+              height={256} 
+              fetchpriority="low"
             />
           </Link>
         </div>

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { all_routes } from "../router/all_routes";
-import AOS from "aos";
-import "aos/dist/aos.css";
+
 import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { useLanguage } from "../../core/context/LanguageContext";
@@ -22,23 +21,6 @@ const Footer = () => {
   const { isAuthenticated, client } = useAuth();
 
 
-  AOS.init();
-  useEffect(() => {
-    AOS.init({
-      duration: 1000,
-    });
-  }, []);
-
-  const handleScroll = () => {
-    AOS.refresh();
-  };
-
-  useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
 
   useEffect(() => {
     const handleResize = () => {
