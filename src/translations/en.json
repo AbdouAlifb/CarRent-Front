@@ -908,7 +908,9 @@
       "extraDayAlert": {
         "title": "Extra Day",
         "description": "If the return time exceeds the departure time by more than 1 hour, this will be charged as an additional day. ",
-        "desc2":"You can change the times to avoid this surcharge."
+        "desc2":"You can change the times to avoid this surcharge.",
+        "day":"Day",
+        "days":"Days"
       },
       "daysCount": "Number of days",
       "note":"The return time is more than 1 hour later than the departure time"

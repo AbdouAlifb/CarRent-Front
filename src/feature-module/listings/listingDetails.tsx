@@ -2922,10 +2922,10 @@ const listingDetails = () => {
                     {translations.listingDetails.timeConfirm.daysCount}
                   </strong>
                   <span>
-                    {rentalNights}
+                    {rentalNights} {rentalNights === 1 ? translations.listingDetails.timeConfirm.extraDayAlert.day : translations.listingDetails.timeConfirm.extraDayAlert.days}
                     {showTimeDiffAlert && (
                       <span style={{ color: "#F59E0B", marginLeft: 4 }}>
-                        +1
+                        +1 {translations.listingDetails.timeConfirm.extraDayAlert.day}
                       </span>
                     )}
                   </span>

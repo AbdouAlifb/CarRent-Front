@@ -928,9 +928,11 @@
       "title": "Jour supplémentaire",
       "description": "L'heure de retour dépasse l'heure de départ de plus d'1 heure. Cela sera facturé comme une journée supplémentaire. ",
       "desc2":"Vous pouvez modifier les heures pour éviter ce supplément.",
-      "note":"L'heure de retour dépasse l'heure de départ de plus d'1 heure"
+      "day":"Jour",
+      "days":"Jours"
     },
-    "daysCount": "Nombre de jours"
+    "daysCount": "Nombre de jours",
+      "note":"L'heure de retour dépasse l'heure de départ de plus d'1 heure"
     },
        "unavailable": {
       "title": "Cette voiture n’est pas disponible aux dates choisies",
