@@ -178,27 +178,29 @@ const listingDetails = () => {
   const [agencyMonthsOnPlatform, setAgencyMonthsOnPlatform] = useState(0);
 
   const [showFloatingButton, setShowFloatingButton] = useState(true);
-const formRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
 
-useEffect(() => {
-  const handleScroll = () => {
-    if (!formRef.current) return;
-    
-    const formTop = formRef.current.getBoundingClientRect().top;
-    const windowHeight = window.innerHeight;
-    
-    if (formTop < windowHeight - 100) {
-      setShowFloatingButton(false);
-    } else {
-      setShowFloatingButton(true);
-    }
-  };
+  const [showTimeDiffAlert, setShowTimeDiffAlert] = useState(false);
 
-  window.addEventListener('scroll', handleScroll);
-  handleScroll();
-  
-  return () => window.removeEventListener('scroll', handleScroll);
-}, []);
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!formRef.current) return;
+
+      const formTop = formRef.current.getBoundingClientRect().top;
+      const windowHeight = window.innerHeight;
+
+      if (formTop < windowHeight - 100) {
+        setShowFloatingButton(false);
+      } else {
+        setShowFloatingButton(true);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   //Agency duration on the plateform
   const calculateAgencyMonthsOnPlatform = () => {
@@ -512,6 +514,17 @@ useEffect(() => {
     if (missingReturn) setReturnTime("12:00");
     setAutoFilledTimes(missingPickup || missingReturn);
 
+    const pickupHour = parseInt((pickupTime || "12:00").split(":")[0]);
+    const pickupMin = parseInt((pickupTime || "12:00").split(":")[1]);
+    const returnHour = parseInt((returnTime || "12:00").split(":")[0]);
+    const returnMin = parseInt((returnTime || "12:00").split(":")[1]);
+
+    const pickupMinutes = pickupHour * 60 + pickupMin;
+    const returnMinutes = returnHour * 60 + returnMin;
+    const timeDiff = returnMinutes - pickupMinutes;
+
+    setShowTimeDiffAlert(timeDiff > 60);
+
     setPendingCarId(carId);
     setShowTimeConfirm(true); // always show confirm modal now
   };
@@ -563,7 +576,17 @@ useEffect(() => {
         const basePerDay = Number(car?.pricePerDay || 0);
         const discPct = longStay.pct || 0; // reuse computed longStay
         const unit = discPct ? basePerDay * (1 - discPct / 100) : basePerDay;
-        const totalPrice = unit * rentalDays;
+
+        const pickupHour = parseInt(selectedPickupTime.split(":")[0]);
+        const pickupMin = parseInt(selectedPickupTime.split(":")[1]);
+        const returnHour = parseInt(selectedReturnTime.split(":")[0]);
+        const returnMin = parseInt(selectedReturnTime.split(":")[1]);
+        const pickupMinutes = pickupHour * 60 + pickupMin;
+        const returnMinutes = returnHour * 60 + returnMin;
+        const timeDiff = returnMinutes - pickupMinutes;
+        const extraDayForTime = timeDiff > 60 ? 1 : 0;
+
+        const totalPrice = unit * (rentalDays + extraDayForTime);
         setReservationData({
           /* minimum fields BookingDetail needs */
           car,
@@ -2843,20 +2866,17 @@ useEffect(() => {
 
         <Modal.Body>
           {!hasBothDates ? (
-            // ---------------- NO DATES -> simple hint only ----------------
             <p style={{ marginTop: 0 }}>
               {translations.listingDetails.timeConfirm.needDates}
             </p>
           ) : (
             <>
-              {/* with dates: show either "auto-filled to 12:00" or normal confirm */}
               <p style={{ marginTop: 0 }}>
                 {autoFilledTimes
                   ? translations.listingDetails.timeConfirm.descAuto
                   : translations.listingDetails.timeConfirm.desc}
               </p>
 
-              {/* summary card ONLY when dates exist */}
               <div
                 style={{
                   marginTop: 10,
@@ -2888,7 +2908,69 @@ useEffect(() => {
                     {format(date2!, "dd MMM yyyy")} • {returnTime || "12:00"}
                   </span>
                 </div>
+                {/*  Days count */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    paddingTop: 8,
+                    borderTop: "1px solid #e2e8f0",
+                    fontWeight: 700,
+                  }}
+                >
+                  <strong>
+                    {translations.listingDetails.timeConfirm.daysCount}
+                  </strong>
+                  <span>
+                    {rentalNights}
+                    {showTimeDiffAlert && (
+                      <span style={{ color: "#F59E0B", marginLeft: 4 }}>
+                        +1
+                      </span>
+                    )}
+                  </span>
+                </div>
               </div>
+              {/* ALERT */}
+              {showTimeDiffAlert && (
+                <div
+                  style={{
+                    marginTop: 12,
+                    padding: 12,
+                    background: "#FFF7E6",
+                    border: "1px solid #F4E0B2",
+                    borderRadius: 8,
+                    display: "flex",
+                    alignItems: "start",
+                    gap: 8,
+                  }}
+                >
+                  <i
+                    className="bx bx-info-circle"
+                    style={{
+                      color: "#F59E0B",
+                      fontSize: 20,
+                      flexShrink: 0,
+                      marginTop: 2,
+                    }}
+                  />
+                  <div
+                    style={{ fontSize: 14, color: "#92400E", lineHeight: 1.4 }}
+                  >
+                    <strong>Attention :</strong>{" "}
+                    {
+                      translations.listingDetails.timeConfirm.extraDayAlert
+                        .description
+                    }
+                    <strong>
+                      {
+                        translations.listingDetails.timeConfirm.extraDayAlert
+                          .desc2
+                      }
+                    </strong>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </Modal.Body>

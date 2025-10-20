@@ -14,10 +14,10 @@
     "addDates": "Add Date",
     "addTime": "Add Time",
     "clearAll": "Clear all",
-     "next": "Next",
+    "next": "Next",
     "searchButton": "Search"
   },
-"terms": {
+  "terms": {
     "pageTitle": "Terms & Conditions of Use",
     "lastUpdatedLabel": "Last updated:",
     "lastUpdatedDate": "11 August 2025",
@@ -178,7 +178,7 @@
 
     "disclaimer": "This page summarizes the Terms that apply to using Cardnd and booking with Agencies on the platform. It does not replace the specific rental agreement between you and the Agency for a given booking."
   },
-   "privacy": {
+  "privacy": {
     "pageTitle": "Privacy Policy",
     "lastUpdatedLabel": "Last updated:",
     "lastUpdatedDate": "11 August 2025",
@@ -305,22 +305,22 @@
 
     "disclaimer": "This policy summarizes how Cardnd processes personal data to operate the marketplace. Some features may vary by Agency and payment method."
   },
-  "SignIn" :{
-    "BackHome":"Back To Home",
-    "BackOptions":"Back To Options",
-    "confirmation":"We will send a confirmation code to your email.",
-    "Name":"Name",
-    "NamePlaceholder":"Enter Your Name",
-    "Email":"Email",
-    "EmailPlaceholder":"Enter Your Email",
-    "Password":"Password",
-    "PasswordPlaceholder":"Enter Your Password",
-    "forget":" Forgot Password ?",
-    "remember":"Remember me",
-    "emailLogin":" Or, log in with your email",
-    "emailCreate":"Or, Create an account with your email",
-    "alreadyhave":"Already have an Account ? ",
-    "donthaveanAcoount":"Don't have an account ? ",
+  "SignIn": {
+    "BackHome": "Back To Home",
+    "BackOptions": "Back To Options",
+    "confirmation": "We will send a confirmation code to your email.",
+    "Name": "Name",
+    "NamePlaceholder": "Enter Your Name",
+    "Email": "Email",
+    "EmailPlaceholder": "Enter Your Email",
+    "Password": "Password",
+    "PasswordPlaceholder": "Enter Your Password",
+    "forget": " Forgot Password ?",
+    "remember": "Remember me",
+    "emailLogin": " Or, log in with your email",
+    "emailCreate": "Or, Create an account with your email",
+    "alreadyhave": "Already have an Account ? ",
+    "donthaveanAcoount": "Don't have an account ? ",
     "signUp": "Create an account with email and password",
     "or": "or",
     "signInwithemail": "Sign In with email and password",
@@ -328,10 +328,10 @@
     "signInWithGoogle": "Sign in with Google",
     "googleSuccess": "Successfully logged in with Google!",
     "googleError": "Google sign-in failed. Please try again.",
-    "Register":" Create an account",
-    "Guest":"Continue as a Guest",
-    "hint":"At least 8 characters or letters",
-    "connectToContinue":"sign In to continue with your reservation",
+    "Register": " Create an account",
+    "Guest": "Continue as a Guest",
+    "hint": "At least 8 characters or letters",
+    "connectToContinue": "sign In to continue with your reservation",
     "createToContinue": "Create an account to continue"
   },
 
@@ -395,24 +395,24 @@
       }
     ]
   },
-    "Profile": {
+  "Profile": {
     "Aboutme": "About me",
     "Reservations": "Reservations",
     "Reviews": "Reviews",
     "Months": "Months on",
     "Language": "Language",
     "Partner": "Become a partner",
-    "ProfileModal":{
-      "title":"Edit Profile",
-      "picture":"Profile Picture",
-      "upload":"Click to upload or drag and drop",
-      "upload2":"PNG, JPG up to 5MB",
-      "date":"Date of Birth",
-      "phone":"Phone Number",
-      "cancel":"Cancel",
-      "save":"Save Changes",
-      "saving":"Saving...",
-      "error":"Failed to update profile"
+    "ProfileModal": {
+      "title": "Edit Profile",
+      "picture": "Profile Picture",
+      "upload": "Click to upload or drag and drop",
+      "upload2": "PNG, JPG up to 5MB",
+      "date": "Date of Birth",
+      "phone": "Phone Number",
+      "cancel": "Cancel",
+      "save": "Save Changes",
+      "saving": "Saving...",
+      "error": "Failed to update profile"
     }
   },
   "joinUs": {
@@ -428,13 +428,13 @@
       "titleLineOne": "It’s easy to get",
       "titleLineTwo": "started on Cardnd"
     },
-      "successModal": {
-    "title": "Thank you! We’ve got your info.",
-    "subtitle": "Your request was submitted successfully.",
-    "desc": "A partner manager will review your request and contact you within 2 business days.",
-    "ctaPrimary": "Okay, got it",
-    "ctaSecondary": "Back to Home"
-  },
+    "successModal": {
+      "title": "Thank you! We’ve got your info.",
+      "subtitle": "Your request was submitted successfully.",
+      "desc": "A partner manager will review your request and contact you within 2 business days.",
+      "ctaPrimary": "Okay, got it",
+      "ctaSecondary": "Back to Home"
+    },
     "steps": {
       "signup": {
         "title": "Sign up",
@@ -449,7 +449,7 @@
         "desc": "Once published, your agency can start receiving and managing reservations."
       }
     },
-     "buttons": { "getStarted": "Get started" },
+    "buttons": { "getStarted": "Get started" },
     "form": {
       "Title": "Welcome",
       "formTitle": "Join Our Network",
@@ -614,7 +614,7 @@
   },
 
   "home": {
-   "helmet": {
+    "helmet": {
       "title": "Car Rental in Morocco | Book from Verified Agencies | Cardnd",
       "description": "Book cars from verified agencies across Morocco. Clear pricing, secure checkout, pay cash or online. Marrakech, Casablanca and more."
     },
@@ -647,51 +647,51 @@
       "carCategories": "Explore our categories",
       "cars": "Explore our Cars"
     },
-    "MAinContent":"Available vehicles",
-    "Filters":"Filters",
-    "FiltersModal":{
-        "categories":"Vehicle Categories",
-        "transmission":"Transmission",
-        "transmissionTypes": {
+    "MAinContent": "Available vehicles",
+    "Filters": "Filters",
+    "FiltersModal": {
+      "categories": "Vehicle Categories",
+      "transmission": "Transmission",
+      "transmissionTypes": {
         "both": "Both",
         "automatic": "Automatic",
         "manual": "Manual"
       },
-        "price":"Price range",
-        "priceNote": "Base price per day (car only)",
-        "Fuel":"Fuel Type",
-        "fuelTypes": {
+      "price": "Price range",
+      "priceNote": "Base price per day (car only)",
+      "Fuel": "Fuel Type",
+      "fuelTypes": {
         "gasoline": "Petrol (Essence)",
         "diesel": "Diesel",
         "hybrid": "Hybrid",
         "electric": "Electric"
       },
-        "Seats":"Seats",
-        "Clear":"Clear all",
-        "Show":"Show"
+      "Seats": "Seats",
+      "Clear": "Clear all",
+      "Show": "Show"
     },
-    "CarCard":{
-        "noResults":{
-            "pOne":"No cars available for the selected criteria.",
-            "pTwo":"Please adjust your search parameters."
-        },
-        "freeDelivery":" Free Delivery",
-         "bestDeal": "Best deal",
-         "dealLabel": "Days Special Deal",
-          "discount": {
-      "badgeWeekly": "-{{pct}}% from 7 days",
-      "badgeMonthly": "-{{pct}}% from 28 days"
-    },
-        "day":"day",
-        "for":"for",
-        "Deposit":"Deposit"
+    "CarCard": {
+      "noResults": {
+        "pOne": "No cars available for the selected criteria.",
+        "pTwo": "Please adjust your search parameters."
+      },
+      "freeDelivery": " Free Delivery",
+      "bestDeal": "Best deal",
+      "dealLabel": "Days Special Deal",
+      "discount": {
+        "badgeWeekly": "-{{pct}}% from 7 days",
+        "badgeMonthly": "-{{pct}}% from 28 days"
+      },
+      "day": "day",
+      "for": "for",
+      "Deposit": "Deposit"
     }
   },
 
-"bookingDetails": {
+  "bookingDetails": {
     "carDetails": {
       "title": "Car Details",
-      "noImage":"No Image",
+      "noImage": "No Image",
       "viewCarDetails": "View Car Details",
       "subtotal": "Subtotal"
     },
@@ -767,8 +767,8 @@
       "bookingConfirmed": "Booking confirmed! Pay cash on delivery.",
       "reservationFailed": "Failed to create reservation",
       "carNotAvailable": "This car is not available for the selected dates. Please pick another range.",
-      "processing":"Processing your booking…",
-      "pleaseWait":"Please wait, do not close the page."
+      "processing": "Processing your booking…",
+      "pleaseWait": "Please wait, do not close the page."
     },
     "countries": {
       "morocco": "Morocco",
@@ -781,7 +781,7 @@
   "bookingSuccess": {
     "confirmation": "Your reservation is confirmed!",
     "Emailed": "We emailed the details to ",
-    "support":"One of our support agents may reach out shortly to confirm your booking details and assist with any questions you might have.",
+    "support": "One of our support agents may reach out shortly to confirm your booking details and assist with any questions you might have.",
     "Thankyou": "Thank you for Choosing",
     "PickUp": "Pick-Up",
     "DropOff": "Drop-Off",
@@ -797,49 +797,49 @@
     "DamageWaiver": "Damage Waiver",
     "TheftProtection": "Theft Protection",
     "PaymentSummary": "Payment Summary",
-    "Subtotal":"Subtotal",
-    "Tax":"Tax",
-    "Total":"Total Rental Price",
-    "Note":"Overall price and includes rental discount",
-    "ReturnHome":" Browse Cars",
-    "Print":" Print Order",
-    "Requirements" :{
-      "p1":"A valid driver's license, ID, and deposit",
-      "p2":" are required at pick-up.",
-      "p3":"Review our rental policies before your trip.",
-      "p4":"If you need to make any changes to your reservation, feel free to contact us at",
-      "p5":" or reach us via the",
-      "p6":"live chat",
-      "p7":" available in the app"
+    "Subtotal": "Subtotal",
+    "Tax": "Tax",
+    "Total": "Total Rental Price",
+    "Note": "Overall price and includes rental discount",
+    "ReturnHome": " Browse Cars",
+    "Print": " Print Order",
+    "Requirements": {
+      "p1": "A valid driver's license, ID, and deposit",
+      "p2": " are required at pick-up.",
+      "p3": "Review our rental policies before your trip.",
+      "p4": "If you need to make any changes to your reservation, feel free to contact us at",
+      "p5": " or reach us via the",
+      "p6": "live chat",
+      "p7": " available in the app"
     }
   },
 
-    "Footer" :{
-      "Explore":{
-      "ExploreTitle":"Explore",
+  "Footer": {
+    "Explore": {
+      "ExploreTitle": "Explore",
       "SearchCars": "Search Cars",
       "Home": "Home",
       "AboutUs": "About Us"
     },
-      "Partners":{
-      "PartnersTitle":"Partners",
+    "Partners": {
+      "PartnersTitle": "Partners",
       "List": "List Your Car",
       "AgencyDash": "Agency Dashboard"
     },
-      "Support":{
-      "SupportTitle":"Support",
+    "Support": {
+      "SupportTitle": "Support",
       "SupportCon": "Contact Support",
       "TerCond": "Terms & Conditions",
       "Policy": "Privacy Policy"
     },
-    "Contact":"Contact Infos",
-    "Email":"Enter You Email Here",
-    "allRights":"2025 CARDND All Rights Reserved Made by"
+    "Contact": "Contact Infos",
+    "Email": "Enter You Email Here",
+    "allRights": "2025 CARDND All Rights Reserved Made by"
   },
 
-  "listingDetails":{
+  "listingDetails": {
     "NoImages": "No Images Available",
-     "title": {
+    "title": {
       "in": "in"
     },
     "agencyDuration": {
@@ -851,13 +851,14 @@
       "onCardnd": "on Cardnd"
     },
     "promo": {
-    "longStay": {
-      "title": "Long-stay discounts",
-      "desc_week_month": "This agency offers automatic discounts: {{weekPct}}% for 7+ days or {{monthPct}}% for 28+ days. Pick your dates and the best discount will apply.",
-      "desc_week_only": "This agency offers an automatic {{weekPct}}% discount for 7+ days. Pick your dates and it will apply.",
-      "cta": "Got it"
-    }},
-     "alternativesModal": {
+      "longStay": {
+        "title": "Long-stay discounts",
+        "desc_week_month": "This agency offers automatic discounts: {{weekPct}}% for 7+ days or {{monthPct}}% for 28+ days. Pick your dates and the best discount will apply.",
+        "desc_week_only": "This agency offers an automatic {{weekPct}}% discount for 7+ days. Pick your dates and it will apply.",
+        "cta": "Got it"
+      }
+    },
+    "alternativesModal": {
       "titleBlack": "This car isn’t available",
       "titleGreen": "for the selected dates",
       "subtitle": "in {city} from {start} to {end}",
@@ -878,23 +879,24 @@
       "actions": {
         "expand": "Explore map",
         "collapse": "Hide map"
-      }},
+      }
+    },
     "pricing": {
-    "longStay": "Long-stay discount applied"
-  },
-        "unavailable": {
+      "longStay": "Long-stay discount applied"
+    },
+    "unavailable": {
       "title": "This car isn’t available for your dates",
       "cta": "See available cars for these dates",
       "helper": "We’ll show you similar cars in the same city."
     },
-     "timePrompt": {
+    "timePrompt": {
       "title": "Add pickup & return times?",
       "desc": "For accurate availability and pricing, add times. You can also use 12:00 by default.",
       "useDefault": "Use 12:00 for both",
       "selectTimes": "Choose times"
     },
     "timeConfirm": {
-     "needDates": "Please enter your pickup and return dates to continue.",
+      "needDates": "Please enter your pickup and return dates to continue.",
       "btnClose": "Close",
       "title": "Confirm dates & times",
       "descAuto": "We set both times to 12:00 by default. You can change them for more accurate pricing.",
@@ -902,7 +904,14 @@
       "pickup": "Pickup",
       "return": "Return",
       "btnEdit": "Change times",
-      "btnContinue": "Continue"
+      "btnContinue": "Continue",
+      "extraDayAlert": {
+        "title": "Extra Day",
+        "description": "If the return time exceeds the departure time by more than 1 hour, this will be charged as an additional day. ",
+        "desc2":"You can change the times to avoid this surcharge."
+      },
+      "daysCount": "Number of days",
+      "note":"The return time is more than 1 hour later than the departure time"
     },
     "badges": {
       "earlyPartner": {
@@ -911,47 +920,45 @@
         "description": "One of the first agencies to join our trusted Cardnd community."
       }
     },
-    "Policies":{
-      "Cancellation":{
-        "Policies":"Policies",
+    "Policies": {
+      "Cancellation": {
+        "Policies": "Policies",
         "CancellationPolicy": "Cancellation policy",
-        "PartialRefund":"Partial refund: Get back every night that remains 24 hours after you cancel. No refund of nights you spent or the service fee.",
-        "Review":"Review this Host's full policy for details."
+        "PartialRefund": "Partial refund: Get back every night that remains 24 hours after you cancel. No refund of nights you spent or the service fee.",
+        "Review": "Review this Host's full policy for details."
       },
-      "Rules":{
+      "Rules": {
         "AgencyRules": "Agency rules",
-        "Line1":"Delivery and return times must be respected.",
-        "Line2":"Up to 1 hour late is tolerated",
-        "Line3":"More than 1 hour = charged as an extra day.",
-        "Line4":"Fuel policy: return with same fuel level.",
-        "Showmore":"Show more"
+        "Line1": "Delivery and return times must be respected.",
+        "Line2": "Up to 1 hour late is tolerated",
+        "Line3": "More than 1 hour = charged as an extra day.",
+        "Line4": "Fuel policy: return with same fuel level.",
+        "Showmore": "Show more"
       }
     },
-    "Reviews":{
-      "Reviews":"Reviews",
-      "Service":"Service",
-      "Condition":"Car Condition",
-      "Value":"Value for Money",
-      "Performance":"Car Performance",
-      "Cleanliness":"Cleanliness"
+    "Reviews": {
+      "Reviews": "Reviews",
+      "Service": "Service",
+      "Condition": "Car Condition",
+      "Value": "Value for Money",
+      "Performance": "Car Performance",
+      "Cleanliness": "Cleanliness"
     },
-    "LeaveReply":"Leave a Reply",
-    "submit":"Submit Review",
-    "reserve":"Reserve A Car to be able to review the service",
-    "Comments":"Comments",
-    "ReservationSection":{
-      "for":"for",
-      "night":"Day",
-      "select1":"Select Pickup Date",
-      "select2":"Select Return Date",
-      "reserveButton":" Reserve",
-      "note":"You won't be charged yet"
+    "LeaveReply": "Leave a Reply",
+    "submit": "Submit Review",
+    "reserve": "Reserve A Car to be able to review the service",
+    "Comments": "Comments",
+    "ReservationSection": {
+      "for": "for",
+      "night": "Day",
+      "select1": "Select Pickup Date",
+      "select2": "Select Return Date",
+      "reserveButton": " Reserve",
+      "note": "You won't be charged yet"
     },
 
     "ManagedBy": "Managed by",
     "YearOnPlatform": "Year on ",
     "AgencyId": "Agency ID"
-
   }
 }
-

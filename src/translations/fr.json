@@ -923,7 +923,14 @@
       "pickup": "Départ",
       "return": "Retour",
       "btnEdit": "Modifier les heures",
-      "btnContinue": "Continuer"
+      "btnContinue": "Continuer",
+      "extraDayAlert": {
+      "title": "Jour supplémentaire",
+      "description": "L'heure de retour dépasse l'heure de départ de plus d'1 heure. Cela sera facturé comme une journée supplémentaire. ",
+      "desc2":"Vous pouvez modifier les heures pour éviter ce supplément.",
+      "note":"L'heure de retour dépasse l'heure de départ de plus d'1 heure"
+    },
+    "daysCount": "Nombre de jours"
     },
        "unavailable": {
       "title": "Cette voiture n’est pas disponible aux dates choisies",
