@@ -415,61 +415,71 @@ const listingDetails = () => {
       setAgencyRules([]);
     }
   };
+
   const agencyRuleStatements: string[] = useMemo(() => {
-    const pick = Array.isArray(agencyRules)
-      ? agencyRules.find((x: any) => x.isDefault) || agencyRules[0]
-      : null;
-    const items = Array.isArray(pick?.rules) ? pick.rules : [];
+  const pick = Array.isArray(agencyRules)
+    ? agencyRules.find((x: any) => x.isDefault) || agencyRules[0]
+    : null;
+  const items = Array.isArray(pick?.rules) ? pick.rules : [];
 
-    const isBoolLike = (v: any) =>
-      v === true || v === false || v === "true" || v === "false";
-    const toBool = (v: any) => v === true || v === "true";
+  const isBoolLike = (v: any) =>
+    v === true || v === false || v === "true" || v === "false";
+  const toBool = (v: any) => v === true || v === "true";
 
-    const fmtMoney = (n: any) => {
-      const num = Number(n);
-      if (!Number.isFinite(num)) return "";
-      try {
-        return new Intl.NumberFormat("fr-MA", {
-          style: "currency",
-          currency: "MAD",
-          maximumFractionDigits: 2,
-          minimumFractionDigits: 2,
-        }).format(num);
-      } catch {
-        return `${num.toFixed(2)} MAD`;
+  const fmtMoney = (n: any) => {
+    const num = Number(n);
+    if (!Number.isFinite(num)) return "";
+    try {
+      return new Intl.NumberFormat("fr-MA", {
+        style: "currency",
+        currency: "MAD",
+        maximumFractionDigits: 2,
+        minimumFractionDigits: 2,
+      }).format(num);
+    } catch {
+      return `${num.toFixed(2)} MAD`;
+    }
+  };
+
+  return (items as any[])
+    .map((r) => {
+      const val = r?.value;
+
+      // 1) Boolean -> pick on/off message
+      if (isBoolLike(val)) {
+        const on = toBool(val);
+        const text = on ? r?.clientOn || "" : r?.clientOff || "";
+        return text?.trim() ? text.trim() : null;
       }
-    };
 
-    return (items as any[])
-      .map((r) => {
-        const val = r?.value;
-
-        // 1) Boolean -> pick on/off message
-        if (isBoolLike(val)) {
-          const on = toBool(val);
-          const text = on ? r?.clientOn || "" : r?.clientOff || "";
-          return text?.trim() ? text.trim() : null;
+      // 2) Object (e.g., km rule) -> ALWAYS show the km rule, then add custom message if exists
+      if (val && typeof val === "object") {
+        const results = [];
+        
+        // First, add the km rule if it exists
+        const t = Number(val.thresholdPerDay);
+        const p = Number(val.pricePerKm);
+        if (Number.isFinite(t) && Number.isFinite(p)) {
+          results.push(`Au-delà de ${t} km/jour : ${fmtMoney(p)}/km.`);
         }
-
-        // 2) Object (e.g., km rule) -> prefer custom message; else compose
-        if (val && typeof val === "object") {
-          const custom = (r?.clientOn || "").trim();
-          if (custom) return custom; // you already saved: "Au-delà de 500 km/jour : 0,50 MAD/km."
-          const t = Number(val.thresholdPerDay);
-          const p = Number(val.pricePerKm);
-          if (Number.isFinite(t) && Number.isFinite(p)) {
-            return `Au-delà de ${t} km/jour : ${fmtMoney(p)}/km.`;
-          }
-          return null;
+        
+        //custom message if it exists
+        const custom = (r?.clientOn || "").trim();
+        if (custom) {
+          results.push(custom);
         }
+        
+        return results.length > 0 ? results : null;
+      }
 
-        // 3) Free-text rule
-        if (typeof val === "string" && val.trim()) return val.trim();
+      // 3) Free-text rule
+      if (typeof val === "string" && val.trim()) return val.trim();
 
-        return null;
-      })
-      .filter(Boolean) as string[];
-  }, [agencyRules]);
+      return null;
+    })
+    .flat() // Flatten the array since km rules now return arrays
+    .filter(Boolean) as string[];
+}, [agencyRules]);
 
   console.log("one rule sample", agencyRules?.[0]?.rules?.[0]);
 
