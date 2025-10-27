@@ -1320,10 +1320,10 @@ const BookingDetail = () => {
                                   <input
                                     type="radio"
                                     name="rentalType"
-                                    value="self-pickup"
+                                    value="pickup"
                                     checked={
                                       reservationData.rentalType ===
-                                      "self-pickup"
+                                      "pickup"
                                     }
                                     onChange={() => {
                                       setReservationData((prev) => {
@@ -1334,7 +1334,7 @@ const BookingDetail = () => {
                                         );
                                         return {
                                           ...prev,
-                                          rentalType: "self-pickup",
+                                          rentalType: "pickup",
                                           totalPrice:
                                             prev.car.pricePerDay * days,
                                         };
