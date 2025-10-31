@@ -1265,9 +1265,9 @@ onMenuOpen={() => setMenuOpenReturn(true)}
                       <button type="button" className="clear-all-button" onClick={clearAdvanced}>
                         Réinitialiser
                      </button>
-                      <button type="button" className="btn btn-secondary" onClick={() => setAdvOpen(false)}>
-                      Appliquer
-                      </button>
+                      {/* <button type="button" className="btn btn-secondary" onClick={() => setAdvOpen(false)}>
+                      Ok
+                      </button> */}
                     </div>
                  </div>
                 )}

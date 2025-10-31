@@ -270,7 +270,7 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                        )}
                     </div>
 
-                    <div className="car-benefits">
+                    {/* <div className="car-benefits">
                       <div className="benefit-item">    
                         <span>{translations.bookingSuccess.FreeCancellation}</span>
                          <i className="fa-solid fa-check benefit-check"></i>
@@ -287,7 +287,7 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                         <span>{translations.bookingSuccess.TheftProtection}</span>
                         <i className="fa-solid fa-check benefit-check"></i>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>
@@ -321,7 +321,7 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                     </p>
                     <p>{translations.bookingSuccess.Requirements.p3}</p>
                     <p>
-                      {translations.bookingSuccess.Requirements.p4}<strong> 07 xx xx xx xx</strong> {translations.bookingSuccess.Requirements.p5} <strong>{translations.bookingSuccess.Requirements.p6}</strong> {translations.bookingSuccess.Requirements.p7}
+                      {translations.bookingSuccess.Requirements.p4}<strong> 07082-8195</strong> {translations.bookingSuccess.Requirements.p5} <strong>{translations.bookingSuccess.Requirements.p6}</strong> {translations.bookingSuccess.Requirements.p7}
                     </p>
                   </div>
 
@@ -329,15 +329,7 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
               </div>
             </div>
           </div>
-          {/* Print Button */}
-          {/* <div className="print-btn text-center">
-            <Link to={routes.listingGrid} className="btn btn-primary">
-             {translations.bookingSuccess.ReturnHome}
-            </Link>
-            <button onClick={handlePrint} className="btn btn-secondary">
-             {translations.bookingSuccess.Print}
-            </button>
-          </div> */}
+     
           {showExitModal && (
   <div
     style={{
