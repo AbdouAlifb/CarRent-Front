@@ -127,7 +127,7 @@ const BookingDetail = () => {
     const returnMinutes = returnHour * 60 + returnMin;
     const timeDiff = returnMinutes - pickupMinutes;
 
-    const hasExtraDay = timeDiff > 60;
+    const hasExtraDay = timeDiff >= 60;
     setShowTimeDiffAlert(hasExtraDay);
     setExtraDayForTime(hasExtraDay ? 1 : 0);
   }, [reservationData.pickupTime, reservationData.returnTime]);
@@ -396,17 +396,30 @@ const BookingDetail = () => {
     fd.append("sameReturnLocation", String(data.sameReturnLocation));
     fd.append("startDate", data.startDate.toISOString());
     fd.append("returnDate", data.returnDate.toISOString());
-    const finalPrice =
-      data.totalPrice + reservationData.car.pricePerDay * extraDayForTime;
-    fd.append("totalPrice", String(finalPrice));
+    const MS = 24 * 60 * 60 * 1000;
+    const daysBase = Math.max(
+      1,
+      Math.floor(
+       (data.returnDate.getTime() - data.startDate.getTime()) / MS
+      )
+    );
+    const toMin = (t: string) => {
+     const [h, m] = (t || "12:00").split(":").map(Number);
+      return (h || 0) * 60 + (m || 0);
+    };
+    const extra = (toMin(data.returnTime || "12:00") - toMin(data.pickupTime || "12:00")) >= 60 ? 1 : 0;
+    const perDay = Number(data.car.pricePerDay) || 0;
+    const delivery = data.rentalType === "delivery" && deliveryFee ? Number(deliveryFee) : 0;
+    const finalPrice = perDay * (daysBase + extra) + delivery;
+    fd.append("totalPrice", String(finalPrice.toFixed(2)));
     // fd.append("deliveryLocation", data.deliveryLocation || "");
     if (data.rentalType === "delivery" && deliveryLocation) {
       fd.append("deliveryLocation", deliveryLocation);
       fd.append("deliveryFee", String(deliveryFee));
     }
     fd.append("returnLocation", data.returnLocation || "");
-    fd.append("pickupTime", data.pickupTime || "");
-    fd.append("returnTime", data.returnTime || "");
+ fd.append("pickupTime", data.pickupTime || "12:00");
+    fd.append("returnTime", data.returnTime || "12:00");
     fd.append("firstName", data.firstName || "");
     fd.append("lastName", data.lastName || "");
     fd.append("country", data.country?.name || "");

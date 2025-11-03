@@ -299,8 +299,7 @@ justify-content:center; }     /* red */
 
 
 .delivery-row.is-available{
-  background: #f9fafb;
-  border-color: #e5e7eb;
+
   color: #374151;
 }
 

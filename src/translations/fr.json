@@ -807,7 +807,7 @@
   "bookingSuccess": {
     "confirmation": "Votre réservation est confirmée !",
     "Emailed": "Nous avons envoyé les détails par e-mail à ",
-    "support": "L'un de nos agents d'assistance pourrait vous contacter prochainement pour confirmer les détails de votre réservation et répondre à toutes vos questions.",
+    "support": "L'un de nos agents vous contactera sous peu pour confirmer les détails de votre réservation et répondre à toutes vos questions.",
     "Thankyou": "Merci d'avoir choisi",
     "PickUp": "Prise en charge",
     "DropOff": "Restitution",
