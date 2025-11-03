@@ -1650,7 +1650,8 @@ const BookingDetail = () => {
                     </div>
 
                     {/* Navigation Buttons */}
-                    <div className="booking-info-btns d-flex justify-content-end">
+                    <div className="booking-info-btns d-flex justify-content-end"
+                    style={{ position: 'relative', isolation: 'isolate', zIndex: 2 }}>
                       <Link
                         to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
                         className="btn btn-secondary"
