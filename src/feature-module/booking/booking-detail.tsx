@@ -298,17 +298,10 @@ const BookingDetail = () => {
     if (paymentType === "cash") {
       try {
         setIsSubmitting(true);
-        await createReservation(reservationData, client?.clientId || "");
-        toast.success(
-          translations.bookingDetails.toastMessages.bookingConfirmed,
-          {
-            autoClose: 2500,
-            onClose: () => {
-              navigate(routes.bookingSuccess);
-            },
-          }
-        );
-        // navigate(routes.bookingSuccess);
+     await createReservation(reservationData, client?.clientId || "");
+        // toast.success(translations.bookingDetails.toastMessages.bookingConfirmed, { autoClose: 2000 });
+        // navigate shortly after showing the toast (avoids unmount race with container)
+        setTimeout(() => { navigate(routes.bookingSuccess); }, 900);
       } catch (err: any) {
         setIsSubmitting(false);
         toast.error(
