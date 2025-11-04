@@ -1,0 +1,298 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../core/context/AuthContext";
+import Header2 from "../common/header2";
+import Footer from "../common/footer";
+import axiosInstance from "../../core/services/axiosInstance";
+import "../../style/scss/pages/reservations-history.scss";
+
+// Type definitions
+interface Car {
+  _id: string;
+  name: string;
+  brand?: string;
+  subBrand?: string;
+  images?: string[];
+}
+
+interface Reservation {
+  _id: string;
+  car: Car;
+  startDate: string;
+  returnDate: string;
+  totalPrice: number;
+  paymentMethod: "online_payment" | "cash_on_delivery";
+  status: "pending" | "confirmed" | "completed" | "cancelled" | "declined";
+}
+
+interface ApiResponse {
+  success: boolean;
+  count: number;
+  data: Reservation[];
+  message?: string;
+}
+
+const ReservationsHistory: React.FC = () => {
+  const navigate = useNavigate();
+  const { isAuthenticated, client } = useAuth();
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+    // Redirect if not authenticated
+  useEffect(() => {
+    if (!isAuthenticated || !client) {
+      navigate("/", { replace: true });
+    }
+  }, [isAuthenticated, client, navigate]);
+
+  // Fetch reservations on mount
+  useEffect(() => {
+    if (isAuthenticated && client) {
+      console.log("Client loaded:", client);
+      fetchReservations();
+    } else {
+      console.log("Waiting for authentication or client data...", {
+        isAuthenticated,
+        client,
+      });
+    }
+  }, [isAuthenticated, client]);
+
+  const fetchReservations = async (): Promise<void> => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Get the client ID
+      const clientIdentifier = client?.clientId;
+
+      if (!clientIdentifier) {
+        throw new Error("Client ID not found");
+      }
+
+      console.log("Fetching reservations for client:", clientIdentifier);
+
+      // Ensure token is included
+      const token = localStorage.getItem("jwt_token");
+      if (!token) {
+        throw new Error("Authentication token not found");
+      }
+
+      const response = await axiosInstance.get<ApiResponse>(
+        `/api/stats/client/reservations`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log("Reservations response:", response.data);
+
+      if (response.data.success) {
+        // Sort by start date (newest first)
+        const sortedReservations = response.data.data.sort(
+          (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+        );
+        setReservations(sortedReservations);
+      } else {
+        throw new Error(
+          response.data.message || "Failed to fetch reservations"
+        );
+      }
+    } catch (err: any) {
+      console.error("Error fetching reservations:", err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to load reservations";
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatDate = (date: string): string => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const calculateDays = (startDate: string, returnDate: string): number => {
+    const start = new Date(startDate);
+    const end = new Date(returnDate);
+    const diffTime = Math.abs(end.getTime() - start.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return Math.max(diffDays, 1);
+  };
+
+  const getCarImage = (car: Car): string => {
+    if (!car?.images || car.images.length === 0) {
+      return "https://placehold.co/400x300/e5e7eb/6b7280?text=No+Image";
+    }
+
+    const firstImage = car.images[0];
+
+    if (firstImage.startsWith("http")) {
+      return firstImage;
+    }
+
+    return `${axiosInstance.defaults.baseURL}/api${firstImage}`;
+  };
+
+  const getPaymentMethodLabel = (
+    method: "online_payment" | "cash_on_delivery"
+  ): string => {
+    return method === "online_payment" ? "Online" : "Cash";
+  };
+
+  const getStatusColor = (
+    status: Reservation["status"]
+  ): string => {
+    const colors: Record<Reservation["status"], string> = {
+      pending: "status-pending",
+      confirmed: "status-confirmed",
+      completed: "status-completed",
+      cancelled: "status-cancelled",
+      declined: "status-declined",
+    };
+    return colors[status] || "status-pending";
+  };
+
+  if (!isAuthenticated || !client) return null;
+
+  return (
+    <>
+      <Header2 />
+      <div className="reservations-history-page">
+        <div className="page-header">
+          <h1 className="page-title">Reservation History</h1>
+          <p className="page-subtitle">
+            View all your past and upcoming car reservations
+          </p>
+        </div>
+
+        {loading ? (
+          <div className="loading-state">Loading your reservations...</div>
+        ) : error ? (
+          <div className="empty-state">
+            <p className="error-message">{error}</p>
+          </div>
+        ) : reservations.length === 0 ? (
+          <div className="empty-state">
+            <svg
+              className="empty-icon"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+              />
+            </svg>
+            <h3 className="empty-title">No Reservations Yet</h3>
+            <p className="empty-text">
+              Start exploring and book your first car rental
+            </p>
+            <button onClick={() => navigate("/")} className="btn-browse">
+              Browse Cars
+            </button>
+          </div>
+        ) : (
+          <div className="reservations-grid">
+            {reservations.map((reservation) => {
+              const car = reservation.car;
+              const days = calculateDays(
+                reservation.startDate,
+                reservation.returnDate
+              );
+
+              return (
+                <div key={reservation._id} className="reservation-card">
+                  <div className="card-image-wrap">
+                    <img
+                      src={getCarImage(car)}
+                      alt={car?.name || "Car"}
+                      className="car-image"                     
+                    />
+                    <div
+                      className={`status-badge ${getStatusColor(reservation.status)}`}
+                    >
+                      {reservation.status}
+                    </div>
+                  </div>
+
+                  <div className="card-body">
+                    <h3 className="car-name">
+                      {car?.brand || "Unknown"} {car?.subBrand || ""}
+                    </h3>
+                    <p className="car-model">{car?.name || "Car Model"}</p>
+
+                    <div className="info-row">
+                      <svg
+                        className="info-icon"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        />
+                      </svg>
+                      <span className="info-text">
+                        {formatDate(reservation.startDate)} -{" "}
+                        {formatDate(reservation.returnDate)}
+                      </span>
+                    </div>
+
+                    <div className="info-row">
+                      <svg
+                        className="info-icon"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                      <span className="info-text">
+                        {days} day{days !== 1 ? "s" : ""}
+                      </span>
+                    </div>
+
+                    <div className="card-divider" />
+
+                    <div className="price-row">
+                      <div className="price-value">
+                        {reservation.totalPrice} MAD
+                      </div>
+                      <div className="payment-badge">
+                        {getPaymentMethodLabel(reservation.paymentMethod)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <Footer />
+    </>
+  );
+};
+
+export default ReservationsHistory;
