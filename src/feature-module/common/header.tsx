@@ -298,6 +298,11 @@ const Header = () => {
                         <i className="fa-solid fa-user me-2" /> Profile
                       </Link>
                     </li>
+                    <li>
+                      <Link className="dropdown-item" to={routes.userreservations}>
+                        <i className="fa-solid fa-user me-2" /> My Reservations
+                      </Link>
+                    </li>
                     <li><hr className="dropdown-divider" /></li>
                     <li>
                       <button className="dropdown-item" onClick={handleLogout}>

@@ -60,6 +60,7 @@ import BookingUpcomingCalendar from "../user/booking-upcoming-calendar";
 import ListingMap from "../listings/listing-map";
 import Agency from "../agency/agency";
 import UserProfile from "../user/user-profile/profile";
+import ReservationsHistory from "../user/reservationsHistory";
 // import BookingCalendar from "../user/bookings-calendar";
 
 const routes = all_routes;
@@ -98,6 +99,11 @@ export const publicRoutes = [
     {
     path: "/user/user-profile/profile",
     element: <UserProfile />,
+  },
+
+      {
+    path: routes.userreservations,
+    element: <ReservationsHistory />,
   },
   
 ];
