@@ -15,6 +15,7 @@ import Select, { Props as SelectProps } from "react-select";
 import { Calendar } from "primereact/calendar";
 import { timeOptions } from "../../core/data/dest_time/dest_time";
 import { useLanguage } from "../../core/context/LanguageContext";
+import { trackStd, readCookie } from "../../analytics/metaPixel";
 
 const BookingDetail = () => {
   const { translations } = useLanguage();
@@ -292,6 +293,37 @@ const BookingDetail = () => {
   };
 
   const handleConfirmAndPay = async () => {
+ {
+      const MS = 24 * 60 * 60 * 1000;
+      const toMin = (t?: string) => {
+        const [h = 12, m = 0] = (t || "12:00").split(":").map(Number);
+       return h * 60 + m;
+      };
+      const msDiff =
+       (reservationData.returnDate?.getTime?.() ?? 0) -
+      (reservationData.startDate?.getTime?.() ?? 0);
+     const daysBase = Math.max(1, Math.floor(msDiff / MS));
+      const extra =
+        toMin(reservationData.returnTime) - toMin(reservationData.pickupTime) >=
+        60
+         ? 1
+          : 0;
+     const perDay = Number(reservationData.car?.pricePerDay) || 0;
+      const delivery =
+        reservationData.rentalType === "delivery"
+         ? Number(deliveryFee || 0)
+          : 0;
+      const total = perDay * (daysBase + extra) + delivery;
+      trackStd("InitiateCheckout", {
+        value: total,
+       currency: "MAD",
+        num_items: 1,
+        contents: [
+          { id: reservationData.car?._id, quantity: daysBase + extra, item_price: perDay },
+        ],
+      });
+   }
+
     if (isSubmitting) return;
     if (!validateFields()) return;
 
@@ -421,8 +453,33 @@ const BookingDetail = () => {
     fd.append("phoneNumber", data.phoneNumber || "");
     fd.append("termsAccepted", String(data.termsAccepted));
 
-    // do NOT set Content-Type – axios adds the multipart boundary for you
-    return axios.post(`${BASE_URL}/api/reservations`, fd);
+ 
+    // return axios.post(`${BASE_URL}/api/reservations`, fd);
+   const purchaseEventId =
+      (crypto as any)?.randomUUID?.() || Math.random().toString(36).slice(2);
+    const fbp = readCookie("_fbp") || "";
+    const fbc = readCookie("_fbc") || "";
+    const resp = await axios.post(`${BASE_URL}/api/reservations`, fd, {
+      headers: {
+        "X-Meta-Event-Id": purchaseEventId,
+        "X-Meta-FBP": fbp,
+       "X-Meta-FBC": fbc,
+      },
+    });
+
+    // Browser-side Purchase (same event_id). Uses values you already computed above.
+   trackStd(
+      "Purchase",
+      {
+        value: Number(finalPrice), // already set earlier in this function
+        currency: "MAD",
+        contents: [{ id: data.car._id, quantity: daysBase + extra, item_price: perDay }],
+        num_items: 1,
+     },
+      purchaseEventId
+    );
+
+  return resp;
   };
 
   const getAvailableTimeOptions = (selectedDate: Date | null) => {

@@ -534,11 +534,11 @@ if (filters.transmission !== "both") {
         setWishlist((prevWishlist) =>
           prevWishlist.filter((id) => id !== carId)
         );
-        toast.error("Removed from the WishList successfully!");
+        // toast.error("Removed from the WishList successfully!");
       } else {
         await axiosInstance.post(`/api/wishlist/${carId}`);
         setWishlist((prevWishlist) => [...prevWishlist, carId]);
-        toast.success("Added to the WishList successfully!");
+        // toast.success("Added to the WishList successfully!");
       }
     } catch (error) {
       console.error("Error updating wishlist:", error);

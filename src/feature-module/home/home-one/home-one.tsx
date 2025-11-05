@@ -59,6 +59,13 @@ const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc
   setHasUserSorted(true);
   setOpenSort(false);
 };
+useEffect(() => {
+  const buildVal = process.env.REACT_APP_META_PIXEL_ID;
+  const runtimeVal = (window as any)?._env_?.REACT_APP_META_PIXEL_ID;
+  console.log("[Cardnd] META_PIXEL_ID build =", buildVal ?? "undefined");
+  console.log("[Cardnd] META_PIXEL_ID runtime =", runtimeVal ?? "undefined");
+}, []);
+
 
 const isActive = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") =>
   sortBy === k && order === d;

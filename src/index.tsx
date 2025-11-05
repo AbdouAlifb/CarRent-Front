@@ -19,6 +19,7 @@ import ScrollToTop from './ScrollToTop';
 import { ReservationProvider } from './feature-module/booking/ReservationContext';
 import { LanguageProvider } from "./core/context/LanguageContext";
 import {GoogleOAuthProvider} from '@react-oauth/google';
+import MetaPixelBoot from './MetaPixelBoot';
 const rootElement = document.getElementById('root');
 
 if (rootElement) {
@@ -38,7 +39,7 @@ if (rootElement) {
       <LanguageProvider>
           <ReservationProvider>
             <BrowserRouter basename={base_path}>
-              
+              <MetaPixelBoot />
             <ScrollToTop>
                 <Feature />
               </ScrollToTop>
