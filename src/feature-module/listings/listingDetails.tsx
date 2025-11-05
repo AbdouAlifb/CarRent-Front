@@ -842,21 +842,21 @@ const listingDetails = () => {
   useEffect(() => {
     console.log("car data ", car);
   }, [car]);
+  useEffect(() => {
+    if (!car) return;
+    trackStd("ViewContent", {
+      content_ids: [car._id],
+     content_type: "product",
+      content_name: (car as any).name || `${car.brand ?? ""} ${car.subBrand ?? ""}`.trim(),
+      value: Number(car.pricePerDay || 0),
+      currency: "MAD",
+   });
+  }, [car]);
 
   // **Add this conditional check**
   if (!car || !agency) {
     return <div>Loading...</div>;
   }
-  useEffect(() => {
-  if (!car) return;
-  trackStd("ViewContent", {
-    content_ids: [car._id],
-    content_type: "product",
-    content_name: car.name || `${car.brand ?? ""} ${car.subBrand ?? ""}`.trim(),
-    value: Number(car.pricePerDay || 0),
-    currency: "MAD",
-  });
-}, [car]);
 
 
   const images = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
