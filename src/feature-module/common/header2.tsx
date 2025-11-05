@@ -279,7 +279,8 @@ const Header2 = () => {
                         className="dropdown-item"
                         to={routes.userreservations}
                       >
-                        <i className="fa-solid fa-user me-2" /> My Reservations
+                        <i className="fa-solid fa-clock-rotate-left me-2" /> My
+                        Reservations
                       </Link>
                     </li>
                     <li>
