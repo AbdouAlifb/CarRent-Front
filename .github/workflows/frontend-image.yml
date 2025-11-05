@@ -43,3 +43,5 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha              # GitHub cache for faster builds
           cache-to: type=gha,mode=max
+          build-args: |
+            REACT_APP_META_PIXEL_ID=${{ secrets.REACT_APP_META_PIXEL_ID }}
