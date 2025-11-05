@@ -44,6 +44,7 @@ import { getZoneGeo } from "../../core/maps/cityZonesGeo";
 import isSameDay from "date-fns/isSameDay";
 import isAfter from "date-fns/isAfter";
 import isBefore from "date-fns/isBefore";
+import { trackStd } from "../../analytics/metaPixel";
 
 type LabelMap = Record<string, string>;
 
@@ -846,6 +847,17 @@ const listingDetails = () => {
   if (!car || !agency) {
     return <div>Loading...</div>;
   }
+  useEffect(() => {
+  if (!car) return;
+  trackStd("ViewContent", {
+    content_ids: [car._id],
+    content_type: "product",
+    content_name: car.name || `${car.brand ?? ""} ${car.subBrand ?? ""}`.trim(),
+    value: Number(car.pricePerDay || 0),
+    currency: "MAD",
+  });
+}, [car]);
+
 
   const images = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
   const hasMany = images.length > 1;

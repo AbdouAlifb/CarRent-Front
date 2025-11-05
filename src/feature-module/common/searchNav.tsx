@@ -12,6 +12,7 @@ import isSameDay from "date-fns/isSameDay";
 import isAfter from "date-fns/isAfter";
 import isBefore from "date-fns/isBefore";
 import type { SelectInstance } from "react-select";
+import { trackStd } from "../../analytics/metaPixel";
 
   type Transmission = "Manual" | "Automatic";
   type Fuel = "Essence" | "Diesel" | "Hybride" | "Électrique";
@@ -314,6 +315,18 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
     if (advTransmission) queryParams.append("transmission", advTransmission);
     if (advFuel.length) queryParams.append("fuelType", advFuel.join(","));
     if (advDelivery) queryParams.append("delivery", "true");
+    try {
+      trackStd("Search", {
+        search_string: city,
+        content_category: "car",
+        start_date: date1 ? formatDateForAPI(date1) : undefined,
+        return_date: date2 ? formatDateForAPI(date2) : undefined,
+        pickup_time: pickupTime || "12:00",
+        return_time: returnTime || "12:00",
+      });
+     } catch (e) {
+    console.error("Meta CAPI error:", e.message);
+  }
     navigate(`/listings/listing-grid?${queryParams.toString()}`);
     setShowMobileModal(false);
   };
