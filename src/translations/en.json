@@ -349,7 +349,9 @@
     "dashboard": "Dashboard",
     "reviews": "Reviews",
     "messages": "Messages",
-    "logout": "Logout"
+    "logout": "Logout",
+    "profile": "Profile",
+    "myReservations": "My Reservations"
   },
   "contact": {
     "title": "Contact us",
@@ -402,6 +404,15 @@
     "Months": "Months on",
     "Language": "Language",
     "Partner": "Become a partner",
+    "viewHistory": "View Reservation History",
+    "browseCars": "Browse Cars",
+    "needHelp": "Need help?",
+    "supportDesc": "Our team is available 24/7 for any questions about your reservation.",
+    "callButton": "Call +212 675 888 161",
+    "whatsappButton": "WhatsApp +212 708 129 950",
+    "supportBadge": "Reliable and transparent support",
+    "faqTitle": "Frequently Asked Questions",
+    "editButton": "Edit",
     "ProfileModal": {
       "title": "Edit Profile",
       "picture": "Profile Picture",
@@ -413,7 +424,46 @@
       "save": "Save Changes",
       "saving": "Saving...",
       "error": "Failed to update profile"
+    },
+  "faqs": [
+    {
+      "q": "What documents are required?",
+      "a": "ID card or passport, valid driver's license, and credit card in the driver's name (or cash deposit if the agency allows it)."
+    },
+    {
+      "q": "Is the security deposit charged?",
+      "a": "Generally, it is pre-authorized (blocked) and released after return if no damage/violation is found."
+    },
+    {
+      "q": "Mileage and fuel",
+      "a": "Unless otherwise stated: unlimited mileage and return with the same fuel level."
+    },
+    {
+      "q": "Insurance and deductible",
+      "a": "Basic coverage provided by the agency. A deductible may apply. Options to reduce the deductible may be offered."
+    },
+    {
+      "q": "Cancellation",
+      "a": "According to the agency's policy (often free up to 24–48h). Exact conditions are displayed before payment."
+    },
+    {
+      "q": "Additional driver",
+      "a": "Often possible with a valid license; may incur fees."
+    },
+    {
+      "q": "Delivery and pickup",
+      "a": "Often available (airport, hotel, home). Indicate the address during booking to see availability and fees."
+    },
+    {
+      "q": "Payment methods",
+      "a": "Cash, credit card, or online (depending on the agency). Service fees clearly displayed."
+    },
+    {
+      "q": "Minimum age",
+      "a": "Generally 21 years old (varies by model/agency)."
     }
+  ]
+
   },
   "joinUs": {
     "breadcrumbs": {
@@ -908,12 +958,12 @@
       "extraDayAlert": {
         "title": "Extra Day",
         "description": "If the return time exceeds the departure time by more than 1 hour, this will be charged as an additional day. ",
-        "desc2":"You can change the times to avoid this surcharge.",
-        "day":"Day",
-        "days":"Days"
+        "desc2": "You can change the times to avoid this surcharge.",
+        "day": "Day",
+        "days": "Days"
       },
       "daysCount": "Number of days",
-      "note":"The return time is more than 1 hour later than the departure time"
+      "note": "The return time is more than 1 hour later than the departure time"
     },
     "badges": {
       "earlyPartner": {
@@ -962,5 +1012,29 @@
     "ManagedBy": "Managed by",
     "YearOnPlatform": "Year on ",
     "AgencyId": "Agency ID"
+  },
+
+  "reservationsHistory": {
+    "pageTitle": "Reservation History",
+    "pageSubtitle": "View all your past and upcoming car reservations",
+    "loading": "Loading your reservations...",
+    "empty": {
+      "title": "No Reservations Yet",
+      "description": "Start exploring and book your first car rental",
+      "button": "Browse Cars"
+    },
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "declined": "Declined"
+    },
+    "paymentMethod": {
+      "online": "Online",
+      "cash": "Cash"
+    },
+    "day": "day",
+    "days": "days"
   }
 }

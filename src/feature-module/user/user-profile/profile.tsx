@@ -398,44 +398,7 @@ const getAvatarUrl = (u: any): string | null => {
   const avatarUrl = currentClient ? getAvatarUrl(currentClient) : null;
 
   /** FAQ (FR) */
-  const faqs = [
-    {
-      q: "Quels documents sont requis ?",
-      a: "Carte d’identité ou passeport, permis de conduire valide et carte bancaire au nom du conducteur (ou dépôt en espèces si l’agence l’autorise).",
-    },
-    {
-      q: "Le dépôt de garantie est-il débité ?",
-      a: "Généralement, il est pré-autorisé (bloqué) et libéré après le retour si aucun dommage/contravention n’est constaté.",
-    },
-    {
-      q: "Kilométrage et carburant",
-      a: "Sauf mention contraire : kilométrage illimité et restitution avec le même niveau de carburant.",
-    },
-    {
-      q: "Assurance et franchise",
-      a: "Couverture de base fournie par l’agence. Une franchise peut s’appliquer. Des options pour réduire la franchise peuvent être proposées.",
-    },
-    {
-      q: "Annulation",
-      a: "Selon la politique de l’agence (souvent gratuite jusqu’à 24–48h). Les conditions exactes s’affichent avant paiement.",
-    },
-    {
-      q: "Conducteur additionnel",
-      a: "Souvent possible avec permis valide ; peut entraîner des frais.",
-    },
-    {
-      q: "Livraison et reprise",
-      a: "Souvent disponible (aéroport, hôtel, domicile). Indiquez l’adresse pendant la réservation pour voir disponibilités et frais.",
-    },
-    {
-      q: "Modes de paiement",
-      a: "Espèces, carte bancaire ou en ligne (selon l’agence). Frais de service affichés clairement.",
-    },
-    {
-      q: "Âge minimum",
-      a: "En général 21 ans (variable selon modèle/agence).",
-    },
-  ];
+const faqs = translations?.Profile?.faqs;
 
   if (!isAuthenticated || !client) return null; // prevent flash while redirecting
 
@@ -473,11 +436,10 @@ const getAvatarUrl = (u: any): string | null => {
                   ...(isMobile ? { fontSize: 16 } : {}),
                 }}
               >
-                Besoin d’aide ?
+                {translations?.Profile?.needHelp}
               </div>
               <div style={{ ...muted, marginBottom: 8 }}>
-                Notre équipe vous accompagne 7j/7 pour toute question sur une
-                réservation.
+                {translations?.Profile?.supportDesc}
               </div>
               <div style={btnRow}>
                 <a
@@ -487,7 +449,7 @@ const getAvatarUrl = (u: any): string | null => {
                     ...(isMobile ? { width: "100%" } : {}),
                   }}
                 >
-                  Appeler +212 675 888 161
+                  {translations?.Profile?.callButton}
                 </a>
                 <a
                   href="https://wa.me/212708129950?text=Bonjour%20CarDND%2C%20j%E2%80%99ai%20besoin%20d%E2%80%99aide%20avec%20ma%20r%C3%A9servation."
@@ -495,7 +457,7 @@ const getAvatarUrl = (u: any): string | null => {
                   rel="noreferrer"
                   style={{ ...btn, ...(isMobile ? { width: "100%" } : {}) }}
                 >
-                  WhatsApp +212 708 129 950
+                  {translations?.Profile?.whatsappButton}
                 </a>
               </div>
               <div style={{ marginTop: 12 }}>
@@ -512,7 +474,7 @@ const getAvatarUrl = (u: any): string | null => {
                       strokeLinecap="round"
                     />
                   </svg>
-                  Support fiable et transparent
+                  {translations?.Profile?.supportBadge}
                 </span>
               </div>
             </div>
@@ -524,7 +486,7 @@ const getAvatarUrl = (u: any): string | null => {
                   ...(isMobile ? { fontSize: 16 } : {}),
                 }}
               >
-                Questions fréquentes
+                {translations?.Profile?.faqTitle}
               </div>
               {faqs.map((f, idx) => (
                 <details
@@ -570,7 +532,7 @@ const getAvatarUrl = (u: any): string | null => {
                 }}
                 onClick={() => setShowEditModal(true)}
               >
-                Edit
+                {translations?.Profile?.editButton}
               </button>
             </div>
 
@@ -753,7 +715,14 @@ const getAvatarUrl = (u: any): string | null => {
                   to={"/"}
                   style={{ ...btn, ...(isMobile ? { width: "100%" } : {}) }}
                 >
-                  Explorer les voitures
+                  {translations?.Profile?.browseCars}
+                </Link>
+
+                <Link
+                  to={"/user/reservationsHistory"}
+                  style={{ ...btn, ...(isMobile ? { width: "100%" } : {}) }}
+                >
+                  {translations?.Profile?.viewHistory}
                 </Link>
               </div>
             </section>

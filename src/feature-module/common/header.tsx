@@ -295,12 +295,12 @@ const Header = () => {
                     </li>
                     <li>
                       <Link className="dropdown-item" to="/user/user-profile/profile">
-                        <i className="fa-solid fa-user me-2" /> Profile
+                        <i className="fa-solid fa-user me-2" /> {translations.nav.profile}
                       </Link>
                     </li>
                     <li>
                       <Link className="dropdown-item" to={routes.userreservations}>
-                        <i className="fa-solid fa-user me-2" /> My Reservations
+                        <i className="fa-solid fa-clock-rotate-left me-2" /> {translations.nav.myReservations}
                       </Link>
                     </li>
                     <li><hr className="dropdown-divider" /></li>

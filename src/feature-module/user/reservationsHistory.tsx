@@ -5,6 +5,7 @@ import Header2 from "../common/header2";
 import Footer from "../common/footer";
 import axiosInstance from "../../core/services/axiosInstance";
 import "../../style/scss/pages/reservations-history.scss";
+import { useLanguage } from "../../core/context/LanguageContext";
 
 // Type definitions
 interface Car {
@@ -38,6 +39,7 @@ const ReservationsHistory: React.FC = () => {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const { translations } = useLanguage();
 
     // Redirect if not authenticated
   useEffect(() => {
@@ -143,11 +145,17 @@ const ReservationsHistory: React.FC = () => {
     return `${axiosInstance.defaults.baseURL}/api${firstImage}`;
   };
 
-  const getPaymentMethodLabel = (
-    method: "online_payment" | "cash_on_delivery"
-  ): string => {
-    return method === "online_payment" ? "Online" : "Cash";
-  };
+const getPaymentMethodLabel = (
+  method: "online_payment" | "cash_on_delivery"
+): string => {
+  return method === "online_payment" 
+    ? translations.reservationsHistory.paymentMethod.online
+    : translations.reservationsHistory.paymentMethod.cash;
+};
+
+const getStatusLabel = (status: Reservation["status"]): string => {
+  return translations.reservationsHistory.status[status];
+};
 
   const getStatusColor = (
     status: Reservation["status"]
@@ -169,14 +177,12 @@ const ReservationsHistory: React.FC = () => {
       <Header2 />
       <div className="reservations-history-page">
         <div className="page-header">
-          <h1 className="page-title">Reservation History</h1>
-          <p className="page-subtitle">
-            View all your past and upcoming car reservations
-          </p>
+          <h1 className="page-title">{translations.reservationsHistory.pageTitle}</h1>
+          <p className="page-subtitle">{translations.reservationsHistory.pageSubtitle}</p>
         </div>
 
         {loading ? (
-          <div className="loading-state">Loading your reservations...</div>
+          <div className="loading-state">{translations.reservationsHistory.loading}</div>
         ) : error ? (
           <div className="empty-state">
             <p className="error-message">{error}</p>
@@ -196,12 +202,12 @@ const ReservationsHistory: React.FC = () => {
                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
               />
             </svg>
-            <h3 className="empty-title">No Reservations Yet</h3>
+            <h3 className="empty-title">{translations.reservationsHistory.empty.title}</h3>
             <p className="empty-text">
-              Start exploring and book your first car rental
+              {translations.reservationsHistory.empty.description}
             </p>
             <button onClick={() => navigate("/")} className="btn-browse">
-              Browse Cars
+              {translations.reservationsHistory.empty.button}
             </button>
           </div>
         ) : (
@@ -224,7 +230,7 @@ const ReservationsHistory: React.FC = () => {
                     <div
                       className={`status-badge ${getStatusColor(reservation.status)}`}
                     >
-                      {reservation.status}
+                     {getStatusLabel(reservation.status)}
                     </div>
                   </div>
 
@@ -269,7 +275,7 @@ const ReservationsHistory: React.FC = () => {
                         />
                       </svg>
                       <span className="info-text">
-                        {days} day{days !== 1 ? "s" : ""}
+                          {days} {days !== 1 ? translations.reservationsHistory.days : translations.reservationsHistory.day}
                       </span>
                     </div>
 
