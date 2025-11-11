@@ -2,7 +2,7 @@ name: Build & Push Front Docker Image
 
 on:
   push:
-    branches: [ master ]      # add "main" if you ever switch default branch
+    branches: [ Digital-Ocean-Prod ]      # add "main" if you ever switch default branch
   workflow_dispatch:          # manual trigger
 
 jobs:
