@@ -200,7 +200,7 @@ const Footer = () => {
                           <i className="feather icon-phone-call" />
                         </span>
                         <div className="addr-info">
-                          <Link to="tel:+212708129950">+ 212 708-129950</Link>
+                          <Link to="tel:+212708129950">+ 212 708-282195</Link>
                         </div>
                       </div>
                       <div className="footer-address">

@@ -551,7 +551,7 @@ const Contact: React.FC = () => {
                 <div style={{ fontSize: 13, color: "#64748b" }}>
                   Besoin d’aide tout de suite ? Appelez-nous au{" "}
                   <a href="tel:+212708129950" style={{ color: APP_GREEN, fontWeight: 700 }}>
-                    +212-708129950
+                    +212-708282195
                   </a>{" "}
                   ou écrivez à{" "}
                   <a href="mailto:contact.cardnd@gmail.com" style={{ color: APP_GREEN, fontWeight: 700 }}>
