@@ -17,7 +17,6 @@ export const all_routes = {
 
   // pages routes
   aboutUs: "/pages/aboutUs",
-  pricing: "/pages/pricing",
   faq: "/pages/faq",
   gallery: "/pages/gallery",
   invoice: "/pages/invoice-details",
@@ -77,7 +76,6 @@ export const all_routes = {
 
   // listing routes
   listingGrid: "/listings/listing-grid",
-  listingList: "/listings/listing-list",
   listingDetails: "/listings/listing-details",
   // listingDetails: "/listings/listing-details/:id",
   listingMap: "/listings/listing-map",

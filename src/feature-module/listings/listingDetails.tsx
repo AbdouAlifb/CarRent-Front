@@ -73,6 +73,7 @@ interface Car {
   transmission: string;
   fuelType: string;
   agencyId: string;
+  deposit: number;
 }
 
 interface AgencyRule {
@@ -318,7 +319,6 @@ const listingDetails = () => {
     () => isValid(date1 as any) && isValid(date2 as any),
     [date1, date2]
   );
-
   const [altOpen, setAltOpen] = useState(false);
   const [altParams, setAltParams] = useState<{
     city: string;
@@ -418,69 +418,69 @@ const listingDetails = () => {
   };
 
   const agencyRuleStatements: string[] = useMemo(() => {
-  const pick = Array.isArray(agencyRules)
-    ? agencyRules.find((x: any) => x.isDefault) || agencyRules[0]
-    : null;
-  const items = Array.isArray(pick?.rules) ? pick.rules : [];
+    const pick = Array.isArray(agencyRules)
+      ? agencyRules.find((x: any) => x.isDefault) || agencyRules[0]
+      : null;
+    const items = Array.isArray(pick?.rules) ? pick.rules : [];
 
-  const isBoolLike = (v: any) =>
-    v === true || v === false || v === "true" || v === "false";
-  const toBool = (v: any) => v === true || v === "true";
+    const isBoolLike = (v: any) =>
+      v === true || v === false || v === "true" || v === "false";
+    const toBool = (v: any) => v === true || v === "true";
 
-  const fmtMoney = (n: any) => {
-    const num = Number(n);
-    if (!Number.isFinite(num)) return "";
-    try {
-      return new Intl.NumberFormat("fr-MA", {
-        style: "currency",
-        currency: "MAD",
-        maximumFractionDigits: 2,
-        minimumFractionDigits: 2,
-      }).format(num);
-    } catch {
-      return `${num.toFixed(2)} MAD`;
-    }
-  };
-
-  return (items as any[])
-    .map((r) => {
-      const val = r?.value;
-
-      // 1) Boolean -> pick on/off message
-      if (isBoolLike(val)) {
-        const on = toBool(val);
-        const text = on ? r?.clientOn || "" : r?.clientOff || "";
-        return text?.trim() ? text.trim() : null;
+    const fmtMoney = (n: any) => {
+      const num = Number(n);
+      if (!Number.isFinite(num)) return "";
+      try {
+        return new Intl.NumberFormat("fr-MA", {
+          style: "currency",
+          currency: "MAD",
+          maximumFractionDigits: 2,
+          minimumFractionDigits: 2,
+        }).format(num);
+      } catch {
+        return `${num.toFixed(2)} MAD`;
       }
+    };
 
-      // 2) Object (e.g., km rule) -> ALWAYS show the km rule, then add custom message if exists
-      if (val && typeof val === "object") {
-        const results = [];
-        
-        // First, add the km rule if it exists
-        const t = Number(val.thresholdPerDay);
-        const p = Number(val.pricePerKm);
-        if (Number.isFinite(t) && Number.isFinite(p)) {
-          results.push(`Au-delà de ${t} km/jour : ${fmtMoney(p)}/km.`);
+    return (items as any[])
+      .map((r) => {
+        const val = r?.value;
+
+        // 1) Boolean -> pick on/off message
+        if (isBoolLike(val)) {
+          const on = toBool(val);
+          const text = on ? r?.clientOn || "" : r?.clientOff || "";
+          return text?.trim() ? text.trim() : null;
         }
-        
-        //custom message if it exists
-        const custom = (r?.clientOn || "").trim();
-        if (custom) {
-          results.push(custom);
+
+        // 2) Object (e.g., km rule) -> ALWAYS show the km rule, then add custom message if exists
+        if (val && typeof val === "object") {
+          const results = [];
+
+          // First, add the km rule if it exists
+          const t = Number(val.thresholdPerDay);
+          const p = Number(val.pricePerKm);
+          if (Number.isFinite(t) && Number.isFinite(p)) {
+            results.push(`Au-delà de ${t} km/jour : ${fmtMoney(p)}/km.`);
+          }
+
+          //custom message if it exists
+          const custom = (r?.clientOn || "").trim();
+          if (custom) {
+            results.push(custom);
+          }
+
+          return results.length > 0 ? results : null;
         }
-        
-        return results.length > 0 ? results : null;
-      }
 
-      // 3) Free-text rule
-      if (typeof val === "string" && val.trim()) return val.trim();
+        // 3) Free-text rule
+        if (typeof val === "string" && val.trim()) return val.trim();
 
-      return null;
-    })
-    .flat() // Flatten the array since km rules now return arrays
-    .filter(Boolean) as string[];
-}, [agencyRules]);
+        return null;
+      })
+      .flat() // Flatten the array since km rules now return arrays
+      .filter(Boolean) as string[];
+  }, [agencyRules]);
 
   console.log("one rule sample", agencyRules?.[0]?.rules?.[0]);
 
@@ -846,18 +846,18 @@ const listingDetails = () => {
     if (!car) return;
     trackStd("ViewContent", {
       content_ids: [car._id],
-     content_type: "product",
-      content_name: (car as any).name || `${car.brand ?? ""} ${car.subBrand ?? ""}`.trim(),
+      content_type: "product",
+      content_name:
+        (car as any).name || `${car.brand ?? ""} ${car.subBrand ?? ""}`.trim(),
       value: Number(car.pricePerDay || 0),
       currency: "MAD",
-   });
+    });
   }, [car]);
 
   // **Add this conditional check**
   if (!car || !agency) {
     return <div>Loading...</div>;
   }
-
 
   const images = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
   const hasMany = images.length > 1;
@@ -2089,6 +2089,7 @@ const listingDetails = () => {
                                     marginTop: 2,
                                     fontSize: 13,
                                     color: "#334155",
+                                    display : "flex", justifyContent: "space-between"
                                   }}
                                 >
                                   {
@@ -2101,13 +2102,30 @@ const listingDetails = () => {
                                       .ReservationSection.night
                                   }
                                   {rentalNights > 1 ? "s" : ""} :
-                                  <strong style={{ marginLeft: 6 }}>
+                                  <strong style={{ marginRight: 0 }}>
                                     {fmtMAD(totalAfter)} MAD
                                   </strong>
+
+                              {car?.deposit > 0 && (
+                              <p
+                                style={{
+                                  fontSize: 13,
+                                  fontWeight: 300,
+                                  color: "#334155",
+                                }}
+                              >
+                                {/* <i className="bx bx-shield" style={{ fontSize: 14 }} /> {' '} */}
+                                {translations.listingDetails?.deposit ||
+                                  "Deposit"}
+                                : {fmtMAD(car.deposit)} MAD
+                              </p>
+                            )}
                                 </div>
                               </div>
                             ) : (
-                              <h3
+                              <div style={{ display : "flex", justifyContent: "space-between"}}>
+                                <div>
+                            <h3
                                 style={{
                                   fontSize: 24,
                                   fontWeight: 300,
@@ -2136,6 +2154,23 @@ const listingDetails = () => {
                                   {rentalNights > 1 ? "s" : ""}
                                 </span>
                               </h3>
+                              </div>
+                             {car?.deposit > 0 && (
+                              <p
+                                style={{
+                                  fontSize: 14,
+                                  fontWeight: 300,
+                                  color: "#666",
+                                  margin: "7px 0 10px 0",
+                                }}
+                              >
+                                {/* <i className="bx bx-shield" style={{ fontSize: 14 }} /> {' '} */}
+                                {translations.listingDetails?.deposit ||
+                                  "Deposit"}
+                                : {fmtMAD(car.deposit)} MAD
+                              </p>
+                            )}
+                              </div>
                             )}
                           </div>
 
@@ -2944,10 +2979,19 @@ const listingDetails = () => {
                     {translations.listingDetails.timeConfirm.daysCount}
                   </strong>
                   <span>
-                    {rentalNights} {rentalNights === 1 ? translations.listingDetails.timeConfirm.extraDayAlert.day : translations.listingDetails.timeConfirm.extraDayAlert.days}
+                    {rentalNights}{" "}
+                    {rentalNights === 1
+                      ? translations.listingDetails.timeConfirm.extraDayAlert
+                          .day
+                      : translations.listingDetails.timeConfirm.extraDayAlert
+                          .days}
                     {showTimeDiffAlert && (
                       <span style={{ color: "#F59E0B", marginLeft: 4 }}>
-                        +1 {translations.listingDetails.timeConfirm.extraDayAlert.day}
+                        +1{" "}
+                        {
+                          translations.listingDetails.timeConfirm.extraDayAlert
+                            .day
+                        }
                       </span>
                     )}
                   </span>

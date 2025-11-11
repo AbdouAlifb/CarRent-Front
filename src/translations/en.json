@@ -888,6 +888,7 @@
   },
 
   "listingDetails": {
+    "deposit":"Deposit",
     "NoImages": "No Images Available",
     "title": {
       "in": "in"

@@ -27,6 +27,7 @@ interface Car {
   discountMeta?: { pct: number; type?: string; fromDays?: number; basePricePerDay?: number };
   deliveryEnabled?: boolean;
   freeDelivery : boolean;
+  city : string;
 }
 
 interface CarCardsProps {
@@ -217,7 +218,7 @@ const CarCards: React.FC<CarCardsProps> = ({
       </div>
 
       {/* NEW: delivery status UNDER the card */}
-            {(car.freeDelivery || car.deliveryEnabled) && (
+            {/* {(car.freeDelivery || car.deliveryEnabled) && (
               <div className={`delivery-row ${car.freeDelivery ? "is-free" : "is-available"}`}>
                 <i className="bx bx-package" aria-hidden="true" />
                 <span>
@@ -226,7 +227,14 @@ const CarCards: React.FC<CarCardsProps> = ({
                     : (translations.home.CarCard.deliveryAvailable || " Delivery available")}
                 </span>
               </div>
-            )}
+            )} */}
+
+              <div className={`delivery-row`}>
+                <span>
+                  {car.city}
+                </span>
+              </div>
+            
           </div>
         );
       })}

@@ -7,10 +7,8 @@ import Login from "../authentication/login";
 import ForgotPassword from "../authentication/forgotpassword";
 import ResetPassword from "../authentication/resetpassword";
 import ListingGrid from "../listings/listing-grid";
-import Listingslist from "../listings/listing-list";
 import Faq from "../pages/faq/faq";
 import Gallerys from "../pages/gallery";
-import Pricing from "../pages/pricing/pricing";
 import BlogList from "../blog/bloglist";
 import BlogGrid from "../blog/bloggrid";
 import BlogDetails from "../blog/blogdetails";
@@ -119,10 +117,6 @@ export const listingroutes = [
     element: <ListingGrid />,
   },
   {
-    path: routes.listingList,
-    element: <Listingslist />,
-  },
-  {
  
     path: `${all_routes.listingDetails}/:id`,
 
@@ -144,10 +138,6 @@ export const pageroutes = [
   {
     path: 'agency/:agencyName',
     element: <Agency />,
-  },
-  {
-    path: routes.pricing,
-    element: <Pricing />,
   },
   {
     path: routes.faq,

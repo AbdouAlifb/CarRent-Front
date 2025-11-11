@@ -911,6 +911,7 @@
   },
 
   "listingDetails": {
+    "deposit":"Dépôt",
     "NoImages": "Aucune image disponible",
     "title": {
       "in": "À"

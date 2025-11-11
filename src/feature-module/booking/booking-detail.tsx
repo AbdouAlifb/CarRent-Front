@@ -293,36 +293,40 @@ const BookingDetail = () => {
   };
 
   const handleConfirmAndPay = async () => {
- {
+    {
       const MS = 24 * 60 * 60 * 1000;
       const toMin = (t?: string) => {
         const [h = 12, m = 0] = (t || "12:00").split(":").map(Number);
-       return h * 60 + m;
+        return h * 60 + m;
       };
       const msDiff =
-       (reservationData.returnDate?.getTime?.() ?? 0) -
-      (reservationData.startDate?.getTime?.() ?? 0);
-     const daysBase = Math.max(1, Math.floor(msDiff / MS));
+        (reservationData.returnDate?.getTime?.() ?? 0) -
+        (reservationData.startDate?.getTime?.() ?? 0);
+      const daysBase = Math.max(1, Math.floor(msDiff / MS));
       const extra =
         toMin(reservationData.returnTime) - toMin(reservationData.pickupTime) >=
         60
-         ? 1
+          ? 1
           : 0;
-     const perDay = Number(reservationData.car?.pricePerDay) || 0;
+      const perDay = Number(reservationData.car?.pricePerDay) || 0;
       const delivery =
         reservationData.rentalType === "delivery"
-         ? Number(deliveryFee || 0)
+          ? Number(deliveryFee || 0)
           : 0;
       const total = perDay * (daysBase + extra) + delivery;
       trackStd("InitiateCheckout", {
         value: total,
-       currency: "MAD",
+        currency: "MAD",
         num_items: 1,
         contents: [
-          { id: reservationData.car?._id, quantity: daysBase + extra, item_price: perDay },
+          {
+            id: reservationData.car?._id,
+            quantity: daysBase + extra,
+            item_price: perDay,
+          },
         ],
       });
-   }
+    }
 
     if (isSubmitting) return;
     if (!validateFields()) return;
@@ -330,10 +334,12 @@ const BookingDetail = () => {
     if (paymentType === "cash") {
       try {
         setIsSubmitting(true);
-     await createReservation(reservationData, client?.clientId || "");
+        await createReservation(reservationData, client?.clientId || "");
         // toast.success(translations.bookingDetails.toastMessages.bookingConfirmed, { autoClose: 2000 });
         // navigate shortly after showing the toast (avoids unmount race with container)
-        setTimeout(() => { navigate(routes.bookingSuccess); }, 900);
+        setTimeout(() => {
+          navigate(routes.bookingSuccess);
+        }, 900);
       } catch (err: any) {
         setIsSubmitting(false);
         toast.error(
@@ -424,17 +430,20 @@ const BookingDetail = () => {
     const MS = 24 * 60 * 60 * 1000;
     const daysBase = Math.max(
       1,
-      Math.floor(
-       (data.returnDate.getTime() - data.startDate.getTime()) / MS
-      )
+      Math.floor((data.returnDate.getTime() - data.startDate.getTime()) / MS)
     );
     const toMin = (t: string) => {
-     const [h, m] = (t || "12:00").split(":").map(Number);
+      const [h, m] = (t || "12:00").split(":").map(Number);
       return (h || 0) * 60 + (m || 0);
     };
-    const extra = (toMin(data.returnTime || "12:00") - toMin(data.pickupTime || "12:00")) >= 60 ? 1 : 0;
+    const extra =
+      toMin(data.returnTime || "12:00") - toMin(data.pickupTime || "12:00") >=
+      60
+        ? 1
+        : 0;
     const perDay = Number(data.car.pricePerDay) || 0;
-    const delivery = data.rentalType === "delivery" && deliveryFee ? Number(deliveryFee) : 0;
+    const delivery =
+      data.rentalType === "delivery" && deliveryFee ? Number(deliveryFee) : 0;
     const finalPrice = perDay * (daysBase + extra) + delivery;
     fd.append("totalPrice", String(finalPrice.toFixed(2)));
     // fd.append("deliveryLocation", data.deliveryLocation || "");
@@ -443,7 +452,7 @@ const BookingDetail = () => {
       fd.append("deliveryFee", String(deliveryFee));
     }
     fd.append("returnLocation", data.returnLocation || "");
- fd.append("pickupTime", data.pickupTime || "12:00");
+    fd.append("pickupTime", data.pickupTime || "12:00");
     fd.append("returnTime", data.returnTime || "12:00");
     fd.append("firstName", data.firstName || "");
     fd.append("lastName", data.lastName || "");
@@ -453,9 +462,8 @@ const BookingDetail = () => {
     fd.append("phoneNumber", data.phoneNumber || "");
     fd.append("termsAccepted", String(data.termsAccepted));
 
- 
     // return axios.post(`${BASE_URL}/api/reservations`, fd);
-   const purchaseEventId =
+    const purchaseEventId =
       (crypto as any)?.randomUUID?.() || Math.random().toString(36).slice(2);
     const fbp = readCookie("_fbp") || "";
     const fbc = readCookie("_fbc") || "";
@@ -463,23 +471,25 @@ const BookingDetail = () => {
       headers: {
         "X-Meta-Event-Id": purchaseEventId,
         "X-Meta-FBP": fbp,
-       "X-Meta-FBC": fbc,
+        "X-Meta-FBC": fbc,
       },
     });
 
     // Browser-side Purchase (same event_id). Uses values you already computed above.
-   trackStd(
+    trackStd(
       "Purchase",
       {
         value: Number(finalPrice), // already set earlier in this function
         currency: "MAD",
-        contents: [{ id: data.car._id, quantity: daysBase + extra, item_price: perDay }],
+        contents: [
+          { id: data.car._id, quantity: daysBase + extra, item_price: perDay },
+        ],
         num_items: 1,
-     },
+      },
       purchaseEventId
     );
 
-  return resp;
+    return resp;
   };
 
   const getAvailableTimeOptions = (selectedDate: Date | null) => {
@@ -747,19 +757,50 @@ const BookingDetail = () => {
                                 </h5>
                               </li>
                             )}
-                          <li className="total-rate">
-                            <h6>
-                              {translations.bookingDetails.carDetails.subtotal}
-                            </h6>
-                            <h5>
-                              {(
-                                reservationData.totalPrice +
-                                reservationData.car.pricePerDay *
-                                  extraDayForTime
-                              ).toFixed(2)}{" "}
-                              MAD
-                            </h5>
+                          <li className="total-rate ">
+                            <>
+                              <h6>
+                                {
+                                  translations.bookingDetails.carDetails
+                                    .subtotal
+                                }
+                              </h6>
+                              <h5>
+                                {(
+                                  reservationData.totalPrice +
+                                  reservationData.car.pricePerDay *
+                                    extraDayForTime
+                                ).toFixed(2)}{" "}
+                                MAD
+                              </h5>
+                            </>
                           </li>
+                          {/* Deposit reminder */}
+                          {reservationData.car?.deposit > 0 && (
+                            <li
+                              style={{
+                                paddingTop: 12,
+                                marginTop: 8,
+                              }}
+                            >
+                              <h6
+                                style={{
+                                  fontSize: 14,
+                                  color: "#333",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 6,
+                                }}
+                              >
+                                {/* <i className="bx bx-shield" style={{ fontSize: 16 }} /> */}
+                                {translations.listingDetails?.deposit ||
+                                  "Deposit"}
+                              </h6>
+                              <h5 style={{ fontSize: 15, color: "#333" }}>
+                                {reservationData.car.deposit.toFixed(2)} MAD
+                              </h5>
+                            </li>
+                          )}
                         </ul>
                       </div>
                     </div>
@@ -1385,8 +1426,7 @@ const BookingDetail = () => {
                                     name="rentalType"
                                     value="pickup"
                                     checked={
-                                      reservationData.rentalType ===
-                                      "pickup"
+                                      reservationData.rentalType === "pickup"
                                     }
                                     onChange={() => {
                                       setReservationData((prev) => {
@@ -1700,8 +1740,14 @@ const BookingDetail = () => {
                     </div>
 
                     {/* Navigation Buttons */}
-                    <div className="booking-info-btns d-flex justify-content-end"
-                    style={{ position: 'relative', isolation: 'isolate', zIndex: 2 }}>
+                    <div
+                      className="booking-info-btns d-flex justify-content-end"
+                      style={{
+                        position: "relative",
+                        isolation: "isolate",
+                        zIndex: 2,
+                      }}
+                    >
                       <Link
                         to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
                         className="btn btn-secondary"
