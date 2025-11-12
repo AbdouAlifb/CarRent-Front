@@ -212,6 +212,46 @@ export const cities: Destination[] = [
     iconBg: '#FFEDE6',
     color: '#7C2D12',
   },
+  {
+  value: 'laayoune',
+  name: 'Laâyoune',
+  label: 'Laâyoune',
+  description: 'Capital of the Moroccan Sahara',
+  icon: 'fa-solid fa-sun',
+  iconColor: '#B45309',
+  iconBg: '#FFF1D6',
+  color: '#B45309',
+},
+{
+  value: 'dakhla',
+  name: 'Dakhla',
+  label: 'Dakhla',
+  description: 'Atlantic lagoon & kitesurf hub',
+  icon: 'fa-solid fa-water',
+  iconColor: '#1D4ED8',
+  iconBg: '#DBEAFE',
+  color: '#1D4ED8',
+},
+{
+  value: 'boujdour',
+  name: 'Boujdour',
+  label: 'Boujdour',
+  description: 'Coastal city of the Sahara',
+  icon: 'fa-solid fa-ship',
+  iconColor: '#0E7490',
+  iconBg: '#DFF6FA',
+  color: '#0E7490',
+},
+{
+  value: 'smara',
+  name: 'Smara',
+  label: 'Smara',
+  description: 'Oasis gateway to the desert',
+  icon: 'fa-solid fa-mountain',
+  iconColor: '#7C2D12',
+  iconBg: '#FFEDE6',
+  color: '#7C2D12',
+},
 ];
 export const CITY_ZONES: Record<string, Zone[]> = {
   // ——— CASABLANCA ———
@@ -477,6 +517,39 @@ export const CITY_ZONES: Record<string, Zone[]> = {
     { label: "Foum Lahcen", value: "foum-lahcen" },
     { label: "Douar Beni Ziad (axe)", value: "beni-ziad" },
   ],
+  laayoune: [
+  { label: 'Médina / Centre', value: 'medina' },
+  { label: 'Maatalla', value: 'maatalla' },
+  { label: 'Hay Al Qods', value: 'hay-al-qods' },
+  { label: 'Hay El Wahda', value: 'hay-el-wahda' },
+  { label: 'Aéroport Hassan I', value: 'aeroport-hassan-i' },
+  { label: 'Port / Plage', value: 'port-plage' },
+],
+
+dakhla: [
+  { label: 'Centre Ville', value: 'centre-ville' },
+  { label: 'Oum Labouir', value: 'oum-labouir' },
+  { label: 'Foum El Bouir (spot)', value: 'foum-el-bouir' },
+  { label: 'PK25 / Lassarga (axe)', value: 'pk25-lassarga' },
+  { label: 'Aéroport', value: 'aeroport' },
+  { label: 'Al Massira', value: 'al-massira' },
+],
+
+boujdour: [
+  { label: 'Centre', value: 'centre' },
+  { label: 'Quartier Industriel', value: 'quartier-industriel' },
+  { label: 'Port', value: 'port' },
+  { label: 'Hay Al Qods', value: 'hay-al-qods' },
+  { label: 'Avenue Hassan II', value: 'avenue-hassan-ii' },
+],
+
+smara: [
+  { label: 'Centre / Médina', value: 'centre-medina' },
+  { label: 'Hay Al Wifaq', value: 'hay-al-wifaq' },
+  { label: 'Hay As-Salam', value: 'hay-as-salam' },
+  { label: 'Hay An-Nahda', value: 'hay-an-nahda' },
+  { label: 'Zone Industrielle', value: 'zone-industrielle' },
+],
 };
 
 // tiny helper
