@@ -30,6 +30,7 @@ const BookingDetail = () => {
   const [showTimeDiffAlert, setShowTimeDiffAlert] = useState(false);
   const [extraDayForTime, setExtraDayForTime] = useState(0);
 
+
   console.log("client data ", client);
   // const navigate = useNavigate();
   // ADD near other useState:
@@ -44,6 +45,22 @@ const BookingDetail = () => {
   }>({});
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+
+    // 🔐 Coupon state
+  const [couponCode, setCouponCode] = useState<string>("");
+  const [couponInfo, setCouponInfo] = useState<null | {
+    id?: string;
+    code: string;
+    label?: string;
+    partnerName?: string;
+    clientDiscountPct: number;
+    partnerCommissionPct?: number;
+    validFrom?: string;
+    validUntil?: string;
+  }>(null);
+  const [couponChecking, setCouponChecking] = useState<boolean>(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   // Fetch deliveryPrice
   useEffect(() => {
@@ -292,6 +309,99 @@ const BookingDetail = () => {
     return true;
   };
 
+    // 🧮 Subtotals & coupon discount
+  const rawSubtotal =
+    (reservationData.totalPrice || 0) +
+    (reservationData.car?.pricePerDay || 0) * extraDayForTime;
+
+  // Car part only (no delivery), including extra day if any
+  let baseRentalCarOnly = rawSubtotal;
+  if (
+    reservationData.rentalType === "delivery" &&
+    deliveryFee &&
+    deliveryFee > 0
+  ) {
+    baseRentalCarOnly -= deliveryFee;
+  }
+
+  // Discount is applied on base (without Cardnd 15% margin),
+  // but we only see the price with 15%. With a fixed 15% margin,
+  // netBase ≈ baseRentalCarOnly / 1.15 → discount = netBase * pct / 100
+  // ⇒ discount = baseRentalCarOnly * pct / 115
+  let couponDiscount = 0;
+  if (couponInfo && baseRentalCarOnly > 0) {
+    const pct = Number(couponInfo.clientDiscountPct || 0);
+    if (pct > 0) {
+      couponDiscount = (baseRentalCarOnly * pct) / 115;
+    }
+  }
+
+  const finalSubtotal = Math.max(0, rawSubtotal - couponDiscount);
+
+
+    const handleApplyCoupon = async () => {
+    const trimmed = couponCode.trim();
+    if (!trimmed) {
+      setCouponError(
+        translations.bookingDetails.coupon.messages.enterCode
+      );
+      setCouponInfo(null);
+      return;
+    }
+
+    try {
+      setCouponChecking(true);
+      setCouponError(null);
+
+      const { data } = await axios.get(`${BASE_URL}/api/coupons/check`, {
+        params: { code: trimmed },
+      });
+
+      if (!data?.success || !data?.data) {
+        const msg =
+          data?.message ||
+          translations.bookingDetails.coupon.messages.invalidGeneric;
+        setCouponInfo(null);
+        setCouponError(msg);
+        // toast.error(msg);
+        return;
+      }
+
+      const info = data.data;
+
+      setCouponInfo({
+        id: info.id || info._id,
+        code: info.code,
+        label: info.label,
+        partnerName: info.partnerName,
+        clientDiscountPct: info.clientDiscountPct,
+        partnerCommissionPct: info.partnerCommissionPct,
+        validFrom: info.validFrom,
+        validUntil: info.validUntil,
+      });
+
+      setCouponCode(info.code); // normalized (uppercased) from backend
+
+      // toast.success(
+      //   translations.bookingDetails.coupon.messages.applied.replace(
+      //     "{code}",
+      //     info.code
+      //   )
+      // );
+    } catch (err: any) {
+      console.error("check coupon error", err);
+      const msg =
+        err?.response?.data?.message ||
+        translations.bookingDetails.coupon.messages.invalidGeneric;
+      setCouponInfo(null);
+      setCouponError(msg);
+      // toast.error(msg);
+    } finally {
+      setCouponChecking(false);
+    }
+  };
+
+
   const handleConfirmAndPay = async () => {
     {
       const MS = 24 * 60 * 60 * 1000;
@@ -401,6 +511,11 @@ const BookingDetail = () => {
     e.preventDefault();
     if (isSubmitting) return;
     if (validateFields()) {
+      setReservationData(prev => ({
+      ...prev,
+      totalPrice: Number(finalSubtotal.toFixed(2))
+    }));
+
       handleConfirmAndPay();
     }
   };
@@ -461,6 +576,10 @@ const BookingDetail = () => {
     fd.append("email", data.email || "");
     fd.append("phoneNumber", data.phoneNumber || "");
     fd.append("termsAccepted", String(data.termsAccepted));
+    // Attach coupon code if present
+    if (couponCode.trim()) {
+      fd.append("couponCode", couponCode.trim().toUpperCase());
+    }
 
     // return axios.post(`${BASE_URL}/api/reservations`, fd);
     const purchaseEventId =
@@ -757,6 +876,123 @@ const BookingDetail = () => {
                                 </h5>
                               </li>
                             )}
+                          <li>
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: 6,
+                              }}
+                            >
+                              <label
+                                className="form-label"
+                                style={{
+                                  marginBottom: 0,
+                                  fontSize: 13,
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {translations.bookingDetails.coupon.label}
+                              </label>
+
+                              <div
+                                style={{
+                                  display: "flex",
+                                  gap: 8,
+                                  alignItems: "center",
+                                }}
+                              >
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  style={{ maxWidth: 180 }}
+                                  placeholder={
+                                    translations.bookingDetails.coupon
+                                      .placeholder
+                                  }
+                                  value={couponCode}
+                                  onChange={(e) => {
+                                    setCouponCode(e.target.value.toUpperCase());
+                                    setCouponError(null);
+                                  }}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={handleApplyCoupon}
+                                  disabled={couponChecking || !couponCode.trim()}
+                                  className="btn btn-sm"
+                                  style={{
+                                    backgroundColor: "#176539",
+                                    borderColor: "#176539",
+                                    color: "#fff",
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  {couponChecking
+                                    ? "..."
+                                    : translations.bookingDetails.coupon.apply}
+                                </button>
+                              </div>
+
+                              {couponError && !couponInfo && (
+                                <div
+                                  style={{
+                                    fontSize: 12,
+                                    color: "#B91C1C",
+                                    marginTop: 2,
+                                  }}
+                                >
+                                  {couponError}
+                                </div>
+                              )}
+
+                              {couponInfo && couponDiscount > 0 && (
+                                <div
+                                  style={{
+                                    fontSize: 13,
+                                    color: "#176539",
+                                    marginTop: 4,
+                                  }}
+                                >
+                                  {translations.bookingDetails.coupon.appliedLabel
+                                    .replace("{code}", couponInfo.code)
+                                    .replace(
+                                      "{amount}",
+                                      couponDiscount.toFixed(2)
+                                    )}
+                                </div>
+                              )}
+
+                              {couponInfo && (
+                                <div
+                                  style={{
+                                    fontSize: 11,
+                                    color: "#6B7280",
+                                    marginTop: 2,
+                                  }}
+                                >
+                                  {translations.bookingDetails.coupon.note}
+                                </div>
+                              )}
+                            </div>
+                          </li>
+
+                          {/* Discount line (summary) */}
+                          {couponInfo && couponDiscount > 0 && (
+                            <li>
+                              <h6>
+                                {
+                                  translations.bookingDetails.coupon
+                                    .discountLabel
+                                }
+                              </h6>
+                              <h5 style={{ color: "#176539" }}>
+                                -{couponDiscount.toFixed(2)} MAD
+                              </h5>
+                            </li>
+                          )}
+
+                          {/* Subtotal (after coupon if applied) */}
                           <li className="total-rate ">
                             <>
                               <h6>
@@ -766,15 +1002,36 @@ const BookingDetail = () => {
                                 }
                               </h6>
                               <h5>
-                                {(
-                                  reservationData.totalPrice +
-                                  reservationData.car.pricePerDay *
-                                    extraDayForTime
-                                ).toFixed(2)}{" "}
-                                MAD
+                                {finalSubtotal.toFixed(2)} MAD
                               </h5>
                             </>
                           </li>
+
+                          {/* Deposit reminder (keep as is) */}
+                          {reservationData.car?.deposit > 0 && (
+                            <li
+                              style={{
+                                paddingTop: 12,
+                                marginTop: 8,
+                              }}
+                            >
+                              <h6
+                                style={{
+                                  fontSize: 14,
+                                  color: "#333",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 6,
+                                }}
+                              >
+                                {translations.listingDetails?.deposit ||
+                                  "Deposit"}
+                              </h6>
+                              <h5 style={{ fontSize: 15, color: "#333" }}>
+                                {reservationData.car.deposit.toFixed(2)} MAD
+                              </h5>
+                            </li>
+                          )}
                           {/* Deposit reminder */}
                           {reservationData.car?.deposit > 0 && (
                             <li

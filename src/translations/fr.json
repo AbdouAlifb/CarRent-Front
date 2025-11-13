@@ -758,6 +758,18 @@
       "selfPickup": "Récupération",
       "selfPickupDesc": "Récupérez la voiture à l'agence"
     },
+     "coupon": {
+      "label": "Vous avez un code promo ?",
+      "placeholder": "Saisissez votre code",
+      "apply": "Appliquer",
+      "discountLabel": "Remise code promo",
+      "appliedLabel": "Code {code} appliqué : -{amount} MAD",
+      "note": "Le prix final est recalculé à la confirmation et peut légèrement varier en raison des arrondis.",
+      "messages": {
+        "enterCode": "Veuillez saisir un code promo.",
+        "invalidGeneric": "Ce code promo n’est pas valide ou a expiré.",
+        "applied": "Le code {code} a été appliqué à votre réservation."
+      }},
     "locationTimeCard": {
       "title": "Lieu et Heure",
       "edit": "Modifier",
