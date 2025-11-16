@@ -102,7 +102,7 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
   const [advSeats, setAdvSeats] = useState<number | null>(null);
   const [advTransmission, setAdvTransmission] = useState<Transmission | null>(null);
   const [advFuel, setAdvFuel] = useState<Fuel[]>([]);
-  const [advDelivery, setAdvDelivery] = useState(false);
+const [advFreeDelivery, setAdvFreeDelivery] = useState(false);
   const advancedRef = useRef<HTMLDivElement>(null);
 
  // Advanced URL params → initial values
@@ -135,10 +135,10 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
     return out;
   };
  const initialAdvFuel = parseFuelDisplayList(params.get("fuelType"));
-  const initialAdvDelivery = (() => {
-    const q = params.get("delivery");
-    return !!(q && ["true","1","yes"].includes(q.toLowerCase()));
-  })();
+const initialAdvFreeDelivery = (() => {
+  const q = params.get("freeDelivery");
+  return !!(q && ["true","1","yes"].includes(q.toLowerCase()));
+})();
 
 
 
@@ -192,7 +192,7 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
     setAdvSeats(initialAdvSeats);
     setAdvTransmission(initialAdvTransmission);
     setAdvFuel(initialAdvFuel);
-   setAdvDelivery(initialAdvDelivery);
+  setAdvFreeDelivery(initialAdvFreeDelivery);
   }, [location.search]);
   useEffect(() => {
     const onOpen = () => {
@@ -314,7 +314,7 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
     if (advSeats) queryParams.append("seats", String(advSeats));
     if (advTransmission) queryParams.append("transmission", advTransmission);
     if (advFuel.length) queryParams.append("fuelType", advFuel.join(","));
-    if (advDelivery) queryParams.append("delivery", "true");
+    if (advFreeDelivery) queryParams.append("freeDelivery", "true");
     try {
       trackStd("Search", {
         search_string: city,
@@ -397,7 +397,7 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
     setAdvSeats(null);
     setAdvTransmission(null);
     setAdvFuel([]);
-    setAdvDelivery(false);
+    setAdvFreeDelivery(false);
   };
 
   const renderAdvancedSummary = () => {
@@ -405,7 +405,7 @@ const [focusedField, setFocusedField] = useState<string | null>(null);
     if (advSeats) parts.push(`${advSeats} sièges`);
     if (advTransmission) parts.push(advTransmission);
     if (advFuel.length) parts.push(advFuel.join("+"));
-     if (advDelivery) parts.push("Livraison");
+    if (advFreeDelivery) parts.push("Livraison gratuite");
     return parts.join(" · ");
  };
 
@@ -782,12 +782,12 @@ onMenuOpen={() => setMenuOpenReturn(true)}
                     <div className="adv-title">Livraison</div>
                     <label className="adv-checkbox">
                      
-                      <span>Afficher uniquement les agences qui livrent</span>
+                      <span>Afficher uniquement les agences avec livraison gratuite</span>
 
                        <input
                         type="checkbox"
-                        checked={advDelivery}
-                        onChange={(e) => setAdvDelivery(e.target.checked)}
+                        checked={advFreeDelivery}
+                        onChange={(e) => setAdvFreeDelivery(e.target.checked)}
                       />
                     </label>
                   </div>
@@ -1204,16 +1204,16 @@ onMenuOpen={() => setMenuOpenReturn(true)}
    <div className="adv-title">Livraison</div>
     <label className="adv-checkbox" htmlFor="adv-delivery">
       
-      <span>Afficher uniquement les agences qui livrent </span>
+      <span>Afficher uniquement les agences avec livraison gratuite</span>
 
         <input
         id="adv-delivery"
         type="checkbox"
-        checked={advDelivery}
+        checked={advFreeDelivery}
         style={{
           marginLeft : 20 ,
         }}
-        onChange={(e) => setAdvDelivery(e.target.checked)}
+        onChange={(e) => setAdvFreeDelivery(e.target.checked)}
       /> 
     </label>
   </div>

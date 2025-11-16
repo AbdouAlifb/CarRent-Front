@@ -22,7 +22,6 @@ const STATIC_PAGES = [
   "/",
   "/contact-us",
   "/pages/faq",
-  "/pages/pricing",
   "/pages/aboutUs",
 ];
 

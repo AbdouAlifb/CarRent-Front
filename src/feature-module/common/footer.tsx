@@ -313,7 +313,7 @@ const Footer = () => {
                           <ul className="nav-social">
                             <li>
                               <a target="_blank" rel="noopener noreferrer"
-                                  href="https://web.facebook.com/profile.php?id=61572741299827"
+                                  href="https://web.facebook.com/people/Cardnd/61582910226654/?_rdc=1&_rdr#"
                                   className="simple-social-icon"
                                   aria-label="Facebook (opens in new tab)">
                                 <i className="bx bxl-facebook" aria-hidden="true" />
@@ -321,10 +321,18 @@ const Footer = () => {
                            </li>
                             <li>
                               <a target="_blank" rel="noopener noreferrer"
-                                  href="https://www.instagram.com/cardnd._/?utm_source=ig_web_button_share_sheet"
+                                  href="https://www.instagram.com/cardnd_ma/?hl=fr"
                                   className="simple-social-icon"
                                   aria-label="Instagram (opens in new tab)">
                                 <i className="bx bxl-instagram" aria-hidden="true" />
+                              </a>
+                            </li>
+                                                        <li>
+                              <a target="_blank" rel="noopener noreferrer"
+                                  href="https://x.com/CARDND_MA"
+                                  className="simple-social-icon"
+                                  aria-label="Instagram (opens in new tab)">
+                                <span style={{fontFamily: 'Arial, sans-serif'}}>𝕏</span>
                               </a>
                             </li>
                           </ul>

@@ -745,6 +745,18 @@
       "viewCarDetails": "View Car Details",
       "subtotal": "Subtotal"
     },
+     "coupon": {
+      "label": "Have a coupon?",
+      "placeholder": "Enter coupon code",
+      "apply": "Apply",
+      "discountLabel": "Coupon discount",
+      "appliedLabel": "Coupon {code} applied: -{amount} MAD",
+      "note": "Final price is recalculated at confirmation and may vary slightly due to rounding.",
+      "messages": {
+        "enterCode": "Please enter a coupon code.",
+        "invalidGeneric": "This coupon is not valid or has expired.",
+        "applied": "Coupon {code} has been applied to your booking."
+      }},
     "locationTimeCard": {
       "title": "Location & Time",
       "edit": "Edit",
@@ -888,6 +900,7 @@
   },
 
   "listingDetails": {
+    "deposit":"Deposit",
     "NoImages": "No Images Available",
     "title": {
       "in": "in"
