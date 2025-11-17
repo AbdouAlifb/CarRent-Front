@@ -1031,6 +1031,8 @@
     "pageTitle": "Reservation History",
     "pageSubtitle": "View all your past and upcoming car reservations",
     "loading": "Loading your reservations...",
+    "reviewButton": "Write a Review",
+    "reviewSubmitted": "Review Submitted",
     "empty": {
       "title": "No Reservations Yet",
       "description": "Start exploring and book your first car rental",
@@ -1049,5 +1051,28 @@
     },
     "day": "day",
     "days": "days"
+  },
+  "ratingModal": {
+    "title": "Rate Your Experience",
+    "prompt": "How was your rental experience?",
+    "categories": {
+      "service": "Service",
+      "condition": "Car Condition",
+      "value": "Value for Money",
+      "performance": "Performance",
+      "cleanliness": "Cleanliness"
+    },
+    "commentLabel": "Your Comment",
+    "commentPlaceholder": "Share your experience...",
+    "skip": "Skip for Now",
+    "submit": "Submit Rating",
+    "submitting": "Submitting...",
+    "success": "Rating submitted successfully!",
+    "error": "Failed to submit rating",
+    "validation": {
+      "allRequired": "Please provide all ratings",
+      "commentRequired": "Please add a comment"
+    }
   }
 }
+

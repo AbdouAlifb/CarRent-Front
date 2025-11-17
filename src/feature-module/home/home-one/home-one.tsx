@@ -19,6 +19,8 @@ import "react-toastify/dist/ReactToastify.css";
 import "../../../style/stylesheet/CategoryChips.css";
 import { useLanguage } from "../../../core/context/LanguageContext";
 import JsonLd from "../../../seo/JsonLd";
+import RatingModal from "../../common/RatingModal";
+import { useCompletedReservationCheck } from "../../../hooks/useCompletedReservationCheck";
 
 const HomeOne = () => {
   const routes = all_routes;
@@ -27,7 +29,7 @@ const HomeOne = () => {
   const [sortBy, setSortBy] = useState<"createdAt" | "pricePerDay" | "deposit">("createdAt");
   const [order, setOrder] = useState<"asc" | "desc">("desc");
 
-  const { isAuthenticated } = useAuth(); // Access authentication status
+  const { isAuthenticated , client } = useAuth(); // Access authentication status
   const navigate = useNavigate(); // For programmatic navigation
 
   const [cars, setCars] = useState([]);
@@ -52,6 +54,11 @@ const HomeOne = () => {
 const [openSort, setOpenSort] = useState(false);
 const sortBtnRef = useRef<HTMLButtonElement | null>(null);
 const sortMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const { completedReservation, dismissReservation } = useCompletedReservationCheck(
+    isAuthenticated,
+    client?.clientId
+  );
 
 const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") => {
   setSortBy(k);
@@ -513,6 +520,18 @@ const bestDealFirstCars = useMemo(() => {
 
       <ToastContainer />
       <Footer />
+
+      {completedReservation && (
+        <RatingModal
+          show={!!completedReservation}
+          onHide={dismissReservation}
+          reservation={completedReservation}
+          onRatingSubmitted={() => {
+            dismissReservation();
+            toast.success(translations.ratingModal?.success || 'Thank you for your feedback!');
+          }}
+        />
+      )}
     </>
   );
 };
