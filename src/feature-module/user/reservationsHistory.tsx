@@ -6,6 +6,7 @@ import Footer from "../common/footer";
 import axiosInstance from "../../core/services/axiosInstance";
 import "../../style/scss/pages/reservations-history.scss";
 import { useLanguage } from "../../core/context/LanguageContext";
+import RatingModal from "../common/RatingModal";
 
 // Type definitions
 interface Car {
@@ -14,6 +15,7 @@ interface Car {
   brand?: string;
   subBrand?: string;
   images?: string[];
+  city: string;
 }
 
 interface Reservation {
@@ -24,6 +26,16 @@ interface Reservation {
   totalPrice: number;
   paymentMethod: "online_payment" | "cash_on_delivery";
   status: "pending" | "confirmed" | "completed" | "cancelled" | "declined";
+  hasRating?: boolean;
+  userRating?: {
+    _id: string;
+    service: number;
+    carCondition: number;
+    valueForMoney: number;
+    carPerformance: number;
+    cleanliness: number;
+    comment: string;
+  };
 }
 
 interface ApiResponse {
@@ -41,7 +53,11 @@ const ReservationsHistory: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const { translations } = useLanguage();
 
-    // Redirect if not authenticated
+  const [showRatingModal, setShowRatingModal] = useState(false);
+  const [selectedReservationForRating, setSelectedReservationForRating] =
+    useState<Reservation | null>(null);
+
+  // Redirect if not authenticated
   useEffect(() => {
     if (!isAuthenticated || !client) {
       navigate("/", { replace: true });
@@ -93,9 +109,44 @@ const ReservationsHistory: React.FC = () => {
       console.log("Reservations response:", response.data);
 
       if (response.data.success) {
+        // Check each reservation for existing ratings
+        const reservationsWithRatings = await Promise.all(
+          response.data.data.map(async (reservation) => {
+            try {
+              const ratingsResponse = await axiosInstance.get(
+                `/api/cars/${reservation.car._id}/ratings`
+              );
+
+              // Find if current client has rated this car
+              const userRating = ratingsResponse.data.find(
+                (rating: any) =>
+                  rating.clientId === clientIdentifier ||
+                  rating.clientId?._id === clientIdentifier
+              );
+
+              return {
+                ...reservation,
+                hasRating: !!userRating,
+                userRating: userRating || null,
+              };
+            } catch (err) {
+              console.error(
+                `Error fetching ratings for car ${reservation.car._id}:`,
+                err
+              );
+              return {
+                ...reservation,
+                hasRating: false,
+                userRating: null,
+              };
+            }
+          })
+        );
+
         // Sort by start date (newest first)
-        const sortedReservations = response.data.data.sort(
-          (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+        const sortedReservations = reservationsWithRatings.sort(
+          (a, b) =>
+            new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
         );
         setReservations(sortedReservations);
       } else {
@@ -145,21 +196,19 @@ const ReservationsHistory: React.FC = () => {
     return `${axiosInstance.defaults.baseURL}/api${firstImage}`;
   };
 
-const getPaymentMethodLabel = (
-  method: "online_payment" | "cash_on_delivery"
-): string => {
-  return method === "online_payment" 
-    ? translations.reservationsHistory.paymentMethod.online
-    : translations.reservationsHistory.paymentMethod.cash;
-};
-
-const getStatusLabel = (status: Reservation["status"]): string => {
-  return translations.reservationsHistory.status[status];
-};
-
-  const getStatusColor = (
-    status: Reservation["status"]
+  const getPaymentMethodLabel = (
+    method: "online_payment" | "cash_on_delivery"
   ): string => {
+    return method === "online_payment"
+      ? translations.reservationsHistory.paymentMethod.online
+      : translations.reservationsHistory.paymentMethod.cash;
+  };
+
+  const getStatusLabel = (status: Reservation["status"]): string => {
+    return translations.reservationsHistory.status[status];
+  };
+
+  const getStatusColor = (status: Reservation["status"]): string => {
     const colors: Record<Reservation["status"], string> = {
       pending: "status-pending",
       confirmed: "status-confirmed",
@@ -172,17 +221,38 @@ const getStatusLabel = (status: Reservation["status"]): string => {
 
   if (!isAuthenticated || !client) return null;
 
+  const handleReviewClick = (reservation: Reservation) => {
+    setSelectedReservationForRating(reservation);
+    setShowRatingModal(true);
+  };
+
+  const handleRatingSubmitted = () => {
+    fetchReservations();
+  };
+
+  const isReservationCompleted = (reservation: Reservation): boolean => {
+    const returnDate = new Date(reservation.returnDate);
+    const now = new Date();
+    return reservation.status === "completed" && returnDate < now;
+  };
+
   return (
     <>
       <Header2 />
       <div className="reservations-history-page">
         <div className="page-header">
-          <h1 className="page-title">{translations.reservationsHistory.pageTitle}</h1>
-          <p className="page-subtitle">{translations.reservationsHistory.pageSubtitle}</p>
+          <h1 className="page-title">
+            {translations.reservationsHistory.pageTitle}
+          </h1>
+          <p className="page-subtitle">
+            {translations.reservationsHistory.pageSubtitle}
+          </p>
         </div>
 
         {loading ? (
-          <div className="loading-state">{translations.reservationsHistory.loading}</div>
+          <div className="loading-state">
+            {translations.reservationsHistory.loading}
+          </div>
         ) : error ? (
           <div className="empty-state">
             <p className="error-message">{error}</p>
@@ -202,7 +272,9 @@ const getStatusLabel = (status: Reservation["status"]): string => {
                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
               />
             </svg>
-            <h3 className="empty-title">{translations.reservationsHistory.empty.title}</h3>
+            <h3 className="empty-title">
+              {translations.reservationsHistory.empty.title}
+            </h3>
             <p className="empty-text">
               {translations.reservationsHistory.empty.description}
             </p>
@@ -218,6 +290,7 @@ const getStatusLabel = (status: Reservation["status"]): string => {
                 reservation.startDate,
                 reservation.returnDate
               );
+              const isCompleted = isReservationCompleted(reservation);
 
               return (
                 <div key={reservation._id} className="reservation-card">
@@ -225,12 +298,12 @@ const getStatusLabel = (status: Reservation["status"]): string => {
                     <img
                       src={getCarImage(car)}
                       alt={car?.name || "Car"}
-                      className="car-image"                     
+                      className="car-image"
                     />
                     <div
                       className={`status-badge ${getStatusColor(reservation.status)}`}
                     >
-                     {getStatusLabel(reservation.status)}
+                      {getStatusLabel(reservation.status)}
                     </div>
                   </div>
 
@@ -238,7 +311,9 @@ const getStatusLabel = (status: Reservation["status"]): string => {
                     <h3 className="car-name">
                       {car?.brand || "Unknown"} {car?.subBrand || ""}
                     </h3>
-                    <p className="car-model">{car?.name || "Car Model"}</p>
+                    <p className="car-model">
+                      {car?.name || "Car Model"} - {car?.city}
+                    </p>
 
                     <div className="info-row">
                       <svg
@@ -275,7 +350,10 @@ const getStatusLabel = (status: Reservation["status"]): string => {
                         />
                       </svg>
                       <span className="info-text">
-                          {days} {days !== 1 ? translations.reservationsHistory.days : translations.reservationsHistory.day}
+                        {days}{" "}
+                        {days !== 1
+                          ? translations.reservationsHistory.days
+                          : translations.reservationsHistory.day}
                       </span>
                     </div>
 
@@ -289,6 +367,73 @@ const getStatusLabel = (status: Reservation["status"]): string => {
                         {getPaymentMethodLabel(reservation.paymentMethod)}
                       </div>
                     </div>
+
+                    {isCompleted && !reservation.hasRating && (
+                      <button
+                        onClick={() => handleReviewClick(reservation)}
+                        className="btn-review"
+                        style={{
+                          marginTop: 12,
+                          width: "100%",
+                          padding: "10px",
+                          background: "#065a2b",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "8px",
+                          fontSize: "14px",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {translations.reservationsHistory.reviewButton ||
+                          "Write a Review"}
+                      </button>
+                    )}
+
+                    {isCompleted && reservation.hasRating && (
+                      <button
+                        disabled
+                        className="btn-review-submitted"
+                        style={{
+                          marginTop: 12,
+                          width: "100%",
+                          padding: "10px",
+                          background: "#d1fae5",
+                          color: "#065f46",
+                          // border: "2px solid #10b981",
+                          borderRadius: "8px",
+                          fontSize: "14px",
+                          fontWeight: 600,
+                          cursor: "default",
+                        }}
+                      >
+                        {translations.reservationsHistory.reviewSubmitted ||
+                          "Review Submitted"}
+                      </button>
+                    )}
+
+                    {!isCompleted && (
+                      <button
+                        disabled
+                        className="btn-review-disabled"
+                        style={{
+                          marginTop: 12,
+                          width: "100%",
+                          padding: "10px",
+                          background: "#e5e7eb",
+                          color: "#9ca3af",
+                          border: "none",
+                          borderRadius: "8px",
+                          fontSize: "14px",
+                          fontWeight: 600,
+                          cursor: "not-allowed",
+                          opacity: 0.6,
+                        }}
+                      >
+                        {translations.reservationsHistory.reviewButton ||
+                          "Write a Review"}
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -297,6 +442,19 @@ const getStatusLabel = (status: Reservation["status"]): string => {
         )}
       </div>
       <Footer />
+
+      {selectedReservationForRating && (
+        <RatingModal
+          show={showRatingModal}
+          onHide={() => {
+            setShowRatingModal(false);
+            setSelectedReservationForRating(null);
+          }}
+          reservation={selectedReservationForRating}
+          existingRating={selectedReservationForRating.userRating}
+          onRatingSubmitted={handleRatingSubmitted}
+        />
+      )}
     </>
   );
 };

@@ -17,6 +17,7 @@ import { timeOptions } from "../../core/data/dest_time/dest_time";
 import { useLanguage } from "../../core/context/LanguageContext";
 import { trackStd, readCookie } from "../../analytics/metaPixel";
 
+
 const BookingDetail = () => {
   const { translations } = useLanguage();
   const routes = all_routes;
@@ -61,63 +62,71 @@ const BookingDetail = () => {
   }>(null);
   const [couponChecking, setCouponChecking] = useState<boolean>(false);
   const [couponError, setCouponError] = useState<string | null>(null);
+const fmtMAD = (n: number) =>
+  Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  // const MS = 24 * 60 * 60 * 1000;
+
+  // const rentalDaysForPricingFront = (
+  //   start: Date,
+  //   end: Date,
+  //   pickupTime: string,
+  //   returnTime: string
+  // ) => {
+  //   const sm = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+  //   const em = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+  //   const base = Math.max(1, Math.floor((em - sm) / MS));
+
+  //   const toMin = (t?: string) => {
+  //     if (!t) return 0;
+  //     const [h, m] = t.split(":").map(Number);
+  //     return (h || 0) * 60 + (m || 0);
+  //   };
+
+  //   const extra = toMin(returnTime) - toMin(pickupTime) >= 60 ? 1 : 0;
+  //   return base + extra;
+  // };
+
 
   // Fetch deliveryPrice
-  useEffect(() => {
-    const fetchDeliveryPrice = async () => {
-      if (
-        !reservationData.car?.agencyId ||
-        !reservationData.startDate ||
-        !reservationData.returnDate
-      ) {
-        return;
-      }
+useEffect(() => {
+  const fetchDeliveryPrice = async () => {
+    if (
+      !reservationData.car?.agencyId ||
+      !reservationData.startDate ||
+      !reservationData.returnDate
+    ) {
+      return;
+    }
 
-      try {
-        const { data } = await axios.get(
-          `${BASE_URL}/api/agencies/${reservationData.car.agencyId}`
-        );
-        const price = Number(data.deliveryPrice) || 0;
-        const enabled =
-          data.deliveryEnabled === true || data.deliveryEnabled === "true";
+    try {
+      const { data } = await axios.get(
+        `${BASE_URL}/api/agencies/${reservationData.car.agencyId}`
+      );
+      const price = Number(data.deliveryPrice) || 0;
+      const enabled =
+        data.deliveryEnabled === true || data.deliveryEnabled === "true";
 
-        if (enabled) {
-          setDeliveryFee(price);
-        } else {
-          setDeliveryFee(null);
-        }
-
-        // Calculate total price based on current rental type
-        const days = Math.ceil(
-          (reservationData.returnDate.getTime() -
-            reservationData.startDate.getTime()) /
-            (1000 * 60 * 60 * 24)
-        );
-        const basePrice = reservationData.car.pricePerDay * days;
-
-        if (reservationData.rentalType === "delivery" && enabled) {
-          setReservationData((prev) => ({
-            ...prev,
-            totalPrice: basePrice + price,
-          }));
-        } else {
-          setReservationData((prev) => ({
-            ...prev,
-            totalPrice: basePrice,
-          }));
-        }
-      } catch (err) {
-        console.error("Failed to fetch delivery price:", err);
+      if (enabled) {
+        setDeliveryFee(price);
+      } else {
         setDeliveryFee(null);
       }
-    };
 
-    fetchDeliveryPrice();
-  }, [
-    reservationData.car?.agencyId,
-    reservationData.startDate,
-    reservationData.returnDate,
-  ]);
+      // ❌ DO NOT touch reservationData.totalPrice here anymore
+    } catch (err) {
+      console.error("Failed to fetch delivery price:", err);
+      setDeliveryFee(null);
+    }
+  };
+
+  fetchDeliveryPrice();
+}, [
+  reservationData.car?.agencyId,
+  reservationData.startDate,
+  reservationData.returnDate,
+]);
+
+
 
   console.log("🚗 Car deliveryEnabled check:", {
     deliveryEnabled: reservationData.car?.deliveryEnabled,
@@ -310,19 +319,24 @@ const BookingDetail = () => {
   };
 
     // 🧮 Subtotals & coupon discount
-  const rawSubtotal =
-    (reservationData.totalPrice || 0) +
-    (reservationData.car?.pricePerDay || 0) * extraDayForTime;
+// const carRental = reservationData.totalPrice || 0;
 
-  // Car part only (no delivery), including extra day if any
-  let baseRentalCarOnly = rawSubtotal;
-  if (
-    reservationData.rentalType === "delivery" &&
-    deliveryFee &&
-    deliveryFee > 0
-  ) {
-    baseRentalCarOnly -= deliveryFee;
-  }
+// const deliveryComponent =
+//   reservationData.rentalType === "delivery" && deliveryFee
+//     ? Number(deliveryFee)
+//     : 0;
+
+const rawSubtotal = reservationData.totalPrice || 0;
+
+// Car part only (no delivery)
+let baseRentalCarOnly = rawSubtotal;
+if (
+  reservationData.rentalType === "delivery" &&
+  deliveryFee &&
+  deliveryFee > 0
+) {
+  baseRentalCarOnly -= deliveryFee;
+}
 
   // Discount is applied on base (without Cardnd 15% margin),
   // but we only see the price with 15%. With a fixed 15% margin,
@@ -441,25 +455,30 @@ const BookingDetail = () => {
     if (isSubmitting) return;
     if (!validateFields()) return;
 
-    if (paymentType === "cash") {
-      try {
-        setIsSubmitting(true);
-        await createReservation(reservationData, client?.clientId || "");
-        // toast.success(translations.bookingDetails.toastMessages.bookingConfirmed, { autoClose: 2000 });
-        // navigate shortly after showing the toast (avoids unmount race with container)
-        setTimeout(() => {
-          navigate(routes.bookingSuccess);
-        }, 900);
-      } catch (err: any) {
-        setIsSubmitting(false);
-        toast.error(
-          err.response?.data?.message ||
-            translations.bookingDetails.toastMessages.reservationFailed
-        );
-      }
-    } else {
-      navigate(routes.bookingPayment);
+      const payload = {
+    ...reservationData,
+    totalPrice: finalSubtotal, // car + delivery – coupon (frontend view)
+  };
+
+  setReservationData(payload);
+   
+  if (paymentType === "cash") {
+    try {
+      setIsSubmitting(true);
+      await createReservation(payload, client?.clientId || "");
+      setTimeout(() => {
+        navigate(routes.bookingSuccess);
+      }, 900);
+    } catch (err: any) {
+      setIsSubmitting(false);
+      toast.error(
+        err.response?.data?.message ||
+          translations.bookingDetails.toastMessages.reservationFailed
+      );
     }
+  } else {
+    navigate(routes.bookingPayment);
+  }
   };
 
   const handleFirstNameChange = (value: string) => {
@@ -557,10 +576,11 @@ const BookingDetail = () => {
         ? 1
         : 0;
     const perDay = Number(data.car.pricePerDay) || 0;
-    const delivery =
-      data.rentalType === "delivery" && deliveryFee ? Number(deliveryFee) : 0;
-    const finalPrice = perDay * (daysBase + extra) + delivery;
-    fd.append("totalPrice", String(finalPrice.toFixed(2)));
+    // const delivery =
+    //   data.rentalType === "delivery" && deliveryFee ? Number(deliveryFee) : 0;
+   const finalPrice = data.totalPrice || 0;
+fd.append("totalPrice", String(finalPrice.toFixed(2)));
+
     // fd.append("deliveryLocation", data.deliveryLocation || "");
     if (data.rentalType === "delivery" && deliveryLocation) {
       fd.append("deliveryLocation", deliveryLocation);
@@ -810,7 +830,8 @@ const BookingDetail = () => {
                                   baseRental -= deliveryFee;
                                 }
 
-                                return baseRental.toFixed(2);
+                               return fmtMAD(baseRental);
+
                               })()}{" "}
                               MAD
                             </h5>
@@ -831,14 +852,11 @@ const BookingDetail = () => {
                                   }
                                 />
                               </h6>
-                              <h5 style={{ color: "#F59E0B" }}>
-                                +
-                                {(
-                                  reservationData.car.pricePerDay *
-                                  extraDayForTime
-                                ).toFixed(2)}{" "}
-                                MAD
-                              </h5>
+                              <h5>
+      {fmtMAD(reservationData.car.pricePerDay * extraDayForTime)
+}{" "}
+      MAD
+    </h5>
                             </li>
                           )}
 
@@ -850,7 +868,8 @@ const BookingDetail = () => {
                                   {translations.bookingDetails.carDetails
                                     .deliveryFee || "Delivery Fee"}
                                 </h6>
-                                <h5>{deliveryFee.toFixed(2)} MAD</h5>
+                                <h5>{fmtMAD(deliveryFee)} MAD</h5>
+
                               </li>
                             )}
 
@@ -958,7 +977,7 @@ const BookingDetail = () => {
                                     .replace("{code}", couponInfo.code)
                                     .replace(
                                       "{amount}",
-                                      couponDiscount.toFixed(2)
+                                       fmtMAD(couponDiscount)
                                     )}
                                 </div>
                               )}
@@ -1002,7 +1021,7 @@ const BookingDetail = () => {
                                 }
                               </h6>
                               <h5>
-                                {finalSubtotal.toFixed(2)} MAD
+                                {fmtMAD(finalSubtotal)} MAD
                               </h5>
                             </>
                           </li>
@@ -1686,21 +1705,22 @@ const BookingDetail = () => {
                                       reservationData.rentalType === "pickup"
                                     }
                                     onChange={() => {
-                                      setReservationData((prev) => {
-                                        const days = Math.ceil(
-                                          (prev.returnDate.getTime() -
-                                            prev.startDate.getTime()) /
-                                            (1000 * 60 * 60 * 24)
-                                        );
-                                        return {
-                                          ...prev,
-                                          rentalType: "pickup",
-                                          totalPrice:
-                                            prev.car.pricePerDay * days,
-                                        };
-                                      });
-                                      setDeliveryLocation("");
-                                    }}
+  setReservationData((prev) => {
+    const currentTotal = prev.totalPrice || 0;
+    const currentDelivery =
+      prev.rentalType === "delivery" && deliveryFee ? Number(deliveryFee) : 0;
+
+    // remove delivery part if we were in delivery mode
+    const newTotal = currentTotal - currentDelivery;
+
+    return {
+      ...prev,
+      rentalType: "pickup",
+      totalPrice: Number(newTotal.toFixed(2)),
+    };
+  });
+  setDeliveryLocation("");
+}}
                                   />
                                   <div className="option-content">
                                     <i className="bx bx-store" />
@@ -1730,21 +1750,22 @@ const BookingDetail = () => {
                                       reservationData.rentalType === "delivery"
                                     }
                                     onChange={() => {
-                                      setReservationData((prev) => {
-                                        const days = Math.ceil(
-                                          (prev.returnDate.getTime() -
-                                            prev.startDate.getTime()) /
-                                            (1000 * 60 * 60 * 24)
-                                        );
-                                        const basePrice =
-                                          prev.car.pricePerDay * days;
-                                        return {
-                                          ...prev,
-                                          rentalType: "delivery",
-                                          totalPrice: basePrice + deliveryFee,
-                                        };
-                                      });
-                                    }}
+  setReservationData((prev) => {
+    const baseTotal = prev.totalPrice || 0;
+    const fee = deliveryFee ? Number(deliveryFee) : 0;
+
+    // if we were already in delivery, don't double-add
+    const alreadyDelivery = prev.rentalType === "delivery";
+    const newTotal = alreadyDelivery ? baseTotal : baseTotal + fee;
+
+    return {
+      ...prev,
+      rentalType: "delivery",
+      totalPrice: Number(newTotal.toFixed(2)),
+    };
+  });
+}}
+
                                   />
                                   <div className="option-content">
                                     <i className="bx bx-map-pin" />
@@ -2068,45 +2089,72 @@ const BookingDetail = () => {
                 {/* reuse your existing form layout (simplified) */}
                 <form
                   onSubmit={async (e) => {
-                    e.preventDefault();
+  e.preventDefault();
 
-                    /* --- basic validation --- */
-                    if (!editDate1 || !editDate2 || editDate1 > editDate2)
-                      return;
+  if (!editDate1 || !editDate2 || editDate1 > editDate2) return;
 
-                    const ok = await checkCarAvailability(
-                      editDate1,
-                      editDate2,
-                      editPickup || "12:00",
-                      editReturn || "12:00"
-                    );
+  const ok = await checkCarAvailability(
+    editDate1,
+    editDate2,
+    editPickup || "12:00",
+    editReturn || "12:00"
+  );
 
-                    if (!ok) {
-                      toast.error(
-                        translations.bookingDetails.toastMessages
-                          .carNotAvailable
-                      );
-                      return; // 🚫 stop – don’t update context / close modal
-                    }
+  if (!ok) {
+    toast.error(
+      translations.bookingDetails.toastMessages.carNotAvailable
+    );
+    return;
+  }
 
-                    /* days diff (+1 so same-day = 1) */
-                    const days =
-                      Math.ceil(
-                        (editDate2.getTime() - editDate1.getTime()) / 86_400_000
-                      ) + 1;
+  const MS = 24 * 60 * 60 * 1000;
+  const toMin = (t?: string | null) => {
+    const [h = 12, m = 0] = (t || "12:00").split(":").map(Number);
+    return h * 60 + m;
+  };
 
-                    /* update context */
-                    setReservationData((prev) => ({
-                      ...prev,
-                      startDate: editDate1,
-                      returnDate: editDate2,
-                      pickupTime: editPickup,
-                      returnTime: editReturn,
-                      totalPrice: prev.car.pricePerDay * days,
-                    }));
+  setReservationData((prev) => {
+    // 1) current car-only total (remove delivery if active)
+    const currentTotal = prev.totalPrice || 0;
+    const deliveryPart =
+      prev.rentalType === "delivery" && deliveryFee ? Number(deliveryFee) : 0;
+    const prevCarOnly = Math.max(0, currentTotal - deliveryPart);
 
-                    setEditModalOpen(false);
-                  }}
+    // 2) current rental days (dates + extra day for time)
+    const prevMsDiff =
+      (prev.returnDate?.getTime?.() ?? 0) -
+      (prev.startDate?.getTime?.() ?? 0);
+    const prevBaseDays = Math.max(1, Math.floor(prevMsDiff / MS));
+    const prevExtra =
+      toMin(prev.returnTime) - toMin(prev.pickupTime) >= 60 ? 1 : 0;
+    const prevTotalDays = prevBaseDays + prevExtra || 1;
+
+    const effectivePerDay =
+      prevTotalDays > 0 ? prevCarOnly / prevTotalDays : 0;
+
+    // 3) new rental days with edited dates / times
+    const newMsDiff = editDate2.getTime() - editDate1.getTime();
+    const newBaseDays = Math.max(1, Math.floor(newMsDiff / MS));
+    const newExtra =
+      toMin(editReturn) - toMin(editPickup) >= 60 ? 1 : 0;
+    const newTotalDays = newBaseDays + newExtra;
+
+    const newCarOnlyTotal = effectivePerDay * newTotalDays;
+    const newTotal = newCarOnlyTotal + deliveryPart;
+
+    return {
+      ...prev,
+      startDate: editDate1,
+      returnDate: editDate2,
+      pickupTime: editPickup,
+      returnTime: editReturn,
+      totalPrice: Number(newTotal.toFixed(2)),
+    };
+  });
+
+  setEditModalOpen(false);
+}}
+
                 >
                   {/* === dates & times === */}
                   <div className="row mb-3">

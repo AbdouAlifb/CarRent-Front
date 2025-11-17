@@ -1054,6 +1054,8 @@
     "pageTitle": "Historique des Réservations",
     "pageSubtitle": "Consultez toutes vos réservations passées et à venir",
     "loading": "Chargement de vos réservations...",
+    "reviewButton": "Rédiger un avis",
+    "reviewSubmitted": "Avis soumis",
     "empty": {
       "title": "Aucune Réservation",
       "description": "Commencez à explorer et réservez votre première location",
@@ -1072,5 +1074,27 @@
     },
     "day": "jour",
     "days": "jours"
-  }
+  },
+"ratingModal": {
+"title": "Évaluez votre expérience",
+"prompt": "Comment s'est passée votre expérience de location ?",
+"categories": {
+"service": "Service",
+"condition": "État du véhicule",
+"value": "Rapport qualité-prix",
+"performance": "Performances",
+"cleanliness": "Propreté"
+},
+"commentLabel": "Votre commentaire",
+"commentPlaceholder": "Partagez votre expérience...",
+"skip": "Passer pour le moment",
+"submit": "Envoyer le commentaire",
+"submitting": "Envoi en cours...",
+"success": "Évaluation envoyée avec succès !",
+"error": "Échec de l'envoi de l'évaluation",
+"validation": {
+"allRequired": "Veuillez fournir toutes les évaluations",
+"commentRequired": "Veuillez ajouter un commentaire"
+}
+}
 }

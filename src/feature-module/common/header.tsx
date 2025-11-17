@@ -11,6 +11,8 @@ import SearchNav from "./searchNav";
 const Header = () => {
   const routes = all_routes;
   const { translations, selectedLanguage, setSelectedLanguage } = useLanguage();
+const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
   useEffect(() => {
     const lang = selectedLanguage === 'fr' ? 'fr' : 'en';
     if (document.documentElement.getAttribute('lang') !== lang) {
@@ -38,9 +40,11 @@ const Header = () => {
   const { isAuthenticated, client, logout } = useAuth();
 
   // Handler for logout
-  const handleLogout = () => {
-    logout();
-  };
+const handleLogout = () => {
+  logout();
+  // setIsUserMenuOpen(false);
+};
+
   const [partnerStatus, setPartnerStatus] = useState<'none'|'requested'|'approved'|'rejected'>('none');
   const [dashboardUrl, setDashboardUrl] = useState<string | null>(null);
   const [statusLoading, setStatusLoading] = useState<boolean>(false);
@@ -192,7 +196,7 @@ const Header = () => {
 
               {/* Language Dropdown */}
               {(!isScrolled || isAuthenticated) && (
-              <li className="dropdown d-none d-lg-block" style={{ position: 'relative', marginRight: 12 }}>
+              <li className="dropdown d-none d-lg-block" style={{ position: 'relative', marginRight: 12  ,zIndex: 300 }}>
                 <button
                   type="button"
                   className="dropdown-toggle"
@@ -241,7 +245,7 @@ const Header = () => {
 
               )}
 
-              <li className="dropdown d-none d-lg-block" style={{ position: 'relative', marginRight: 8 ,zIndex: 300  }}>
+              <li className="dropdown d-none d-lg-block" style={{ position: 'relative', marginRight: 8 ,zIndex:1000  }}>
                 <button
                   type="button"
                   className="dropdown-toggle"
@@ -267,20 +271,32 @@ const Header = () => {
                 </button>
 
                 {/* Unauthenticated */}
-                {!isAuthenticated && (
-                  <ul className="dropdown-menu dropdown-menu-end mt-2 shadow-sm" style={{ zIndex: 2000 }}>
-                    <li>
-                      <Link className="dropdown-item" to={routes.login}>
-                        <i className="fa-regular fa-user me-2" /> {translations.nav.signIn}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link className="dropdown-item" to={routes.register}>
-                        <i className="fa-solid fa-lock me-2" /> {translations.nav.signUp}
-                      </Link>
-                    </li>
-                  </ul>
-                )}
+           {!isAuthenticated && (
+  <ul
+    className={`dropdown-menu dropdown-menu-end mt-2 shadow-sm ${isUserMenuOpen ? "show" : ""}`}
+    style={{ zIndex: 10000 }}
+  >
+    <li>
+      <Link
+        className="dropdown-item"
+        to={routes.login}
+        onClick={() => setIsUserMenuOpen(false)}
+      >
+        <i className="fa-regular fa-user me-2" /> {translations.nav.signIn}
+      </Link>
+    </li>
+    <li>
+      <Link
+        className="dropdown-item"
+        to={routes.register}
+        onClick={() => setIsUserMenuOpen(false)}
+      >
+        <i className="fa-solid fa-lock me-2" /> {translations.nav.signUp}
+      </Link>
+    </li>
+  </ul>
+)}
+
 
                 {/* Authenticated */}
                 {isAuthenticated && client && (

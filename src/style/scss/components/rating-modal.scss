@@ -1,0 +1,212 @@
+.rating-modal {
+  .modal-content {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    padding : 8px 10px;
+  }
+
+  .modal-header {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 16px 24px;
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .btn-close {
+      box-shadow: none;
+    }
+  }
+
+  .modal-body {
+    padding: 18px;
+  }
+
+  .rating-modal-content {
+    .car-info-section {
+      margin-bottom: 24px;
+      text-align: center;
+
+      .car-name {
+        font-size: 18px;
+        font-weight: 500;
+        color: #333;
+      }
+
+      .prompt-text {
+        font-size: 14px;
+        color: #666;
+        margin: 0;
+      }
+    }
+
+    .rating-categories {
+      display: grid;
+      gap: 20px;
+      margin-bottom: 24px;
+
+      .rating-category {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0px 16px;
+        border-radius: 12px;
+        transition: background 0.2s ease;
+
+        .category-label {
+          font-size: 14px;
+          font-weight: 500;
+          color: #333;
+          margin: 0;
+        }
+
+        .star-rating {
+          display: flex;
+          flex-direction: row-reverse;
+          gap: 4px;
+
+          input[type='radio'] {
+            display: none;
+          }
+
+          label {
+            cursor: pointer;
+            margin: 0;
+            font-size: 18px;
+            color: #cbd5e1;
+            transition: all 0.2s ease;
+
+            i {
+              transition: all 0.2s ease;
+            }
+
+            &:hover,
+            &:hover ~ label {
+              i {
+                color: #fbbf24;
+                transform: scale(1.1);
+              }
+            }
+          }
+
+          input:checked ~ label i,
+          input:checked + label i {
+            color: #f59e0b;
+          }
+        }
+      }
+    }
+
+    .comment-section {
+      position: relative;
+      padding: 0px 18px ;
+
+      .comment-label {
+        display: block;
+        font-size: 15px;
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 8px;
+      }
+
+      .comment-textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 14px;
+        color: #0f172a;
+        resize: vertical;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+        &:focus {
+          outline: none;
+          border-color: #065a2b;
+          box-shadow: 0 0 0 3px rgba(6, 90, 43, 0.1);
+        }
+
+        &::placeholder {
+          color: #94a3b8;
+        }
+
+        &:disabled {
+          background: #f8fafc;
+          cursor: not-allowed;
+        }
+      }
+
+      .char-count {
+        position: absolute;
+        bottom: 8px;
+        right: 24px;
+        font-size: 12px;
+        color: #666;
+      }
+    }
+  }
+
+  .modal-footer {
+    border-top: 1px solid #e5e7eb;
+    padding: 16px 24px;
+    display: flex;
+    gap: 12px;
+
+    .btn {
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      font-size: 16px;
+
+      &.btn-outline-secondary {
+        border-color: #e5e7eb;
+        color: #666;
+
+        &:hover:not(:disabled) {
+          background: #f8fafc;
+          border-color: #cbd5e1;
+        }
+      }
+
+      &.btn-primary {
+        background: #065a2b;
+        border-color: #065a2b;
+
+        &:hover:not(:disabled) {
+          background: #054d24;
+          border-color: #054d24;
+        }
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+// Mobile responsive
+@media (max-width: 768px) {
+  .rating-modal {
+    .modal-dialog {
+      margin: 0.5rem;
+    }
+
+    .rating-modal-content {
+      .rating-category {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+
+        .star-rating {
+          width: 100%;
+          justify-content: flex-end;
+        }
+      }
+    }
+  }
+}
