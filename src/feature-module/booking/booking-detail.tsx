@@ -1052,31 +1052,7 @@ fd.append("totalPrice", String(finalPrice.toFixed(2)));
                             </li>
                           )}
                           {/* Deposit reminder */}
-                          {reservationData.car?.deposit > 0 && (
-                            <li
-                              style={{
-                                paddingTop: 12,
-                                marginTop: 8,
-                              }}
-                            >
-                              <h6
-                                style={{
-                                  fontSize: 14,
-                                  color: "#333",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 6,
-                                }}
-                              >
-                                {/* <i className="bx bx-shield" style={{ fontSize: 16 }} /> */}
-                                {translations.listingDetails?.deposit ||
-                                  "Deposit"}
-                              </h6>
-                              <h5 style={{ fontSize: 15, color: "#333" }}>
-                                {reservationData.car.deposit.toFixed(2)} MAD
-                              </h5>
-                            </li>
-                          )}
+                          
                         </ul>
                       </div>
                     </div>
