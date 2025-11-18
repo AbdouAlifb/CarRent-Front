@@ -74,6 +74,7 @@ jobs:
           api_location: ""
           output_location: "build"
         env:
+          CI: false
           REACT_APP_GOOGLE_CLIENT_ID: ${{ env.GOOGLE_CLIENT_ID }}
           REACT_APP_META_PIXEL_ID: ${{ env.META_PIXEL_ID }}
           REACT_APP_BASE_URL: ${{ env.BACKEND_URL }}
