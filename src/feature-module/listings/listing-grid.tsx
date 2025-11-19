@@ -804,11 +804,11 @@ const SkeletonGrid: React.FC<{ count?: number }> = ({ count = 8 }) => {
       {/* Vehicle count section */}
       <section className="vehicle-count-section">
         <div className="container">
-          <div className="vehicle-count">
+          {/* <div className="vehicle-count">
             <span style={{ color: "black", fontSize: "14px" }}>
               <b>{cars.length} {translations.home.MAinContent}</b>
             </span>
-          </div>
+          </div> */}
         </div>
       </section>
 
