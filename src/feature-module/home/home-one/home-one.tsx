@@ -526,10 +526,7 @@ const bestDealFirstCars = useMemo(() => {
           show={!!completedReservation}
           onHide={dismissReservation}
           reservation={completedReservation}
-          onRatingSubmitted={() => {
-            dismissReservation();
-            toast.success(translations.ratingModal?.success || 'Thank you for your feedback!');
-          }}
+          onRatingSubmitted={dismissReservation}
         />
       )}
     </>
