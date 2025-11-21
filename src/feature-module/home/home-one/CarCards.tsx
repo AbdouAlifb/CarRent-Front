@@ -214,6 +214,12 @@ const CarCards: React.FC<CarCardsProps> = ({
           </div>
         </div>
 
+            <div className={`delivery-row`}>
+                <span>
+                  {car.city}
+                </span>
+              </div>
+
         {/* REMOVED: old in-card delivery-badge */}
       </div>
 
@@ -229,11 +235,25 @@ const CarCards: React.FC<CarCardsProps> = ({
               </div>
             )} */}
 
-              <div className={`delivery-row`}>
-                <span>
-                  {car.city}
-                </span>
-              </div>
+          <div className={`minDay-row`}>
+            <span>
+              {(() => {
+                const minDays = (car as any).agencyMinDays ?? 1;
+                const unitPrice = car.pricePerDayDiscounted ?? car.pricePerDay;
+                const totalForMin = unitPrice * minDays;
+                
+                if (minDays <= 1) {
+                  return ` `;
+                }
+                
+                return `${fmtMAD(totalForMin)} MAD ${translations.home.CarCard.for || "for"} ${minDays} ${
+                  minDays === 1 
+                    ? translations.home.CarCard.day 
+                    : translations.home.CarCard.day+"s" || "days"
+                }`;
+              })()}
+            </span>
+          </div>
             
           </div>
         );
@@ -299,10 +319,19 @@ justify-content:center; }     /* red */
   display: flex;
   align-items: center;
   justify-content: center;
- margin-Top  :  -20px ; 
+  // margin-Top  :  -20px ; 
   font-size: 12px;
   font-weight: 600;
   color: #065f46;
+}
+
+.minDay-row{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-Top  :  -20px ; 
+  font-size: 12px;
+  font-weight: 600;
 }
 
 

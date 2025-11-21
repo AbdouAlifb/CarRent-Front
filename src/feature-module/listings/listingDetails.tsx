@@ -74,6 +74,7 @@ interface Car {
   fuelType: string;
   agencyId: string;
   deposit: number;
+  agencyMinDays?: number;
 }
 
 interface AgencyRule {
@@ -183,6 +184,8 @@ const listingDetails = () => {
   const formRef = useRef<HTMLDivElement>(null);
 
   const [showTimeDiffAlert, setShowTimeDiffAlert] = useState(false);
+
+  const [showMinDaysWarning, setShowMinDaysWarning] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -339,6 +342,15 @@ const listingDetails = () => {
   }, [date1, date2]);
 
   /** Normalize any backend shape to a single object */
+
+useEffect(() => {
+  const minDays = (car as any)?.agencyMinDays ?? 1;
+  if (rentalNights > 0 && rentalNights < minDays) {
+    setShowMinDaysWarning(true);
+  } else {
+    setShowMinDaysWarning(false);
+  }
+}, [rentalNights, car]);
 
   /** Pick applied tier (≥28 overrides ≥7) */
   type LongStayTier = "weekly" | "monthly" | null;
@@ -552,6 +564,18 @@ const listingDetails = () => {
       setShowModal(true);
       return;
     }
+
+    const minDays = (car as any)?.agencyMinDays ?? 1;
+if (rentalNights < minDays) {
+  setModalMessage(
+    translations.listingDetails?.minDaysWarning?.modalMessage
+      ?.replace("{{minDays}}", String(minDays))
+      ?.replace("{{selectedDays}}", String(rentalNights)) ||
+    `This agency requires a minimum rental of ${minDays} day${minDays > 1 ? "s" : ""}. Please extend your rental period.`
+  );
+  setShowModal(true);
+  return;
+}
 
     /* ---- 2. Build API params ---- */
     // const startDate = date1.toISOString().slice(0, 10); // YYYY-MM-DD
@@ -780,31 +804,37 @@ const listingDetails = () => {
 
   const bigImgSliderRef = useRef<Slider>(null);
   const thumbnailSliderRef = useRef<Slider>(null);
-  useEffect(() => {
-    const fetchCarDetails = async () => {
-      try {
-        const response = await axios.get(`${BASE_URL}/api/client/cars/${id}`);
-        setCar(response.data);
-
-        if (response.data.agencyId) {
-          try {
-            const agencyResponse = await axios.get(
-              `${BASE_URL}/api/agencies/${response.data.agencyId}`
-            );
-            setAgency(agencyResponse.data);
-
-            // Fetch agency rules after getting agency details
-            await fetchAgencyRules(response.data.agencyId);
-          } catch (agencyError) {
-            console.warn("Failed to fetch agency details:", agencyError);
+useEffect(() => {
+  const fetchCarDetails = async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/api/client/cars/${id}`);
+      const carData = response.data;
+      
+      if (carData.agencyId) {
+        try {
+          const agencyResponse = await axios.get(
+            `${BASE_URL}/api/agencies/${carData.agencyId}`
+          );
+          setAgency(agencyResponse.data);
+          
+          if (agencyResponse.data.minDays) {
+            carData.agencyMinDays = agencyResponse.data.minDays;
           }
+          
+          // Fetch agency rules after getting agency details
+          await fetchAgencyRules(carData.agencyId);
+        } catch (agencyError) {
+          console.warn("Failed to fetch agency details:", agencyError);
         }
-      } catch (error) {
-        console.error("Failed to fetch car details:", error);
       }
-    };
-    fetchCarDetails();
-  }, [id]);
+      
+      setCar(carData);
+    } catch (error) {
+      console.error("Failed to fetch car details:", error);
+    }
+  };
+  fetchCarDetails();
+}, [id]);
 
   useEffect(() => {
     if (bigImgSliderRef.current && thumbnailSliderRef.current) {
@@ -2174,9 +2204,55 @@ const listingDetails = () => {
                             )}
                           </div>
 
-                          {/* Date and Time Selection */}
-                          <div className="date-time-selection" ref={formRef}>
-                            <div
+                            {/* Date and Time Selection */}
+                            <div className="date-time-selection" ref={formRef}>
+                              {/* Minimum Days Warning */}
+                              {showMinDaysWarning && (
+                                <div
+                                  style={{
+                                    marginBottom: 12,
+                                    padding: 12,
+                                    background: "#FFF7E6",
+                                    border: "1px solid #F4E0B2",
+                                    borderRadius: 12,
+                                    display: "flex",
+                                    alignItems: "start",
+                                    gap: 8,
+                                  }}
+                                >
+                                  <i
+                                    className="bx bx-info-circle"
+                                    style={{
+                                      color: "#F59E0B",
+                                      fontSize: 20,
+                                      flexShrink: 0,
+                                      marginTop: 2,
+                                    }}
+                                  />
+                                  <div
+                                    style={{
+                                      fontSize: 14,
+                                      color: "#92400E",
+                                      lineHeight: 1.4,
+                                    }}
+                                  >
+                                    <strong>
+                                      {translations.listingDetails?.minDaysWarning?.title || "Attention :"}
+                                    </strong>{" "}
+                                    {(() => {
+                                      const minDays = (car as any)?.agencyMinDays ?? 1;
+                                      return (
+                                        translations.listingDetails?.minDaysWarning?.description
+                                          ?.replace("{{minDays}}", String(minDays))
+                                          ?.replace("{{selectedDays}}", String(rentalNights)) ||
+                                        `Cette agence requiert une location minimale de ${minDays} jour${minDays > 1 ? "s" : ""}. Vous avez sélectionné ${rentalNights} jour${rentalNights > 1 ? "s" : ""}. Veuillez prolonger votre période de location.`
+                                      );
+                                    })()}
+                                  </div>
+                                </div>
+                              )}
+  
+                              <div
                               className="date-container"
                               ref={dateTimeBoxRef}
                               style={{
@@ -2660,6 +2736,7 @@ const listingDetails = () => {
                               type="button"
                               className="btn btn-success w-100"
                               onClick={() => handleRentNow(car._id)}
+                              disabled={showMinDaysWarning}
                               style={{
                                 backgroundColor: "#065a2b",
                                 borderRadius: "25px",

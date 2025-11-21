@@ -1024,7 +1024,11 @@
 
     "ManagedBy": "Managed by",
     "YearOnPlatform": "Year on ",
-    "AgencyId": "Agency ID"
+    "AgencyId": "Agency ID",
+    "minDaysWarning": {
+      "title": "Attention:",
+      "description": "This agency requires a minimum rental of {{minDays}} days. You have selected {{selectedDays}} day. Please extend your rental period."
+    }
   },
 
   "reservationsHistory": {
