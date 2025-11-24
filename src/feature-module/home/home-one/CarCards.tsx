@@ -241,18 +241,29 @@ const CarCards: React.FC<CarCardsProps> = ({
                 const minDays = (car as any).agencyMinDays ?? 1;
                 const unitPrice = car.pricePerDayDiscounted ?? car.pricePerDay;
                 const totalForMin = unitPrice * minDays;
-                
-                if (minDays <= 1) {
-                  return ` `;
-                }
-                
-                return `${fmtMAD(totalForMin)} MAD ${translations.home.CarCard.for || "for"} ${minDays} ${
+
+                return `MAD${fmtMAD(totalForMin)} ${translations.home.CarCard.for || "for"} ${minDays} ${
                   minDays === 1 
                     ? translations.home.CarCard.day 
                     : translations.home.CarCard.day+"s" || "days"
                 }`;
               })()}
             </span>
+                <span style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '4px',
+                  marginLeft: '8px',
+                  fontSize: '12px'
+                }}>
+                  <i className="fas fa-star" style={{ color: '#666', fontSize: '8px' }} />
+                  <span style={{ fontWeight: 600, color: '#666' }}>
+                    {car.averageRating && car.totalReviews > 0 ? car.averageRating.toFixed(1) : '5.0'}
+                  </span>
+                  {/* <span style={{ color: '#666', fontSize: '11px' }}>
+                    ({car.totalReviews || 0})
+                  </span> */}
+                </span>
           </div>
             
           </div>
@@ -331,7 +342,9 @@ justify-content:center; }     /* red */
   justify-content: center;
   margin-Top  :  -20px ; 
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  flex-wrap: wrap;
+  gap: 2px
 }
 
 
