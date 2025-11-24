@@ -499,9 +499,9 @@ const bestDealFirstCars = useMemo(() => {
 
       <section className="vehicle-count-section">
         <div className="container">
-          <div className="vehicle-count">
+          {/* <div className="vehicle-count">
             <span style={{color: 'black', fontSize:'14px'}}><b>{cars.length} {translations.home.MAinContent}</b></span>
-          </div>
+          </div> */}
         </div>
       </section>
 
@@ -526,10 +526,7 @@ const bestDealFirstCars = useMemo(() => {
           show={!!completedReservation}
           onHide={dismissReservation}
           reservation={completedReservation}
-          onRatingSubmitted={() => {
-            dismissReservation();
-            toast.success(translations.ratingModal?.success || 'Thank you for your feedback!');
-          }}
+          onRatingSubmitted={dismissReservation}
         />
       )}
     </>
