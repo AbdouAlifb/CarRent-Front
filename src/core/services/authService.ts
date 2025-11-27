@@ -25,9 +25,9 @@ interface Client {
 }
 
 class AuthServiceClass {
-  async register(clientname: string, email: string, password: string) {
+  async register(clientname: string, email: string, password: string, marketingConsent = true) {
     try {
-      const response = await axios.post(`${BASE_URL}/api/client/auth/register`, { clientname, email, password });
+      const response = await axios.post(`${BASE_URL}/api/client/auth/register`, { clientname, email, password, marketingConsent });
       const { token, client } = response.data;
 
       this.setSession(token);

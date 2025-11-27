@@ -19,7 +19,7 @@ const SignUp = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { login, register, loginWithGoogle } = useAuth();
-
+  const [marketingConsent, setMarketingConsent] = useState(true);
   const [passwordError, setPasswordError] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,7 +45,7 @@ const SignUp = () => {
     }
 
     try {
-      await register(clientname, email, password);
+      await register(clientname, email, password, marketingConsent);
       toast.success("Registration successful!");
       console.log("Registration data:", { clientname, email, password });
       await login(email, password); // Assurez-vous que `login` est disponible dans `useAuth`
@@ -209,6 +209,20 @@ const SignUp = () => {
                       {passwordError && (
                         <p className="text-danger">{passwordError}</p>
                       )}
+                    </div>
+
+                    <div className="input-block m-0 mt-2">
+                      <label className="custom_check d-inline-flex">
+                        <input 
+                          type="checkbox" 
+                          checked={marketingConsent}
+                          onChange={(e) => setMarketingConsent(e.target.checked)}
+                        />
+                        <span className="checkmark" />
+                        <span style={{ marginLeft: '8px' }}>
+                          {translations.SignIn.marketingConsent || "I agree to receive marketing communications and promotional offers"}
+                        </span>
+                      </label>
                     </div>
 
                     <button

@@ -20,13 +20,14 @@ interface Client {
   profilePicture?: string;
   partnerStatus?: string;
   agency?: string;
+  marketingConsent?: boolean | null;
 }
 
 interface AuthContextProps {
   isAuthenticated: boolean;
   client: Client | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (clientname: string, email: string, password: string) => Promise<void>;
+  register: (clientname: string, email: string, password: string, marketingConsent?: boolean) => Promise<void>;
   logout: () => void;
   loginWithGoogle: (credential: string) => Promise<void>; 
   updateClient: (updatedClient: Client) => void;
@@ -79,9 +80,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
   
 
-  const register = async (clientname: string, email: string, password: string) => {
+  const register = async (clientname: string, email: string, password: string , marketingConsent = true ) => {
 
-      const data = await AuthService.register(clientname, email, password);
+      const data = await AuthService.register(clientname, email, password, marketingConsent);
       setClient(data.client);
       setIsAuthenticated(true);
    

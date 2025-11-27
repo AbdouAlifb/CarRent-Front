@@ -53,6 +53,8 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(true);
+
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +87,7 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
       if (mode === "signin") {
         await login(email.trim(), password);
       } else {
-        await register(clientname.trim(), email.trim(), password);
+        await register(clientname.trim(), email.trim(), password, marketingConsent);
         await login(email.trim(), password);
       }
       onSuccess();
@@ -346,6 +348,14 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
 .btn.w-100 {
   width: 100%;
 }
+
+.custom_check {
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.5;
+  }
 `}</style>
 
       <div className="auth-panel">
@@ -505,6 +515,23 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
                     <small> {translations.SignIn.hint}</small>
                   )}
                 </div>
+
+                {mode === "signup" && (
+                  <div className="input-block">
+                    <label className="custom_check">
+                      <input 
+                          type="checkbox" 
+                          checked={marketingConsent}
+                          onChange={(e) => setMarketingConsent(e.target.checked)}
+                        />
+                        <span className="checkmark" />
+                        <span style={{ marginLeft: '8px' }}></span>
+                      <span>
+                        {translations.SignIn.marketingConsent || "I agree to receive marketing communications and promotional offers"}
+                      </span>
+                    </label>
+                  </div>
+                )}
 
                 <button
                   type="submit"
