@@ -45,7 +45,8 @@
     "Guest": "Continuer en invité",
     "hint": "Au moins 8 caractères et une lettre.",
     "connectToContinue": "Connectez-vous pour continuer votre réservation",
-    "createToContinue": "Créez un compte pour continuer"
+    "createToContinue": "Créez un compte pour continuer",
+    "marketingConsent":"J'accepte de recevoir des communications marketing et des offres promotionnelles"
   },
 
   "nav": {
@@ -1096,5 +1097,18 @@
 "allRequired": "Veuillez fournir toutes les évaluations",
 "commentRequired": "Veuillez ajouter un commentaire"
 }
+},
+"marketingConsent": {
+    "title": "Ne manquez aucune promotion !",
+    "description": "Acceptez de recevoir nos offres exclusives et promotions par email.",
+    "acceptButton": "Oui, je veux recevoir les offres",
+    "dismissButton": "Peut-être plus tard",
+    "accepting": "Enregistrement...",
+    "successAccept": "Merci ! Vous recevrez nos offres exclusives.",
+    "error": "Échec de la mise à jour. Veuillez réessayer.",
+    "privacy": "Vos données sont protégées. Consultez notre ",
+    "privacyLink": "Politique de Confidentialité"
+  }
 }
-}
+
+

@@ -332,7 +332,8 @@
     "Guest": "Continue as a Guest",
     "hint": "At least 8 characters or letters",
     "connectToContinue": "sign In to continue with your reservation",
-    "createToContinue": "Create an account to continue"
+    "createToContinue": "Create an account to continue",
+    "marketingConsent":"I agree to receive marketing communications and promotional offers"
   },
 
   "nav": {
@@ -1077,6 +1078,17 @@
       "allRequired": "Please provide all ratings",
       "commentRequired": "Please add a comment"
     }
+  },
+  "marketingConsent": {
+    "title": "Don't miss any promotions!",
+    "description": "Accept to receive our exclusive offers and promotions by email.",
+    "acceptButton": "Yes, I want to receive offers",
+    "dismissButton": "Maybe later",
+    "accepting": "Saving...",
+    "successAccept": "Thank you! You'll receive our exclusive offers.",
+    "error": "Failed to update. Please try again.",
+    "privacy": "Your data is protected. See our ",
+    "privacyLink": "Privacy Policy"
   }
 }
 

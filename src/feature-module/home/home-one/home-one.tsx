@@ -21,6 +21,7 @@ import { useLanguage } from "../../../core/context/LanguageContext";
 import JsonLd from "../../../seo/JsonLd";
 import RatingModal from "../../common/RatingModal";
 import { useCompletedReservationCheck } from "../../../hooks/useCompletedReservationCheck";
+import MarketingConsentModal from "../../common/MarketingConsentModal";
 
 const HomeOne = () => {
   const routes = all_routes;
@@ -29,7 +30,7 @@ const HomeOne = () => {
   const [sortBy, setSortBy] = useState<"createdAt" | "pricePerDay" | "deposit">("createdAt");
   const [order, setOrder] = useState<"asc" | "desc">("desc");
 
-  const { isAuthenticated , client } = useAuth(); // Access authentication status
+  const { isAuthenticated , client,refreshClientData  } = useAuth(); // Access authentication status
   const navigate = useNavigate(); // For programmatic navigation
 
   const [cars, setCars] = useState([]);
@@ -48,6 +49,27 @@ const HomeOne = () => {
 
 
   const [hasUserSorted, setHasUserSorted] = useState(false);
+
+
+// Show marketing consent modal
+const [showMarketingModal, setShowMarketingModal] = useState(false);
+useEffect(() => {
+  if (!isAuthenticated || !client) return;
+  const hasSeenModal = sessionStorage.getItem('marketing_modal_shown');
+  if (hasSeenModal) return;
+
+  const needsConsent = client.marketingConsent !== true;
+  
+  if (needsConsent) {
+    const timer = setTimeout(() => {
+      setShowMarketingModal(true);
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }
+}, [isAuthenticated, client]);
+
+console.log('showMarketingModal state:', showMarketingModal);
 
 
   // Dropdown state/refs
@@ -370,6 +392,22 @@ const bestDealFirstCars = useMemo(() => {
   return [...top, ...rest];
 }, [sortedCars, hasUserSorted]);
 
+// hadlers for marketing consent modal
+const handleMarketingAccept = async () => {
+  setShowMarketingModal(false);
+  sessionStorage.setItem('marketing_modal_shown', 'true');
+  try {
+    await refreshClientData();
+  } catch (error) {
+    console.error('Error refreshing client data:', error);
+  }
+};
+
+const handleMarketingDismiss = () => {
+  setShowMarketingModal(false);
+  sessionStorage.setItem('marketing_modal_shown', 'true');
+};
+
   return (
     <>
       <Header />
@@ -529,6 +567,14 @@ const bestDealFirstCars = useMemo(() => {
           onRatingSubmitted={dismissReservation}
         />
       )}
+
+      {showMarketingModal && (
+            <MarketingConsentModal
+              show={showMarketingModal}
+              onAccept={handleMarketingAccept}
+              onDismiss={handleMarketingDismiss}
+            />
+          )}
     </>
   );
 };

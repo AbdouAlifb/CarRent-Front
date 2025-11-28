@@ -133,6 +133,7 @@ const refreshClientData = async () => {
         dateOfBirth: response.data.dateOfBirth,
         phoneNumber: response.data.phoneNumber,
         profilePicture: response.data.profilePicture,
+        marketingConsent: response.data.marketingConsent,
       };
       setClient(refreshedClient);
       AuthService.storeUser(refreshedClient);
