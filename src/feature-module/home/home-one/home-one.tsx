@@ -484,7 +484,7 @@ const bestDealFirstCars = useMemo(() => {
       <div className="chips-line">
         {categories.map((cat) => (
           <Link
-            key={cat.id}
+            key={cat._id}
             to={`${routes.listingGrid}/${cat.slug}`}
             className="category-chip"
           >
