@@ -22,6 +22,8 @@ import JsonLd from "../../../seo/JsonLd";
 import RatingModal from "../../common/RatingModal";
 import { useCompletedReservationCheck } from "../../../hooks/useCompletedReservationCheck";
 import MarketingConsentModal from "../../common/MarketingConsentModal";
+import HeroBanner from "../HeroBanner";
+import { useScrollBanner } from "../../../hooks/useScrollBanner";
 
 const HomeOne = () => {
   const routes = all_routes;
@@ -49,6 +51,23 @@ const HomeOne = () => {
 
 
   const [hasUserSorted, setHasUserSorted] = useState(false);
+
+  const isScrolled = useScrollBanner(420);
+
+  useEffect(() => {
+  document.body.classList.add('has-hero-banner');
+  
+  if (isScrolled) {
+    document.body.classList.add('search-scrolled');
+  } else {
+    document.body.classList.remove('search-scrolled');
+  }
+
+  return () => {
+    document.body.classList.remove('has-hero-banner');
+    document.body.classList.remove('search-scrolled');
+  };
+}, [isScrolled]);
 
 
 // Show marketing consent modal
@@ -412,6 +431,7 @@ const handleMarketingDismiss = () => {
     <>
       <Header />
       {/* Banner */}
+      <HeroBanner />
 <Seo
   lang={lang}
   title={translations.home.helmet.title}

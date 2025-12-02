@@ -145,16 +145,14 @@
   top: 0;
   z-index: 10;
   will-change: transform, top, left;
-  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
   background: transparent;
   --shadow: 0 10px 40px rgba(0,0,0,.08);
 }
 
 .search-nav-container.shrink {
-  position: absolute; 
-  top: 10px; 
+  position: fixed; 
+  top: -5px; 
   left: 20%;
-  transform: scale(0.9) translateY(-20px);
   background: transparent;
   opacity: 1;
   backdrop-filter: none;

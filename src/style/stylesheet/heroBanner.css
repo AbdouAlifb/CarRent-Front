@@ -1,0 +1,163 @@
+/* Hero Banner Styles */
+.hero-banner-section {
+  position: relative;
+  width: 96%;
+  height: 300px;
+  overflow: hidden;
+  margin-top: 0;
+  border-radius: 20px;
+  margin: 0 25px ;
+}
+
+.hero-banner-image {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+}
+
+.hero-banner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.15) 0%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
+  pointer-events: none;
+}
+
+/* Banner content (title and subtitle) */
+.hero-banner-content {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 5;
+  width: 90%;
+  max-width: 1200px;
+}
+
+.hero-banner-title {
+  font-size: 56px;
+  font-weight: 700;
+  color: #2d3e50;
+  margin: 0 0 12px 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  letter-spacing: -0.5px;
+}
+
+.hero-banner-title .highlight {
+  color: #0d844c;
+}
+
+.hero-banner-subtitle {
+  font-size: 24px;
+  font-weight: 500;
+  color: #2d3e50;
+  margin: 0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Search bar positioning over banner */
+.hero-banner-search {
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 980px;
+  z-index: 10;
+}
+
+/* When scrolled, search bar moves to header */
+.search-scrolled .hero-banner-search {
+  display: none;
+}
+
+/* Header search (shown when scrolled) */
+.header .search-nav-wrapper {
+  display: none;
+}
+
+.search-scrolled .header .search-nav-wrapper {
+  display: block;
+}
+
+/* Adjust header when banner is present */
+.has-hero-banner .header {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Search bar styling when over banner */
+.hero-banner-search .search-nav-container {
+  background: transparent;
+  padding: 0;
+}
+
+.hero-banner-search .search-fields-row {
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border: none;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Smooth transitions */
+.hero-banner-section,
+.hero-banner-search,
+.header .search-nav-wrapper {
+  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Hide banner on mobile */
+@media (max-width: 991px) {
+  .hero-banner-section {
+    display: none;
+  }
+  
+  .header .search-nav-wrapper {
+    display: block !important;
+  }
+  
+  .hero-banner-search {
+    display: none !important;
+  }
+}
+
+/* Desktop responsive adjustments */
+@media (max-width: 1400px) {
+  .hero-banner-title {
+    font-size: 48px;
+  }
+  
+  .hero-banner-subtitle {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .hero-banner-section {
+    height: 380px;
+  }
+  
+  .hero-banner-title {
+    font-size: 42px;
+  }
+  
+  .hero-banner-subtitle {
+    font-size: 18px;
+  }
+  
+  .hero-banner-search {
+    bottom: 50px;
+  }
+}
