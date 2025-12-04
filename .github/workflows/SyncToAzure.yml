@@ -3,8 +3,8 @@ name: Deploy Frontend to Azure
 on:
   push:
     branches:
-      - staging
       - master
+      - production
 
 env:
   NODE_VERSION: '18.x'
@@ -21,7 +21,7 @@ jobs:
       - name: Set environment and Key Vault based on branch
         id: set-env
         run: |
-          if [[ "${{ github.ref }}" == "refs/heads/master" ]]; then
+          if [[ "${{ github.ref }}" == "refs/heads/production" ]]; then
             echo "ENVIRONMENT=production" >> $GITHUB_ENV
             echo "KV_NAME=kv-cardnd-production" >> $GITHUB_ENV
           else
