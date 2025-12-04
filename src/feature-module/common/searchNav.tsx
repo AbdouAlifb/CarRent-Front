@@ -148,10 +148,32 @@ const initialAdvFreeDelivery = (() => {
   }, [showMobileModal]);
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 300);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  setCity(initialCity);
+  setSearchValue(initialCity);
+  setDate1(initialDate1);
+  setDate2(initialDate2);
+  setRange(initialDate1 && initialDate2 ? [initialDate1, initialDate2] : null);
+  setPickupTime(initialPickupTime);
+  setReturnTime(initialReturnTime);
+  setAdvSeats(initialAdvSeats);
+  setAdvTransmission(initialAdvTransmission);
+  setAdvFuel(initialAdvFuel);
+  setAdvFreeDelivery(initialAdvFreeDelivery);
+}, [location.pathname]);
+
+useEffect(() => {
+  const handleScroll = () => {
+    const scrolled = window.scrollY > 300;
+    setIsScrolled(scrolled);
+    
+    window.dispatchEvent(
+      new CustomEvent("cardnd:search-shrink", { detail: scrolled })
+    );
+  };
+  
+  window.addEventListener("scroll", handleScroll);
+  return () => window.removeEventListener("scroll", handleScroll);
+}, []);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 992);
