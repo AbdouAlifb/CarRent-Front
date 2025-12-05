@@ -46,11 +46,11 @@
   display: none;
 }
 
-.header .search-nav-wrapper {
-  display: none;
+.has-hero-banner .header .search-nav-wrapper {
+  display: none !important;
 }
 
-.search-scrolled .header .search-nav-wrapper {
+body:not(.has-hero-banner) .header .search-nav-wrapper {
   display: block;
 }
 
@@ -73,11 +73,11 @@
   -webkit-backdrop-filter: blur(10px);
 }
 
-.hero-banner-section,
+/* .hero-banner-section,
 .hero-banner-search,
 .header .search-nav-wrapper {
   transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-}
+} */
 
 /* Hide banner on mobile */
 @media (max-width: 991px) {

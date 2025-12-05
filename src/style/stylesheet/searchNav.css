@@ -138,25 +138,31 @@
   color: #fff !important;
 }
 
-.search-nav-container {
-  background: #fff;
-  padding: 11px 0;
+body:not(.has-hero-banner) .search-nav-container {
   position: sticky;
   top: 0;
-  will-change: transform, top, left;
+  z-index: 100;
+  background: #fff;
+  padding: 11px 0;
+}
+
+.search-nav-container {
   background: transparent;
+  padding: 11px 0;
+  position: relative;
+  will-change: transform;
   --shadow: 0 10px 40px rgba(0,0,0,.08);
 }
 
 .search-nav-container.shrink {
-  position: fixed; 
+  /* position: fixed; 
   top: -5px; 
   left: 20%;
   background: transparent;
   opacity: 1;
   backdrop-filter: none;
   border-radius: 20px;
-  border: none;
+  border: none; */
 }
 
 .search-nav-form {

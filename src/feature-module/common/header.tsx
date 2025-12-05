@@ -31,9 +31,9 @@ const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
       window.removeEventListener("cardnd:search-shrink", onShrink as EventListener);
   }, []);
 
-     const toggleSearchVisibility = () => {
-    setIsSearchVisible(!isSearchVisible);
-  };
+  //    const toggleSearchVisibility = () => {
+  //   setIsSearchVisible(!isSearchVisible);
+  // };
 
  
   // Destructure the authentication state and methods
@@ -340,9 +340,7 @@ const handleLogout = () => {
         </div>
         {/* Search Navigation Section */}
         <div className="search-nav-wrapper">
-          <SearchNav 
-            toggleSearchVisibility={toggleSearchVisibility}
-          />
+          <SearchNav />
         </div>
 
         

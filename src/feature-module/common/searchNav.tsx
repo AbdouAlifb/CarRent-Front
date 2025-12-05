@@ -458,7 +458,8 @@ useEffect(() => {
   /* -------------------- MOBILE (unchanged) -------------------- */
   if (isMobile && !showMobileModal) {
     return (
-      <div className={`search-nav-container ${isScrolled ? "shrink" : ""}`}>
+      // <div className={`search-nav-container ${isScrolled ? "shrink" : ""}`}>
+        <div className={`search-nav-container}`}>
         <div className="search-nav-form">
           <div className="mobile-search-button-container">
             <button
