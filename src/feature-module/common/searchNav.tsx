@@ -19,7 +19,7 @@ import { trackStd } from "../../analytics/metaPixel";
   const SEAT_OPTIONS = [2, 4, 5, 7, 9] as const;
   const FUEL_OPTIONS: Fuel[] = ["Essence", "Diesel", "Hybride", "Électrique"];
 interface SearchNavProps {
-  toggleSearchVisibility: () => void;
+  toggleSearchVisibility?: () => void;
 }
 const MIDDAY = "12:00";
 const OPEN_SEARCH_EVENT = "cardnd:open-search";

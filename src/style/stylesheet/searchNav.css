@@ -527,6 +527,8 @@ body:not(.has-hero-banner) .search-nav-container {
 
 /* Mobile Search Button */
 .mobile-search-button-container {
+  position: relative;
+  z-index: 10;
   padding: 0 20px;
 }
 
@@ -543,6 +545,8 @@ body:not(.has-hero-banner) .search-nav-container {
   cursor: pointer;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
   transition: all 0.2s ease;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .mobile-search-button:hover {
@@ -568,7 +572,7 @@ body:not(.has-hero-banner) .search-nav-container {
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 9999 !important;
+  z-index: 99999 !important;
   display: flex;
   justify-content: center;
   align-items: stretch;
@@ -586,6 +590,7 @@ body:not(.has-hero-banner) .search-nav-container {
   position: relative;
   display: flex;
   flex-direction: column;
+  z-index: 100000 !important;
 }
 
 .mobile-search-header {
