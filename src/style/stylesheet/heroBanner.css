@@ -42,9 +42,9 @@
   z-index: 100;
 }
 
-.search-scrolled .hero-banner-search {
+/* .search-scrolled .hero-banner-search {
   display: none;
-}
+} */
 
 .has-hero-banner .header .search-nav-wrapper {
   display: none !important;

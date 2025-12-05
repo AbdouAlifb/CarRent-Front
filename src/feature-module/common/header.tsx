@@ -20,16 +20,16 @@ const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     }
   }, [selectedLanguage]);
 
-  const [isScrolled, setIsScrolled] = useState(false);
-  useEffect(() => {
-  const onShrink = (e: Event) => {
-      const val = (e as CustomEvent<boolean>).detail;
-      setIsScrolled(!!val);
-    };
-    window.addEventListener("cardnd:search-shrink", onShrink as EventListener);
-    return () =>
-      window.removeEventListener("cardnd:search-shrink", onShrink as EventListener);
-  }, []);
+  // const [isScrolled, setIsScrolled] = useState(false);
+  // useEffect(() => {
+  // const onShrink = (e: Event) => {
+  //     const val = (e as CustomEvent<boolean>).detail;
+  //     setIsScrolled(!!val);
+  //   };
+  //   window.addEventListener("cardnd:search-shrink", onShrink as EventListener);
+  //   return () =>
+  //     window.removeEventListener("cardnd:search-shrink", onShrink as EventListener);
+  // }, []);
 
   //    const toggleSearchVisibility = () => {
   //   setIsSearchVisible(!isSearchVisible);
@@ -135,7 +135,7 @@ const handleLogout = () => {
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
 
                 {/* Join Us Button*/}
-               {(!isScrolled || isAuthenticated) && partnerStatus !== 'approved' && (
+               {(isAuthenticated) && partnerStatus !== 'approved' && (
                  <li className="nav-item me-3">
                    <Link 
                      to={routes.becamePartner} 
@@ -162,7 +162,7 @@ const handleLogout = () => {
                    </Link>
                  </li>
                )}
-              {(!isScrolled || isAuthenticated) && partnerStatus === 'approved' && dashboardUrl && !statusLoading && (
+              {(isAuthenticated) && partnerStatus === 'approved' && dashboardUrl && !statusLoading && (
                  <li className="nav-item me-3">
                    <a 
 
@@ -195,7 +195,7 @@ const handleLogout = () => {
                )}
 
               {/* Language Dropdown */}
-              {(!isScrolled || isAuthenticated) && (
+              {(isAuthenticated) && (
               <li className="dropdown d-none d-lg-block" style={{ position: 'relative', marginRight: 12  ,zIndex: 300 }}>
                 <button
                   type="button"
