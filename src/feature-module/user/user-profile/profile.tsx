@@ -452,7 +452,7 @@ const faqs = translations?.Profile?.faqs;
                   {translations?.Profile?.callButton}
                 </a>
                 <a
-                  href="https://wa.me/212708129950?text=Bonjour%20CarDND%2C%20j%E2%80%99ai%20besoin%20d%E2%80%99aide%20avec%20ma%20r%C3%A9servation."
+                  href="https://wa.me/212708282195?text=Bonjour%20CarDND%2C%20j%E2%80%99ai%20besoin%20d%E2%80%99aide%20avec%20ma%20r%C3%A9servation."
                   target="_blank"
                   rel="noreferrer"
                   style={{ ...btn, ...(isMobile ? { width: "100%" } : {}) }}

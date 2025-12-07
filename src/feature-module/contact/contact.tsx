@@ -354,8 +354,8 @@ const Contact: React.FC = () => {
                   </div>
                 </div>
                 <div style={{ marginTop: 12, display: "grid", gap: 6 }}>
-                  <a href="tel:+212708129950" style={{ textDecoration: "none", color: "#0f172a", fontWeight: 600 }}>
-                    +212-708129950
+                  <a href="tel:+212708282195" style={{ textDecoration: "none", color: "#0f172a", fontWeight: 600 }}>
+                    212 708-282195
                   </a>
                   <div style={{ color: "#64748b", fontSize: 13 }}>
                     Appelez-nous pour une assistance urgente.
@@ -550,7 +550,7 @@ const Contact: React.FC = () => {
                 <hr className="mt-4 mb-3" />
                 <div style={{ fontSize: 13, color: "#64748b" }}>
                   Besoin d’aide tout de suite ? Appelez-nous au{" "}
-                  <a href="tel:+212708129950" style={{ color: APP_GREEN, fontWeight: 700 }}>
+                  <a href="tel:+212708282195" style={{ color: APP_GREEN, fontWeight: 700 }}>
                     +212-708282195
                   </a>{" "}
                   ou écrivez à{" "}
