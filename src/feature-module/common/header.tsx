@@ -135,7 +135,7 @@ const handleLogout = () => {
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
 
                 {/* Join Us Button*/}
-               {(isAuthenticated) && partnerStatus !== 'approved' && (
+               {partnerStatus !== 'approved' && (
                  <li className="nav-item me-3">
                    <Link 
                      to={routes.becamePartner} 
@@ -195,7 +195,7 @@ const handleLogout = () => {
                )}
 
               {/* Language Dropdown */}
-              {(isAuthenticated) && (
+              {(
               <li className="dropdown d-none d-lg-block" style={{ position: 'relative', marginRight: 12  ,zIndex: 300 }}>
                 <button
                   type="button"
