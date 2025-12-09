@@ -736,7 +736,8 @@
       "day": "day",
       "for": "for",
       "Deposit": "Deposit"
-    }
+    },
+    "CarsIn":"Cars in "
   },
 
   "bookingDetails": {

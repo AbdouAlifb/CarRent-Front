@@ -6,7 +6,7 @@ import "aos/dist/aos.css";
 import { all_routes } from "../../router/all_routes";
 import Footer from "../../common/footer";
 import Header from "../../common/header";
-import CarCards, { CarCardsSkeleton } from "./CarCards";
+import  { CarCardsSkeleton } from "./CarCards";
 import BASE_URL from "../../../config";
 import { toast, ToastContainer } from "react-toastify";
 import axios from "axios";
@@ -24,6 +24,29 @@ import { useCompletedReservationCheck } from "../../../hooks/useCompletedReserva
 import MarketingConsentModal from "../../common/MarketingConsentModal";
 import HeroBanner from "../HeroBanner";
 import { useScrollBanner } from "../../../hooks/useScrollBanner";
+import CityCarRow from "./CityCarRow";
+
+interface Car {
+  _id: string;
+  brand: string;
+  subBrand: string;
+  transmission: string;
+  fuelType: string;
+  seats: number;
+  pricePerDay: number;
+  pricePerDayDiscounted?: number;
+  images: string[];
+  city: string;
+  category?: string;
+  registrationYear?: number;
+  agencyId?: string;
+  deposit?: number;
+}
+
+interface CityWithCars {
+  _id: string;
+  cars: Car[];
+}
 
 const HomeOne = () => {
   const routes = all_routes;
@@ -35,7 +58,7 @@ const HomeOne = () => {
   const { isAuthenticated , client,refreshClientData  } = useAuth(); // Access authentication status
   const navigate = useNavigate(); // For programmatic navigation
 
-  const [cars, setCars] = useState([]);
+  const [citiesWithCars, setCitiesWithCars] = useState<CityWithCars[]>([]);
   const [wishlistCars, setWishlistCars] = useState([]);
 
   const [wishlist, setWishlist] = useState([]);
@@ -50,7 +73,7 @@ const HomeOne = () => {
   const abortRef = useRef<AbortController | null>(null);  
 
 
-  const [hasUserSorted, setHasUserSorted] = useState(false);
+  // const [hasUserSorted, setHasUserSorted] = useState(false);
 
   const isScrolled = useScrollBanner(420);
 
@@ -248,35 +271,37 @@ useEffect(() => {
   }, []);
 
 
-  useEffect(() => {
-    abortRef.current?.abort();                                     // cancel previous
-    const ac = new AbortController();
-    abortRef.current = ac;
+useEffect(() => {
+  abortRef.current?.abort();
+  const ac = new AbortController();
+  abortRef.current = ac;
 
-    setLoading(true);
-    Promise
-      .all([
-        axios.get(`${BASE_URL}/api/client/cars`, {
-          params: { sortBy, order },
-          signal: ac.signal,                                       // ← cancellable
-        }),
-        axios.get(`${BASE_URL}/api/categories`, { signal: ac.signal }),
-      ])
-      .then(([carsRes, catRes]) => {
-        setCars(carsRes.data?.cars ?? []);
-        setCategories(catRes.data ?? []);
-      })
-      .catch((err) => {
-        if (axios.isCancel?.(err)) return;                         // ignore cancel
-        console.error("Fetch failed", err);
-        toast.error("Failed to load data.");
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+  setLoading(true);
+  Promise.all([
+    axios.get<{ citiesWithCars: CityWithCars[]; totalCities: number }>(
+      `${BASE_URL}/api/client/cars-by-city`,
+      {
+        params: { sortBy: "pricePerDay", order: "asc" },
+        signal: ac.signal,
+      }
+    ),
+    axios.get(`${BASE_URL}/api/categories`, { signal: ac.signal }),
+  ])
+    .then(([carsRes, catRes]) => {
+      setCitiesWithCars(carsRes.data?.citiesWithCars ?? []);
+      setCategories(catRes.data ?? []);
+    })
+    .catch((err) => {
+      if (axios.isCancel?.(err)) return;
+      console.error("Fetch failed", err);
+      toast.error("Failed to load data.");
+    })
+    .finally(() => {
+      setLoading(false);
+    });
 
-    return () => ac.abort();
-  }, [sortBy, order]);   
+  return () => ac.abort();
+}, []); // Remove sortBy/order dependencies 
 
   // Handler for "Rent Now" button
   const handleRentNow = (carId) => {
@@ -377,39 +402,39 @@ useEffect(() => {
   //     return av > bv ? dir : -dir;
   //   });
   // }, [cars, sortBy, order]);
-  const sortedCars = useMemo(() => {
-    const key = sortBy;
-    const dir = order === "asc" ? 1 : -1;
-    return [...cars].sort((a: any, b: any) => {
-      const toNum = (v: any) => {
-        const n = Number(v);
-        return Number.isFinite(n) ? n : (order === "asc" ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY);
-      };
-      const av = toNum(a?.[key]);
-      const bv = toNum(b?.[key]);
-      if (av === bv) return String(a?._id).localeCompare(String(b?._id));
-      return av > bv ? dir : -dir;
-    });
-  }, [cars, sortBy, order]);
+  // const sortedCars = useMemo(() => {
+  //   const key = sortBy;
+  //   const dir = order === "asc" ? 1 : -1;
+  //   return [...cars].sort((a: any, b: any) => {
+  //     const toNum = (v: any) => {
+  //       const n = Number(v);
+  //       return Number.isFinite(n) ? n : (order === "asc" ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY);
+  //     };
+  //     const av = toNum(a?.[key]);
+  //     const bv = toNum(b?.[key]);
+  //     if (av === bv) return String(a?._id).localeCompare(String(b?._id));
+  //     return av > bv ? dir : -dir;
+  //   });
+  // }, [cars, sortBy, order]);
 
 
   // effective unit price (discounted if present)
-const unitPriceAny = (c: any) =>
-  Number(c?.pricePerDayDiscounted ?? c?.pricePerDay ?? Number.POSITIVE_INFINITY);
+// const unitPriceAny = (c: any) =>
+//   Number(c?.pricePerDayDiscounted ?? c?.pricePerDay ?? Number.POSITIVE_INFINITY);
 
 // On initial load (no user sort), pin the top-10 cheapest cars first
-const bestDealFirstCars = useMemo(() => {
-  if (hasUserSorted) return sortedCars;
+// const bestDealFirstCars = useMemo(() => {
+//   if (hasUserSorted) return sortedCars;
 
-  // find top-10 by unit price
-  const byPrice = [...sortedCars].sort((a, b) => unitPriceAny(a) - unitPriceAny(b));
-  const top = byPrice.slice(0, 10);
-  const topSet = new Set(top.map((c) => c._id));
+//   // find top-10 by unit price
+//   const byPrice = [...sortedCars].sort((a, b) => unitPriceAny(a) - unitPriceAny(b));
+//   const top = byPrice.slice(0, 10);
+//   const topSet = new Set(top.map((c) => c._id));
 
-  // keep top ordered by price asc, then the rest in the current order
-  const rest = sortedCars.filter((c: any) => !topSet.has(c._id));
-  return [...top, ...rest];
-}, [sortedCars, hasUserSorted]);
+//   // keep top ordered by price asc, then the rest in the current order
+//   const rest = sortedCars.filter((c: any) => !topSet.has(c._id));
+//   return [...top, ...rest];
+// }, [sortedCars, hasUserSorted]);
 
 // hadlers for marketing consent modal
 const handleMarketingAccept = async () => {
@@ -563,18 +588,23 @@ const handleMarketingDismiss = () => {
         </div>
       </section>
 
-      {/* Car Cards Section */}
-      {loading ? (
-        <CarCardsSkeleton count={8} />                 
-      ) : (
-        <CarCards
-          // cars={sortedCars}
-          cars={bestDealFirstCars}
-          wishlist={wishlist}
-          onRentNow={handleRentNow}
-          onWishlistClick={handleWishlistClick}
-        />
-      )}
+
+          {loading ? (
+            <CarCardsSkeleton count={10} />
+          ) : (
+            <>
+              {citiesWithCars.map((cityData) => (
+                <CityCarRow
+                  key={cityData._id}
+                  city={cityData._id}
+                  cars={cityData.cars}
+                  wishlist={wishlist}
+                  onRentNow={handleRentNow}
+                  onWishlistClick={handleWishlistClick}
+                />
+              ))}
+            </>
+          )}
 
       <ToastContainer />
       <Footer />

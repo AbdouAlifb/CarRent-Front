@@ -1,7 +1,7 @@
 /* Row container */
 .categories-wrapper {
   position: relative;
-  display: grid;                         /* was: flex */
+  display: grid;                      
   grid-template-columns: auto 1fr auto;  /* sort | chips | filter (filter column collapses on home) */
   grid-template-areas: "sort chips filter";
   align-items: center;
@@ -9,6 +9,7 @@
   z-index: 10;
   overflow: visible;
   min-height: 48px;
+  margin: 15px 0px ;
 }
 
 /* LEFT block */
