@@ -13,6 +13,8 @@
     "DépartTime": "Heure de départ",
     "returnTime": "Heure de retour",
     "addDates": "Ajouter une date",
+    "addTime": "Choisir l'heure",
+    "addTime2":"Heure",
     "clearAll": "Effacer Tout",
     "next": "Suivant",
     "searchButton": "Rechercher "

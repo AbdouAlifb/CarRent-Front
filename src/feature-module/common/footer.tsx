@@ -75,6 +75,7 @@ const Footer = () => {
                 alt="CARDND"
                 className="mobile-nav-logo"
               />
+              <span>CARDND</span>
             </Link>
           </div>
         {isAuthenticated && client ? (

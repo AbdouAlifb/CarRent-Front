@@ -755,15 +755,15 @@ useEffect(() => {
                           setReturnTime(s!.value);
                           setMenuOpenReturn(false); // close after selection
                         }}
-onMenuOpen={() => setMenuOpenReturn(true)}
- onMenuClose={() => setMenuOpenReturn(false)}
- onFocus={() => setMenuOpenReturn(true)}
- onTouchStart={() => setMenuOpenReturn(true)}
- menuIsOpen={menuOpenReturn}
- openMenuOnFocus
- closeMenuOnScroll={false}
- menuPortalTarget={document.body}
- menuPosition="fixed"
+                        onMenuOpen={() => setMenuOpenReturn(true)}
+                        onMenuClose={() => setMenuOpenReturn(false)}
+                        onFocus={() => setMenuOpenReturn(true)}
+                        onTouchStart={() => setMenuOpenReturn(true)}
+                        menuIsOpen={menuOpenReturn}
+                        openMenuOnFocus
+                        closeMenuOnScroll={false}
+                        menuPortalTarget={document.body}
+                        menuPosition="fixed"
                         isSearchable={false}
                         styles={{
                           control: (p) => ({
@@ -1054,7 +1054,7 @@ onMenuOpen={() => setMenuOpenReturn(true)}
                       ? timeOptions.find((o) => o.value === pickupTime)
                       : null
                   }
-                  placeholder={translations.search.addTime}
+                  placeholder={translations.search.addTime2}
                   onChange={(s) => {
                     setPickupTime(s!.value);
                     setMenuOpenPickup(false); // ✅ close after selection
@@ -1096,8 +1096,13 @@ onMenuOpen={() => setMenuOpenReturn(true)}
                     }),
                     singleValue: (p) => ({
                       ...p,
-                      color: "#666",
+                      color: "#333",
                       fontSize: "14px",
+                    }),
+                    placeholder: (p) => ({
+                      ...p,
+                      fontSize: "14px", 
+                      color: "#333",
                     }),
                     indicatorSeparator: () => ({ display: "none" }),
                     menuList: (p) => ({ ...p, padding: 6 }),
@@ -1137,7 +1142,7 @@ onMenuOpen={() => setMenuOpenReturn(true)}
                       ? timeOptions.find((o) => o.value === returnTime)
                       : null
                   }
-                  placeholder={translations.search.addTime}
+                  placeholder={translations.search.addTime2}
                   onMenuClose={() => setMenuOpenReturn(false)}
                   onChange={(s) => {
                     setReturnTime(s!.value);
@@ -1179,8 +1184,13 @@ onMenuOpen={() => setMenuOpenReturn(true)}
                     }),
                     singleValue: (p) => ({
                       ...p,
-                      color: "#666",
+                      color: "#333",
                       fontSize: "14px",
+                    }),
+                    placeholder: (p) => ({
+                      ...p,
+                      fontSize: "14px", 
+                      color: "#333",
                     }),
                     indicatorSeparator: () => ({ display: "none" }),
                     menuList: (p) => ({ ...p, padding: 6 }),

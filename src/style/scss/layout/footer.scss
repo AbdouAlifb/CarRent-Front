@@ -456,15 +456,17 @@ html, body {
     justify-content: center;
 
     &.mobile-nav-center {
+	  display: flex;
+	  flex-direction: column;
       flex: 0 0 auto;
       margin: 0 10px;
     }
 
 	.mobile-nav-logo {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-}
+		width: 24px;
+		height: 24px;
+		object-fit: contain;
+		}
 
 
     .mobile-nav-link {
@@ -472,7 +474,7 @@ html, body {
       flex-direction: column;
       align-items: center;
       text-decoration: none;
-      color: #666;
+      color: #333;
       font-size: 10px;
       font-weight: 500;
       transition: color 0.3s ease;
@@ -495,9 +497,6 @@ html, body {
         margin-top: 2px;
       }
 
-      &.mobile-nav-home {
-        flex-direction: row;
-      }
     }
   }
 }
