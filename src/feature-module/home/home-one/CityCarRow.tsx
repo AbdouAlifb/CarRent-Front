@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from "react";
 import CarCards from "./CarCards";
 import "../../../style/stylesheet/CityCarRow.css";
 import { useLanguage } from "../../../core/context/LanguageContext";
+import { Link } from "react-router-dom";
 
 interface Car {
   _id: string;
@@ -107,8 +108,11 @@ useEffect(() => {
 return (
   <div className="city-car-section">
     <div className="city-container">
-      <h2 className="city-title">{translations.home.CarsIn} {city} <span><i className="fas fa-chevron-right"></i></span> </h2>
-      
+        <Link to={`/listings/listing-grid?city=${encodeURIComponent(city)}`} className="city-title-link">
+          <h2 className="city-title">
+            {translations.home.CarsIn} {city} <span><i className="fas fa-chevron-right"></i></span>
+          </h2>
+        </Link>      
       <div className="city-cars-wrapper">
         <button
           className="scroll-arrow scroll-arrow-left"

@@ -10,15 +10,28 @@
   position: relative;
 }
 
+.city-title-link {
+  text-decoration: none;
+  color: inherit;
+  display: inline-block;
+  transition: opacity 0.2s ease;
+  cursor: pointer;
+  position: relative;
+  z-index: 5;
+  margin-bottom: 10px;
+}
+
 .city-title {
   font-size: 20px;
   font-weight: 500;
-  margin-bottom: 10px;
   color: #222;
   padding-right: 90px;
   display: flex;
   align-items: center;
   gap: 8px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  margin: 0;
 }
 
 .city-title span {
@@ -71,17 +84,9 @@
   min-width: 230px;
 }
 
-.city-cars-wrapper {
-  position: relative;
-  margin: 0 -20px;
-  padding: 0 20px;
-  margin-top: -50px; 
-  padding-top: 50px; 
-}
-
 .scroll-arrow {
   position: absolute;
-  top: 26px;
+  top: -20px;
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -132,23 +137,22 @@
 }
 
 @media (max-width: 576px) {
-.city-car-section {
-  padding: 0px;
-}
-.city-title {
-  font-size: 20px;
-  font-weight: 500;
-  margin-bottom: 10px;
-  color: #222;
-  padding-right: 90px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
+  .city-car-section {
+    padding: 0px;
+  }
+  
+  .city-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: #222;
+    padding-right: 90px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
 
-.city-title i {
-  font-size: 10px;
-  color: #222;
+  .city-title i {
+    font-size: 10px;
+    color: #222;
+  }
 }
-}
-
