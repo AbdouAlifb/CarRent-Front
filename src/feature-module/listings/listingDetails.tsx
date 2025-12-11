@@ -279,9 +279,21 @@ const listingDetails = () => {
   const initialPickupDate = pickupParam ? parseISO(pickupParam) : null;
   const initialReturnDate = returnParam ? parseISO(returnParam) : null;
 
+
+  // helper function to calculate default time
+  const getDefaultTime = () => {
+  const now = new Date();
+  const nextHour = new Date(now.getTime() + 60 * 60 * 1000); // +1 hour
+  const hours = nextHour.getHours().toString().padStart(2, '0');
+  const minutes = nextHour.getMinutes().toString().padStart(2, '0');
+  return `${hours}:${minutes}`;
+};
+
   /* times ------------------------------------------------------------ */
-  const initialPickupTime = params.get("pickupTime") || ""; // already matches URL
-  const initialReturnTime = params.get("returnTime") || "";
+  const initialPickupTime = params.get("pickupTime") || getDefaultTime(); 
+  const initialReturnTime = params.get("returnTime") || getDefaultTime();
+
+ // already matches URL
   // const TIME_BEHAVIOR: "auto" | "prompt" = "auto";
   // const [showTimePrompt, setShowTimePrompt] = useState(false);
   // const pendingCarIdRef = useRef<string | null>(null);
@@ -386,6 +398,8 @@ useEffect(() => {
       month: Number(root.monthlyPct || 0),
     };
   }
+
+
 
   const [showPolicy, setShowPolicy] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -531,16 +545,17 @@ useEffect(() => {
   // };
 
   const handleRentNow = (carId: string) => {
+    const defaultTime = getDefaultTime();
     const missingPickup = !pickupTime;
     const missingReturn = !returnTime;
-    if (missingPickup) setPickupTime("12:00");
-    if (missingReturn) setReturnTime("12:00");
+    if (missingPickup) setPickupTime(defaultTime);
+    if (missingReturn) setReturnTime(defaultTime);
     setAutoFilledTimes(missingPickup || missingReturn);
 
-    const pickupHour = parseInt((pickupTime || "12:00").split(":")[0]);
-    const pickupMin = parseInt((pickupTime || "12:00").split(":")[1]);
-    const returnHour = parseInt((returnTime || "12:00").split(":")[0]);
-    const returnMin = parseInt((returnTime || "12:00").split(":")[1]);
+    const pickupHour = parseInt((pickupTime || defaultTime).split(":")[0]);
+    const pickupMin = parseInt((pickupTime || defaultTime).split(":")[1]);
+    const returnHour = parseInt((returnTime || defaultTime).split(":")[0]);
+    const returnMin = parseInt((returnTime || defaultTime).split(":")[1]);
 
     const pickupMinutes = pickupHour * 60 + pickupMin;
     const returnMinutes = returnHour * 60 + returnMin;
@@ -584,8 +599,8 @@ if (rentalNights < minDays) {
     const startDate = format(date1, "yyyy-MM-dd");
     const returnDate = format(date2, "yyyy-MM-dd");
     // Use the selected times from the state instead of hardcoded values
-    const selectedPickupTime = pickupTime || "12:00"; // Use selected time or default
-    const selectedReturnTime = returnTime || "12:00"; // Use selected time or default
+    const selectedPickupTime = pickupTime || getDefaultTime(); // Use selected time or default
+    const selectedReturnTime = returnTime || getDefaultTime(); // Use selected time or default
 
     try {
       const { data } = await axios.get(
