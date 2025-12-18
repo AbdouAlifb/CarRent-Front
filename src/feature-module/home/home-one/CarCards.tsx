@@ -191,9 +191,9 @@ const CarCards: React.FC<CarCardsProps> = ({
           )}
         </div>
 
-        <p style={{ fontSize: '0.80rem', marginLeft: "3px" }}>
+        {/* <p style={{ fontSize: '0.80rem', marginLeft: "3px" }}>
           {translations.home.CarCard.Deposit} : {car.deposit} Mad
-        </p>
+        </p> */}
 
         <div className="card__specs">
           <div className="card__spec">
@@ -236,7 +236,7 @@ const CarCards: React.FC<CarCardsProps> = ({
             )} */}
 
           <div className={`minDay-row`}>
-            <span>
+            {/* <span>
               {(() => {
                 const minDays = (car as any).agencyMinDays ?? 1;
                 const unitPrice = car.pricePerDayDiscounted ?? car.pricePerDay;
@@ -248,7 +248,7 @@ const CarCards: React.FC<CarCardsProps> = ({
                     : translations.home.CarCard.day+"s" || "days"
                 }`;
               })()}
-            </span>
+            </span> */}
                 <span style={{ 
                   display: 'flex', 
                   alignItems: 'center', 
