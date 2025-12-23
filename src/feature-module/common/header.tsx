@@ -7,6 +7,7 @@ import axios from 'axios';
 import BASE_URL from '../../config';
 import { useLanguage } from "../../core/context/LanguageContext";
 import SearchNav from "./searchNav";
+import AppBanner from "./AppBanner";
 
 const Header = () => {
   const routes = all_routes;
@@ -89,12 +90,13 @@ const handleLogout = () => {
 
   return (
     <>
+      <AppBanner />
       <header className="header">
         <div className="container-fluid">
-          <div className="d-none d-md-block">
+          <div className="">
           <nav className="navbar navbar-expand-lg header-nav"
            >
-            <div className="navbar-header d-none d-md-flex">
+            <div className="navbar-header">
         
             <Link id="desktopLogo" to={routes.homeOne} className="navbar-brand logo" style={{ marginRight: 16 }}>
               <ImageWithBasePath
@@ -112,21 +114,6 @@ const handleLogout = () => {
                 alt="Logo"
               />
             </Link>
-            <style>{`
-              /* Desktop: smash any previous rules from Bootstrap or your SCSS */
-              @media (min-width: 992px) {
-                #desktopLogo img {
-                  height: 47px !important;
-                  width: auto !important;
-                  max-height: none !important;
-                }
-                #desktopLogoSmall img {
-                  height: 48px !important;
-                  width: auto !important;
-                  max-height: none !important;
-                }
-              }
-            `}</style>
 
 
             </div>

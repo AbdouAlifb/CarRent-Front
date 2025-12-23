@@ -110,17 +110,15 @@
             }
         }
         .logo {
-            @include respond-below(custom575) {
-               display: none;
-            }
+            display: block !important;
         }
         .logo-small {
             display: none;
-            @include respond-below(custom575) {
-                display: block;
-                width: 100%;
-                text-align: center;
-             }
+            // @include respond-below(custom575) {
+            //     display: block;
+            //     width: 100%;
+            //     text-align: center;
+            //  }
         }
         #mobile_btn {
             display: none;
@@ -1018,4 +1016,25 @@
 }
 
 
-
+@media (max-width: 575px) {
+  .header .navbar-header {
+    justify-content: center !important;
+    padding: 12px 0 !important;
+    position: relative !important;
+  }
+  
+  .header .navbar-header .navbar-brand.logo {
+    display: block !important;
+    position: relative !important;
+    left: auto !important;
+    transform: none !important;
+    margin: 0 auto !important;
+  }
+  
+  .header .navbar-header .navbar-brand.logo img {
+    height: 35px !important;
+    width: auto !important;
+    display: block !important;
+    max-height: none !important;
+  }
+}
