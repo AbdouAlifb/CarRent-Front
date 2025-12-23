@@ -618,7 +618,7 @@ fd.append("totalPrice", String(finalPrice.toFixed(2)));
     trackStd(
       "Purchase",
       {
-        value: Number(finalPrice), // already set earlier in this function
+value: Number(finalPrice) * 0.10,
         currency: "MAD",
         contents: [
           { id: data.car._id, quantity: daysBase + extra, item_price: perDay },
