@@ -93,10 +93,10 @@ const handleLogout = () => {
       <AppBanner />
       <header className="header">
         <div className="container-fluid">
-          <div className="">
+          <div className="d-none d-md-block">
           <nav className="navbar navbar-expand-lg header-nav"
            >
-            <div className="navbar-header">
+            <div className="navbar-header d-none d-md-flex">
         
             <Link id="desktopLogo" to={routes.homeOne} className="navbar-brand logo" style={{ marginRight: 16 }}>
               <ImageWithBasePath
