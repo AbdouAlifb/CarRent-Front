@@ -524,6 +524,12 @@ if (
     setReservationData((prevData) => ({ ...prevData, privacyConsent: value }));
   };
 
+  const formatDateLocal = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
   const navigate = useNavigate();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -559,8 +565,8 @@ if (
     fd.append("client", clientId);
     fd.append("rentalType", data.rentalType);
     fd.append("sameReturnLocation", String(data.sameReturnLocation));
-    fd.append("startDate", data.startDate.toISOString());
-    fd.append("returnDate", data.returnDate.toISOString());
+fd.append("startDate", formatDateLocal(data.startDate));
+fd.append("returnDate", formatDateLocal(data.returnDate));
     const MS = 24 * 60 * 60 * 1000;
     const daysBase = Math.max(
       1,
