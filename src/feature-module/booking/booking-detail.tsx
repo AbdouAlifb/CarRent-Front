@@ -1431,24 +1431,30 @@ value: Number(finalPrice) * 0.10,
                                   country="ma"
                                   enableSearch
                                   value={reservationData.phoneNumber}
-                                  // Hard-enforce 9 digits after +212
-                                  onChange={(val) => {
-                                    const cc = "212";
-                                    const d = digitsOnly(val);
-                                    let local = d.startsWith(cc)
-                                      ? d.slice(cc.length)
-                                      : d;
-                                    local = local.slice(0, 9); // cap at 9
-                                    const next = cc + local;
-                                    handlePhoneNumberChange(next);
+                                  onChange={(val, countryData: any) => {
+
+                                    const newDialCode = countryData?.dialCode || "212";
+
+                                    const allDigits = digitsOnly(val);
+                                    
+                                    let localDigits = allDigits;
+                                    if (allDigits.startsWith(newDialCode)) {
+                                      localDigits = allDigits.slice(newDialCode.length);
+                                    }
+                                    
+                                    if (newDialCode === "212") {
+                                      localDigits = localDigits.slice(0, 9);
+                                    }
+                                    
+                                    const finalValue = newDialCode + localDigits;
+                                    handlePhoneNumberChange(finalValue);
                                   }}
                                   onBlur={() =>
                                     setTouched((t) => ({
                                       ...t,
                                       phoneNumber: true,
                                     }))
-                                  } // show inline error after first blur
-                                  // styles (kept from your code)
+                                  }
                                   buttonStyle={{
                                     width: 44,
                                     border: "1px solid #000",
