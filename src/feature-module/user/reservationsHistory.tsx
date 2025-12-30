@@ -77,94 +77,110 @@ const ReservationsHistory: React.FC = () => {
     }
   }, [isAuthenticated, client]);
 
-  const fetchReservations = async (): Promise<void> => {
-    try {
-      setLoading(true);
-      setError(null);
+const fetchReservations = async (): Promise<void> => {
+  try {
+    setLoading(true);
+    setError(null);
 
-      // Get the client ID
-      const clientIdentifier = client?.clientId;
+    const clientIdentifier = client?.clientId;
 
-      if (!clientIdentifier) {
-        throw new Error("Client ID not found");
+    if (!clientIdentifier) {
+      throw new Error("Client ID not found");
+    }
+
+    // Ensure token is included else go to login page
+    const token = localStorage.getItem("jwt_token");
+    if (!token) {
+      navigate("/login", { replace: true });
+      return;
+    }
+
+    const response = await axiosInstance.get<ApiResponse>(
+      `/api/stats/client/reservations`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (response.data.success) {
+      const reservationsData = response.data.data || [];
+      
+      if (!Array.isArray(reservationsData)) {
+        setReservations([]);
+        return;
       }
 
-      console.log("Fetching reservations for client:", clientIdentifier);
+      // Check each reservation for existing ratings
+      const reservationsWithRatings = await Promise.all(
+        reservationsData.map(async (reservation) => {
+          // Validate reservation has required data
+          if (!reservation.car?._id) {
+            return {
+              ...reservation,
+              hasRating: false,
+              userRating: null,
+            };
+          }
 
-      // Ensure token is included
-      const token = localStorage.getItem("jwt_token");
-      if (!token) {
-        throw new Error("Authentication token not found");
-      }
+          try {
+            const ratingsResponse = await axiosInstance.get(
+              `/api/cars/${reservation.car._id}/ratings`
+            );
 
-      const response = await axiosInstance.get<ApiResponse>(
-        `/api/stats/client/reservations`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+            const ratings = ratingsResponse.data || [];
+
+            // Find if current client has rated this car
+            const userRating = Array.isArray(ratings)
+              ? ratings.find(
+                  (rating: any) =>
+                    rating.clientId === clientIdentifier ||
+                    rating.clientId?._id === clientIdentifier
+                )
+              : null;
+
+            return {
+              ...reservation,
+              hasRating: !!userRating,
+              userRating: userRating || null,
+            };
+          } catch (err) {
+            return {
+              ...reservation,
+              hasRating: false,
+              userRating: null,
+            };
+          }
+        })
       );
 
-      console.log("Reservations response:", response.data);
-
-      if (response.data.success) {
-        // Check each reservation for existing ratings
-        const reservationsWithRatings = await Promise.all(
-          response.data.data.map(async (reservation) => {
-            try {
-              const ratingsResponse = await axiosInstance.get(
-                `/api/cars/${reservation.car._id}/ratings`
-              );
-
-              // Find if current client has rated this car
-              const userRating = ratingsResponse.data.find(
-                (rating: any) =>
-                  rating.clientId === clientIdentifier ||
-                  rating.clientId?._id === clientIdentifier
-              );
-
-              return {
-                ...reservation,
-                hasRating: !!userRating,
-                userRating: userRating || null,
-              };
-            } catch (err) {
-              console.error(
-                `Error fetching ratings for car ${reservation.car._id}:`,
-                err
-              );
-              return {
-                ...reservation,
-                hasRating: false,
-                userRating: null,
-              };
-            }
-          })
-        );
-
-        // Sort by start date (newest first)
-        const sortedReservations = reservationsWithRatings.sort(
-          (a, b) =>
-            new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
-        );
-        setReservations(sortedReservations);
-      } else {
-        throw new Error(
-          response.data.message || "Failed to fetch reservations"
-        );
-      }
-    } catch (err: any) {
-      console.error("Error fetching reservations:", err);
-      const errorMessage =
-        err.response?.data?.message ||
-        err.message ||
-        "Failed to load reservations";
-      setError(errorMessage);
-    } finally {
-      setLoading(false);
+      // Sort by start date (newest first)
+      const sortedReservations = reservationsWithRatings.sort(
+        (a, b) =>
+          new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+      );
+      setReservations(sortedReservations);
+    } else {
+      throw new Error(
+        response.data.message || "Failed to fetch reservations"
+      );
     }
-  };
+  } catch (err: any) {
+    if (err.response?.status === 401) {
+      navigate("/login", { replace: true });
+      return;
+    }
+    
+    const errorMessage =
+      err.response?.data?.message ||
+      err.message ||
+      "Failed to load reservations";
+    setError(errorMessage);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const formatDate = (date: string): string => {
     return new Date(date).toLocaleDateString("en-US", {
