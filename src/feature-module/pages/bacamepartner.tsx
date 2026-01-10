@@ -26,6 +26,7 @@ import {
 import "../../style/scss/pages/became-partner.scss";
 import { useAuth } from "../../core/context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
+import { trackAgencyLead } from '../../analytics/metaPixel';
 const btnWrapStyle: React.CSSProperties = {
   display: "flex",
   gap: 12,
@@ -208,6 +209,16 @@ const { isAuthenticated, client } = useAuth();
           setShowModal(false);
 
             setShowSuccess(true);
+              const eventId = crypto?.randomUUID?.() || String(Date.now());
+
+ trackAgencyLead(
+  {
+    city: formData.city,
+    agency_name: formData.agencyName,
+    manager_name: formData.managerName,
+  },
+  eventId
+);
       }
     } catch (err: any) {
       toast.error(

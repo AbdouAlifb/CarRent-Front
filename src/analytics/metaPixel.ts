@@ -101,3 +101,19 @@ export function ensureFbpAndFbcFromLanding() {
     document.cookie = `_fbp=fb.1.${Date.now()}.${rand}; Path=/; Max-Age=63072000`;
   }
 }
+
+
+export function trackAgencyLead(params: {
+  city?: string;
+  agency_name?: string;
+  manager_name?: string;
+  email?: string; // DON'T send raw PII if you don't already hash on server
+  phone?: string; // same note
+} = {}, eventId?: string) {
+  // Standard event so Meta understands it's a Lead
+  trackStd('Lead', {
+    lead_type: 'agency',
+    source: 'become_partner_modal',
+    ...params,
+  }, eventId);
+}
