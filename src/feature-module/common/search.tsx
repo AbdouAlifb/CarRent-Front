@@ -124,13 +124,20 @@ const SearchSection: React.FC<SearchSectionProps> = ({ toggleSearchVisibility })
                         Select a City
                       </option>
                       <option value="Casablanca">Casablanca</option>
+                      <option value="Casablanca - Aéroport Mohammed V">Casablanca - Aéroport Mohammed V</option>
                       <option value="Rabat">Rabat</option>
+                      <option value="Rabat - Aéroport">Rabat - Aéroport</option>
                       <option value="Fes">Fes</option>
+                      <option value="Fes - Aéroport">Fes - Aéroport</option>
                       <option value="Marrakech">Marrakech</option>
+                      <option value="Marrakech - Aéroport">Marrakech - Aéroport</option>
                       <option value="Tangier">Tangier</option>
+                      <option value="Tangier - Aéroport">Tangier - Aéroport</option>
                       <option value="Agadir">Agadir</option>
+                      <option value="Agadir - Aéroport">Agadir - Aéroport</option>
                       <option value="Meknes">Meknes</option>
                       <option value="Oujda">Oujda</option>
+                      <option value="Oujda - Aéroport">Oujda - Aéroport</option>
                       <option value="Kenitra">Kenitra</option>
                       <option value="Tetouan">Tetouan</option>
                       <option value="Safi">Safi</option>
@@ -168,6 +175,8 @@ const SearchSection: React.FC<SearchSectionProps> = ({ toggleSearchVisibility })
                       <option value="Fkih Ben Salah">Fkih Ben Salah</option>
                       <option value="Sidi Slimane">Sidi Slimane</option>
                       <option value="Tarfaya">Tarfaya</option>
+                      <option value="Dakhla">Dakhla</option>
+                      <option value="Dakhla - Aéroport">Dakhla - Aéroport</option>
                       {/* Add other city options here */}
                     </select>
                   </div>
