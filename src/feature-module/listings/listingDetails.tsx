@@ -75,6 +75,7 @@ interface Car {
   agencyId: string;
   deposit: number;
   agencyMinDays?: number;
+  minRentalDays?: number;
 }
 
 interface AgencyRule {
@@ -353,16 +354,24 @@ const listingDetails = () => {
     return n > 0 ? n : 0;
   }, [date1, date2]);
 
+  // Minimum nights requirement: prefer car-specific override, then agency default, else 1
+  const minRequiredNights = useMemo(() => {
+    const carMin = Number((car as any)?.minRentalDays);
+    if (Number.isFinite(carMin) && carMin > 0) return carMin;
+    const agencyMin = Number((car as any)?.agencyMinDays);
+    if (Number.isFinite(agencyMin) && agencyMin > 0) return agencyMin;
+    return 1;
+  }, [car]);
+
   /** Normalize any backend shape to a single object */
 
 useEffect(() => {
-  const minDays = (car as any)?.agencyMinDays ?? 1;
-  if (rentalNights > 0 && rentalNights < minDays) {
+  if (rentalNights > 0 && rentalNights < minRequiredNights) {
     setShowMinDaysWarning(true);
   } else {
     setShowMinDaysWarning(false);
   }
-}, [rentalNights, car]);
+}, [rentalNights, minRequiredNights]);
 
   /** Pick applied tier (≥28 overrides ≥7) */
   type LongStayTier = "weekly" | "monthly" | null;
@@ -580,7 +589,7 @@ useEffect(() => {
       return;
     }
 
-    const minDays = (car as any)?.agencyMinDays ?? 1;
+    const minDays = minRequiredNights;
 if (rentalNights < minDays) {
   setModalMessage(
     translations.listingDetails?.minDaysWarning?.modalMessage
@@ -2255,7 +2264,7 @@ useEffect(() => {
                                       {translations.listingDetails?.minDaysWarning?.title || "Attention :"}
                                     </strong>{" "}
                                     {(() => {
-                                      const minDays = (car as any)?.agencyMinDays ?? 1;
+                                      const minDays = minRequiredNights;
                                       return (
                                         translations.listingDetails?.minDaysWarning?.description
                                           ?.replace("{{minDays}}", String(minDays))
