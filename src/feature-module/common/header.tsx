@@ -122,7 +122,7 @@ const handleLogout = () => {
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
 
                 {/* Join Us Button*/}
-               {partnerStatus !== 'approved' && (
+               {partnerStatus && partnerStatus !== 'approved' && (
                  <li className="nav-item me-3">
                    <Link 
                      to={routes.becamePartner} 

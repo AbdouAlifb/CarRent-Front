@@ -94,6 +94,8 @@ const loginWithGoogle = async (credential: string) => {
     { withCredentials: true }
   );
 
+  console.log("data from google login: ", res.data);
+
   const { token, client } = res.data;
 
   /* Persist like email / pwd */
