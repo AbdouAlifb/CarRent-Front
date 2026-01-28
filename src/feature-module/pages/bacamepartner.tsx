@@ -124,6 +124,7 @@ const { isAuthenticated, client } = useAuth();
     city: "",
     zone: "",
     address: "",
+    agencyType: "cars",
   });
    const [managerAvatar, setManagerAvatar] = useState<File | null>(null);
   const openModal = () => {
@@ -204,6 +205,7 @@ const { isAuthenticated, client } = useAuth();
           city: "",
           zone: "",
           address: "",
+          agencyType: "cars",
         });
         setManagerAvatar(null);
           setShowModal(false);
@@ -411,6 +413,21 @@ const removePhone = (idx: number) =>
               value={formData.address}
               onChange={handleInputChange}
               required
+            />
+
+            <Dropdown
+              value={formData.agencyType}
+              options={[
+                { label: "Cars Agency", value: "cars" },
+                { label: "Bikes Agency", value: "bikes" }
+              ]}
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Agency Type"
+              onChange={(e) =>
+                setFormData((d) => ({ ...d, agencyType: e.value as string }))
+              }
+              className="w-100"
             />
           </div>
 
