@@ -187,6 +187,7 @@ const listingDetails = () => {
   const [showTimeDiffAlert, setShowTimeDiffAlert] = useState(false);
 
   const [showMinDaysWarning, setShowMinDaysWarning] = useState(false);
+  console.log('+++ booking page')
 
   useEffect(() => {
     const handleScroll = () => {
@@ -390,13 +391,13 @@ useEffect(() => {
   }, [agency, rentalNights]);
 
   // base / applied per-day + totals
-  const basePerDay = Number(car?.pricePerDay || 0);
+  const basePerDay = Math.ceil(car?.pricePerDay || 0);
   const appliedPerDay = longStay.pct
-    ? basePerDay * (1 - longStay.pct / 100)
+    ? Math.floor(basePerDay * (1 - longStay.pct / 100))
     : basePerDay;
   const totalBase = rentalNights > 0 ? basePerDay * rentalNights : basePerDay;
   const totalAfter =
-    rentalNights > 0 ? appliedPerDay * rentalNights : basePerDay;
+    rentalNights > 0 ? Math.ceil(basePerDay * rentalNights * (1 - longStay.pct / 100)) : basePerDay;
 
   function getLongStayConfig(a?: any) {
     if (!a) return { enabled: false, week: 0, month: 0 };
@@ -632,9 +633,8 @@ if (rentalNights < minDays) {
 
         /* ---------- 3-a. pre-fill ReservationContext ---------- */
         const rentalDays = differenceInCalendarDays(date2, date1);
-        const basePerDay = Number(car?.pricePerDay || 0);
+        const basePerDay = Math.ceil(car?.pricePerDay || 0);
         const discPct = longStay.pct || 0; // reuse computed longStay
-        const unit = discPct ? basePerDay * (1 - discPct / 100) : basePerDay;
 
         const pickupHour = parseInt(selectedPickupTime.split(":")[0]);
         const pickupMin = parseInt(selectedPickupTime.split(":")[1]);
@@ -645,7 +645,8 @@ if (rentalNights < minDays) {
         const timeDiff = returnMinutes - pickupMinutes;
         const extraDayForTime = timeDiff > 60 ? 1 : 0;
 
-        const totalPrice = unit * (rentalDays + extraDayForTime);
+        const totalPrice = discPct ? Math.ceil(basePerDay * (rentalDays + extraDayForTime) * (1 - discPct / 100)) : 
+                            (basePerDay * (rentalDays + extraDayForTime));
         setReservationData({
           /* minimum fields BookingDetail needs */
           car,

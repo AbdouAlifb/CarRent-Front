@@ -33,6 +33,7 @@ const BookingDetail = () => {
 
 
   console.log("client data ", client);
+  console.log('+++ reservationData: ', reservationData);
   // const navigate = useNavigate();
   // ADD near other useState:
   const [errors, setErrors] = useState<{
@@ -346,6 +347,7 @@ if (
   if (couponInfo && baseRentalCarOnly > 0) {
     const pct = Number(couponInfo.clientDiscountPct || 0);
     if (pct > 0) {
+      console.log("+++++ discount applied")
       couponDiscount = (baseRentalCarOnly * pct) / 115;
     }
   }

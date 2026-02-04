@@ -184,7 +184,7 @@ const CarCards: React.FC<CarCardsProps> = ({
             </div>
           ) : (
             <div className="price-row-flat">
-              <span className="price-new">{fmtMAD(car.pricePerDay)}</span>
+              <span className="price-new">{fmtMAD(Math.ceil(car.pricePerDay))}</span>
               <span className="price-currency">MAD</span>
               <span className="price-period">/{translations.home.CarCard.day}</span>
             </div>
