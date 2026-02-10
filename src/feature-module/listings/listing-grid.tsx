@@ -756,8 +756,8 @@ const SkeletonGrid: React.FC<{ count?: number }> = ({ count = 8 }) => {
     >
       {categories.map((cat) => (
         <Link
-          key={cat.id}
-          to={`${routes.listingGrid}/${cat.slug}`}
+          key={cat._id}
+          to={`${routes.listingGrid}/${cat.slug || cat.name.toLowerCase().replace(/\s+/g, '-')}`}
           className="category-chip"
           role="listitem"
         >

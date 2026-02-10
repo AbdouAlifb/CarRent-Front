@@ -64,18 +64,21 @@ interface Car {
   _id: string;
   brand: string;
   subBrand: string;
-  registrationYear: number;
+  registrationYear?: number;
   city: string;
   pricePerDay: number;
   dayPrice?: number;
   images: string[];
-  seats: number;
-  transmission: string;
+  seats?: number;
+  transmission?: string;
   fuelType: string;
   agencyId: string;
   deposit: number;
   agencyMinDays?: number;
   minRentalDays?: number;
+  engineCC?: number; // For bikes
+  bikeType?: string; // For bikes
+  name?: string; // For bikes
 }
 
 interface AgencyRule {
@@ -159,6 +162,23 @@ export const seatsLabel = (s?: number | string) => {
   const n = Number(s);
   return Number.isFinite(n) ? `${n} ${n > 1 ? "places" : "place"}` : `${s}`;
 };
+
+// Helper function to extract brand name (handles both string and object formats)
+const getBrandName = (brand: any): string => {
+  if (typeof brand === "object" && brand?.name) {
+    return brand.name;
+  }
+  return String(brand || "");
+};
+
+// Helper function to extract subBrand name (handles both string and object formats)
+const getSubBrandName = (subBrand: any): string => {
+  if (typeof subBrand === "object" && subBrand?.name) {
+    return subBrand.name;
+  }
+  return String(subBrand || "");
+};
+
 const listingDetails = () => {
   const routes = all_routes;
   const { isAuthenticated } = useAuth();
@@ -613,8 +633,14 @@ if (rentalNights < minDays) {
     const selectedReturnTime = returnTime || getDefaultTime(); // Use selected time or default
 
     try {
+      // Detect if this is a bike or car
+      const isBike = car?.engineCC !== undefined;
+      const endpoint = isBike
+        ? `${BASE_URL}/api/client/bikes/${carId}/check-availability`
+        : `${BASE_URL}/api/client/cars/${carId}/check-availability`;
+
       const { data } = await axios.get(
-        `${BASE_URL}/api/client/cars/${carId}/check-availability`,
+        endpoint,
         {
           params: {
             startDate,
@@ -627,7 +653,7 @@ if (rentalNights < minDays) {
 
       if (data.available) {
         if (!car) {
-          console.error("Car data not loaded");
+          console.error("Vehicle data not loaded");
           return;
         }
 
@@ -689,7 +715,7 @@ if (rentalNights < minDays) {
         setAltOpen(true);
       }
     } catch (error) {
-      console.error("Error checking car availability:", error);
+      console.error("Error checking vehicle availability:", error);
       setModalMessage(
         "An error occurred while checking availability. Please try again later."
       );
@@ -830,35 +856,71 @@ if (rentalNights < minDays) {
   const bigImgSliderRef = useRef<Slider>(null);
   const thumbnailSliderRef = useRef<Slider>(null);
 useEffect(() => {
-  const fetchCarDetails = async () => {
+  const fetchVehicleDetails = async () => {
     try {
-      const response = await axios.get(`${BASE_URL}/api/client/cars/${id}`);
-      const carData = response.data;
-      
-      if (carData.agencyId) {
-        try {
-          const agencyResponse = await axios.get(
-            `${BASE_URL}/api/agencies/${carData.agencyId}`
-          );
-          setAgency(agencyResponse.data);
-          
-          if (agencyResponse.data.minDays) {
-            carData.agencyMinDays = agencyResponse.data.minDays;
+      // Try to fetch as a car first
+      try {
+        const response = await axios.get(`${BASE_URL}/api/client/cars/${id}`);
+        const carData = response.data;
+
+        if (carData.agencyId) {
+          try {
+            const agencyResponse = await axios.get(
+              `${BASE_URL}/api/agencies/${carData.agencyId}`
+            );
+            setAgency(agencyResponse.data);
+
+            if (agencyResponse.data.minDays) {
+              carData.agencyMinDays = agencyResponse.data.minDays;
+            }
+
+            // Fetch agency rules after getting agency details
+            await fetchAgencyRules(carData.agencyId);
+          } catch (agencyError) {
+            console.warn("Failed to fetch agency details:", agencyError);
           }
-          
-          // Fetch agency rules after getting agency details
-          await fetchAgencyRules(carData.agencyId);
-        } catch (agencyError) {
-          console.warn("Failed to fetch agency details:", agencyError);
+        }
+
+        setCar(carData);
+        return;
+      } catch (carError) {
+        // If car fetch fails, try to fetch as a bike
+        console.log("Car not found, trying to fetch as bike...");
+        try {
+          const response = await axios.get(`${BASE_URL}/api/client/bikes/${id}`);
+          const bikeData = response.data;
+
+          if (bikeData.agencyId) {
+            try {
+              const agencyResponse = await axios.get(
+                `${BASE_URL}/api/agencies/${bikeData.agencyId}`
+              );
+              setAgency(agencyResponse.data);
+
+              if (agencyResponse.data.minDays) {
+                bikeData.agencyMinDays = agencyResponse.data.minDays;
+              }
+
+              // Fetch agency rules after getting agency details
+              await fetchAgencyRules(bikeData.agencyId);
+            } catch (agencyError) {
+              console.warn("Failed to fetch agency details:", agencyError);
+            }
+          }
+
+          setCar(bikeData);
+        } catch (bikeError) {
+          console.error("Failed to fetch both car and bike details:", {
+            carError,
+            bikeError,
+          });
         }
       }
-      
-      setCar(carData);
     } catch (error) {
-      console.error("Failed to fetch car details:", error);
+      console.error("Error fetching vehicle details:", error);
     }
   };
-  fetchCarDetails();
+  fetchVehicleDetails();
 }, [id]);
 
   useEffect(() => {
@@ -903,7 +965,7 @@ useEffect(() => {
       content_ids: [car._id],
       content_type: "product",
       content_name:
-        (car as any).name || `${car.brand ?? ""} ${car.subBrand ?? ""}`.trim(),
+        (car as any).name || `${getBrandName(car.brand)} ${getSubBrandName(car.subBrand)}`.trim(),
       value: Number(car.pricePerDay || 0),
       currency: "MAD",
     });
@@ -914,7 +976,20 @@ useEffect(() => {
     return <div>Loading...</div>;
   }
 
-  const images = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
+  // Get images: use car's own images, or fallback to subbrand images for bikes
+  const getImagesArray = (): string[] => {
+    // First try to use the car/bike's own images
+    if (Array.isArray(car.images) && car.images.length > 0) {
+      return car.images.filter(Boolean);
+    }
+    // For bikes, fallback to subbrand images
+    if (typeof car.subBrand === 'object' && Array.isArray(car.subBrand?.images) && car.subBrand.images.length > 0) {
+      return car.subBrand.images.filter(Boolean);
+    }
+    return [];
+  };
+
+  const images = getImagesArray();
   const hasMany = images.length > 1;
   const sliderSettings = {
     ...settings1,
@@ -980,8 +1055,8 @@ useEffect(() => {
     <div className="main-wrapper">
       <Seo
         lang="en"
-        title={`${car.brand} ${car.subBrand} ${car.registrationYear} in ${car.city} | Cardnd`}
-        description={`Rent a ${car.brand} ${car.subBrand} in ${car.city}. Verified agencies. Pay online or cash.`}
+        title={`${getBrandName(car.brand)} ${getSubBrandName(car.subBrand)} ${car.registrationYear} in ${car.city} | Cardnd`}
+        description={`Rent a ${getBrandName(car.brand)} ${getSubBrandName(car.subBrand)} in ${car.city}. Verified agencies. Pay online or cash.`}
         canonical={`https://cardnd.com/listings/listing-details/${car._id}`}
       />
 
@@ -989,11 +1064,11 @@ useEffect(() => {
         json={{
           "@context": "https://schema.org",
           "@type": "Product",
-          name: `${car.brand} ${car.subBrand} ${car.registrationYear} - ${car.city}`,
+          name: `${getBrandName(car.brand)} ${getSubBrandName(car.subBrand)} ${car.registrationYear} - ${car.city}`,
           category: "Car rental",
-          brand: car.brand,
-          model: car.subBrand,
-          image: car.images?.slice(0, 4),
+          brand: getBrandName(car.brand),
+          model: getSubBrandName(car.subBrand),
+          image: images.slice(0, 4),
           url: `https://cardnd.com/listings/listing-details/${car._id}`,
           offers: {
             "@type": "Offer",
@@ -1079,7 +1154,7 @@ useEffect(() => {
                   color: "#0D3512",
                 }}
               >
-                {car.brand} {car.subBrand} {car.registrationYear}{" "}
+                {getBrandName(car.brand)} {getSubBrandName(car.subBrand)} {car.registrationYear}{" "}
                 <span style={{ fontWeight: 500, color: "#334155" }}>
                   {translations.listingDetails.title.in} {car.city}
                 </span>
@@ -1095,31 +1170,52 @@ useEffect(() => {
               >
                 {car && (
                   <>
-                    <div className="feature-item">
-                      <i className="bx bx-user"></i>
-                      {/* was: <span>{car.seats}</span> */}
-                      <span>
-                        {car.seats} {Number(car.seats) === 1 ? "seat" : "seats"}
-                      </span>
-                    </div>
+                    {/* Check if this is a bike or car */}
+                    {car.engineCC !== undefined ? (
+                      <>
+                        {/* Bike Features */}
+                        <div className="feature-item">
+                          <i className="fas fa-motorcycle"></i>
+                          <span>{car.bikeType || "Bike"}</span>
+                        </div>
 
-                    <div className="feature-item">
-                      <img
-                        src="/assets/img/icons/car-parts-01.svg"
-                        alt="Transmission"
-                      />
-                      {/* was: <span>{car.transmission === "Manual" ? "M" : "A"}</span> */}
-                      <span>{transmissionLabel(car.transmission)}</span>
-                    </div>
+                        <div className="feature-item">
+                          <i className="fas fa-gas-pump"></i>
+                          <span>{fuelLabel(car.fuelType)}</span>
+                        </div>
 
-                    <div className="feature-item">
-                      <img
-                        src="/assets/img/icons/car-parts-03.svg"
-                        alt="Fuel"
-                      />
-                      {/* was: P/D/H/E letters */}
-                      <span>{fuelLabel(car.fuelType)}</span>
-                    </div>
+                        <div className="feature-item">
+                          <i className="fas fa-gauge"></i>
+                          <span>{car.engineCC}cc</span>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {/* Car Features */}
+                        <div className="feature-item">
+                          <i className="bx bx-user"></i>
+                          <span>
+                            {car.seats} {Number(car.seats) === 1 ? "seat" : "seats"}
+                          </span>
+                        </div>
+
+                        <div className="feature-item">
+                          <img
+                            src="/assets/img/icons/car-parts-01.svg"
+                            alt="Transmission"
+                          />
+                          <span>{transmissionLabel(car.transmission)}</span>
+                        </div>
+
+                        <div className="feature-item">
+                          <img
+                            src="/assets/img/icons/car-parts-03.svg"
+                            alt="Fuel"
+                          />
+                          <span>{fuelLabel(car.fuelType)}</span>
+                        </div>
+                      </>
+                    )}
                   </>
                 )}
               </div>

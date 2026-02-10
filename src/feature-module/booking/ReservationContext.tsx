@@ -20,6 +20,8 @@ export type PaymentMethod = 'card' | 'cod';
 
 export interface ReservationData {
   car: any;                 // replace with your own type if you have it
+  bike: any;                // new bike field
+  vehicleType: 'car' | 'bike'; // track which type of vehicle
   agency: any;
   rentalType: string;
   sameReturnLocation: boolean;
@@ -109,6 +111,8 @@ const clearStorage = () => localStorage.removeItem(STORAGE_KEY);
 
 const getInitialReservationData = (): ReservationData => ({
   car: null,
+  bike: null,
+  vehicleType: 'car',
   agency: null,
   rentalType: 'pickup',
   sameReturnLocation: true,

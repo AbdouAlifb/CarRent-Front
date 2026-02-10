@@ -5,8 +5,6 @@ import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 // import { useDispatch, useSelector } from "react-redux";
 // import { set_is_mobile_sidebar } from "../../core/data/redux/action";
 import { useAuth } from "../../core/context/AuthContext";
-import axios from "axios";
-import BASE_URL from "../../config";
 import { useLanguage } from "../../core/context/LanguageContext";
 
 const Header2 = () => {
@@ -41,19 +39,6 @@ const Header2 = () => {
 
   // const [categories, setCategories] = useState([]);
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  const fetchCategories = async () => {
-    try {
-      const response = await axios.get(`${BASE_URL}/api/categories`);
-      console.log("Categories response:", response.data);
-      setCategories(response.data);
-    } catch (error) {
-      console.error("Error fetching categories!", error);
-    }
-  };
 
   return (
     <>

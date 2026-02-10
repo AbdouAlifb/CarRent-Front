@@ -14,7 +14,7 @@ import BlogGrid from "../blog/bloggrid";
 import BlogDetails from "../blog/blogdetails";
 import BookingCheckout from "../booking/booking-checkout";
 import Booking from "../booking/booking";
-import ListingDetails from "../listings/listingDetails";
+import ListingDetailsRouter from "../listings/ListingDetailsRouter";
 import Testimonials from "../pages/testimonial/testimonials";
 import TermsCondition from "../pages/termscondition/termscondition";
 import Maintenance from "../pages/maintenance/maintenance";
@@ -117,11 +117,8 @@ export const listingroutes = [
     element: <ListingGrid />,
   },
   {
- 
     path: `${all_routes.listingDetails}/:id`,
-
-
-    element: <ListingDetails />,
+    element: <ListingDetailsRouter />,
   },
   {
     path: routes.listingMap,

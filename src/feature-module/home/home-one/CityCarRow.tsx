@@ -20,11 +20,11 @@ interface Car {
   name?: string;
   discount?: boolean;
   deposit?: number;
-  discountMeta?: { 
-    pct: number; 
-    type?: string; 
-    fromDays?: number; 
-    basePricePerDay?: number 
+  discountMeta?: {
+    pct: number;
+    type?: string;
+    fromDays?: number;
+    basePricePerDay?: number
   };
   deliveryEnabled?: boolean;
   freeDelivery?: boolean;
@@ -33,9 +33,23 @@ interface Car {
   agencyMinDays?: number;
 }
 
+interface Bike {
+  _id: string;
+  brand: string;
+  model?: string;
+  engineCC: number;
+  pricePerDay: number;
+  images: string[];
+  city: string;
+  bikeType?: string;
+}
+
+type Vehicle = Car | Bike;
+
 interface CityCarRowProps {
   city: string;
   cars: Car[];
+  bikes?: Bike[];
   wishlist: string[];
   onWishlistClick: (carId: string) => void;
 }
@@ -43,13 +57,17 @@ interface CityCarRowProps {
 const CityCarRow: React.FC<CityCarRowProps> = ({
   city,
   cars,
+  bikes = [],
   wishlist,
   onWishlistClick,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
-    const { translations } = useLanguage();
+  const { translations } = useLanguage();
+
+  // Combine cars and bikes for display
+  const allVehicles = [...cars, ...bikes];
 
   const checkScrollPosition = () => {
     if (!scrollRef.current) return;
@@ -76,9 +94,9 @@ const CityCarRow: React.FC<CityCarRowProps> = ({
         window.removeEventListener("resize", checkScrollPosition);
       };
     }
-  }, [cars]);
+  }, [allVehicles]);
 
-  if (!cars || cars.length === 0) {
+  if (!allVehicles || allVehicles.length === 0) {
     return null;
   }
 
@@ -126,7 +144,7 @@ return (
 
         <div className="city-cars-scroll" ref={scrollRef}>
           <CarCards
-            cars={cars}
+            cars={allVehicles as any}
             wishlist={wishlist}
             onWishlistClick={onWishlistClick}
           />
