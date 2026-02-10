@@ -44,7 +44,7 @@ interface Bike {
   bikeType?: string;
 }
 
-type Vehicle = Car | Bike;
+
 
 interface CityCarRowProps {
   city: string;
