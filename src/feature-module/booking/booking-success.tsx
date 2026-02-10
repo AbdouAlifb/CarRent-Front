@@ -219,12 +219,18 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                   
                   <div className="car-info">
                     <div className="car-name">
-                      <strong>{reservationData.car.brand} {reservationData.car.subBrand}</strong>
+                      <strong>{typeof reservationData.car.brand === 'object' ? reservationData.car.brand?.name : reservationData.car.brand} {typeof reservationData.car.subBrand === 'object' ? reservationData.car.subBrand?.name : reservationData.car.subBrand}</strong>
                       <div className="car-model">{reservationData.car.category}</div>
                     </div>
                     
                     <div className="car-image-container">
-                      {reservationData.car.images && reservationData.car.images.length > 0 ? (
+                      {typeof reservationData.car.subBrand === 'object' && reservationData.car.subBrand?.images && reservationData.car.subBrand.images.length > 0 ? (
+                        <ImageWithBasePath
+                          src={`${BASE_URL}/api${reservationData.car.subBrand.images[0]}`}
+                          alt={reservationData.car.name}
+                          className="car-image"
+                        />
+                      ) : reservationData.car.images && reservationData.car.images.length > 0 ? (
                         <ImageWithBasePath
                           src={`${BASE_URL}/api${reservationData.car.images[0]}`}
                           alt={reservationData.car.name}
@@ -236,38 +242,18 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                     </div>
 
                     <div className="car-features">
-                       {reservationData.car.images && reservationData.car.images.length > 0 ? (
-                        <>
                       <div className="feature-item">
                         <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
-                        <span>{reservationData.car.fuelType}</span>
+                        <span>{reservationData.car.fuelType || "Petrol"}</span>
                       </div>
                       <div className="feature-item">
                         <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
-                        <span>{reservationData.car.transmission}</span>
+                        <span>{reservationData.car.transmission || "Automatic"}</span>
                       </div>
                       <div className="feature-item">
                         <i className="bx bx-user"></i>
-                        <span>{reservationData.car.seats} {translations.bookingSuccess.Seats}</span>
+                        <span>{reservationData.car.seats || 4} {translations.bookingSuccess.Seats}</span>
                       </div>
-                      </>
-                      ) : (
-                        <>
-                      <div className="feature-item">
-                        <i className="bx bx-gas-pump"></i>
-                        <span>Petrol</span>
-                      </div>
-                      <div className="feature-item">
-                        <i className="bx bx-cog"></i>
-                        <span>Automatic</span>
-                      </div>
-                      <div className="feature-item">
-                        <i className="bx bx-user"></i>
-                        <span>4 Seats</span>
-                      </div>
-                      </>
-                        
-                       )}
                     </div>
 
                     {/* <div className="car-benefits">

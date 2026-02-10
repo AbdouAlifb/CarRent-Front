@@ -20,6 +20,9 @@ const BookingCheckout = () => {
   const { carId } = useParams();
   const context = useContext(ReservationContext);
   const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const vehicleType = (searchParams.get('type') as 'car' | 'bike') || 'car';
+
  const {
    startDate,
    returnDate,
@@ -31,6 +34,7 @@ const BookingCheckout = () => {
   const [tempSelectedDates, setTempSelectedDates] = useState([null, null]);
   const dateRangeRef = useRef(null);
   console.log("date stored comming ", startDate, returnDate);
+  console.log("Vehicle Type:", vehicleType);
 
   if (!context) {
     throw new Error(
@@ -40,35 +44,43 @@ const BookingCheckout = () => {
 
   const { reservationData, setReservationData, resetReservationData } = context;
 
-  // Reset and fetch new car data when carId changes
+  // Reset and fetch new vehicle data when carId or vehicleType changes
   useEffect(() => {
-    if (carId && (!reservationData.car || reservationData.car._id !== carId)) {
-      if (reservationData.car && reservationData.car._id !== carId) {
+    const currentVehicle = vehicleType === 'bike' ? reservationData.bike : reservationData.car;
+
+    if (carId && (!currentVehicle || currentVehicle._id !== carId)) {
+      if (currentVehicle && currentVehicle._id !== carId) {
         resetReservationData();
       }
 
-      const fetchCarDetails = async () => {
+      const fetchVehicleDetails = async () => {
         try {
-          const response = await axios.get(
-            `${BASE_URL}/api/client/cars/${carId}`
-          );
+          const endpoint = vehicleType === 'bike'
+            ? `/api/client/bikes/${carId}`
+            : `/api/client/cars/${carId}`;
+
+          const response = await axios.get(`${BASE_URL}${endpoint}`);
 
           setReservationData((prevData) => ({
             ...prevData,
-            car: response.data,
+            ...(vehicleType === 'bike'
+              ? { bike: response.data, vehicleType: 'bike' }
+              : { car: response.data, vehicleType: 'car' }
+            ),
           }));
 
           if (response.data.agencyId) {
             fetchAgencyDetails(response.data.agencyId);
           }
         } catch (error) {
-          console.error("Failed to fetch car details:", error);
+          console.error(`Failed to fetch ${vehicleType} details:`, error);
+          toast.error(`Failed to load ${vehicleType} details`);
         }
       };
 
-      fetchCarDetails();
+      fetchVehicleDetails();
     }
-  }, [carId, reservationData.car, setReservationData, resetReservationData]);
+  }, [carId, vehicleType, reservationData.car, reservationData.bike, setReservationData, resetReservationData]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -453,7 +465,17 @@ useEffect(() => {
                         <div className="booking-sidebar-body">
                           <div className="booking-car-detail">
                             <span className="car-img">
-                              {reservationData.car.images &&
+                              {typeof reservationData.car.subBrand === 'object' && reservationData.car.subBrand?.images && reservationData.car.subBrand.images.length > 0 ? (
+                                <Link
+                                  to={`${routes.listingDetails}/${reservationData.car._id}`}
+                                >
+                                  <img
+                                    src={`${BASE_URL}/api${reservationData.car.subBrand.images[0]}`}
+                                    className="img-fluid"
+                                    alt={reservationData.car.name}
+                                  />
+                                </Link>
+                              ) : reservationData.car.images &&
                               reservationData.car.images.length > 0 ? (
                                 <Link
                                   to={`${routes.listingDetails}/${reservationData.car._id}`}
@@ -469,7 +491,7 @@ useEffect(() => {
                               )}
                             </span>
                             <div className="care-more-info">
-                              <h5>{reservationData.car.brand} {reservationData.car.subBrand} {reservationData.car.registrationYear}</h5>
+                              <h5>{typeof reservationData.car.brand === 'object' ? reservationData.car.brand?.name : reservationData.car.brand} {typeof reservationData.car.subBrand === 'object' ? reservationData.car.subBrand?.name : reservationData.car.subBrand} {reservationData.car.registrationYear}</h5>
                               <p>{reservationData.car.city}</p>
                               <Link
                                 to={`${routes.listingDetails}/${reservationData.car._id}`}

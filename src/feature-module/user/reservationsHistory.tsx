@@ -12,15 +12,16 @@ import RatingModal from "../common/RatingModal";
 interface Car {
   _id: string;
   name: string;
-  brand?: string;
-  subBrand?: string;
+  brand?: string | { _id?: string; name?: string };
+  subBrand?: string | { _id?: string; name?: string };
   images?: string[];
   city: string;
 }
 
 interface Reservation {
   _id: string;
-  car: Car;
+  car?: Car;
+  bike?: Car; // Bike uses same interface structure
   startDate: string;
   returnDate: string;
   totalPrice: number;
@@ -301,7 +302,7 @@ const fetchReservations = async (): Promise<void> => {
         ) : (
           <div className="reservations-grid">
             {reservations.map((reservation) => {
-              const car = reservation.car;
+              const car = reservation.car || reservation.bike;
               const days = calculateDays(
                 reservation.startDate,
                 reservation.returnDate
@@ -313,7 +314,7 @@ const fetchReservations = async (): Promise<void> => {
                   <div className="card-image-wrap">
                     <img
                       src={getCarImage(car)}
-                      alt={car?.name || "Car"}
+                      alt={car?.name || "Vehicle"}
                       className="car-image"
                     />
                     <div
@@ -325,10 +326,10 @@ const fetchReservations = async (): Promise<void> => {
 
                   <div className="card-body">
                     <h3 className="car-name">
-                      {car?.brand || "Unknown"} {car?.subBrand || ""}
+                      {typeof car?.brand === 'object' ? car?.brand?.name : (car?.brand || "Unknown")} {typeof car?.subBrand === 'object' ? car?.subBrand?.name : (car?.subBrand || "")}
                     </h3>
                     <p className="car-model">
-                      {car?.name || "Car Model"} - {car?.city}
+                      {car?.name || "Vehicle Model"} - {car?.city}
                     </p>
 
                     <div className="info-row">

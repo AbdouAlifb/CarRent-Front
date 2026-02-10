@@ -561,7 +561,18 @@ if (
     clientId = ""
   ) => {
     const fd = new FormData();
-    fd.append("car", data.car._id);
+
+    // Support both car and bike reservations
+    if (data.vehicleType === 'bike' && data.bike) {
+      fd.append("bike", data.bike._id);
+      fd.append("vehicleType", "bike");
+    } else if (data.car) {
+      fd.append("car", data.car._id);
+      fd.append("vehicleType", "car");
+    } else {
+      throw new Error("No vehicle selected for reservation");
+    }
+
     fd.append("client", clientId);
     fd.append("rentalType", data.rentalType);
     fd.append("sameReturnLocation", String(data.sameReturnLocation));
@@ -581,7 +592,8 @@ fd.append("returnDate", formatDateLocal(data.returnDate));
       60
         ? 1
         : 0;
-    const perDay = Number(data.car.pricePerDay) || 0;
+    const vehicle = data.vehicleType === 'bike' ? data.bike : data.car;
+    const perDay = Number(vehicle?.pricePerDay) || 0;
     // const delivery =
     //   data.rentalType === "delivery" && deliveryFee ? Number(deliveryFee) : 0;
    const finalPrice = data.totalPrice || 0;
@@ -736,8 +748,12 @@ value: Number(finalPrice) * 0.10,
                         {/* name & city */}
                         <div>
                           <h4 style={{ margin: 0 }}>
-                            {reservationData.car.brand}{" "}
-                            {reservationData.car.subBrand}{" "}
+                            {typeof reservationData.car.brand === 'object' && reservationData.car.brand?.name
+                              ? reservationData.car.brand.name
+                              : reservationData.car.brand}{" "}
+                            {typeof reservationData.car.subBrand === 'object' && reservationData.car.subBrand?.name
+                              ? reservationData.car.subBrand.name
+                              : reservationData.car.subBrand}{" "}
                             {reservationData.car.registrationYear}
                           </h4>
                           <p
@@ -763,7 +779,26 @@ value: Number(finalPrice) * 0.10,
                             position: "relative",
                           }}
                         >
-                          {reservationData.car.images?.length ? (
+                          {typeof reservationData.car.subBrand === 'object' && reservationData.car.subBrand?.images?.length ? (
+                            <Link
+                              to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
+                              style={{
+                                display: "block",
+                                position: "absolute",
+                                inset: 0,
+                              }}
+                            >
+                              <img
+                                src={`${BASE_URL}/api${reservationData.car.subBrand.images[0]}`}
+                                alt={reservationData.car.name}
+                                style={{
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "cover",
+                                }}
+                              />
+                            </Link>
+                          ) : reservationData.car.images?.length ? (
                             <Link
                               to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
                               style={{
@@ -800,7 +835,7 @@ value: Number(finalPrice) * 0.10,
                           )}
                         </span>
 
-                        {/* green “View Car Details” button */}
+                        {/* green "View Car Details" button */}
                         <Link
                           to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
                           className="btn"

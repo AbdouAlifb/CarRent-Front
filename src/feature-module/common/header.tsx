@@ -74,19 +74,6 @@ const handleLogout = () => {
     };
    loadPartnerStatus();
  }, [isAuthenticated, client]);
-  useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  const fetchCategories = async () => {
-    try {
-      const response = await axios.get(`${BASE_URL}/api/categories`);
-      console.log('Categories response:', response.data);
-      setCategories(response.data);
-    } catch (error) {
-      console.error("Error fetching categories!", error);
-    }
-  };
 
   return (
     <>
