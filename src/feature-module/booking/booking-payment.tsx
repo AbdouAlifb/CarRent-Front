@@ -147,7 +147,17 @@ const BookingPayment = () => {
                     <div className="booking-sidebar-body">
                       <div className="booking-car-detail">
                         <span className="car-img">
-                          {reservationData.car.images &&
+                          {typeof reservationData.car.subBrand === 'object' && reservationData.car.subBrand?.images && reservationData.car.subBrand.images.length > 0 ? (
+                            <Link
+                              to={`${routes.listingDetails}/${reservationData.car._id}`}
+                            >
+                              <img
+                                src={`${BASE_URL}/api${reservationData.car.subBrand.images[0]}`}
+                                className="img-fluid"
+                                alt={reservationData.car.name}
+                              />
+                            </Link>
+                          ) : reservationData.car.images &&
                           reservationData.car.images.length > 0 ? (
                             <Link
                               to={`${routes.listingDetails}/${reservationData.car._id}`}
@@ -163,7 +173,7 @@ const BookingPayment = () => {
                           )}
                         </span>
                         <div className="care-more-info">
-                          <h5>{reservationData.car.brand} {reservationData.car.subBrand} {reservationData.car.registrationYear}</h5>
+                          <h5>{typeof reservationData.car.brand === 'object' ? reservationData.car.brand?.name : reservationData.car.brand} {typeof reservationData.car.subBrand === 'object' ? reservationData.car.subBrand?.name : reservationData.car.subBrand} {reservationData.car.registrationYear}</h5>
                           <p>{reservationData.car.location}</p>
                           <Link
                             to={`${routes.listingDetails}/${reservationData.car._id}`}

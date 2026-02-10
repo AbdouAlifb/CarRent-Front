@@ -41,6 +41,24 @@ interface Car {
   registrationYear?: number;
   agencyId?: string;
   deposit?: number;
+  vehicleType?: 'car';
+}
+
+interface Bike {
+  _id: string;
+  brand: string;
+  model?: string;
+  engineCC: number;
+  permitRequired: string;
+  fuelType: string;
+  pricePerDay: number;
+  pricePerDayDiscounted?: number;
+  images: string[];
+  city: string;
+  bikeType?: string;
+  agencyId?: string;
+  deposit?: number;
+  vehicleType: 'bike';
 }
 
 interface CityWithCars {
@@ -59,6 +77,7 @@ const HomeOne = () => {
   const navigate = useNavigate(); // For programmatic navigation
 
   const [citiesWithCars, setCitiesWithCars] = useState<CityWithCars[]>([]);
+  const [bikes, setBikes] = useState<Bike[]>([]);
   const [wishlistCars, setWishlistCars] = useState([]);
 
   const [wishlist, setWishlist] = useState([]);
@@ -285,10 +304,12 @@ useEffect(() => {
         signal: ac.signal,
       }
     ),
+    axios.get(`${BASE_URL}/api/client/bikes`, { signal: ac.signal }),
     axios.get(`${BASE_URL}/api/categories`, { signal: ac.signal }),
   ])
-    .then(([carsRes, catRes]) => {
+    .then(([carsRes, bikesRes, catRes]) => {
       setCitiesWithCars(carsRes.data?.citiesWithCars ?? []);
+      setBikes(bikesRes.data?.bikes ?? []);
       setCategories(catRes.data ?? []);
     })
     .catch((err) => {
@@ -301,25 +322,8 @@ useEffect(() => {
     });
 
   return () => ac.abort();
-}, []); // Remove sortBy/order dependencies 
+}, []); // Remove sortBy/order dependencies
 
-  // Handler for "Rent Now" button
-  const handleRentNow = (carId) => {
-    console.log("Car ID for future use:", carId); // Placeholder for future logic
-
-    if (isAuthenticated) {
-      navigate(`/pages/booking-checkout/${carId}`);
-      // Example of passing carId in state
-    } else {
-      // Redirect to /authentication/login if not authenticated
-      navigate("/authentication/login", {
-        state: { from: `/pages/booking-checkout/${carId}` },
-      });
-    }
-  };
-
-
-  
   useEffect(() => {
     if (isAuthenticated) {
       const fetchWishlistCars = async () => {
@@ -593,16 +597,21 @@ const handleMarketingDismiss = () => {
             <CarCardsSkeleton count={10} />
           ) : (
             <>
-              {citiesWithCars.map((cityData) => (
-                <CityCarRow
-                  key={cityData._id}
-                  city={cityData._id}
-                  cars={cityData.cars}
-                  wishlist={wishlist}
-                  onRentNow={handleRentNow}
-                  onWishlistClick={handleWishlistClick}
-                />
-              ))}
+              {citiesWithCars.map((cityData) => {
+                // Get bikes for this city
+                const bikesForCity = bikes.filter(b => b.city === cityData._id);
+
+                return (
+                  <CityCarRow
+                    key={cityData._id}
+                    city={cityData._id}
+                    cars={cityData.cars}
+                    bikes={bikesForCity}
+                    wishlist={wishlist}
+                    onWishlistClick={handleWishlistClick}
+                  />
+                );
+              })}
             </>
           )}
 

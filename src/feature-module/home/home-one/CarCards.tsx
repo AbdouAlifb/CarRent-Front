@@ -1,10 +1,8 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
-import { all_routes } from "../../router/all_routes";
-import ImageWithBasePath from "../../../core/data/img/ImageWithBasePath";
-import BASE_URL from "../../../config";
-import "../../../style/scss/components/CarCards.scss";
 import { useLanguage } from "../../../core/context/LanguageContext";
+import CarCard from "./CarCard";
+import MotoCard from "./MotoCard";
+import "../../../style/scss/components/CarCards.scss";
 
 // const OPEN_SEARCH_EVENT = "cardnd:open-search";
 interface Car {
@@ -33,7 +31,6 @@ interface Car {
 interface CarCardsProps {
   cars: Car[];
   wishlist: string[];
-  // onRentNow: (carId: string) => void;
   onWishlistClick: (carId: string) => void;
 }
 export const CarCardsSkeleton: React.FC<{ count?: number }> = ({ count = 8 }) => {
@@ -69,15 +66,11 @@ export const CarCardsSkeleton: React.FC<{ count?: number }> = ({ count = 8 }) =>
 const CarCards: React.FC<CarCardsProps> = ({
   cars,
   wishlist,
-  // onRentNow,
   onWishlistClick,
 }) => {
     const { translations } = useLanguage();
-    const fmtMAD = (n: number) =>
-      Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
     // How many "best deal" tags to show
     const TOP_BEST = 10;
-    const SHOW_DISCOUNT_BANNER = true; 
     const SHOW_BEST_BANNER = false; 
     // Effective per-day price (use discounted if present)
     const unitPrice = (c: Car) =>
@@ -92,9 +85,6 @@ const CarCards: React.FC<CarCardsProps> = ({
       });
       return new Set(sorted.slice(0, Math.min(TOP_BEST, sorted.length)).map((x) => x._id));
     }, [cars]);
-
-    const routes = all_routes;
-    const { search } = useLocation();
 
   if (!cars || cars.length === 0) {
     return (
@@ -113,163 +103,33 @@ const CarCards: React.FC<CarCardsProps> = ({
     <section className="car-cards-section">
       <div className="container">
         <div className="car-cards-grid">
-    {cars.map((car) => {
-  const hasDiscount = !!car.discountMeta?.pct && car.pricePerDayDiscounted != null;
-  const isBestDeal = SHOW_BEST_BANNER && !hasDiscount && bestDealIds.has(car._id);
-  const hasBanner = (SHOW_DISCOUNT_BANNER && hasDiscount) || isBestDeal;
+          {cars.map((car: any) => {
+            // Detect if this is a bike or car
+            const isBike = car.vehicleType === 'bike' || car.engineCC !== undefined;
+            const isBestDeal = SHOW_BEST_BANNER && bestDealIds.has(car._id);
 
-  return (
-    <div key={car._id} className="card-item">
-      <div className={`card ${hasBanner ? "has-deal" : ""}`}>
-        {hasBanner && (
-          <div className={`card__deal-banner ${hasDiscount ? "is-discount" : "is-best"}`}>
-            <span>
-              {hasDiscount
-                ? `${car.discountMeta?.fromDays || 7}+ ${translations.home.CarCard.dealLabel}`
-                : translations.home.CarCard.bestDeal}
-            </span>
-          </div>
-        )}
-
-        <div className="card__header">
-          <div className="card__brand-info">
-            <h3 className="card__brand">{car.brand}</h3>
-            <p className="card__category">{car.subBrand} {car.registrationYear}</p>
-          </div>
-          <button
-            className={`card__wishlist-btn ${wishlist.includes(car._id) ? "selected" : ""}`}
-            onClick={() => onWishlistClick(car._id)}
-            title={wishlist.includes(car._id) ? "Remove from wishlist" : "Add to wishlist"}
-            aria-label="wishlist"
-          >
-            <i className={`fas fa-heart ${wishlist.includes(car._id) ? "filled" : ""}`} />
-          </button>
-        </div>
-
-        <div className="card__image-container">
-          <Link to={`${routes.listingDetails}/${car._id}${search}`}>
-            <ImageWithBasePath
-              src={
-                car.images && car.images.length > 0
-                  ? `${BASE_URL}/api${car.images[0]}`
-                  : "assets/img/cars/voiture_3.jpg"
-              }
-              className="carimage"
-              alt={car.name}
-              loading="lazy"
-              decoding="async"
-              width={384} 
-              height={256} 
-              fetchpriority="low"
-            />
-          </Link>
-        </div>
-
-        <div className="card__pricing-v2">
-          {car.pricePerDayDiscounted ? (
-            <div className="price-panel">
-              <div className="card__pricing-v2 compact">
-                <div className="price-inline">
-                  <span className="price-new">
-                    {fmtMAD(car.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
-                  </span>
-                  {car.discountMeta?.pct ? (
-                    <>
-                      <span className="price-old">{fmtMAD(car.discountMeta.basePricePerDay ?? car.pricePerDay)}</span>
-                      <span className="pct">-{car.discountMeta.pct}%</span>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="price-row-flat">
-              <span className="price-new">{fmtMAD(car.pricePerDay)}</span>
-              <span className="price-currency">MAD</span>
-              <span className="price-period">/{translations.home.CarCard.day}</span>
-            </div>
-          )}
-        </div>
-
-        {/* <p style={{ fontSize: '0.80rem', marginLeft: "3px" }}>
-          {translations.home.CarCard.Deposit} : {car.deposit} Mad
-        </p> */}
-
-        <div className="card__specs">
-          <div className="card__spec">
-            <i className="bx bx-user"></i>
-            <span>{car.seats}</span>
-          </div>
-          <div className="card__spec">
-            <img src="/assets/img/icons/car-parts-01.svg" alt="Transmission" />
-            <span>{car.transmission === "Manual" ? "M" : "A"}</span>
-          </div>
-          <div className="card__spec">
-            <img src="/assets/img/icons/car-parts-03.svg" alt="Fuel" />
-            <span>
-              {car.fuelType === "Gasoline" ? "P" :
-               car.fuelType === "Diesel"   ? "D" :
-               car.fuelType === "Hybrid"   ? "H" : "E"}
-            </span>
-          </div>
-        </div>
-
-            <div className={`delivery-row`}>
-                <span>
-                  {car.city}
-                </span>
-              </div>
-
-        {/* REMOVED: old in-card delivery-badge */}
-      </div>
-
-      {/* NEW: delivery status UNDER the card */}
-            {/* {(car.freeDelivery || car.deliveryEnabled) && (
-              <div className={`delivery-row ${car.freeDelivery ? "is-free" : "is-available"}`}>
-                <i className="bx bx-package" aria-hidden="true" />
-                <span>
-                  {car.freeDelivery
-                    ? (translations.home.CarCard.freeDelivery || " Free Delivery")
-                    : (translations.home.CarCard.deliveryAvailable || " Delivery available")}
-                </span>
-              </div>
-            )} */}
-
-          <div className={`minDay-row`}>
-            {/* <span>
-              {(() => {
-                const minDays = (car as any).agencyMinDays ?? 1;
-                const unitPrice = car.pricePerDayDiscounted ?? car.pricePerDay;
-                const totalForMin = unitPrice * minDays;
-
-                return `MAD${fmtMAD(totalForMin)} ${translations.home.CarCard.for || "for"} ${minDays} ${
-                  minDays === 1 
-                    ? translations.home.CarCard.day 
-                    : translations.home.CarCard.day+"s" || "days"
-                }`;
-              })()}
-            </span> */}
-                <span style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '4px',
-                  marginLeft: '8px',
-                  fontSize: '12px'
-                }}>
-                  <i className="fas fa-star" style={{ color: '#666', fontSize: '8px' }} />
-                  <span style={{ fontWeight: 600, color: '#666' }}>
-                    {car.averageRating && car.totalReviews > 0 ? car.averageRating.toFixed(1) : '5.0'}
-                  </span>
-                  {/* <span style={{ color: '#666', fontSize: '11px' }}>
-                    ({car.totalReviews || 0})
-                  </span> */}
-                </span>
-          </div>
-            
-          </div>
-        );
-      })}
-
+            // Render the appropriate card component
+            if (isBike) {
+              return (
+                <MotoCard
+                  key={car._id}
+                  moto={car}
+                  isWishlisted={wishlist.includes(car._id)}
+                  onWishlistClick={() => onWishlistClick(car._id)}
+                />
+              );
+            } else {
+              return (
+                <CarCard
+                  key={car._id}
+                  car={car}
+                  isWishlisted={wishlist.includes(car._id)}
+                  onWishlistClick={() => onWishlistClick(car._id)}
+                  isBestDeal={isBestDeal}
+                />
+              );
+            }
+          })}
         </div>
       </div>
 <style>{`

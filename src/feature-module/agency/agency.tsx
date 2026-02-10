@@ -231,7 +231,7 @@ const Agency = () => {
                   <ul>
                     {cars.map((car) => (
                       <li key={car._id}>
-                        {car.brand} {car.subBrand} - {car.name}
+                        {typeof car.brand === 'object' ? car.brand?.name : car.brand} {typeof car.subBrand === 'object' ? car.subBrand?.name : car.subBrand} - {car.name}
                       </li>
                     ))}
                   </ul>
