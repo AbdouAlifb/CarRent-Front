@@ -304,12 +304,12 @@ useEffect(() => {
         signal: ac.signal,
       }
     ),
-    axios.get(`${BASE_URL}/api/client/bikes`, { signal: ac.signal }),
+    axios.get(`${BASE_URL}/api/client/bikes`, { signal: ac.signal }).catch(() => null),
     axios.get(`${BASE_URL}/api/categories`, { signal: ac.signal }),
   ])
     .then(([carsRes, bikesRes, catRes]) => {
       setCitiesWithCars(carsRes.data?.citiesWithCars ?? []);
-      setBikes(bikesRes.data?.bikes ?? []);
+      setBikes(bikesRes?.data?.bikes ?? []);
       setCategories(catRes.data ?? []);
     })
     .catch((err) => {
