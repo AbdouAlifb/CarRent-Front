@@ -7,6 +7,7 @@ import axiosInstance from "../../core/services/axiosInstance";
 import "../../style/scss/pages/reservations-history.scss";
 import { useLanguage } from "../../core/context/LanguageContext";
 import RatingModal from "../common/RatingModal";
+import ExtendReservationModal from "./ExtendReservationModal";
 
 // Type definitions
 interface Car {
@@ -16,6 +17,23 @@ interface Car {
   subBrand?: string | { _id?: string; name?: string };
   images?: string[];
   city: string;
+}
+
+interface ExtensionRequest {
+  originalReturnDate: string;
+  originalReturnTime: string;
+  requestedReturnDate: string;
+  requestedReturnTime: string;
+  status: "pending" | "accepted" | "rejected";
+  originalTotalPrice: number;
+  requestedTotalPrice: number;
+  priceDifference: number;
+  requestedAt: string;
+  clientReason?: string;
+  rejectionReason?: string;
+  reviewedAt?: string;
+  adminModifiedReturnDate?: string;
+  adminModifiedReturnTime?: string;
 }
 
 interface Reservation {
@@ -28,6 +46,8 @@ interface Reservation {
   paymentMethod: "online_payment" | "cash_on_delivery";
   status: "pending" | "confirmed" | "completed" | "cancelled" | "declined";
   hasRating?: boolean;
+  extensionRequested?: boolean;
+  extensionRequest?: ExtensionRequest;
   userRating?: {
     _id: string;
     service: number;
@@ -56,6 +76,10 @@ const ReservationsHistory: React.FC = () => {
 
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [selectedReservationForRating, setSelectedReservationForRating] =
+    useState<Reservation | null>(null);
+
+  const [showExtendModal, setShowExtendModal] = useState(false);
+  const [selectedReservationForExtend, setSelectedReservationForExtend] =
     useState<Reservation | null>(null);
 
   // Redirect if not authenticated
@@ -244,6 +268,18 @@ const fetchReservations = async (): Promise<void> => {
   };
 
   const handleRatingSubmitted = () => {
+    fetchReservations();
+  };
+
+  const handleOpenExtendModal = (reservation: Reservation) => {
+    // Allow extension for both PENDING and CONFIRMED reservations
+    if (['pending', 'confirmed'].includes(reservation.status) && !reservation.extensionRequested) {
+      setSelectedReservationForExtend(reservation);
+      setShowExtendModal(true);
+    }
+  };
+
+  const handleExtensionSuccess = () => {
     fetchReservations();
   };
 
@@ -451,6 +487,48 @@ const fetchReservations = async (): Promise<void> => {
                           "Write a Review"}
                       </button>
                     )}
+
+                    {['pending', 'confirmed'].includes(reservation.status) && !reservation.extensionRequested && (
+                      <button
+                        onClick={() => handleOpenExtendModal(reservation)}
+                        className="btn-extend"
+                        style={{
+                          marginTop: 12,
+                          width: "100%",
+                          padding: "10px",
+                          background: "#065A2B",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "8px",
+                          fontSize: "14px",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Extend Reservation
+                      </button>
+                    )}
+
+                    {reservation.extensionRequested && reservation.extensionRequest?.status === 'pending' && (
+                      <button
+                        disabled
+                        className="btn-extend-pending"
+                        style={{
+                          marginTop: 12,
+                          width: "100%",
+                          padding: "10px",
+                          background: "#fbbf24",
+                          color: "#78350f",
+                          border: "none",
+                          borderRadius: "8px",
+                          fontSize: "14px",
+                          fontWeight: 600,
+                          cursor: "default",
+                        }}
+                      >
+                        Extension Pending
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -470,6 +548,18 @@ const fetchReservations = async (): Promise<void> => {
           reservation={selectedReservationForRating}
           existingRating={selectedReservationForRating.userRating}
           onRatingSubmitted={handleRatingSubmitted}
+        />
+      )}
+
+      {selectedReservationForExtend && (
+        <ExtendReservationModal
+          show={showExtendModal}
+          onClose={() => {
+            setShowExtendModal(false);
+            setSelectedReservationForExtend(null);
+          }}
+          reservation={selectedReservationForExtend}
+          onSuccess={handleExtensionSuccess}
         />
       )}
     </>
