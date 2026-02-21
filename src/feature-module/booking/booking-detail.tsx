@@ -467,7 +467,7 @@ if (
   if (paymentType === "cash") {
     try {
       setIsSubmitting(true);
-      await createReservation(payload, client?.clientId || "");
+      await createReservation(payload, (client as any)?.clientId || (client as any)?._id || (client as any)?.id || "");
       setTimeout(() => {
         navigate(routes.bookingSuccess);
       }, 900);
@@ -626,11 +626,13 @@ fd.append("totalPrice", String(finalPrice.toFixed(2)));
       (crypto as any)?.randomUUID?.() || Math.random().toString(36).slice(2);
     const fbp = readCookie("_fbp") || "";
     const fbc = readCookie("_fbc") || "";
+    const jwtToken = localStorage.getItem("jwt_token");
     const resp = await axios.post(`${BASE_URL}/api/reservations`, fd, {
       headers: {
         "X-Meta-Event-Id": purchaseEventId,
         "X-Meta-FBP": fbp,
         "X-Meta-FBC": fbc,
+        ...(jwtToken ? { Authorization: `Bearer ${jwtToken}` } : {}),
       },
     });
 

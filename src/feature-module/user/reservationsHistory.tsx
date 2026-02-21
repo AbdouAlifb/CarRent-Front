@@ -107,11 +107,11 @@ const fetchReservations = async (): Promise<void> => {
     setLoading(true);
     setError(null);
 
-    const clientIdentifier = client?.clientId;
-
-    if (!clientIdentifier) {
-      throw new Error("Client ID not found");
-    }
+    // Support both email/password login (clientId) and Google login (_id / id)
+    const clientIdentifier =
+      (client as any)?.clientId ||
+      (client as any)?._id ||
+      (client as any)?.id;
 
     // Ensure token is included else go to login page
     const token = localStorage.getItem("jwt_token");

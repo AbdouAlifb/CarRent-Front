@@ -67,7 +67,9 @@
     "messages": "Messages",
     "logout": "Se déconnecter",
     "profile": "Profil",
-    "myReservations": "Mes Réservations"
+    "myReservations": "Mes Réservations",
+    "activities": "Activités",
+    "comingSoon": "Bientôt"
   },
   "terms": {
     "pageTitle": "Conditions Générales d’Utilisation",
