@@ -15,32 +15,17 @@ const ListingDetailsRouter: React.FC = () => {
     const fetchVehicleType = async () => {
       try {
         // Try to fetch as car first
-        const carResponse = await axiosInstance.get(
-          `${BASE_URL}/api/client/cars/${id}`
-        );
-
-        if (carResponse.data && carResponse.data.data) {
-          // Check if it's actually a bike (has engineCC field)
-          if (carResponse.data.data.engineCC !== undefined) {
-            setVehicleType("bike");
-          } else {
-            setVehicleType("car");
-          }
-        }
-      } catch (carError) {
+        await axiosInstance.get(`${BASE_URL}/api/client/cars/${id}`);
+        setVehicleType("car");
+      } catch {
         try {
-          // If car fetch fails, try to fetch as bike
-          const bikeResponse = await axiosInstance.get(
-            `${BASE_URL}/api/client/bikes/${id}`
-          );
-
-          if (bikeResponse.data && bikeResponse.data.data) {
-            setVehicleType("bike");
-          }
+          // Car not found — try as bike
+          await axiosInstance.get(`${BASE_URL}/api/client/bikes/${id}`);
+          setVehicleType("bike");
         } catch (bikeError) {
-          console.error("Error fetching vehicle:", bikeError);
+          console.error("Vehicle not found:", bikeError);
           setError("Vehicle not found");
-          setVehicleType("car"); // Default to car if both fail
+          setVehicleType("car");
         }
       } finally {
         setLoading(false);

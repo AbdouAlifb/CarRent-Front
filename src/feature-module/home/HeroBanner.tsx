@@ -17,7 +17,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
   return (
     <div className="hero-banner-section">
             <ImageWithBasePath
-                src="assets/banner/banner-hero-3.jpeg"
+                src="assets/banner/banner-hero-3.png"
                 className="hero-banner-image" 
                 alt="banner"
               />

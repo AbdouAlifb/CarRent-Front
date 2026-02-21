@@ -8,6 +8,7 @@ import BASE_URL from '../../config';
 import { useLanguage } from "../../core/context/LanguageContext";
 import SearchNav from "./searchNav";
 import AppBanner from "./AppBanner";
+import ActivitiesTeaser from "./ActivitiesTeaser";
 
 const Header = () => {
   const routes = all_routes;
@@ -105,6 +106,17 @@ const handleLogout = () => {
 
             </div>
 
+
+            {/* Activities icon — absolutely centred in the navbar row, desktop only */}
+            <div style={{
+              position: 'absolute',
+              left: '50%',
+              top: '50%',
+              transform: 'translate(-50%, -50%)',
+              pointerEvents: 'none',
+            }}>
+              <ActivitiesTeaser />
+            </div>
 
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
 
@@ -312,6 +324,11 @@ const handleLogout = () => {
           </nav>
         </div>
         </div>
+        {/* Activities icon — strip before search bar, mobile only */}
+        <div className="d-flex justify-content-center d-lg-none" style={{ padding: '10px 0 4px' }}>
+          <ActivitiesTeaser />
+        </div>
+
         {/* Search Navigation Section */}
         <div className="search-nav-wrapper">
           <SearchNav />

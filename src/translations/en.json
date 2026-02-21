@@ -353,7 +353,9 @@
     "messages": "Messages",
     "logout": "Logout",
     "profile": "Profile",
-    "myReservations": "My Reservations"
+    "myReservations": "My Reservations",
+    "activities": "Activities",
+    "comingSoon": "Coming Soon"
   },
   "contact": {
     "title": "Contact us",

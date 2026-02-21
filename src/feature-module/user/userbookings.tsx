@@ -35,9 +35,7 @@ const UserBookings = () => {
   const fetchReservations = async () => {
     if (client && client.clientId) {
       try {
-        const response = await axiosInstance.get(
-          `/api/reservations/client/${client.clientId}`
-        );
+        const response = await axiosInstance.get(`/api/reservations/client`);
         console.log('Reservations fetched successfully:', response.data);
         setUserBookings(response.data.data); // Assuming the data is in the `data` property
       } catch (error) {
