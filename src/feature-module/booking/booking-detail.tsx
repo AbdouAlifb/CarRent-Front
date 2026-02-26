@@ -44,6 +44,7 @@ const BookingDetail = () => {
     phoneNumber?: string;
     termsAccepted?: string;
     deliveryLocation?: string;
+    driverLicenceAge?: string;
   }>({});
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -187,6 +188,7 @@ useEffect(() => {
   ]);
   // edit search modal stats
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [showLicenceWarning, setShowLicenceWarning] = useState(false);
 
   /* local copies for the modal fields */
   const [editDate1, setEditDate1] = useState<Date | null>(null);
@@ -289,6 +291,10 @@ useEffect(() => {
           .deliveryAddressRequired || "Delivery address is required";
     }
 
+    if (!reservationData.driverLicenceAge) {
+      errs.driverLicenceAge = translations.bookingDetails.validationMessages.driverLicenceAgeRequired;
+    }
+
     if (!termsAccepted) errs.termsAccepted = "Required";
 
     setErrors(errs);
@@ -310,6 +316,8 @@ useEffect(() => {
         deliveryLocation:
           translations.bookingDetails.validationMessages
             .deliveryAddressRequired || "Delivery address required",
+        driverLicenceAge:
+          translations.bookingDetails.validationMessages.driverLicenceAgeRequired,
       };
       toast.error(
         map[first] || translations.bookingDetails.validationMessages.fixErrors
@@ -526,6 +534,13 @@ if (
     setReservationData((prevData) => ({ ...prevData, privacyConsent: value }));
   };
 
+  const handleDriverLicenceAgeChange = (value: string) => {
+    setReservationData(prev => ({ ...prev, driverLicenceAge: value }));
+    if (value === 'less_than_6_months') {
+      setShowLicenceWarning(true);
+    }
+  };
+
   const formatDateLocal = (date: Date): string => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -615,6 +630,7 @@ fd.append("totalPrice", String(finalPrice.toFixed(2)));
     fd.append("city", data.city || "");
     fd.append("email", data.email || "");
     fd.append("phoneNumber", data.phoneNumber || "");
+    fd.append("driverLicenceAge", data.driverLicenceAge || "");
     fd.append("termsAccepted", String(data.termsAccepted));
     // Attach coupon code if present
     if (couponCode.trim()) {
@@ -1594,6 +1610,31 @@ value: Number(finalPrice) * 0.10,
                               )}
                             </div>
                           </div>
+                          {/* Driver Licence Age */}
+                          <div className="col-md-4">
+                            <div className="input-block">
+                              <label className="form-label">
+                                {translations.bookingDetails.billingInfo.driverLicenceAge}{" "}
+                                <span className="text-danger"> *</span>
+                              </label>
+                              <select
+                                className={`form-control ${touched.driverLicenceAge && errors.driverLicenceAge ? "is-invalid" : ""}`}
+                                value={reservationData.driverLicenceAge}
+                                onChange={(e) => handleDriverLicenceAgeChange(e.target.value)}
+                                onBlur={() => setTouched(t => ({ ...t, driverLicenceAge: true }))}
+                              >
+                                <option value="">{translations.bookingDetails.billingInfo.driverLicenceAgePlaceholder}</option>
+                                {(['less_than_6_months', '6_months_to_1_year', '1_to_2_years', '2_to_4_years', '5_years_plus'] as const).map(v => (
+                                  <option key={v} value={v}>
+                                    {(translations.bookingDetails.billingInfo.driverLicenceAgeOptions as Record<string, string>)[v]}
+                                  </option>
+                                ))}
+                              </select>
+                              {touched.driverLicenceAge && errors.driverLicenceAge && (
+                                <div className="invalid-feedback d-block">{errors.driverLicenceAge}</div>
+                              )}
+                            </div>
+                          </div>
                           {/* Terms and Conditions */}
                           <div className="col-md-12">
                             <div className="input-block">
@@ -2271,6 +2312,49 @@ value: Number(finalPrice) * 0.10,
                     </button>
                   </div>
                 </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ───── Driver Licence Age warning modal ───── */}
+      {showLicenceWarning && (
+        <div
+          className="modal fade show"
+          style={{ display: "block", background: "rgba(0,0,0,0.4)" }}
+        >
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header" style={{ padding: "1rem 1.5rem" }}>
+                <h5 className="modal-title">
+                  {translations.bookingDetails.billingInfo.driverLicenceAgeWarningTitle}
+                </h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setShowLicenceWarning(false)}
+                />
+              </div>
+              <div className="modal-body" style={{ padding: "1rem 1.5rem" }}>
+                {translations.bookingDetails.billingInfo.driverLicenceAgeWarningBody}
+              </div>
+              <div className="modal-footer" style={{ padding: "1rem 1.5rem" }}>
+                <button
+                  className="btn btn-outline-secondary"
+                  onClick={() => {
+                    setReservationData(prev => ({ ...prev, driverLicenceAge: '' }));
+                    setShowLicenceWarning(false);
+                  }}
+                >
+                  {translations.bookingDetails.billingInfo.driverLicenceAgeWarningChange}
+                </button>
+                <button
+                  className="btn btn-warning"
+                  onClick={() => setShowLicenceWarning(false)}
+                >
+                  {translations.bookingDetails.billingInfo.driverLicenceAgeWarningKeep}
+                </button>
               </div>
             </div>
           </div>
