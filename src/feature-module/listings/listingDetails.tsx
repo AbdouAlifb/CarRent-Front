@@ -116,6 +116,15 @@ interface Rating {
   cleanliness: number;
 }
 
+interface SeasonalInterval {
+  _id: string;
+  start: string;
+  end: string;
+  basePricePerDay: number;
+  note?: string;
+  isActive: boolean;
+}
+
 const normalize = (val?: string, map: LabelMap = {}) => {
   if (!val) return "—";
   const k = String(val).trim().toLowerCase();
@@ -208,6 +217,7 @@ const listingDetails = () => {
   const [showTimeDiffAlert, setShowTimeDiffAlert] = useState(false);
 
   const [showMinDaysWarning, setShowMinDaysWarning] = useState(false);
+  const [seasonalIntervals, setSeasonalIntervals] = useState<SeasonalInterval[]>([]);
   console.log('+++ booking page')
 
   useEffect(() => {
@@ -395,6 +405,7 @@ useEffect(() => {
   }
 }, [rentalNights, minRequiredNights]);
 
+
   /** Pick applied tier (≥28 overrides ≥7) */
   type LongStayTier = "weekly" | "monthly" | null;
   type LongStay = { pct: number; fromDays: 0 | 7 | 28; tier: LongStayTier };
@@ -419,6 +430,24 @@ useEffect(() => {
   const totalBase = rentalNights > 0 ? basePerDay * rentalNights : basePerDay;
   const totalAfter =
     rentalNights > 0 ? Math.ceil(basePerDay * rentalNights * (1 - longStay.pct / 100)) : basePerDay;
+
+  /** Day-by-day total using seasonal intervals (null if no seasonal pricing) */
+  const seasonalTotal = useMemo<number | null>(() => {
+    if (!date1 || !date2 || rentalNights <= 0 || seasonalIntervals.length === 0)
+      return null;
+    let total = 0;
+    const cur = new Date(date1);
+    while (cur < date2) {
+      const hit = seasonalIntervals.find((iv) => {
+        const s = new Date(iv.start);
+        const e = new Date(iv.end);
+        return cur >= s && cur < e;
+      });
+      total += hit ? hit.basePricePerDay : basePerDay;
+      cur.setDate(cur.getDate() + 1);
+    }
+    return total;
+  }, [date1, date2, seasonalIntervals, basePerDay, rentalNights]);
 
   function getLongStayConfig(a?: any) {
     if (!a) return { enabled: false, week: 0, month: 0 };
@@ -672,8 +701,34 @@ if (rentalNights < minDays) {
         const timeDiff = returnMinutes - pickupMinutes;
         const extraDayForTime = timeDiff > 60 ? 1 : 0;
 
-        const totalPrice = discPct ? Math.ceil(basePerDay * (rentalDays + extraDayForTime) * (1 - discPct / 100)) : 
-                            (basePerDay * (rentalDays + extraDayForTime));
+        // Compute day-by-day total respecting seasonal pricing
+        const computeDayByDayTotal = () => {
+          if (seasonalIntervals.length === 0) return basePerDay * (rentalDays + extraDayForTime);
+          let total = 0;
+          const cur = new Date(date1);
+          while (cur < date2) {
+            const hit = seasonalIntervals.find((iv) => {
+              const s = new Date(iv.start);
+              const e = new Date(iv.end);
+              return cur >= s && cur < e;
+            });
+            total += hit ? hit.basePricePerDay : basePerDay;
+            cur.setDate(cur.getDate() + 1);
+          }
+          // Add extra day for time difference if applicable.
+          // That extra day is date2 itself — check its seasonal rate.
+          if (extraDayForTime > 0) {
+            const extraHit = seasonalIntervals.find((iv) => {
+              const s = new Date(iv.start);
+              const e = new Date(iv.end);
+              return date2 >= s && date2 < e;
+            });
+            total += extraHit ? extraHit.basePricePerDay : basePerDay;
+          }
+          return total;
+        };
+        const rawTotal = computeDayByDayTotal();
+        const totalPrice = discPct ? Math.ceil(rawTotal * (1 - discPct / 100)) : rawTotal;
         setReservationData({
           /* minimum fields BookingDetail needs */
           car,
@@ -883,6 +938,29 @@ useEffect(() => {
         }
 
         setCar(carData);
+
+        // Fetch seasonal pricing in parallel
+        try {
+          const spRes = await axios.get(`${BASE_URL}/api/seasonal-pricing`, {
+            params: {
+              agencyId: carData.agencyId,
+              brand: getBrandName(carData.brand),
+              subBrand: getSubBrandName(carData.subBrand),
+              vehicleType: "car",
+            },
+          });
+          const commissionPct: number = spRes.data?.commissionPct ?? 0;
+          const intervals: SeasonalInterval[] = (spRes.data?.data?.intervals ?? []).map(
+            (iv: SeasonalInterval) => ({
+              ...iv,
+              basePricePerDay: Math.ceil(iv.basePricePerDay * (1 + commissionPct / 100)),
+            })
+          );
+          setSeasonalIntervals(intervals.filter((i) => i.isActive));
+        } catch {
+          // ignore – fall back to default price
+        }
+
         return;
       } catch (carError) {
         // If car fetch fails, try to fetch as a bike
@@ -910,6 +988,29 @@ useEffect(() => {
           }
 
           setCar(bikeData);
+
+          // Fetch seasonal pricing for bike in parallel
+          try {
+            const spRes = await axios.get(`${BASE_URL}/api/seasonal-pricing`, {
+              params: {
+                agencyId: bikeData.agencyId,
+                brand: getBrandName(bikeData.brand),
+                subBrand: getSubBrandName(bikeData.subBrand),
+                vehicleType: "bike",
+              },
+            });
+            const commissionPct: number = spRes.data?.commissionPct ?? 0;
+            const intervals: SeasonalInterval[] = (spRes.data?.data?.intervals ?? []).map(
+              (iv: SeasonalInterval) => ({
+                ...iv,
+                basePricePerDay: Math.ceil(iv.basePricePerDay * (1 + commissionPct / 100)),
+              })
+            );
+            setSeasonalIntervals(intervals.filter((i) => i.isActive));
+          } catch {
+            // ignore
+          }
+
         } catch (bikeError) {
           console.error("Failed to fetch both car and bike details:", {
             carError,
@@ -1044,12 +1145,25 @@ useEffect(() => {
       isBefore(current, end)
     );
 
+    const inSeasonal = seasonalIntervals.some((iv) => {
+      const s = new Date(iv.start);
+      const e = new Date(iv.end);
+      return current >= s && current < e;
+    });
+
     let cls = "airbnb-day";
     if (isStart) cls += " start";
     if (isEnd) cls += " end";
     if (inRange) cls += " in-range";
 
-    return <span className={cls}>{dateObj.day}</span>;
+    return (
+      <span
+        className={cls}
+        style={inSeasonal ? { boxShadow: "inset 0 -2px 0 #F59E0B" } : undefined}
+      >
+        {dateObj.day}
+      </span>
+    );
   };
 
   return (
@@ -2288,7 +2402,7 @@ useEffect(() => {
                                   marginBottom: 6,
                                 }}
                               >
-                                {fmtMAD(totalBase || basePerDay)} MAD
+                                {fmtMAD(seasonalTotal ?? totalBase ?? basePerDay)} MAD
                                 <span
                                   style={{
                                     fontSize: 14,
@@ -2328,6 +2442,85 @@ useEffect(() => {
                               </div>
                             )}
                           </div>
+
+                          {/* Seasonal Pricing Notice */}
+                          {seasonalIntervals.length > 0 && (
+                            <div
+                              style={{
+                                marginBottom: 12,
+                                padding: 12,
+                                background: "#FFFBEB",
+                                border: "1px solid #FDE68A",
+                                borderRadius: 12,
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 6,
+                                  marginBottom: 8,
+                                  fontWeight: 700,
+                                  fontSize: 13,
+                                  color: "#92400E",
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    width: 8,
+                                    height: 8,
+                                    borderRadius: "50%",
+                                    background: "#F59E0B",
+                                    display: "inline-block",
+                                    flexShrink: 0,
+                                  }}
+                                />
+                                Tarification saisonnière
+                              </div>
+                              {seasonalIntervals.map((iv) => {
+                                const s = new Date(iv.start);
+                                const e = new Date(iv.end);
+                                const fmt = (d: Date) =>
+                                  d.toLocaleDateString("fr-MA", {
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                  });
+                                return (
+                                  <div
+                                    key={iv._id}
+                                    style={{
+                                      display: "flex",
+                                      justifyContent: "space-between",
+                                      alignItems: "center",
+                                      fontSize: 12,
+                                      color: "#78350F",
+                                      marginBottom: 4,
+                                      gap: 8,
+                                    }}
+                                  >
+                                    <span>
+                                      {fmt(s)} – {fmt(e)}
+                                      {iv.note ? ` (${iv.note})` : ""}
+                                    </span>
+                                    <span style={{ fontWeight: 700, whiteSpace: "nowrap" }}>
+                                      {fmtMAD(iv.basePricePerDay)} MAD/jour
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                              <p
+                                style={{
+                                  margin: "8px 0 0",
+                                  fontSize: 11,
+                                  color: "#92400E",
+                                  lineHeight: 1.4,
+                                }}
+                              >
+                                Les jours hors période saisonnière sont facturés au tarif standard.
+                              </p>
+                            </div>
+                          )}
 
                             {/* Date and Time Selection */}
                             <div className="date-time-selection" ref={formRef}>
