@@ -51,6 +51,7 @@ const ListingGrid: React.FC = () => {
   const transmissionParam = queryParams.get("transmission");
   const fuelTypeParam = queryParams.get("fuelType");
   const deliveryParam = queryParams.get("delivery");
+  const vehicleMode = queryParams.get("type"); // null = cars (default), 'bikes' = bikes
   const [cars, setCars] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [, setWishlistCars] = useState<any[]>([]);
@@ -100,7 +101,7 @@ const loadCars = async (endpoint: string, params: Record<string, any>) => {
   try {
     const resp = await axios.get(`${BASE_URL}${endpoint}`, { params, signal: ctrl.signal });
     const payload = {
-      cars: resp.data.cars ?? [],
+      cars: resp.data.cars ?? resp.data.bikes ?? [],
       totalPages: Number(resp.data.totalPages ?? 1),
       ts: Date.now(),
     };
@@ -365,7 +366,9 @@ const breadcrumbJson = {
 
   // Main data fetching effect
   useEffect(() => {
-    if (city) {
+    if (vehicleMode === 'bikes') {
+      fetchAllBikes();
+    } else if (city) {
        fetchAvailableCars(city, startDate, returnDate, pickupTime, returnTime);
     } else if (categorySlug) {
       fetchCarsByCategory(categorySlug);
@@ -373,9 +376,10 @@ const breadcrumbJson = {
       fetchAllCars();
     }
   }, [
+    vehicleMode,
     city,
     startDate,
-    returnDate, pickupTime, returnTime, 
+    returnDate, pickupTime, returnTime,
     categorySlug,
     currentPage,
     carsPerPage,
@@ -447,6 +451,21 @@ const breadcrumbJson = {
      await loadCars(`/api/client/cars`, params);
     } catch (error) {
       toast.error("There was an error fetching the cars!");
+    }
+  };
+
+  const fetchAllBikes = async () => {
+    try {
+      const params: any = {
+        page: currentPage,
+        limit: carsPerPage,
+        sortBy,
+        order,
+      };
+      if (city) params.city = city;
+      await loadCars(`/api/client/bikes`, params);
+    } catch (error) {
+      toast.error("Error fetching bikes");
     }
   };
 

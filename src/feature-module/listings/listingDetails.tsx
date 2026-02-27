@@ -54,6 +54,7 @@ interface Agency {
   zone?: string;
   managerName?: string;
   managerAvatar?: string;
+  logo?: string;
   stats?: {
     confirmationRate?: number;
     avgConfirmMinutes?: number;
@@ -1484,9 +1485,9 @@ useEffect(() => {
                     <div className="agency-manager-card">
                       <div className="manager-info">
                         <div className="manager-avatar">
-                          {agency.managerAvatar ? (
+                          {agency.logo ? (
                             <img
-                              src={`${BASE_URL}/api/uploads/agencies/managers/${agency.managerAvatar}`}
+                              src={`${BASE_URL}/api/uploads/agencies/${agency.logo}`}
                               alt={agency.managerName}
                               className="manager-avatar-img"
                             />
@@ -1529,32 +1530,34 @@ useEffect(() => {
                           className="policy-info"
                           style={{ display: "flex", flexDirection: "column" }}
                         >
-                          <h5>Activité de l’agence</h5>
+                          <h5 style={{ fontSize: 14, fontWeight: 600, color: "#1a1a1a", margin: "0 0 6px 0" }}>Activité de l’agence</h5>
 
                           {/* metrics */}
                           <div
                             className="policy-hint"
                             style={{
                               marginTop: 4,
-                              fontSize: 17,
-                              color: "#475569",
+                              fontSize: 14,
+                              color: "#4b5563",
                               lineHeight: 1.35,
                             }}
                           >
-                            <div>
-                              <strong>Taux de confirmation&nbsp;:</strong>{" "}
-                              {agency?.stats?.confirmationRate ?? 96}%
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                              <span style={{ color: "#9ca3af" }}>Taux de confirmation</span>
+                              <span style={{ fontWeight: 600, color: "#1a1a1a" }}>{agency?.stats?.confirmationRate ?? 96}%</span>
                             </div>
-                            <div>
-                              <strong>Confirme généralement sous&nbsp;:</strong>{" "}
-                              {(() => {
-                                const mins =
-                                  agency?.stats?.avgConfirmMinutes ?? 60;
-                                if (mins < 60)
-                                  return `${mins} minute${mins > 1 ? "s" : ""}`;
-                                const h = Math.round(mins / 60);
-                                return `${h} heure${h > 1 ? "s" : ""}`;
-                              })()}
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginTop: 4 }}>
+                              <span style={{ color: "#9ca3af" }}>Confirme généralement sous</span>
+                              <span style={{ fontWeight: 600, color: "#1a1a1a" }}>
+                                {(() => {
+                                  const mins =
+                                    agency?.stats?.avgConfirmMinutes ?? 60;
+                                  if (mins < 60)
+                                    return `${mins} minute${mins > 1 ? "s" : ""}`;
+                                  const h = Math.round(mins / 60);
+                                  return `${h} heure${h > 1 ? "s" : ""}`;
+                                })()}
+                              </span>
                             </div>
                           </div>
 
@@ -1563,8 +1566,8 @@ useEffect(() => {
                             className="policy-hint"
                             style={{
                               marginTop: 8,
-                              fontSize: 17,
-                              color: "#475569",
+                              fontSize: 14,
+                              color: "#4b5563",
                               lineHeight: 1.35,
                               display: "flex",
                               alignItems: "center",
@@ -1596,7 +1599,7 @@ useEffect(() => {
                           className="policy-info"
                           style={{ display: "flex", flexDirection: "column" }}
                         >
-                          <h5>
+                          <h5 style={{ fontSize: 14, fontWeight: 600, color: "#1a1a1a", margin: "0 0 6px 0" }}>
                             {
                               translations.listingDetails.Policies.Cancellation
                                 .CancellationPolicy
@@ -1608,8 +1611,8 @@ useEffect(() => {
                             className="policy-hint"
                             style={{
                               margin: "4px 0 0",
-                              fontSize: 17,
-                              color: "#475569",
+                              fontSize: 14,
+                              color: "#4b5563",
                               display: "flex",
                               alignItems: "center",
                               gap: 6,
@@ -1647,7 +1650,7 @@ useEffect(() => {
                           className="policy-info"
                           style={{ display: "flex", flexDirection: "column" }}
                         >
-                          <h5>
+                          <h5 style={{ fontSize: 14, fontWeight: 600, color: "#1a1a1a", margin: "0 0 6px 0" }}>
                             {
                               translations.listingDetails.Policies.Rules
                                 .AgencyRules
@@ -1659,8 +1662,8 @@ useEffect(() => {
                             className="policy-hint"
                             style={{
                               marginTop: 4,
-                              fontSize: 17,
-                              color: "#475569",
+                              fontSize: 14,
+                              color: "#4b5563",
                               lineHeight: 1.35,
                             }}
                           >
@@ -1888,11 +1891,11 @@ useEffect(() => {
                                     flexDirection: "column",
                                   }}
                                 >
-                                  <span style={{ fontSize: 14, color: "#333" }}>
+                                  <span style={{ fontSize: 14, color: "#9ca3af" }}>
                                     {label}
                                   </span>
                                   <span
-                                    style={{ fontSize: 14, fontWeight: 700 }}
+                                    style={{ fontSize: 14, fontWeight: 600, color: "#1a1a1a" }}
                                   >
                                     {val.toFixed(1)}
                                   </span>
@@ -1977,7 +1980,7 @@ useEffect(() => {
                             >
                               {name}
                             </div>
-                            <div style={{ fontSize: 12, color: "#666" }}>
+                            <div style={{ fontSize: 13, color: "#9ca3af" }}>
                               Reviewed {created}
                             </div>
                           </div>
@@ -2005,7 +2008,7 @@ useEffect(() => {
                                 <i key={`e${i}`} className="far fa-star" />
                               ))}
                             </span>
-                            <span style={{ color: "#666", fontSize: 13 }}>
+                            <span style={{ color: "#9ca3af", fontSize: 13 }}>
                               ({score.toFixed(1)})
                             </span>
                           </div>
@@ -2015,6 +2018,7 @@ useEffect(() => {
                         <p
                           style={{
                             margin: "12px 0 0",
+                            fontSize: 14,
                             color: "#333",
                             lineHeight: 1.5,
                           }}

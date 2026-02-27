@@ -48,6 +48,7 @@ export interface ReservationData {
   city: string;
   email: string;
   phoneNumber: string;
+  driverLicenceAge: string;
   additionalInfo: string;
   drivingLicenceNumber: string;
 //   drivingLicenceDocument: File | null;
@@ -137,6 +138,7 @@ const getInitialReservationData = (): ReservationData => ({
   city: '',
   email: '',
   phoneNumber: '',
+  driverLicenceAge: '',
   additionalInfo: '',
   drivingLicenceNumber: '',
 //   drivingLicenceDocument: null,
