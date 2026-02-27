@@ -405,6 +405,7 @@ useEffect(() => {
   }
 }, [rentalNights, minRequiredNights]);
 
+
   /** Pick applied tier (≥28 overrides ≥7) */
   type LongStayTier = "weekly" | "monthly" | null;
   type LongStay = { pct: number; fromDays: 0 | 7 | 28; tier: LongStayTier };
