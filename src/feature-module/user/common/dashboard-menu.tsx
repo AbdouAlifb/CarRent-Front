@@ -53,15 +53,6 @@ const DashboardMenu = () => {
                     <span>Wishlist</span>
                   </Link>
                 </li>
-                <li>
-                  <Link to={routes.userMessages} className={isLinkActive(routes.userMessages) ? "active" : ""}>
-                    <ImageWithBasePath
-                      src="assets/img/icons/message-icon.svg"
-                      alt="Icon"
-                    />
-                    <span>Messages</span>
-                  </Link>
-                </li>
                 {/* <li>
                   <Link to={routes.userWallet} className={isLinkActive(routes.userWallet) ? "active" : ""}>
                     <ImageWithBasePath

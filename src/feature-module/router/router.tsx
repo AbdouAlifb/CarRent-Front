@@ -14,6 +14,7 @@ import Progress from "../common/progressbar";
 import Header2 from "../common/header2";
 import BookingDetail from "../booking/booking-detail";
 import BookingSuccess from "../booking/booking-success";
+import ChatBubble from "../user/ChatBubble";
 // import { all_routes } from "./all_routes";
 // import { agencyroutes } from "./agencyroutes";  
 const AllRoutes = () => {
@@ -53,6 +54,7 @@ const AllRoutes = () => {
     <>
    
 
+      <ChatBubble />
       <Routes>
         <Route path="/" element={<HeaderLayout />}>
         {publicRoutes.map((route, idx) => (
