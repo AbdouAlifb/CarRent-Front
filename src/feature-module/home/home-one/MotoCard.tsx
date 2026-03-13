@@ -14,6 +14,7 @@ interface Moto {
   bikeType?: string;
   engineCC?: number;
   fuelType: string;
+  gearType?: string;
   averageRating?: number;
   totalReviews?: number;
   images?: string[] | null;
@@ -148,6 +149,12 @@ const MotoCard: React.FC<MotoCardProps> = ({
             <i className="fas fa-gauge"></i>
             <span>{moto.engineCC}cc</span>
           </div>
+          {moto.gearType && (
+            <div className="card__spec">
+              <i className="fas fa-gears"></i>
+              <span>{moto.gearType === "automatic" ? "Auto" : "Manuelle"}</span>
+            </div>
+          )}
         </div>
 
         <div className="delivery-row">

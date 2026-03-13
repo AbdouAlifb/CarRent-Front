@@ -79,6 +79,7 @@ interface Car {
   minRentalDays?: number;
   engineCC?: number; // For bikes
   bikeType?: string; // For bikes
+  gearType?: string; // For bikes
   name?: string; // For bikes
 }
 
@@ -1303,6 +1304,13 @@ useEffect(() => {
                           <i className="fas fa-gauge"></i>
                           <span>{car.engineCC}cc</span>
                         </div>
+
+                        {car.gearType && (
+                          <div className="feature-item">
+                            <i className="fas fa-gears"></i>
+                            <span>{car.gearType === "automatic" ? "Automatique" : "Manuelle"}</span>
+                          </div>
+                        )}
                       </>
                     ) : (
                       <>
