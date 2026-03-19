@@ -28,7 +28,6 @@ import UserSecurity from "../user/settings/usersecurity";
 import UserPreferences from "../user/settings/userpreferences";
 import UserNotification from "../user/settings/usernotification";
 import UserWishList from "../user/wishlist/userwishlist";
-import UserMessages from "../user/usermessages";
 import UserReview from "../user/userreview";
 import UserBookingCancelled from "../user/userbookingcancelled";
 import UserBookings from "../user/userbookings";
@@ -291,10 +290,6 @@ export const usermodule = [
   {
     path: routes.userWishlist,
     element: <UserWishList />,
-  },
-  {
-    path: routes.userMessages,
-    element: <UserMessages />,
   },
   {
     path: routes.userPayment,
