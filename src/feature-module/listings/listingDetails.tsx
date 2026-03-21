@@ -1926,7 +1926,7 @@ useEffect(() => {
                   }}
                 >
                   {currentReviews.map((rating) => {
-                    const name = rating?.clientId?.clientname || "Guest";
+                    const name = rating?.clientId?.clientname || (rating as any)?.manualClientName || "Client";
                     const created = new Date(
                       rating.createdAt
                     ).toLocaleDateString("en-US", {
