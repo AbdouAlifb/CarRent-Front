@@ -130,8 +130,17 @@ export default function useClientChat(isAuthenticated: boolean) {
         if (activeConvo) {
           await loadConversation(activeConvo);
         }
-      } catch (err) {
-        // Silently fail — user can manually start conversation
+      } catch (_err) {
+        // GET failed — try POST which handles find-or-create
+        try {
+          const res = await chatApi.createConversation();
+          const conv: Conversation = res.data;
+          if (conv.status !== 'resolved' && conv.status !== 'archived') {
+            await loadConversation(conv);
+          }
+        } catch {
+          // Silently fail — user can manually start conversation
+        }
       }
     };
 
@@ -142,21 +151,9 @@ export default function useClientChat(isAuthenticated: boolean) {
   const startConversation = useCallback(async () => {
     setLoading(true);
     try {
-      // Try to find existing conversation first
-      const myRes = await chatApi.fetchMyConversations();
-      const activeConvo = myRes.data.find(
-        (c: Conversation) => c.status !== 'resolved' && c.status !== 'archived'
-      );
-
-      let conv: Conversation;
-      if (activeConvo) {
-        conv = activeConvo;
-      } else {
-        const createRes = await chatApi.createConversation();
-        conv = createRes.data;
-      }
-
-      await loadConversation(conv);
+      // POST handles find-or-create: returns existing active conversation or creates new one
+      const res = await chatApi.createConversation();
+      await loadConversation(res.data);
     } catch (err) {
       console.error('Error starting conversation:', err);
     } finally {
