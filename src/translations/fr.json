@@ -744,7 +744,10 @@
       "for": "pour",
       "Deposit": "Dépôt"
     },
-    "CarsIn":"Voitures à "
+    "CarsIn":"Voitures à ",
+    "MotosIn":"Motos à ",
+    "tabCars":"Voitures",
+    "tabMotos":"Motos"
   },
 
   "bookingDetails": {

@@ -372,19 +372,9 @@ useEffect(() => {
   };
 
   const [categories, setCategories] = useState([]);
+  const [activeTab, setActiveTab] = useState<'cars' | 'bikes'>('cars');
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  const fetchCategories = async () => {
-    try {
-      const response = await axios.get(`${BASE_URL}/api/categories`);
-      setCategories(response.data);
-    } catch (error) {
-      console.error("Error fetching categories!", error);
-    }
-  };
+  const catsForTab = categories.filter((c: any) => (c.type || 'cars') === activeTab);
 
   useEffect(() => {
     AOS.init({ duration: 1200, once: true });
@@ -494,6 +484,22 @@ const handleMarketingDismiss = () => {
       {/* categories section */}
 <section className="section popular-services popular-explore">
   <div className="container">
+    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
+      <div className="cat-type-tabs">
+        <button
+          className={`cat-tab${activeTab === 'cars' ? ' active' : ''}`}
+          onClick={() => setActiveTab('cars')}
+        >
+          {translations.home.tabCars}
+        </button>
+        <button
+          className={`cat-tab${activeTab === 'bikes' ? ' active' : ''}`}
+          onClick={() => setActiveTab('bikes')}
+        >
+          {translations.home.tabMotos}
+        </button>
+      </div>
+    </div>
     <div className="categories-wrapper">
       {/* LEFT: sort group */}
       <div className="sort-group">
@@ -567,12 +573,16 @@ const handleMarketingDismiss = () => {
         </div>
       </div>
 
-      {/* CENTER: categories */}
+      {/* CENTER: chips */}
       <div className="chips-line">
-        {categories.map((cat) => (
+        {catsForTab.length === 0 ? (
+          <span style={{ fontSize: 13, color: '#9ca3af', padding: '4px 8px' }}>
+            Aucune catégorie disponible
+          </span>
+        ) : catsForTab.map((cat: any) => (
           <Link
             key={cat._id}
-            to={`${routes.listingGrid}/${cat.slug}`}
+            to={`${routes.listingGrid}/${cat.slug}${activeTab === 'bikes' ? '?type=bikes' : ''}`}
             className="category-chip"
           >
             {cat.name}
@@ -595,23 +605,45 @@ const handleMarketingDismiss = () => {
 
           {loading ? (
             <CarCardsSkeleton count={10} />
-          ) : (
+          ) : activeTab === 'cars' ? (
+            /* ── Cars mode: city rows with cars only ── */
             <>
-              {citiesWithCars.map((cityData) => {
-                // Get bikes for this city
-                const bikesForCity = bikes.filter(b => b.city === cityData._id);
-
-                return (
+              {citiesWithCars.map((cityData) => (
+                <CityCarRow
+                  key={cityData._id}
+                  city={cityData._id}
+                  cars={cityData.cars}
+                  bikes={[]}
+                  wishlist={wishlist}
+                  onWishlistClick={handleWishlistClick}
+                  vehicleType="cars"
+                />
+              ))}
+            </>
+          ) : (
+            /* ── Bikes mode: city rows with bikes only ── */
+            <>
+              {(() => {
+                const bikeCities = [...new Set(bikes.map((b: any) => b.city))] as string[];
+                if (bikeCities.length === 0) {
+                  return (
+                    <div style={{ textAlign: 'center', padding: '48px 0', color: '#9ca3af', fontSize: 15 }}>
+                      Aucune moto disponible pour le moment.
+                    </div>
+                  );
+                }
+                return bikeCities.map((city) => (
                   <CityCarRow
-                    key={cityData._id}
-                    city={cityData._id}
-                    cars={cityData.cars}
-                    bikes={bikesForCity}
+                    key={city}
+                    city={city}
+                    cars={[]}
+                    bikes={bikes.filter((b: any) => b.city === city)}
                     wishlist={wishlist}
                     onWishlistClick={handleWishlistClick}
+                    vehicleType="bikes"
                   />
-                );
-              })}
+                ));
+              })()}
             </>
           )}
 

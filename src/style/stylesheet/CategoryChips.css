@@ -286,3 +286,41 @@
     justify-content: center;
   }
 }
+
+/* === Category type tab switcher (Voitures / Motos) === */
+.cat-type-tabs {
+  display: inline-flex;
+  gap: 0;
+  background: #f1f1f1;
+  border-radius: 9999px;
+  padding: 3px;
+  width: fit-content;
+}
+
+.cat-tab {
+  padding: 6px 18px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.cat-tab.active {
+  background: #065A2B;
+  color: #fff;
+}
+
+.cat-tab:not(.active):hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+@media (max-width: 768px) {
+  .cat-type-tabs {
+    align-self: flex-start;
+  }
+}
