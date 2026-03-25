@@ -33,10 +33,6 @@ const MotoListingDetails: React.FC = () => {
           --bike-secondary: #004e89;
         }
 
-        /* Optional: Add bike-specific visual indicators */
-        .moto-listing-details .feature-item i.fa-motorcycle {
-          color: var(--bike-primary);
-        }
       `}</style>
     </div>
   );

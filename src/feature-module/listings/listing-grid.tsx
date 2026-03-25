@@ -366,12 +366,13 @@ const breadcrumbJson = {
 
   // Main data fetching effect
   useEffect(() => {
-    if (vehicleMode === 'bikes') {
-      fetchAllBikes();
-    } else if (city) {
-       fetchAvailableCars(city, startDate, returnDate, pickupTime, returnTime);
-    } else if (categorySlug) {
+    if (categorySlug) {
+      // category page: getCarsByCategory returns cars + bikes merged
       fetchCarsByCategory(categorySlug);
+    } else if (city) {
+      fetchAvailableCars(city, startDate, returnDate, pickupTime, returnTime);
+    } else if (vehicleMode === 'bikes') {
+      fetchAllBikes();
     } else {
       fetchAllCars();
     }
@@ -392,29 +393,53 @@ const breadcrumbJson = {
   const fetchAvailableCars = async (
     city: string,
     startDate: string | null,
-    returnDate: string | null ,pickupTime:string|null, returnTime:string|null
+    returnDate: string | null, pickupTime: string | null, returnTime: string | null
   ) => {
+    setIsLoading(true);
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+
     try {
-      const params: any = {
+      const carParams: any = {
         city,
         page: currentPage,
         limit: carsPerPage,
-       sortBy,         // ← use state
-       order, 
+        sortBy,
+        order,
         ...buildFilterParams(appliedFilters),
       };
+      if (startDate)         carParams.startDate    = startDate;
+      if (returnDate)        carParams.returnDate   = returnDate;
+      if (pickupTime)        carParams.pickupTime   = pickupTime;
+      if (returnTime)        carParams.returnTime   = returnTime;
+      if (seatsParam)        carParams.seats        = Number(seatsParam);
+      if (transmissionParam) carParams.transmission = transmissionParam;
+      if (fuelTypeParam)     carParams.fuelType     = fuelTypeParam;
+      if (deliveryParam)     carParams.delivery     = deliveryParam;
 
-      if (startDate) params.startDate = startDate;
-      if (returnDate) params.returnDate = returnDate;
-      if (pickupTime) params.pickupTime = pickupTime;   
-      if (returnTime) params.returnTime = returnTime;  
-      if (seatsParam)        params.seats = Number(seatsParam);
-      if (transmissionParam) params.transmission = transmissionParam; // e.g., "Manual"
-      if (fuelTypeParam)     params.fuelType = fuelTypeParam;         // comma-separated
-      if (deliveryParam)     params.delivery = deliveryParam;         // "true"
-       await loadCars(`/api/client/available-cars`, params);
-    } catch (error) {
-      toast.error("Error fetching available cars");
+      const bikeParams: any = { city, sortBy, order };
+      if (startDate)  bikeParams.startDate  = startDate;
+      if (returnDate) bikeParams.returnDate = returnDate;
+      if (pickupTime) bikeParams.pickupTime = pickupTime;
+      if (returnTime) bikeParams.returnTime = returnTime;
+      if (fuelTypeParam) bikeParams.fuelType = fuelTypeParam;
+
+      const [carsResp, bikesResp] = await Promise.all([
+        axios.get(`${BASE_URL}/api/client/available-cars`, { params: carParams, signal: ctrl.signal }),
+        axios.get(`${BASE_URL}/api/client/bikes/available`, { params: bikeParams, signal: ctrl.signal })
+          .catch(() => ({ data: { bikes: [] } })), // never fail the whole search if bikes error
+      ]);
+
+      const cars  = carsResp.data.cars  ?? [];
+      const bikes = bikesResp.data.bikes ?? [];
+      setCars([...cars, ...bikes]);
+      setTotalPages(Number(carsResp.data.totalPages ?? 1));
+    } catch (err: any) {
+      if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') return;
+      toast.error('Error fetching available vehicles');
+    } finally {
+      setIsLoading(false);
     }
   };
 

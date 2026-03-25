@@ -2207,7 +2207,19 @@ value: Number(finalPrice) * 0.10,
       toMin(editReturn) - toMin(editPickup) >= 60 ? 1 : 0;
     const newTotalDays = newBaseDays + newExtra;
 
-    const newCarOnlyTotal = effectivePerDay * newTotalDays;
+    // For bikes with pricingTiers, re-apply the correct tier for the new duration
+    const vehicle = prev.vehicleType === 'bike' ? prev.bike : prev.car;
+    const tiers: { days: number; pricePerDay: number }[] | undefined = (vehicle as any)?.pricingTiers;
+    let newCarOnlyTotal: number;
+    if (tiers?.length && newTotalDays > 0) {
+      const applicable = tiers.filter(t => t.days <= newTotalDays);
+      const tier = applicable.length
+        ? applicable.reduce((best, t) => t.days > best.days ? t : best)
+        : tiers.reduce((best, t) => t.days < best.days ? t : best); // fallback: cheapest day tier
+      newCarOnlyTotal = tier.pricePerDay * newTotalDays;
+    } else {
+      newCarOnlyTotal = effectivePerDay * newTotalDays;
+    }
     const newTotal = newCarOnlyTotal + deliveryPart;
 
     return {

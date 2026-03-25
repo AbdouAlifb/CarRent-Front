@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "../../core/context/AuthContext";
 import axiosInstance from "../../core/services/axiosInstance";
 import useClientChat from "./hooks/useClientChat";
+import BASE_URL from "../../config";
 
 const ChatBubble: React.FC = () => {
   const { isAuthenticated, client } = useAuth();
@@ -1013,7 +1014,7 @@ const ChatBubble: React.FC = () => {
                                   onClick={() => !isDisabled && handleBotButtonClick(card.reservationId, msg._id)}
                                 >
                                   {card.carImage ? (
-                                    <img className="cb-rcard-img" src={card.carImage} alt={card.carBrand} />
+                                    <img className="cb-rcard-img" src={`${BASE_URL}/api${card.carImage}`} alt={card.carBrand} />
                                   ) : (
                                     <div className="cb-rcard-img" style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "#9ca3af", fontSize: 11 }}>
                                       <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="7" width="18" height="10" rx="2" /><circle cx="7.5" cy="17" r="1.5" /><circle cx="16.5" cy="17" r="1.5" /></svg>

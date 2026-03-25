@@ -81,6 +81,7 @@ interface Car {
   bikeType?: string; // For bikes
   gearType?: string; // For bikes
   name?: string; // For bikes
+  pricingTiers?: { days: number; pricePerDay: number }[]; // For bikes
 }
 
 interface AgencyRule {
@@ -450,6 +451,22 @@ useEffect(() => {
     return total;
   }, [date1, date2, seasonalIntervals, basePerDay, rentalNights]);
 
+  // ── Bike tiered pricing ──
+  const isBike = Boolean(car?.engineCC);
+  const pricingTiers = car?.pricingTiers;
+
+  // Best matching tier: highest tier.days that is still <= rentalNights
+  const bikeTier = useMemo(() => {
+    if (!isBike || !pricingTiers?.length || rentalNights <= 0) return null;
+    const applicable = pricingTiers.filter(t => t.days <= rentalNights);
+    if (!applicable.length) return null;
+    return applicable.reduce((best, t) => t.days > best.days ? t : best);
+  }, [isBike, pricingTiers, rentalNights]);
+
+  const bikeTierTotal = bikeTier ? bikeTier.pricePerDay * rentalNights : null;
+  // 1-day base price for bikes (tier with days=1, or pricePerDay)
+  const bikeBasePerDay = pricingTiers?.find(t => t.days === 1)?.pricePerDay ?? basePerDay;
+
   function getLongStayConfig(a?: any) {
     if (!a) return { enabled: false, week: 0, month: 0 };
     const root = a.longStayDiscounts ?? a.longStayDiscount ?? {};
@@ -728,19 +745,23 @@ if (rentalNights < minDays) {
           }
           return total;
         };
-        const rawTotal = computeDayByDayTotal();
-        const totalPrice = discPct ? Math.ceil(rawTotal * (1 - discPct / 100)) : rawTotal;
+        // For bikes: use tiered per-day price if a matching tier exists
+        const rawTotal = (isBike && bikeTier)
+          ? bikeTier.pricePerDay * (rentalDays + extraDayForTime)
+          : computeDayByDayTotal();
+        const totalPrice = (!isBike && discPct) ? Math.ceil(rawTotal * (1 - discPct / 100)) : rawTotal;
         setReservationData({
           /* minimum fields BookingDetail needs */
           car,
-          rentalType: "pickup", // or "delivery" – choose your default
+          ...(isBike ? { bike: car, vehicleType: 'bike' } : {}),
+          rentalType: "pickup",
           sameReturnLocation: true,
           startDate: date1,
           returnDate: date2,
           pickupTime: selectedPickupTime,
           returnTime: selectedReturnTime,
           totalPrice,
-          discountMeta: discPct
+          discountMeta: (!isBike && discPct)
             ? {
                 pct: discPct,
                 fromDays: longStay.fromDays,
@@ -2243,7 +2264,61 @@ useEffect(() => {
                             className="price-display text-start"
                             style={{ marginTop: 24 }}
                           >
-                            {rentalNights > 0 && longStay.pct ? (
+                            {isBike && bikeTier && rentalNights > 0 ? (
+                              /* ── Bike tier pricing box ── */
+                              <div style={{
+                                background: '#f4fbf6',
+                                border: '1px solid #dff3e7',
+                                borderRadius: 12,
+                                padding: 12,
+                                display: 'grid',
+                                gap: 8,
+                                marginBottom: 10,
+                              }}>
+                                {/* Badge + label */}
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                                  <span style={{
+                                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                                    height: 22, padding: '0 10px', borderRadius: 999,
+                                    background: '#065A2B', color: '#fff', fontSize: 12, fontWeight: 800, lineHeight: 1,
+                                  }}>
+                                    Tarif {bikeTier.days}+ jours
+                                  </span>
+                                  <span style={{ fontSize: 12, color: '#065A2B', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                                    {rentalNights} jour{rentalNights > 1 ? 's' : ''}
+                                  </span>
+                                </div>
+
+                                {/* Per-day: new rate left, 1-day rate strikethrough right */}
+                                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+                                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, whiteSpace: 'nowrap' }}>
+                                    <span style={{ fontWeight: 600, fontSize: 18, color: '#0f172a', lineHeight: 1 }}>
+                                      {fmtMAD(bikeTier.pricePerDay)} MAD
+                                    </span>
+                                    <span style={{ fontWeight: 600, fontSize: 11, color: '#6b7280', lineHeight: 1 }}>
+                                      /jour
+                                    </span>
+                                  </div>
+                                  {bikeTier.pricePerDay < bikeBasePerDay && (
+                                    <span style={{ textDecoration: 'line-through', color: '#9ca3af', fontWeight: 600, fontSize: 13, lineHeight: 1, whiteSpace: 'nowrap' }}>
+                                      {fmtMAD(bikeBasePerDay)} MAD
+                                    </span>
+                                  )}
+                                </div>
+
+                                {/* Total */}
+                                <div style={{ marginTop: 2, fontSize: 13, color: '#334155', display: 'flex', justifyContent: 'space-between' }}>
+                                  Total {rentalNights} jour{rentalNights > 1 ? 's' : ''} :
+                                  <strong>{fmtMAD(bikeTierTotal!)} MAD</strong>
+                                </div>
+
+                                {car?.deposit > 0 && (
+                                  <p style={{ fontSize: 13, fontWeight: 300, color: '#334155', margin: 0 }}>
+                                    {translations.listingDetails?.deposit || 'Deposit'} : {fmtMAD(car.deposit)} MAD
+                                  </p>
+                                )}
+                              </div>
+                            ) : rentalNights > 0 && longStay.pct ? (
                               <div
                                 style={{
                                   background: "#f4fbf6",

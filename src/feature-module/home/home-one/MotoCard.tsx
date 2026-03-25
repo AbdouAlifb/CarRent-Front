@@ -6,6 +6,11 @@ import BASE_URL from "../../../config";
 import "../../../style/scss/components/CarCards.scss";
 import { useLanguage } from "../../../core/context/LanguageContext";
 
+interface PricingTier {
+  days: number;
+  pricePerDay: number;
+}
+
 interface Moto {
   _id: string;
   name: string;
@@ -25,6 +30,7 @@ interface Moto {
   deposit?: number;
   pricePerDayDiscounted?: number;
   discountMeta?: { pct: number; type?: string; fromDays?: number; basePricePerDay?: number };
+  pricingTiers?: PricingTier[];
   deliveryEnabled?: boolean;
   freeDelivery: boolean;
   city: string;
@@ -50,6 +56,14 @@ const MotoCard: React.FC<MotoCardProps> = ({
 
   const hasDiscount = !!moto.discountMeta?.pct && moto.pricePerDayDiscounted != null;
   const showBanner = SHOW_DISCOUNT_BANNER && hasDiscount;
+
+  // Best multi-day deal from pricingTiers (lowest pricePerDay where days > 1)
+  const bestTierDeal = moto.pricingTiers && moto.pricingTiers.length > 0
+    ? moto.pricingTiers
+        .filter(t => t.days > 1)
+        .reduce<PricingTier | null>((best, t) =>
+          !best || t.pricePerDay < best.pricePerDay ? t : best, null)
+    : null;
 
   const getImageSrc = (): string => {
     if (moto.images && moto.images.length > 0) {
@@ -134,6 +148,28 @@ const MotoCard: React.FC<MotoCardProps> = ({
             </div>
           )}
         </div>
+
+        {/* Best multi-day deal badge */}
+        {bestTierDeal && (
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            background: '#f0f9f4',
+            border: '1px solid #c3e6d2',
+            borderRadius: 9999,
+            padding: '3px 10px',
+            fontSize: 12,
+            fontWeight: 600,
+            color: '#065a2b',
+            marginBottom: 8,
+          }}>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+            {fmtMAD(bestTierDeal.pricePerDay)} MAD/j · dès {bestTierDeal.days} jours
+          </div>
+        )}
 
         {/* Moto Features: Bike Type, Fuel Type, Engine CC */}
         <div className="card__specs">

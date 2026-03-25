@@ -4,6 +4,7 @@ import "../../../style/stylesheet/CityCarRow.css";
 import { useLanguage } from "../../../core/context/LanguageContext";
 import { Link } from "react-router-dom";
 
+
 interface Car {
   _id: string;
   brand: string;
@@ -52,6 +53,7 @@ interface CityCarRowProps {
   bikes?: Bike[];
   wishlist: string[];
   onWishlistClick: (carId: string) => void;
+  vehicleType?: 'cars' | 'bikes';
 }
 
 const CityCarRow: React.FC<CityCarRowProps> = ({
@@ -60,6 +62,7 @@ const CityCarRow: React.FC<CityCarRowProps> = ({
   bikes = [],
   wishlist,
   onWishlistClick,
+  vehicleType = 'cars',
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
@@ -128,7 +131,7 @@ return (
     <div className="city-container">
         <Link to={`/listings/listing-grid?city=${encodeURIComponent(city)}`} className="city-title-link">
           <h2 className="city-title">
-            {translations.home.CarsIn} {city} <span><i className="fas fa-chevron-right"></i></span>
+            {vehicleType === 'bikes' ? translations.home.MotosIn : translations.home.CarsIn}{city} <span><i className="fas fa-chevron-right"></i></span>
           </h2>
         </Link>      
       <div className="city-cars-wrapper">

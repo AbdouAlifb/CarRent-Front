@@ -740,7 +740,10 @@
       "for": "for",
       "Deposit": "Deposit"
     },
-    "CarsIn":"Cars in "
+    "CarsIn":"Cars in ",
+    "MotosIn":"Bikes in ",
+    "tabCars":"Cars",
+    "tabMotos":"Bikes"
   },
 
   "bookingDetails": {
