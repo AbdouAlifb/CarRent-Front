@@ -10,7 +10,7 @@ interface HeroBannerProps {
 }
 
 const HeroBanner: React.FC<HeroBannerProps> = ({ 
-  bannerImage = "assets/banner/banner-hero.png",
+  bannerImage = "assets/banner/banner-hero-3.jpeg",
   overlayOpacity = 0.3 
 }) => {
   useScrollBanner(420); // 420px = banner height, triggers search move at 70%
