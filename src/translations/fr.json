@@ -799,6 +799,7 @@
       "contactPhone": "Numéro de téléphone",
       "email": "Email",
       "country": "Pays",
+      "pickupCity": "Ville de prise en charge",
       "termsAndConditions": "J'ai lu et j'accepte les",
       "generalTerms": "Conditions Générales d'Utilisation",
       "forVehicleRental": "pour la Location de Véhicule et la",
@@ -807,14 +808,11 @@
       "viewPrivacyPolicy": "Voir notre",
       "driverLicenceAge": "Ancienneté du permis de conduire",
       "driverLicenceAgePlaceholder": "Sélectionner l'ancienneté",
-      "driverLicenceAgeWarningTitle": "Attention",
-      "driverLicenceAgeWarningBody": "Votre permis de conduire a moins de 6 mois. Votre réservation pourrait ne pas être acceptée par l'agence.",
-      "driverLicenceAgeWarningKeep": "Continuer quand même",
+      "driverLicenceAgeWarningTitle": "Réservation impossible",
+      "driverLicenceAgeWarningBody": "Votre permis de conduire doit avoir au moins 2 ans pour pouvoir effectuer une réservation.",
       "driverLicenceAgeWarningChange": "Modifier la sélection",
       "driverLicenceAgeOptions": {
-        "less_than_6_months": "Moins de 6 mois",
-        "6_months_to_1_year": "6 mois – 1 an",
-        "1_to_2_years": "1 – 2 ans",
+        "less_than_2_years": "Moins de 2 ans",
         "2_to_4_years": "2 – 4 ans",
         "5_years_plus": "5 ans et plus"
       }
@@ -856,6 +854,7 @@
       "enterLastName": "Entrez le nom de famille",
       "enterEmail": "vous@exemple.com",
       "selectCountry": "Sélectionner un Pays",
+      "selectCity": "Rechercher une ville...",
       "addressPlaceholder": "Entrez l'adresse complète de livraison"
     },
     "validationMessages": {
@@ -868,7 +867,8 @@
       "phoneRequired": "Le téléphone doit contenir 9 chiffres après +212",
       "termsRequired": "Vous devez accepter les Conditions Générales",
       "fixErrors": "Veuillez corriger les erreurs",
-      "driverLicenceAgeRequired": "Veuillez sélectionner l'ancienneté de votre permis"
+      "driverLicenceAgeRequired": "Veuillez sélectionner l'ancienneté de votre permis",
+      "cityRequired": "Veuillez sélectionner votre ville"
     },
     "toastMessages": {
       "bookingConfirmed": "Réservation confirmée ! Payez en espèces à la livraison.",
@@ -883,7 +883,11 @@
       "france": "France",
       "spain": "Espagne"
     },
-    "noImage": "Aucune Image"
+    "noImage": "Aucune Image",
+    "cityMismatchAlert": {
+      "title": "Ville différente du véhicule",
+      "body": "La ville sélectionnée ne correspond pas à la ville du véhicule. Des frais de livraison supplémentaires pourraient s'appliquer."
+    }
   },
 
   "bookingSuccess": {

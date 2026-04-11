@@ -16,7 +16,6 @@ interface Moto {
   name: string;
   category?: string;
   pricePerDay: number;
-  bikeType?: string;
   engineCC?: number;
   fuelType: string;
   gearType?: string;
@@ -171,21 +170,13 @@ const MotoCard: React.FC<MotoCardProps> = ({
           </div>
         )}
 
-        {/* Moto Features: Bike Type, Fuel Type, Engine CC */}
+        {/* Moto Features: Fuel Type, Engine CC */}
         <div className="card__specs">
-          <div className="card__spec">
-            <i className="fas fa-motorcycle"></i>
-            <span>{moto.bikeType || "Bike"}</span>
-          </div>
           <div className="card__spec">
             <i className="fas fa-gas-pump"></i>
             <span>{moto.fuelType === "essence" ? "Essence" : moto.fuelType === "electric" ? "Elec" : "Fuel"}</span>
           </div>
-          <div className="card__spec">
-            <i className="fas fa-gauge"></i>
-            <span>{moto.engineCC}cc</span>
-          </div>
-          {moto.gearType && (
+{moto.gearType && (
             <div className="card__spec">
               <i className="fas fa-gears"></i>
               <span>{moto.gearType === "automatic" ? "Auto" : "Manuelle"}</span>

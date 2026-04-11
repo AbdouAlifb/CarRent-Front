@@ -78,7 +78,6 @@ interface Car {
   agencyMinDays?: number;
   minRentalDays?: number;
   engineCC?: number; // For bikes
-  bikeType?: string; // For bikes
   gearType?: string; // For bikes
   name?: string; // For bikes
   pricingTiers?: { days: number; pricePerDay: number }[]; // For bikes
@@ -1311,11 +1310,6 @@ useEffect(() => {
                     {car.engineCC !== undefined ? (
                       <>
                         {/* Bike Features */}
-                        <div className="feature-item">
-                          <i className="fas fa-motorcycle"></i>
-                          <span>{car.bikeType || "Bike"}</span>
-                        </div>
-
                         <div className="feature-item">
                           <i className="fas fa-gas-pump"></i>
                           <span>{fuelLabel(car.fuelType)}</span>

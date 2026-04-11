@@ -52,6 +52,7 @@ const ListingGrid: React.FC = () => {
   const fuelTypeParam = queryParams.get("fuelType");
   const deliveryParam = queryParams.get("delivery");
   const vehicleMode = queryParams.get("type"); // null = cars (default), 'bikes' = bikes
+  const [activeTab, setActiveTab] = useState<'cars' | 'bikes'>(vehicleMode === 'bikes' ? 'bikes' : 'cars');
   const [cars, setCars] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [, setWishlistCars] = useState<any[]>([]);
@@ -701,6 +702,24 @@ const SkeletonGrid: React.FC<{ count?: number }> = ({ count = 8 }) => {
     {cars.length > 0 && <JsonLd json={itemListJson} />}
     <JsonLd json={breadcrumbJson} />
 
+      {/* Vehicle type toggle */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10, marginTop: 16 }}>
+        <div className="cat-type-tabs">
+          <button
+            className={`cat-tab${activeTab === 'cars' ? ' active' : ''}`}
+            onClick={() => setActiveTab('cars')}
+          >
+            {translations.home.tabCars}
+          </button>
+          <button
+            className={`cat-tab${activeTab === 'bikes' ? ' active' : ''}`}
+            onClick={() => setActiveTab('bikes')}
+          >
+            {translations.home.tabMotos}
+          </button>
+        </div>
+      </div>
+
       {/* Categories section */}
 <section className="section popular-services popular-explore">
   <div className="container">
@@ -798,16 +817,18 @@ const SkeletonGrid: React.FC<{ count?: number }> = ({ count = 8 }) => {
       role="list"
       aria-label="Browse categories"
     >
-      {categories.map((cat) => (
-        <Link
-          key={cat._id}
-          to={`${routes.listingGrid}/${cat.slug || cat.name.toLowerCase().replace(/\s+/g, '-')}`}
-          className="category-chip"
-          role="listitem"
-        >
-          {cat.name}
-        </Link>
-      ))}
+      {categories
+        .filter((cat) => (cat.type || 'cars') === activeTab)
+        .map((cat) => (
+          <Link
+            key={cat._id}
+            to={`${routes.listingGrid}/${cat.slug || cat.name.toLowerCase().replace(/\s+/g, '-')}`}
+            className="category-chip"
+            role="listitem"
+          >
+            {cat.name}
+          </Link>
+        ))}
     </div>
 
     {showRight && (
@@ -857,16 +878,20 @@ const SkeletonGrid: React.FC<{ count?: number }> = ({ count = 8 }) => {
       </section>
 
       {/* Car Cards Section */}
- {isLoading ? (
-  <SkeletonGrid count={12} />
-) : (
-  <CarCards
-    cars={cars}
-    wishlist={wishlist}
-    onRentNow={handleRentNow}
-    onWishlistClick={handleWishlistClick}
-  />
-)}
+      {(() => {
+        const isBike = (v: any) => v.vehicleType === 'bike' || v.engineCC !== undefined;
+        const filtered = cars.filter(v => activeTab === 'bikes' ? isBike(v) : !isBike(v));
+        return isLoading ? (
+          <SkeletonGrid count={12} />
+        ) : (
+          <CarCards
+            cars={filtered}
+            wishlist={wishlist}
+            onRentNow={handleRentNow}
+            onWishlistClick={handleWishlistClick}
+          />
+        );
+      })()}
 
       {/* Pagination */}
       {totalPages > 1 && (
