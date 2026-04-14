@@ -9,11 +9,10 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useAuth } from "../../core/context/AuthContext";
 import axios from "axios";
-import PhoneInput from "react-phone-input-2";
-import "react-phone-input-2/lib/bootstrap.css";
 import Select, { Props as SelectProps } from "react-select";
 import { Calendar } from "primereact/calendar";
-import { timeOptions } from "../../core/data/dest_time/dest_time";
+import { timeOptions, cities } from "../../core/data/dest_time/dest_time";
+import { phoneCountries, detectDialCode } from "../../core/data/phoneCountries";
 import { useLanguage } from "../../core/context/LanguageContext";
 import { trackStd, readCookie } from "../../analytics/metaPixel";
 
@@ -29,6 +28,10 @@ const BookingDetail = () => {
   const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
   const [deliveryLocation, setDeliveryLocation] = useState("");
   const [showTimeDiffAlert, setShowTimeDiffAlert] = useState(false);
+  const [showCityMismatchAlert, setShowCityMismatchAlert] = useState(false);
+  const [phoneDialCode, setPhoneDialCode] = useState(() =>
+    detectDialCode(reservationData.phoneNumber || "")
+  );
   const [extraDayForTime, setExtraDayForTime] = useState(0);
 
 
@@ -45,6 +48,7 @@ const BookingDetail = () => {
     termsAccepted?: string;
     deliveryLocation?: string;
     driverLicenceAge?: string;
+    city?: string;
   }>({});
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -267,20 +271,21 @@ useEffect(() => {
 
   const validateFields = () => {
     const errs: typeof errors = {};
-    const { firstName, lastName, email, country, termsAccepted, rentalType } =
+    const { firstName, lastName, email, country, city, termsAccepted, rentalType } =
       reservationData;
 
     if (!firstName) errs.firstName = "Required";
     if (!isAuthenticated && !lastName) errs.lastName = "Required";
     if (!email) errs.email = "Required";
     if (!country) errs.country = "Required";
+    if (!city) errs.city = "Required";
 
-    // PHONE: 9 digits after +212 (Morocco)
-    const cc = "212";
+    // PHONE: 9 digits after the selected dial code
+    const cc = phoneDialCode;
     const local = localDigitsAfterCC(reservationData.phoneNumber || "", cc);
     if (!reservationData.phoneNumber) {
       errs.phoneNumber = "Required";
-    } else if (local.length !== 9) {
+    } else if (local.length !== 9 && local.length !== 10) {
       errs.phoneNumber =
         translations.bookingDetails.validationMessages.phoneRequired;
     }
@@ -293,6 +298,8 @@ useEffect(() => {
 
     if (!reservationData.driverLicenceAge) {
       errs.driverLicenceAge = translations.bookingDetails.validationMessages.driverLicenceAgeRequired;
+    } else if (reservationData.driverLicenceAge === 'less_than_2_years') {
+      errs.driverLicenceAge = translations.bookingDetails.billingInfo.driverLicenceAgeWarningBody;
     }
 
     if (!termsAccepted) errs.termsAccepted = "Required";
@@ -318,6 +325,8 @@ useEffect(() => {
             .deliveryAddressRequired || "Delivery address required",
         driverLicenceAge:
           translations.bookingDetails.validationMessages.driverLicenceAgeRequired,
+        city:
+          translations.bookingDetails.validationMessages.cityRequired,
       };
       toast.error(
         map[first] || translations.bookingDetails.validationMessages.fixErrors
@@ -518,6 +527,16 @@ if (
     }));
   };
 
+  const handleCityChange = (value: string) => {
+    setReservationData((prev) => ({ ...prev, city: value }));
+    const carCity = reservationData.car?.city || "";
+    const displayCities: string[] = reservationData.car?.displayCities || [];
+    const baseCity = (s: string) => s.split(" - ")[0].toLowerCase().trim();
+    const allCarCities = [carCity, ...displayCities].map(baseCity).filter(Boolean);
+    const match = allCarCities.some((c) => c === baseCity(value));
+    setShowCityMismatchAlert(!!value && !match);
+  };
+
   const handleEmailChange = (value: string) => {
     setReservationData((prevData) => ({ ...prevData, email: value }));
   };
@@ -536,7 +555,7 @@ if (
 
   const handleDriverLicenceAgeChange = (value: string) => {
     setReservationData(prev => ({ ...prev, driverLicenceAge: value }));
-    if (value === 'less_than_6_months') {
+    if (value === 'less_than_2_years') {
       setShowLicenceWarning(true);
     }
   };
@@ -1482,60 +1501,70 @@ value: Number(finalPrice) * 0.10,
                                 <span className="text-danger">*</span>
                               </label>
 
-                              {/* wrap in input-group so BS classes do the heavy lifting */}
-                              {/* unified phone field */}
-                              <div
-                                className="input-group"
-                                style={{ maxWidth: 300 }}
-                              >
-                                <PhoneInput
-                                  country="ma"
-                                  enableSearch
-                                  value={reservationData.phoneNumber}
-                                  onChange={(val, countryData: any) => {
-
-                                    const newDialCode = countryData?.dialCode || "212";
-
-                                    const allDigits = digitsOnly(val);
-                                    
-                                    let localDigits = allDigits;
-                                    if (allDigits.startsWith(newDialCode)) {
-                                      localDigits = allDigits.slice(newDialCode.length);
-                                    }
-                                    
-                                    if (newDialCode === "212") {
-                                      localDigits = localDigits.slice(0, 9);
-                                    }
-                                    
-                                    const finalValue = newDialCode + localDigits;
-                                    handlePhoneNumberChange(finalValue);
+                              <div className="input-group" style={{ flexWrap: "nowrap" }}>
+                                <Select
+                                  options={phoneCountries.map((c) => ({
+                                    value: c.iso,
+                                    dialCode: c.dialCode,
+                                    label: `${c.flag} +${c.dialCode}`,
+                                    name: c.name,
+                                  }))}
+                                  value={(() => {
+                                    const c = phoneCountries.find((c) => c.dialCode === phoneDialCode);
+                                    return c ? { value: c.iso, dialCode: c.dialCode, label: `${c.flag} +${c.dialCode}`, name: c.name } : null;
+                                  })()}
+                                  onChange={(opt: any) => {
+                                    if (!opt) return;
+                                    const local = localDigitsAfterCC(reservationData.phoneNumber || "", phoneDialCode);
+                                    setPhoneDialCode(opt.dialCode);
+                                    handlePhoneNumberChange(opt.dialCode + local);
                                   }}
-                                  onBlur={() =>
-                                    setTouched((t) => ({
-                                      ...t,
-                                      phoneNumber: true,
-                                    }))
+                                  filterOption={(option: any, input: string) =>
+                                    option.data.name.toLowerCase().includes(input.toLowerCase()) ||
+                                    option.data.dialCode.includes(input.replace("+", ""))
                                   }
-                                  buttonStyle={{
-                                    width: 44,
-                                    border: "1px solid #000",
-                                    borderRight: 0,
-                                    borderRadius: "6px 0 0 6px",
-                                    background: "#fff",
-                                    padding: "0 6px",
-                                    height: 40,
+                                  menuPortalTarget={document.body}
+                                  menuPosition="fixed"
+                                  isSearchable
+                                  styles={{
+                                    menuPortal: (base: any) => ({ ...base, zIndex: 1060 }),
+                                    container: (base: any) => ({ ...base, width: 105, flexShrink: 0 }),
+                                    control: (base: any) => ({
+                                      ...base,
+                                      border: "1px solid #ced4da",
+                                      borderRight: 0,
+                                      borderRadius: "6px 0 0 6px",
+                                      height: 40,
+                                      minHeight: 40,
+                                      fontSize: 14,
+                                      boxShadow: "none",
+                                      "&:hover": { borderColor: "#ced4da" },
+                                      cursor: "pointer",
+                                    }),
+                                    dropdownIndicator: (base: any) => ({ ...base, padding: "0 4px" }),
+                                    indicatorSeparator: () => ({ display: "none" }),
+                                    singleValue: (base: any) => ({ ...base, fontSize: 14, overflow: "visible", whiteSpace: "nowrap" }),
+                                    valueContainer: (base: any) => ({ ...base, padding: "0 4px", flexWrap: "nowrap", overflow: "visible" }),
+                                    option: (base: any, state: any) => ({
+                                      ...base,
+                                      fontSize: 13,
+                                      backgroundColor: state.isFocused ? "#f5f5f5" : "#fff",
+                                      color: "#212529",
+                                    }),
                                   }}
-                                  inputStyle={{
-                                    border: "1px solid #000",
-                                    borderRadius: "0 6px 6px 0",
-                                    height: 40,
-                                    fontSize: 13,
-                                    width: "100%",
-                                    paddingLeft: 52,
-                                    boxSizing: "border-box",
+                                />
+                                <input
+                                  type="tel"
+                                  className={`form-control ${touched.phoneNumber && errors.phoneNumber ? "is-invalid" : ""}`}
+                                  style={{ borderRadius: "0 6px 6px 0", height: 40, fontSize: 14 }}
+                                  value={localDigitsAfterCC(reservationData.phoneNumber || "", phoneDialCode)}
+                                  maxLength={10}
+                                  placeholder="612 345 678"
+                                  onChange={(e) => {
+                                    const local = digitsOnly(e.target.value).slice(0, 10);
+                                    handlePhoneNumberChange(phoneDialCode + local);
                                   }}
-                                  containerStyle={{ width: "100%" }}
-                                  placeholder="06 12 34 56 78"
+                                  onBlur={() => setTouched((t) => ({ ...t, phoneNumber: true }))}
                                 />
                               </div>
                               {touched.phoneNumber && errors.phoneNumber && (
@@ -1610,6 +1639,87 @@ value: Number(finalPrice) * 0.10,
                               )}
                             </div>
                           </div>
+                          {/* Pickup City */}
+                          <div className="col-md-4">
+                            <div className="input-block">
+                              <label className="form-label">
+                                {translations.bookingDetails.billingInfo.pickupCity}{" "}
+                                <span className="text-danger"> *</span>
+                              </label>
+                              <Select
+                                options={cities}
+                                getOptionLabel={(o) => o.label}
+                                getOptionValue={(o) => o.label}
+                                value={cities.find((c) => c.label === reservationData.city) || null}
+                                onChange={(opt) => {
+                                  if (opt) {
+                                    handleCityChange(opt.label);
+                                    setTouched((t) => ({ ...t, city: true }));
+                                  }
+                                }}
+                                onBlur={() => setTouched((t) => ({ ...t, city: true }))}
+                                placeholder={translations.bookingDetails.placeholders.selectCity}
+                                menuPortalTarget={document.body}
+                                menuPosition="fixed"
+                                styles={{
+                                  menuPortal: (base) => ({ ...base, zIndex: 1060 }),
+                                  control: (base) => ({
+                                    ...base,
+                                    border: touched.city && errors.city ? "1px solid #dc3545" : "1px solid #ced4da",
+                                    borderRadius: 6,
+                                    minHeight: 40,
+                                    fontSize: 14,
+                                    boxShadow: "none",
+                                    "&:hover": { borderColor: touched.city && errors.city ? "#dc3545" : "#000" },
+                                  }),
+                                  placeholder: (base) => ({ ...base, color: "#6c757d", fontSize: 14 }),
+                                  option: (base, state) => ({
+                                    ...base,
+                                    fontSize: 14,
+                                    backgroundColor: state.isFocused ? "#f5f5f5" : "#fff",
+                                    color: "#212529",
+                                  }),
+                                }}
+                              />
+                              {touched.city && errors.city && (
+                                <div className="invalid-feedback d-block">
+                                  {errors.city}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          {/* City mismatch alert */}
+                          {showCityMismatchAlert && (
+                            <div className="col-md-12">
+                              <div
+                                style={{
+                                  marginBottom: 14,
+                                  padding: 12,
+                                  background: "#FFF7E6",
+                                  border: "1px solid #F4E0B2",
+                                  borderRadius: 8,
+                                  display: "flex",
+                                  alignItems: "start",
+                                  gap: 8,
+                                }}
+                              >
+                                <i
+                                  className="bx bx-info-circle"
+                                  style={{
+                                    color: "#F59E0B",
+                                    fontSize: 20,
+                                    flexShrink: 0,
+                                    marginTop: 2,
+                                  }}
+                                />
+                                <div style={{ fontSize: 14, color: "#92400E", lineHeight: 1.4 }}>
+                                  <strong>{translations.bookingDetails.cityMismatchAlert.title}</strong>
+                                  <br />
+                                  {translations.bookingDetails.cityMismatchAlert.body}
+                                </div>
+                              </div>
+                            </div>
+                          )}
                           {/* Driver Licence Age */}
                           <div className="col-md-4">
                             <div className="input-block">
@@ -1624,7 +1734,7 @@ value: Number(finalPrice) * 0.10,
                                 onBlur={() => setTouched(t => ({ ...t, driverLicenceAge: true }))}
                               >
                                 <option value="">{translations.bookingDetails.billingInfo.driverLicenceAgePlaceholder}</option>
-                                {(['less_than_6_months', '6_months_to_1_year', '1_to_2_years', '2_to_4_years', '5_years_plus'] as const).map(v => (
+                                {(['less_than_2_years', '2_to_4_years', '5_years_plus'] as const).map(v => (
                                   <option key={v} value={v}>
                                     {(translations.bookingDetails.billingInfo.driverLicenceAgeOptions as Record<string, string>)[v]}
                                   </option>
@@ -2345,7 +2455,10 @@ value: Number(finalPrice) * 0.10,
                 <button
                   type="button"
                   className="btn-close"
-                  onClick={() => setShowLicenceWarning(false)}
+                  onClick={() => {
+                    setReservationData(prev => ({ ...prev, driverLicenceAge: '' }));
+                    setShowLicenceWarning(false);
+                  }}
                 />
               </div>
               <div className="modal-body" style={{ padding: "1rem 1.5rem" }}>
@@ -2360,12 +2473,6 @@ value: Number(finalPrice) * 0.10,
                   }}
                 >
                   {translations.bookingDetails.billingInfo.driverLicenceAgeWarningChange}
-                </button>
-                <button
-                  className="btn btn-warning"
-                  onClick={() => setShowLicenceWarning(false)}
-                >
-                  {translations.bookingDetails.billingInfo.driverLicenceAgeWarningKeep}
                 </button>
               </div>
             </div>

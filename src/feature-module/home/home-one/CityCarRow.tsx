@@ -42,7 +42,6 @@ interface Bike {
   pricePerDay: number;
   images: string[];
   city: string;
-  bikeType?: string;
 }
 
 

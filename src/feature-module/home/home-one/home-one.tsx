@@ -55,7 +55,6 @@ interface Bike {
   pricePerDayDiscounted?: number;
   images: string[];
   city: string;
-  bikeType?: string;
   agencyId?: string;
   deposit?: number;
   vehicleType: 'bike';
