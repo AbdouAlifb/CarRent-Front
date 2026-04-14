@@ -1053,7 +1053,8 @@
     "AgencyId": "Agency ID",
     "minDaysWarning": {
       "title": "Attention:",
-      "description": "This agency requires a minimum rental of {{minDays}} days. You have selected {{selectedDays}} day. Please extend your rental period."
+      "description": "A minimum rental of {{minDays}} day(s) is required. You have selected {{selectedDays}} day(s). Please extend your rental period.",
+      "modalMessage": "A minimum rental of {{minDays}} day(s) is required. Please extend your rental period."
     }
   },
 

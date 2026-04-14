@@ -1074,7 +1074,12 @@
     },
     "ManagedBy": "Géré par",
     "YearOnPlatform": "Année sur ",
-    "AgencyId": "Numéro d'agence"
+    "AgencyId": "Numéro d'agence",
+    "minDaysWarning": {
+      "title": "Attention :",
+      "description": "Une location minimale de {{minDays}} jour(s) est requise. Vous avez sélectionné {{selectedDays}} jour(s). Veuillez prolonger votre période de location.",
+      "modalMessage": "Une location minimale de {{minDays}} jour(s) est requise. Veuillez prolonger votre période de location."
+    }
   },
 
   "reservationsHistory": {

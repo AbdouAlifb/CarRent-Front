@@ -190,6 +190,9 @@ const getSubBrandName = (subBrand: any): string => {
   return String(subBrand || "");
 };
 
+/** Platform-wide minimum rental duration for cars (bikes are unaffected). */
+const APP_MIN_CAR_DAYS = 3;
+
 const listingDetails = () => {
   const routes = all_routes;
   const { isAuthenticated } = useAuth();
@@ -387,13 +390,17 @@ const listingDetails = () => {
     return n > 0 ? n : 0;
   }, [date1, date2]);
 
-  // Minimum nights requirement: prefer car-specific override, then agency default, else 1
+  // Minimum nights requirement: car override → agency default → app floor (3 for cars, 1 for bikes).
+  // The app floor is a hard minimum — even if car/agency sets a lower value it gets clamped up.
   const minRequiredNights = useMemo(() => {
+    const isBike = Boolean((car as any)?.engineCC);
+    const appFloor = isBike ? 1 : APP_MIN_CAR_DAYS;
     const carMin = Number((car as any)?.minRentalDays);
-    if (Number.isFinite(carMin) && carMin > 0) return carMin;
     const agencyMin = Number((car as any)?.agencyMinDays);
-    if (Number.isFinite(agencyMin) && agencyMin > 0) return agencyMin;
-    return 1;
+    const configured =
+      Number.isFinite(carMin) && carMin > 0 ? carMin :
+      Number.isFinite(agencyMin) && agencyMin > 0 ? agencyMin : 0;
+    return Math.max(configured, appFloor);
   }, [car]);
 
   /** Normalize any backend shape to a single object */
@@ -663,7 +670,7 @@ if (rentalNights < minDays) {
     translations.listingDetails?.minDaysWarning?.modalMessage
       ?.replace("{{minDays}}", String(minDays))
       ?.replace("{{selectedDays}}", String(rentalNights)) ||
-    `This agency requires a minimum rental of ${minDays} day${minDays > 1 ? "s" : ""}. Please extend your rental period.`
+    `Une location minimale de ${minDays} jour${minDays > 1 ? "s" : ""} est requise. Veuillez prolonger votre période de location.`
   );
   setShowModal(true);
   return;
@@ -2640,7 +2647,7 @@ useEffect(() => {
                                         translations.listingDetails?.minDaysWarning?.description
                                           ?.replace("{{minDays}}", String(minDays))
                                           ?.replace("{{selectedDays}}", String(rentalNights)) ||
-                                        `Cette agence requiert une location minimale de ${minDays} jour${minDays > 1 ? "s" : ""}. Vous avez sélectionné ${rentalNights} jour${rentalNights > 1 ? "s" : ""}. Veuillez prolonger votre période de location.`
+                                        `Une location minimale de ${minDays} jour${minDays > 1 ? "s" : ""} est requise. Vous avez sélectionné ${rentalNights} jour${rentalNights > 1 ? "s" : ""}. Veuillez prolonger votre période de location.`
                                       );
                                     })()}
                                   </div>
