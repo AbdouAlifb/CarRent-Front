@@ -950,7 +950,7 @@ useEffect(() => {
         if (carData.agencyId) {
           try {
             const agencyResponse = await axios.get(
-              `${BASE_URL}/api/agencies/${carData.agencyId}`
+              `${BASE_URL}/api/client/agencies/${carData.agencyId}`
             );
             setAgency(agencyResponse.data);
 
@@ -1000,7 +1000,7 @@ useEffect(() => {
           if (bikeData.agencyId) {
             try {
               const agencyResponse = await axios.get(
-                `${BASE_URL}/api/agencies/${bikeData.agencyId}`
+                `${BASE_URL}/api/client/agencies/${bikeData.agencyId}`
               );
               setAgency(agencyResponse.data);
 
