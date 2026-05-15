@@ -91,7 +91,6 @@ const HomeOne = () => {
   const abortRef = useRef<AbortController | null>(null);  
 
 
-  // const [hasUserSorted, setHasUserSorted] = useState(false);
 
   const isScrolled = useScrollBanner(420);
 
@@ -134,6 +133,7 @@ console.log('showMarketingModal state:', showMarketingModal);
 
   // Dropdown state/refs
 const [openSort, setOpenSort] = useState(false);
+const [openSortSheet, setOpenSortSheet] = useState(false);
 const sortBtnRef = useRef<HTMLButtonElement | null>(null);
 const sortMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -145,8 +145,16 @@ const sortMenuRef = useRef<HTMLDivElement | null>(null);
 const selectSort = (k: "pricePerDay" | "deposit" | "createdAt", d: "asc" | "desc") => {
   setSortBy(k);
   setOrder(d);
-  setHasUserSorted(true);
   setOpenSort(false);
+  setOpenSortSheet(false);
+};
+
+const handleSortBtnClick = () => {
+  if (window.innerWidth <= 768) {
+    setOpenSortSheet(s => !s);
+  } else {
+    setOpenSort(s => !s);
+  }
 };
 useEffect(() => {
   const buildVal = process.env.REACT_APP_META_PIXEL_ID;
@@ -322,6 +330,32 @@ useEffect(() => {
 
   return () => ac.abort();
 }, []); // Remove sortBy/order dependencies
+
+const sortedCitiesWithCars = useMemo(() => {
+  const effectivePrice = (c: any): number =>
+    Number(c?.pricePerDayDiscounted ?? c?.pricePerDay ?? Number.POSITIVE_INFINITY);
+
+  const dir = order === "asc" ? 1 : -1;
+
+  return citiesWithCars.map((cityData) => ({
+    ...cityData,
+    cars: [...cityData.cars].sort((a: any, b: any) => {
+      let av: number, bv: number;
+      if (sortBy === "pricePerDay") {
+        av = effectivePrice(a);
+        bv = effectivePrice(b);
+      } else if (sortBy === "deposit") {
+        av = Number(a?.deposit ?? Number.POSITIVE_INFINITY);
+        bv = Number(b?.deposit ?? Number.POSITIVE_INFINITY);
+      } else {
+        // createdAt: keep original server order
+        return 0;
+      }
+      if (av === bv) return String(a._id).localeCompare(String(b._id));
+      return av > bv ? dir : -dir;
+    }),
+  }));
+}, [citiesWithCars, sortBy, order]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -508,13 +542,14 @@ const handleMarketingDismiss = () => {
           <button
             ref={sortBtnRef}
             type="button"
-            className="category-chip sort-button"
-            onClick={() => setOpenSort((s) => !s)}
+            className={`category-chip sort-button${sortBy !== "createdAt" ? " is-sorted" : ""}`}
+            onClick={handleSortBtnClick}
             aria-haspopup="listbox"
             aria-expanded={openSort}
             aria-label={translations.home.sort.aria}
           >
-            {currentSortLabel}
+            <i className="bx bx-sort-alt-2 sort-icon-mobile" />
+            <span className="sort-label-text">{currentSortLabel}</span>
             <span className="chev">▾</span>
           </button>
 
@@ -526,39 +561,45 @@ const handleMarketingDismiss = () => {
               tabIndex={-1}
               aria-label="Sort options"
             >
+              <div className="sort-menu-section">{translations.home.sort.key.price}</div>
               <button
                 role="option"
                 className={isActive("pricePerDay", "asc") ? "active" : ""}
                 onClick={() => selectSort("pricePerDay", "asc")}
               >
-                {translations.home.sort.key.price} — {translations.home.sort.dir.asc}
+                <span className="sort-opt-arrow">↑</span>
+                <span className="sort-opt-key">{translations.home.sort.key.price}</span>
+                <span className="sort-opt-dir">{translations.home.sort.dir.asc}</span>
               </button>
               <button
                 role="option"
                 className={isActive("pricePerDay", "desc") ? "active" : ""}
                 onClick={() => selectSort("pricePerDay", "desc")}
               >
-                {translations.home.sort.key.price} — {translations.home.sort.dir.desc}
+                <span className="sort-opt-arrow">↓</span>
+                <span className="sort-opt-key">{translations.home.sort.key.price}</span>
+                <span className="sort-opt-dir">{translations.home.sort.dir.desc}</span>
               </button>
 
-              <hr />
-
+              <div className="sort-menu-section">{translations.home.sort.key.deposit}</div>
               <button
                 role="option"
                 className={isActive("deposit", "asc") ? "active" : ""}
                 onClick={() => selectSort("deposit", "asc")}
               >
-                {translations.home.sort.key.deposit} — {translations.home.sort.dir.asc}
+                <span className="sort-opt-arrow">↑</span>
+                <span className="sort-opt-key">{translations.home.sort.key.deposit}</span>
+                <span className="sort-opt-dir">{translations.home.sort.dir.asc}</span>
               </button>
               <button
                 role="option"
                 className={isActive("deposit", "desc") ? "active" : ""}
                 onClick={() => selectSort("deposit", "desc")}
               >
-                {translations.home.sort.key.deposit} — {translations.home.sort.dir.desc}
+                <span className="sort-opt-arrow">↓</span>
+                <span className="sort-opt-key">{translations.home.sort.key.deposit}</span>
+                <span className="sort-opt-dir">{translations.home.sort.dir.desc}</span>
               </button>
-
-              <hr />
 
               <button
                 role="option"
@@ -607,7 +648,7 @@ const handleMarketingDismiss = () => {
           ) : activeTab === 'cars' ? (
             /* ── Cars mode: city rows with cars only ── */
             <>
-              {citiesWithCars.map((cityData) => (
+              {sortedCitiesWithCars.map((cityData) => (
                 <CityCarRow
                   key={cityData._id}
                   city={cityData._id}
@@ -645,6 +686,45 @@ const handleMarketingDismiss = () => {
               })()}
             </>
           )}
+
+      {/* Mobile sort bottom sheet */}
+      {openSortSheet && (
+        <>
+          <div className="sort-sheet-backdrop" onClick={() => setOpenSortSheet(false)} />
+          <div className="sort-sheet">
+            <div className="sort-sheet-handle" />
+            <div className="sort-sheet-title">{translations.home.sort.label}</div>
+
+            <div className="sort-sheet-section">{translations.home.sort.key.price}</div>
+            <button className={`sort-sheet-option${isActive("pricePerDay","asc") ? " active" : ""}`} onClick={() => selectSort("pricePerDay","asc")}>
+              <span className="sort-opt-arrow">↑</span>
+              <span className="sort-opt-key">{translations.home.sort.key.price}</span>
+              <span className="sort-opt-dir">{translations.home.sort.dir.asc}</span>
+            </button>
+            <button className={`sort-sheet-option${isActive("pricePerDay","desc") ? " active" : ""}`} onClick={() => selectSort("pricePerDay","desc")}>
+              <span className="sort-opt-arrow">↓</span>
+              <span className="sort-opt-key">{translations.home.sort.key.price}</span>
+              <span className="sort-opt-dir">{translations.home.sort.dir.desc}</span>
+            </button>
+
+            <div className="sort-sheet-section">{translations.home.sort.key.deposit}</div>
+            <button className={`sort-sheet-option${isActive("deposit","asc") ? " active" : ""}`} onClick={() => selectSort("deposit","asc")}>
+              <span className="sort-opt-arrow">↑</span>
+              <span className="sort-opt-key">{translations.home.sort.key.deposit}</span>
+              <span className="sort-opt-dir">{translations.home.sort.dir.asc}</span>
+            </button>
+            <button className={`sort-sheet-option${isActive("deposit","desc") ? " active" : ""}`} onClick={() => selectSort("deposit","desc")}>
+              <span className="sort-opt-arrow">↓</span>
+              <span className="sort-opt-key">{translations.home.sort.key.deposit}</span>
+              <span className="sort-opt-dir">{translations.home.sort.dir.desc}</span>
+            </button>
+
+            <button className="sort-sheet-reset" onClick={() => selectSort("createdAt","desc")}>
+              {translations.home.sort.reset.button}
+            </button>
+          </div>
+        </>
+      )}
 
       <ToastContainer />
       <Footer />

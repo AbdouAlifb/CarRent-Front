@@ -57,12 +57,13 @@
 .card {
   background: white;
   border : 2px solid #f4f5f5 !important;
-  border-radius: 30px !important; 
+  border-radius: 30px !important;
   padding: 7px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);  transition: all 0.3s ease;
   position: relative;;
-  margin-bottom: 40px; 
+  margin-bottom: 40px;
   min-height: 280px;
+  isolation: isolate;
   
   &:hover {
     transform: translateY(-4px);

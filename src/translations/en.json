@@ -685,7 +685,7 @@
         "desc": "High to Low"
       },
       "reset": {
-        "button": "Reset — Newest",
+        "button": "Réinitialiser",
         "current": "Newest"
       }
     },
