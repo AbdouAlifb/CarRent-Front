@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Calendar } from "primereact/calendar";
 import Select, { components } from "react-select";
-import { toast } from "react-toastify";
 import { cities, timeOptions } from "../../core/data/dest_time/dest_time";
 import "../../style/stylesheet/searchNav.css";
 import { useLanguage } from "../../core/context/LanguageContext";
@@ -89,6 +88,8 @@ const SearchNav: React.FC<SearchNavProps> = () => {
   const dateRangeRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const dateInputRef = useRef<HTMLInputElement>(null);
+  const cityInputRef = useRef<HTMLInputElement>(null);
+  const [cityError, setCityError] = useState(false);
   const [menuOpenReturn, setMenuOpenReturn] = useState(false);
   const returnSelectRef = useRef<SelectInstance | null>(null);
   // refs
@@ -316,14 +317,8 @@ useEffect(() => {
     e.preventDefault();
 
     if (!city.trim()) {
-      toast.error("Veuillez sélectionner une ville.", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: true,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-      });
+      setCityError(true);
+      cityInputRef.current?.focus();
       return;
     }
 
@@ -356,6 +351,7 @@ useEffect(() => {
   const handleCitySelect = (cityName: string) => {
     setCity(cityName);
     setSearchValue(cityName);
+    setCityError(false);
     setShowSuggestions(false);
     setActiveField(null);
     if (isMobile) {
@@ -900,18 +896,20 @@ useEffect(() => {
              <div className={`search-fields-row ${focusedField ? "has-focus" : ""}`}>
               {/* Where */}
             <div
-                className={`search-field search-field-city ${focusedField==="city" ? "is-focused" : ""}`}
+                className={`search-field search-field-city ${focusedField==="city" ? "is-focused" : ""}${cityError ? " city-error" : ""}`}
                 ref={searchRef}
               >
                 <label htmlFor="search-city">{translations.search.where}</label>
                 <input
                  id="search-city"
+                  ref={cityInputRef}
                   type="text"
                   value={searchValue}
                   onChange={(e) => {
                     const val = e.target.value;
                     setSearchValue(val);
                     setCity(val);
+                    if (cityError) setCityError(false);
                     setShowSuggestions(true);
 
                     // if (!isMobile && val.trim()) {

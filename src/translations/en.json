@@ -13,7 +13,7 @@
     "returnTime": "Return Time",
     "addDates": "Add Date",
     "addTime": "Add Time",
-    "addTime2":"Add Time",
+    "addTime2": "Add Time",
     "clearAll": "Clear all",
     "next": "Next",
     "searchButton": "Search"
@@ -22,17 +22,14 @@
     "pageTitle": "Terms & Conditions of Use",
     "lastUpdatedLabel": "Last updated:",
     "lastUpdatedDate": "11 August 2025",
-
     "s1": {
       "title": "1) Who we are & how Cardnd works",
       "body": "Cardnd is a digital platform that connects renters (“Customer/Lessee”) with independent car rental agencies (“Agency/Lessor”). Cardnd is an intermediary—we do not own or operate vehicles. The legally binding rental contract is concluded directly between the Customer and the selected Agency via Cardnd."
     },
-
     "s2": {
       "title": "2) Acceptance of these Terms",
       "body": "By creating an account, browsing, booking, listing, or otherwise using Cardnd, you agree to these Terms & Conditions. If you do not agree, please do not use the platform."
     },
-
     "s3": {
       "title": "3) Accounts & verification",
       "bullets": [
@@ -40,12 +37,10 @@
         "Only verified drivers may operate a vehicle. Agencies may inspect ID and driver’s license at pickup and may cancel if documents are incorrect or incomplete."
       ]
     },
-
     "s4": {
       "title": "4) Role of Agencies & listings",
       "body": "Each Agency defines its own rules (deposit, fuel, pickup/return times, driver requirements, extras, cleaning fees, etc.). Those rules are part of the rental agreement visible at booking."
     },
-
     "s5": {
       "title": "5) Rental period, pickup & return",
       "bullets": [
@@ -56,12 +51,10 @@
         "Failure to return or vehicle abandonment may incur recovery fees and penalties."
       ]
     },
-
     "s6": {
       "title": "6) Extensions",
       "body": "Request extensions through the app/website before the end of the rental. Extensions are subject to availability; new deposit/payment terms may apply."
     },
-
     "s7": {
       "title": "7) Driver requirements",
       "bullets": [
@@ -70,7 +63,6 @@
         "Only the registered/verified drivers on the booking may drive."
       ]
     },
-
     "s8": {
       "title": "8) Vehicle condition, accessories & cleaning",
       "bullets": [
@@ -80,12 +72,10 @@
         "Return the car clean; extraordinary cleaning may incur a fee."
       ]
     },
-
     "s9": {
       "title": "9) Fuel policy",
       "body": "Agencies define fuel policy (e.g., Full/Full or Full/Refund). If unmet, fuel plus handling fees may be charged. Fuel level is recorded at handover."
     },
-
     "s10": {
       "title": "10) Deposit & coverage",
       "bullets": [
@@ -94,7 +84,6 @@
         "Optional coverage/insurance may be offered by the Agency. If Cardnd offers platform insurance in future, it will be governed by separate terms."
       ]
     },
-
     "s11": {
       "title": "11) Accidents & incidents",
       "bullets": [
@@ -103,7 +92,6 @@
         "Abandonment or failure to follow accident procedure may void coverage."
       ]
     },
-
     "s12": {
       "title": "12) Prohibited use",
       "bullets": [
@@ -112,12 +100,10 @@
         "Violations may lead to contract termination, liability, and loss of deposit."
       ]
     },
-
     "s13": {
       "title": "13) Fines & violations",
       "body": "The Customer is responsible for all traffic violations during the rental. Cardnd or the Agency may charge an administrative fee to process related documents or fines."
     },
-
     "s14": {
       "title": "14) Territory, mileage & extras",
       "bullets": [
@@ -126,7 +112,6 @@
         "Extras may include baby/child seats, additional drivers, or young driver allowance (charges vary)."
       ]
     },
-
     "s15": {
       "title": "15) Payments, fees & earnings",
       "bullets": [
@@ -137,12 +122,10 @@
         "Agencies can withdraw earnings on demand via their Cardnd dashboard."
       ]
     },
-
     "s16": {
       "title": "16) “Rent with Driver” option",
       "body": "Not currently offered. Planned for 2027 with Cardnd’s own certified drivers."
     },
-
     "s17": {
       "title": "17) Cancellations & refunds",
       "bullets": [
@@ -151,44 +134,36 @@
         "Non-refundable bookings remain non-refundable unless a valid force majeure case is verified."
       ]
     },
-
     "s18": {
       "title": "18) Liability & disputes",
       "body": "The Customer and registered drivers are jointly liable for damages or breaches. Disputes between Agency and Customer are handled directly by those parties. Cardnd can assist as a facilitator but disclaims liability for misuse, negligence, or conflicts outside its intermediary role."
     },
-
     "s19": {
       "title": "19) Privacy",
       "body": "Cardnd processes personal data to facilitate bookings and platform services in line with Moroccan Law 09-08 on personal data protection. To exercise your rights or for more information, contact privacy@cardnd.com or see our Privacy Policy."
     },
-
     "s20": {
       "title": "20) Governing law & jurisdiction",
       "body": "These Terms are governed by Moroccan law. The competent jurisdiction is the Commercial Court of Marrakech."
     },
-
     "s21": {
       "title": "21) Changes to these Terms",
       "body": "We may update these Terms periodically. We will notify Users and Agencies of major changes by email or platform notification. Continued use after changes indicates acceptance."
     },
-
     "s22": {
       "title": "22) Contact",
       "body": "For questions about these Terms or your booking, contact support@cardnd.com or via the in-app live chat."
     },
-
     "disclaimer": "This page summarizes the Terms that apply to using Cardnd and booking with Agencies on the platform. It does not replace the specific rental agreement between you and the Agency for a given booking."
   },
   "privacy": {
     "pageTitle": "Privacy Policy",
     "lastUpdatedLabel": "Last updated:",
     "lastUpdatedDate": "11 August 2025",
-
     "s1": {
       "title": "1) Who we are & scope",
       "body": "Cardnd is a platform that connects renters (Customers) with independent car rental agencies (Agencies) in Morocco. We act as an intermediary to facilitate listings, bookings, messaging, and payments. This policy explains what personal data we collect, how we use it, who we share it with, and your rights under Moroccan Law 09-08."
     },
-
     "s2": {
       "title": "2) Data we collect",
       "bullets": [
@@ -201,7 +176,6 @@
         "Location (optional): city selection or approximate IP-based geolocation for search relevance."
       ]
     },
-
     "s3": {
       "title": "3) Sources of data",
       "bullets": [
@@ -210,7 +184,6 @@
         "Third parties: payment processors, fraud-prevention tools, and Agencies (e.g., pickup/return confirmation)."
       ]
     },
-
     "s4": {
       "title": "4) Purposes & legal bases",
       "bullets": [
@@ -221,7 +194,6 @@
         "Compliance: tax, accounting, legal requests from competent authorities (legal obligation)."
       ]
     },
-
     "s5": {
       "title": "5) How we use your data",
       "bullets": [
@@ -232,7 +204,6 @@
         "Analyze usage, fix bugs, and improve performance and UX."
       ]
     },
-
     "s6": {
       "title": "6) Sharing & recipients",
       "bullets": [
@@ -243,12 +214,10 @@
         "Law enforcement or authorities: when required by applicable law."
       ]
     },
-
     "s7": {
       "title": "7) International transfers",
       "body": "Your data may be processed outside Morocco by trusted providers. We use appropriate safeguards (e.g., contractual clauses, security controls) to protect your information."
     },
-
     "s8": {
       "title": "8) Cookies & similar technologies",
       "bullets": [
@@ -258,7 +227,6 @@
         "You can manage preferences in your browser/app settings; blocking essential cookies may break functionality."
       ]
     },
-
     "s9": {
       "title": "9) Data retention",
       "bullets": [
@@ -268,7 +236,6 @@
         "We periodically review and delete or anonymize data that is no longer needed."
       ]
     },
-
     "s10": {
       "title": "10) Your rights (Law 09-08)",
       "bullets": [
@@ -279,7 +246,6 @@
         "Lodge a complaint with the Moroccan data protection authority (CNDP)."
       ]
     },
-
     "s11": {
       "title": "11) Security",
       "bullets": [
@@ -288,22 +254,18 @@
         "No method of transmission or storage is 100% secure; we work continually to improve safeguards."
       ]
     },
-
     "s12": {
       "title": "12) Children’s privacy",
       "body": "Cardnd is not directed to children under 16. If we learn that we have collected personal data from a child without proper consent, we will delete it."
     },
-
     "s13": {
       "title": "13) Changes to this policy",
       "body": "We may update this Privacy Policy from time to time. Material changes will be notified in-app or by email. Continued use after changes means you accept the updated policy."
     },
-
     "s14": {
       "title": "14) Contact & DPO",
       "body": "For privacy requests or questions, contact privacy@cardnd.com. No Data Protection Officer (DPO) is appointed at this time."
     },
-
     "disclaimer": "This policy summarizes how Cardnd processes personal data to operate the marketplace. Some features may vary by Agency and payment method."
   },
   "SignIn": {
@@ -334,9 +296,8 @@
     "hint": "At least 8 characters or letters",
     "connectToContinue": "sign In to continue with your reservation",
     "createToContinue": "Create an account to continue",
-    "marketingConsent":"I agree to receive marketing communications and promotional offers"
+    "marketingConsent": "I agree to receive marketing communications and promotional offers"
   },
-
   "nav": {
     "home": "Home",
     "listings": "Listings",
@@ -429,45 +390,44 @@
       "saving": "Saving...",
       "error": "Failed to update profile"
     },
-  "faqs": [
-    {
-      "q": "What documents are required?",
-      "a": "ID card or passport, valid driver's license, and credit card in the driver's name (or cash deposit if the agency allows it)."
-    },
-    {
-      "q": "Is the security deposit charged?",
-      "a": "Generally, it is pre-authorized (blocked) and released after return if no damage/violation is found."
-    },
-    {
-      "q": "Mileage and fuel",
-      "a": "Unless otherwise stated: unlimited mileage and return with the same fuel level."
-    },
-    {
-      "q": "Insurance and deductible",
-      "a": "Basic coverage provided by the agency. A deductible may apply. Options to reduce the deductible may be offered."
-    },
-    {
-      "q": "Cancellation",
-      "a": "According to the agency's policy (often free up to 24–48h). Exact conditions are displayed before payment."
-    },
-    {
-      "q": "Additional driver",
-      "a": "Often possible with a valid license; may incur fees."
-    },
-    {
-      "q": "Delivery and pickup",
-      "a": "Often available (airport, hotel, home). Indicate the address during booking to see availability and fees."
-    },
-    {
-      "q": "Payment methods",
-      "a": "Cash, credit card, or online (depending on the agency). Service fees clearly displayed."
-    },
-    {
-      "q": "Minimum age",
-      "a": "Generally 21 years old (varies by model/agency)."
-    }
-  ]
-
+    "faqs": [
+      {
+        "q": "What documents are required?",
+        "a": "ID card or passport, valid driver's license, and credit card in the driver's name (or cash deposit if the agency allows it)."
+      },
+      {
+        "q": "Is the security deposit charged?",
+        "a": "Generally, it is pre-authorized (blocked) and released after return if no damage/violation is found."
+      },
+      {
+        "q": "Mileage and fuel",
+        "a": "Unless otherwise stated: unlimited mileage and return with the same fuel level."
+      },
+      {
+        "q": "Insurance and deductible",
+        "a": "Basic coverage provided by the agency. A deductible may apply. Options to reduce the deductible may be offered."
+      },
+      {
+        "q": "Cancellation",
+        "a": "According to the agency's policy (often free up to 24–48h). Exact conditions are displayed before payment."
+      },
+      {
+        "q": "Additional driver",
+        "a": "Often possible with a valid license; may incur fees."
+      },
+      {
+        "q": "Delivery and pickup",
+        "a": "Often available (airport, hotel, home). Indicate the address during booking to see availability and fees."
+      },
+      {
+        "q": "Payment methods",
+        "a": "Cash, credit card, or online (depending on the agency). Service fees clearly displayed."
+      },
+      {
+        "q": "Minimum age",
+        "a": "Generally 21 years old (varies by model/agency)."
+      }
+    ]
   },
   "joinUs": {
     "breadcrumbs": {
@@ -503,7 +463,9 @@
         "desc": "Once published, your agency can start receiving and managing reservations."
       }
     },
-    "buttons": { "getStarted": "Get started" },
+    "buttons": {
+      "getStarted": "Get started"
+    },
     "form": {
       "Title": "Welcome",
       "formTitle": "Join Our Network",
@@ -539,7 +501,6 @@
       }
     }
   },
-
   "aboutUs": {
     "breadcrumbs": {
       "title": "Page",
@@ -666,7 +627,6 @@
       ]
     }
   },
-
   "home": {
     "helmet": {
       "title": "Car Rental in Morocco | Book from Verified Agencies | Cardnd",
@@ -740,12 +700,11 @@
       "for": "for",
       "Deposit": "Deposit"
     },
-    "CarsIn":"Cars in ",
-    "MotosIn":"Bikes in ",
-    "tabCars":"Cars",
-    "tabMotos":"Bikes"
+    "CarsIn": "Cars in ",
+    "MotosIn": "Bikes in ",
+    "tabCars": "Cars",
+    "tabMotos": "Bikes"
   },
-
   "bookingDetails": {
     "carDetails": {
       "title": "Car Details",
@@ -753,7 +712,7 @@
       "viewCarDetails": "View Car Details",
       "subtotal": "Subtotal"
     },
-     "coupon": {
+    "coupon": {
       "label": "Have a coupon?",
       "placeholder": "Enter coupon code",
       "apply": "Apply",
@@ -764,7 +723,8 @@
         "enterCode": "Please enter a coupon code.",
         "invalidGeneric": "This coupon is not valid or has expired.",
         "applied": "Coupon {code} has been applied to your booking."
-      }},
+      }
+    },
     "locationTimeCard": {
       "title": "Location & Time",
       "edit": "Edit",
@@ -806,7 +766,9 @@
     "paymentType": {
       "title": "Select type of payment",
       "creditCard": "Credit or debit card",
+      "creditCardDesc": "Pay securely online",
       "cashOnDelivery": "Cash on Delivery",
+      "cashOnDeliveryDesc": "Pay cash upon pickup",
       "comingSoon": "Coming Soon"
     },
     "cashNotice": {
@@ -851,6 +813,7 @@
       "bookingConfirmed": "Booking confirmed! Pay cash on delivery.",
       "reservationFailed": "Failed to create reservation",
       "carNotAvailable": "This car is not available for the selected dates. Please pick another range.",
+      "deliveryAddressRequired": "Delivery address is required",
       "processing": "Processing your booking…",
       "pleaseWait": "Please wait, do not close the page."
     },
@@ -865,7 +828,6 @@
       "body": "The city you selected doesn't match the vehicle's location. Additional delivery charges may apply."
     }
   },
-
   "bookingSuccess": {
     "confirmation": "Your reservation is confirmed!",
     "Emailed": "We emailed the details to ",
@@ -901,7 +863,6 @@
       "p7": " available in the app"
     }
   },
-
   "Footer": {
     "Explore": {
       "ExploreTitle": "Explore",
@@ -924,9 +885,9 @@
     "Email": "Enter You Email Here",
     "allRights": "2025 CARDND All Rights Reserved Made by"
   },
-
   "listingDetails": {
-    "deposit":"Deposit",
+    "deposit": "Deposit",
+    "depositNotice": "Security deposit required at pickup",
     "NoImages": "No Images Available",
     "title": {
       "in": "in"
@@ -1025,7 +986,13 @@
         "Line3": "More than 1 hour = charged as an extra day.",
         "Line4": "Fuel policy: return with same fuel level.",
         "Showmore": "Show more"
-      }
+      },
+      "AgencyActivity": "Agency Activity",
+      "Confirmed": "confirmed",
+      "RespondsIn": "Responds in",
+      "SecurityNote": "For your safety, always coordinate through Cardnd and let our support team assist you.",
+      "CancellationSummary": "Online payment: cancellation 24h+ before departure → full refund. Within 24h, the first rental day is charged.",
+      "RulesSummary": "Delivery and return times must be respected. Up to 1h delay tolerated — beyond that, an extra day is charged. Fuel: return with the same level."
     },
     "Reviews": {
       "Reviews": "Reviews",
@@ -1033,7 +1000,8 @@
       "Condition": "Car Condition",
       "Value": "Value for Money",
       "Performance": "Car Performance",
-      "Cleanliness": "Cleanliness"
+      "Cleanliness": "Cleanliness",
+      "ReviewedOn": "Reviewed on"
     },
     "LeaveReply": "Leave a Reply",
     "submit": "Submit Review",
@@ -1047,7 +1015,6 @@
       "reserveButton": " Reserve",
       "note": "You won't be charged yet"
     },
-
     "ManagedBy": "Managed by",
     "YearOnPlatform": "Year on ",
     "AgencyId": "Agency ID",
@@ -1057,7 +1024,6 @@
       "modalMessage": "A minimum rental of {{minDays}} day(s) is required. Please extend your rental period."
     }
   },
-
   "reservationsHistory": {
     "pageTitle": "Reservation History",
     "pageSubtitle": "View all your past and upcoming car reservations",
@@ -1117,4 +1083,3 @@
     "privacyLink": "Privacy Policy"
   }
 }
-

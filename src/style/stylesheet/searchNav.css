@@ -1419,3 +1419,23 @@ body:not(.has-hero-banner) .search-nav-container {
 @media (max-width: 991px) {
   .advanced-popover { position: static; width: 100%; box-shadow: none; border-radius: 12px; }
 }
+
+/* ── City field error: shake + red highlight ── */
+@keyframes cityShake {
+  0%,100% { transform: translateX(0); }
+  18%      { transform: translateX(-6px); }
+  36%      { transform: translateX(6px); }
+  54%      { transform: translateX(-4px); }
+  72%      { transform: translateX(4px); }
+  88%      { transform: translateX(-2px); }
+}
+
+.search-field.city-error {
+  animation: cityShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+  border-color: #e53e3e !important;
+  box-shadow: 0 0 0 2px rgba(229,62,62,0.18) !important;
+}
+
+.search-field.city-error label {
+  color: #e53e3e;
+}
