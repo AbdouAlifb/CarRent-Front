@@ -1037,9 +1037,15 @@
     },
     "status": {
       "pending": "Pending",
+      "pending_validation": "Pending",
+      "awaiting_response": "Pending",
+      "wait_requested": "Pending",
+      "broadcast": "Pending",
       "confirmed": "Confirmed",
       "completed": "Completed",
       "cancelled": "Cancelled",
+      "cancelled_agency": "Cancelled",
+      "failed": "Cancelled",
       "declined": "Declined"
     },
     "paymentMethod": {
@@ -1047,7 +1053,8 @@
       "cash": "Cash"
     },
     "day": "day",
-    "days": "days"
+    "days": "days",
+    "cancelButton": "Cancel reservation"
   },
   "ratingModal": {
     "title": "Rate Your Experience",

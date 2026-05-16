@@ -552,9 +552,6 @@ if (
     if (value) setErrors((prev) => ({ ...prev, termsAccepted: undefined }));
   };
 
-  const handlePrivacyConsentChange = (value: boolean) => {
-    setReservationData((prevData) => ({ ...prevData, privacyConsent: value }));
-  };
 
   const handleDriverLicenceAgeChange = (value: string) => {
     setReservationData(prev => ({ ...prev, driverLicenceAge: value }));
@@ -1606,20 +1603,10 @@ value: Number(finalPrice) * 0.10,
                                     translations.bookingDetails.billingInfo
                                       .termsAndConditions
                                   }{" "}
-                                  <Link to="#" className="text-primary">
+                                  <Link to="/pages/terms-condition" target="_blank" className="text-primary">
                                     {
                                       translations.bookingDetails.billingInfo
                                         .generalTerms
-                                    }
-                                  </Link>{" "}
-                                  {
-                                    translations.bookingDetails.billingInfo
-                                      .forVehicleRental
-                                  }{" "}
-                                  <Link to="#" className="text-primary">
-                                    {
-                                      translations.bookingDetails.billingInfo
-                                        .privacyPolicy
                                     }
                                   </Link>
                                   .
@@ -1644,42 +1631,6 @@ value: Number(finalPrice) * 0.10,
                                   {errors.termsAccepted}
                                 </div>
                               )}
-                            </div>
-                          </div>
-                          {/* Privacy Consent */}
-                          <div className="col-md-12">
-                            <div className="input-block">
-                              <label className="custom_check d-inline-flex location-check m-0">
-                                <span>
-                                  {
-                                    translations.bookingDetails.billingInfo
-                                      .privacyConsent
-                                  }{" "}
-                                  <strong>CARDND</strong>.{" "}
-                                  {
-                                    translations.bookingDetails.billingInfo
-                                      .viewPrivacyPolicy
-                                  }{" "}
-                                  <Link to="#" className="text-primary">
-                                    {
-                                      translations.bookingDetails.billingInfo
-                                        .privacyPolicy
-                                    }
-                                  </Link>
-                                  .
-                                </span>
-                                <input
-                                  type="checkbox"
-                                  name="privacyConsent"
-                                  checked={
-                                    reservationData.privacyConsent || false
-                                  }
-                                  onChange={(e) =>
-                                    handlePrivacyConsentChange(e.target.checked)
-                                  }
-                                />
-                                <span className="checkmark" />
-                              </label>
                             </div>
                           </div>
                         </div>

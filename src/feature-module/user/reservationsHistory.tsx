@@ -8,6 +8,7 @@ import "../../style/scss/pages/reservations-history.scss";
 import { useLanguage } from "../../core/context/LanguageContext";
 import RatingModal from "../common/RatingModal";
 import ExtendReservationModal from "./ExtendReservationModal";
+import CancelReservationModal from "./CancelReservationModal";
 
 // Type definitions
 interface Car {
@@ -44,10 +45,17 @@ interface Reservation {
   returnDate: string;
   totalPrice: number;
   paymentMethod: "online_payment" | "cash_on_delivery";
-  status: "pending" | "confirmed" | "completed" | "cancelled" | "declined";
+  status:
+    | "pending" | "pending_validation"
+    | "awaiting_response" | "wait_requested" | "broadcast"
+    | "confirmed" | "completed"
+    | "cancelled" | "cancelled_agency"
+    | "declined" | "failed";
   hasRating?: boolean;
   extensionRequested?: boolean;
   extensionRequest?: ExtensionRequest;
+  clientCancellationReason?: string;
+  clientCancellationNote?: string;
   userRating?: {
     _id: string;
     service: number;
@@ -80,6 +88,10 @@ const ReservationsHistory: React.FC = () => {
 
   const [showExtendModal, setShowExtendModal] = useState(false);
   const [selectedReservationForExtend, setSelectedReservationForExtend] =
+    useState<Reservation | null>(null);
+
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [selectedReservationForCancel, setSelectedReservationForCancel] =
     useState<Reservation | null>(null);
 
   // Redirect if not authenticated
@@ -251,11 +263,17 @@ const fetchReservations = async (): Promise<void> => {
 
   const getStatusColor = (status: Reservation["status"]): string => {
     const colors: Record<Reservation["status"], string> = {
-      pending: "status-pending",
-      confirmed: "status-confirmed",
-      completed: "status-completed",
-      cancelled: "status-cancelled",
-      declined: "status-declined",
+      pending:             "status-pending",
+      pending_validation:  "status-pending",
+      awaiting_response:   "status-pending",
+      wait_requested:      "status-pending",
+      broadcast:           "status-pending",
+      confirmed:           "status-confirmed",
+      completed:           "status-completed",
+      cancelled:           "status-cancelled",
+      cancelled_agency:    "status-cancelled",
+      failed:              "status-cancelled",
+      declined:            "status-declined",
     };
     return colors[status] || "status-pending";
   };
@@ -529,6 +547,18 @@ const fetchReservations = async (): Promise<void> => {
                         Extension Pending
                       </button>
                     )}
+
+                    {!["cancelled", "cancelled_agency", "declined", "failed", "completed"].includes(reservation.status) && (
+                      <button
+                        className="btn-cancel-reservation"
+                        onClick={() => {
+                          setSelectedReservationForCancel(reservation);
+                          setShowCancelModal(true);
+                        }}
+                      >
+                        Annuler la réservation
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -560,6 +590,22 @@ const fetchReservations = async (): Promise<void> => {
           }}
           reservation={selectedReservationForExtend}
           onSuccess={handleExtensionSuccess}
+        />
+      )}
+
+      {showCancelModal && selectedReservationForCancel && (
+        <CancelReservationModal
+          reservationId={selectedReservationForCancel._id}
+          startDate={selectedReservationForCancel.startDate}
+          onClose={() => {
+            setShowCancelModal(false);
+            setSelectedReservationForCancel(null);
+          }}
+          onSuccess={() => {
+            setShowCancelModal(false);
+            setSelectedReservationForCancel(null);
+            fetchReservations();
+          }}
         />
       )}
 

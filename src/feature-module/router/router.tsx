@@ -15,6 +15,7 @@ import Header2 from "../common/header2";
 import BookingDetail from "../booking/booking-detail";
 import BookingSuccess from "../booking/booking-success";
 import ChatBubble from "../user/ChatBubble";
+import TermsCondition from "../pages/termscondition/termscondition";
 // import { all_routes } from "./all_routes";
 // import { agencyroutes } from "./agencyroutes";  
 const AllRoutes = () => {
@@ -42,7 +43,7 @@ const AllRoutes = () => {
       <Footer />
     </>
   );
- const BookingDetailLayout = () => (           // ⬅ new
+ const BookingDetailLayout = () => (
    <>
      <Header2 />
      <Outlet />
@@ -50,6 +51,14 @@ const AllRoutes = () => {
      <Footer />
   </>
  );
+  const Header2PageLayout = () => (
+    <>
+      <Header2 />
+      <Outlet />
+      <Progress />
+      <Footer />
+    </>
+  );
   return (
     <>
    
@@ -65,6 +74,9 @@ const AllRoutes = () => {
       <Route path="/pages/booking-detail/:carId" element={<BookingDetail />} />
       <Route path="/pages/booking-success"       element={<BookingSuccess />} />
     </Route>
+        <Route element={<Header2PageLayout />}>
+          <Route path="/pages/terms-condition" element={<TermsCondition />} />
+        </Route>
         <Route path={"/pages"} element={<PageLayout />}>
           {pageroutes.map((route, idx) => (
             <Route path={route.path} element={route.element} key={idx} />
