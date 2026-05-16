@@ -1154,10 +1154,9 @@ useEffect(() => {
   const lc = translations?.listingDetails?.locationCard ?? {};
   const displayCity = (agency?.city || car?.city || "").toLowerCase();
   const displayZone = (agency?.zone || "").toLowerCase();
-  const titleText = tpl(lc.title || "{{city}} — {{zone}}", {
-    city: displayCity,
-    zone: displayZone,
-  });
+  const titleText = displayZone
+    ? tpl(lc.title || "{{city}} — {{zone}}", { city: displayCity, zone: displayZone })
+    : displayCity;
 
   const dateTemplate = (dateObj: any) => {
     const current = new Date(dateObj.year, dateObj.month, dateObj.day);
@@ -1261,7 +1260,7 @@ useEffect(() => {
                       asNavFor={nav2 || undefined}
                     >
                       {images.map((image, index) => (
-                        <div key={index} className="product-img">
+                        <div key={index} className="product-img" style={{ background: "#f8f9fa", borderRadius: 12, overflow: "hidden" }}>
                           <img
                             src={`${BASE_URL}/api${image}`}
                             alt={`Car Image ${index + 1}`}
@@ -1269,7 +1268,8 @@ useEffect(() => {
                             style={{
                               width: "100%",
                               height: 420,
-                              objectFit: "cover",
+                              objectFit: "contain",
+                              objectPosition: "center",
                               borderRadius: 12,
                             }}
                           />
@@ -1277,11 +1277,24 @@ useEffect(() => {
                       ))}
                     </Slider>
                   ) : (
-                    <div className="product-img">
+                    <div className="product-img" style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      background: "#f8f9fa",
+                      borderRadius: 12,
+                      overflow: "hidden",
+                      height: 420,
+                    }}>
                       <img
                         src={`${BASE_URL}/api${images[0]}`}
                         alt="Car Image"
-                        className="img-fluid"
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "contain",
+                          objectPosition: "center",
+                        }}
                       />
                     </div>
                   )}
@@ -1415,14 +1428,6 @@ useEffect(() => {
                 </div>
               )}
 
-              {car && (
-                <div className="review-sec agency-manager-section">
-                  <h4 className="">
-                    {translations.listingDetails?.AgencyId}-
-                    {car.agencyId.slice(0, 10)}
-                  </h4>
-                </div>
-              )}
               {/* Early Partner badge (same shell as Managed by) */}
               <div className="review-sec agency-manager-section">
                 <div
@@ -1546,196 +1551,170 @@ useEffect(() => {
                 <div className="review-sec">
                   <div className="review-header">
                     <h4>
-                      {
-                        translations.listingDetails.Policies.Cancellation
-                          .Policies
-                      }
+                      {translations.listingDetails.Policies.Cancellation.Policies}
                     </h4>
                   </div>
-                  <div className="policy-list">
-                    {/* --- Activité de l’agence --- */}
-                    {/* --- Activité de l’agence + Sécurité (dans le même item) --- */}
-                    <div className="policy-item policy-item-expandable">
-                      <div className="policy-content">
-                        <div
-                          className="policy-info"
-                          style={{ display: "flex", flexDirection: "column" }}
-                        >
-                          <h5 style={{ fontSize: 14, fontWeight: 600, color: "#1a1a1a", margin: "0 0 6px 0" }}>Activité de l’agence</h5>
-
-                          {/* metrics */}
+                  <div
+                    style={{
+                      border: "1px solid #e5e7eb",
+                      borderRadius: 12,
+                      overflow: "hidden",
+                    }}
+                  >
+                    {/* Row 1 — Agency activity */}
+                    <div
+                      style={{
+                        padding: "16px 18px",
+                        borderBottom: "1px solid #f0f0f0",
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                        <i
+                          className="bx bx-line-chart"
+                          style={{ fontSize: 20, color: "#065A2B", flexShrink: 0, marginTop: 2 }}
+                        />
+                        <div style={{ flex: 1 }}>
                           <div
-                            className="policy-hint"
-                            style={{
-                              marginTop: 4,
-                              fontSize: 14,
-                              color: "#4b5563",
-                              lineHeight: 1.35,
-                            }}
+                            style={{ fontWeight: 600, fontSize: 14, color: "#1a1a1a", marginBottom: 8 }}
                           >
-                            <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                              <span style={{ color: "#9ca3af" }}>Taux de confirmation</span>
-                              <span style={{ fontWeight: 600, color: "#1a1a1a" }}>{agency?.stats?.confirmationRate ?? 96}%</span>
-                            </div>
-                            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, marginTop: 4 }}>
-                              <span style={{ color: "#9ca3af" }}>Confirme généralement sous</span>
-                              <span style={{ fontWeight: 600, color: "#1a1a1a" }}>
-                                {(() => {
-                                  const mins =
-                                    agency?.stats?.avgConfirmMinutes ?? 60;
-                                  if (mins < 60)
-                                    return `${mins} minute${mins > 1 ? "s" : ""}`;
-                                  const h = Math.round(mins / 60);
-                                  return `${h} heure${h > 1 ? "s" : ""}`;
-                                })()}
-                              </span>
-                            </div>
+                            {translations.listingDetails.Policies.AgencyActivity}
                           </div>
-
-                          {/* security note */}
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+                            <span
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 5,
+                                background: "#f0f7f3",
+                                color: "#065A2B",
+                                borderRadius: 20,
+                                padding: "3px 10px",
+                                fontSize: 13,
+                                fontWeight: 600,
+                              }}
+                            >
+                              <i className="bx bx-check-circle" style={{ fontSize: 14 }} />
+                              {agency?.stats?.confirmationRate ?? 96}%{" "}
+                              {translations.listingDetails.Policies.Confirmed}
+                            </span>
+                            <span
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 5,
+                                background: "#f0f7f3",
+                                color: "#065A2B",
+                                borderRadius: 20,
+                                padding: "3px 10px",
+                                fontSize: 13,
+                                fontWeight: 600,
+                              }}
+                            >
+                              <i className="bx bx-time" style={{ fontSize: 14 }} />
+                              {translations.listingDetails.Policies.RespondsIn}{" "}
+                              {(() => {
+                                const mins = agency?.stats?.avgConfirmMinutes ?? 60;
+                                if (mins < 60)
+                                  return `${mins} min`;
+                                const h = Math.round(mins / 60);
+                                return `${h}h`;
+                              })()}
+                            </span>
+                          </div>
                           <div
-                            className="policy-hint"
                             style={{
-                              marginTop: 8,
-                              fontSize: 14,
-                              color: "#4b5563",
-                              lineHeight: 1.35,
                               display: "flex",
                               alignItems: "center",
-                              gap: 10,
+                              gap: 8,
+                              fontSize: 13,
+                              color: "#6b7280",
                             }}
                           >
                             <img
-                              src={
-                                CardndLogoBlack /* or "/assets/imgs/logo/Cardnd-logo-black.png" */
-                              }
-                              alt="Cardnd"
-                              width={22}
-                              height={22}
+                              src={CardndLogoBlack}
+                              alt=""
+                              width={15}
+                              height={15}
                               style={{ objectFit: "contain" }}
+                              aria-hidden
                             />
-                            <span>
-                              Pour votre sécurité, coordonnez toujours via
-                              Cardnd et laissez notre équipe support vous
-                              assister.
-                            </span>
+                            {translations.listingDetails.Policies.SecurityNote}
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="policy-item policy-item-expandable">
-                      <div className="policy-content">
-                        <div
-                          className="policy-info"
-                          style={{ display: "flex", flexDirection: "column" }}
-                        >
-                          <h5 style={{ fontSize: 14, fontWeight: 600, color: "#1a1a1a", margin: "0 0 6px 0" }}>
-                            {
-                              translations.listingDetails.Policies.Cancellation
-                                .CancellationPolicy
-                            }
-                          </h5>
-
-                          {/* rappel (paiements en ligne) */}
-                          <p
-                            className="policy-hint"
-                            style={{
-                              margin: "4px 0 0",
-                              fontSize: 14,
-                              color: "#4b5563",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 6,
-                            }}
+                    {/* Row 2 — Cancellation */}
+                    <div
+                      style={{
+                        padding: "16px 18px",
+                        borderBottom: "1px solid #f0f0f0",
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                        <i
+                          className="bx bx-calendar-x"
+                          style={{ fontSize: 20, color: "#065A2B", flexShrink: 0, marginTop: 2 }}
+                        />
+                        <div style={{ flex: 1 }}>
+                          <div
+                            style={{ fontWeight: 600, fontSize: 14, color: "#1a1a1a", marginBottom: 4 }}
                           >
-                            {
-                              "Paiement en ligne : si vous annulez 24 h ou plus avant le départ → remboursement intégral. "
-                            }
-                            {
-                              "À moins de 24 h, la première journée de location est facturée."
-                            }
+                            {translations.listingDetails.Policies.Cancellation.CancellationPolicy}
+                          </div>
+                          <p style={{ margin: 0, fontSize: 13, color: "#6b7280", lineHeight: 1.45 }}>
+                            {translations.listingDetails.Policies.CancellationSummary}
                           </p>
                         </div>
-
                         <button
-                          className="policy-arrow"
                           onClick={() => setShowPolicy(true)}
                           style={{
                             border: "none",
-                            outline: "none",
                             background: "none",
                             padding: 0,
                             cursor: "pointer",
+                            color: "#9ca3af",
+                            flexShrink: 0,
+                            alignSelf: "center",
                           }}
                           aria-label="Voir la politique d’annulation complète"
                         >
-                          <i className="fa-solid fa-chevron-right"></i>
+                          <i className="fa-solid fa-chevron-right" />
                         </button>
                       </div>
                     </div>
 
-                    <div className="policy-item policy-item-expandable">
-                      <div className="policy-content">
-                        <div
-                          className="policy-info"
-                          style={{ display: "flex", flexDirection: "column" }}
-                        >
-                          <h5 style={{ fontSize: 14, fontWeight: 600, color: "#1a1a1a", margin: "0 0 6px 0" }}>
-                            {
-                              translations.listingDetails.Policies.Rules
-                                .AgencyRules
-                            }
-                          </h5>
-
-                          {/* résumé FR avant ouverture */}
+                    {/* Row 3 — Agency rules */}
+                    <div style={{ padding: "16px 18px" }}>
+                      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                        <i
+                          className="bx bx-shield"
+                          style={{ fontSize: 20, color: "#065A2B", flexShrink: 0, marginTop: 2 }}
+                        />
+                        <div style={{ flex: 1 }}>
                           <div
-                            className="policy-hint"
-                            style={{
-                              marginTop: 4,
-                              fontSize: 14,
-                              color: "#4b5563",
-                              lineHeight: 1.35,
-                            }}
+                            style={{ fontWeight: 600, fontSize: 14, color: "#1a1a1a", marginBottom: 4 }}
                           >
-                            <div>
-                              Les horaires de livraison et de retour doivent
-                              être respectés.
-                            </div>
-                            <div>Jusqu’à 1 heure de retard est tolérée.</div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "start",
-                                gap: 6,
-                              }}
-                            >
-                              <span aria-hidden>▸</span>
-                              <span>
-                                Au-delà d’1 heure = facturé comme{" "}
-                                <strong>une journée supplémentaire</strong>.
-                              </span>
-                            </div>
-                            <div>
-                              Carburant : rendre le véhicule avec le{" "}
-                              <strong>même niveau</strong>.
-                            </div>
+                            {translations.listingDetails.Policies.Rules.AgencyRules}
                           </div>
+                          <p style={{ margin: 0, fontSize: 13, color: "#6b7280", lineHeight: 1.45 }}>
+                            {translations.listingDetails.Policies.RulesSummary}
+                          </p>
                         </div>
-
                         <button
-                          className="policy-arrow"
                           onClick={() => setShowAgencyRulesModal(true)}
                           style={{
                             border: "none",
-                            outline: "none",
                             background: "none",
                             padding: 0,
                             cursor: "pointer",
+                            color: "#9ca3af",
+                            flexShrink: 0,
+                            alignSelf: "center",
                           }}
                           aria-label="Voir toutes les règles de l’agence"
                         >
-                          <i className="fa-solid fa-chevron-right"></i>
+                          <i className="fa-solid fa-chevron-right" />
                         </button>
                       </div>
                     </div>
@@ -1877,9 +1856,8 @@ useEffect(() => {
                         <div
                           style={{
                             display: "grid",
-                            gridTemplateColumns:
-                              "repeat(auto-fit, minmax(160px,1fr))",
-                            gap: 16,
+                            gridTemplateColumns: "1fr 1fr",
+                            gap: "4px 16px",
                           }}
                         >
                           {items.map(({ label, key, icon }) => {
@@ -1892,42 +1870,27 @@ useEffect(() => {
                                   display: "flex",
                                   alignItems: "center",
                                   gap: 10,
-                                  padding: "12px 10px",
-                                  border: "1px solid #f0f0f0",
-                                  borderRadius: 10,
-                                  background: "#fff",
+                                  padding: "10px 0",
+                                  borderBottom: "1px solid #f5f5f5",
                                 }}
                               >
-                                <span
-                                  style={{
-                                    width: 36,
-                                    height: 36,
-                                    borderRadius: 8,
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    background: "#f4faf8",
-                                    color: "#176539",
-                                    flexShrink: 0,
-                                  }}
-                                >
-                                  <i
-                                    className={icon}
-                                    style={{ fontSize: 20 }}
-                                  />
-                                </span>
+                                <i
+                                  className={icon}
+                                  style={{ fontSize: 18, color: "#065A2B", flexShrink: 0 }}
+                                />
                                 <div
                                   style={{
+                                    flex: 1,
                                     display: "flex",
-                                    flexDirection: "column",
+                                    justifyContent: "space-between",
+                                    alignItems: "center",
+                                    gap: 6,
                                   }}
                                 >
-                                  <span style={{ fontSize: 14, color: "#9ca3af" }}>
+                                  <span style={{ fontSize: 13, color: "#6b7280" }}>
                                     {label}
                                   </span>
-                                  <span
-                                    style={{ fontSize: 14, fontWeight: 600, color: "#1a1a1a" }}
-                                  >
+                                  <span style={{ fontSize: 13, fontWeight: 600, color: "#1a1a1a" }}>
                                     {val.toFixed(1)}
                                   </span>
                                 </div>
@@ -1951,10 +1914,10 @@ useEffect(() => {
                     const name = rating?.clientId?.clientname || (rating as any)?.manualClientName || "Client";
                     const created = new Date(
                       rating.createdAt
-                    ).toLocaleDateString("en-US", {
+                    ).toLocaleDateString("fr-MA", {
+                      day: "2-digit",
+                      month: "2-digit",
                       year: "numeric",
-                      month: "long",
-                      day: "numeric",
                     });
                     const score = Number(rating?.averageRating ?? 5); // default 5 if missing
                     const full = Math.floor(score);
@@ -2012,7 +1975,7 @@ useEffect(() => {
                               {name}
                             </div>
                             <div style={{ fontSize: 13, color: "#9ca3af" }}>
-                              Reviewed {created}
+                              {translations.listingDetails.Reviews.ReviewedOn} {created}
                             </div>
                           </div>
 
@@ -3183,15 +3146,33 @@ useEffect(() => {
                     padding: 16,
                   }}
                 >
-                  <div className="review-header" style={{ marginBottom: 10 }}>
-                    <h4 className="m-0">{titleText}</h4>
-
-                    {/* <div className="flex items-center gap-2 text-sm text-slate-600">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full border text-xs">
-                        {lc.badge}
+                  <div style={{ marginBottom: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <i
+                        className="bx bx-map"
+                        style={{ fontSize: 18, color: "#065A2B" }}
+                      />
+                      <span
+                        style={{
+                          fontWeight: 600,
+                          fontSize: 15,
+                          color: "#1a1a1a",
+                          textTransform: "capitalize",
+                        }}
+                      >
+                        {titleText}
                       </span>
-                      <span>— {lc.subtitleShort}</span>
-                    </div> */}
+                    </div>
+                    <p
+                      style={{
+                        margin: "4px 0 0 26px",
+                        fontSize: 12,
+                        color: "#9ca3af",
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      {lc.subtitleShort}
+                    </p>
                   </div>
                   {(() => {
                     const center = getZoneGeo(
@@ -3201,8 +3182,8 @@ useEffect(() => {
                     return (
                       <MapMini
                         center={center}
-                        base="light"
-                        variant="ring"
+                        base="voyager"
+                        variant="circle"
                         interactive
                       />
                     );
@@ -3588,138 +3569,73 @@ useEffect(() => {
         show={showAgencyRulesModal}
         onHide={() => setShowAgencyRulesModal(false)}
         centered
+        size="lg"
       >
-        <Modal.Header closeButton>
-          <Modal.Title>Règles de l’agence</Modal.Title>
+        <Modal.Header closeButton style={{ borderBottom: "1px solid #e8f0eb", padding: "20px 28px" }}>
+          <Modal.Title style={{ fontSize: 18, fontWeight: 700, color: "#0D3512", display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, borderRadius: 8, background: "#065A2B" }}>
+              <i className="bx bx-shield-quarter" style={{ color: "#fff", fontSize: 18 }} />
+            </span>
+            Règles de l’agence
+          </Modal.Title>
         </Modal.Header>
 
-        <Modal.Body>
+        <Modal.Body style={{ padding: "20px 28px" }}>
           {agencyRuleStatements.length ? (
             <>
-              <div className="rules-wrap">
-                {/* brand color scope */}
-                <style>{`
-            .rules-wrap { --brand:#065A2B; }
+              <p style={{ margin: "0 0 18px", color: "#64748b", fontSize: 14 }}>
+                Merci de lire et respecter ces règles avant de confirmer votre réservation.
+              </p>
 
-            /* intro */
-            .rules-intro{
-              margin:0 0 10px;
-              color:#5b6b66; /* muted against green theme */
-              font-size:14px;
-            }
+              <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+                {agencyRuleStatements.map((t, i) => {
+                  const isKmLine = t.toLowerCase().includes("km/jour") || t.toLowerCase().includes("mad/km");
+                  const hl = (s: string) => `<strong style="background:rgba(6,90,43,0.1);color:#065A2B;padding:1px 6px;border-radius:5px;font-weight:700;white-space:nowrap">${s}</strong>`;
+                  const html = t
+                    .replace(/([\d.,]+)\s*(km\/jour)/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`))
+                    .replace(/([\d.,]+)\s*(MAD\/km)/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`))
+                    .replace(/([\d.,]+)\s*(MAD)/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`))
+                    .replace(/([\d.,]+)\s*(km)\b/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`));
 
-            /* grid: 1 col mobile, 2 cols ≥ 576px */
-            .rules-grid{
-              display:grid;
-              grid-template-columns:1fr;
-              gap:12px 16px;
-            }
-            @media(min-width:576px){
-              .rules-grid{ grid-template-columns:1fr 1fr; }
-            }
+                  return (
+                    <div key={i} style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 14,
+                      padding: "14px 0",
+                      borderBottom: i < agencyRuleStatements.length - 1 ? "1px solid #f0f4f1" : "none",
+                      background: isKmLine ? "linear-gradient(90deg,rgba(6,90,43,0.04) 0%,transparent 100%)" : "transparent",
+                      borderRadius: isKmLine ? 8 : 0,
+                      paddingLeft: isKmLine ? 10 : 0,
+                    }}>
+                      <span style={{
+                        display: "inline-flex", alignItems: "center", justifyContent: "center",
+                        width: 26, height: 26, flexShrink: 0,
+                        borderRadius: "50%", background: "#f0f7f3",
+                        color: "#065A2B", fontSize: 13, fontWeight: 700, marginTop: 1,
+                      }}>✓</span>
+                      <span
+                        style={{ color: "#1e293b", fontSize: 15, lineHeight: 1.5, flex: 1 }}
+                        dangerouslySetInnerHTML={{ __html: html }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
 
-            /* rule "card" */
-            .rule-item{
-              display:flex; align-items:flex-start;
-              padding:12px 14px;
-              border:1px solid #e7eee9;  /* greenish tint */
-              border-left:4px solid var(--brand);
-              border-radius:12px;
-              background:#ffffff;
-              box-shadow:0 1px 0 rgba(0,0,0,0.02);
-              transition:transform .05s ease, background .15s ease;
-            }
-            .rule-item:hover{ background:#f7fbf8; }
-
-            /* leading icon (brand) */
-            .rule-icon{
-              width:22px; height:22px; flex:0 0 22px;
-              display:inline-flex; align-items:center; justify-content:center;
-              border-radius:999px; margin-right:10px; margin-top:2px;
-              background:rgba(6,90,43,0.1); color:var(--brand);
-              font-size:12px; font-weight:700;
-            }
-
-            /* text area */
-            .rule-text{ color:#0f172a; line-height:1.45; font-size:15px; }
-
-            /* highlight numbers/units in brand color */
-            .hl{
-              background:rgba(6,90,43,0.08);
-              color:var(--brand);
-              padding:0 6px; border-radius:6px; font-weight:700; white-space:nowrap;
-            }
-
-            /* special accent for km pricing row */
-            .rule-km{
-              border-left-color:#0A7A3C; /* slightly brighter */
-              background:linear-gradient(0deg, rgba(10,122,60,0.05), rgba(10,122,60,0.05)), #fff;
-            }
-            .rule-km .rule-icon{
-              background:rgba(10,122,60,0.12); color:#0A7A3C;
-            }
-
-            /* subtle divider above footer */
-            .rules-footnote{
-              margin-top:12px; padding-top:10px;
-              border-top:1px dashed #dfe7e3;
-              color:#5b6b66; font-size:12.5px;
-            }
-          `}</style>
-
-                <p className="rules-intro">
-                  Merci de lire et respecter ces règles avant de confirmer votre
-                  réservation.
-                </p>
-
-                <div className="rules-grid">
-                  {agencyRuleStatements.map((t, i) => {
-                    // brand-aware emphasis for numbers/units
-                    const isKmLine = /km\/jour/i.test(t) || /MAD\/km/i.test(t);
-                    const html = t
-                      .replace(
-                        /(\d+(?:[.,]\d+)?)\s*(km\/jour|km|MAD\/km|MAD)/gi,
-                        '<strong class="hl">$1 $2</strong>'
-                      )
-                      .replace(
-                        /MAD\s*\/\s*km/gi,
-                        '<strong class="hl">MAD/km</strong>'
-                      );
-
-                    return (
-                      <div
-                        key={i}
-                        className={`rule-item ${isKmLine ? "rule-km" : ""}`}
-                      >
-                        <span className="rule-icon" aria-hidden>
-                          ✓
-                        </span>
-                        <span
-                          className="rule-text"
-                          dangerouslySetInnerHTML={{ __html: html }}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="rules-footnote">
-                  Ces règles peuvent varier selon l’agence et le véhicule. En
-                  poursuivant, vous acceptez l’ensemble des conditions.
-                </div>
+              <div style={{ marginTop: 20, paddingTop: 14, borderTop: "1px dashed #dde7e1", color: "#64748b", fontSize: 13 }}>
+                Ces règles peuvent varier selon l’agence et le véhicule. En poursuivant, vous acceptez l’ensemble des conditions.
               </div>
             </>
           ) : (
-            <p style={{ margin: 0, color: "#666" }}>
-              Aucune règle supplémentaire.
-            </p>
+            <p style={{ margin: 0, color: "#666" }}>Aucune règle supplémentaire.</p>
           )}
         </Modal.Body>
 
-        <Modal.Footer>
+        <Modal.Footer style={{ borderTop: "1px solid #e8f0eb", padding: "16px 28px" }}>
           <button
             className="btn"
-            style={{ background: "#065A2B", color: "#fff" }}
+            style={{ background: "#065A2B", color: "#fff", padding: "9px 28px", fontWeight: 600, borderRadius: 8 }}
             onClick={() => setShowAgencyRulesModal(false)}
           >
             Fermer

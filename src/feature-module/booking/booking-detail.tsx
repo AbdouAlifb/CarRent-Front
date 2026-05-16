@@ -5,8 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from "../../config";
 import { ReservationContext } from "./ReservationContext";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+
 import { useAuth } from "../../core/context/AuthContext";
 import axios from "axios";
 import Select, { Props as SelectProps } from "react-select";
@@ -35,8 +34,6 @@ const BookingDetail = () => {
   const [extraDayForTime, setExtraDayForTime] = useState(0);
 
 
-  console.log("client data ", client);
-  console.log('+++ reservationData: ', reservationData);
   // const navigate = useNavigate();
   // ADD near other useState:
   const [errors, setErrors] = useState<{
@@ -52,6 +49,7 @@ const BookingDetail = () => {
   }>({});
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [apiError, setApiError] = useState<string | null>(null);
 
 
     // 🔐 Coupon state
@@ -68,8 +66,17 @@ const BookingDetail = () => {
   }>(null);
   const [couponChecking, setCouponChecking] = useState<boolean>(false);
   const [couponError, setCouponError] = useState<string | null>(null);
-const fmtMAD = (n: number) =>
-  Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  const [couponOpen, setCouponOpen] = useState(false);
+const fmtMAD = (n: number) => {
+  const v = Number(n || 0);
+  return new Intl.NumberFormat('fr-MA', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: Number.isInteger(v) ? 0 : 2,
+  }).format(v);
+};
+
+const fmtDate = (d?: Date | null) =>
+  d ? d.toLocaleDateString('fr-MA', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
   // const MS = 24 * 60 * 60 * 1000;
 
   // const rentalDaysForPricingFront = (
@@ -192,7 +199,7 @@ useEffect(() => {
   ]);
   // edit search modal stats
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [showLicenceWarning, setShowLicenceWarning] = useState(false);
+  const [editModalError, setEditModalError] = useState<string | null>(null);
 
   /* local copies for the modal fields */
   const [editDate1, setEditDate1] = useState<Date | null>(null);
@@ -205,6 +212,7 @@ useEffect(() => {
     setEditDate2(reservationData.returnDate);
     setEditPickup(reservationData.pickupTime || "12:00");
     setEditReturn(reservationData.returnTime || "12:00");
+    setEditModalError(null);
     setEditModalOpen(true);
   };
 
@@ -274,11 +282,11 @@ useEffect(() => {
     const { firstName, lastName, email, country, city, termsAccepted, rentalType } =
       reservationData;
 
-    if (!firstName) errs.firstName = "Required";
-    if (!isAuthenticated && !lastName) errs.lastName = "Required";
-    if (!email) errs.email = "Required";
-    if (!country) errs.country = "Required";
-    if (!city) errs.city = "Required";
+    if (!firstName) errs.firstName = translations.bookingDetails.validationMessages.driverNameRequired;
+    if (!isAuthenticated && !lastName) errs.lastName = translations.bookingDetails.validationMessages.driverSurnameRequired;
+    if (!email) errs.email = translations.bookingDetails.validationMessages.emailRequired;
+    if (!country) errs.country = translations.bookingDetails.validationMessages.countryRequired;
+    if (!city) errs.city = translations.bookingDetails.validationMessages.cityRequired;
 
     // PHONE: 9 digits after the selected dial code
     const cc = phoneDialCode;
@@ -291,9 +299,7 @@ useEffect(() => {
     }
 
     if (rentalType === "delivery" && !deliveryLocation.trim()) {
-      errs.deliveryLocation =
-        translations.bookingDetails.validationMessages
-          .deliveryAddressRequired || "Delivery address is required";
+      errs.deliveryLocation = translations.bookingDetails.toastMessages.deliveryAddressRequired;
     }
 
     if (!reservationData.driverLicenceAge) {
@@ -302,35 +308,28 @@ useEffect(() => {
       errs.driverLicenceAge = translations.bookingDetails.billingInfo.driverLicenceAgeWarningBody;
     }
 
-    if (!termsAccepted) errs.termsAccepted = "Required";
+    if (!termsAccepted) errs.termsAccepted = translations.bookingDetails.validationMessages.termsRequired;
 
     setErrors(errs);
 
-    // keep your existing toast UX
     if (Object.keys(errs).length) {
-      const first = Object.keys(errs)[0];
-      const map: any = {
-        firstName:
-          translations.bookingDetails.validationMessages.driverNameRequired,
-        lastName:
-          translations.bookingDetails.validationMessages.driverSurnameRequired,
-        email: translations.bookingDetails.validationMessages.emailRequired,
-        country: translations.bookingDetails.validationMessages.countryRequired,
-        phoneNumber:
-          translations.bookingDetails.validationMessages.phoneRequired,
-        termsAccepted:
-          translations.bookingDetails.validationMessages.termsRequired,
-        deliveryLocation:
-          translations.bookingDetails.validationMessages
-            .deliveryAddressRequired || "Delivery address required",
-        driverLicenceAge:
-          translations.bookingDetails.validationMessages.driverLicenceAgeRequired,
-        city:
-          translations.bookingDetails.validationMessages.cityRequired,
-      };
-      toast.error(
-        map[first] || translations.bookingDetails.validationMessages.fixErrors
-      );
+      // Mark every field as touched so all invalid fields highlight at once
+      setTouched({
+        firstName: true,
+        lastName: true,
+        email: true,
+        country: true,
+        phoneNumber: true,
+        termsAccepted: true,
+        deliveryLocation: true,
+        driverLicenceAge: true,
+        city: true,
+      });
+      // Scroll to the first highlighted field
+      setTimeout(() => {
+        const el = document.querySelector<HTMLElement>(".is-invalid, .terms-required-error");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 50);
       return false;
     }
     return true;
@@ -364,7 +363,6 @@ if (
   if (couponInfo && baseRentalCarOnly > 0) {
     const pct = Number(couponInfo.clientDiscountPct || 0);
     if (pct > 0) {
-      console.log("+++++ discount applied")
       couponDiscount = (baseRentalCarOnly * pct) / 115;
     }
   }
@@ -472,6 +470,7 @@ if (
     }
 
     if (isSubmitting) return;
+    setApiError(null);
     if (!validateFields()) return;
 
       const payload = {
@@ -490,7 +489,7 @@ if (
       }, 900);
     } catch (err: any) {
       setIsSubmitting(false);
-      toast.error(
+      setApiError(
         err.response?.data?.message ||
           translations.bookingDetails.toastMessages.reservationFailed
       );
@@ -502,10 +501,12 @@ if (
 
   const handleFirstNameChange = (value: string) => {
     setReservationData((prevData) => ({ ...prevData, firstName: value }));
+    if (value) setErrors((prev) => ({ ...prev, firstName: undefined }));
   };
 
   const handleLastNameChange = (value: string) => {
     setReservationData((prevData) => ({ ...prevData, lastName: value }));
+    if (value) setErrors((prev) => ({ ...prev, lastName: undefined }));
   };
 
   // const handleIdPassportChange = (value: string) => {
@@ -521,14 +522,13 @@ if (
   }
 
   const handleCountryChange = (value: CountryOption) => {
-    setReservationData((prevData) => ({
-      ...prevData,
-      country: value,
-    }));
+    setReservationData((prevData) => ({ ...prevData, country: value }));
+    if (value) setErrors((prev) => ({ ...prev, country: undefined }));
   };
 
   const handleCityChange = (value: string) => {
     setReservationData((prev) => ({ ...prev, city: value }));
+    if (value) setErrors((prev) => ({ ...prev, city: undefined }));
     const carCity = reservationData.car?.city || "";
     const displayCities: string[] = reservationData.car?.displayCities || [];
     const baseCity = (s: string) => s.split(" - ")[0].toLowerCase().trim();
@@ -539,14 +539,17 @@ if (
 
   const handleEmailChange = (value: string) => {
     setReservationData((prevData) => ({ ...prevData, email: value }));
+    if (value) setErrors((prev) => ({ ...prev, email: undefined }));
   };
 
   const handlePhoneNumberChange = (value: string) => {
     setReservationData((prevData) => ({ ...prevData, phoneNumber: value }));
+    if (value) setErrors((prev) => ({ ...prev, phoneNumber: undefined }));
   };
 
   const handleTermsAcceptedChange = (value: boolean) => {
     setReservationData((prevData) => ({ ...prevData, termsAccepted: value }));
+    if (value) setErrors((prev) => ({ ...prev, termsAccepted: undefined }));
   };
 
   const handlePrivacyConsentChange = (value: boolean) => {
@@ -556,7 +559,9 @@ if (
   const handleDriverLicenceAgeChange = (value: string) => {
     setReservationData(prev => ({ ...prev, driverLicenceAge: value }));
     if (value === 'less_than_2_years') {
-      setShowLicenceWarning(true);
+      setErrors(prev => ({ ...prev, driverLicenceAge: translations.bookingDetails.billingInfo.driverLicenceAgeWarningBody }));
+    } else {
+      setErrors(prev => ({ ...prev, driverLicenceAge: undefined }));
     }
   };
 
@@ -581,7 +586,6 @@ if (
     }
   };
 
-  console.log("final reservation data ", reservationData);
 
   const country = [
     { name: translations.bookingDetails.countries.morocco, code: "MA" },
@@ -709,7 +713,6 @@ value: Number(finalPrice) * 0.10,
 
   return (
     <div>
-      <ToastContainer />
       <div className="booking-new-module">
         <div className="container">
           {/* <div className="booking-wizard-head">
@@ -786,7 +789,7 @@ value: Number(finalPrice) * 0.10,
                       >
                         {/* name & city */}
                         <div>
-                          <h4 style={{ margin: 0 }}>
+                          <h5 style={{ margin: 0, color: "#111" }}>
                             {typeof reservationData.car.brand === 'object' && reservationData.car.brand?.name
                               ? reservationData.car.brand.name
                               : reservationData.car.brand}{" "}
@@ -794,7 +797,7 @@ value: Number(finalPrice) * 0.10,
                               ? reservationData.car.subBrand.name
                               : reservationData.car.subBrand}{" "}
                             {reservationData.car.registrationYear}
-                          </h4>
+                          </h5>
                           <p
                             style={{
                               margin: "2px 0 0",
@@ -809,23 +812,20 @@ value: Number(finalPrice) * 0.10,
                         {/* full-width image */}
                         <span
                           style={{
+                            display: "block",
                             width: "100%",
-                            maxWidth: 340, // optional hard cap; remove if not needed
-                            aspectRatio: "4 / 3", // keeps nice proportions
+                            maxWidth: 340,
+                            aspectRatio: "16 / 9",
                             borderRadius: 10,
                             overflow: "hidden",
-                            // boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
+                            background: "#f8f9fa",
                             position: "relative",
                           }}
                         >
                           {typeof reservationData.car.subBrand === 'object' && reservationData.car.subBrand?.images?.length ? (
                             <Link
                               to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
-                              style={{
-                                display: "block",
-                                position: "absolute",
-                                inset: 0,
-                              }}
+                              style={{ display: "block", position: "absolute", inset: 0 }}
                             >
                               <img
                                 src={`${BASE_URL}/api${reservationData.car.subBrand.images[0]}`}
@@ -833,18 +833,15 @@ value: Number(finalPrice) * 0.10,
                                 style={{
                                   width: "100%",
                                   height: "100%",
-                                  objectFit: "cover",
+                                  objectFit: "contain",
+                                  objectPosition: "center",
                                 }}
                               />
                             </Link>
                           ) : reservationData.car.images?.length ? (
                             <Link
                               to={`${routes.listingDetails}/${reservationData.car._id}?${searchParams}`}
-                              style={{
-                                display: "block",
-                                position: "absolute",
-                                inset: 0,
-                              }}
+                              style={{ display: "block", position: "absolute", inset: 0 }}
                             >
                               <img
                                 src={`${BASE_URL}/api${reservationData.car.images[0]}`}
@@ -852,7 +849,8 @@ value: Number(finalPrice) * 0.10,
                                 style={{
                                   width: "100%",
                                   height: "100%",
-                                  objectFit: "cover",
+                                  objectFit: "contain",
+                                  objectPosition: "center",
                                 }}
                               />
                             </Link>
@@ -895,28 +893,6 @@ value: Number(finalPrice) * 0.10,
 
                       <div className="booking-vehicle-rates">
                         <ul>
-                          <li>
-                            <h6>
-                              {translations.bookingDetails.carDetails
-                                .carRental || "Car Rental"}
-                            </h6>
-                            <h5>
-                              {(() => {
-                                let baseRental = reservationData.totalPrice;
-                                if (
-                                  reservationData.rentalType === "delivery" &&
-                                  deliveryFee > 0
-                                ) {
-                                  baseRental -= deliveryFee;
-                                }
-
-                               return fmtMAD(baseRental);
-
-                              })()}{" "}
-                              MAD
-                            </h5>
-                          </li>
-
                           {showTimeDiffAlert && extraDayForTime > 0 && (
                             <li>
                               <h6>
@@ -975,105 +951,76 @@ value: Number(finalPrice) * 0.10,
                                 </h5>
                               </li>
                             )}
-                          <li>
-                            <div
-                              style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 6,
-                              }}
-                            >
-                              <label
-                                className="form-label"
+                          {/* Coupon — collapsed by default */}
+                          <li style={{ flexDirection: "column", alignItems: "stretch", gap: 0 }}>
+                            {/* toggle row — hidden once a coupon is applied */}
+                            {!couponInfo && (
+                              <button
+                                type="button"
+                                onClick={() => setCouponOpen(o => !o)}
                                 style={{
-                                  marginBottom: 0,
+                                  width: "100%",
+                                  background: "none",
+                                  border: "none",
+                                  padding: 0,
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  alignItems: "center",
+                                  cursor: "pointer",
                                   fontSize: 13,
                                   fontWeight: 600,
+                                  color: "#176539",
                                 }}
                               >
-                                {translations.bookingDetails.coupon.label}
-                              </label>
+                                <span>{translations.bookingDetails.coupon.label}</span>
+                                <i className={`bx ${couponOpen ? "bx-chevron-up" : "bx-chevron-down"}`} style={{ fontSize: 18 }} />
+                              </button>
+                            )}
 
-                              <div
-                                style={{
-                                  display: "flex",
-                                  gap: 8,
-                                  alignItems: "center",
-                                }}
-                              >
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  style={{ maxWidth: 180 }}
-                                  placeholder={
-                                    translations.bookingDetails.coupon
-                                      .placeholder
-                                  }
-                                  value={couponCode}
-                                  onChange={(e) => {
-                                    setCouponCode(e.target.value.toUpperCase());
-                                    setCouponError(null);
-                                  }}
-                                />
-                                <button
-                                  type="button"
-                                  onClick={handleApplyCoupon}
-                                  disabled={couponChecking || !couponCode.trim()}
-                                  className="btn btn-sm"
-                                  style={{
-                                    backgroundColor: "#176539",
-                                    borderColor: "#176539",
-                                    color: "#fff",
-                                    fontWeight: 600,
-                                  }}
-                                >
-                                  {couponChecking
-                                    ? "..."
-                                    : translations.bookingDetails.coupon.apply}
-                                </button>
+                            {/* expandable input — also stays open when coupon is applied */}
+                            {(couponOpen || couponInfo) && (
+                              <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+                                <div style={{ display: "flex", gap: 8 }}>
+                                  <input
+                                    type="text"
+                                    className="form-control form-control-sm"
+                                    placeholder={translations.bookingDetails.coupon.placeholder}
+                                    value={couponCode}
+                                    onChange={(e) => {
+                                      setCouponCode(e.target.value.toUpperCase());
+                                      setCouponError(null);
+                                    }}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={handleApplyCoupon}
+                                    disabled={couponChecking || !couponCode.trim()}
+                                    className="btn btn-sm"
+                                    style={{ backgroundColor: "#176539", color: "#fff", fontWeight: 600, whiteSpace: "nowrap" }}
+                                  >
+                                    {couponChecking ? "..." : translations.bookingDetails.coupon.apply}
+                                  </button>
+                                </div>
+
+                                {couponError && !couponInfo && (
+                                  <div style={{ fontSize: 12, color: "#B91C1C" }}>{couponError}</div>
+                                )}
+
+                                {couponInfo && couponDiscount > 0 && (
+                                  <div style={{ fontSize: 13, color: "#176539", fontWeight: 600 }}>
+                                    {translations.bookingDetails.coupon.appliedLabel
+                                      .replace("{code}", couponInfo.code)
+                                      .replace("{amount}", fmtMAD(couponDiscount))}
+                                  </div>
+                                )}
+
+                                {couponInfo && (
+                                  <div style={{ fontSize: 11, color: "#6B7280" }}>
+                                    {translations.bookingDetails.coupon.note}
+                                  </div>
+                                )}
                               </div>
-
-                              {couponError && !couponInfo && (
-                                <div
-                                  style={{
-                                    fontSize: 12,
-                                    color: "#B91C1C",
-                                    marginTop: 2,
-                                  }}
-                                >
-                                  {couponError}
-                                </div>
-                              )}
-
-                              {couponInfo && couponDiscount > 0 && (
-                                <div
-                                  style={{
-                                    fontSize: 13,
-                                    color: "#176539",
-                                    marginTop: 4,
-                                  }}
-                                >
-                                  {translations.bookingDetails.coupon.appliedLabel
-                                    .replace("{code}", couponInfo.code)
-                                    .replace(
-                                      "{amount}",
-                                       fmtMAD(couponDiscount)
-                                    )}
-                                </div>
-                              )}
-
-                              {couponInfo && (
-                                <div
-                                  style={{
-                                    fontSize: 11,
-                                    color: "#6B7280",
-                                    marginTop: 2,
-                                  }}
-                                >
-                                  {translations.bookingDetails.coupon.note}
-                                </div>
-                              )}
-                            </div>
+                            )}
                           </li>
 
                           {/* Discount line (summary) */}
@@ -1086,7 +1033,7 @@ value: Number(finalPrice) * 0.10,
                                 }
                               </h6>
                               <h5 style={{ color: "#176539" }}>
-                                -{couponDiscount.toFixed(2)} MAD
+                                -{fmtMAD(couponDiscount)} MAD
                               </h5>
                             </li>
                           )}
@@ -1106,89 +1053,69 @@ value: Number(finalPrice) * 0.10,
                             </>
                           </li>
 
-                          {/* Deposit reminder (keep as is) */}
+                          {/* Deposit — highlighted notice */}
                           {reservationData.car?.deposit > 0 && (
-                            <li
-                              style={{
-                                paddingTop: 12,
-                                marginTop: 8,
-                              }}
-                            >
-                              <h6
-                                style={{
-                                  fontSize: 14,
-                                  color: "#333",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 6,
-                                }}
-                              >
-                                {translations.listingDetails?.deposit ||
-                                  "Deposit"}
-                              </h6>
-                              <h5 style={{ fontSize: 15, color: "#333" }}>
-                                {reservationData.car.deposit.toFixed(2)} MAD
-                              </h5>
+                            <li style={{ padding: "10px 15px" }}>
+                              <div style={{
+                                width: "100%",
+                                background: "#f0f7f3",
+                                border: "1px solid #b6dfc8",
+                                borderRadius: 8,
+                                padding: "10px 14px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 8,
+                              }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                  <i className="bx bx-shield" style={{ fontSize: 18, color: "#176539", flexShrink: 0 }} />
+                                  <div>
+                                    <div style={{ fontSize: 13, fontWeight: 700, color: "#176539" }}>
+                                      {translations.listingDetails?.deposit}
+                                    </div>
+                                    <div style={{ fontSize: 11, color: "#2d7a50", marginTop: 1 }}>
+                                      {translations.listingDetails?.depositNotice}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div style={{ fontSize: 15, fontWeight: 700, color: "#176539", whiteSpace: "nowrap" }}>
+                                  {fmtMAD(reservationData.car.deposit)} MAD
+                                </div>
+                              </div>
                             </li>
                           )}
-                          {/* Deposit reminder */}
                           
                         </ul>
                       </div>
                     </div>
                   </div>
-                  {/* ───── Location & Time card – new look ───── */}
-                  <div
-                    style={{
-                      border: "1px solid #e6e6e6",
-                      borderRadius: 10,
-                      padding: 18,
-                      marginTop: 24,
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
-                    }}
-                  >
-                    {/* card header */}
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: 14,
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                        }}
-                      >
-                        <i
-                          className="bx bx-map-pin"
-                          style={{ fontSize: 20, color: "#176539" }}
-                        />
+                  {/* ───── Location & Time card ───── */}
+                  <div className="booking-sidebar-card">
+                    {/* card header — matches booking-sidebar-head */}
+                    <div className="booking-sidebar-head d-flex justify-content-between align-items-center">
+                      <div className="d-flex align-items-center gap-2">
+                        <i className="bx bx-map-pin" style={{ fontSize: 18, color: "#176539" }} />
                         <h5 style={{ margin: 0 }}>
                           {translations.bookingDetails.locationTimeCard.title}
                         </h5>
                       </div>
-
                       <button
                         type="button"
                         onClick={openEditModal}
-                        className="d-flex align-items-center p-0" /* - removed btn-link */
+                        className="d-flex align-items-center gap-1 p-0"
                         style={{
                           fontWeight: 600,
                           color: "#176539",
                           border: "none",
-                          background: "transparent", // keeps it flat
-                          boxShadow: "none",
-                          outline: "none", // optional: also removes focus ring
+                          background: "transparent",
+                          fontSize: 14,
                         }}
                       >
                         <i className="bx bx-edit-alt" />
                         {translations.bookingDetails.locationTimeCard.edit}
                       </button>
                     </div>
+                    <div className="booking-sidebar-body">
 
                     {showTimeDiffAlert && (
                       <div
@@ -1234,155 +1161,80 @@ value: Number(finalPrice) * 0.10,
                       </div>
                     )}
 
-                    {/* card body */}
-                    <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-                      {/* rental type badge */}
-                      <li
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          marginBottom: 12,
-                        }}
-                      >
-                        <span style={{ fontWeight: 600 }}>
-                          {
-                            translations.bookingDetails.locationTimeCard
-                              .rentalType
-                          }
-                        </span>
-                        <span
-                          style={{
-                            padding: "2px 10px",
-                            fontSize: 13,
-                            borderRadius: 20,
-                            backgroundColor: "#f0f7f3",
-                            color: "#176539",
-                            fontWeight: 600,
-                          }}
-                        >
+                    {/* rental type badge row */}
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                      <span style={{ fontSize: 14, fontWeight: 600, color: "#333" }}>
+                        {translations.bookingDetails.locationTimeCard.rentalType}
+                      </span>
+                      <span style={{
+                        padding: "3px 12px",
+                        fontSize: 13,
+                        borderRadius: 20,
+                        backgroundColor: "#f0f7f3",
+                        color: "#176539",
+                        fontWeight: 600,
+                      }}>
+                        {reservationData.rentalType === "delivery"
+                          ? translations.bookingDetails.locationTimeCard.delivery
+                          : translations.bookingDetails.locationTimeCard.selfPickup}
+                      </span>
+                    </div>
+
+                    {/* pickup / delivery row */}
+                    <div className="d-flex gap-2 align-items-start mb-3">
+                      <i className="bx bx-map" style={{ fontSize: 18, color: "#176539", marginTop: 2, flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: "#333", marginBottom: 2 }}>
                           {reservationData.rentalType === "delivery"
-                            ? translations.bookingDetails.locationTimeCard
-                                .delivery
-                            : translations.bookingDetails.locationTimeCard
-                                .selfPickup}
-                        </span>
-                      </li>
+                            ? translations.bookingDetails.locationTimeCard.deliveryLocationTime
+                            : translations.bookingDetails.locationTimeCard.pickupLocationTime}
+                        </div>
+                        {(reservationData.rentalType === "delivery"
+                          ? reservationData.deliveryLocation
+                          : reservationData.car.location) && (
+                          <div style={{ fontSize: 13, color: "#555", marginBottom: 2 }}>
+                            {reservationData.rentalType === "delivery"
+                              ? reservationData.deliveryLocation
+                              : reservationData.car.location}
+                          </div>
+                        )}
+                        <div style={{ fontSize: 13, color: "#176539", fontWeight: 600 }}>
+                          <i className="bx bx-calendar-alt me-1" style={{ fontSize: 13 }} />
+                          {fmtDate(reservationData.startDate)}
+                          <i className="bx bx-time-five ms-2 me-1" style={{ fontSize: 13 }} />
+                          {reservationData.pickupTime || translations.bookingDetails.locationTimeCard.timeNotSet}
+                        </div>
+                      </div>
+                    </div>
 
-                      {/* dynamic location/time rows */}
-                      {reservationData.rentalType === "delivery" ? (
-                        <>
-                          {/* Delivery */}
-                          <li style={{ marginBottom: 10 }}>
-                            <h6
-                              style={{
-                                margin: 0,
-                                fontSize: 14,
-                                fontWeight: 600,
-                              }}
-                            >
-                              {
-                                translations.bookingDetails.locationTimeCard
-                                  .deliveryLocationTime
-                              }
-                            </h6>
-                            <p style={{ margin: "2px 0 0" }}>
-                              {reservationData.deliveryLocation}
-                            </p>
-                            <p
-                              style={{ margin: 0, fontSize: 13, color: "#666" }}
-                            >
-                              {reservationData.startDate?.toLocaleDateString()}{" "}
-                              — {reservationData.pickupTime || "Time not set"}
-                            </p>
-                          </li>
-
-                          {/* Return */}
-                          <li>
-                            <h6
-                              style={{
-                                margin: 0,
-                                fontSize: 14,
-                                fontWeight: 600,
-                              }}
-                            >
-                              {
-                                translations.bookingDetails.locationTimeCard
-                                  .returnLocationTime
-                              }
-                            </h6>
-                            <p style={{ margin: "2px 0 0" }}>
-                              {reservationData.sameReturnLocation
-                                ? reservationData.deliveryLocation
-                                : reservationData.returnLocation}
-                            </p>
-                            <p
-                              style={{ margin: 0, fontSize: 13, color: "#666" }}
-                            >
-                              {reservationData.returnDate?.toLocaleDateString()}{" "}
-                              — {reservationData.returnTime || "Time not set"}
-                            </p>
-                          </li>
-                        </>
-                      ) : (
-                        <>
-                          {/* Pickup */}
-                          <li style={{ marginBottom: 10 }}>
-                            <h6
-                              style={{
-                                margin: 0,
-                                fontSize: 14,
-                                fontWeight: 600,
-                              }}
-                            >
-                              {
-                                translations.bookingDetails.locationTimeCard
-                                  .pickupLocationTime
-                              }
-                            </h6>
-                            <p style={{ margin: "2px 0 0" }}>
-                              {reservationData.car.location}
-                            </p>
-                            <p
-                              style={{ margin: 0, fontSize: 13, color: "#666" }}
-                            >
-                              {reservationData.startDate?.toLocaleDateString()}{" "}
-                              — {reservationData.pickupTime || "Time not set"}
-                            </p>
-                          </li>
-
-                          {/* Return */}
-                          <li>
-                            <h6
-                              style={{
-                                margin: 0,
-                                fontSize: 14,
-                                fontWeight: 600,
-                              }}
-                            >
-                              {
-                                translations.bookingDetails.locationTimeCard
-                                  .returnLocationTime
-                              }
-                            </h6>
-                            <p style={{ margin: "2px 0 0" }}>
-                              {reservationData.sameReturnLocation
-                                ? reservationData.car.location
-                                : reservationData.returnLocation}
-                            </p>
-                            <p
-                              style={{ margin: 0, fontSize: 13, color: "#666" }}
-                            >
-                              {reservationData.returnDate?.toLocaleDateString()}{" "}
-                              — {reservationData.returnTime || "Time not set"}
-                            </p>
-                          </li>
-                        </>
-                      )}
-                    </ul>
-                  </div>
-                </div>
-              </div>
+                    {/* return row */}
+                    <div className="d-flex gap-2 align-items-start">
+                      <i className="bx bx-map-pin" style={{ fontSize: 18, color: "#176539", marginTop: 2, flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: "#333", marginBottom: 2 }}>
+                          {translations.bookingDetails.locationTimeCard.returnLocationTime}
+                        </div>
+                        {(reservationData.rentalType === "delivery"
+                          ? (reservationData.sameReturnLocation ? reservationData.deliveryLocation : reservationData.returnLocation)
+                          : (reservationData.sameReturnLocation ? reservationData.car.location : reservationData.returnLocation)) && (
+                          <div style={{ fontSize: 13, color: "#555", marginBottom: 2 }}>
+                            {reservationData.rentalType === "delivery"
+                              ? (reservationData.sameReturnLocation ? reservationData.deliveryLocation : reservationData.returnLocation)
+                              : (reservationData.sameReturnLocation ? reservationData.car.location : reservationData.returnLocation)}
+                          </div>
+                        )}
+                        <div style={{ fontSize: 13, color: "#176539", fontWeight: 600 }}>
+                          <i className="bx bx-calendar-alt me-1" style={{ fontSize: 13 }} />
+                          {fmtDate(reservationData.returnDate)}
+                          <i className="bx bx-time-five ms-2 me-1" style={{ fontSize: 13 }} />
+                          {reservationData.returnTime || translations.bookingDetails.locationTimeCard.timeNotSet}
+                        </div>
+                      </div>
+                    </div>
+                    </div>{/* booking-sidebar-body */}
+                  </div>{/* booking-sidebar-card */}
+                </div>{/* booking-sidebar */}
+              </div>{/* col-lg-4 */}
               <div className="col-lg-8">
                 <div className="booking-information-main">
                   {/* reservation form starts */}
@@ -1779,27 +1631,19 @@ value: Number(finalPrice) * 0.10,
                                   onChange={(e) => {
                                     handleTermsAcceptedChange(e.target.checked);
                                     if (!touched.termsAccepted)
-                                      setTouched((t) => ({
-                                        ...t,
-                                        termsAccepted: true,
-                                      }));
+                                      setTouched((t) => ({ ...t, termsAccepted: true }));
                                   }}
                                   onBlur={() =>
-                                    setTouched((t) => ({
-                                      ...t,
-                                      termsAccepted: true,
-                                    }))
+                                    setTouched((t) => ({ ...t, termsAccepted: true }))
                                   }
                                 />
-                                {touched.termsAccepted &&
-                                  errors.termsAccepted && (
-                                    <div className="invalid-feedback d-block">
-                                      {errors.termsAccepted}
-                                    </div>
-                                  )}
-
                                 <span className="checkmark" />
                               </label>
+                              {touched.termsAccepted && errors.termsAccepted && (
+                                <div className="invalid-feedback d-block terms-required-error mt-1">
+                                  {errors.termsAccepted}
+                                </div>
+                              )}
                             </div>
                           </div>
                           {/* Privacy Consent */}
@@ -1979,9 +1823,10 @@ value: Number(finalPrice) * 0.10,
                                       "Enter delivery address"
                                     }
                                     value={deliveryLocation}
-                                    onChange={(e) =>
-                                      setDeliveryLocation(e.target.value)
-                                    }
+                                    onChange={(e) => {
+                                      setDeliveryLocation(e.target.value);
+                                      if (e.target.value) setErrors((prev) => ({ ...prev, deliveryLocation: undefined }));
+                                    }}
                                     onBlur={() =>
                                       setTouched((t) => ({
                                         ...t,
@@ -2068,113 +1913,69 @@ value: Number(finalPrice) * 0.10,
                         </div>
                       </div>
                       <div className="payment-method-types">
-                        <ul>
-                          <li>
-                            <style>{`
-                              .payment_custom_check.disabled .payment_checkmark {
-                                filter: blur(1.5px);
-                                opacity: 0.45;
-                                pointer-events: none;          /* block clicks on inner area */
-                              }
-                              .payment_custom_check.disabled {
-                                cursor: not-allowed;
-                              }
-                              .coming-soon {
-                                margin: 4px 0 0;
-                                font-size: 0.75rem;
-                                font-weight: 600;
-                                color: #666;
-                                text-align: left;              /* keep it aligned with the option */
-                              }
-                            `}</style>
-
-                            <label
-                              className={`payment_custom_check ${cardDisabled ? "disabled" : ""}`}
-                            >
-                              <input
-                                type="radio"
-                                name="paymentType"
-                                value="card"
-                                disabled={cardDisabled}
-                                checked={paymentType === "card"}
-                                onChange={() => {
-                                  if (cardDisabled) return; // safety guard
-                                  setPaymentType("card");
-                                  setReservationData((d) => ({
-                                    ...d,
-                                    paymentMethod: "online_payment",
-                                  }));
-                                }}
-                              />
-
-                              <div className="payment_checkmark">
-                                <div className="checked-title">
-                                  <i className="bx bx-credit-card payment-icon"></i>
-                                  <div className="payment-content">
-                                    <h6 className="payment-label">
-                                      {
-                                        translations.bookingDetails.paymentType
-                                          .creditCard
-                                      }
-                                    </h6>
-                                    <div className="payment-logos">
-                                      <ImageWithBasePath
-                                        src="assets/img/icons/wallet-01.svg"
-                                        alt="Visa"
-                                        className="card-logo"
-                                      />
-                                      <ImageWithBasePath
-                                        src="assets/img/icons/wallet-02.svg"
-                                        alt="Mastercard"
-                                        className="card-logo"
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
+                        <div className="rental-type-options">
+                          <label
+                            className="rental-option-card"
+                            style={{
+                              borderRadius: "20px",
+                              opacity: cardDisabled ? 0.5 : 1,
+                              cursor: cardDisabled ? "not-allowed" : "pointer",
+                            }}
+                          >
+                            <input
+                              type="radio"
+                              name="paymentType"
+                              value="card"
+                              disabled={cardDisabled}
+                              checked={paymentType === "card"}
+                              onChange={() => {
+                                if (cardDisabled) return;
+                                setPaymentType("card");
+                                setReservationData((d) => ({
+                                  ...d,
+                                  paymentMethod: "online_payment",
+                                }));
+                              }}
+                            />
+                            <div className="option-content">
+                              <i className="bx bx-credit-card" />
+                              <div style={{ fontSize: "14px" }}>
+                                <h6>{translations.bookingDetails.paymentType.creditCard}</h6>
+                                <p>
+                                  {cardDisabled
+                                    ? translations.bookingDetails.paymentType.comingSoon
+                                    : translations.bookingDetails.paymentType.creditCardDesc}
+                                </p>
                               </div>
-                            </label>
+                            </div>
+                          </label>
 
-                            {cardDisabled && (
-                              <p className="coming-soon">
-                                {
-                                  translations.bookingDetails.paymentType
-                                    .comingSoon
-                                }
-                              </p>
-                            )}
-                          </li>
-
-                          <li>
-                            <label className="payment_custom_check">
-                              <input
-                                type="radio"
-                                name="paymentType"
-                                value="cash"
-                                checked={paymentType === "cash"}
-                                onChange={() => {
-                                  setPaymentType("cash");
-                                  setReservationData((d) => ({
-                                    ...d,
-                                    paymentMethod: "cash_on_delivery",
-                                  }));
-                                }}
-                              />
-                              <div className="payment_checkmark">
-                                <div className="checked-title">
-                                  <i className="bx bx-money payment-icon"></i>
-                                  <div className="payment-content">
-                                    <h6 className="payment-label">
-                                      {
-                                        translations.bookingDetails.paymentType
-                                          .cashOnDelivery
-                                      }
-                                    </h6>
-                                  </div>
-                                </div>
+                          <label
+                            className="rental-option-card"
+                            style={{ borderRadius: "20px" }}
+                          >
+                            <input
+                              type="radio"
+                              name="paymentType"
+                              value="cash"
+                              checked={paymentType === "cash"}
+                              onChange={() => {
+                                setPaymentType("cash");
+                                setReservationData((d) => ({
+                                  ...d,
+                                  paymentMethod: "cash_on_delivery",
+                                }));
+                              }}
+                            />
+                            <div className="option-content">
+                              <i className="bx bx-money" />
+                              <div style={{ fontSize: "14px" }}>
+                                <h6>{translations.bookingDetails.paymentType.cashOnDelivery}</h6>
+                                <p>{translations.bookingDetails.paymentType.cashOnDeliveryDesc}</p>
                               </div>
-                            </label>
-                          </li>
-                        </ul>
+                            </div>
+                          </label>
+                        </div>
 
                         {paymentType === "cash" && (
                           <div className="cash-delivery-notice">
@@ -2194,6 +1995,18 @@ value: Number(finalPrice) * 0.10,
                         )}
                       </div>
                     </div>
+
+                    {/* API error banner */}
+                    {apiError && (
+                      <div
+                        className="alert alert-danger d-flex align-items-center gap-2 mb-3"
+                        role="alert"
+                        style={{ borderRadius: 10 }}
+                      >
+                        <i className="bx bx-error-circle fs-5" />
+                        <span>{apiError}</span>
+                      </div>
+                    )}
 
                     {/* Navigation Buttons */}
                     <div
@@ -2279,11 +2092,10 @@ value: Number(finalPrice) * 0.10,
   );
 
   if (!ok) {
-    toast.error(
-      translations.bookingDetails.toastMessages.carNotAvailable
-    );
+    setEditModalError(translations.bookingDetails.toastMessages.carNotAvailable);
     return;
   }
+  setEditModalError(null);
 
   const MS = 24 * 60 * 60 * 1000;
   const toMin = (t?: string | null) => {
@@ -2421,6 +2233,12 @@ value: Number(finalPrice) * 0.10,
                     </div>
                   </div>
 
+                  {editModalError && (
+                    <div className="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert" style={{ borderRadius: 10 }}>
+                      <i className="bx bx-error-circle fs-5" />
+                      <span>{editModalError}</span>
+                    </div>
+                  )}
                   <div className="d-flex justify-content-end gap-2">
                     <button
                       type="button"
@@ -2440,45 +2258,6 @@ value: Number(finalPrice) * 0.10,
         </div>
       )}
 
-      {/* ───── Driver Licence Age warning modal ───── */}
-      {showLicenceWarning && (
-        <div
-          className="modal fade show"
-          style={{ display: "block", background: "rgba(0,0,0,0.4)" }}
-        >
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header" style={{ padding: "1rem 1.5rem" }}>
-                <h5 className="modal-title">
-                  {translations.bookingDetails.billingInfo.driverLicenceAgeWarningTitle}
-                </h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => {
-                    setReservationData(prev => ({ ...prev, driverLicenceAge: '' }));
-                    setShowLicenceWarning(false);
-                  }}
-                />
-              </div>
-              <div className="modal-body" style={{ padding: "1rem 1.5rem" }}>
-                {translations.bookingDetails.billingInfo.driverLicenceAgeWarningBody}
-              </div>
-              <div className="modal-footer" style={{ padding: "1rem 1.5rem" }}>
-                <button
-                  className="btn btn-outline-secondary"
-                  onClick={() => {
-                    setReservationData(prev => ({ ...prev, driverLicenceAge: '' }));
-                    setShowLicenceWarning(false);
-                  }}
-                >
-                  {translations.bookingDetails.billingInfo.driverLicenceAgeWarningChange}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       <div
         className="modal new-modal multi-step fade"
