@@ -1058,9 +1058,15 @@
     },
     "status": {
       "pending": "En Attente",
+      "pending_validation": "En attente",
+      "awaiting_response": "En attente",
+      "wait_requested": "En attente",
+      "broadcast": "En attente",
       "confirmed": "Confirmée",
       "completed": "Terminée",
       "cancelled": "Annulée",
+      "cancelled_agency": "Annulée",
+      "failed": "Annulée",
       "declined": "Refusée"
     },
     "paymentMethod": {
@@ -1068,7 +1074,8 @@
       "cash": "Espèces"
     },
     "day": "jour",
-    "days": "jours"
+    "days": "jours",
+    "cancelButton": "Annuler la réservation"
   },
   "ratingModal": {
     "title": "Évaluez votre expérience",
