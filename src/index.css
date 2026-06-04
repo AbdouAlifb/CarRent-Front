@@ -107,7 +107,7 @@ div.p-datepicker table td.p-datepicker-today > span {
   text-align: start;
   background: #fafafa;
   border-bottom: 1px solid #f0f0f0;
-  font-family: "Fira Sans", sans-serif !important;
+  font-family: "Inter", sans-serif !important;
 }
 
 /* datatable checkbox */
@@ -150,7 +150,7 @@ div.p-datepicker table td.p-datepicker-today > span {
   font-weight: 500;
   padding: 15px;
   font-size: 16px;
-  font-family: "Fira Sans", sans-serif;
+  font-family: "Inter", sans-serif;
 }
 .dashboard-table .table tbody tr td {
   border-bottom: 1px solid #dbdbdb;
@@ -227,7 +227,7 @@ div.p-datepicker table td.p-datepicker-today > span {
 }
 .p-dropdown span.p-dropdown-label.p-inputtext {
   font-size: 16px;
-  font-family: "Fira Sans", sans-serif;
+  font-family: "Inter", sans-serif;
   
 }
 .p-dropdown-trigger {
@@ -545,7 +545,7 @@ span.anticon.anticon-close-circle svg {
 }
 span.p-dropdown-item-label {
   font-size: 14px;
-  font-family: "Fira Sans", sans-serif;
+  font-family: "Inter", sans-serif;
 }
 li.p-dropdown-item {
   padding: 8px;
@@ -586,10 +586,10 @@ li.p-dropdown-item.p-highlight {
 }
 
 input.p-inputtext {
-  font-family: "Fira Sans", sans-serif;
+  font-family: "Inter", sans-serif;
 }
 .ant-picker div.ant-picker-input input {
-  font-family: "Fira Sans", sans-serif;
+  font-family: "Inter", sans-serif;
 }
 .footer .footer-contact .footer-contact-info .update-form .btn .icon-send {
   color: #ffffff;

@@ -79,4 +79,10 @@ export const all_routes = {
   listingDetails: "/listings/listing-details",
   // listingDetails: "/listings/listing-details/:id",
   listingMap: "/listings/listing-map",
+
+  // activities routes
+  activities: "/activities",
+  activitiesDetails: "/activities/details",
+  activitiesCheckout: "/activities/checkout",
+  activitiesBookingSuccess: "/activities/booking-success",
 };

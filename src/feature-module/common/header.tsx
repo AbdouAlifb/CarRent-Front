@@ -8,7 +8,8 @@ import BASE_URL from '../../config';
 import { useLanguage } from "../../core/context/LanguageContext";
 import SearchNav from "./searchNav";
 import AppBanner from "./AppBanner";
-import ActivitiesTeaser from "./ActivitiesTeaser";
+import CategoryToggle from "./CategoryToggle";
+import CurrencyToggle from "./CurrencyToggle";
 
 const Header = () => {
   const routes = all_routes;
@@ -89,7 +90,7 @@ const handleLogout = () => {
             <Link id="desktopLogo" to={routes.homeOne} className="navbar-brand logo" style={{ marginRight: 16 }}>
               <ImageWithBasePath
                 src="assets/img/logon.svg"
-                className="img-fluid" 
+                className="img-fluid"
                 alt="Logo"
               />
             </Link>
@@ -98,24 +99,37 @@ const handleLogout = () => {
             <Link id="desktopLogoSmall" to={routes.homeOne} className="navbar-brand logo-small">
               <ImageWithBasePath
                 src="assets/img/logo-smalln.png"
-                className="img-fluid" 
+                className="img-fluid"
                 alt="Logo"
               />
             </Link>
 
+            <style>{`
+              @media (min-width: 992px) {
+                #desktopLogo img {
+                  height: 47px !important;
+                  width: auto !important;
+                  max-height: none !important;
+                }
+                #desktopLogoSmall img {
+                  height: 48px !important;
+                  width: auto !important;
+                  max-height: none !important;
+                }
+              }
+            `}</style>
 
             </div>
 
 
-            {/* Activities icon — absolutely centred in the navbar row, desktop only */}
+            {/* Category toggle — absolutely centred in the navbar row, desktop only */}
             <div style={{
               position: 'absolute',
               left: '50%',
               top: '50%',
               transform: 'translate(-50%, -50%)',
-              pointerEvents: 'none',
             }}>
-              <ActivitiesTeaser />
+              <CategoryToggle />
             </div>
 
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
@@ -179,6 +193,8 @@ const handleLogout = () => {
                    </a>
                  </li>
                )}
+
+              <CurrencyToggle />
 
               {/* Language Dropdown */}
               {(
@@ -324,9 +340,9 @@ const handleLogout = () => {
           </nav>
         </div>
         </div>
-        {/* Activities icon — strip before search bar, mobile only */}
+        {/* Category toggle strip — mobile only, above search bar */}
         <div className="d-flex justify-content-center d-lg-none" style={{ padding: '10px 0 4px' }}>
-          <ActivitiesTeaser />
+          <CategoryToggle />
         </div>
 
         {/* Search Navigation Section */}

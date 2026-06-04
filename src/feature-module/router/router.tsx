@@ -3,19 +3,25 @@ import {
   authenticationRoute,
   blogroutes,
   listingroutes,
+  activityroutes,
+  activityDetailRoute,
+  activityCheckoutRoutes,
   pageroutes,
   publicRoutes,
   usermodule,
 } from "./router.link";
+import UserWishList from "../user/wishlist/userwishlist";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import Header from "../common/header";
 import Footer from "../common/footer";
 import Progress from "../common/progressbar";
 import Header2 from "../common/header2";
+import HeaderActivities from "../common/HeaderActivities";
 import BookingDetail from "../booking/booking-detail";
 import BookingSuccess from "../booking/booking-success";
 import ChatBubble from "../user/ChatBubble";
 import TermsCondition from "../pages/termscondition/termscondition";
+import ActivityMiniFooter from "../activities/ActivityMiniFooter";
 // import { all_routes } from "./all_routes";
 // import { agencyroutes } from "./agencyroutes";  
 const AllRoutes = () => {
@@ -59,6 +65,22 @@ const AllRoutes = () => {
       <Footer />
     </>
   );
+  const ActivityDetailLayout = () => (
+    <>
+      <Header2 />
+      <Outlet />
+      <Progress />
+      <ActivityMiniFooter />
+    </>
+  );
+  const ActivityLayout = () => (
+    <>
+      <HeaderActivities />
+      <Outlet />
+      <Progress />
+      <Footer />
+    </>
+  );
   return (
     <>
    
@@ -76,6 +98,13 @@ const AllRoutes = () => {
     </Route>
         <Route element={<Header2PageLayout />}>
           <Route path="/pages/terms-condition" element={<TermsCondition />} />
+          <Route path="/user/user-wishlist" element={<UserWishList />} />
+        </Route>
+        <Route element={<ActivityDetailLayout />}>
+          <Route path={activityDetailRoute.path} element={activityDetailRoute.element} />
+          {activityCheckoutRoutes.map((route, idx) => (
+            <Route path={route.path} element={route.element} key={idx} />
+          ))}
         </Route>
         <Route path={"/pages"} element={<PageLayout />}>
           {pageroutes.map((route, idx) => (
@@ -89,6 +118,11 @@ const AllRoutes = () => {
         </Route>
         <Route path={"/listings"} element={<PageLayout />}>
           {listingroutes.map((route, idx) => (
+            <Route path={route.path} element={route.element} key={idx} />
+          ))}
+        </Route>
+        <Route path={"/activities"} element={<ActivityLayout />}>
+          {activityroutes.map((route, idx) => (
             <Route path={route.path} element={route.element} key={idx} />
           ))}
         </Route>

@@ -1,0 +1,96 @@
+export interface ActivityImage {
+  url: string;
+  alt?: string;
+  order?: number;
+}
+
+export interface ActivityAddon {
+  name: string;
+  price: number;
+  description?: string;
+  required?: boolean;
+}
+
+export interface ActivityGuide {
+  _id: string;
+  fullName: string;
+  bio?: string;
+  photoUrl?: string;
+  languages?: string[];
+  yearsExperience?: number;
+  specialties?: string[];
+}
+
+export interface ActivityCategory {
+  _id: string;
+  name: string;
+  slug?: string;
+  type?: string;
+  image?: string;
+}
+
+export interface ActivityScheduleTemplate {
+  weeklyPattern?: Array<{ dayOfWeek: number; times: string[] }>;
+  startDate?: string;
+  endDate?: string;
+  exceptions?: string[];
+}
+
+export interface Activity {
+  _id: string;
+  agencyId: string;
+  title: string;
+  slug?: string;
+  descriptionShort?: string;
+  descriptionLong?: string;
+  city: string;
+  region?: string;
+  country?: string;
+  coordinates?: { lat?: number; lng?: number };
+  meetingPoint?: {
+    address?: string;
+    landmarkPhotoUrl?: string;
+    instructionsFr?: string;
+    instructionsEn?: string;
+  };
+  categoryId?: ActivityCategory | string;
+  images?: ActivityImage[];
+  languages?: string[];
+  durationMinutes: number;
+  difficulty?: 'easy' | 'moderate' | 'challenging';
+  minAge?: number;
+  maxAge?: number;
+  groupSizeMin?: number;
+  groupSizeMax?: number;
+  bookingType: 'shared' | 'private';
+  pricingModel: 'per_person' | 'per_group';
+  basePricePerPerson?: number;
+  childPricePerPerson?: number;
+  basePricePerGroup?: number;
+  addons?: ActivityAddon[];
+  includes?: string[];
+  excludes?: string[];
+  whatToBring?: string[];
+  cancellationPolicy?: 'flexible' | 'moderate' | 'strict';
+  waiverRequired?: boolean;
+  guides?: ActivityGuide[];
+  scheduleTemplate?: ActivityScheduleTemplate;
+  status: 'draft' | 'active' | 'inactive';
+  ratingStats?: {
+    avg?: number;
+    total?: number;
+    byDimension?: Record<string, number>;
+  };
+}
+
+export interface ActivitySlot {
+  _id: string;
+  activityId: string | { _id: string; title?: string };
+  date: string;
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  participantsBooked: number;
+  status: 'open' | 'full' | 'cancelled' | 'completed';
+  assignedGuideId?: ActivityGuide | string;
+}

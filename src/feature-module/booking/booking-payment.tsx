@@ -40,6 +40,9 @@ const BookingPayment = () => {
       formData.append("returnDate", reservationData.returnDate.toISOString());
       formData.append("totalPrice", reservationData.totalPrice.toString());
       formData.append("deliveryLocation", reservationData.deliveryLocation);
+      if (reservationData.rentalType === "delivery" && reservationData.deliveryFee > 0) {
+        formData.append("deliveryFee", String(reservationData.deliveryFee));
+      }
       formData.append("returnLocation", reservationData.returnLocation);
       formData.append("pickupTime", reservationData.pickupTime);
       formData.append("returnTime", reservationData.returnTime);

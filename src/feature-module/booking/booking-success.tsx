@@ -3,83 +3,30 @@ import ImageWithBasePath from '../../core/data/img/ImageWithBasePath'
 import BASE_URL from '../../config';
 import  differenceInDays  from "date-fns/differenceInDays";
 import { ReservationContext } from './ReservationContext';
-// import jsPDF from 'jspdf';
-// import html2canvas from 'html2canvas';
+import ActivityCrossSell from '../activities/ActivityCrossSell';
 import { ToastContainer } from 'react-toastify';
 import { useLanguage } from "../../core/context/LanguageContext";
-import  { useEffect, useRef, useState } from "react";
-// import { useNavigate } from "react-router-dom";
+import  { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import '../activities/activities.css';
+
 const BookingSuccess = () => {
-  // const routes = all_routes;
   const { translations } = useLanguage();
   const { reservationData } = useContext(ReservationContext);
- const [showExitModal, setShowExitModal] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(3);
-  const countdownRef = useRef<number | null>(null);
-  const redirectRef = useRef<number | null>(null);
-
-  const startCountdown = () => {
-    setSecondsLeft(3);
-    // tick every second
-    countdownRef.current = window.setInterval(() => {
-      setSecondsLeft((s) => {
-        if (s <= 1) {
-          // hard redirect to avoid history weirdness
-          window.location.replace("/homeOne");
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
-  };
-
-  const clearTimers = () => {
-    if (countdownRef.current) {
-      clearInterval(countdownRef.current);
-      countdownRef.current = null;
-    }
-    if (redirectRef.current) {
-      clearTimeout(redirectRef.current);
-      redirectRef.current = null;
-    }
-  };
+  const navigate = useNavigate();
+  const [showExitModal, setShowExitModal] = useState(false);
 
   const stayHere = () => {
+    window.history.pushState(null, '', window.location.href);
     setShowExitModal(false);
-    clearTimers();
-    // prevent immediate re-trigger: push a new state so next "back" hits us again
-    window.history.pushState({ from: "booking-success" }, "", window.location.href);
   };
-    useEffect(() => {
-    // create a state to go "back" to so that popstate definitely fires
-    window.history.pushState({ from: "booking-success" }, "", window.location.href);
 
-    const onPopState = () => {
-      setShowExitModal(true);
-      clearTimers();
-      startCountdown();
-    };
-
-    // handle bfcache restores too
-    const onPageShow = (e: PageTransitionEvent) => {
-      const navEntry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-      const cameFromBF = e.persisted || navEntry?.type === "back_forward";
-      if (cameFromBF && showExitModal) {
-        // if user navigated back and page got restored, keep modal logic consistent
-        clearTimers();
-        startCountdown();
-      }
-    };
-
-    window.addEventListener("popstate", onPopState);
-    window.addEventListener("pageshow", onPageShow);
-
-    return () => {
-      window.removeEventListener("popstate", onPopState);
-      window.removeEventListener("pageshow", onPageShow);
-      clearTimers();
-    };
-  }, [showExitModal]);
+  useEffect(() => {
+    window.history.pushState(null, '', window.location.href);
+    const onPopState = () => setShowExitModal(true);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
 
   if (!reservationData.car) {
@@ -316,50 +263,44 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
             </div>
           </div>
      
+          {/* Cross-sell: activities in the same city during the booking window */}
+          {reservationData?.car?.city && (
+            <ActivityCrossSell
+              city={reservationData.car.city}
+              from={typeof reservationData.startDate === 'string' ? reservationData.startDate : new Date(reservationData.startDate).toISOString()}
+              to={typeof reservationData.returnDate === 'string' ? reservationData.returnDate : new Date(reservationData.returnDate).toISOString()}
+            />
+          )}
+
           {showExitModal && (
-  <div
-    style={{
-      position: "fixed",
-      inset: 0,
-      background: "rgba(0,0,0,0.5)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 9999,
-    }}
-    role="dialog"
-    aria-modal="true"
-  >
-    <div
-      style={{
-        width: "min(90vw, 420px)",
-        background: "#fff",
-        borderRadius: 12,
-        padding: 20,
-        boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-      }}
-    >
-      <h4 style={{ marginBottom: 8 }}>Leave this page?</h4>
-      <p style={{ margin: 0 }}>
-        You’ll be redirected to the home page in <strong>{secondsLeft}</strong> seconds.
-      </p>
-      <div style={{ display: "flex", gap: 10, marginTop: 16, justifyContent: "flex-end" }}>
-        <button
-          className="btn btn-secondary"
-          onClick={stayHere}
-        >
-          Stay
-        </button>
-        <button
-          className="btn btn-primary"
-          onClick={() => window.location.replace("/homeOne")}
-        >
-          Go now
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+            <div className="act-succ__back-overlay" onClick={stayHere}>
+              <div className="act-succ__back-modal" onClick={e => e.stopPropagation()}>
+                <div className="act-succ__back-modal-icon">
+                  <i className="fas fa-house" />
+                </div>
+                <h3 className="act-succ__back-modal-title">Quitter cette page ?</h3>
+                <p className="act-succ__back-modal-body">
+                  Votre réservation est bien confirmée. Si vous revenez en arrière, vous pourriez accidentellement en créer une nouvelle.
+                </p>
+                <div className="act-succ__back-modal-btns">
+                  <button
+                    type="button"
+                    className="act-succ__back-modal-btn act-succ__back-modal-btn--home"
+                    onClick={() => navigate('/homeOne')}
+                  >
+                    <i className="fas fa-house" /> Aller à l&apos;accueil
+                  </button>
+                  <button
+                    type="button"
+                    className="act-succ__back-modal-btn act-succ__back-modal-btn--stay"
+                    onClick={stayHere}
+                  >
+                    Rester sur cette page
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
         </div>
       </div>

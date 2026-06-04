@@ -39,6 +39,7 @@ export interface ReservationData {
   /* locations */
   deliveryLocation: string;
   returnLocation: string;
+  deliveryFee: number;
 
   /* personal info */
   firstName: string;
@@ -130,6 +131,7 @@ const getInitialReservationData = (): ReservationData => ({
 
   deliveryLocation: '',
   returnLocation: '',
+  deliveryFee: 0,
 
   firstName: '',
   lastName: '',

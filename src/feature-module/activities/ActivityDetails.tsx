@@ -1,0 +1,532 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import axiosInstance from '../../core/services/axiosInstance';
+import BASE_URL from '../../config';
+import { resolveActivityImg } from './activityImgUtils';
+import { useAuth } from '../../core/context/AuthContext';
+import { useCurrency } from '../../core/context/CurrencyContext';
+import { all_routes } from '../router/all_routes';
+import { useLanguage } from '../../core/context/LanguageContext';
+import { Activity } from './types';
+import ActivityCrossSell from './ActivityCrossSell';
+import VehicleCrossSellRow from './VehicleCrossSellRow';
+import { ActivityDetailSEO } from './ActivitySEO';
+import './activities.css';
+
+type Tab = 'apercu' | 'inclus' | 'conditions';
+
+const DAY_LABELS_FR = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+const DAY_LABELS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const fmtDuration = (min: number) => {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`;
+};
+
+const CANCEL_POLICY_LABEL: Record<string, { fr: string; en: string }> = {
+  flexible: { fr: "Flexible — Remboursement intégral jusqu'à 24h avant", en: 'Flexible — full refund up to 24h before' },
+  moderate: { fr: 'Modérée — 100% à 48h, 50% à 24h avant',              en: 'Moderate — 100% at 48h, 50% at 24h before' },
+  strict:   { fr: 'Stricte — non remboursable dans les 7 jours',         en: 'Strict — non-refundable within 7 days' },
+};
+
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+const ActivityDetails: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { translations, selectedLanguage } = useLanguage();
+  const t = translations?.activities || {};
+  const isEn = selectedLanguage === 'en';
+
+  const { isAuthenticated } = useAuth();
+  const { fmtPrice } = useCurrency();
+  const [activity, setActivity] = useState<Activity | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>('apercu');
+  const [selectedDate, setSelectedDate] = useState(todayISO());
+  const [selectedTime, setSelectedTime] = useState('');
+  const [participants, setParticipants] = useState(2);
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIdx,  setLightboxIdx]  = useState(0);
+
+  useEffect(() => {
+    if (!id) return;
+    setLoading(true);
+    axios.get(`${BASE_URL}/api/client/activities/${id}`)
+      .then(r => setActivity(r.data))
+      .catch(e => setError(e.response?.data?.message || 'Activité introuvable'))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !id) return;
+    axiosInstance.get('/api/activity-wishlist')
+      .then(r => setIsWishlisted((r.data || []).some((a: any) => a._id === id)))
+      .catch(() => { /* ignore — wishlist is non-critical */ });
+  }, [isAuthenticated, id]);
+
+  const handleWishlistToggle = async () => {
+    if (!isAuthenticated) { navigate('/authentication/login'); return; }
+    try {
+      if (isWishlisted) {
+        await axiosInstance.delete(`/api/activity-wishlist/${id}`);
+        setIsWishlisted(false);
+      } else {
+        await axiosInstance.post(`/api/activity-wishlist/${id}`);
+        setIsWishlisted(true);
+      }
+    } catch { /* ignore — optimistic update, UI already reflects intent */ }
+  };
+
+  const availableTimes = useMemo(() => {
+    if (!activity?.scheduleTemplate?.weeklyPattern?.length) return [];
+    const dow = new Date(selectedDate + 'T00:00:00').getDay();
+    const pattern = activity.scheduleTemplate.weeklyPattern.find(p => p.dayOfWeek === dow);
+    return pattern?.times || [];
+  }, [activity, selectedDate]);
+
+  useEffect(() => {
+    if (availableTimes.length > 0 && !availableTimes.includes(selectedTime)) {
+      setSelectedTime(availableTimes[0]);
+    } else if (availableTimes.length === 0) {
+      setSelectedTime('');
+    }
+  }, [availableTimes]);
+
+  const unitPrice = activity
+    ? (activity.pricingModel === 'per_group' ? activity.basePricePerGroup || 0 : activity.basePricePerPerson || 0)
+    : 0;
+
+  const totalPrice = useMemo(() => {
+    if (!activity) return 0;
+    if (activity.pricingModel === 'per_group') return activity.basePricePerGroup || 0;
+    return participants * (activity.basePricePerPerson || 0);
+  }, [activity, participants]);
+
+  const groupOk = activity
+    ? participants >= (activity.groupSizeMin || 1) && participants <= (activity.groupSizeMax || 99)
+    : false;
+
+  useEffect(() => {
+    if (!lightboxOpen || !activity) return;
+    const count = (activity.images || []).length;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape')      setLightboxOpen(false);
+      if (e.key === 'ArrowLeft')   setLightboxIdx(i => (i - 1 + count) % count);
+      if (e.key === 'ArrowRight')  setLightboxIdx(i => (i + 1) % count);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxOpen, activity]);
+
+  if (loading) return (
+    <div className="activity-detail activity-detail--loading">
+      <p>{t.loading || 'Chargement...'}</p>
+    </div>
+  );
+  if (error || !activity) return (
+    <div className="activity-detail activity-detail--loading">
+      <p>{error || (t.notFound || 'Activité introuvable')}</p>
+    </div>
+  );
+
+  const sortedImages = (activity.images || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+  const sideImages   = sortedImages.slice(1, 5);
+  const extraCount   = Math.max(0, sortedImages.length - 5);
+  const galleryMod   = sortedImages.length === 0 ? 'single'
+    : sortedImages.length === 1 ? 'single'
+    : sideImages.length === 1   ? '2'
+    : sideImages.length === 2   ? '3'
+    : 'many';
+
+  // SEO — rendered at top of the component tree
+  const dayLabels = isEn ? DAY_LABELS_EN : DAY_LABELS_FR;
+  const meetingInstructions = isEn ? activity.meetingPoint?.instructionsEn : activity.meetingPoint?.instructionsFr;
+  const categoryName = typeof activity.categoryId === 'object' && activity.categoryId !== null
+    ? (activity.categoryId as { name?: string }).name
+    : undefined;
+
+  return (
+    <div className="activity-detail">
+      <ActivityDetailSEO activity={activity} />
+
+      <div className="activity-detail__back-wrap">
+        <Link to={all_routes.activities} className="activity-checkout__back">
+          <i className="fas fa-chevron-left" />
+          {isEn ? 'Back to Activities' : 'Retour aux activités'}
+        </Link>
+      </div>
+
+      {/* ── Gallery ───────────────────────────────────────────────────────── */}
+      <div className="activity-detail__gallery-wrap">
+        <div className={`activity-detail__gallery activity-detail__gallery--${galleryMod}`}>
+
+          {/* Main image */}
+          {sortedImages.length === 0 ? (
+            <div className="activity-detail__gallery-main activity-detail__gallery-main--empty" />
+          ) : (
+            <div className="activity-detail__gallery-main"
+              onClick={() => { setLightboxIdx(0); setLightboxOpen(true); }}>
+              <img src={resolveActivityImg(sortedImages[0].url)} alt={sortedImages[0].alt || activity.title} />
+            </div>
+          )}
+
+          {/* Side grid */}
+          {sideImages.length > 0 && (
+            <div className="activity-detail__gallery-side">
+              {sideImages.map((img, i) => (
+                <div key={i} className="activity-detail__gallery-cell"
+                  onClick={() => { setLightboxIdx(i + 1); setLightboxOpen(true); }}>
+                  <img src={resolveActivityImg(img.url)} alt={img.alt || ''} />
+                  {i === sideImages.length - 1 && extraCount > 0 && (
+                    <div className="activity-detail__gallery-overlay">
+                      <span>+{extraCount}</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Overlaid controls */}
+          {activity.bookingType === 'private' && (
+            <span className="activity-detail__hero-badge">Privé</span>
+          )}
+          <div className="activity-detail__hero-actions">
+            <button type="button" className="activity-detail__icon-btn" aria-label="Partager">
+              <i className="fas fa-share-alt" />
+            </button>
+            <button type="button"
+              className={`activity-detail__icon-btn${isWishlisted ? ' activity-detail__icon-btn--wishlisted' : ''}`}
+              aria-label={isWishlisted ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+              onClick={handleWishlistToggle}>
+              <i className={isWishlisted ? 'fa-solid fa-heart' : 'fa-regular fa-heart'} />
+            </button>
+          </div>
+          {sortedImages.length > 1 && (
+            <button type="button" className="activity-detail__gallery-all-btn"
+              onClick={() => { setLightboxIdx(0); setLightboxOpen(true); }}>
+              <i className="fas fa-images" />
+              {isEn ? `All ${sortedImages.length} photos` : `Voir les ${sortedImages.length} photos`}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ── Centred content wrapper ───────────────────────────────────────── */}
+      <div className="activity-detail__content">
+
+        {/* Info row */}
+        <div className="activity-detail__info-row">
+          <p className="activity-detail__breadcrumb">
+            {activity.city}{activity.region ? `, ${activity.region}` : ''}
+            {categoryName ? ` · ${categoryName}` : ''}
+            {activity.ratingStats?.total ? ` · ★ ${activity.ratingStats.avg?.toFixed(1)} (${activity.ratingStats.total})` : ''}
+          </p>
+          <h1 className="activity-detail__title">{activity.title}</h1>
+          <div className="activity-detail__quick-meta">
+            <span><i className="far fa-clock" />{fmtDuration(activity.durationMinutes)}</span>
+            {activity.groupSizeMax && (
+              <span>
+                <i className="fas fa-users" />
+                {t.maxParticipants || 'Max'} {activity.groupSizeMax} {isEn ? 'people' : 'personnes'}
+              </span>
+            )}
+            {activity.difficulty && (
+              <span>
+                {activity.difficulty === 'easy' ? (t.diffEasy || 'Facile')
+                  : activity.difficulty === 'moderate' ? (t.diffModerate || 'Modérée')
+                  : (t.diffChallenging || 'Exigeante')}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* ── Two-column layout ─────────────────────────────────────────── */}
+        <div className="activity-detail__layout">
+
+          {/* Left — tabs + content */}
+          <div className="activity-detail__main">
+
+            <div className="activity-detail__tabs">
+              {(['apercu', 'inclus', 'conditions'] as Tab[]).map(tab => (
+                <button
+                  key={tab}
+                  type="button"
+                  className={`activity-detail__tab-btn${activeTab === tab ? ' activity-detail__tab-btn--active' : ''}`}
+                  onClick={() => setActiveTab(tab)}
+                >
+                  {tab === 'apercu'
+                    ? (t.tabApercu || 'Aperçu')
+                    : tab === 'inclus'
+                    ? (t.tabInclus || 'Inclus')
+                    : (t.tabConditions || 'Conditions')}
+                </button>
+              ))}
+            </div>
+
+            <div className="activity-detail__tab-content">
+
+              {activeTab === 'apercu' && (
+                <>
+                  {activity.descriptionLong && (
+                    <div className="activity-detail__section">
+                      <p className="activity-detail__description">{activity.descriptionLong}</p>
+                    </div>
+                  )}
+
+                  {activity.meetingPoint?.address && (
+                    <div className="activity-detail__section">
+                      <h2>
+                        <i className="fas fa-location-dot activity-detail__section-icon" />
+                        {t.meetingPointTitle || 'Point de rendez-vous'}
+                      </h2>
+                      <p className="activity-detail__meeting-address">{activity.meetingPoint.address}</p>
+                      {meetingInstructions && (
+                        <p className="activity-detail__meeting-notes">{meetingInstructions}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {activity.scheduleTemplate?.weeklyPattern?.length ? (
+                    <div className="activity-detail__section">
+                      <h2>{t.scheduleTitle || 'Horaires'}</h2>
+                      <div className="activity-detail__schedule-grid">
+                        {activity.scheduleTemplate.weeklyPattern.map((p, i) => (
+                          <div key={i} className="activity-detail__schedule-day">
+                            <div className="activity-detail__schedule-day-label">{dayLabels[p.dayOfWeek]}</div>
+                            <div className="activity-detail__schedule-times">{p.times.join(' · ')}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {activity.guides?.length ? (
+                    <div className="activity-detail__section">
+                      <h2>{t.guidesTitle || 'Vos guides'}</h2>
+                      {activity.guides.map(g => (
+                        <div key={g._id} className="activity-detail__guide">
+                          {g.photoUrl
+                            ? <img src={g.photoUrl} alt={g.fullName} className="activity-detail__guide-photo" />
+                            : <span className="activity-detail__guide-fallback">{g.fullName.charAt(0)}</span>}
+                          <div>
+                            <div className="activity-detail__guide-name">{g.fullName}</div>
+                            {g.yearsExperience ? (
+                              <div className="activity-detail__guide-exp">
+                                {g.yearsExperience} {t.yearsExperience || "ans d'expérience"}
+                              </div>
+                            ) : null}
+                            {g.bio && <p className="activity-detail__guide-bio">{g.bio}</p>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </>
+              )}
+
+              {activeTab === 'inclus' && (
+                <>
+                  {(activity.includes?.length || activity.excludes?.length) ? (
+                    <div className="activity-detail__section">
+                      <div className="activity-detail__inc-grid">
+                        <div>
+                          <h3 className="activity-detail__inc-label activity-detail__inc-label--yes">
+                            ✓ {t.includes || 'Inclus'}
+                          </h3>
+                          <ul className="activity-detail__list">
+                            {(activity.includes || []).map((s, i) => <li key={i}>{s}</li>)}
+                          </ul>
+                        </div>
+                        <div>
+                          <h3 className="activity-detail__inc-label activity-detail__inc-label--no">
+                            ✗ {t.excludes || 'Non inclus'}
+                          </h3>
+                          <ul className="activity-detail__list">
+                            {(activity.excludes || []).map((s, i) => <li key={i}>{s}</li>)}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {activity.whatToBring?.length ? (
+                    <div className="activity-detail__section">
+                      <h2>{t.whatToBring || 'À apporter'}</h2>
+                      <ul className="activity-detail__list">
+                        {activity.whatToBring.map((s, i) => <li key={i}>{s}</li>)}
+                      </ul>
+                    </div>
+                  ) : null}
+                </>
+              )}
+
+              {activeTab === 'conditions' && (
+                <>
+                  {activity.cancellationPolicy ? (
+                    <div className="activity-detail__section">
+                      <h2>{t.cancellationTitle || "Politique d'annulation"}</h2>
+                      <p className="activity-detail__cancel-text">
+                        {CANCEL_POLICY_LABEL[activity.cancellationPolicy]?.[isEn ? 'en' : 'fr']}
+                      </p>
+                    </div>
+                  ) : null}
+
+                  {activity.waiverRequired && (
+                    <div className="activity-detail__section">
+                      <p className="activity-detail__cancel-text">
+                        {isEn
+                          ? 'A liability waiver is required for this activity.'
+                          : 'Une décharge de responsabilité est requise pour cette activité.'}
+                      </p>
+                    </div>
+                  )}
+                </>
+              )}
+
+            </div>
+          </div>
+
+          {/* Right — booking card */}
+          <aside className="activity-detail__booking">
+            <p className="activity-detail__price-from">{t.priceGroup || 'À partir de'}</p>
+            <div className="activity-detail__price-now">
+              {fmtPrice(unitPrice)}
+              {activity.pricingModel === 'per_person' && (
+                <span className="activity-detail__price-unit">
+                  /{isEn ? 'person' : 'par personne'}
+                </span>
+              )}
+            </div>
+
+            <div className="activity-detail__field">
+              <label>{t.selectDate || 'Sélectionner la Date'}</label>
+              <input
+                type="date"
+                className="activity-detail__date-input"
+                value={selectedDate}
+                min={todayISO()}
+                onChange={e => setSelectedDate(e.target.value)}
+              />
+            </div>
+
+            <div className="activity-detail__field">
+              <label>{t.selectTime || "Sélectionner l'Heure"}</label>
+              <select
+                className="activity-detail__time-select"
+                value={selectedTime}
+                onChange={e => setSelectedTime(e.target.value)}
+              >
+                {availableTimes.length === 0
+                  ? <option value="">—</option>
+                  : availableTimes.map(time => (
+                      <option key={time} value={time}>{time}</option>
+                    ))}
+              </select>
+            </div>
+
+            <div className="activity-detail__field">
+              <label>{t.participantCount || 'Nombre de Participants'}</label>
+              <div className="activity-detail__counter">
+                <button
+                  type="button"
+                  onClick={() => setParticipants(p => Math.max(activity.groupSizeMin || 1, p - 1))}
+                  disabled={participants <= (activity.groupSizeMin || 1)}
+                >−</button>
+                <span className="activity-detail__counter-value">{participants}</span>
+                <button
+                  type="button"
+                  onClick={() => setParticipants(p => Math.min(activity.groupSizeMax || 99, p + 1))}
+                  disabled={participants >= (activity.groupSizeMax || 99)}
+                >+</button>
+              </div>
+            </div>
+
+            {activity.pricingModel === 'per_person' && (
+              <div className="activity-detail__price-line">
+                <span>{fmtPrice(unitPrice)} × {participants} {isEn ? 'people' : 'personnes'}</span>
+                <span>{fmtPrice(totalPrice)}</span>
+              </div>
+            )}
+
+            <div className="activity-detail__total">
+              <span>Total</span>
+              <span>{fmtPrice(totalPrice)}</span>
+            </div>
+
+            <button
+              type="button"
+              className="activity-detail__reserve-btn"
+              disabled={!groupOk}
+              onClick={() => navigate(`${all_routes.activitiesCheckout}/${activity._id}`, {
+                state: { selectedDate, selectedTime, participants }
+              })}
+            >
+              {t.bookNow || 'Réserver'}
+            </button>
+
+            <p className="activity-detail__cancel-note">
+              <i className="far fa-check-circle" />
+              {t.freeCancellation || 'Annulation gratuite jusqu\'à 24h avant'}
+            </p>
+          </aside>
+        </div>
+
+        {/* ── Reviews — only shown when ratings exist ───────────────── */}
+        {!!activity.ratingStats?.total && (
+          <div className="activity-detail__reviews">
+            <h2 className="activity-detail__reviews-title">{t.reviewsTitle || 'Avis & Notes'}</h2>
+          </div>
+        )}
+      </div>
+
+      <ActivityCrossSell
+        city={activity.city}
+        title={t.crossSell?.alsoInCity || `Autres activités à ${activity.city}`}
+        subtitle={t.crossSell?.alsoInCitySub || "Découvrez d'autres expériences proposées dans la même ville."}
+        limit={4}
+      />
+      <VehicleCrossSellRow city={activity.city} />
+
+      {/* ── Lightbox ──────────────────────────────────────────────────────── */}
+      {lightboxOpen && sortedImages.length > 0 && (
+        <div className="activity-detail__lightbox" onClick={() => setLightboxOpen(false)}>
+          <button type="button" className="activity-detail__lb-close" onClick={() => setLightboxOpen(false)}>
+            <i className="fas fa-times" />
+          </button>
+          <div className="activity-detail__lb-counter">{lightboxIdx + 1} / {sortedImages.length}</div>
+          <button type="button" className="activity-detail__lb-arrow activity-detail__lb-arrow--prev"
+            onClick={e => { e.stopPropagation(); setLightboxIdx(i => (i - 1 + sortedImages.length) % sortedImages.length); }}>
+            <i className="fas fa-chevron-left" />
+          </button>
+          <div className="activity-detail__lb-stage" onClick={e => e.stopPropagation()}>
+            <img src={resolveActivityImg(sortedImages[lightboxIdx].url)} alt={sortedImages[lightboxIdx].alt || activity.title} />
+          </div>
+          <button type="button" className="activity-detail__lb-arrow activity-detail__lb-arrow--next"
+            onClick={e => { e.stopPropagation(); setLightboxIdx(i => (i + 1) % sortedImages.length); }}>
+            <i className="fas fa-chevron-right" />
+          </button>
+          {sortedImages.length > 1 && (
+            <div className="activity-detail__lb-strip" onClick={e => e.stopPropagation()}>
+              {sortedImages.map((img, i) => (
+                <button key={i} type="button"
+                  className={`activity-detail__lb-thumb${i === lightboxIdx ? ' activity-detail__lb-thumb--active' : ''}`}
+                  onClick={() => setLightboxIdx(i)}>
+                  <img src={resolveActivityImg(img.url)} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ActivityDetails;

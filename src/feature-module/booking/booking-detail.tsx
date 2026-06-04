@@ -13,11 +13,13 @@ import { Calendar } from "primereact/calendar";
 import { timeOptions, cities } from "../../core/data/dest_time/dest_time";
 import { phoneCountries, detectDialCode } from "../../core/data/phoneCountries";
 import { useLanguage } from "../../core/context/LanguageContext";
+import { useCurrency } from "../../core/context/CurrencyContext";
 import { trackStd, readCookie } from "../../analytics/metaPixel";
 
 
 const BookingDetail = () => {
   const { translations } = useLanguage();
+  const { fmtPrice } = useCurrency();
   const routes = all_routes;
   const { reservationData, setReservationData } =
     useContext(ReservationContext);
@@ -67,14 +69,6 @@ const BookingDetail = () => {
   const [couponChecking, setCouponChecking] = useState<boolean>(false);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponOpen, setCouponOpen] = useState(false);
-const fmtMAD = (n: number) => {
-  const v = Number(n || 0);
-  return new Intl.NumberFormat('fr-MA', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: Number.isInteger(v) ? 0 : 2,
-  }).format(v);
-};
-
 const fmtDate = (d?: Date | null) =>
   d ? d.toLocaleDateString('fr-MA', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
   // const MS = 24 * 60 * 60 * 1000;
@@ -475,7 +469,8 @@ if (
 
       const payload = {
     ...reservationData,
-    totalPrice: finalSubtotal, // car + delivery – coupon (frontend view)
+    totalPrice: finalSubtotal,
+    deliveryFee: reservationData.rentalType === 'delivery' ? (deliveryFee || 0) : 0,
   };
 
   setReservationData(payload);
@@ -906,7 +901,7 @@ value: Number(finalPrice) * 0.10,
                                 />
                               </h6>
                               <h5>
-      {fmtMAD(reservationData.car.pricePerDay * extraDayForTime)
+      {fmtPrice(reservationData.car.pricePerDay * extraDayForTime)
 }{" "}
       MAD
     </h5>
@@ -921,7 +916,7 @@ value: Number(finalPrice) * 0.10,
                                   {translations.bookingDetails.carDetails
                                     .deliveryFee || "Delivery Fee"}
                                 </h6>
-                                <h5>{fmtMAD(deliveryFee)} MAD</h5>
+                                <h5>{fmtPrice(deliveryFee)} MAD</h5>
 
                               </li>
                             )}
@@ -1007,7 +1002,7 @@ value: Number(finalPrice) * 0.10,
                                   <div style={{ fontSize: 13, color: "#176539", fontWeight: 600 }}>
                                     {translations.bookingDetails.coupon.appliedLabel
                                       .replace("{code}", couponInfo.code)
-                                      .replace("{amount}", fmtMAD(couponDiscount))}
+                                      .replace("{amount}", fmtPrice(couponDiscount))}
                                   </div>
                                 )}
 
@@ -1030,7 +1025,7 @@ value: Number(finalPrice) * 0.10,
                                 }
                               </h6>
                               <h5 style={{ color: "#176539" }}>
-                                -{fmtMAD(couponDiscount)} MAD
+                                -{fmtPrice(couponDiscount)} MAD
                               </h5>
                             </li>
                           )}
@@ -1045,7 +1040,7 @@ value: Number(finalPrice) * 0.10,
                                 }
                               </h6>
                               <h5>
-                                {fmtMAD(finalSubtotal)} MAD
+                                {fmtPrice(finalSubtotal)} MAD
                               </h5>
                             </>
                           </li>
@@ -1076,7 +1071,7 @@ value: Number(finalPrice) * 0.10,
                                   </div>
                                 </div>
                                 <div style={{ fontSize: 15, fontWeight: 700, color: "#176539", whiteSpace: "nowrap" }}>
-                                  {fmtMAD(reservationData.car.deposit)} MAD
+                                  {fmtPrice(reservationData.car.deposit)} MAD
                                 </div>
                               </div>
                             </li>

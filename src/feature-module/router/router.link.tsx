@@ -7,6 +7,10 @@ import Login from "../authentication/login";
 import ForgotPassword from "../authentication/forgotpassword";
 import ResetPassword from "../authentication/resetpassword";
 import ListingGrid from "../listings/listing-grid";
+import ActivityGrid from "../activities/ActivityGrid";
+import ActivityDetails from "../activities/ActivityDetails";
+import ActivityBookingCheckout from "../activities/ActivityBookingCheckout";
+import ActivityBookingSuccess from "../activities/ActivityBookingSuccess";
 import Faq from "../pages/faq/faq";
 import Gallerys from "../pages/gallery";
 import BlogList from "../blog/bloglist";
@@ -122,6 +126,31 @@ export const listingroutes = [
   {
     path: routes.listingMap,
     element: <ListingMap />,
+  },
+];
+
+// Activities vertical — grid uses main header (with search)
+export const activityroutes = [
+  {
+    path: `${all_routes.activities}/:categorySlug?`,
+    element: <ActivityGrid />,
+  },
+];
+
+// Detail, checkout, and success all use Header2 (no search bar)
+export const activityDetailRoute = {
+  path: `${all_routes.activitiesDetails}/:id`,
+  element: <ActivityDetails />,
+};
+
+export const activityCheckoutRoutes = [
+  {
+    path: `${all_routes.activitiesCheckout}/:id`,
+    element: <ActivityBookingCheckout />,
+  },
+  {
+    path: `${all_routes.activitiesBookingSuccess}/:id?`,
+    element: <ActivityBookingSuccess />,
   },
 ];
 

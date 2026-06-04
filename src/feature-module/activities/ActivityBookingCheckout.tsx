@@ -1,0 +1,529 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
+import axiosAuth from '../../core/services/axiosInstance';
+import BASE_URL from '../../config';
+import { resolveActivityImg } from './activityImgUtils';
+import { all_routes } from '../router/all_routes';
+import { useLanguage } from '../../core/context/LanguageContext';
+import { useAuth } from '../../core/context/AuthContext';
+import { Activity, ActivitySlot } from './types';
+import Select from 'react-select';
+import { phoneCountries, detectDialCode } from '../../core/data/phoneCountries';
+import { useCurrency } from '../../core/context/CurrencyContext';
+import './activities.css';
+
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+const ActivityBookingCheckout: React.FC = () => {
+  const { fmtPrice } = useCurrency();
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { client } = useAuth();
+  const { translations, selectedLanguage } = useLanguage();
+  const t = translations?.activities || {};
+  const tb = t.booking || {};
+  const isEn = selectedLanguage === 'en';
+
+  const preState = (location.state || {}) as {
+    selectedDate?: string;
+    selectedTime?: string;
+    participants?: number;
+  };
+
+  const [activity, setActivity]   = useState<Activity | null>(null);
+  const [slots, setSlots]         = useState<ActivitySlot[]>([]);
+  const [loading, setLoading]     = useState(true);
+  const [error, setError]         = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [selectedDate, setSelectedDate]   = useState(preState.selectedDate || todayISO());
+  const [selectedTime, setSelectedTime]   = useState(preState.selectedTime || '');
+  const [participants, setParticipants]   = useState(preState.participants  || 2);
+
+  const [fullName,         setFullName]         = useState('');
+  const [email,            setEmail]            = useState('');
+  const [phoneNumber,      setPhoneNumber]      = useState('');
+  const [phoneDialCode,    setPhoneDialCode]    = useState(() => detectDialCode(''));
+  const [specialRequests,  setSpecialRequests]  = useState('');
+  const [waiverAccepted,   setWaiverAccepted]   = useState(false);
+  const paymentMethod = 'cash_on_delivery' as const;
+  const [promoCode,        setPromoCode]        = useState('');
+
+  const digitsOnly = (s: string) => (s || '').replace(/\D/g, '');
+  const localDigitsAfterCC = (full: string, dialCode: string) => {
+    const d = digitsOnly(full);
+    return d.startsWith(dialCode) ? d.slice(dialCode.length) : d;
+  };
+
+  // Pre-fill contact fields from authenticated client profile
+  useEffect(() => {
+    if (!client) return;
+    if (client.clientname) setFullName(client.clientname);
+    if (client.email)      setEmail(client.email);
+    if (client.phoneNumber) {
+      const detected = detectDialCode(client.phoneNumber);
+      setPhoneDialCode(detected);
+      setPhoneNumber(client.phoneNumber);
+    }
+  }, [client]);
+
+  useEffect(() => {
+    if (!id) return;
+    setLoading(true);
+    Promise.all([
+      axios.get(`${BASE_URL}/api/client/activities/${id}`),
+      axios.get(`${BASE_URL}/api/client/activities/${id}/slots`),
+    ])
+      .then(([a, s]) => {
+        setActivity(a.data);
+        setSlots(Array.isArray(s.data) ? s.data : []);
+      })
+      .catch(e => setError(e.response?.data?.message || 'Activité introuvable'))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  // When activity loads and no date was pre-selected, jump to the next scheduled date
+  useEffect(() => {
+    if (!activity?.scheduleTemplate?.weeklyPattern?.length || preState.selectedDate) return;
+    const scheduledDays = new Set(
+      activity.scheduleTemplate.weeklyPattern
+        .filter(p => p.times?.length > 0)
+        .map(p => p.dayOfWeek)
+    );
+    if (scheduledDays.size === 0) return;
+    const d = new Date();
+    for (let i = 0; i < 14; i++) {
+      if (scheduledDays.has(d.getDay())) {
+        setSelectedDate(d.toISOString().slice(0, 10));
+        return;
+      }
+      d.setDate(d.getDate() + 1);
+    }
+  }, [activity]); // eslint-disable-line
+
+  const availableTimes = useMemo(() => {
+    if (!activity?.scheduleTemplate?.weeklyPattern?.length) return [];
+    const dow = new Date(selectedDate + 'T00:00:00').getDay();
+    const pattern = activity.scheduleTemplate.weeklyPattern.find(p => p.dayOfWeek === dow);
+    return pattern?.times || [];
+  }, [activity, selectedDate]);
+
+  useEffect(() => {
+    if (availableTimes.length > 0 && !availableTimes.includes(selectedTime)) {
+      setSelectedTime(availableTimes[0]);
+    }
+  }, [availableTimes]); // intentional: only re-run when available times change
+
+  const selectedSlot = useMemo(
+    () => slots.find(s =>
+      s.date.slice(0, 10) === selectedDate &&
+      s.startTime === selectedTime &&
+      s.status === 'open'
+    ) || null,
+    [slots, selectedDate, selectedTime]
+  );
+
+  const unitPrice = activity
+    ? (activity.pricingModel === 'per_group' ? activity.basePricePerGroup || 0 : activity.basePricePerPerson || 0)
+    : 0;
+
+  const totalPrice = useMemo(() => {
+    if (!activity) return 0;
+    if (activity.pricingModel === 'per_group') return activity.basePricePerGroup || 0;
+    return participants * (activity.basePricePerPerson || 0);
+  }, [activity, participants]);
+
+  const groupOk = activity
+    ? participants >= (activity.groupSizeMin || 1) && participants <= (activity.groupSizeMax || 99)
+    : false;
+
+  const slotHasCapacity = selectedSlot
+    ? (selectedSlot.capacity - selectedSlot.participantsBooked) >= participants
+    : false;
+
+  const canSubmit =
+    !!activity &&
+    !!selectedSlot &&
+    participants > 0 &&
+    groupOk &&
+    slotHasCapacity &&
+    fullName.trim() !== '' &&
+    email.trim() !== '' &&
+    (!activity.waiverRequired || waiverAccepted) &&
+    !submitting;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canSubmit || !activity || !selectedSlot) return;
+    setSubmitting(true);
+    try {
+      const nameParts  = fullName.trim().split(' ');
+      const firstName  = nameParts[0] || '';
+      const lastName   = nameParts.slice(1).join(' ') || '';
+      const participantsArr = Array.from({ length: participants }, (_, i) => ({
+        name: i === 0 ? fullName : '',
+        age: 30,
+        isChild: false,
+      }));
+
+      const { data } = await axiosAuth.post('/api/client/activity-reservations', {
+        activitySlotId: selectedSlot._id,
+        participantCount: { adults: participants, children: 0 },
+        participants: participantsArr,
+        selectedAddons: [],
+        waiverAccepted,
+        paymentMethod,
+        firstName,
+        lastName,
+        email,
+        phoneNumber,
+        country: 'Maroc',
+        city: activity.city,
+      });
+      navigate(`${all_routes.activitiesBookingSuccess}/${data._id}`, {
+        state: { reservation: data, activity },
+      });
+    } catch (err: any) {
+      const msg = err.response?.data?.message || err.message;
+      alert((tb.error || 'Erreur de réservation: ') + msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) return (
+    <div className="activity-checkout activity-checkout--loading">
+      <p>{t.loading || 'Chargement...'}</p>
+    </div>
+  );
+  if (error || !activity) return (
+    <div className="activity-checkout activity-checkout--loading">
+      <p>{error || (t.notFound || 'Activité introuvable')}</p>
+    </div>
+  );
+
+  const heroImg = (activity.images || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0))[0];
+
+  return (
+    <div className="activity-checkout">
+      <div className="activity-checkout__inner">
+
+        <Link
+          to={`${all_routes.activitiesDetails}/${activity._id}`}
+          className="activity-checkout__back"
+        >
+          <i className="fas fa-chevron-left" />
+          {isEn ? 'Back to Activity' : "Retour à l'activité"}
+        </Link>
+
+        <h1 className="activity-checkout__title">
+          {isEn ? 'Complete your Booking' : 'Finaliser la Réservation'}
+        </h1>
+
+        <form onSubmit={handleSubmit}>
+          <div className="activity-checkout__layout">
+
+            {/* ── Left column ─────────────────────────────────────────── */}
+            <div className="activity-checkout__left">
+
+              {/* Card 1 — Date / Time / Participants */}
+              <div className="activity-checkout__card">
+                <h2 className="activity-checkout__card-title">
+                  <i className="far fa-calendar activity-checkout__card-icon" />
+                  {t.selectDate || 'Sélectionner la Date'} &amp; {t.selectTime || "Sélectionner l'Heure"}
+                </h2>
+
+                <div className="activity-checkout__row-2">
+                  <div className="activity-checkout__field">
+                    <label>{t.selectDate || 'Sélectionner la Date'} *</label>
+                    <input
+                      type="date"
+                      className="activity-checkout__input"
+                      value={selectedDate}
+                      min={todayISO()}
+                      onChange={e => setSelectedDate(e.target.value)}
+                    />
+                  </div>
+                  <div className="activity-checkout__field">
+                    <label>{t.selectTime || "Sélectionner l'Heure"}</label>
+                    <select
+                      className="activity-checkout__input"
+                      value={selectedTime}
+                      onChange={e => setSelectedTime(e.target.value)}
+                    >
+                      {availableTimes.length === 0
+                        ? <option value="">—</option>
+                        : availableTimes.map(time => (
+                            <option key={time} value={time}>{time}</option>
+                          ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="activity-checkout__field" style={{ marginTop: 12 }}>
+                  <label>{t.participantCount || 'Nombre de Participants'}</label>
+                  <div className="activity-checkout__counter">
+                    <button
+                      type="button"
+                      onClick={() => setParticipants(p => Math.max(activity.groupSizeMin || 1, p - 1))}
+                      disabled={participants <= (activity.groupSizeMin || 1)}
+                    >−</button>
+                    <span className="activity-checkout__counter-value">{participants}</span>
+                    <button
+                      type="button"
+                      onClick={() => setParticipants(p => Math.min(activity.groupSizeMax || 99, p + 1))}
+                      disabled={participants >= (activity.groupSizeMax || 99)}
+                    >+</button>
+                  </div>
+                </div>
+
+                {!groupOk && participants > 0 && (
+                  <p className="activity-checkout__field-error">
+                    {`Groupe de ${activity.groupSizeMin}–${activity.groupSizeMax} participants requis.`}
+                  </p>
+                )}
+                {!!selectedSlot && !slotHasCapacity && (
+                  <p className="activity-checkout__field-error">
+                    {tb.notEnoughSeats || "Ce créneau n'a pas assez de places."}
+                  </p>
+                )}
+                {!selectedSlot && selectedTime && slots.length > 0 && (
+                  <p className="activity-checkout__field-warn">
+                    {isEn
+                      ? 'No available slot for this date/time.'
+                      : 'Aucun créneau disponible pour cette date/heure.'}
+                  </p>
+                )}
+              </div>
+
+              {/* Card 2 — Contact info */}
+              <div className="activity-checkout__card">
+                <h2 className="activity-checkout__card-title">
+                  <i className="far fa-user activity-checkout__card-icon" />
+                  {tb.leadInfo || 'Informations de Contact'}
+                </h2>
+
+                <div className="activity-checkout__row-2">
+                  <div className="activity-checkout__field">
+                    <label>{isEn ? 'Full Name' : 'Nom Complet'} *</label>
+                    <input
+                      className="activity-checkout__input"
+                      value={fullName}
+                      onChange={e => setFullName(e.target.value)}
+                      placeholder={isEn ? 'Your full name' : 'Votre nom complet'}
+                      required
+                    />
+                  </div>
+                  <div className="activity-checkout__field">
+                    <label>{tb.email || 'Adresse Email'} *</label>
+                    <input
+                      type="email"
+                      className="activity-checkout__input"
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      placeholder="email@example.com"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="activity-checkout__field">
+                  <label>{tb.phone || 'Numéro de Téléphone'}</label>
+                  <div style={{ display: 'flex' }}>
+                    <Select
+                      options={phoneCountries.map(c => ({
+                        value: c.iso,
+                        dialCode: c.dialCode,
+                        label: `${c.flag} +${c.dialCode}`,
+                        name: c.name,
+                      }))}
+                      value={(() => {
+                        const c = phoneCountries.find(c => c.dialCode === phoneDialCode);
+                        return c ? { value: c.iso, dialCode: c.dialCode, label: `${c.flag} +${c.dialCode}`, name: c.name } : null;
+                      })()}
+                      onChange={(opt: any) => {
+                        if (!opt) return;
+                        const local = localDigitsAfterCC(phoneNumber, phoneDialCode);
+                        setPhoneDialCode(opt.dialCode);
+                        setPhoneNumber(opt.dialCode + local);
+                      }}
+                      filterOption={(option: any, input: string) =>
+                        option.data.name.toLowerCase().includes(input.toLowerCase()) ||
+                        option.data.dialCode.includes(input.replace('+', ''))
+                      }
+                      menuPortalTarget={document.body}
+                      menuPosition="fixed"
+                      isSearchable
+                      styles={{
+                        menuPortal: (base: any) => ({ ...base, zIndex: 1060 }),
+                        container: (base: any) => ({ ...base, width: 110, flexShrink: 0 }),
+                        control: (base: any) => ({
+                          ...base,
+                          border: '1px solid #ced4da',
+                          borderRight: 0,
+                          borderRadius: '6px 0 0 6px',
+                          height: 40,
+                          minHeight: 40,
+                          fontSize: 14,
+                          boxShadow: 'none',
+                          '&:hover': { borderColor: '#ced4da' },
+                          cursor: 'pointer',
+                        }),
+                        dropdownIndicator: (base: any) => ({ ...base, padding: '0 4px' }),
+                        indicatorSeparator: () => ({ display: 'none' }),
+                        singleValue: (base: any) => ({ ...base, fontSize: 14, overflow: 'visible', whiteSpace: 'nowrap' }),
+                        valueContainer: (base: any) => ({ ...base, padding: '0 4px', flexWrap: 'nowrap' as const, overflow: 'visible' }),
+                        option: (base: any, state: any) => ({
+                          ...base,
+                          fontSize: 13,
+                          backgroundColor: state.isFocused ? '#f5f5f5' : '#fff',
+                          color: '#212529',
+                        }),
+                      }}
+                    />
+                    <input
+                      type="tel"
+                      className="activity-checkout__input"
+                      style={{ borderRadius: '0 6px 6px 0', borderLeft: 0, flex: 1, height: 40 }}
+                      value={localDigitsAfterCC(phoneNumber, phoneDialCode)}
+                      maxLength={10}
+                      placeholder="612 345 678"
+                      onChange={e => {
+                        const local = digitsOnly(e.target.value).slice(0, 10);
+                        setPhoneNumber(phoneDialCode + local);
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="activity-checkout__field">
+                  <label>{isEn ? 'Special Requests' : 'Demandes Spéciales'}</label>
+                  <textarea
+                    className="activity-checkout__textarea"
+                    value={specialRequests}
+                    onChange={e => setSpecialRequests(e.target.value)}
+                    placeholder={isEn
+                      ? 'Dietary requirements, accessibility, special occasions?'
+                      : 'Régime alimentaire, accessibilité, ou occasions spéciales ?'}
+                    rows={4}
+                  />
+                </div>
+              </div>
+
+              {/* Waiver */}
+              {activity.waiverRequired && (
+                <div className="activity-checkout__card">
+                  <label className="activity-checkout__waiver">
+                    <input
+                      type="checkbox"
+                      checked={waiverAccepted}
+                      onChange={e => setWaiverAccepted(e.target.checked)}
+                    />
+                    <span>{tb.waiverText || "J'accepte la décharge de responsabilité pour cette activité."}</span>
+                  </label>
+                </div>
+              )}
+
+              {/* Card 3 — Promo code */}
+              <div className="activity-checkout__card activity-checkout__card--promo">
+                <h2 className="activity-checkout__card-title">
+                  <i className="fas fa-tag activity-checkout__card-icon" />
+                  {isEn ? 'Have a Promo Code?' : 'Vous avez un code promo ?'}
+                </h2>
+                <div className="activity-checkout__promo-row">
+                  <input
+                    className="activity-checkout__input activity-checkout__promo-input"
+                    value={promoCode}
+                    onChange={e => setPromoCode(e.target.value.toUpperCase())}
+                    placeholder={isEn ? 'ENTER PROMO CODE' : 'ENTREZ LE CODE PROMO'}
+                  />
+                  <button type="button" className="activity-checkout__promo-btn">
+                    {isEn ? 'Apply' : 'Appliquer'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                className="activity-checkout__submit-btn"
+                disabled={!canSubmit}
+              >
+                {submitting
+                  ? (tb.submitting || 'Envoi en cours…')
+                  : paymentMethod === 'online_payment'
+                    ? (tb.proceedToPayment || 'Procéder au paiement')
+                    : (tb.confirmBooking || 'Confirmer la Réservation')}
+              </button>
+            </div>
+
+            {/* ── Right column — summary ───────────────────────────────── */}
+            <aside className="activity-checkout__summary">
+              <h3 className="activity-checkout__summary-title">
+                {isEn ? 'Booking Summary' : 'Résumé de la Réservation'}
+              </h3>
+
+              <div className="activity-checkout__summary-activity">
+                {heroImg
+                  ? <img src={resolveActivityImg(heroImg.url)} alt={activity.title} className="activity-checkout__summary-img" />
+                  : <div className="activity-checkout__summary-img-placeholder" />}
+                <div>
+                  <p className="activity-checkout__summary-act-name">{activity.title}</p>
+                  <p className="activity-checkout__summary-act-loc">
+                    <i className="fas fa-location-dot" /> {activity.city}
+                  </p>
+                </div>
+              </div>
+
+              <div className="activity-checkout__summary-divider" />
+
+              <div className="activity-checkout__summary-row">
+                <span className="activity-checkout__summary-row-label">
+                  <i className="far fa-calendar" /> {t.selectDate || 'Date'}
+                </span>
+                <span className="activity-checkout__summary-row-value">{selectedDate}</span>
+              </div>
+              <div className="activity-checkout__summary-row">
+                <span className="activity-checkout__summary-row-label">
+                  <i className="far fa-clock" /> {t.selectTime || 'Heure'}
+                </span>
+                <span className="activity-checkout__summary-row-value">{selectedTime || '—'}</span>
+              </div>
+              <div className="activity-checkout__summary-row">
+                <span className="activity-checkout__summary-row-label">
+                  <i className="fas fa-users" /> {isEn ? 'Participants' : 'Participants'}
+                </span>
+                <span className="activity-checkout__summary-row-value">{participants}</span>
+              </div>
+
+              <div className="activity-checkout__summary-divider" />
+
+              {activity.pricingModel === 'per_person' && (
+                <div className="activity-checkout__summary-row">
+                  <span className="activity-checkout__summary-row-label">
+                    {fmtPrice(unitPrice)} × {participants}
+                  </span>
+                  <span className="activity-checkout__summary-row-value">{fmtPrice(totalPrice)}</span>
+                </div>
+              )}
+
+              <div className="activity-checkout__summary-total">
+                <span>Total</span>
+                <span>{fmtPrice(totalPrice)}</span>
+              </div>
+
+              <p className="activity-checkout__summary-cancel">
+                <i className="far fa-check-circle" />
+                {t.freeCancellation || "Annulation gratuite jusqu'à 24h avant"}
+              </p>
+            </aside>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default ActivityBookingCheckout;

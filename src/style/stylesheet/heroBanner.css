@@ -2,10 +2,9 @@
   position: relative;
   width: 96%;
   height: 100%;
-  margin-top: 0;
   border-radius: 20px;
-  margin: 0 25px;
-  overflow: visible
+  margin: 14px 25px 0;
+  overflow: visible;
 }
 
 .hero-banner-image {

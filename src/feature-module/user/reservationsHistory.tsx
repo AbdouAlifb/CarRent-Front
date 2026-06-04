@@ -7,6 +7,7 @@ import axiosInstance from "../../core/services/axiosInstance";
 import "../../style/scss/pages/reservations-history.scss";
 import { useLanguage } from "../../core/context/LanguageContext";
 import RatingModal from "../common/RatingModal";
+import ActivityRatingModal from "../activities/ActivityRatingModal";
 import ExtendReservationModal from "./ExtendReservationModal";
 import CancelReservationModal from "./CancelReservationModal";
 
@@ -37,10 +38,27 @@ interface ExtensionRequest {
   adminModifiedReturnTime?: string;
 }
 
+interface ActivitySummary {
+  _id: string;
+  title: string;
+  city?: string;
+  images?: Array<{ url: string }>;
+}
+
 interface Reservation {
   _id: string;
   car?: Car;
   bike?: Car; // Bike uses same interface structure
+  // Activities vertical
+  activity?: ActivitySummary;
+  activitySlot?: string;
+  supplyType?: "car" | "bike" | "activity";
+  activityDetails?: {
+    slotDate?: string;
+    slotStartTime?: string;
+    slotEndTime?: string;
+    participantCount?: { adults?: number; children?: number };
+  };
   startDate: string;
   returnDate: string;
   totalPrice: number;
@@ -50,7 +68,8 @@ interface Reservation {
     | "awaiting_response" | "wait_requested" | "broadcast"
     | "confirmed" | "completed"
     | "cancelled" | "cancelled_agency"
-    | "declined" | "failed";
+    | "declined" | "failed"
+    | "awaiting_payment" | "no_show";
   hasRating?: boolean;
   extensionRequested?: boolean;
   extensionRequest?: ExtensionRequest;
@@ -152,23 +171,24 @@ const fetchReservations = async (): Promise<void> => {
       // Check each reservation for existing ratings
       const reservationsWithRatings = await Promise.all(
         reservationsData.map(async (reservation) => {
-          // Validate reservation has required data
-          if (!reservation.car?._id) {
+          // Activity reservations carry their rating inline — no extra API call needed
+          if (reservation.supplyType === 'activity') {
             return {
               ...reservation,
-              hasRating: false,
+              hasRating: !!(reservation as any).activityRating?.createdAt,
               userRating: null,
             };
+          }
+
+          if (!reservation.car?._id) {
+            return { ...reservation, hasRating: false, userRating: null };
           }
 
           try {
             const ratingsResponse = await axiosInstance.get(
               `/api/cars/${reservation.car._id}/ratings`
             );
-
             const ratings = ratingsResponse.data || [];
-
-            // Find if current client has rated this car
             const userRating = Array.isArray(ratings)
               ? ratings.find(
                   (rating: any) =>
@@ -176,26 +196,17 @@ const fetchReservations = async (): Promise<void> => {
                     rating.clientId?._id === clientIdentifier
                 )
               : null;
-
-            return {
-              ...reservation,
-              hasRating: !!userRating,
-              userRating: userRating || null,
-            };
-          } catch (err) {
-            return {
-              ...reservation,
-              hasRating: false,
-              userRating: null,
-            };
+            return { ...reservation, hasRating: !!userRating, userRating: userRating || null };
+          } catch {
+            return { ...reservation, hasRating: false, userRating: null };
           }
         })
       );
 
-      // Sort by start date (newest first)
+      // Sort by createdAt (newest first) — works for both vehicles and activities
       const sortedReservations = reservationsWithRatings.sort(
         (a, b) =>
-          new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+          new Date((b as any).createdAt).getTime() - new Date((a as any).createdAt).getTime()
       );
       setReservations(sortedReservations);
     } else {
@@ -274,6 +285,8 @@ const fetchReservations = async (): Promise<void> => {
       cancelled_agency:    "status-cancelled",
       failed:              "status-cancelled",
       declined:            "status-declined",
+      awaiting_payment:    "status-pending",
+      no_show:             "status-cancelled",
     };
     return colors[status] || "status-pending";
   };
@@ -282,8 +295,14 @@ const fetchReservations = async (): Promise<void> => {
 
   const handleReviewClick = (reservation: Reservation) => {
     setSelectedReservationForRating(reservation);
-    setShowRatingModal(true);
+    if (reservation.supplyType === 'activity') {
+      setShowActivityRatingModal(true);
+    } else {
+      setShowRatingModal(true);
+    }
   };
+
+  const [showActivityRatingModal, setShowActivityRatingModal] = useState(false);
 
   const handleRatingSubmitted = () => {
     fetchReservations();
@@ -302,9 +321,22 @@ const fetchReservations = async (): Promise<void> => {
   };
 
   const isReservationCompleted = (reservation: Reservation): boolean => {
+    if (reservation.supplyType === 'activity') {
+      const slotDate = new Date((reservation as any).activityDetails?.slotDate || 0);
+      return reservation.status === 'completed' || (reservation.status === 'confirmed' && slotDate < new Date());
+    }
     const returnDate = new Date(reservation.returnDate);
     const now = new Date();
     return reservation.status === "completed" && returnDate < now;
+  };
+
+  const handleActivityCancel = async (reservationId: string) => {
+    try {
+      await axiosInstance.patch(`/api/client/activity-reservations/${reservationId}/cancel`);
+      fetchReservations();
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Erreur lors de l'annulation");
+    }
   };
 
   return (
@@ -356,12 +388,82 @@ const fetchReservations = async (): Promise<void> => {
         ) : (
           <div className="reservations-grid">
             {reservations.map((reservation) => {
-              const car = reservation.car || reservation.bike;
-              const days = calculateDays(
-                reservation.startDate,
-                reservation.returnDate
-              );
               const isCompleted = isReservationCompleted(reservation);
+
+              // ── Activity reservation card ──
+              if (reservation.supplyType === 'activity') {
+                const act = (reservation as any).activity;
+                const det = reservation.activityDetails;
+                const slotDate = det?.slotDate ? formatDate(det.slotDate) : '—';
+                const slotTime = det?.slotStartTime || '';
+                const adults   = det?.participantCount?.adults || 0;
+                const children = det?.participantCount?.children || 0;
+                const imgUrl   = act?.images?.[0]?.url || 'https://placehold.co/400x300/e5e7eb/6b7280?text=Activité';
+                const isCancellable = !['cancelled', 'completed', 'no_show'].includes(reservation.status);
+
+                return (
+                  <div key={reservation._id} className="reservation-card">
+                    <div className="card-image-wrap">
+                      <img src={imgUrl} alt={act?.title || 'Activité'} className="car-image" />
+                      <div className={`status-badge ${getStatusColor(reservation.status)}`}>
+                        {getStatusLabel(reservation.status)}
+                      </div>
+                    </div>
+                    <div className="card-body">
+                      <h3 className="car-name">{act?.title || 'Activité'}</h3>
+                      <p className="car-model">{act?.city || ''}</p>
+
+                      <div className="info-row">
+                        <svg className="info-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span className="info-text">{slotDate}{slotTime ? ` — ${slotTime}` : ''}</span>
+                      </div>
+
+                      <div className="info-row">
+                        <svg className="info-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span className="info-text">
+                          {adults} adulte{adults !== 1 ? 's' : ''}
+                          {children > 0 ? `, ${children} enfant${children !== 1 ? 's' : ''}` : ''}
+                        </span>
+                      </div>
+
+                      <div className="card-divider" />
+
+                      <div className="price-row">
+                        <div className="price-value">{reservation.totalPrice} MAD</div>
+                        <div className="payment-badge">{getPaymentMethodLabel(reservation.paymentMethod)}</div>
+                      </div>
+
+                      {isCompleted && !reservation.hasRating && (
+                        <button onClick={() => handleReviewClick(reservation)} className="btn-review"
+                          style={{ marginTop: 12, width: '100%', padding: '10px', background: '#065a2b', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+                          {translations.reservationsHistory.reviewButton || 'Write a Review'}
+                        </button>
+                      )}
+                      {isCompleted && reservation.hasRating && (
+                        <button disabled className="btn-review-submitted"
+                          style={{ marginTop: 12, width: '100%', padding: '10px', background: '#d1fae5', color: '#065f46', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'default' }}>
+                          {translations.reservationsHistory.reviewSubmitted || 'Review Submitted'}
+                        </button>
+                      )}
+
+                      {isCancellable && (
+                        <button className="btn-cancel-reservation"
+                          onClick={() => { if (window.confirm('Annuler cette réservation ?')) handleActivityCancel(reservation._id); }}>
+                          Annuler la réservation
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+
+              // ── Vehicle (car / bike) reservation card ──
+              const car = reservation.car || reservation.bike;
+              const days = calculateDays(reservation.startDate, reservation.returnDate);
 
               return (
                 <div key={reservation._id} className="reservation-card">
@@ -371,9 +473,7 @@ const fetchReservations = async (): Promise<void> => {
                       alt={car?.name || "Vehicle"}
                       className="car-image"
                     />
-                    <div
-                      className={`status-badge ${getStatusColor(reservation.status)}`}
-                    >
+                    <div className={`status-badge ${getStatusColor(reservation.status)}`}>
                       {getStatusLabel(reservation.status)}
                     </div>
                   </div>
@@ -382,180 +482,68 @@ const fetchReservations = async (): Promise<void> => {
                     <h3 className="car-name">
                       {typeof car?.brand === 'object' ? car?.brand?.name : (car?.brand || "Unknown")} {typeof car?.subBrand === 'object' ? car?.subBrand?.name : (car?.subBrand || "")}
                     </h3>
-                    <p className="car-model">
-                      {car?.name || "Vehicle Model"} - {car?.city}
-                    </p>
+                    <p className="car-model">{car?.name || "Vehicle Model"} - {car?.city}</p>
 
                     <div className="info-row">
-                      <svg
-                        className="info-icon"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
+                      <svg className="info-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
                       <span className="info-text">
-                        {formatDate(reservation.startDate)} -{" "}
-                        {formatDate(reservation.returnDate)}
+                        {formatDate(reservation.startDate)} — {formatDate(reservation.returnDate)}
                       </span>
                     </div>
 
                     <div className="info-row">
-                      <svg
-                        className="info-icon"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                        />
+                      <svg className="info-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       <span className="info-text">
-                        {days}{" "}
-                        {days !== 1
-                          ? translations.reservationsHistory.days
-                          : translations.reservationsHistory.day}
+                        {days} {days !== 1 ? translations.reservationsHistory.days : translations.reservationsHistory.day}
                       </span>
                     </div>
 
                     <div className="card-divider" />
 
                     <div className="price-row">
-                      <div className="price-value">
-                        {reservation.totalPrice} MAD
-                      </div>
-                      <div className="payment-badge">
-                        {getPaymentMethodLabel(reservation.paymentMethod)}
-                      </div>
+                      <div className="price-value">{reservation.totalPrice} MAD</div>
+                      <div className="payment-badge">{getPaymentMethodLabel(reservation.paymentMethod)}</div>
                     </div>
 
                     {isCompleted && !reservation.hasRating && (
-                      <button
-                        onClick={() => handleReviewClick(reservation)}
-                        className="btn-review"
-                        style={{
-                          marginTop: 12,
-                          width: "100%",
-                          padding: "10px",
-                          background: "#065a2b",
-                          color: "#fff",
-                          border: "none",
-                          borderRadius: "8px",
-                          fontSize: "14px",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
-                      >
-                        {translations.reservationsHistory.reviewButton ||
-                          "Write a Review"}
+                      <button onClick={() => handleReviewClick(reservation)} className="btn-review"
+                        style={{ marginTop: 12, width: '100%', padding: '10px', background: '#065a2b', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+                        {translations.reservationsHistory.reviewButton || 'Write a Review'}
                       </button>
                     )}
-
                     {isCompleted && reservation.hasRating && (
-                      <button
-                        disabled
-                        className="btn-review-submitted"
-                        style={{
-                          marginTop: 12,
-                          width: "100%",
-                          padding: "10px",
-                          background: "#d1fae5",
-                          color: "#065f46",
-                          // border: "2px solid #10b981",
-                          borderRadius: "8px",
-                          fontSize: "14px",
-                          fontWeight: 600,
-                          cursor: "default",
-                        }}
-                      >
-                        {translations.reservationsHistory.reviewSubmitted ||
-                          "Review Submitted"}
+                      <button disabled className="btn-review-submitted"
+                        style={{ marginTop: 12, width: '100%', padding: '10px', background: '#d1fae5', color: '#065f46', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'default' }}>
+                        {translations.reservationsHistory.reviewSubmitted || 'Review Submitted'}
                       </button>
                     )}
-
                     {!isCompleted && (
-                      <button
-                        disabled
-                        className="btn-review-disabled"
-                        style={{
-                          marginTop: 12,
-                          width: "100%",
-                          padding: "10px",
-                          background: "#e5e7eb",
-                          color: "#9ca3af",
-                          border: "none",
-                          borderRadius: "8px",
-                          fontSize: "14px",
-                          fontWeight: 600,
-                          cursor: "not-allowed",
-                          opacity: 0.6,
-                        }}
-                      >
-                        {translations.reservationsHistory.reviewButton ||
-                          "Write a Review"}
+                      <button disabled className="btn-review-disabled"
+                        style={{ marginTop: 12, width: '100%', padding: '10px', background: '#e5e7eb', color: '#9ca3af', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'not-allowed', opacity: 0.6 }}>
+                        {translations.reservationsHistory.reviewButton || 'Write a Review'}
                       </button>
                     )}
 
                     {['pending', 'confirmed'].includes(reservation.status) && !reservation.extensionRequested && (
-                      <button
-                        onClick={() => handleOpenExtendModal(reservation)}
-                        className="btn-extend"
-                        style={{
-                          marginTop: 12,
-                          width: "100%",
-                          padding: "10px",
-                          background: "#065A2B",
-                          color: "#fff",
-                          border: "none",
-                          borderRadius: "8px",
-                          fontSize: "14px",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
-                      >
+                      <button onClick={() => handleOpenExtendModal(reservation)} className="btn-extend"
+                        style={{ marginTop: 12, width: '100%', padding: '10px', background: '#065A2B', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
                         Extend Reservation
                       </button>
                     )}
-
                     {reservation.extensionRequested && reservation.extensionRequest?.status === 'pending' && (
-                      <button
-                        disabled
-                        className="btn-extend-pending"
-                        style={{
-                          marginTop: 12,
-                          width: "100%",
-                          padding: "10px",
-                          background: "#fbbf24",
-                          color: "#78350f",
-                          border: "none",
-                          borderRadius: "8px",
-                          fontSize: "14px",
-                          fontWeight: 600,
-                          cursor: "default",
-                        }}
-                      >
+                      <button disabled className="btn-extend-pending"
+                        style={{ marginTop: 12, width: '100%', padding: '10px', background: '#fbbf24', color: '#78350f', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'default' }}>
                         Extension Pending
                       </button>
                     )}
 
                     {!["cancelled", "cancelled_agency", "declined", "failed", "completed"].includes(reservation.status) && (
-                      <button
-                        className="btn-cancel-reservation"
-                        onClick={() => {
-                          setSelectedReservationForCancel(reservation);
-                          setShowCancelModal(true);
-                        }}
-                      >
+                      <button className="btn-cancel-reservation"
+                        onClick={() => { setSelectedReservationForCancel(reservation); setShowCancelModal(true); }}>
                         Annuler la réservation
                       </button>
                     )}
@@ -568,7 +556,7 @@ const fetchReservations = async (): Promise<void> => {
       </div>
       <Footer />
 
-      {selectedReservationForRating && (
+      {selectedReservationForRating && selectedReservationForRating.supplyType !== 'activity' && (
         <RatingModal
           show={showRatingModal}
           onHide={() => {
@@ -578,6 +566,19 @@ const fetchReservations = async (): Promise<void> => {
           reservation={selectedReservationForRating}
           existingRating={selectedReservationForRating.userRating}
           onRatingSubmitted={handleRatingSubmitted}
+        />
+      )}
+
+      {selectedReservationForRating && selectedReservationForRating.supplyType === 'activity' && (
+        <ActivityRatingModal
+          show={showActivityRatingModal}
+          reservationId={selectedReservationForRating._id}
+          activityTitle={selectedReservationForRating.activity?.title}
+          onClose={() => {
+            setShowActivityRatingModal(false);
+            setSelectedReservationForRating(null);
+          }}
+          onSubmitted={handleRatingSubmitted}
         />
       )}
 

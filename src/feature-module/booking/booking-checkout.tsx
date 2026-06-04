@@ -132,7 +132,7 @@ useEffect(() => {
       const returnDate = new Date(reservationData.returnDate);
 
       const timeDifference = returnDate.getTime() - startDate.getTime();
-      const daysDifference = Math.ceil(timeDifference / (1000 * 3600 * 24));
+      const daysDifference = Math.max(1, Math.round(timeDifference / (1000 * 3600 * 24)));
 
       if (daysDifference > 0) {
         const totalPrice = daysDifference * reservationData.car.pricePerDay;
@@ -386,7 +386,7 @@ useEffect(() => {
       const startDate = new Date(reservationData.startDate);
       const returnDate = new Date(reservationData.returnDate);
       const timeDifference = returnDate.getTime() - startDate.getTime();
-      const daysDifference = Math.ceil(timeDifference / (1000 * 3600 * 24));
+      const daysDifference = Math.max(1, Math.round(timeDifference / (1000 * 3600 * 24)));
       return daysDifference > 0 ? daysDifference : 1;
     }
     return 1;

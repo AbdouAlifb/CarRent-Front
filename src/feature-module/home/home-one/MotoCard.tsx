@@ -5,6 +5,7 @@ import ImageWithBasePath from "../../../core/data/img/ImageWithBasePath";
 import BASE_URL from "../../../config";
 import "../../../style/scss/components/CarCards.scss";
 import { useLanguage } from "../../../core/context/LanguageContext";
+import { useCurrency } from "../../../core/context/CurrencyContext";
 
 interface PricingTier {
   days: number;
@@ -48,8 +49,7 @@ const MotoCard: React.FC<MotoCardProps> = ({
   onWishlistClick,
 }) => {
   const { translations } = useLanguage();
-  const fmtMAD = (n: number) =>
-    Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  const { fmtPrice } = useCurrency();
 
   const SHOW_DISCOUNT_BANNER = true;
 
@@ -128,11 +128,11 @@ const MotoCard: React.FC<MotoCardProps> = ({
               <div className="card__pricing-v2 compact">
                 <div className="price-inline">
                   <span className="price-new">
-                    {fmtMAD(moto.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
+                    {fmtPrice(moto.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
                   </span>
                   {moto.discountMeta?.pct ? (
                     <>
-                      <span className="price-old">{fmtMAD(moto.discountMeta.basePricePerDay ?? moto.pricePerDay)}</span>
+                      <span className="price-old">{fmtPrice(moto.discountMeta.basePricePerDay ?? moto.pricePerDay)}</span>
                       <span className="pct">-{moto.discountMeta.pct}%</span>
                     </>
                   ) : null}
@@ -141,7 +141,7 @@ const MotoCard: React.FC<MotoCardProps> = ({
             </div>
           ) : (
             <div className="price-row-flat">
-              <span className="price-new">{fmtMAD(moto.pricePerDay)}</span>
+              <span className="price-new">{fmtPrice(moto.pricePerDay)}</span>
               <span className="price-currency">MAD</span>
               <span className="price-period">/{translations.home.CarCard.day}</span>
             </div>
@@ -166,7 +166,7 @@ const MotoCard: React.FC<MotoCardProps> = ({
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
             </svg>
-            {fmtMAD(bestTierDeal.pricePerDay)} MAD/j · dès {bestTierDeal.days} jours
+            {fmtPrice(bestTierDeal.pricePerDay)} MAD/j · dès {bestTierDeal.days} jours
           </div>
         )}
 

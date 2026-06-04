@@ -6,6 +6,8 @@ import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 // import { set_is_mobile_sidebar } from "../../core/data/redux/action";
 import { useAuth } from "../../core/context/AuthContext";
 import { useLanguage } from "../../core/context/LanguageContext";
+import CategoryToggle from "./CategoryToggle";
+import CurrencyToggle from "./CurrencyToggle";
 
 const Header2 = () => {
   const routes = all_routes;
@@ -95,6 +97,16 @@ const Header2 = () => {
              `}</style>
             </div>
 
+            {/* Category toggle — absolutely centred in the navbar row, desktop only */}
+            <div className="d-none d-lg-block" style={{
+              position: 'absolute',
+              left: '50%',
+              top: '50%',
+              transform: 'translate(-50%, -50%)',
+            }}>
+              <CategoryToggle />
+            </div>
+
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
               {/* Join Us Button*/}
               {/* {(!isScrolled || isAuthenticated) && (
@@ -124,6 +136,8 @@ const Header2 = () => {
                   </Link>
                 </li>
               )} */}
+
+              <CurrencyToggle />
 
               {/* Language Dropdown */}
               {(!isScrolled || isAuthenticated) && (
