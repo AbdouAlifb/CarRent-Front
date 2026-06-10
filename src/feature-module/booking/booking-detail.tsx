@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import BASE_URL from "../../config";
 import { ReservationContext } from "./ReservationContext";
+import PaymentModal from "./PaymentModal";
 
 import { useAuth } from "../../core/context/AuthContext";
 import axios from "axios";
@@ -15,6 +16,7 @@ import { phoneCountries, detectDialCode } from "../../core/data/phoneCountries";
 import { useLanguage } from "../../core/context/LanguageContext";
 import { useCurrency } from "../../core/context/CurrencyContext";
 import { trackStd, readCookie } from "../../analytics/metaPixel";
+import { computeRentalDays } from "../../core/utils/rentalDays";
 
 
 const BookingDetail = () => {
@@ -26,6 +28,19 @@ const BookingDetail = () => {
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("cash"); // 'card' or 'cash'
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Online-payment popup (Stripe Elements). Opened after the reservation is
+  // created with a clientSecret instead of redirecting to a separate page.
+  const [paymentModal, setPaymentModal] = useState<{
+    open: boolean;
+    clientSecret?: string;
+    paymentIntentId?: string;
+    amountOnline?: number;
+    amountOnSite?: number;
+    totalPrice?: number;
+    startDate?: string;
+    pickupTime?: string;
+    carLabel?: string;
+  }>({ open: false });
   const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
   const [deliveryLocation, setDeliveryLocation] = useState("");
   const [showTimeDiffAlert, setShowTimeDiffAlert] = useState(false);
@@ -161,7 +176,7 @@ useEffect(() => {
     const returnMinutes = returnHour * 60 + returnMin;
     const timeDiff = returnMinutes - pickupMinutes;
 
-    const hasExtraDay = timeDiff >= 60;
+    const hasExtraDay = timeDiff >= 120; // 2h grace (keep in sync with backend)
     setShowTimeDiffAlert(hasExtraDay);
     setExtraDayForTime(hasExtraDay ? 1 : 0);
   }, [reservationData.pickupTime, reservationData.returnTime]);
@@ -173,7 +188,7 @@ useEffect(() => {
     return d.startsWith(dialCode) ? d.slice(dialCode.length) : d;
   };
 
-  const cardDisabled = true;
+  const cardDisabled = false; // online payment (commission) is now enabled
   // memorizing search params
   const formatDate = (d: Date) => d.toISOString().slice(0, 10);
   /** ?startDate=2025-08-10&returnDate=…&pickupTime=12:00&returnTime=… */
@@ -429,26 +444,18 @@ if (
 
   const handleConfirmAndPay = async () => {
     {
-      const MS = 24 * 60 * 60 * 1000;
-      const toMin = (t?: string) => {
-        const [h = 12, m = 0] = (t || "12:00").split(":").map(Number);
-        return h * 60 + m;
-      };
-      const msDiff =
-        (reservationData.returnDate?.getTime?.() ?? 0) -
-        (reservationData.startDate?.getTime?.() ?? 0);
-      const daysBase = Math.max(1, Math.floor(msDiff / MS));
-      const extra =
-        toMin(reservationData.returnTime) - toMin(reservationData.pickupTime) >=
-        60
-          ? 1
-          : 0;
+      const days = computeRentalDays(
+        reservationData.startDate,
+        reservationData.returnDate,
+        reservationData.pickupTime,
+        reservationData.returnTime
+      );
       const perDay = Number(reservationData.car?.pricePerDay) || 0;
       const delivery =
         reservationData.rentalType === "delivery"
           ? Number(deliveryFee || 0)
           : 0;
-      const total = perDay * (daysBase + extra) + delivery;
+      const total = perDay * days + delivery;
       trackStd("InitiateCheckout", {
         value: total,
         currency: "MAD",
@@ -456,7 +463,7 @@ if (
         contents: [
           {
             id: reservationData.car?._id,
-            quantity: daysBase + extra,
+            quantity: days,
             item_price: perDay,
           },
         ],
@@ -475,10 +482,13 @@ if (
 
   setReservationData(payload);
    
+  const resolvedClientId =
+    (client as any)?.clientId || (client as any)?._id || (client as any)?.id || "";
+
   if (paymentType === "cash") {
     try {
       setIsSubmitting(true);
-      await createReservation(payload, (client as any)?.clientId || (client as any)?._id || (client as any)?.id || "");
+      await createReservation(payload, resolvedClientId);
       setTimeout(() => {
         navigate(routes.bookingSuccess);
       }, 900);
@@ -490,7 +500,42 @@ if (
       );
     }
   } else {
-    navigate(routes.bookingPayment);
+    // Online payment: create the reservation (held at awaiting_payment), then go
+    // pay the commission online with the clientSecret returned by the backend.
+    try {
+      setIsSubmitting(true);
+      const resp = await createReservation(payload, resolvedClientId);
+      const reservation = resp?.data?.data;
+      const paymentInfo = resp?.data?.payment;
+
+      // Coupon wiped the commission → nothing to charge, straight to success.
+      if (paymentInfo?.zeroFee) {
+        navigate(routes.bookingSuccess);
+        return;
+      }
+      if (!paymentInfo?.clientSecret) {
+        throw new Error("clientSecret manquant");
+      }
+      // Open the payment popup instead of navigating to a separate page.
+      setIsSubmitting(false);
+      setPaymentModal({
+        open: true,
+        clientSecret: paymentInfo.clientSecret,
+        paymentIntentId: paymentInfo.paymentIntentId,
+        amountOnline: reservation?.platformFee,
+        amountOnSite: reservation?.agencyRevenue,
+        totalPrice: reservation?.totalPrice,
+        startDate: reservation?.startDate,
+        pickupTime: reservation?.pickupTime,
+        carLabel: [payload?.car?.brand, payload?.car?.subBrand].filter(Boolean).join(" "),
+      });
+    } catch (err: any) {
+      setIsSubmitting(false);
+      setApiError(
+        err.response?.data?.message ||
+          translations.bookingDetails.toastMessages.reservationFailed
+      );
+    }
   }
   };
 
@@ -610,20 +655,12 @@ if (
     fd.append("sameReturnLocation", String(data.sameReturnLocation));
 fd.append("startDate", formatDateLocal(data.startDate));
 fd.append("returnDate", formatDateLocal(data.returnDate));
-    const MS = 24 * 60 * 60 * 1000;
-    const daysBase = Math.max(
-      1,
-      Math.floor((data.returnDate.getTime() - data.startDate.getTime()) / MS)
+    const days = computeRentalDays(
+      data.startDate,
+      data.returnDate,
+      data.pickupTime,
+      data.returnTime
     );
-    const toMin = (t: string) => {
-      const [h, m] = (t || "12:00").split(":").map(Number);
-      return (h || 0) * 60 + (m || 0);
-    };
-    const extra =
-      toMin(data.returnTime || "12:00") - toMin(data.pickupTime || "12:00") >=
-      60
-        ? 1
-        : 0;
     const vehicle = data.vehicleType === 'bike' ? data.bike : data.car;
     const perDay = Number(vehicle?.pricePerDay) || 0;
     // const delivery =
@@ -647,6 +684,11 @@ fd.append("totalPrice", String(finalPrice.toFixed(2)));
     fd.append("phoneNumber", data.phoneNumber || "");
     fd.append("driverLicenceAge", data.driverLicenceAge || "");
     fd.append("termsAccepted", String(data.termsAccepted));
+    // Payment method: 'card' → pay the commission online; 'cash' → cash on site.
+    fd.append(
+      "paymentMethod",
+      paymentType === "card" ? "online_payment" : "cash_on_delivery"
+    );
     // Attach coupon code if present
     if (couponCode.trim()) {
       fd.append("couponCode", couponCode.trim().toUpperCase());
@@ -674,7 +716,7 @@ fd.append("totalPrice", String(finalPrice.toFixed(2)));
 value: Number(finalPrice) * 0.10,
         currency: "MAD",
         contents: [
-          { id: data.car._id, quantity: daysBase + extra, item_price: perDay },
+          { id: data.car._id, quantity: days, item_price: perDay },
         ],
         num_items: 1,
       },
@@ -2002,6 +2044,24 @@ value: Number(finalPrice) * 0.10,
           </div>
         </div>
       </div>
+      {/* ───── Online payment popup (Stripe) ───── */}
+      <PaymentModal
+        open={paymentModal.open}
+        clientSecret={paymentModal.clientSecret}
+        paymentIntentId={paymentModal.paymentIntentId}
+        amountOnline={paymentModal.amountOnline}
+        amountOnSite={paymentModal.amountOnSite}
+        totalPrice={paymentModal.totalPrice}
+        startDate={paymentModal.startDate}
+        pickupTime={paymentModal.pickupTime}
+        carLabel={paymentModal.carLabel}
+        onClose={() => setPaymentModal({ open: false })}
+        onPaid={() => {
+          setPaymentModal({ open: false });
+          navigate(routes.bookingSuccess);
+        }}
+      />
+
       {/* ───── Location / Time edit modal ───── */}
       {editModalOpen && (
         <div
@@ -2043,12 +2103,6 @@ value: Number(finalPrice) * 0.10,
   }
   setEditModalError(null);
 
-  const MS = 24 * 60 * 60 * 1000;
-  const toMin = (t?: string | null) => {
-    const [h = 12, m = 0] = (t || "12:00").split(":").map(Number);
-    return h * 60 + m;
-  };
-
   setReservationData((prev) => {
     // 1) current car-only total (remove delivery if active)
     const currentTotal = prev.totalPrice || 0;
@@ -2056,24 +2110,18 @@ value: Number(finalPrice) * 0.10,
       prev.rentalType === "delivery" && deliveryFee ? Number(deliveryFee) : 0;
     const prevCarOnly = Math.max(0, currentTotal - deliveryPart);
 
-    // 2) current rental days (dates + extra day for time)
-    const prevMsDiff =
-      (prev.returnDate?.getTime?.() ?? 0) -
-      (prev.startDate?.getTime?.() ?? 0);
-    const prevBaseDays = Math.max(1, Math.floor(prevMsDiff / MS));
-    const prevExtra =
-      toMin(prev.returnTime) - toMin(prev.pickupTime) >= 60 ? 1 : 0;
-    const prevTotalDays = prevBaseDays + prevExtra || 1;
+    // 2) current rental days (dates + 2h extra-day grace) — shared helper
+    const prevTotalDays = computeRentalDays(
+      prev.startDate, prev.returnDate, prev.pickupTime, prev.returnTime
+    );
 
     const effectivePerDay =
       prevTotalDays > 0 ? prevCarOnly / prevTotalDays : 0;
 
-    // 3) new rental days with edited dates / times
-    const newMsDiff = editDate2.getTime() - editDate1.getTime();
-    const newBaseDays = Math.max(1, Math.floor(newMsDiff / MS));
-    const newExtra =
-      toMin(editReturn) - toMin(editPickup) >= 60 ? 1 : 0;
-    const newTotalDays = newBaseDays + newExtra;
+    // 3) new rental days with edited dates / times — shared helper
+    const newTotalDays = computeRentalDays(
+      editDate1, editDate2, editPickup, editReturn
+    );
 
     // For bikes with pricingTiers, re-apply the correct tier for the new duration
     const vehicle = prev.vehicleType === 'bike' ? prev.bike : prev.car;

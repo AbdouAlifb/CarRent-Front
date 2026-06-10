@@ -42,6 +42,7 @@ import UserPayment from "../user/userpayment";
 import BookingAddon from "../booking/booking-addon";
 import BookingDetail from "../booking/booking-detail";
 import BookingPayment from "../booking/booking-payment";
+import PaymentTest from "../booking/payment-test";
 import BookingSuccess from "../booking/booking-success";
 import HomeOne from "../home/home-one/home-one";
 import HomeTwo from "../home/home-two/home-two";
@@ -216,6 +217,10 @@ export const pageroutes = [
   {
     path: routes.bookingPayment,
     element: <BookingPayment />,
+  },
+  {
+    path: routes.paymentTest,
+    element: <PaymentTest />,
   },
   {
     path: routes.bookingSuccess,

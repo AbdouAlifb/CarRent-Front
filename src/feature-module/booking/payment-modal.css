@@ -1,0 +1,199 @@
+/* Airbnb-style online payment modal */
+
+.pm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.pm-card {
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.pm-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 18px 20px;
+  border-bottom: 1px solid #ebebeb;
+}
+
+.pm-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #222;
+}
+
+.pm-close {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  color: #222;
+  cursor: pointer;
+}
+
+.pm-close:hover {
+  background: #f7f7f7;
+}
+
+.pm-body {
+  padding: 22px;
+}
+
+.pm-car {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 16px;
+}
+
+/* Price split */
+.pm-section {
+  border: 1px solid #ebebeb;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.pm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  font-size: 0.95rem;
+  color: #222;
+}
+
+.pm-row.pm-muted,
+.pm-muted {
+  color: #717171;
+}
+
+.pm-divider {
+  height: 1px;
+  background: #ebebeb;
+  margin: 10px 0;
+}
+
+.pm-row.pm-total {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* Cancellation policy */
+.pm-policy {
+  background: #f7f7f7;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.pm-policy-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 8px;
+}
+
+.pm-policy-head svg {
+  color: #008a05;
+}
+
+.pm-policy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #444;
+}
+
+.pm-policy-list li {
+  padding-left: 2px;
+}
+
+.pm-policy-free {
+  color: #008a05;
+  font-weight: 500;
+}
+
+/* Card form */
+.pm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.pm-pay-btn {
+  width: 100%;
+  padding: 14px 16px;
+  background: #222222;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.pm-pay-btn:hover:not(:disabled) {
+  background: #000;
+}
+
+.pm-pay-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pm-error {
+  background: #fff4f4;
+  color: #c13515;
+  border: 1px solid #f3c5bd;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+}
+
+.pm-loading {
+  padding: 16px 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #717171;
+}
+
+.pm-secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 0.78rem;
+  color: #717171;
+}

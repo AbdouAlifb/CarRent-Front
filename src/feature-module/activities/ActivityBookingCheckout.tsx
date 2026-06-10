@@ -11,6 +11,7 @@ import { Activity, ActivitySlot } from './types';
 import Select from 'react-select';
 import { phoneCountries, detectDialCode } from '../../core/data/phoneCountries';
 import { useCurrency } from '../../core/context/CurrencyContext';
+import PaymentModal from '../booking/PaymentModal';
 import './activities.css';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -48,8 +49,16 @@ const ActivityBookingCheckout: React.FC = () => {
   const [phoneDialCode,    setPhoneDialCode]    = useState(() => detectDialCode(''));
   const [specialRequests,  setSpecialRequests]  = useState('');
   const [waiverAccepted,   setWaiverAccepted]   = useState(false);
-  const paymentMethod = 'cash_on_delivery' as const;
   const [promoCode,        setPromoCode]        = useState('');
+
+  // Online payment popup (activities are online-only — client pays the full total).
+  const [paymentModal, setPaymentModal] = useState<{
+    open: boolean;
+    clientSecret?: string;
+    paymentIntentId?: string;
+    reservationId?: string;
+    reservation?: any;
+  }>({ open: false });
 
   const digitsOnly = (s: string) => (s || '').replace(/\D/g, '');
   const localDigitsAfterCC = (full: string, dialCode: string) => {
@@ -174,7 +183,6 @@ const ActivityBookingCheckout: React.FC = () => {
         participants: participantsArr,
         selectedAddons: [],
         waiverAccepted,
-        paymentMethod,
         firstName,
         lastName,
         email,
@@ -182,13 +190,32 @@ const ActivityBookingCheckout: React.FC = () => {
         country: 'Maroc',
         city: activity.city,
       });
-      navigate(`${all_routes.activitiesBookingSuccess}/${data._id}`, {
-        state: { reservation: data, activity },
+
+      const reservation = data?.reservation;
+      const payment = data?.payment;
+
+      // Free booking (promo wiped the total) → already confirmed, straight to success.
+      if (payment?.zeroFee) {
+        navigate(`${all_routes.activitiesBookingSuccess}/${reservation._id}`, {
+          state: { reservation, activity },
+        });
+        return;
+      }
+      if (!payment?.clientSecret) {
+        throw new Error('clientSecret manquant');
+      }
+      // Open the Stripe payment popup — client pays the full total now.
+      setSubmitting(false);
+      setPaymentModal({
+        open: true,
+        clientSecret: payment.clientSecret,
+        paymentIntentId: payment.paymentIntentId,
+        reservationId: reservation._id,
+        reservation,
       });
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message;
       alert((tb.error || 'Erreur de réservation: ') + msg);
-    } finally {
       setSubmitting(false);
     }
   };
@@ -453,9 +480,7 @@ const ActivityBookingCheckout: React.FC = () => {
               >
                 {submitting
                   ? (tb.submitting || 'Envoi en cours…')
-                  : paymentMethod === 'online_payment'
-                    ? (tb.proceedToPayment || 'Procéder au paiement')
-                    : (tb.confirmBooking || 'Confirmer la Réservation')}
+                  : (tb.proceedToPayment || 'Procéder au paiement')}
               </button>
             </div>
 
@@ -522,6 +547,26 @@ const ActivityBookingCheckout: React.FC = () => {
           </div>
         </form>
       </div>
+
+      {/* Online payment popup (Stripe) — full total paid now */}
+      <PaymentModal
+        open={paymentModal.open}
+        clientSecret={paymentModal.clientSecret}
+        paymentIntentId={paymentModal.paymentIntentId}
+        amountOnline={totalPrice}
+        totalPrice={totalPrice}
+        carLabel={activity?.title}
+        policyText={t.freeCancellation || "Annulation gratuite jusqu'à 24h avant l'expérience — remboursement intégral."}
+        onClose={() => setPaymentModal({ open: false })}
+        onPaid={() => {
+          const resv = paymentModal.reservation;
+          const rid = paymentModal.reservationId;
+          setPaymentModal({ open: false });
+          navigate(`${all_routes.activitiesBookingSuccess}/${rid}`, {
+            state: { reservation: { ...resv, status: 'confirmed', paymentMethod: 'online_payment' }, activity },
+          });
+        }}
+      />
     </div>
   );
 };

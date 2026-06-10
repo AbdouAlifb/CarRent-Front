@@ -10,6 +10,7 @@ import BASE_URL from "../../config";
 import axios from "axios";
 import { useParams, useLocation } from "react-router-dom";
 import { ReservationContext } from "./ReservationContext";
+import { computeRentalDays } from "../../core/utils/rentalDays";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { PrimeReactProvider } from "primereact/api";
@@ -128,11 +129,12 @@ useEffect(() => {
       reservationData.returnDate &&
       reservationData.car
     ) {
-      const startDate = new Date(reservationData.startDate);
-      const returnDate = new Date(reservationData.returnDate);
-
-      const timeDifference = returnDate.getTime() - startDate.getTime();
-      const daysDifference = Math.max(1, Math.round(timeDifference / (1000 * 3600 * 24)));
+      const daysDifference = computeRentalDays(
+        reservationData.startDate,
+        reservationData.returnDate,
+        reservationData.pickupTime,
+        reservationData.returnTime
+      );
 
       if (daysDifference > 0) {
         const totalPrice = daysDifference * reservationData.car.pricePerDay;
@@ -383,11 +385,12 @@ useEffect(() => {
   // Helper function to get the number of days
   const getNumberOfDays = () => {
     if (reservationData.startDate && reservationData.returnDate) {
-      const startDate = new Date(reservationData.startDate);
-      const returnDate = new Date(reservationData.returnDate);
-      const timeDifference = returnDate.getTime() - startDate.getTime();
-      const daysDifference = Math.max(1, Math.round(timeDifference / (1000 * 3600 * 24)));
-      return daysDifference > 0 ? daysDifference : 1;
+      return computeRentalDays(
+        reservationData.startDate,
+        reservationData.returnDate,
+        reservationData.pickupTime,
+        reservationData.returnTime
+      );
     }
     return 1;
   };

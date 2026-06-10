@@ -38,6 +38,7 @@ export const all_routes = {
   bookingCheckout: "/pages/booking-checkout",
   bookingDetail: "/pages/booking-detail",
   bookingPayment: "/pages/booking-payment",
+  paymentTest: "/pages/payment-test",
   bookingSuccess: "/pages/booking-success",
   invoiceDetails: "/pages/invoice-details",
   // bookingCalendar: "/pages/booking-calendar",
