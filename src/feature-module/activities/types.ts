@@ -11,6 +11,24 @@ export interface ActivityAddon {
   required?: boolean;
 }
 
+export interface ActivityPriceTier {
+  minParticipants: number;
+  maxParticipants?: number | null; // null = open-ended ("et plus")
+  pricePerPerson: number;
+}
+
+export interface ActivityOption {
+  _id: string;
+  name: string;
+  description?: string;
+  priceTiers?: ActivityPriceTier[];
+  childPricePerPerson?: number;
+  addons?: ActivityAddon[];
+  commission?: { mode: string; value: number };
+  isDefault?: boolean;
+  order?: number;
+}
+
 export interface ActivityGuide {
   _id: string;
   fullName: string;
@@ -67,6 +85,7 @@ export interface Activity {
   basePricePerPerson?: number;
   childPricePerPerson?: number;
   basePricePerGroup?: number;
+  options?: ActivityOption[];
   addons?: ActivityAddon[];
   includes?: string[];
   excludes?: string[];

@@ -9,6 +9,7 @@ import { useCurrency } from '../../core/context/CurrencyContext';
 import { all_routes } from '../router/all_routes';
 import { useLanguage } from '../../core/context/LanguageContext';
 import { Activity } from './types';
+import { activityOptions, compareAtFor, defaultOption, discountBadge, hasPacks, priceFor, resolveOption, seasonalLabel, unitPriceFor } from './activityPricing';
 import ActivityCrossSell from './ActivityCrossSell';
 import VehicleCrossSellRow from './VehicleCrossSellRow';
 import { ActivityDetailSEO } from './ActivitySEO';
@@ -50,6 +51,8 @@ const ActivityDetails: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState(todayISO());
   const [selectedTime, setSelectedTime] = useState('');
   const [participants, setParticipants] = useState(2);
+  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+  const [dateChosen, setDateChosen] = useState(false); // packs revealed once a date is picked
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIdx,  setLightboxIdx]  = useState(0);
@@ -58,7 +61,10 @@ const ActivityDetails: React.FC = () => {
     if (!id) return;
     setLoading(true);
     axios.get(`${BASE_URL}/api/client/activities/${id}`)
-      .then(r => setActivity(r.data))
+      .then(r => {
+        setActivity(r.data);
+        setSelectedOptionId(defaultOption(r.data)?._id || null);
+      })
       .catch(e => setError(e.response?.data?.message || 'Activité introuvable'))
       .finally(() => setLoading(false));
   }, [id]);
@@ -98,15 +104,25 @@ const ActivityDetails: React.FC = () => {
     }
   }, [availableTimes]);
 
-  const unitPrice = activity
-    ? (activity.pricingModel === 'per_group' ? activity.basePricePerGroup || 0 : activity.basePricePerPerson || 0)
-    : 0;
+  const options = useMemo(() => activityOptions(activity), [activity]);
+  const packs = hasPacks(activity);
 
-  const totalPrice = useMemo(() => {
-    if (!activity) return 0;
-    if (activity.pricingModel === 'per_group') return activity.basePricePerGroup || 0;
-    return participants * (activity.basePricePerPerson || 0);
-  }, [activity, participants]);
+  // Per-person unit price for the selected pack at the current headcount + selected date
+  // (seasonal applied; legacy fallback inside).
+  const unitPrice = useMemo(
+    () => unitPriceFor(activity, { optionId: selectedOptionId, seats: participants, slotDate: selectedDate }),
+    [activity, selectedOptionId, participants, selectedDate]
+  );
+
+  const totalPrice = useMemo(
+    () => priceFor(activity, { optionId: selectedOptionId, adults: participants, slotDate: selectedDate }),
+    [activity, selectedOptionId, participants, selectedDate]
+  );
+
+  const compareAt = useMemo(() => compareAtFor(activity, totalPrice), [activity, totalPrice]);
+  const seasonNote = useMemo(() => seasonalLabel(activity, selectedDate), [activity, selectedDate]);
+  const discBadge = useMemo(() => discountBadge(activity), [activity]);
+  const currentOption = useMemo(() => resolveOption(activity, selectedOptionId), [activity, selectedOptionId]);
 
   const groupOk = activity
     ? participants >= (activity.groupSizeMin || 1) && participants <= (activity.groupSizeMax || 99)
@@ -307,6 +323,58 @@ const ActivityDetails: React.FC = () => {
                     </div>
                   ) : null}
 
+                  {/* Packs / formules — shown in the page core, revealed once a date is picked */}
+                  {packs && (
+                    <div className="activity-detail__section activity-detail__packs">
+                      <h2>{isEn ? 'Choose an option' : 'Choisir une formule'}</h2>
+                      {!dateChosen ? (
+                        <div className="activity-detail__packs-locked">
+                          <i className="far fa-calendar" />
+                          <span>
+                            {isEn
+                              ? 'Select a date to see the available options.'
+                              : 'Sélectionnez une date pour afficher les formules disponibles.'}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="activity-detail__pack-grid">
+                          {options.map(o => {
+                            const active = String(o._id) === String(selectedOptionId);
+                            const u = unitPriceFor(activity, { optionId: o._id, seats: participants, slotDate: selectedDate });
+                            const oldU = compareAtFor(activity, u);
+                            return (
+                              <button
+                                type="button"
+                                key={o._id}
+                                className={`activity-detail__pack-card${active ? ' activity-detail__pack-card--active' : ''}`}
+                                onClick={() => setSelectedOptionId(o._id)}
+                                aria-pressed={active}
+                              >
+                                <div className="activity-detail__pack-top">
+                                  <span className="activity-detail__pack-name">{o.name}</span>
+                                  <span className="activity-detail__pack-radio" aria-hidden="true" />
+                                </div>
+                                {o.description && (
+                                  <p className="activity-detail__pack-desc">{o.description}</p>
+                                )}
+                                <div className="activity-detail__pack-foot">
+                                  <span className="activity-detail__pack-price">
+                                    {oldU && <span className="activity-detail__old-price">{fmtPrice(oldU)}</span>}
+                                    <strong>{fmtPrice(u)}</strong>
+                                    <small>/{isEn ? 'pers' : 'pers'}</small>
+                                  </span>
+                                  <span className="activity-detail__pack-cta">
+                                    {active ? (isEn ? 'Selected' : 'Sélectionné') : (isEn ? 'Select' : 'Choisir')}
+                                  </span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {activity.guides?.length ? (
                     <div className="activity-detail__section">
                       <h2>{t.guidesTitle || 'Vos guides'}</h2>
@@ -398,12 +466,21 @@ const ActivityDetails: React.FC = () => {
             <p className="activity-detail__price-from">{t.priceGroup || 'À partir de'}</p>
             <div className="activity-detail__price-now">
               {fmtPrice(unitPrice)}
-              {activity.pricingModel === 'per_person' && (
+              {(packs || activity.pricingModel === 'per_person') && (
                 <span className="activity-detail__price-unit">
                   /{isEn ? 'person' : 'par personne'}
                 </span>
               )}
+              {discBadge && <span className="activity-detail__disc-badge">{discBadge}</span>}
             </div>
+
+            {/* Selected pack (chosen in the page core, under Horaires) */}
+            {packs && dateChosen && currentOption && (
+              <div className="activity-detail__selected-pack">
+                <span className="activity-detail__selected-pack-label">{isEn ? 'Option' : 'Formule'}</span>
+                <span className="activity-detail__selected-pack-name">{currentOption.name}</span>
+              </div>
+            )}
 
             <div className="activity-detail__field">
               <label>{t.selectDate || 'Sélectionner la Date'}</label>
@@ -412,7 +489,7 @@ const ActivityDetails: React.FC = () => {
                 className="activity-detail__date-input"
                 value={selectedDate}
                 min={todayISO()}
-                onChange={e => setSelectedDate(e.target.value)}
+                onChange={e => { setSelectedDate(e.target.value); setDateChosen(true); }}
               />
             </div>
 
@@ -448,7 +525,7 @@ const ActivityDetails: React.FC = () => {
               </div>
             </div>
 
-            {activity.pricingModel === 'per_person' && (
+            {(packs || activity.pricingModel === 'per_person') && (
               <div className="activity-detail__price-line">
                 <span>{fmtPrice(unitPrice)} × {participants} {isEn ? 'people' : 'personnes'}</span>
                 <span>{fmtPrice(totalPrice)}</span>
@@ -457,18 +534,29 @@ const ActivityDetails: React.FC = () => {
 
             <div className="activity-detail__total">
               <span>Total</span>
-              <span>{fmtPrice(totalPrice)}</span>
+              <span className="activity-detail__total-prices">
+                {compareAt && <span className="activity-detail__old-price">{fmtPrice(compareAt)}</span>}
+                {fmtPrice(totalPrice)}
+              </span>
             </div>
+
+            {seasonNote && (
+              <p className="activity-detail__season-note">
+                <i className="far fa-calendar-check" /> {seasonNote}
+              </p>
+            )}
 
             <button
               type="button"
               className="activity-detail__reserve-btn"
-              disabled={!groupOk}
+              disabled={!groupOk || (packs && !dateChosen)}
               onClick={() => navigate(`${all_routes.activitiesCheckout}/${activity._id}`, {
-                state: { selectedDate, selectedTime, participants }
+                state: { selectedDate, selectedTime, participants, selectedOptionId }
               })}
             >
-              {t.bookNow || 'Réserver'}
+              {packs && !dateChosen
+                ? (isEn ? 'Select a date' : 'Sélectionnez une date')
+                : (t.bookNow || 'Réserver')}
             </button>
 
             <p className="activity-detail__cancel-note">

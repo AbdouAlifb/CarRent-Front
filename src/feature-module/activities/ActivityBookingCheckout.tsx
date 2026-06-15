@@ -8,6 +8,7 @@ import { all_routes } from '../router/all_routes';
 import { useLanguage } from '../../core/context/LanguageContext';
 import { useAuth } from '../../core/context/AuthContext';
 import { Activity, ActivitySlot } from './types';
+import { activityOptions, compareAtFor, defaultOption, hasPacks, priceFor, resolveOption, seasonalLabel, unitPriceFor } from './activityPricing';
 import Select from 'react-select';
 import { phoneCountries, detectDialCode } from '../../core/data/phoneCountries';
 import { useCurrency } from '../../core/context/CurrencyContext';
@@ -31,6 +32,7 @@ const ActivityBookingCheckout: React.FC = () => {
     selectedDate?: string;
     selectedTime?: string;
     participants?: number;
+    selectedOptionId?: string | null;
   };
 
   const [activity, setActivity]   = useState<Activity | null>(null);
@@ -42,6 +44,8 @@ const ActivityBookingCheckout: React.FC = () => {
   const [selectedDate, setSelectedDate]   = useState(preState.selectedDate || todayISO());
   const [selectedTime, setSelectedTime]   = useState(preState.selectedTime || '');
   const [participants, setParticipants]   = useState(preState.participants  || 2);
+  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(preState.selectedOptionId || null);
+  const [selectedAddonNames, setSelectedAddonNames] = useState<string[]>([]);
 
   const [fullName,         setFullName]         = useState('');
   const [email,            setEmail]            = useState('');
@@ -88,6 +92,9 @@ const ActivityBookingCheckout: React.FC = () => {
       .then(([a, s]) => {
         setActivity(a.data);
         setSlots(Array.isArray(s.data) ? s.data : []);
+        if (!preState.selectedOptionId) {
+          setSelectedOptionId(defaultOption(a.data)?._id || null);
+        }
       })
       .catch(e => setError(e.response?.data?.message || 'Activité introuvable'))
       .finally(() => setLoading(false));
@@ -134,30 +141,46 @@ const ActivityBookingCheckout: React.FC = () => {
     [slots, selectedDate, selectedTime]
   );
 
-  const unitPrice = activity
-    ? (activity.pricingModel === 'per_group' ? activity.basePricePerGroup || 0 : activity.basePricePerPerson || 0)
-    : 0;
+  const packs = hasPacks(activity);
+  const options = useMemo(() => activityOptions(activity), [activity]);
+  const currentOption = useMemo(
+    () => resolveOption(activity, selectedOptionId),
+    [activity, selectedOptionId]
+  );
+  const addonCatalog = currentOption?.addons || activity?.addons || [];
+  const selectedAddons = useMemo(
+    () => addonCatalog.filter(a => a.required || selectedAddonNames.includes(a.name)),
+    [addonCatalog, selectedAddonNames]
+  );
 
-  const totalPrice = useMemo(() => {
-    if (!activity) return 0;
-    if (activity.pricingModel === 'per_group') return activity.basePricePerGroup || 0;
-    return participants * (activity.basePricePerPerson || 0);
-  }, [activity, participants]);
+  const unitPrice = useMemo(
+    () => unitPriceFor(activity, { optionId: selectedOptionId, seats: participants, slotDate: selectedDate }),
+    [activity, selectedOptionId, participants, selectedDate]
+  );
+
+  const totalPrice = useMemo(
+    () => priceFor(activity, { optionId: selectedOptionId, adults: participants, selectedAddons, slotDate: selectedDate }),
+    [activity, selectedOptionId, participants, selectedAddons, selectedDate]
+  );
+
+  const compareAt = useMemo(() => compareAtFor(activity, totalPrice), [activity, totalPrice]);
+  const seasonNote = useMemo(() => seasonalLabel(activity, selectedDate), [activity, selectedDate]);
+
+  const toggleAddon = (name: string) =>
+    setSelectedAddonNames(prev => prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name]);
 
   const groupOk = activity
     ? participants >= (activity.groupSizeMin || 1) && participants <= (activity.groupSizeMax || 99)
     : false;
 
-  const slotHasCapacity = selectedSlot
-    ? (selectedSlot.capacity - selectedSlot.participantsBooked) >= participants
-    : false;
+  // Capacity disabled (2026-06-13) — no per-slot seat limit for launch
+  // (see specs/modules/activities/availability-capacity.md).
 
   const canSubmit =
     !!activity &&
     !!selectedSlot &&
     participants > 0 &&
     groupOk &&
-    slotHasCapacity &&
     fullName.trim() !== '' &&
     email.trim() !== '' &&
     (!activity.waiverRequired || waiverAccepted) &&
@@ -179,9 +202,10 @@ const ActivityBookingCheckout: React.FC = () => {
 
       const { data } = await axiosAuth.post('/api/client/activity-reservations', {
         activitySlotId: selectedSlot._id,
+        selectedOptionId,
         participantCount: { adults: participants, children: 0 },
         participants: participantsArr,
-        selectedAddons: [],
+        selectedAddons: selectedAddons.map(a => ({ name: a.name })),
         waiverAccepted,
         firstName,
         lastName,
@@ -311,11 +335,6 @@ const ActivityBookingCheckout: React.FC = () => {
                     {`Groupe de ${activity.groupSizeMin}–${activity.groupSizeMax} participants requis.`}
                   </p>
                 )}
-                {!!selectedSlot && !slotHasCapacity && (
-                  <p className="activity-checkout__field-error">
-                    {tb.notEnoughSeats || "Ce créneau n'a pas assez de places."}
-                  </p>
-                )}
                 {!selectedSlot && selectedTime && slots.length > 0 && (
                   <p className="activity-checkout__field-warn">
                     {isEn
@@ -324,6 +343,69 @@ const ActivityBookingCheckout: React.FC = () => {
                   </p>
                 )}
               </div>
+
+              {/* Card 1b — Pack / option + add-ons */}
+              {(packs || addonCatalog.length > 0) && (
+                <div className="activity-checkout__card">
+                  <h2 className="activity-checkout__card-title">
+                    <i className="fas fa-layer-group activity-checkout__card-icon" />
+                    {isEn ? 'Option & extras' : 'Formule & options'}
+                  </h2>
+
+                  {packs && (
+                    <div className="activity-checkout__options">
+                      {options.map(o => {
+                        const active = String(o._id) === String(selectedOptionId);
+                        const u = unitPriceFor(activity, { optionId: o._id, seats: participants, slotDate: selectedDate });
+                        return (
+                          <button
+                            type="button"
+                            key={o._id}
+                            className={`activity-checkout__option${active ? ' activity-checkout__option--active' : ''}`}
+                            onClick={() => { setSelectedOptionId(o._id); setSelectedAddonNames([]); }}
+                          >
+                            <span className="activity-checkout__option-radio" aria-hidden="true" />
+                            <span className="activity-checkout__option-main">
+                              <span className="activity-checkout__option-name">{o.name}</span>
+                              {o.description && (
+                                <span className="activity-checkout__option-desc">{o.description}</span>
+                              )}
+                            </span>
+                            <span className="activity-checkout__option-price">
+                              {fmtPrice(u)}<small>/{isEn ? 'pers' : 'pers'}</small>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {addonCatalog.length > 0 && (
+                    <div className="activity-checkout__addons">
+                      {addonCatalog.map(a => {
+                        const checked = a.required || selectedAddonNames.includes(a.name);
+                        return (
+                          <label key={a.name} className={`activity-checkout__addon${a.required ? ' activity-checkout__addon--required' : ''}`}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={a.required}
+                              onChange={() => toggleAddon(a.name)}
+                            />
+                            <span className="activity-checkout__addon-main">
+                              <span className="activity-checkout__addon-name">
+                                {a.name}{a.required && <em> · {isEn ? 'included' : 'inclus'}</em>}
+                              </span>
+                              {a.description && <span className="activity-checkout__addon-desc">{a.description}</span>}
+                            </span>
+                            <span className="activity-checkout__addon-price">+{fmtPrice(a.price)}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Card 2 — Contact info */}
               <div className="activity-checkout__card">
@@ -525,19 +607,44 @@ const ActivityBookingCheckout: React.FC = () => {
 
               <div className="activity-checkout__summary-divider" />
 
-              {activity.pricingModel === 'per_person' && (
+              {currentOption && (
+                <div className="activity-checkout__summary-row">
+                  <span className="activity-checkout__summary-row-label">
+                    <i className="fas fa-layer-group" /> {isEn ? 'Option' : 'Formule'}
+                  </span>
+                  <span className="activity-checkout__summary-row-value">{currentOption.name}</span>
+                </div>
+              )}
+
+              {(packs || activity.pricingModel === 'per_person') && (
                 <div className="activity-checkout__summary-row">
                   <span className="activity-checkout__summary-row-label">
                     {fmtPrice(unitPrice)} × {participants}
                   </span>
-                  <span className="activity-checkout__summary-row-value">{fmtPrice(totalPrice)}</span>
+                  <span className="activity-checkout__summary-row-value">{fmtPrice(unitPrice * participants)}</span>
                 </div>
               )}
 
+              {selectedAddons.map(a => (
+                <div className="activity-checkout__summary-row" key={a.name}>
+                  <span className="activity-checkout__summary-row-label">+ {a.name}</span>
+                  <span className="activity-checkout__summary-row-value">{fmtPrice(a.price)}</span>
+                </div>
+              ))}
+
               <div className="activity-checkout__summary-total">
                 <span>Total</span>
-                <span>{fmtPrice(totalPrice)}</span>
+                <span className="activity-checkout__total-prices">
+                  {compareAt && <span className="activity-checkout__old-price">{fmtPrice(compareAt)}</span>}
+                  {fmtPrice(totalPrice)}
+                </span>
               </div>
+
+              {seasonNote && (
+                <p className="activity-checkout__season-note">
+                  <i className="far fa-calendar-check" /> {seasonNote}
+                </p>
+              )}
 
               <p className="activity-checkout__summary-cancel">
                 <i className="far fa-check-circle" />

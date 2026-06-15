@@ -4,6 +4,7 @@ import { all_routes } from '../router/all_routes';
 import { Activity } from './types';
 import { resolveActivityImg } from './activityImgUtils';
 import { useCurrency } from '../../core/context/CurrencyContext';
+import { compareAtFor, discountBadge, fromPrice, hasPacks } from './activityPricing';
 
 interface Props {
   activity: Activity;
@@ -15,11 +16,11 @@ interface Props {
 const ActivityCard: React.FC<Props> = ({ activity, size = 'default', isWishlisted = false, onWishlistClick }) => {
   const { fmtPrice } = useCurrency();
   const cover = resolveActivityImg(activity.images?.find(i => i.order === 0)?.url || activity.images?.[0]?.url);
-  const price =
-    activity.pricingModel === 'per_group'
-      ? activity.basePricePerGroup || 0
-      : activity.basePricePerPerson || 0;
-  const priceUnit = activity.pricingModel === 'per_group' ? 'groupe' : 'pers.';
+  // Pack-aware "from" price (cheapest per-person across packs); legacy flat fallback.
+  const price = fromPrice(activity);
+  const priceUnit = (!hasPacks(activity) && activity.pricingModel === 'per_group') ? 'groupe' : 'pers.';
+  const oldPrice = compareAtFor(activity, price);
+  const badge = discountBadge(activity);
   const rating = activity.ratingStats?.avg || 0;
   const ratingCount = activity.ratingStats?.total || 0;
 
@@ -49,7 +50,12 @@ const ActivityCard: React.FC<Props> = ({ activity, size = 'default', isWishliste
           <p className="act-card__city">{activity.city}{activity.region ? `, ${activity.region}` : ''}</p>
           <h3 className="act-card__title">{activity.title}</h3>
           <p className="act-card__meta-row">
-            <span>À partir de {fmtPrice(price)} / {priceUnit}</span>
+            <span>
+              À partir de{' '}
+              {oldPrice && <span className="act-card__old-price">{fmtPrice(oldPrice)}</span>}
+              {fmtPrice(price)} / {priceUnit}
+              {badge && <span className="act-card__disc-badge">{badge}</span>}
+            </span>
             {ratingCount > 0 && (
               <span className="act-card__rating"> · ★ {rating.toFixed(2)}</span>
             )}

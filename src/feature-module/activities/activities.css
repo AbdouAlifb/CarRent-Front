@@ -1780,3 +1780,235 @@
   text-decoration: underline;
 }
 
+
+/* ── Packs / options + add-ons (packs-options use case) ─────────────────────── */
+.activity-detail__field-label,
+.activity-checkout__field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.activity-detail__options,
+.activity-checkout__options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.activity-detail__option,
+.activity-checkout__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.activity-detail__option:hover,
+.activity-checkout__option:hover { border-color: #cbd5e1; }
+.activity-detail__option--active,
+.activity-checkout__option--active {
+  border-color: #0f766e;
+  background: #f0fdfa;
+  box-shadow: 0 0 0 1px #0f766e;
+}
+
+.activity-detail__option-radio,
+.activity-checkout__option-radio {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  position: relative;
+}
+.activity-detail__option--active .activity-detail__option-radio,
+.activity-checkout__option--active .activity-checkout__option-radio {
+  border-color: #0f766e;
+}
+.activity-detail__option--active .activity-detail__option-radio::after,
+.activity-checkout__option--active .activity-checkout__option-radio::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: #0f766e;
+}
+
+.activity-detail__option-main,
+.activity-checkout__option-main { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.activity-detail__option-name,
+.activity-checkout__option-name { font-size: 14px; font-weight: 600; color: #0f172a; }
+.activity-detail__option-desc,
+.activity-checkout__option-desc { font-size: 12px; color: #64748b; line-height: 1.4; }
+.activity-detail__option-price,
+.activity-checkout__option-price { font-size: 14px; font-weight: 700; color: #0f766e; white-space: nowrap; }
+.activity-detail__option-price small,
+.activity-checkout__option-price small { font-size: 11px; font-weight: 500; color: #94a3b8; }
+
+.activity-checkout__addons { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.activity-checkout__addon {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.activity-checkout__addon--required { background: #f8fafc; cursor: default; }
+.activity-checkout__addon input { margin-top: 3px; flex-shrink: 0; }
+.activity-checkout__addon-main { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.activity-checkout__addon-name { font-size: 13px; font-weight: 600; color: #0f172a; }
+.activity-checkout__addon-name em { font-style: normal; font-weight: 500; color: #16a34a; }
+.activity-checkout__addon-desc { font-size: 12px; color: #64748b; }
+.activity-checkout__addon-price { font-size: 13px; font-weight: 600; color: #475569; white-space: nowrap; }
+
+/* ── Seasonal pricing + discount (seasonal-and-discount-pricing use case) ───── */
+.activity-detail__old-price,
+.activity-checkout__old-price,
+.act-card__old-price {
+  text-decoration: line-through;
+  color: #94a3b8;
+  font-weight: 500;
+  margin-right: 6px;
+}
+.activity-detail__total-prices,
+.activity-checkout__total-prices { display: inline-flex; align-items: baseline; gap: 6px; }
+
+.activity-detail__disc-badge,
+.act-card__disc-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.activity-detail__season-note,
+.activity-checkout__season-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f766e;
+}
+
+/* ── Packs in the page core (GYG-style cards under Horaires) ────────────────── */
+.activity-detail__packs-locked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 14px;
+}
+.activity-detail__packs-locked i { color: #0f766e; }
+
+.activity-detail__pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.activity-detail__pack-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 8px;
+  min-height: 150px;
+  padding: 16px 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.activity-detail__pack-card:hover { border-color: #cbd5e1; }
+.activity-detail__pack-card--active {
+  border-color: #0f766e;
+  background: #f0fdfa;
+  box-shadow: 0 0 0 1px #0f766e;
+}
+
+.activity-detail__pack-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.activity-detail__pack-name { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+.activity-detail__pack-radio {
+  flex-shrink: 0;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  position: relative;
+}
+.activity-detail__pack-card--active .activity-detail__pack-radio { border-color: #0f766e; }
+.activity-detail__pack-card--active .activity-detail__pack-radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #0f766e;
+}
+
+.activity-detail__pack-desc {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.activity-detail__pack-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #f1f5f9;
+}
+.activity-detail__pack-price { display: inline-flex; align-items: baseline; gap: 5px; }
+.activity-detail__pack-price strong { font-size: 18px; font-weight: 800; color: #0f766e; }
+.activity-detail__pack-price small { font-size: 11px; color: #94a3b8; }
+.activity-detail__pack-cta { font-size: 13px; font-weight: 700; color: #0f766e; white-space: nowrap; }
+
+/* Selected-pack chip in the booking card */
+.activity-detail__selected-pack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 14px;
+  padding: 8px 12px;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  background: #f0fdf4;
+}
+.activity-detail__selected-pack-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #16a34a; }
+.activity-detail__selected-pack-name { font-size: 14px; font-weight: 600; color: #0f172a; }
