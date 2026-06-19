@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import axiosAuth from '../../core/services/axiosInstance';
@@ -8,11 +8,12 @@ import { all_routes } from '../router/all_routes';
 import { useLanguage } from '../../core/context/LanguageContext';
 import { useAuth } from '../../core/context/AuthContext';
 import { Activity, ActivitySlot } from './types';
-import { activityOptions, compareAtFor, defaultOption, hasPacks, priceFor, resolveOption, seasonalLabel, unitPriceFor } from './activityPricing';
+import { activityOptions, compareAtFor, defaultOption, hasPacks, participantBounds, priceFor, resolveOption, seasonalLabel, unitPriceFor } from './activityPricing';
 import Select from 'react-select';
 import { phoneCountries, detectDialCode } from '../../core/data/phoneCountries';
 import { useCurrency } from '../../core/context/CurrencyContext';
 import PaymentModal from '../booking/PaymentModal';
+import ActivityAuthModal from './ActivityAuthModal';
 import './activities.css';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -22,17 +23,27 @@ const ActivityBookingCheckout: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { client } = useAuth();
+  const { client, isAuthenticated } = useAuth();
   const { translations, selectedLanguage } = useLanguage();
   const t = translations?.activities || {};
   const tb = t.booking || {};
   const isEn = selectedLanguage === 'en';
 
-  const preState = (location.state || {}) as {
+  const stateIn = (location.state || {}) as {
     selectedDate?: string;
     selectedTime?: string;
     participants?: number;
     selectedOptionId?: string | null;
+  };
+  // Carry the detail-page selection via router state OR the URL query
+  // (?date&time&pax&opt) so reloads / direct links / any lost router state
+  // still pre-fill the checkout instead of forcing the user to re-pick.
+  const search = new URLSearchParams(location.search);
+  const preState = {
+    selectedDate: stateIn.selectedDate || search.get('date') || undefined,
+    selectedTime: stateIn.selectedTime || search.get('time') || undefined,
+    participants: stateIn.participants ?? (search.get('pax') ? Number(search.get('pax')) : undefined),
+    selectedOptionId: stateIn.selectedOptionId || search.get('opt') || null,
   };
 
   const [activity, setActivity]   = useState<Activity | null>(null);
@@ -40,6 +51,8 @@ const ActivityBookingCheckout: React.FC = () => {
   const [loading, setLoading]     = useState(true);
   const [error, setError]         = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const pendingActionRef = useRef<(() => void) | null>(null);
 
   const [selectedDate, setSelectedDate]   = useState(preState.selectedDate || todayISO());
   const [selectedTime, setSelectedTime]   = useState(preState.selectedTime || '');
@@ -166,6 +179,18 @@ const ActivityBookingCheckout: React.FC = () => {
   const compareAt = useMemo(() => compareAtFor(activity, totalPrice), [activity, totalPrice]);
   const seasonNote = useMemo(() => seasonalLabel(activity, selectedDate), [activity, selectedDate]);
 
+  // Allowed participant range for the selected pack (private/fixed packs lock the counter).
+  const bounds = useMemo(() => participantBounds(activity, selectedOptionId), [activity, selectedOptionId]);
+  useEffect(() => {
+    setParticipants(p => Math.min(bounds.max, Math.max(bounds.min, p)));
+  }, [bounds.min, bounds.max]);
+
+  const fixedHint = bounds.fixed
+    ? (t.fixedGroupHint || (isEn
+        ? 'This option is set for {count} guest(s) — fixed group size.'
+        : 'Formule prévue pour {count} personne(s) — nombre fixe.')).replace('{count}', String(bounds.min))
+    : '';
+
   const toggleAddon = (name: string) =>
     setSelectedAddonNames(prev => prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name]);
 
@@ -186,9 +211,28 @@ const ActivityBookingCheckout: React.FC = () => {
     (!activity.waiverRequired || waiverAccepted) &&
     !submitting;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmit || !activity || !selectedSlot) return;
+    // A reservation requires an account — gate behind the in-page auth modal
+    // (no guest), then resume the booking once logged in.
+    if (!isAuthenticated) {
+      pendingActionRef.current = () => { createReservation(); };
+      setAuthOpen(true);
+      return;
+    }
+    createReservation();
+  };
+
+  const onAuthSuccess = () => {
+    setAuthOpen(false);
+    const fn = pendingActionRef.current;
+    pendingActionRef.current = null;
+    fn?.();
+  };
+
+  const createReservation = async () => {
+    if (!activity || !selectedSlot) return;
     setSubmitting(true);
     try {
       const nameParts  = fullName.trim().split(' ');
@@ -315,19 +359,23 @@ const ActivityBookingCheckout: React.FC = () => {
 
                 <div className="activity-checkout__field" style={{ marginTop: 12 }}>
                   <label>{t.participantCount || 'Nombre de Participants'}</label>
-                  <div className="activity-checkout__counter">
+                  <div
+                    className={`activity-checkout__counter${bounds.fixed ? ' activity-checkout__counter--locked' : ''}`}
+                    title={fixedHint || undefined}
+                  >
                     <button
                       type="button"
-                      onClick={() => setParticipants(p => Math.max(activity.groupSizeMin || 1, p - 1))}
-                      disabled={participants <= (activity.groupSizeMin || 1)}
+                      onClick={() => setParticipants(p => Math.max(bounds.min, p - 1))}
+                      disabled={bounds.fixed || participants <= bounds.min}
                     >−</button>
                     <span className="activity-checkout__counter-value">{participants}</span>
                     <button
                       type="button"
-                      onClick={() => setParticipants(p => Math.min(activity.groupSizeMax || 99, p + 1))}
-                      disabled={participants >= (activity.groupSizeMax || 99)}
+                      onClick={() => setParticipants(p => Math.min(bounds.max, p + 1))}
+                      disabled={bounds.fixed || participants >= bounds.max}
                     >+</button>
                   </div>
+                  {fixedHint && <p className="activity-checkout__counter-hint">{fixedHint}</p>}
                 </div>
 
                 {!groupOk && participants > 0 && (
@@ -654,6 +702,12 @@ const ActivityBookingCheckout: React.FC = () => {
           </div>
         </form>
       </div>
+
+      <ActivityAuthModal
+        show={authOpen}
+        onHide={() => { setAuthOpen(false); pendingActionRef.current = null; }}
+        onSuccess={onAuthSuccess}
+      />
 
       {/* Online payment popup (Stripe) — full total paid now */}
       <PaymentModal

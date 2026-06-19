@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import axiosInstance from '../../core/services/axiosInstance';
@@ -9,7 +9,8 @@ import { useCurrency } from '../../core/context/CurrencyContext';
 import { all_routes } from '../router/all_routes';
 import { useLanguage } from '../../core/context/LanguageContext';
 import { Activity } from './types';
-import { activityOptions, compareAtFor, defaultOption, discountBadge, hasPacks, priceFor, resolveOption, seasonalLabel, unitPriceFor } from './activityPricing';
+import { activityOptions, compareAtFor, defaultOption, discountBadge, hasPacks, participantBounds, priceFor, resolveOption, seasonalLabel, unitPriceFor } from './activityPricing';
+import ActivityAuthModal from './ActivityAuthModal';
 import ActivityCrossSell from './ActivityCrossSell';
 import VehicleCrossSellRow from './VehicleCrossSellRow';
 import { ActivityDetailSEO } from './ActivitySEO';
@@ -54,6 +55,8 @@ const ActivityDetails: React.FC = () => {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [dateChosen, setDateChosen] = useState(false); // packs revealed once a date is picked
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const pendingActionRef = useRef<(() => void) | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIdx,  setLightboxIdx]  = useState(0);
 
@@ -76,8 +79,7 @@ const ActivityDetails: React.FC = () => {
       .catch(() => { /* ignore — wishlist is non-critical */ });
   }, [isAuthenticated, id]);
 
-  const handleWishlistToggle = async () => {
-    if (!isAuthenticated) { navigate('/authentication/login'); return; }
+  const doWishlistToggle = async () => {
     try {
       if (isWishlisted) {
         await axiosInstance.delete(`/api/activity-wishlist/${id}`);
@@ -87,6 +89,38 @@ const ActivityDetails: React.FC = () => {
         setIsWishlisted(true);
       }
     } catch { /* ignore — optimistic update, UI already reflects intent */ }
+  };
+
+  // Gate an action behind an account: open the in-page auth modal (no guest),
+  // resume the action once authenticated.
+  const requireAuth = (action: () => void) => {
+    if (isAuthenticated) { action(); return; }
+    pendingActionRef.current = action;
+    setAuthOpen(true);
+  };
+
+  const onAuthSuccess = () => {
+    setAuthOpen(false);
+    const fn = pendingActionRef.current;
+    pendingActionRef.current = null;
+    fn?.();
+  };
+
+  const handleWishlistToggle = () => requireAuth(doWishlistToggle);
+
+  const goToCheckout = () => {
+    if (!activity) return;
+    // Pass the selection via BOTH router state and the URL query, so it
+    // survives a reload / direct link / any lost router state on checkout.
+    const qs = new URLSearchParams({
+      date: selectedDate,
+      time: selectedTime,
+      pax: String(participants),
+      ...(selectedOptionId ? { opt: String(selectedOptionId) } : {}),
+    }).toString();
+    navigate(`${all_routes.activitiesCheckout}/${activity._id}?${qs}`, {
+      state: { selectedDate, selectedTime, participants, selectedOptionId },
+    });
   };
 
   const availableTimes = useMemo(() => {
@@ -123,6 +157,20 @@ const ActivityDetails: React.FC = () => {
   const seasonNote = useMemo(() => seasonalLabel(activity, selectedDate), [activity, selectedDate]);
   const discBadge = useMemo(() => discountBadge(activity), [activity]);
   const currentOption = useMemo(() => resolveOption(activity, selectedOptionId), [activity, selectedOptionId]);
+  const defaultPackId = useMemo(() => defaultOption(activity)?._id, [activity]); // tagged "most popular"
+
+  // Allowed participant range for the selected pack (private/fixed packs lock the counter).
+  const bounds = useMemo(() => participantBounds(activity, selectedOptionId), [activity, selectedOptionId]);
+  // Keep the headcount inside the selected pack's range so a tier always matches.
+  useEffect(() => {
+    setParticipants(p => Math.min(bounds.max, Math.max(bounds.min, p)));
+  }, [bounds.min, bounds.max]);
+
+  const fixedHint = bounds.fixed
+    ? (t.fixedGroupHint || (isEn
+        ? 'This option is set for {count} guest(s) — fixed group size.'
+        : 'Formule prévue pour {count} personne(s) — nombre fixe.')).replace('{count}', String(bounds.min))
+    : '';
 
   const groupOk = activity
     ? participants >= (activity.groupSizeMin || 1) && participants <= (activity.groupSizeMax || 99)
@@ -326,7 +374,22 @@ const ActivityDetails: React.FC = () => {
                   {/* Packs / formules — shown in the page core, revealed once a date is picked */}
                   {packs && (
                     <div className="activity-detail__section activity-detail__packs">
-                      <h2>{isEn ? 'Choose an option' : 'Choisir une formule'}</h2>
+                      <div className="activity-detail__packs-head">
+                        <h2>{t.chooseOption || (isEn ? 'Choose an option' : 'Choisir une formule')}</h2>
+                        {dateChosen && (
+                          <span className="activity-detail__packs-count">
+                            {options.length}{' '}
+                            {options.length > 1
+                              ? (t.packsAvailable || (isEn ? 'available' : 'disponibles'))
+                              : (t.packsAvailableOne || (isEn ? 'available' : 'disponible'))}
+                          </span>
+                        )}
+                      </div>
+                      <p className="activity-detail__packs-sub">
+                        {t.packsSubtitle || (isEn
+                          ? 'Select the offer that suits you best.'
+                          : "Sélectionnez l'offre qui vous convient le mieux.")}
+                      </p>
                       {!dateChosen ? (
                         <div className="activity-detail__packs-locked">
                           <i className="far fa-calendar" />
@@ -337,34 +400,52 @@ const ActivityDetails: React.FC = () => {
                           </span>
                         </div>
                       ) : (
-                        <div className="activity-detail__pack-grid">
+                        <div className="activity-detail__pack-list">
                           {options.map(o => {
                             const active = String(o._id) === String(selectedOptionId);
+                            const popular = String(o._id) === String(defaultPackId);
                             const u = unitPriceFor(activity, { optionId: o._id, seats: participants, slotDate: selectedDate });
                             const oldU = compareAtFor(activity, u);
                             return (
                               <button
                                 type="button"
                                 key={o._id}
-                                className={`activity-detail__pack-card${active ? ' activity-detail__pack-card--active' : ''}`}
+                                className={`activity-detail__pack-row${active ? ' activity-detail__pack-row--active' : ''}`}
                                 onClick={() => setSelectedOptionId(o._id)}
                                 aria-pressed={active}
                               >
-                                <div className="activity-detail__pack-top">
-                                  <span className="activity-detail__pack-name">{o.name}</span>
+                                <div className="activity-detail__pack-row-head">
+                                  {popular
+                                    ? <span className="activity-detail__pack-badge">{t.mostPopular || (isEn ? 'Most popular' : 'Le plus populaire')}</span>
+                                    : <span />}
                                   <span className="activity-detail__pack-radio" aria-hidden="true" />
                                 </div>
+
+                                <h3 className="activity-detail__pack-title">{o.name}</h3>
                                 {o.description && (
                                   <p className="activity-detail__pack-desc">{o.description}</p>
                                 )}
+
+                                <div className="activity-detail__pack-divider" />
+
                                 <div className="activity-detail__pack-foot">
-                                  <span className="activity-detail__pack-price">
-                                    {oldU && <span className="activity-detail__old-price">{fmtPrice(oldU)}</span>}
-                                    <strong>{fmtPrice(u)}</strong>
-                                    <small>/{isEn ? 'pers' : 'pers'}</small>
-                                  </span>
-                                  <span className="activity-detail__pack-cta">
-                                    {active ? (isEn ? 'Selected' : 'Sélectionné') : (isEn ? 'Select' : 'Choisir')}
+                                  <div className="activity-detail__pack-pricing">
+                                    {(oldU || discBadge) && (
+                                      <div className="activity-detail__pack-compare">
+                                        {oldU && <span className="activity-detail__old-price">{fmtPrice(oldU)}</span>}
+                                        {discBadge && <span className="activity-detail__disc-badge">{discBadge}</span>}
+                                      </div>
+                                    )}
+                                    <div className="activity-detail__pack-price-now">
+                                      <strong>{fmtPrice(u)}</strong>
+                                      <small>/ {isEn ? 'pers' : 'pers'}</small>
+                                    </div>
+                                  </div>
+                                  <span className={`activity-detail__pack-cta${active ? ' activity-detail__pack-cta--active' : ''}`}>
+                                    {active
+                                      ? (t.optSelected || (isEn ? 'Selected' : 'Sélectionné'))
+                                      : (t.optChoose || (isEn ? 'Choose' : 'Choisir'))}
+                                    <i className="fas fa-arrow-right" />
                                   </span>
                                 </div>
                               </button>
@@ -510,19 +591,23 @@ const ActivityDetails: React.FC = () => {
 
             <div className="activity-detail__field">
               <label>{t.participantCount || 'Nombre de Participants'}</label>
-              <div className="activity-detail__counter">
+              <div
+                className={`activity-detail__counter${bounds.fixed ? ' activity-detail__counter--locked' : ''}`}
+                title={fixedHint || undefined}
+              >
                 <button
                   type="button"
-                  onClick={() => setParticipants(p => Math.max(activity.groupSizeMin || 1, p - 1))}
-                  disabled={participants <= (activity.groupSizeMin || 1)}
+                  onClick={() => setParticipants(p => Math.max(bounds.min, p - 1))}
+                  disabled={bounds.fixed || participants <= bounds.min}
                 >−</button>
                 <span className="activity-detail__counter-value">{participants}</span>
                 <button
                   type="button"
-                  onClick={() => setParticipants(p => Math.min(activity.groupSizeMax || 99, p + 1))}
-                  disabled={participants >= (activity.groupSizeMax || 99)}
+                  onClick={() => setParticipants(p => Math.min(bounds.max, p + 1))}
+                  disabled={bounds.fixed || participants >= bounds.max}
                 >+</button>
               </div>
+              {fixedHint && <p className="activity-detail__counter-hint">{fixedHint}</p>}
             </div>
 
             {(packs || activity.pricingModel === 'per_person') && (
@@ -550,9 +635,7 @@ const ActivityDetails: React.FC = () => {
               type="button"
               className="activity-detail__reserve-btn"
               disabled={!groupOk || (packs && !dateChosen)}
-              onClick={() => navigate(`${all_routes.activitiesCheckout}/${activity._id}`, {
-                state: { selectedDate, selectedTime, participants, selectedOptionId }
-              })}
+              onClick={() => requireAuth(goToCheckout)}
             >
               {packs && !dateChosen
                 ? (isEn ? 'Select a date' : 'Sélectionnez une date')
@@ -573,6 +656,12 @@ const ActivityDetails: React.FC = () => {
           </div>
         )}
       </div>
+
+      <ActivityAuthModal
+        show={authOpen}
+        onHide={() => { setAuthOpen(false); pendingActionRef.current = null; }}
+        onSuccess={onAuthSuccess}
+      />
 
       <ActivityCrossSell
         city={activity.city}

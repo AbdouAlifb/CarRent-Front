@@ -9,6 +9,8 @@ type Props = {
   onSuccess: () => void;
   /** Fermer le modal sans friction (mode invité) */
   onDismiss?: () => void;
+  /** Afficher le bouton « Continuer en invité ». false = compte obligatoire (activités). */
+  allowGuest?: boolean;
 };
 
 // Règle simple: ≥8 caractères et ≥1 lettre
@@ -40,7 +42,7 @@ const humanizeError = (err: any): string => {
   return msg || "Une erreur est survenue. Veuillez réessayer.";
 };
 
-const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
+const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss, allowGuest = true }) => {
   const { translations } = useLanguage();
   const { login, register, loginWithGoogle } = useAuth();
 
@@ -381,10 +383,15 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
               <div className="google-wrap">
                 <div className="gwrap">
                   <GoogleLogin
-                    onSuccess={(res) => {
-                      if (res.credential) {
-                        loginWithGoogle(res.credential);
+                    onSuccess={async (res) => {
+                      if (!res.credential) return;
+                      try {
+                        await loginWithGoogle(res.credential);
                         onSuccess();
+                      } catch {
+                        toast.error(
+                          "Échec de la connexion Google. Veuillez réessayer."
+                        );
                       }
                     }}
                     onError={() => {
@@ -423,16 +430,18 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
                 </span>
               </div>
 
-              <div className="foot-row">
-                <button
-                  type="button"
-                  className="guest-btn"
-                  onClick={() => onDismiss?.()}
-                  aria-label="Continuer en invité"
-                >
-                  {translations.SignIn.Guest}
-                </button>
-              </div>
+              {allowGuest && (
+                <div className="foot-row">
+                  <button
+                    type="button"
+                    className="guest-btn"
+                    onClick={() => onDismiss?.()}
+                    aria-label="Continuer en invité"
+                  >
+                    {translations.SignIn.Guest}
+                  </button>
+                </div>
+              )}
             </>
           )}
 
@@ -561,14 +570,16 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
                   </div>
                 )}
                 <div className="foot-row">
-                  <button
-                    type="button"
-                    className="guest-btn"
-                    onClick={() => onDismiss?.()}
-                    aria-label="Continuer en invité"
-                  >
-                    {translations.SignIn.Guest}
-                  </button>
+                  {allowGuest && (
+                    <button
+                      type="button"
+                      className="guest-btn"
+                      onClick={() => onDismiss?.()}
+                      aria-label="Continuer en invité"
+                    >
+                      {translations.SignIn.Guest}
+                    </button>
+                  )}
                   <span
                     className="alink"
                     onClick={() => {

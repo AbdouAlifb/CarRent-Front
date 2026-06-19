@@ -707,6 +707,18 @@
   font-weight: 600;
   color: #0f172a;
 }
+.activity-detail__counter--locked {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  cursor: not-allowed;
+}
+.activity-detail__counter--locked .activity-detail__counter-value { color: #64748b; }
+.activity-detail__counter-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #64748b;
+}
 .activity-detail__price-line {
   display: flex;
   justify-content: space-between;
@@ -985,6 +997,17 @@
   color: #0f172a;
   min-width: 28px;
   text-align: center;
+}
+.activity-checkout__counter--locked {
+  background: #f8fafc;
+  cursor: not-allowed;
+}
+.activity-checkout__counter--locked .activity-checkout__counter-value { color: #64748b; }
+.activity-checkout__counter-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #64748b;
 }
 .activity-checkout__field-error {
   margin: 6px 0 0;
@@ -1911,7 +1934,27 @@
   color: #0f766e;
 }
 
-/* ── Packs in the page core (GYG-style cards under Horaires) ────────────────── */
+/* ── Packs in the page core (GYG-style full-width cards under Horaires) ───────── */
+.activity-detail__packs-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.activity-detail__packs-head h2 { margin: 0; }
+.activity-detail__packs-count {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+.activity-detail__packs-sub {
+  margin: 4px 0 16px;
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
 .activity-detail__packs-locked {
   display: flex;
   align-items: center;
@@ -1925,79 +1968,124 @@
 }
 .activity-detail__packs-locked i { color: #0f766e; }
 
-.activity-detail__pack-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 14px;
+.activity-detail__pack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.activity-detail__pack-card {
+.activity-detail__pack-row {
   display: flex;
   flex-direction: column;
   text-align: left;
-  gap: 8px;
-  min-height: 150px;
-  padding: 16px 18px;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  gap: 12px;
+  width: 100%;
+  padding: 22px 24px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
   background: #fff;
   cursor: pointer;
-  transition: border-color .15s, box-shadow .15s, background .15s;
+  transition: border-color .15s, box-shadow .15s;
 }
-.activity-detail__pack-card:hover { border-color: #cbd5e1; }
-.activity-detail__pack-card--active {
+.activity-detail__pack-row:hover { border-color: #cbd5e1; }
+.activity-detail__pack-row--active {
   border-color: #0f766e;
-  background: #f0fdfa;
-  box-shadow: 0 0 0 1px #0f766e;
+  box-shadow: 0 0 0 1px #0f766e, 0 8px 24px -16px rgba(15, 118, 110, .5);
 }
 
-.activity-detail__pack-top {
+.activity-detail__pack-row-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
+  min-height: 24px;
 }
-.activity-detail__pack-name { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+.activity-detail__pack-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #0f766e;
+  font-size: 13px;
+  font-weight: 700;
+}
 .activity-detail__pack-radio {
   flex-shrink: 0;
-  width: 18px; height: 18px;
+  width: 24px; height: 24px;
   border-radius: 50%;
   border: 2px solid #cbd5e1;
   position: relative;
+  transition: border-color .15s, background .15s;
 }
-.activity-detail__pack-card--active .activity-detail__pack-radio { border-color: #0f766e; }
-.activity-detail__pack-card--active .activity-detail__pack-radio::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
+.activity-detail__pack-row--active .activity-detail__pack-radio {
+  border-color: #0f766e;
   background: #0f766e;
 }
+.activity-detail__pack-row--active .activity-detail__pack-radio::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #fff;
+}
 
+.activity-detail__pack-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+}
 .activity-detail__pack-desc {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   color: #64748b;
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  line-height: 1.55;
+}
+
+.activity-detail__pack-divider {
+  height: 1px;
+  background: #eef2f6;
+  margin: 4px 0;
 }
 
 .activity-detail__pack-foot {
-  margin-top: auto;
-  padding-top: 10px;
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 8px;
-  border-top: 1px solid #f1f5f9;
+  gap: 16px;
+  flex-wrap: wrap;
 }
-.activity-detail__pack-price { display: inline-flex; align-items: baseline; gap: 5px; }
-.activity-detail__pack-price strong { font-size: 18px; font-weight: 800; color: #0f766e; }
-.activity-detail__pack-price small { font-size: 11px; color: #94a3b8; }
-.activity-detail__pack-cta { font-size: 13px; font-weight: 700; color: #0f766e; white-space: nowrap; }
+.activity-detail__pack-pricing { display: flex; flex-direction: column; gap: 4px; }
+.activity-detail__pack-compare { display: inline-flex; align-items: center; gap: 8px; }
+.activity-detail__pack-compare .activity-detail__old-price { margin: 0; font-size: 16px; }
+.activity-detail__pack-compare .activity-detail__disc-badge { margin: 0; }
+.activity-detail__pack-price-now { display: inline-flex; align-items: baseline; gap: 6px; }
+.activity-detail__pack-price-now strong { font-size: 30px; font-weight: 800; color: #0f766e; line-height: 1; }
+.activity-detail__pack-price-now small { font-size: 15px; color: #94a3b8; font-weight: 500; }
+
+.activity-detail__pack-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.activity-detail__pack-cta i { font-size: 13px; }
+.activity-detail__pack-row:hover .activity-detail__pack-cta { background: #e2e8f0; }
+.activity-detail__pack-cta--active,
+.activity-detail__pack-row--active:hover .activity-detail__pack-cta--active {
+  background: #0f766e;
+  color: #fff;
+}
 
 /* Selected-pack chip in the booking card */
 .activity-detail__selected-pack {

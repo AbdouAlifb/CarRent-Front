@@ -45,6 +45,48 @@ export function pickTier(
   );
 }
 
+/**
+ * Allowed participant range for a selection. When the activity has packs, the
+ * chosen pack's tiers define the range (e.g. a private tour with a single
+ * min=max=1 tier ⇒ fixed at 1); otherwise the activity's group-size bounds.
+ * `fixed` ⇒ min === max with no open-ended ("et plus") tier — the counter must
+ * be locked to that value so `pickTier` always resolves (no 0-price fallthrough).
+ */
+export function participantBounds(
+  activity?: Activity | null,
+  optionId?: string | null
+): { min: number; max: number; fixed: boolean } {
+  const actMin = Math.max(1, activity?.groupSizeMin || 1);
+  const actMax = Math.max(actMin, activity?.groupSizeMax || 99);
+  const option = resolveOption(activity, optionId);
+  const tiers = option?.priceTiers || [];
+  if (!option || !tiers.length) return { min: actMin, max: actMax, fixed: false };
+
+  let min = Infinity;
+  let max = 0;
+  let unbounded = false;
+  for (const t of tiers) {
+    if (t.minParticipants < min) min = t.minParticipants;
+    if (t.maxParticipants == null) unbounded = true;
+    else if (t.maxParticipants > max) max = t.maxParticipants;
+  }
+  const lo = Math.max(1, Number.isFinite(min) ? min : actMin);
+  const hi = unbounded ? Math.max(lo, actMax) : Math.max(lo, max);
+  return { min: lo, max: hi, fixed: !unbounded && lo === hi };
+}
+
+/** Short "group size" label for a pack, e.g. "1 pers", "2–4 pers", "4+ pers". */
+export function groupSizeLabel(
+  activity: Activity | null | undefined,
+  optionId: string | null | undefined,
+  unit: string
+): string {
+  const b = participantBounds(activity, optionId);
+  if (b.fixed) return `${b.min} ${unit}`;
+  if (b.max >= (activity?.groupSizeMax || 99)) return `${b.min}+ ${unit}`;
+  return `${b.min}–${b.max} ${unit}`;
+}
+
 function addonsTotal(selected: ActivityAddon[] | undefined, catalog: ActivityAddon[] | undefined): number {
   const cat = catalog || [];
   const seen = new Set<string>();

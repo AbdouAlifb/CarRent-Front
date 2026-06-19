@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import axiosInstance from '../../core/services/axiosInstance';
 import BASE_URL from '../../config';
 import { useAuth } from '../../core/context/AuthContext';
 import ActivityCard from './ActivityCard';
+import ActivityAuthModal from './ActivityAuthModal';
 // import ActivitySearchNav from './ActivitySearchNav'; // [HERO MODE]
 import CityActivityRow from './CityActivityRow';
 import ActivityCategoryStrip from './ActivityCategoryStrip';
@@ -42,6 +43,8 @@ const ActivityGrid: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [localFilters, setLocalFilters] = useState<LocalFilters>({ ...DEFAULT_FILTERS });
   const [activityWishlistIds, setActivityWishlistIds] = useState<string[]>([]);
+  const [authOpen, setAuthOpen] = useState(false);
+  const pendingActionRef = useRef<(() => void) | null>(null);
 
   // Reset local filters when search params change (new search = fresh filters)
   useEffect(() => {
@@ -55,8 +58,7 @@ const ActivityGrid: React.FC = () => {
       .catch(() => { /* ignore — wishlist is non-critical */ });
   }, [isAuthenticated]);
 
-  const handleWishlistClick = async (activityId: string) => {
-    if (!isAuthenticated) { navigate('/authentication/login'); return; }
+  const toggleWishlist = async (activityId: string) => {
     const isIn = activityWishlistIds.includes(activityId);
     try {
       if (isIn) {
@@ -67,6 +69,24 @@ const ActivityGrid: React.FC = () => {
         setActivityWishlistIds(prev => [...prev, activityId]);
       }
     } catch { /* ignore — optimistic update */ }
+  };
+
+  const handleWishlistClick = (activityId: string) => {
+    // Favoriting requires an account — open the in-page auth modal (no guest),
+    // then resume the toggle once logged in.
+    if (!isAuthenticated) {
+      pendingActionRef.current = () => toggleWishlist(activityId);
+      setAuthOpen(true);
+      return;
+    }
+    toggleWishlist(activityId);
+  };
+
+  const onAuthSuccess = () => {
+    setAuthOpen(false);
+    const fn = pendingActionRef.current;
+    pendingActionRef.current = null;
+    fn?.();
   };
 
   // Listen for filter button click dispatched from ActivitySearchNav
@@ -227,6 +247,12 @@ const ActivityGrid: React.FC = () => {
         localFilters={localFilters}
         onApply={handleFilterApply}
         activities={searchResults}
+      />
+
+      <ActivityAuthModal
+        show={authOpen}
+        onHide={() => { setAuthOpen(false); pendingActionRef.current = null; }}
+        onSuccess={onAuthSuccess}
       />
     </>
   );
