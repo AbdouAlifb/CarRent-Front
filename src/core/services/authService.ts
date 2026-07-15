@@ -35,7 +35,13 @@ class AuthServiceClass {
 
       return { token, client };
     } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Error registering');
+      // Preserve the server's status + error code so the UI can show a precise, guiding
+      // message (e.g. EMAIL_EXISTS) instead of a raw string.
+      const e: any = new Error(error?.response?.data?.message || 'Error registering');
+      e.response = error?.response;
+      e.status = error?.response?.status;
+      e.code = error?.response?.data?.code;
+      throw e;
     }
   }
 
@@ -49,7 +55,11 @@ class AuthServiceClass {
 
       return { token, client, message };
     } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Error logging in');
+      const e: any = new Error(error?.response?.data?.message || 'Error logging in');
+      e.response = error?.response;
+      e.status = error?.response?.status;
+      e.code = error?.response?.data?.code;
+      throw e;
     }
   }
 
