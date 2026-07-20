@@ -4,7 +4,7 @@ import { all_routes } from '../router/all_routes';
 import { Activity } from './types';
 import { resolveActivityImg } from './activityImgUtils';
 import { useCurrency } from '../../core/context/CurrencyContext';
-import { compareAtFor, discountBadge, fromPrice, hasPacks } from './activityPricing';
+import { activityOptions, compareAtFor, discountBadge, fromPrice, hasPacks, isGroupPack } from './activityPricing';
 
 interface Props {
   activity: Activity;
@@ -18,7 +18,12 @@ const ActivityCard: React.FC<Props> = ({ activity, size = 'default', isWishliste
   const cover = resolveActivityImg(activity.images?.find(i => i.order === 0)?.url || activity.images?.[0]?.url);
   // Pack-aware "from" price (cheapest per-person across packs); legacy flat fallback.
   const price = fromPrice(activity);
-  const priceUnit = (!hasPacks(activity) && activity.pricingModel === 'per_group') ? 'groupe' : 'pers.';
+  // "/ groupe" when every bookable path is a flat group price (privatisation-only).
+  const opts = activityOptions(activity);
+  const priceUnit =
+    (opts.length > 0 && opts.every(isGroupPack)) ||
+    (!hasPacks(activity) && activity.pricingModel === 'per_group')
+      ? 'groupe' : 'pers.';
   const oldPrice = compareAtFor(activity, price);
   const badge = discountBadge(activity);
   const rating = activity.ratingStats?.avg || 0;

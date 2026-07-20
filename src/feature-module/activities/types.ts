@@ -21,6 +21,10 @@ export interface ActivityOption {
   _id: string;
   name: string;
   description?: string;
+  /** 'per_group' = flat privatisation price (groupPrice, up to maxParticipants). */
+  pricingMode?: 'per_person' | 'per_group';
+  groupPrice?: number;
+  maxParticipants?: number | null;
   priceTiers?: ActivityPriceTier[];
   childPricePerPerson?: number;
   addons?: ActivityAddon[];

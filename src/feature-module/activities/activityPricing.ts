@@ -52,6 +52,29 @@ export function pickTier(
  * `fixed` ⇒ min === max with no open-ended ("et plus") tier — the counter must
  * be locked to that value so `pickTier` always resolves (no 0-price fallthrough).
  */
+/** True when the pack charges one flat price for the whole group (privatisation). */
+export function isGroupPack(option?: ActivityOption | null): boolean {
+  return option?.pricingMode === 'per_group';
+}
+
+/**
+ * Display info for a group-priced pack: the (seasonal-adjusted) flat total and
+ * the number of people included. Null for per-person packs.
+ */
+export function groupPackInfo(
+  activity: Activity | null | undefined,
+  optionId?: string | null,
+  slotDate?: string | null
+): { price: number; maxIncluded: number | null } | null {
+  const option = resolveOption(activity, optionId);
+  if (!option || !isGroupPack(option)) return null;
+  const base = Number(option.groupPrice || 0);
+  return {
+    price: applySeasonal(base, resolveSeasonalRate(activity, slotDate)),
+    maxIncluded: option.maxParticipants == null ? null : Number(option.maxParticipants),
+  };
+}
+
 export function participantBounds(
   activity?: Activity | null,
   optionId?: string | null
@@ -59,6 +82,11 @@ export function participantBounds(
   const actMin = Math.max(1, activity?.groupSizeMin || 1);
   const actMax = Math.max(actMin, activity?.groupSizeMax || 99);
   const option = resolveOption(activity, optionId);
+  if (option && isGroupPack(option)) {
+    // Flat group price: any headcount from 1 up to the included maximum.
+    const max = Number(option.maxParticipants) || actMax;
+    return { min: 1, max: Math.max(1, max), fixed: max === 1 };
+  }
   const tiers = option?.priceTiers || [];
   if (!option || !tiers.length) return { min: actMin, max: actMax, fixed: false };
 
@@ -138,7 +166,12 @@ function baseSubtotal(
   const seats = adults + children;
   const option = resolveOption(activity, opts.optionId);
   let base: number;
-  if (option) {
+  if (option && isGroupPack(option)) {
+    // Flat privatisation price — constant for 1..maxParticipants people.
+    const included = Number(option.maxParticipants) || null;
+    if (seats < 1 || (included && seats > included)) return null;
+    base = Number(option.groupPrice || 0);
+  } else if (option) {
     const tier = pickTier(option.priceTiers, seats);
     if (!tier) return null;
     const childPP = option.childPricePerPerson || 0;
@@ -214,8 +247,10 @@ export function fromPrice(activity?: Activity | null): number {
   const opts = activityOptions(activity);
   if (opts.length) {
     const prices = opts
-      .map((o) => (pickTier(o.priceTiers, 1) || (o.priceTiers || [])[0])?.pricePerPerson)
-      .filter((p): p is number => typeof p === 'number');
+      .map((o) => isGroupPack(o)
+        ? Number(o.groupPrice || 0) || undefined
+        : (pickTier(o.priceTiers, 1) || (o.priceTiers || [])[0])?.pricePerPerson)
+      .filter((p): p is number => typeof p === 'number' && p > 0);
     return prices.length ? Math.min(...prices) : 0;
   }
   return activity?.pricingModel === 'per_group'

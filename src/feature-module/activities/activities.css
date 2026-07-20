@@ -1188,14 +1188,14 @@
 
 /* Loading */
 .act-succ__loading {
+  min-height: 60vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
 }
 .act-succ__spinner {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border: 3px solid #e2e8f0;
   border-top-color: #0d4f49;
   border-radius: 50%;
@@ -1203,522 +1203,501 @@
 }
 @keyframes act-succ-spin { to { transform: rotate(360deg); } }
 
-/* Not-found */
+/* Not found */
 .act-succ__notfound {
+  min-height: 60vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
+  gap: 14px;
   text-align: center;
-  padding: 40px 24px;
-  gap: 12px;
+  padding: 40px 20px;
 }
 .act-succ__notfound-icon {
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: #f1f5f9;
+  color: #94a3b8;
+  font-size: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
-  color: #94a3b8;
 }
 .act-succ__notfound h2 { margin: 0; font-size: 22px; color: #0f172a; }
 .act-succ__notfound p  { margin: 0; color: #64748b; }
 .act-succ__notfound-btn {
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 22px;
+  margin-top: 6px;
   background: #0d4f49;
   color: #fff;
   border-radius: 10px;
+  padding: 11px 22px;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  margin-top: 8px;
+  transition: opacity 0.15s;
 }
 .act-succ__notfound-btn:hover { opacity: 0.88; color: #fff; }
 
-/* Root */
+/* Page shell */
 .act-succ {
-  background: #f8fafc;
+  background: #f7f8f9;
   min-height: 100vh;
-  padding-bottom: 60px;
+  padding-bottom: 48px;
 }
 
-/* ── 1. Header banner ─────────────────────────────────────────────────── */
-.act-succ__header-wrap {
-  background: #fff;
-  border-bottom: 1px solid #e2e8f0;
-  margin-top: 14px;
+/* ── 1. Confirmation band — horizontal, aligned with the content grid ───── */
+.act-succ__hero {
+  padding: 30px 24px 22px;
 }
-.act-succ__header {
-  max-width: 1100px;
+.act-succ__hero-inner {
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 28px 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 14px 18px;
 }
-.act-succ__header-left {
+.act-succ__hero-main {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
+  min-width: 0;
 }
 .act-succ__check-circle {
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
   border-radius: 50%;
-  background: #f0fdf4;
-  border: 2px solid #bbf7d0;
+  background: #0d4f49;
+  color: #fff;
+  font-size: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  color: #16a34a;
-  flex-shrink: 0;
-  animation: act-succ-pop 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+  animation: act-succ-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 @keyframes act-succ-pop {
-  0%   { transform: scale(0.5); opacity: 0; }
-  100% { transform: scale(1);   opacity: 1; }
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
 }
-.act-succ__confirmed-label {
-  margin: 0 0 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #16a34a;
-}
+.act-succ__hero-text { min-width: 0; }
 .act-succ__headline {
-  margin: 0 0 4px;
-  font-size: 20px;
-  font-weight: 500;
-  color: #0f172a;
-  letter-spacing: -0.2px;
-  line-height: 1.15;
-}
-.act-succ__email-line {
   margin: 0;
-  font-size: 13px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.3px;
+}
+.act-succ__subline {
+  margin: 3px 0 0;
+  font-size: 14px;
   color: #64748b;
+  overflow-wrap: anywhere;
 }
-.act-succ__header-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.act-succ__ref-badge {
-  display: inline-block;
-  padding: 6px 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  font-size: 12px;
+.act-succ__subline strong { color: #334155; font-weight: 600; }
+.act-succ__hero-link {
+  flex: 0 0 auto;
+  font-size: 14px;
   font-weight: 700;
-  color: #475569;
-  letter-spacing: 0.04em;
-  background: #f8fafc;
-}
-.act-succ__pdf-btn {
+  color: #0d4f49;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  color: #64748b;
-  cursor: not-allowed;
-  opacity: 0.6;
+  gap: 8px;
+}
+.act-succ__hero-link i { font-size: 12px; }
+.act-succ__hero-link:hover { color: #0d4f49; text-decoration: underline; }
+
+/* Body wrapper */
+.act-succ__body {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
-/* ── Body ─────────────────────────────────────────────────────────────── */
-.act-succ__body {
-  max-width: 1100px;
-  margin: 28px auto 0;
-  padding: 0 32px;
+/* Layout: details + cross-sell on the left, ticket + help on the right */
+.act-succ__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "details aside"
+    "cross   aside";
+  gap: 20px;
+  align-items: start;
+}
+.act-succ__details { grid-area: details; }
+.act-succ__aside {
+  grid-area: aside;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
+  min-width: 0;
+}
+.act-succ__cross {
+  grid-area: cross;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
 }
 
-/* ── 2. Experience card ───────────────────────────────────────────────── */
-.act-succ__exp-card {
+/* ── 2. Cards ───────────────────────────────────────────────────────────── */
+.act-succ__card {
   background: #fff;
-  border-radius: 16px;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 320px 1fr 240px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  border: 1px solid #e7ebee;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
+.act-succ__card-label {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: #94a3b8;
+}
+.act-succ__card-label--voucher { color: #0d4f49; }
 
-/* Left — image column */
-.act-succ__img-col {
-  position: relative;
-  min-height: 300px;
-  background: #e2e8f0;
+/* Details card — image banner on top, content below */
+.act-succ__details { overflow: hidden; }
+.act-succ__banner {
+  height: 240px;
+  background: #f1f5f9;
 }
-.act-succ__img {
+.act-succ__banner-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
-.act-succ__img--placeholder {
-  background: linear-gradient(160deg, #c8a882 0%, #8b6543 100%);
+.act-succ__banner-img--placeholder {
+  background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
 }
-.act-succ__date-badge {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  background: rgba(255,255,255,0.95);
-  border-radius: 10px;
-  padding: 8px 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-  gap: 2px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-}
-.act-succ__date-wd {
-  font-size: 11px;
-  font-weight: 700;
-  color: #64748b;
-  letter-spacing: 0.08em;
-}
-.act-succ__date-day {
-  font-size: 32px;
+.act-succ__details-body { padding: 22px 26px 26px; }
+.act-succ__exp-title {
+  margin: 0 0 6px;
+  font-size: 21px;
   font-weight: 800;
   color: #0f172a;
-  line-height: 1;
+  line-height: 1.28;
+  letter-spacing: -0.3px;
 }
-.act-succ__date-my {
-  font-size: 11px;
-  font-weight: 600;
-  color: #475569;
-  letter-spacing: 0.04em;
-}
-.act-succ__img-footer {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 32px 16px 16px;
-  background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 100%);
-}
-.act-succ__img-city {
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  color: rgba(255,255,255,0.75);
-  letter-spacing: 0.1em;
-  margin-bottom: 4px;
-}
-.act-succ__img-title {
+.act-succ__exp-city {
   margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  color: #fff;
-  line-height: 1.2;
+  font-size: 14px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
+.act-succ__exp-city i { color: #0d4f49; font-size: 13px; }
 
-/* Middle — details column */
-.act-succ__detail-col {
-  padding: 28px 28px;
-  border-left: 1px solid #f1f5f9;
-  border-right: 1px solid #f1f5f9;
+/* Meta grid */
+.act-succ__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #f1f5f9;
 }
-.act-succ__exp-label {
-  margin: 0 0 18px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+.act-succ__meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.act-succ__meta-item--wide { grid-column: 1 / -1; }
+.act-succ__meta-key {
+  font-size: 12px;
   color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-.act-succ__detail-grid {
+.act-succ__meta-key i { color: #0d4f49; font-size: 12px; }
+.act-succ__meta-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+.act-succ__meta-note { font-weight: 500; color: #94a3b8; font-size: 12px; }
+
+/* ── Voucher ticket (right column) ──────────────────────────────────────── */
+.act-succ__ticket {
+  padding: 20px 22px 20px;
+  position: sticky;
+  top: 96px;
+}
+.act-succ__ticket-qr {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 2px;
+}
+.act-succ__qr-box {
+  width: 184px;
+  height: 184px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #e8ecef;
+  border-radius: 10px;
+}
+.act-succ__qr-svg { width: 100%; height: 100%; display: block; }
+/* Legacy bookings without an issued voucher: envelope hint instead of a QR */
+.act-succ__qr-box--pending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 40px;
+  background: #f8fafc;
+}
+/* Perforation-style separator between QR and codes */
+.act-succ__ticket-ids {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 22px 16px;
-  margin-bottom: 22px;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed #d8dee4;
 }
-.act-succ__detail-item {
+.act-succ__id-block {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
-.act-succ__detail-key {
+.act-succ__id-key {
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
   color: #94a3b8;
+  letter-spacing: 0.3px;
+}
+.act-succ__id-val {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: 0.4px;
+  overflow-wrap: anywhere;
+}
+.act-succ__ticket-note {
+  margin: 14px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #64748b;
+}
+.act-succ__ticket-note i {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #eef2f1;
+  color: #0d4f49;
+  font-size: 11px;
   display: flex;
   align-items: center;
-  gap: 5px;
-}
-.act-succ__detail-val {
-  font-size: 14px;
-  font-weight: 600;
-  color: #0f172a;
-  line-height: 1.35;
+  justify-content: center;
 }
 
-/* À savoir info box */
-.act-succ__info-box {
+/* Ticket actions */
+.act-succ__ticket-actions {
+  margin-top: 18px;
   display: flex;
+  flex-direction: column;
   gap: 10px;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: 10px;
-  padding: 12px 14px;
-  align-items: flex-start;
 }
-.act-succ__info-icon {
-  color: #d97706;
-  font-size: 15px;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.act-succ__info-text {
-  margin: 0;
-  font-size: 13px;
-  color: #78350f;
-  line-height: 1.5;
-}
-
-/* Right — action column */
-.act-succ__action-col {
-  padding: 28px 24px;
-  display: flex;
-  flex-direction: column;
-}
-.act-succ__total-label {
-  margin: 0 0 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #94a3b8;
-}
-.act-succ__total-amount {
-  margin: 0 0 4px;
-  font-size: 30px;
-  font-weight: 900;
-  color: #0f172a;
-  letter-spacing: -0.5px;
-  line-height: 1;
-}
-.act-succ__payment-line {
-  margin: 0 0 22px;
-  font-size: 12px;
-  color: #64748b;
-  padding-bottom: 22px;
-  border-bottom: 1px solid #f1f5f9;
-}
-.act-succ__btns {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
+.act-succ__actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 .act-succ__btn {
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 42px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  border: none;
-  transition: opacity 0.15s, transform 0.1s;
-  width: 100%;
+  gap: 9px;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s, opacity 0.15s;
 }
-.act-succ__btn:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
-.act-succ__btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.act-succ__btn--calendar  { background: #0d4f49; color: #fff; }
-.act-succ__btn--whatsapp  { background: #25D366; color: #fff; }
-.act-succ__btn--outline   { background: #fff; color: #0f172a; border: 1px solid #e2e8f0; }
-.act-succ__cancel-note {
-  margin: 16px 0 0;
-  font-size: 11px;
-  color: #94a3b8;
-  line-height: 1.5;
+.act-succ__btn--primary {
+  background: #0d4f49;
+  border: 1px solid #0d4f49;
+  color: #fff;
 }
-
-/* ── 3. Cross-sell section ────────────────────────────────────────────── */
-.act-succ__crosssell-section {
+.act-succ__btn--primary:hover { opacity: 0.9; color: #fff; transform: translateY(-1px); }
+.act-succ__btn--ghost {
   background: #fff;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
-  padding-bottom: 8px;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
 }
-.act-succ__crosssell-header {
+.act-succ__btn--ghost:hover { border-color: #0d4f49; color: #0d4f49; transform: translateY(-1px); }
+.act-succ__btn i { font-size: 14px; }
+
+/* ── Cross-sell sections (cards in the left column) ─────────────────────── */
+.act-succ__section {
+  padding: 22px 24px 24px;
+}
+.act-succ__section-head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 24px 28px 16px;
+  margin-bottom: 18px;
 }
-.act-succ__crosssell-label {
-  margin: 0 0 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #b45309;
+.act-succ__section-titles {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
 }
-.act-succ__crosssell-title {
+.act-succ__section-icon {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #0d4f49;
+  color: #fff;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.act-succ__section-label {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-size: 12px;
   font-weight: 800;
+  letter-spacing: 0.9px;
   color: #0f172a;
-  letter-spacing: -0.3px;
 }
-.act-succ__crosssell-sub {
+.act-succ__section-sub {
   margin: 0;
   font-size: 13px;
   color: #64748b;
 }
-.act-succ__crosssell-more {
+.act-succ__section-more {
+  flex: 0 0 auto;
   font-size: 13px;
   font-weight: 700;
   color: #0d4f49;
-  white-space: nowrap;
   text-decoration: none;
-  flex-shrink: 0;
+  white-space: nowrap;
+  padding-top: 3px;
 }
-.act-succ__crosssell-more:hover { text-decoration: underline; color: #0d4f49; }
+.act-succ__section-more:hover { color: #0d4f49; text-decoration: underline; }
 
-/* ── 4. Promo banner ──────────────────────────────────────────────────── */
-.act-succ__promo {
-  background: #0d4f49;
-  border-radius: 16px;
-  padding: 22px 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  box-shadow: 0 4px 16px rgba(13,79,73,0.25);
+/* The embedded cross-sell components ship their own headings — the section
+   header above replaces them here. Components themselves are left untouched
+   because they are reused on other pages. */
+.act-succ__section .vcs-header,
+.act-succ__section .activity-crosssell__header { display: none; }
+.act-succ__section .vcs-section,
+.act-succ__section .activity-crosssell { padding: 0; margin: 0; background: transparent; }
+
+/* ── Help — compact card under the ticket ───────────────────────────────── */
+.act-succ__help {
+  padding: 18px 20px;
 }
-.act-succ__promo-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.act-succ__promo-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  color: #fff;
-  flex-shrink: 0;
-}
-.act-succ__promo-text {
-  margin: 0 0 4px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.act-succ__promo-code {
-  display: inline-block;
-  background: rgba(255,255,255,0.18);
-  border: 1px solid rgba(255,255,255,0.35);
-  border-radius: 6px;
-  padding: 2px 10px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #fff;
-}
-.act-succ__promo-valid {
-  margin: 0;
-  font-size: 12px;
-  color: rgba(255,255,255,0.65);
-}
-.act-succ__promo-cta {
-  display: inline-flex;
-  align-items: center;
-  height: 42px;
-  padding: 0 22px;
-  background: #fff;
-  color: #0d4f49;
-  border-radius: 10px;
+.act-succ__help-title {
+  margin: 0 0 12px;
   font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: opacity 0.15s;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 9px;
 }
-.act-succ__promo-cta:hover { opacity: 0.9; color: #0d4f49; }
+.act-succ__help-title i { color: #0d4f49; }
+.act-succ__help-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.act-succ__help-link {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #475569;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: color 0.15s;
+}
+.act-succ__help-link i { color: #0d4f49; font-size: 12px; width: 16px; }
+.act-succ__help-link:hover { color: #0d4f49; }
+.act-succ__help-note {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: #64748b;
+  background: #f7f8f9;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.5;
+}
+.act-succ__help-note i { color: #0d4f49; flex: 0 0 auto; margin-top: 2px; }
 
-/* ── Back navigation guard modal ─────────────────────────────────────── */
+/* ── Back navigation guard modal ────────────────────────────────────────── */
 .act-succ__back-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
+  background: rgba(15, 23, 42, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
-  padding: 16px;
+  z-index: 1200;
+  padding: 20px;
   animation: act-succ-fade-in 0.18s ease;
 }
 @keyframes act-succ-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from { opacity: 0; } to { opacity: 1; }
 }
 .act-succ__back-modal {
   background: #fff;
-  border-radius: 20px;
-  padding: 36px 32px 28px;
-  max-width: 420px;
+  border-radius: 16px;
+  padding: 30px 28px 26px;
+  max-width: 400px;
   width: 100%;
   text-align: center;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
   animation: act-succ-slide-up 0.2s ease;
 }
 @keyframes act-succ-slide-up {
-  from { transform: translateY(20px); opacity: 0; }
+  from { transform: translateY(14px); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }
 }
 .act-succ__back-modal-icon {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 18px;
   border-radius: 50%;
-  background: #f0fdf4;
+  background: #eef2f1;
   color: #0d4f49;
+  font-size: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
-  margin: 0 auto 20px;
 }
 .act-succ__back-modal-title {
   margin: 0 0 10px;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
   color: #0f172a;
 }
 .act-succ__back-modal-body {
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   font-size: 14px;
   color: #64748b;
   line-height: 1.6;
@@ -1730,7 +1709,7 @@
 }
 .act-succ__back-modal-btn {
   border: none;
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 13px 20px;
   font-size: 14px;
   font-weight: 700;
@@ -1742,37 +1721,53 @@
   gap: 8px;
 }
 .act-succ__back-modal-btn:hover { opacity: 0.88; }
-.act-succ__back-modal-btn--home {
-  background: #0d4f49;
-  color: #fff;
-}
-.act-succ__back-modal-btn--stay {
-  background: #f1f5f9;
-  color: #374151;
+.act-succ__back-modal-btn--home { background: #0d4f49; color: #fff; }
+.act-succ__back-modal-btn--stay { background: #f1f5f9; color: #374151; }
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+/* Tablet — single column: ticket right after the details, cross-sell last */
+@media (max-width: 991px) {
+  .act-succ__grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-template-areas:
+      "details"
+      "aside"
+      "cross";
+  }
+  .act-succ__ticket { position: static; }
 }
 
-/* ── Responsive ───────────────────────────────────────────────────────── */
-@media (max-width: 900px) {
-  .act-succ__header { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .act-succ__header-right { width: 100%; justify-content: flex-start; }
-  .act-succ__exp-card { grid-template-columns: 1fr; }
-  .act-succ__img-col { min-height: 220px; }
-  .act-succ__detail-col { border-left: none; border-right: none; border-top: 1px solid #f1f5f9; }
-  .act-succ__action-col { border-top: 1px solid #f1f5f9; }
-  .act-succ__crosssell-header { flex-direction: column; align-items: flex-start; }
-  .act-succ__promo { flex-direction: column; align-items: flex-start; }
-  .act-succ__promo-cta { width: 100%; justify-content: center; }
+/* Small tablet / large phone */
+@media (max-width: 720px) {
+  .act-succ__hero { padding: 24px 18px 16px; }
+  .act-succ__headline { font-size: 19px; }
+  .act-succ__subline { font-size: 13px; }
+  .act-succ__check-circle { width: 42px; height: 42px; font-size: 16px; }
+  .act-succ__banner { height: 190px; }
+  .act-succ__details-body { padding: 20px 18px 22px; }
+  .act-succ__exp-title { font-size: 19px; }
+  .act-succ__section { padding: 20px 18px; }
+  .act-succ__section-head { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
-@media (max-width: 600px) {
-  .act-succ__body { padding: 0 12px; margin-top: 16px; gap: 16px; }
-  .act-succ__header { padding: 20px 16px; }
-  .act-succ__headline { font-size: 17px; }
-  .act-succ__detail-col,
-  .act-succ__action-col { padding: 20px 16px; }
-  .act-succ__crosssell-header { padding: 20px 16px 12px; }
-  .act-succ__promo { padding: 18px 16px; border-radius: 12px; }
-  .act-succ__detail-grid { grid-template-columns: 1fr; }
+
+/* Phone */
+@media (max-width: 560px) {
+  .act-succ__body { padding: 0 14px; }
+  .act-succ__grid { gap: 14px; }
+  .act-succ__aside { gap: 14px; }
+  .act-succ__cross { gap: 14px; }
+  .act-succ__hero { padding: 20px 16px 14px; }
+  .act-succ__hero-inner { align-items: flex-start; }
+  .act-succ__banner { height: 160px; }
+  .act-succ__details-body { padding: 18px 16px 20px; }
+  .act-succ__meta { grid-template-columns: 1fr; gap: 14px; }
+  .act-succ__ticket { padding: 18px 16px; }
+  .act-succ__qr-box { width: 168px; height: 168px; }
+  .act-succ__section { padding: 18px 14px; }
 }
+
 
 /* ── Mini footer (activities detail / checkout / success) ────────────────── */
 .act-mini-footer {
@@ -2036,6 +2031,20 @@
   font-weight: 800;
   color: #0f172a;
   line-height: 1.25;
+}
+/* Small "Privé" tag next to a group-priced (privatisation) pack's name */
+.activity-detail__pack-privacy {
+  display: inline-block;
+  margin-left: 10px;
+  vertical-align: middle;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: #0d4f49;
+  background: #eef2f1;
+  border: 1px solid #d6e3e1;
 }
 .activity-detail__pack-desc {
   margin: 0;

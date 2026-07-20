@@ -9,7 +9,7 @@ import { useCurrency } from '../../core/context/CurrencyContext';
 import { all_routes } from '../router/all_routes';
 import { useLanguage } from '../../core/context/LanguageContext';
 import { Activity } from './types';
-import { activityOptions, compareAtFor, defaultOption, discountBadge, hasPacks, participantBounds, priceFor, resolveOption, seasonalLabel, unitPriceFor } from './activityPricing';
+import { activityOptions, compareAtFor, defaultOption, discountBadge, groupPackInfo, hasPacks, participantBounds, priceFor, resolveOption, seasonalLabel, unitPriceFor } from './activityPricing';
 import ActivityAuthModal from './ActivityAuthModal';
 import ActivityCrossSell from './ActivityCrossSell';
 import VehicleCrossSellRow from './VehicleCrossSellRow';
@@ -157,6 +157,11 @@ const ActivityDetails: React.FC = () => {
   const seasonNote = useMemo(() => seasonalLabel(activity, selectedDate), [activity, selectedDate]);
   const discBadge = useMemo(() => discountBadge(activity), [activity]);
   const currentOption = useMemo(() => resolveOption(activity, selectedOptionId), [activity, selectedOptionId]);
+  // Flat-priced (privatisation) pack info for the current selection — null for per-person packs.
+  const currentGp = useMemo(
+    () => groupPackInfo(activity, selectedOptionId, selectedDate),
+    [activity, selectedOptionId, selectedDate]
+  );
   const defaultPackId = useMemo(() => defaultOption(activity)?._id, [activity]); // tagged "most popular"
 
   // Allowed participant range for the selected pack (private/fixed packs lock the counter).
@@ -404,7 +409,8 @@ const ActivityDetails: React.FC = () => {
                           {options.map(o => {
                             const active = String(o._id) === String(selectedOptionId);
                             const popular = String(o._id) === String(defaultPackId);
-                            const u = unitPriceFor(activity, { optionId: o._id, seats: participants, slotDate: selectedDate });
+                            const gp = groupPackInfo(activity, o._id, selectedDate);
+                            const u = gp ? gp.price : unitPriceFor(activity, { optionId: o._id, seats: participants, slotDate: selectedDate });
                             const oldU = compareAtFor(activity, u);
                             return (
                               <button
@@ -421,7 +427,14 @@ const ActivityDetails: React.FC = () => {
                                   <span className="activity-detail__pack-radio" aria-hidden="true" />
                                 </div>
 
-                                <h3 className="activity-detail__pack-title">{o.name}</h3>
+                                <h3 className="activity-detail__pack-title">
+                                  {o.name}
+                                  {gp && (
+                                    <span className="activity-detail__pack-privacy">
+                                      {isEn ? 'Private' : 'Privé'}
+                                    </span>
+                                  )}
+                                </h3>
                                 {o.description && (
                                   <p className="activity-detail__pack-desc">{o.description}</p>
                                 )}
@@ -438,7 +451,13 @@ const ActivityDetails: React.FC = () => {
                                     )}
                                     <div className="activity-detail__pack-price-now">
                                       <strong>{fmtPrice(u)}</strong>
-                                      <small>/ {isEn ? 'pers' : 'pers'}</small>
+                                      <small>
+                                        {gp
+                                          ? (isEn
+                                              ? `total${gp.maxIncluded ? ` · up to ${gp.maxIncluded} guests` : ''}`
+                                              : `prix total${gp.maxIncluded ? ` · jusqu'à ${gp.maxIncluded} pers` : ''}`)
+                                          : `/ ${isEn ? 'pers' : 'pers'}`}
+                                      </small>
                                     </div>
                                   </div>
                                   <span className={`activity-detail__pack-cta${active ? ' activity-detail__pack-cta--active' : ''}`}>
@@ -546,8 +565,14 @@ const ActivityDetails: React.FC = () => {
           <aside className="activity-detail__booking">
             <p className="activity-detail__price-from">{t.priceGroup || 'À partir de'}</p>
             <div className="activity-detail__price-now">
-              {fmtPrice(unitPrice)}
-              {(packs || activity.pricingModel === 'per_person') && (
+              {fmtPrice(currentGp ? currentGp.price : unitPrice)}
+              {currentGp ? (
+                <span className="activity-detail__price-unit">
+                  {isEn
+                    ? ` total${currentGp.maxIncluded ? ` · up to ${currentGp.maxIncluded} guests` : ''}`
+                    : ` prix total${currentGp.maxIncluded ? ` · jusqu'à ${currentGp.maxIncluded} pers` : ''}`}
+                </span>
+              ) : (packs || activity.pricingModel === 'per_person') && (
                 <span className="activity-detail__price-unit">
                   /{isEn ? 'person' : 'par personne'}
                 </span>
@@ -608,9 +633,21 @@ const ActivityDetails: React.FC = () => {
                 >+</button>
               </div>
               {fixedHint && <p className="activity-detail__counter-hint">{fixedHint}</p>}
+              {currentGp && !fixedHint && (
+                <p className="activity-detail__counter-hint">
+                  {isEn
+                    ? `Private option — one price for the whole group${currentGp.maxIncluded ? ` (up to ${currentGp.maxIncluded} guests)` : ''}.`
+                    : `Formule privée — un seul prix pour tout le groupe${currentGp.maxIncluded ? ` (jusqu'à ${currentGp.maxIncluded} personnes)` : ''}.`}
+                </p>
+              )}
             </div>
 
-            {(packs || activity.pricingModel === 'per_person') && (
+            {currentGp ? (
+              <div className="activity-detail__price-line">
+                <span>{isEn ? 'Private — group price' : 'Formule privée — prix de groupe'}</span>
+                <span>{fmtPrice(totalPrice)}</span>
+              </div>
+            ) : (packs || activity.pricingModel === 'per_person') && (
               <div className="activity-detail__price-line">
                 <span>{fmtPrice(unitPrice)} × {participants} {isEn ? 'people' : 'personnes'}</span>
                 <span>{fmtPrice(totalPrice)}</span>

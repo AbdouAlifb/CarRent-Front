@@ -339,6 +339,21 @@ const fetchReservations = async (): Promise<void> => {
     }
   };
 
+  const handleVoucherDownload = async (reservationId: string, voucherCode: string) => {
+    try {
+      const resp = await axiosInstance.get(
+        `/api/client/activity-reservations/${reservationId}/voucher.pdf`,
+        { responseType: 'blob' },
+      );
+      const url = URL.createObjectURL(new Blob([resp.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = `cardnd-voucher-${voucherCode}.pdf`; a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert('Impossible de télécharger le voucher. Réessayez plus tard.');
+    }
+  };
+
   return (
     <>
       <Header2 />
@@ -400,6 +415,8 @@ const fetchReservations = async (): Promise<void> => {
                 const children = det?.participantCount?.children || 0;
                 const imgUrl   = act?.images?.[0]?.url || 'https://placehold.co/400x300/e5e7eb/6b7280?text=Activité';
                 const isCancellable = !['cancelled', 'completed', 'no_show'].includes(reservation.status);
+                const hasVoucher = Boolean((reservation as any).voucher?.code)
+                  && ['confirmed', 'completed'].includes(reservation.status);
 
                 return (
                   <div key={reservation._id} className="reservation-card">
@@ -408,6 +425,19 @@ const fetchReservations = async (): Promise<void> => {
                       <div className={`status-badge ${getStatusColor(reservation.status)}`}>
                         {getStatusLabel(reservation.status)}
                       </div>
+                      {hasVoucher && (
+                        <button
+                          type="button"
+                          className="voucher-download-btn"
+                          title="Télécharger le voucher (PDF)"
+                          aria-label="Télécharger le voucher (PDF)"
+                          onClick={() => handleVoucherDownload(reservation._id, (reservation as any).voucher.code)}
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                          </svg>
+                        </button>
+                      )}
                     </div>
                     <div className="card-body">
                       <h3 className="car-name">{act?.title || 'Activité'}</h3>
