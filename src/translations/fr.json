@@ -797,6 +797,10 @@
       "title": "Avis Important (Paiement à la Livraison)",
       "description": "Les réservations en espèces ne sont pas sécurisées — les agences peuvent annuler si quelqu'un paie en ligne en premier. Confirmez instantanément en payant en ligne."
     },
+    "partialNotice": {
+      "title": "Paiement partiel en ligne",
+      "description": "Vous payez {pct}% en ligne maintenant ({amount}). Le reste ({remaining}) sera à régler en espèces à l'agence lors de la récupération."
+    },
     "navigation": {
       "backToCarDetails": "Détails de la Voiture",
       "confirmBooking": "Confirmer la Réservation",
@@ -1046,15 +1050,36 @@
       "description": "Une location minimale de {{minDays}} jour(s) est requise. Vous avez sélectionné {{selectedDays}} jour(s). Veuillez prolonger votre période de location.",
       "modalMessage": "Une location minimale de {{minDays}} jour(s) est requise. Veuillez prolonger votre période de location."
     },
-    "seats": { "one": "place", "other": "places" },
+    "seats": {
+      "one": "place",
+      "other": "places"
+    },
     "whatIsIncluded": {
       "title": "Ce que comprend cette location",
-      "insurance": { "title": "Assurance tous risques", "subtitle": "Couverture complète incluse" },
-      "assistance": { "title": "Assistance 24/7", "subtitle": "Dépannage partout au Maroc" },
-      "mileage": { "title": "Kilométrage généreux", "subtitle": "200 km/jour inclus" },
-      "cancellation": { "title": "Annulation flexible", "subtitle": "Gratuite jusqu'à 24h avant" },
-      "sanitized": { "title": "Véhicule sanitisé", "subtitle": "Désinfecté avant chaque location" },
-      "support": { "title": "Support Cardnd", "subtitle": "Notre équipe vous accompagne" }
+      "insurance": {
+        "title": "Assurance tous risques",
+        "subtitle": "Couverture complète incluse"
+      },
+      "assistance": {
+        "title": "Assistance 24/7",
+        "subtitle": "Dépannage partout au Maroc"
+      },
+      "mileage": {
+        "title": "Kilométrage généreux",
+        "subtitle": "200 km/jour inclus"
+      },
+      "cancellation": {
+        "title": "Annulation flexible",
+        "subtitle": "Gratuite jusqu'à 24h avant"
+      },
+      "sanitized": {
+        "title": "Véhicule sanitisé",
+        "subtitle": "Désinfecté avant chaque location"
+      },
+      "support": {
+        "title": "Support Cardnd",
+        "subtitle": "Notre équipe vous accompagne"
+      }
     }
   },
   "reservationsHistory": {

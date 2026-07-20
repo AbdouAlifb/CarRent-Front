@@ -9,6 +9,7 @@ import PaymentModal from "./PaymentModal";
 
 import { useAuth } from "../../core/context/AuthContext";
 import axios from "axios";
+import axiosInstance from "../../core/services/axiosInstance";
 import Select, { Props as SelectProps } from "react-select";
 import { Calendar } from "primereact/calendar";
 import { timeOptions, cities } from "../../core/data/dest_time/dest_time";
@@ -17,29 +18,40 @@ import { useLanguage } from "../../core/context/LanguageContext";
 import { useCurrency } from "../../core/context/CurrencyContext";
 import { trackStd, readCookie } from "../../analytics/metaPixel";
 import { computeRentalDays } from "../../core/utils/rentalDays";
+import { computeOnlineSplit } from "./paymentFlow";
 
 
 const BookingDetail = () => {
   const { translations } = useLanguage();
-  const { fmtPrice } = useCurrency();
+  const { fmtPrice, effectiveCurrency } = useCurrency();
   const routes = all_routes;
   const { reservationData, setReservationData } =
     useContext(ReservationContext);
   const { isAuthenticated, client } = useAuth();
   const [paymentType, setPaymentType] = useState("cash"); // 'card' or 'cash'
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Share of the total charged online (super_admin config, 100 = full total).
+  // Fetched from the public platform config — used for the pre-payment notice
+  // and the on-site remainder shown in the popup.
+  const [onlinePaymentPercent, setOnlinePaymentPercent] = useState(100);
   // Online-payment popup (Stripe Elements). Opened after the reservation is
   // created with a clientSecret instead of redirecting to a separate page.
+  // The context survives a close (open:false keeps the rest): reopening pays
+  // the SAME PaymentIntent instead of creating a duplicate reservation —
+  // `payloadKey` invalidates the context when the booking itself changed.
   const [paymentModal, setPaymentModal] = useState<{
     open: boolean;
+    reservationId?: string;
     clientSecret?: string;
     paymentIntentId?: string;
     amountOnline?: number;
+    amountCurrency?: string;
     amountOnSite?: number;
     totalPrice?: number;
     startDate?: string;
     pickupTime?: string;
     carLabel?: string;
+    payloadKey?: string;
   }>({ open: false });
   const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
   const [deliveryLocation, setDeliveryLocation] = useState("");
@@ -147,6 +159,27 @@ useEffect(() => {
   reservationData.startDate,
   reservationData.returnDate,
 ]);
+
+// Online-payment percent (public platform config — same source as mobile).
+// Failure keeps the 100% default: the popup then simply shows the full total.
+useEffect(() => {
+  let mounted = true;
+  axios
+    .get(`${BASE_URL}/api/config/platform`)
+    .then((res) => {
+      if (!mounted) return;
+      const pct = Number(res.data?.onlinePaymentPercent);
+      if (Number.isFinite(pct) && pct >= 1 && pct <= 100) {
+        setOnlinePaymentPercent(pct);
+      }
+    })
+    .catch((err) =>
+      console.warn("Failed to fetch platform config:", err?.message)
+    );
+  return () => {
+    mounted = false;
+  };
+}, []);
 
 
 
@@ -500,15 +533,47 @@ if (
       );
     }
   } else {
-    // Online payment: create the reservation (held at awaiting_payment), then go
-    // pay the commission online with the clientSecret returned by the backend.
+    // Online payment: create the reservation (held at awaiting_payment), then
+    // pay the online share with the clientSecret returned by the backend.
+    // Fingerprint of everything that changes the money or the booking — if it
+    // matches the stashed payment context, reopening pays the SAME intent.
+    const payloadKey = JSON.stringify({
+      vehicle:
+        payload.vehicleType === "bike" ? payload.bike?._id : payload.car?._id,
+      start: formatDateLocal(payload.startDate),
+      end: formatDateLocal(payload.returnDate),
+      pickupTime: payload.pickupTime,
+      returnTime: payload.returnTime,
+      total: payload.totalPrice,
+      coupon: couponCode.trim().toUpperCase(),
+      currency: effectiveCurrency,
+      rentalType: payload.rentalType,
+      deliveryLocation: payload.rentalType === "delivery" ? deliveryLocation : "",
+    });
+
+    // Same booking, same intent → just reopen the popup (no duplicate reservation).
+    if (paymentModal.clientSecret && paymentModal.payloadKey === payloadKey) {
+      setPaymentModal((m) => ({ ...m, open: true }));
+      return;
+    }
+    // Booking changed since the previous attempt → the held reservation no
+    // longer matches what the client wants: abandon it (cancels its intent
+    // server-side; fire-and-forget, the 30-min sweep is the backstop).
+    if (paymentModal.reservationId && paymentModal.clientSecret) {
+      axiosInstance
+        .patch(`/api/reservations/${paymentModal.reservationId}/abandon-payment`)
+        .catch(() => {
+          /* fire-and-forget — the 30-min server sweep is the backstop */
+        });
+    }
+
     try {
       setIsSubmitting(true);
       const resp = await createReservation(payload, resolvedClientId);
       const reservation = resp?.data?.data;
       const paymentInfo = resp?.data?.payment;
 
-      // Coupon wiped the commission → nothing to charge, straight to success.
+      // Coupon wiped the amount due → nothing to charge, straight to success.
       if (paymentInfo?.zeroFee) {
         navigate(routes.bookingSuccess);
         return;
@@ -516,21 +581,39 @@ if (
       if (!paymentInfo?.clientSecret) {
         throw new Error("clientSecret manquant");
       }
+      // The on-site cash remainder under the partial online-payment percent
+      // (0 when the full total is charged online — the popup hides the row).
+      const { onSiteMad } = computeOnlineSplit(
+        Number(reservation?.totalPrice) || 0,
+        onlinePaymentPercent
+      );
       // Open the payment popup instead of navigating to a separate page.
       setIsSubmitting(false);
       setPaymentModal({
         open: true,
+        reservationId: reservation?._id,
         clientSecret: paymentInfo.clientSecret,
         paymentIntentId: paymentInfo.paymentIntentId,
-        amountOnline: reservation?.platformFee,
-        amountOnSite: reservation?.agencyRevenue,
+        // What Stripe will actually charge — amount + currency from the intent.
+        amountOnline: paymentInfo.amount,
+        amountCurrency: paymentInfo.currency,
+        amountOnSite: onSiteMad > 0 ? onSiteMad : undefined,
         totalPrice: reservation?.totalPrice,
         startDate: reservation?.startDate,
         pickupTime: reservation?.pickupTime,
         carLabel: [payload?.car?.brand, payload?.car?.subBrand].filter(Boolean).join(" "),
+        payloadKey,
       });
     } catch (err: any) {
       setIsSubmitting(false);
+      // 503 = selected currency temporarily unpriceable (RATE_UNAVAILABLE).
+      if (err?.response?.status === 503) {
+        setApiError(
+          err.response?.data?.message ||
+            "Devise temporairement indisponible, réessayez ou payez en MAD."
+        );
+        return;
+      }
       setApiError(
         err.response?.data?.message ||
           translations.bookingDetails.toastMessages.reservationFailed
@@ -684,11 +767,16 @@ fd.append("totalPrice", String(finalPrice.toFixed(2)));
     fd.append("phoneNumber", data.phoneNumber || "");
     fd.append("driverLicenceAge", data.driverLicenceAge || "");
     fd.append("termsAccepted", String(data.termsAccepted));
-    // Payment method: 'card' → pay the commission online; 'cash' → cash on site.
+    // Payment method: 'card' → pay the online share now; 'cash' → cash on site.
     fd.append(
       "paymentMethod",
       paymentType === "card" ? "online_payment" : "cash_on_delivery"
     );
+    // Charge currency (MAD/EUR/USD) — the backend converts with the FX margin
+    // baked into the rate. Ignored on the cash path.
+    if (paymentType === "card") {
+      fd.append("currency", effectiveCurrency);
+    }
     // Attach coupon code if present
     if (couponCode.trim()) {
       fd.append("couponCode", couponCode.trim().toUpperCase());
@@ -943,9 +1031,7 @@ value: Number(finalPrice) * 0.10,
                                 />
                               </h6>
                               <h5>
-      {fmtPrice(reservationData.car.pricePerDay * extraDayForTime)
-}{" "}
-      MAD
+      {fmtPrice(reservationData.car.pricePerDay * extraDayForTime)}
     </h5>
                             </li>
                           )}
@@ -958,7 +1044,7 @@ value: Number(finalPrice) * 0.10,
                                   {translations.bookingDetails.carDetails
                                     .deliveryFee || "Delivery Fee"}
                                 </h6>
-                                <h5>{fmtPrice(deliveryFee)} MAD</h5>
+                                <h5>{fmtPrice(deliveryFee)}</h5>
 
                               </li>
                             )}
@@ -1067,7 +1153,7 @@ value: Number(finalPrice) * 0.10,
                                 }
                               </h6>
                               <h5 style={{ color: "#176539" }}>
-                                -{fmtPrice(couponDiscount)} MAD
+                                -{fmtPrice(couponDiscount)}
                               </h5>
                             </li>
                           )}
@@ -1082,7 +1168,7 @@ value: Number(finalPrice) * 0.10,
                                 }
                               </h6>
                               <h5>
-                                {fmtPrice(finalSubtotal)} MAD
+                                {fmtPrice(finalSubtotal)}
                               </h5>
                             </>
                           </li>
@@ -1113,7 +1199,7 @@ value: Number(finalPrice) * 0.10,
                                   </div>
                                 </div>
                                 <div style={{ fontSize: 15, fontWeight: 700, color: "#176539", whiteSpace: "nowrap" }}>
-                                  {fmtPrice(reservationData.car.deposit)} MAD
+                                  {fmtPrice(reservationData.car.deposit)}
                                 </div>
                               </div>
                             </li>
@@ -1981,6 +2067,46 @@ value: Number(finalPrice) * 0.10,
                             </div>
                           </div>
                         )}
+
+                        {/* Partial online-payment disclosure — only when the
+                            platform charges less than 100% of the total online. */}
+                        {paymentType === "card" &&
+                          onlinePaymentPercent < 100 &&
+                          finalSubtotal > 0 && (
+                            <div className="cash-delivery-notice">
+                              <i className="bx bx-info-circle notice-icon"></i>
+                              <div className="notice-content">
+                                <div className="notice-title">
+                                  {
+                                    translations.bookingDetails.partialNotice
+                                      .title
+                                  }
+                                </div>
+                                <p className="notice-text">
+                                  {translations.bookingDetails.partialNotice.description
+                                    .replace("{pct}", String(onlinePaymentPercent))
+                                    .replace(
+                                      "{amount}",
+                                      fmtPrice(
+                                        computeOnlineSplit(
+                                          finalSubtotal,
+                                          onlinePaymentPercent
+                                        ).onlineMad
+                                      )
+                                    )
+                                    .replace(
+                                      "{remaining}",
+                                      fmtPrice(
+                                        computeOnlineSplit(
+                                          finalSubtotal,
+                                          onlinePaymentPercent
+                                        ).onSiteMad
+                                      )
+                                    )}
+                                </p>
+                              </div>
+                            </div>
+                          )}
                       </div>
                     </div>
 
@@ -2050,12 +2176,17 @@ value: Number(finalPrice) * 0.10,
         clientSecret={paymentModal.clientSecret}
         paymentIntentId={paymentModal.paymentIntentId}
         amountOnline={paymentModal.amountOnline}
+        amountCurrency={paymentModal.amountCurrency}
         amountOnSite={paymentModal.amountOnSite}
         totalPrice={paymentModal.totalPrice}
         startDate={paymentModal.startDate}
         pickupTime={paymentModal.pickupTime}
         carLabel={paymentModal.carLabel}
-        onClose={() => setPaymentModal({ open: false })}
+        holdUntilConfirmation
+        // Close ≠ abandon: keep the context so reopening pays the SAME intent
+        // (the reservation stays awaiting_payment; the 30-min server sweep
+        // abandons it if the client never comes back).
+        onClose={() => setPaymentModal((m) => ({ ...m, open: false }))}
         onPaid={() => {
           setPaymentModal({ open: false });
           navigate(routes.bookingSuccess);

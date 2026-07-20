@@ -777,6 +777,10 @@
       "title": "Important Notice (Cash on Delivery)",
       "description": "Cash bookings are not secured — agencies may cancel if someone pays online first. Confirm instantly by paying online."
     },
+    "partialNotice": {
+      "title": "Partial online payment",
+      "description": "You pay {pct}% online now ({amount}). The remaining ({remaining}) is paid in cash at the agency on pickup."
+    },
     "navigation": {
       "backToCarDetails": "Back to Car Details",
       "confirmBooking": "Confirm Booking",
@@ -1025,15 +1029,36 @@
       "description": "A minimum rental of {{minDays}} day(s) is required. You have selected {{selectedDays}} day(s). Please extend your rental period.",
       "modalMessage": "A minimum rental of {{minDays}} day(s) is required. Please extend your rental period."
     },
-    "seats": { "one": "seat", "other": "seats" },
+    "seats": {
+      "one": "seat",
+      "other": "seats"
+    },
     "whatIsIncluded": {
       "title": "What's included in this rental",
-      "insurance": { "title": "Full coverage insurance", "subtitle": "Complete coverage included" },
-      "assistance": { "title": "24/7 Roadside assistance", "subtitle": "Help anywhere in Morocco" },
-      "mileage": { "title": "Generous mileage", "subtitle": "200 km/day included" },
-      "cancellation": { "title": "Flexible cancellation", "subtitle": "Free up to 24h before" },
-      "sanitized": { "title": "Sanitized vehicle", "subtitle": "Cleaned before each rental" },
-      "support": { "title": "Cardnd support", "subtitle": "Our team is here for you" }
+      "insurance": {
+        "title": "Full coverage insurance",
+        "subtitle": "Complete coverage included"
+      },
+      "assistance": {
+        "title": "24/7 Roadside assistance",
+        "subtitle": "Help anywhere in Morocco"
+      },
+      "mileage": {
+        "title": "Generous mileage",
+        "subtitle": "200 km/day included"
+      },
+      "cancellation": {
+        "title": "Flexible cancellation",
+        "subtitle": "Free up to 24h before"
+      },
+      "sanitized": {
+        "title": "Sanitized vehicle",
+        "subtitle": "Cleaned before each rental"
+      },
+      "support": {
+        "title": "Cardnd support",
+        "subtitle": "Our team is here for you"
+      }
     }
   },
   "reservationsHistory": {

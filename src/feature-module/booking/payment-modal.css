@@ -188,6 +188,14 @@
   color: #717171;
 }
 
+.pm-hold-note {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #717171;
+  text-align: center;
+}
+
 .pm-secure {
   display: flex;
   align-items: center;

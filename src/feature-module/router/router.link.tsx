@@ -41,7 +41,6 @@ import { UserBookingInprogress } from "../user/user-booking-inprogress";
 import UserPayment from "../user/userpayment";
 import BookingAddon from "../booking/booking-addon";
 import BookingDetail from "../booking/booking-detail";
-import BookingPayment from "../booking/booking-payment";
 import PaymentTest from "../booking/payment-test";
 import BookingSuccess from "../booking/booking-success";
 import HomeOne from "../home/home-one/home-one";
@@ -213,10 +212,6 @@ export const pageroutes = [
   {
     path: 'booking-detail/:carId',
     element: <BookingDetail />,
-  },
-  {
-    path: routes.bookingPayment,
-    element: <BookingPayment />,
   },
   {
     path: routes.paymentTest,

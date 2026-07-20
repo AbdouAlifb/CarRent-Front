@@ -1,5 +1,23 @@
 import React, { useState } from "react";
 import axiosInstance from "../../core/services/axiosInstance";
+import { formatAmount } from "../../core/utils/currencyFormat";
+
+/**
+ * Refund summary returned by PATCH /:id/client-cancel for online-paid
+ * reservations (paymentReservationService.refundReservation).
+ *   released    → pre-capture: the card hold was cancelled, nothing was charged
+ *   refunded    → refund executed (amount in the CHARGED currency, pct of paid)
+ *   'pending'   → refund created, settles async (webhook confirms)
+ *   pct 0       → policy window allows no refund
+ */
+interface RefundOutcome {
+  refunded?: boolean;
+  released?: boolean;
+  amount?: number;
+  pct?: number;
+  status?: string;
+  reason?: string;
+}
 
 interface AlertAnswers {
   supportReachedOut: boolean | null;
@@ -38,6 +56,12 @@ const CancelReservationModal: React.FC<Props> = ({ reservationId, startDate, onC
   const [note, setNote]       = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
+  // After a successful cancel of an online-paid reservation: what happened to
+  // the money. null → cash reservation, close straight away as before.
+  const [refundOutcome, setRefundOutcome] = useState<{
+    refund: RefundOutcome;
+    currency: string;
+  } | null>(null);
 
   const [answers, setAnswers] = useState<AlertAnswers>({
     supportReachedOut: null, supportReachedOutNote: "",
@@ -75,6 +99,15 @@ const CancelReservationModal: React.FC<Props> = ({ reservationId, startDate, onC
         setError(data.message || "Erreur lors de l'annulation.");
         return;
       }
+      // Online payment → show what happened to the money before closing.
+      const refund: RefundOutcome | null = data.refund || null;
+      if (refund && refund.reason !== "no_online_payment") {
+        setRefundOutcome({
+          refund,
+          currency: data.data?.payment?.currency || "MAD",
+        });
+        return;
+      }
       onSuccess();
     } catch (err: any) {
       setError(err?.response?.data?.message || "Impossible de joindre le serveur. Veuillez réessayer.");
@@ -82,6 +115,41 @@ const CancelReservationModal: React.FC<Props> = ({ reservationId, startDate, onC
       setLoading(false);
     }
   };
+
+  // ── Result step: the reservation is cancelled, show the refund outcome ──
+  if (refundOutcome) {
+    const { refund, currency } = refundOutcome;
+    const amountLabel = formatAmount(Number(refund.amount) || 0, currency);
+    let outcomeText: string;
+    if (refund.released) {
+      outcomeText =
+        "Aucun montant n'a été prélevé — l'autorisation sur votre carte a été annulée.";
+    } else if (refund.status === "pending" && (refund.amount || 0) > 0) {
+      outcomeText = `Remboursement de ${amountLabel} en cours de traitement — il apparaîtra sur votre carte sous quelques jours ouvrés.`;
+    } else if (refund.refunded && (refund.amount || 0) > 0) {
+      outcomeText = `Remboursement de ${amountLabel} (${refund.pct ?? 100} %) effectué sur votre carte.`;
+    } else {
+      outcomeText =
+        "Selon les conditions d'annulation, aucun remboursement n'est applicable pour cette réservation.";
+    }
+    return (
+      <div className="cancel-modal-overlay" onClick={() => onSuccess()}>
+        <div className="cancel-modal" onClick={e => e.stopPropagation()}>
+          <div className="cancel-modal__title">Réservation annulée</div>
+          <div className="cancel-modal__subtitle">{outcomeText}</div>
+          <div className="cancel-modal__footer">
+            <button
+              type="button"
+              className="cancel-modal__btn-confirm"
+              onClick={() => onSuccess()}
+            >
+              Fermer
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="cancel-modal-overlay" onClick={onClose}>
