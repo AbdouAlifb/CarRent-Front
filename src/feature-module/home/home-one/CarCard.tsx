@@ -111,7 +111,7 @@ const CarCard: React.FC<CarCardProps> = ({
               <div className="card__pricing-v2 compact">
                 <div className="price-inline">
                   <span className="price-new">
-                    {fmtPrice(car.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
+                    {fmtPrice(car.pricePerDayDiscounted)} <span className="unit">/{translations.home.CarCard.day}</span>
                   </span>
                   {car.discountMeta?.pct ? (
                     <>
@@ -125,7 +125,6 @@ const CarCard: React.FC<CarCardProps> = ({
           ) : (
             <div className="price-row-flat">
               <span className="price-new">{fmtPrice(Math.ceil(car.pricePerDay))}</span>
-              <span className="price-currency">MAD</span>
               <span className="price-period">/{translations.home.CarCard.day}</span>
             </div>
           )}

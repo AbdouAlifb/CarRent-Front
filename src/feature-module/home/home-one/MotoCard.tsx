@@ -128,7 +128,7 @@ const MotoCard: React.FC<MotoCardProps> = ({
               <div className="card__pricing-v2 compact">
                 <div className="price-inline">
                   <span className="price-new">
-                    {fmtPrice(moto.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
+                    {fmtPrice(moto.pricePerDayDiscounted)} <span className="unit">/{translations.home.CarCard.day}</span>
                   </span>
                   {moto.discountMeta?.pct ? (
                     <>
@@ -142,7 +142,6 @@ const MotoCard: React.FC<MotoCardProps> = ({
           ) : (
             <div className="price-row-flat">
               <span className="price-new">{fmtPrice(moto.pricePerDay)}</span>
-              <span className="price-currency">MAD</span>
               <span className="price-period">/{translations.home.CarCard.day}</span>
             </div>
           )}
@@ -166,7 +165,7 @@ const MotoCard: React.FC<MotoCardProps> = ({
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
             </svg>
-            {fmtPrice(bestTierDeal.pricePerDay)} MAD/j · dès {bestTierDeal.days} jours
+            {fmtPrice(bestTierDeal.pricePerDay)}/j · dès {bestTierDeal.days} jours
           </div>
         )}
 

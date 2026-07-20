@@ -3,7 +3,33 @@ import {
   computeOnlineSplit,
   vehiclePickupDateTime,
   refundPolicyPreview,
+  CASH_ON_DELIVERY_ENABLED,
+  defaultPaymentType,
+  resolvePaymentMethod,
+  isOnlineCheckout,
 } from "../paymentFlow";
+
+describe("cash on delivery kill switch (web checkout)", () => {
+  it("is off — the storefront checkout is online-only", () => {
+    expect(CASH_ON_DELIVERY_ENABLED).toBe(false);
+  });
+
+  it("starts the checkout on the card option", () => {
+    expect(defaultPaymentType()).toBe("card");
+  });
+
+  it("always POSTs online_payment, even from a stale 'cash' state", () => {
+    expect(resolvePaymentMethod("card")).toBe("online_payment");
+    expect(resolvePaymentMethod("cash")).toBe("online_payment");
+    // Anything unexpected must still be treated as online, never as cash.
+    expect(resolvePaymentMethod("")).toBe("online_payment");
+  });
+
+  it("routes every booking down the Stripe branch", () => {
+    expect(isOnlineCheckout("card")).toBe(true);
+    expect(isOnlineCheckout("cash")).toBe(true);
+  });
+});
 
 describe("isPaymentComplete", () => {
   it("accepts succeeded (auto-capture: activities)", () => {

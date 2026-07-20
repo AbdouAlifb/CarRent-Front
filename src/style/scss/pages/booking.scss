@@ -1297,6 +1297,140 @@
   }
 }
 
+// Booking card head icon badge. Must out-specify
+// `.booking-information-card .booking-info-head span { background: $__warningcolor }`
+// above, which is why this is scoped rather than a bare class.
+.booking-information-card .booking-info-head span.booking-info-icon {
+  background: $__primarycolor;
+  color: $__white;
+}
+
+// Secure-payment reassurance block (online-only checkout)
+.secure-payment-block {
+  .secure-payment-amount {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border: 1px solid rgba(23, 101, 57, 0.25);
+    background: rgba(23, 101, 57, 0.05);
+    border-radius: 12px;
+    margin-bottom: 18px;
+
+    .amount-label {
+      font-size: $__font__size__14;
+      color: $__black-gray;
+    }
+
+    .amount-value {
+      font-size: $__font__size__18;
+      font-weight: $__semibold;
+      color: #176539;
+      white-space: nowrap;
+    }
+  }
+
+  .secure-payment-points {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 18px 0;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+
+      & + li {
+        border-top: 1px solid #f0f0f0;
+      }
+
+      > i {
+        font-size: 20px;
+        color: #176539;
+        line-height: 1.3;
+        flex-shrink: 0;
+      }
+
+      > div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        strong {
+          font-size: $__font__size__14;
+          font-weight: $__semibold;
+          color: $__black-gray;
+        }
+
+        span {
+          font-size: $__font__size__13;
+          color: #6b7280;
+          line-height: 1.5;
+        }
+      }
+    }
+  }
+
+  .secure-payment-brands {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding-top: 14px;
+    border-top: 1px solid #f0f0f0;
+
+    .brands-label {
+      font-size: $__font__size__13;
+      color: #6b7280;
+    }
+
+    .card-brand-marks {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      svg {
+        height: 24px;
+        width: auto;
+        display: block;
+      }
+    }
+
+    .stripe-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+      font-size: $__font__size__13;
+      color: #6b7280;
+      white-space: nowrap;
+
+      i {
+        font-size: 14px;
+      }
+    }
+  }
+
+  @include respond-below(custom575) {
+    .secure-payment-amount {
+      padding: 12px 14px;
+
+      .amount-value {
+        font-size: $__font__size__15;
+      }
+    }
+
+    .secure-payment-brands {
+      .stripe-badge {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+  }
+}
+
 // Responsive adjustments for payment methods
 @include respond-below(custom767) {
   .payment-method-types {

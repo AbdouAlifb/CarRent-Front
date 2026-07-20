@@ -801,10 +801,23 @@
       "title": "Paiement partiel en ligne",
       "description": "Vous payez {pct}% en ligne maintenant ({amount}). Le reste ({remaining}) sera à régler en espèces à l'agence lors de la récupération."
     },
+    "securePayment": {
+      "title": "Paiement sécurisé",
+      "amountLabel": "Montant à régler maintenant",
+      "holdTitle": "Votre carte est pré-autorisée, pas débitée",
+      "holdText": "Le montant est bloqué sur votre carte. Il n'est prélevé qu'au moment où une agence confirme votre réservation.",
+      "releaseTitle": "Aucune agence disponible ? Vous ne payez rien",
+      "releaseText": "Si aucune agence ne confirme votre réservation, la pré-autorisation est libérée automatiquement et rien n'est débité.",
+      "secureTitle": "Vos données bancaires sont protégées",
+      "secureText": "Le paiement est traité par Stripe. Vos coordonnées bancaires ne transitent jamais par CARDND et ne sont pas conservées.",
+      "acceptedCards": "Cartes acceptées",
+      "poweredByStripe": "Paiement sécurisé par Stripe"
+    },
     "navigation": {
       "backToCarDetails": "Détails de la Voiture",
       "confirmBooking": "Confirmer la Réservation",
-      "continueBooking": "Continuer la Réservation"
+      "continueBooking": "Continuer la Réservation",
+      "payAmount": "Payer {amount}"
     },
     "editModal": {
       "title": "Modifier Lieu et Heure",
@@ -1146,6 +1159,13 @@
     "error": "Échec de la mise à jour. Veuillez réessayer.",
     "privacy": "Vos données sont protégées. Consultez notre ",
     "privacyLink": "Politique de Confidentialité"
+  },
+  "onlinePaymentPopup": {
+    "tag": "Nouveau : paiement en ligne",
+    "title": "Votre voiture, réservée.",
+    "titleLine2": "Avant même votre arrivée.",
+    "description": "Payez une petite partie en ligne pour réserver. Le reste ? À l'agence, clés en main, contrat signé.",
+    "close": "Fermer"
   },
   "activities": {
     "gridTitle": "Activités à découvrir",

@@ -5,6 +5,41 @@
  */
 
 /**
+ * Cash on delivery on the CLIENT WEB checkout. Turned off 2026-07-20: every
+ * vehicle listed on the storefront comes from an agency with online payment
+ * active, so the checkout no longer asks — it pays.
+ *
+ * The backend still accepts `cash_on_delivery` (legacy reservations + bookings
+ * created by agency staff in the ERP) and the radio UI is still wired behind
+ * this flag: flipping it back to `true` restores the choice, nothing else.
+ */
+export const CASH_ON_DELIVERY_ENABLED = false;
+
+export type CheckoutPaymentType = 'card' | 'cash';
+
+/** Which option the checkout starts on — 'card' whenever cash is disabled. */
+export function defaultPaymentType(): CheckoutPaymentType {
+  return CASH_ON_DELIVERY_ENABLED ? 'cash' : 'card';
+}
+
+/**
+ * `paymentMethod` value POSTed to /api/reservations. With cash disabled the
+ * front can only ever send `online_payment`, whatever the local state says —
+ * this is the single place that decides, so a stale 'cash' can't leak through.
+ */
+export function resolvePaymentMethod(
+  paymentType: CheckoutPaymentType | string
+): 'online_payment' | 'cash_on_delivery' {
+  if (!CASH_ON_DELIVERY_ENABLED) return 'online_payment';
+  return paymentType === 'card' ? 'online_payment' : 'cash_on_delivery';
+}
+
+/** True when the checkout must run the Stripe flow rather than the cash flow. */
+export function isOnlineCheckout(paymentType: CheckoutPaymentType | string): boolean {
+  return resolvePaymentMethod(paymentType) === 'online_payment';
+}
+
+/**
  * Stripe PaymentIntent statuses that mean "the client's part is done".
  * Vehicle intents use manual capture (captureMethod:'manual'): after
  * confirmPayment the intent lands at `requires_capture` — the card is

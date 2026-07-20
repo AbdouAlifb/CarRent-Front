@@ -535,19 +535,13 @@ useEffect(() => {
       v === true || v === false || v === "true" || v === "false";
     const toBool = (v: any) => v === true || v === "true";
 
+    // Agency rule amounts (e.g. per-km overage) are stored in MAD like every other
+    // price — route them through fmtPrice so they follow the selected currency
+    // instead of staying MAD next to converted prices.
     const fmtMoney = (n: any) => {
       const num = Number(n);
       if (!Number.isFinite(num)) return "";
-      try {
-        return new Intl.NumberFormat("fr-MA", {
-          style: "currency",
-          currency: "MAD",
-          maximumFractionDigits: 2,
-          minimumFractionDigits: 2,
-        }).format(num);
-      } catch {
-        return `${num.toFixed(2)} MAD`;
-      }
+      return fmtPrice(num);
     };
 
     return (items as any[])
@@ -588,7 +582,9 @@ useEffect(() => {
       })
       .flat() // Flatten the array since km rules now return arrays
       .filter(Boolean) as string[];
-  }, [agencyRules]);
+    // fmtPrice is a dep: rule text embeds converted amounts, so it must be
+    // recomputed when the selected currency (or the loaded rate) changes.
+  }, [agencyRules, fmtPrice]);
 
   console.log("one rule sample", agencyRules?.[0]?.rules?.[0]);
 
@@ -2058,7 +2054,7 @@ useEffect(() => {
                                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
                                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, whiteSpace: 'nowrap' }}>
                                     <span style={{ fontWeight: 600, fontSize: 18, color: '#0f172a', lineHeight: 1 }}>
-                                      {fmtPrice(bikeTier.pricePerDay)} MAD
+                                      {fmtPrice(bikeTier.pricePerDay)}
                                     </span>
                                     <span style={{ fontWeight: 600, fontSize: 11, color: '#6b7280', lineHeight: 1 }}>
                                       /jour
@@ -2066,7 +2062,7 @@ useEffect(() => {
                                   </div>
                                   {bikeTier.pricePerDay < bikeBasePerDay && (
                                     <span style={{ textDecoration: 'line-through', color: '#9ca3af', fontWeight: 600, fontSize: 13, lineHeight: 1, whiteSpace: 'nowrap' }}>
-                                      {fmtPrice(bikeBasePerDay)} MAD
+                                      {fmtPrice(bikeBasePerDay)}
                                     </span>
                                   )}
                                 </div>
@@ -2074,12 +2070,12 @@ useEffect(() => {
                                 {/* Total */}
                                 <div style={{ marginTop: 2, fontSize: 13, color: '#334155', display: 'flex', justifyContent: 'space-between' }}>
                                   Total {rentalNights} jour{rentalNights > 1 ? 's' : ''} :
-                                  <strong>{fmtPrice(bikeTierTotal!)} MAD</strong>
+                                  <strong>{fmtPrice(bikeTierTotal!)}</strong>
                                 </div>
 
                                 {car?.deposit > 0 && (
                                   <p style={{ fontSize: 13, fontWeight: 300, color: '#334155', margin: 0 }}>
-                                    {translations.listingDetails?.deposit || 'Deposit'} : {fmtPrice(car.deposit)} MAD
+                                    {translations.listingDetails?.deposit || 'Deposit'} : {fmtPrice(car.deposit)}
                                   </p>
                                 )}
                               </div>
@@ -2168,7 +2164,7 @@ useEffect(() => {
                                         lineHeight: 1,
                                       }}
                                     >
-                                      {fmtPrice(appliedPerDay)} MAD
+                                      {fmtPrice(appliedPerDay)}
                                     </span>
                                     <span
                                       style={{
@@ -2196,7 +2192,7 @@ useEffect(() => {
                                       whiteSpace: "nowrap",
                                     }}
                                   >
-                                    {fmtPrice(basePerDay)} MAD
+                                    {fmtPrice(basePerDay)}
                                   </span>
                                 </div>
 
@@ -2220,7 +2216,7 @@ useEffect(() => {
                                   }
                                   {rentalNights > 1 ? "s" : ""} :
                                   <strong style={{ marginRight: 0 }}>
-                                    {fmtPrice(totalAfter)} MAD
+                                    {fmtPrice(totalAfter)}
                                   </strong>
 
                               {car?.deposit > 0 && (
@@ -2234,7 +2230,7 @@ useEffect(() => {
                                 {/* <i className="bx bx-shield" style={{ fontSize: 14 }} /> {' '} */}
                                 {translations.listingDetails?.deposit ||
                                   "Deposit"}
-                                : {fmtPrice(car.deposit)} MAD
+                                : {fmtPrice(car.deposit)}
                               </p>
                             )}
                                 </div>
@@ -2250,7 +2246,7 @@ useEffect(() => {
                                   marginBottom: 6,
                                 }}
                               >
-                                {fmtPrice(seasonalTotal ?? totalBase ?? basePerDay)} MAD
+                                {fmtPrice(seasonalTotal ?? totalBase ?? basePerDay)}
                                 <span
                                   style={{
                                     fontSize: 14,
@@ -2284,7 +2280,7 @@ useEffect(() => {
                                 {/* <i className="bx bx-shield" style={{ fontSize: 14 }} /> {' '} */}
                                 {translations.listingDetails?.deposit ||
                                   "Deposit"}
-                                : {fmtPrice(car.deposit)} MAD
+                                : {fmtPrice(car.deposit)}
                               </p>
                             )}
                               </div>
@@ -2352,7 +2348,7 @@ useEffect(() => {
                                       {iv.note ? ` (${iv.note})` : ""}
                                     </span>
                                     <span style={{ fontWeight: 700, whiteSpace: "nowrap" }}>
-                                      {fmtPrice(iv.basePricePerDay)} MAD/jour
+                                      {fmtPrice(iv.basePricePerDay)}/jour
                                     </span>
                                   </div>
                                 );
@@ -3390,11 +3386,18 @@ useEffect(() => {
 
               <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
                 {agencyRuleStatements.map((t, i) => {
-                  const isKmLine = t.toLowerCase().includes("km/jour") || t.toLowerCase().includes("mad/km");
+                  // Currency-agnostic: the per-km amount is rendered via fmtPrice, so the
+                  // unit reads "MAD/km", "€/km" or "$/km" depending on the selection.
+                  const isKmLine = t.toLowerCase().includes("km/jour") || t.toLowerCase().includes("/km");
                   const hl = (s: string) => `<strong style="background:rgba(6,90,43,0.1);color:#065A2B;padding:1px 6px;border-radius:5px;font-weight:700;white-space:nowrap">${s}</strong>`;
                   const html = t
                     .replace(/([\d.,]+)\s*(km\/jour)/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`))
-                    .replace(/([\d.,]+)\s*(MAD\/km)/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`))
+                    // Money highlight must survive the currency switch: the amount may be
+                    // "2,50 MAD", "2,50 €" or "$2.50" (symbol before or after the digits).
+                    .replace(
+                      /((?:[$€]\s?)?[\d][\d.,\u00A0\u202F ]*?(?:\s*(?:MAD|€|\$))?)\s*\/km/gi,
+                      (_m: string, amt: string) => hl(`${amt.trim()}/km`)
+                    )
                     .replace(/([\d.,]+)\s*(MAD)/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`))
                     .replace(/([\d.,]+)\s*(km)\b/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`));
 

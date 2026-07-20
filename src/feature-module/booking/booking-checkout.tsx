@@ -10,6 +10,7 @@ import BASE_URL from "../../config";
 import axios from "axios";
 import { useParams, useLocation } from "react-router-dom";
 import { ReservationContext } from "./ReservationContext";
+import { useCurrency } from "../../core/context/CurrencyContext";
 import { computeRentalDays } from "../../core/utils/rentalDays";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -20,6 +21,9 @@ const BookingCheckout = () => {
   const navigate = useNavigate();
   const { carId } = useParams();
   const context = useContext(ReservationContext);
+  // Prices are stored in MAD; fmtPrice renders them in the selected currency
+  // using the backend effective rate (margin already baked in).
+  const { fmtPrice } = useCurrency();
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const vehicleType = (searchParams.get('type') as 'car' | 'bike') || 'car';
@@ -520,14 +524,14 @@ useEffect(() => {
                                     (This does not include fuel)
                                   </span> */}
                                 </div>
-                                <h5>{currentDailyPrice} MAD </h5>
+                                <h5>{fmtPrice(Number(currentDailyPrice) || 0)}</h5>
                               </li>
                               <li className="total-rate">
                                 <h6>Subtotal</h6>
                                 <h5>
                                   {reservationData.totalPrice > 0
-                                    ? `${reservationData.totalPrice} MAD`
-                                    : `${currentDailyPrice} MAD`}
+                                    ? fmtPrice(reservationData.totalPrice)
+                                    : fmtPrice(Number(currentDailyPrice) || 0)}
                                 </h5>
                               </li>
                             </ul>
@@ -569,7 +573,7 @@ useEffect(() => {
                           <h5>Total</h5>
                           <span>
                             {reservationData.totalPrice > 0
-                              ? `${reservationData.totalPrice} MAD`
+                              ? fmtPrice(reservationData.totalPrice)
                               : reservationData.startDate &&
                                   reservationData.returnDate
                                 ? "Calculating..."

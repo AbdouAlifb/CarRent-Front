@@ -781,10 +781,23 @@
       "title": "Partial online payment",
       "description": "You pay {pct}% online now ({amount}). The remaining ({remaining}) is paid in cash at the agency on pickup."
     },
+    "securePayment": {
+      "title": "Secure payment",
+      "amountLabel": "Amount due now",
+      "holdTitle": "Your card is pre-authorised, not charged",
+      "holdText": "The amount is held on your card. It is only taken once an agency confirms your booking.",
+      "releaseTitle": "No agency available? You pay nothing",
+      "releaseText": "If no agency confirms your booking, the pre-authorisation is released automatically and nothing is charged.",
+      "secureTitle": "Your card details stay protected",
+      "secureText": "Payment is processed by Stripe. Your card details never pass through CARDND and are not stored.",
+      "acceptedCards": "Accepted cards",
+      "poweredByStripe": "Secure payment by Stripe"
+    },
     "navigation": {
       "backToCarDetails": "Back to Car Details",
       "confirmBooking": "Confirm Booking",
-      "continueBooking": "Continue Bookin"
+      "continueBooking": "Continue Booking",
+      "payAmount": "Pay {amount}"
     },
     "editModal": {
       "title": "Edit Location & Time",
@@ -1125,6 +1138,13 @@
     "error": "Failed to update. Please try again.",
     "privacy": "Your data is protected. See our ",
     "privacyLink": "Privacy Policy"
+  },
+  "onlinePaymentPopup": {
+    "tag": "New — online payment",
+    "title": "Your car, held.",
+    "titleLine2": "Before you even land.",
+    "description": "Pay a small part online to reserve. The rest? At the agency, keys in hand, contract signed.",
+    "close": "Close"
   },
   "activities": {
     "gridTitle": "Activities to discover",

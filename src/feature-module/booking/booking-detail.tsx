@@ -18,7 +18,14 @@ import { useLanguage } from "../../core/context/LanguageContext";
 import { useCurrency } from "../../core/context/CurrencyContext";
 import { trackStd, readCookie } from "../../analytics/metaPixel";
 import { computeRentalDays } from "../../core/utils/rentalDays";
-import { computeOnlineSplit } from "./paymentFlow";
+import {
+  computeOnlineSplit,
+  CASH_ON_DELIVERY_ENABLED,
+  defaultPaymentType,
+  resolvePaymentMethod,
+  isOnlineCheckout,
+} from "./paymentFlow";
+import CardBrands from "./CardBrands";
 
 
 const BookingDetail = () => {
@@ -28,7 +35,8 @@ const BookingDetail = () => {
   const { reservationData, setReservationData } =
     useContext(ReservationContext);
   const { isAuthenticated, client } = useAuth();
-  const [paymentType, setPaymentType] = useState("cash"); // 'card' or 'cash'
+  // 'card' or 'cash' — forced to 'card' while CASH_ON_DELIVERY_ENABLED is off.
+  const [paymentType, setPaymentType] = useState(defaultPaymentType);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Share of the total charged online (super_admin config, 100 = full total).
   // Fetched from the public platform config — used for the pre-payment notice
@@ -518,7 +526,7 @@ if (
   const resolvedClientId =
     (client as any)?.clientId || (client as any)?._id || (client as any)?.id || "";
 
-  if (paymentType === "cash") {
+  if (!isOnlineCheckout(paymentType)) {
     try {
       setIsSubmitting(true);
       await createReservation(payload, resolvedClientId);
@@ -768,13 +776,12 @@ fd.append("totalPrice", String(finalPrice.toFixed(2)));
     fd.append("driverLicenceAge", data.driverLicenceAge || "");
     fd.append("termsAccepted", String(data.termsAccepted));
     // Payment method: 'card' → pay the online share now; 'cash' → cash on site.
-    fd.append(
-      "paymentMethod",
-      paymentType === "card" ? "online_payment" : "cash_on_delivery"
-    );
+    // resolvePaymentMethod is the only decider, so a stale 'cash' state can
+    // never leak through while cash on delivery is disabled.
+    fd.append("paymentMethod", resolvePaymentMethod(paymentType));
     // Charge currency (MAD/EUR/USD) — the backend converts with the FX margin
     // baked into the rate. Ignored on the cash path.
-    if (paymentType === "card") {
+    if (isOnlineCheckout(paymentType)) {
       fd.append("currency", effectiveCurrency);
     }
     // Attach coupon code if present
@@ -1963,30 +1970,29 @@ value: Number(finalPrice) * 0.10,
                       </div>
                     )}
 
-                    {/* Payment Type Selection */}
+                    {/* Payment — a choice only while cash on delivery is on;
+                        otherwise a secure-payment reassurance block. */}
                     <div className="booking-information-card">
                       <div className="booking-info-head justify-content-between">
                         <div className="d-flex align-items-center">
-                          <span
-                            style={{
-                              display: "inline-flex", // keeps icon centred
-                              alignItems: "center",
-                              justifyContent: "center",
-                              width: 32, // match your design
-                              height: 32,
-                              borderRadius: 6, // keep the rounded square
-                              backgroundColor: "#176539", // ✅ green background
-                              color: "#fff", // white icon stroke for contrast
-                            }}
-                          >
-                            <i className="bx bx-dollar-circle" />
+                          <span className="booking-info-icon">
+                            <i
+                              className={
+                                CASH_ON_DELIVERY_ENABLED
+                                  ? "bx bx-dollar-circle"
+                                  : "bx bx-lock-alt"
+                              }
+                            />
                           </span>
                           <h5>
-                            {translations.bookingDetails.paymentType.title}
+                            {CASH_ON_DELIVERY_ENABLED
+                              ? translations.bookingDetails.paymentType.title
+                              : translations.bookingDetails.securePayment.title}
                           </h5>
                         </div>
                       </div>
                       <div className="payment-method-types">
+                        {CASH_ON_DELIVERY_ENABLED && (
                         <div className="rental-type-options">
                           <label
                             className="rental-option-card"
@@ -2050,8 +2056,106 @@ value: Number(finalPrice) * 0.10,
                             </div>
                           </label>
                         </div>
+                        )}
 
-                        {paymentType === "cash" && (
+                        {/* Secure-payment reassurance — replaces the payment
+                            choice when the checkout is online-only. States what
+                            is charged, when, and by whom. */}
+                        {!CASH_ON_DELIVERY_ENABLED && (
+                          <div className="secure-payment-block">
+                            {finalSubtotal > 0 && (
+                              <div className="secure-payment-amount">
+                                <span className="amount-label">
+                                  {
+                                    translations.bookingDetails.securePayment
+                                      .amountLabel
+                                  }
+                                </span>
+                                <span className="amount-value">
+                                  {fmtPrice(
+                                    computeOnlineSplit(
+                                      finalSubtotal,
+                                      onlinePaymentPercent
+                                    ).onlineMad
+                                  )}
+                                </span>
+                              </div>
+                            )}
+
+                            <ul className="secure-payment-points">
+                              <li>
+                                <i className="bx bx-shield-quarter" />
+                                <div>
+                                  <strong>
+                                    {
+                                      translations.bookingDetails.securePayment
+                                        .holdTitle
+                                    }
+                                  </strong>
+                                  <span>
+                                    {
+                                      translations.bookingDetails.securePayment
+                                        .holdText
+                                    }
+                                  </span>
+                                </div>
+                              </li>
+                              <li>
+                                <i className="bx bx-refresh" />
+                                <div>
+                                  <strong>
+                                    {
+                                      translations.bookingDetails.securePayment
+                                        .releaseTitle
+                                    }
+                                  </strong>
+                                  <span>
+                                    {
+                                      translations.bookingDetails.securePayment
+                                        .releaseText
+                                    }
+                                  </span>
+                                </div>
+                              </li>
+                              <li>
+                                <i className="bx bx-lock-alt" />
+                                <div>
+                                  <strong>
+                                    {
+                                      translations.bookingDetails.securePayment
+                                        .secureTitle
+                                    }
+                                  </strong>
+                                  <span>
+                                    {
+                                      translations.bookingDetails.securePayment
+                                        .secureText
+                                    }
+                                  </span>
+                                </div>
+                              </li>
+                            </ul>
+
+                            <div className="secure-payment-brands">
+                              <span className="brands-label">
+                                {
+                                  translations.bookingDetails.securePayment
+                                    .acceptedCards
+                                }
+                              </span>
+                              <CardBrands />
+                              <span className="stripe-badge">
+                                <i className="bx bx-lock-alt" />
+                                {
+                                  translations.bookingDetails.securePayment
+                                    .poweredByStripe
+                                }
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
+                        {CASH_ON_DELIVERY_ENABLED && paymentType === "cash" && (
                           <div className="cash-delivery-notice">
                             <i className="bx bx-error-alt notice-icon"></i>
                             <div className="notice-content">
@@ -2070,7 +2174,7 @@ value: Number(finalPrice) * 0.10,
 
                         {/* Partial online-payment disclosure — only when the
                             platform charges less than 100% of the total online. */}
-                        {paymentType === "card" &&
+                        {isOnlineCheckout(paymentType) &&
                           onlinePaymentPercent < 100 &&
                           finalSubtotal > 0 && (
                             <div className="cash-delivery-notice">
@@ -2156,9 +2260,19 @@ value: Number(finalPrice) * 0.10,
                             : undefined
                         }
                       >
-                        {paymentType === "cash"
+                        {!isOnlineCheckout(paymentType)
                           ? translations.bookingDetails.navigation
                               .confirmBooking
+                          : finalSubtotal > 0
+                          ? translations.bookingDetails.navigation.payAmount.replace(
+                              "{amount}",
+                              fmtPrice(
+                                computeOnlineSplit(
+                                  finalSubtotal,
+                                  onlinePaymentPercent
+                                ).onlineMad
+                              )
+                            )
                           : translations.bookingDetails.navigation
                               .continueBooking}
                       </button>

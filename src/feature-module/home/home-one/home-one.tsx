@@ -22,6 +22,7 @@ import JsonLd from "../../../seo/JsonLd";
 import RatingModal from "../../common/RatingModal";
 import { useCompletedReservationCheck } from "../../../hooks/useCompletedReservationCheck";
 import MarketingConsentModal from "../../common/MarketingConsentModal";
+import OnlinePaymentAnnouncementModal from "../../common/OnlinePaymentAnnouncementModal";
 import HeroBanner from "../HeroBanner";
 import { useScrollBanner } from "../../../hooks/useScrollBanner";
 import CityCarRow from "./CityCarRow";
@@ -129,6 +130,20 @@ useEffect(() => {
 }, [isAuthenticated, client]);
 
 console.log('showMarketingModal state:', showMarketingModal);
+
+// Online payment announcement popup — shows once per page load, for the first 3 page loads on this browser, then never again
+const [showPaymentAnnouncement, setShowPaymentAnnouncement] = useState(false);
+useEffect(() => {
+  const seenCount = parseInt(localStorage.getItem('cardnd_payment_popup_count') || '0', 10);
+  if (seenCount >= 3) return;
+
+  const timer = setTimeout(() => {
+    setShowPaymentAnnouncement(true);
+    localStorage.setItem('cardnd_payment_popup_count', String(seenCount + 1));
+  }, 1500);
+
+  return () => clearTimeout(timer);
+}, []);
 
 
   // Dropdown state/refs
@@ -745,6 +760,11 @@ const handleMarketingDismiss = () => {
               onDismiss={handleMarketingDismiss}
             />
           )}
+
+      <OnlinePaymentAnnouncementModal
+        show={showPaymentAnnouncement}
+        onClose={() => setShowPaymentAnnouncement(false)}
+      />
     </>
   );
 };
