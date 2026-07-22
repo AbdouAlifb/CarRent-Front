@@ -10,6 +10,7 @@ import ActivityAuthModal from './ActivityAuthModal';
 import CityActivityRow from './CityActivityRow';
 import ActivityCategoryStrip from './ActivityCategoryStrip';
 import VehicleCrossSellRow from './VehicleCrossSellRow';
+import OnlinePaymentAnnouncementModal from '../common/OnlinePaymentAnnouncementModal';
 import { ActivityGridSEO } from './ActivitySEO';
 import { ActivityCategory } from './types';
 import ActivityFilterModal, {
@@ -44,7 +45,23 @@ const ActivityGrid: React.FC = () => {
   const [localFilters, setLocalFilters] = useState<LocalFilters>({ ...DEFAULT_FILTERS });
   const [activityWishlistIds, setActivityWishlistIds] = useState<string[]>([]);
   const [authOpen, setAuthOpen] = useState(false);
+  const [showActivitiesAnnouncement, setShowActivitiesAnnouncement] = useState(false);
   const pendingActionRef = useRef<(() => void) | null>(null);
+
+  // Mirror the vehicle landing announcement, with an independent visit count.
+  // It appears after 1.5s on the first three Activities page loads per browser.
+  useEffect(() => {
+    const storageKey = 'cardnd_activities_popup_count';
+    const seenCount = parseInt(localStorage.getItem(storageKey) || '0', 10);
+    if (seenCount >= 3) return;
+
+    const timer = window.setTimeout(() => {
+      setShowActivitiesAnnouncement(true);
+      localStorage.setItem(storageKey, String(seenCount + 1));
+    }, 1500);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Reset local filters when search params change (new search = fresh filters)
   useEffect(() => {
@@ -253,6 +270,12 @@ const ActivityGrid: React.FC = () => {
         show={authOpen}
         onHide={() => { setAuthOpen(false); pendingActionRef.current = null; }}
         onSuccess={onAuthSuccess}
+      />
+
+      <OnlinePaymentAnnouncementModal
+        show={showActivitiesAnnouncement}
+        onClose={() => setShowActivitiesAnnouncement(false)}
+        variant="activities"
       />
     </>
   );

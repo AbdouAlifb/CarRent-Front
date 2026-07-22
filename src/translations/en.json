@@ -1146,6 +1146,14 @@
     "description": "Pay a small part online to reserve. The rest? At the agency, keys in hand, contract signed.",
     "close": "Close"
   },
+  "activitiesAnnouncementPopup": {
+    "tag": "New — experiences online",
+    "title": "Book your experience.",
+    "titleLine2": "Drive for 5% less.",
+    "description": "Pay for your experience in full online, then enjoy 5% off the Cardnd car of your choice.",
+    "discountLabel": "off your car",
+    "close": "Close"
+  },
   "activities": {
     "gridTitle": "Activities to discover",
     "gridSubtitle": "Tours, experiences and adventures organised by certified local agencies.",

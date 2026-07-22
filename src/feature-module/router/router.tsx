@@ -5,6 +5,7 @@ import {
   listingroutes,
   activityroutes,
   activityDetailRoute,
+  activityPublicDetailRoute,
   activityCheckoutRoutes,
   pageroutes,
   publicRoutes,
@@ -101,6 +102,7 @@ const AllRoutes = () => {
           <Route path="/user/user-wishlist" element={<UserWishList />} />
         </Route>
         <Route element={<ActivityDetailLayout />}>
+          <Route path={activityPublicDetailRoute.path} element={activityPublicDetailRoute.element} />
           <Route path={activityDetailRoute.path} element={activityDetailRoute.element} />
           {activityCheckoutRoutes.map((route, idx) => (
             <Route path={route.path} element={route.element} key={idx} />

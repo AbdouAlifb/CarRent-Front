@@ -60,12 +60,15 @@ export interface ActivityScheduleTemplate {
 
 export interface Activity {
   _id: string;
+  /** Opaque catalog identifier used only in public discovery URLs. */
+  publicId?: string;
   agencyId: string;
   title: string;
   slug?: string;
   descriptionShort?: string;
   descriptionLong?: string;
   city: string;
+  citySlug?: string;
   region?: string;
   country?: string;
   coordinates?: { lat?: number; lng?: number };

@@ -34,6 +34,7 @@
   padding: 0;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
 }
 
 .act-cat-card__img-wrap {

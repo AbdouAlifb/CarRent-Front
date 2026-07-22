@@ -143,6 +143,13 @@ export const activityDetailRoute = {
   element: <ActivityDetails />,
 };
 
+// Descriptive canonical route. The legacy ID route above remains mounted for
+// existing links and performs a client-side canonical replacement after lookup.
+export const activityPublicDetailRoute = {
+  path: `${all_routes.activities}/:citySlug/:activitySlug/:publicId`,
+  element: <ActivityDetails />,
+};
+
 export const activityCheckoutRoutes = [
   {
     path: `${all_routes.activitiesCheckout}/:id`,

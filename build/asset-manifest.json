@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.634fcf91.css",
-    "main.js": "/static/js/main.e566601d.js",
+    "main.css": "/static/css/main.9d38a207.css",
+    "main.js": "/static/js/main.bbc6bfcf.js",
     "static/media/boxicons.svg": "/static/media/boxicons.9e2b21b135bc7d4c803f.svg",
     "static/media/home-banner-img.png": "/static/media/home-banner-img.b9fbf269d5d771762c89.png",
     "static/media/ship-sec-bg.png": "/static/media/ship-sec-bg.ce75fb363048e6c74c43.png",
@@ -45,11 +45,11 @@
     "static/media/slick.woff": "/static/media/slick.295183786cd8a1389865.woff",
     "static/media/quote-icon.svg": "/static/media/quote-icon.cafa20b2d7edf1f13118.svg",
     "static/media/quote.svg": "/static/media/quote.6f43a3073e8f604da7ee.svg",
-    "main.634fcf91.css.map": "/static/css/main.634fcf91.css.map",
-    "main.e566601d.js.map": "/static/js/main.e566601d.js.map"
+    "main.9d38a207.css.map": "/static/css/main.9d38a207.css.map",
+    "main.bbc6bfcf.js.map": "/static/js/main.bbc6bfcf.js.map"
   },
   "entrypoints": [
-    "static/css/main.634fcf91.css",
-    "static/js/main.e566601d.js"
+    "static/css/main.9d38a207.css",
+    "static/js/main.bbc6bfcf.js"
   ]
 }

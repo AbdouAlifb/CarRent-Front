@@ -9,6 +9,8 @@ Disallow: /*?*fbclid=
 
 # Private flows (also keep meta noindex on-page)
 Disallow: /checkout/
+Disallow: /activities/checkout/
+Disallow: /activities/booking-success/
 Disallow: /account/
 Disallow: /auth/
 Disallow: /admin/

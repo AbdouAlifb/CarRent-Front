@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Activity, ActivityCategory } from './types';
 import { resolveActivityImg } from './activityImgUtils';
 import './activityCategoryStrip.css';
@@ -16,7 +16,6 @@ interface CatEntry {
 }
 
 const ActivityCategoryStrip: React.FC<Props> = ({ activities }) => {
-  const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showLeft, setShowLeft] = useState(false);
   const [showRight, setShowRight] = useState(true);
@@ -30,8 +29,9 @@ const ActivityCategoryStrip: React.FC<Props> = ({ activities }) => {
       if (!a.categoryId || typeof a.categoryId !== 'object') return;
       const cat = a.categoryId as ActivityCategory;
       if (!cat._id) return;
-      if (map.has(cat._id)) {
-        map.get(cat._id)!.count += 1;
+      const existing = map.get(cat._id);
+      if (existing) {
+        existing.count += 1;
       } else {
         map.set(cat._id, { category: cat, count: 1 });
       }
@@ -72,24 +72,27 @@ const ActivityCategoryStrip: React.FC<Props> = ({ activities }) => {
         )}
 
         <div className="act-cat-scroll" ref={scrollRef}>
-          {cats.map(({ category, count }) => (
-            <button
-              key={category._id}
-              className="act-cat-card"
-              onClick={() => navigate(`/activities?categoryId=${category._id}`)}
-              aria-label={category.name}
-            >
-              <div className="act-cat-card__img-wrap">
-                {resolveImg(category.image) ? (
-                  <img src={resolveImg(category.image)!} alt={category.name} className="act-cat-card__img" loading="lazy" />
-                ) : (
-                  <div className="act-cat-card__img-placeholder" />
-                )}
-              </div>
-              <p className="act-cat-card__name">{category.name}</p>
-              <p className="act-cat-card__count">{count} disponible{count > 1 ? 's' : ''}</p>
-            </button>
-          ))}
+          {cats.map(({ category, count }) => {
+            const imageUrl = resolveImg(category.image);
+            return (
+              <Link
+                key={category._id}
+                className="act-cat-card"
+                to={`/activities?categoryId=${encodeURIComponent(category._id)}`}
+                aria-label={category.name}
+              >
+                <div className="act-cat-card__img-wrap">
+                  {imageUrl ? (
+                    <img src={imageUrl} alt={category.name} className="act-cat-card__img" loading="lazy" />
+                  ) : (
+                    <div className="act-cat-card__img-placeholder" />
+                  )}
+                </div>
+                <p className="act-cat-card__name">{category.name}</p>
+                <p className="act-cat-card__count">{count} disponible{count > 1 ? 's' : ''}</p>
+              </Link>
+            );
+          })}
         </div>
 
         {!isMobile && (

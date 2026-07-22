@@ -4,9 +4,15 @@ import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Activity } from './types';
 import { resolveActivityImg } from './activityImgUtils';
+import {
+  ACTIVITY_PRIVATE_ROBOTS,
+  buildActivityDetailSeoMetadata,
+  buildActivityGridSeoMetadata,
+  CARDND_ORIGIN,
+} from './activitySeoMetadata';
+import { activityDetailPath } from './activityRouteUtils';
 
-const DOMAIN = 'https://cardnd.com';
-const DEFAULT_OG_IMAGE = `${DOMAIN}/assets/cardnd-og.jpg`;
+const DEFAULT_OG_IMAGE = `${CARDND_ORIGIN}/assets/cardnd-og.jpg`;
 
 /* ─── Grid page SEO ──────────────────────────────────────────────────────── */
 
@@ -18,37 +24,7 @@ interface GridSEOProps {
 
 export const ActivityGridSEO: React.FC<GridSEOProps> = ({ city, categoryName, activities }) => {
   const count = activities.length;
-
-  // ── Title ──────────────────────────────────────────────────────────────
-  let title: string;
-  if (city && categoryName) {
-    title = `${categoryName} à ${city} — Expériences | Cardnd`;
-  } else if (city) {
-    title = `Activités à ${city} — Expériences locales au Maroc | Cardnd`;
-  } else if (categoryName) {
-    title = `${categoryName} au Maroc — Activités & Expériences | Cardnd`;
-  } else {
-    title = 'Activités & Expériences au Maroc — Réservez en ligne | Cardnd';
-  }
-
-  // ── Description ────────────────────────────────────────────────────────
-  let description: string;
-  if (city && count > 0) {
-    description = `${count} activité${count > 1 ? 's' : ''} disponible${count > 1 ? 's' : ''} à ${city}. Montgolfière, randonnée, gastronomie, culture… Réservez vos expériences locales en ligne sur Cardnd.`;
-  } else if (city) {
-    description = `Découvrez les meilleures activités et expériences à ${city}. Réservez facilement en ligne sur Cardnd.`;
-  } else if (categoryName) {
-    description = `Explorez les activités ${categoryName} au Maroc. Des expériences authentiques à réserver en quelques clics sur Cardnd.`;
-  } else {
-    description = 'Découvrez et réservez les meilleures activités au Maroc : montgolfière, randonnées, gastronomie, culture et bien plus. Cardnd — Expériences locales authentiques.';
-  }
-  // Keep under 160 chars
-  if (description.length > 160) description = description.slice(0, 157) + '…';
-
-  // ── Canonical ──────────────────────────────────────────────────────────
-  const canonicalParams = new URLSearchParams();
-  if (city) canonicalParams.set('city', city);
-  const canonical = `${DOMAIN}/activities${canonicalParams.toString() ? `?${canonicalParams}` : ''}`;
+  const { title, description, canonical } = buildActivityGridSeoMetadata({ city, categoryName, count });
 
   // ── JSON-LD ItemList ───────────────────────────────────────────────────
   const itemList = {
@@ -60,7 +36,7 @@ export const ActivityGridSEO: React.FC<GridSEOProps> = ({ city, categoryName, ac
     itemListElement: activities.slice(0, 20).map((a, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      url: `${DOMAIN}/activities/details/${a._id}`,
+      url: `${CARDND_ORIGIN}${activityDetailPath(a)}`,
       name: a.title,
     })),
   };
@@ -110,18 +86,7 @@ export const ActivityDetailSEO: React.FC<DetailSEOProps> = ({ activity }) => {
       ? activity.basePricePerPerson
       : activity.basePricePerGroup;
 
-  // ── Title ──────────────────────────────────────────────────────────────
-  const title = `${activity.title} à ${activity.city} — ${categoryName || 'Expérience'} | Cardnd`;
-
-  // ── Description ────────────────────────────────────────────────────────
-  let description =
-    activity.descriptionShort ||
-    (activity.descriptionLong ? activity.descriptionLong.slice(0, 140) : '') ||
-    `${activity.title} à ${activity.city}${activity.region ? `, ${activity.region}` : ''}. Réservez cette expérience unique en ligne sur Cardnd.`;
-  if (description.length > 160) description = description.slice(0, 157) + '…';
-
-  // ── Canonical ──────────────────────────────────────────────────────────
-  const canonical = `${DOMAIN}/activities/details/${activity._id}`;
+  const { title, description, canonical } = buildActivityDetailSeoMetadata(activity);
 
   // ── OG image — first activity image or fallback ────────────────────────
   const sortedImages = (activity.images || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -179,9 +144,9 @@ export const ActivityDetailSEO: React.FC<DetailSEOProps> = ({ activity }) => {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Accueil', item: DOMAIN },
-      { '@type': 'ListItem', position: 2, name: 'Activités', item: `${DOMAIN}/activities` },
-      { '@type': 'ListItem', position: 3, name: activity.city, item: `${DOMAIN}/activities?city=${encodeURIComponent(activity.city)}` },
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: CARDND_ORIGIN },
+      { '@type': 'ListItem', position: 2, name: 'Activités', item: `${CARDND_ORIGIN}/activities` },
+      { '@type': 'ListItem', position: 3, name: activity.city, item: `${CARDND_ORIGIN}/activities?city=${encodeURIComponent(activity.city)}` },
       { '@type': 'ListItem', position: 4, name: activity.title, item: canonical },
     ],
   };
@@ -214,3 +179,16 @@ export const ActivityDetailSEO: React.FC<DetailSEOProps> = ({ activity }) => {
     </Helmet>
   );
 };
+
+interface PrivatePageSEOProps {
+  title: string;
+}
+
+/** Transactional activity pages must never become search-result landing pages. */
+export const ActivityPrivatePageSEO: React.FC<PrivatePageSEOProps> = ({ title }) => (
+  <Helmet>
+    <title>{title}</title>
+    <meta name="robots" content={ACTIVITY_PRIVATE_ROBOTS} />
+    <meta name="googlebot" content={ACTIVITY_PRIVATE_ROBOTS} />
+  </Helmet>
+);

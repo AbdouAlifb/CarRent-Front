@@ -5,8 +5,9 @@ import axiosAuth from '../../core/services/axiosInstance';
 import { all_routes } from '../router/all_routes';
 import VehicleCrossSellRow from './VehicleCrossSellRow';
 import ActivityCrossSell from './ActivityCrossSell';
-import { resolveActivityImg } from './activityImgUtils';
+import { activityImageAlt, resolveActivityImg } from './activityImgUtils';
 import { useCurrency } from '../../core/context/CurrencyContext';
+import { ActivityPrivatePageSEO } from './ActivitySEO';
 import './activities.css';
 
 const fmtDateLong = (dateStr?: string) => {
@@ -94,22 +95,28 @@ const ActivityBookingSuccess: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="act-succ__loading">
-        <div className="act-succ__spinner" />
-      </div>
+      <>
+        <ActivityPrivatePageSEO title="Confirmation de réservation | Cardnd" />
+        <div className="act-succ__loading">
+          <div className="act-succ__spinner" />
+        </div>
+      </>
     );
   }
 
   if (!reservation) {
     return (
-      <div className="act-succ__notfound">
-        <div className="act-succ__notfound-icon"><i className="fas fa-ticket-alt" /></div>
-        <h2>Réservation introuvable</h2>
-        <p>Nous n&apos;avons pas trouvé cette réservation. Consultez votre historique.</p>
-        <Link to={all_routes.userreservations} className="act-succ__notfound-btn">
-          Voir mes réservations
-        </Link>
-      </div>
+      <>
+        <ActivityPrivatePageSEO title="Réservation introuvable | Cardnd" />
+        <div className="act-succ__notfound">
+          <div className="act-succ__notfound-icon"><i className="fas fa-ticket-alt" /></div>
+          <h2>Réservation introuvable</h2>
+          <p>Nous n&apos;avons pas trouvé cette réservation. Consultez votre historique.</p>
+          <Link to={all_routes.userreservations} className="act-succ__notfound-btn">
+            Voir mes réservations
+          </Link>
+        </div>
+      </>
     );
   }
 
@@ -181,6 +188,7 @@ const ActivityBookingSuccess: React.FC = () => {
 
   return (
     <div className="act-succ">
+      <ActivityPrivatePageSEO title="Réservation d'activité confirmée | Cardnd" />
 
       {/* ── 1. Confirmation band ────────────────────────────────────────── */}
       <header className="act-succ__hero">
@@ -213,7 +221,7 @@ const ActivityBookingSuccess: React.FC = () => {
           <section className="act-succ__card act-succ__details">
             <div className="act-succ__banner">
               {heroImg?.url
-                ? <img src={resolveActivityImg(heroImg.url)} alt={activity?.title || ''} className="act-succ__banner-img" />
+                ? <img src={resolveActivityImg(heroImg.url)} alt={activityImageAlt(activity, heroImg)} className="act-succ__banner-img" />
                 : <div className="act-succ__banner-img act-succ__banner-img--placeholder" />}
             </div>
 

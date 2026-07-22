@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { all_routes } from '../router/all_routes';
 import { Activity } from './types';
-import { resolveActivityImg } from './activityImgUtils';
+import { activityImageAlt, resolveActivityImg } from './activityImgUtils';
 import { useCurrency } from '../../core/context/CurrencyContext';
 import { activityOptions, compareAtFor, discountBadge, fromPrice, hasPacks, isGroupPack } from './activityPricing';
+import { activityDetailPath } from './activityRouteUtils';
 
 interface Props {
   activity: Activity;
@@ -15,7 +15,8 @@ interface Props {
 
 const ActivityCard: React.FC<Props> = ({ activity, size = 'default', isWishlisted = false, onWishlistClick }) => {
   const { fmtPrice } = useCurrency();
-  const cover = resolveActivityImg(activity.images?.find(i => i.order === 0)?.url || activity.images?.[0]?.url);
+  const coverImage = activity.images?.find(i => i.order === 0) || activity.images?.[0];
+  const cover = resolveActivityImg(coverImage?.url);
   // Pack-aware "from" price (cheapest per-person across packs); legacy flat fallback.
   const price = fromPrice(activity);
   // "/ groupe" when every bookable path is a flat group price (privatisation-only).
@@ -31,13 +32,13 @@ const ActivityCard: React.FC<Props> = ({ activity, size = 'default', isWishliste
 
   return (
     <Link
-      to={`${all_routes.activitiesDetails}/${activity._id}`}
+      to={activityDetailPath(activity)}
       className={`act-card-link${size === 'large' ? ' act-card-link--large' : ''}`}
     >
       <article className="act-card">
         <div className="act-card__img-wrap">
           {cover ? (
-            <img src={cover} alt={activity.title} loading="lazy" className="act-card__img" />
+            <img src={cover} alt={activityImageAlt(activity, coverImage)} loading="lazy" className="act-card__img" />
           ) : (
             <div className="act-card__img-placeholder" />
           )}

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import axiosAuth from '../../core/services/axiosInstance';
 import BASE_URL from '../../config';
-import { resolveActivityImg } from './activityImgUtils';
+import { activityImageAlt, resolveActivityImg } from './activityImgUtils';
 import { all_routes } from '../router/all_routes';
 import { useLanguage } from '../../core/context/LanguageContext';
 import { useAuth } from '../../core/context/AuthContext';
@@ -14,6 +14,8 @@ import { phoneCountries, detectDialCode } from '../../core/data/phoneCountries';
 import { useCurrency } from '../../core/context/CurrencyContext';
 import PaymentModal from '../booking/PaymentModal';
 import ActivityAuthModal from './ActivityAuthModal';
+import { ActivityPrivatePageSEO } from './ActivitySEO';
+import { activityDetailPath } from './activityRouteUtils';
 import './activities.css';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -297,24 +299,31 @@ const ActivityBookingCheckout: React.FC = () => {
   };
 
   if (loading) return (
-    <div className="activity-checkout activity-checkout--loading">
-      <p>{t.loading || 'Chargement...'}</p>
-    </div>
+    <>
+      <ActivityPrivatePageSEO title={isEn ? 'Complete your activity booking | Cardnd' : "Finaliser votre réservation d'activité | Cardnd"} />
+      <div className="activity-checkout activity-checkout--loading">
+        <p>{t.loading || 'Chargement...'}</p>
+      </div>
+    </>
   );
   if (error || !activity) return (
-    <div className="activity-checkout activity-checkout--loading">
-      <p>{error || (t.notFound || 'Activité introuvable')}</p>
-    </div>
+    <>
+      <ActivityPrivatePageSEO title={isEn ? 'Activity booking unavailable | Cardnd' : "Réservation d'activité indisponible | Cardnd"} />
+      <div className="activity-checkout activity-checkout--loading">
+        <p>{error || (t.notFound || 'Activité introuvable')}</p>
+      </div>
+    </>
   );
 
   const heroImg = (activity.images || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0))[0];
 
   return (
     <div className="activity-checkout">
+      <ActivityPrivatePageSEO title={isEn ? `Book ${activity.title} | Cardnd` : `Réserver ${activity.title} | Cardnd`} />
       <div className="activity-checkout__inner">
 
         <Link
-          to={`${all_routes.activitiesDetails}/${activity._id}`}
+          to={activityDetailPath(activity)}
           className="activity-checkout__back"
         >
           <i className="fas fa-chevron-left" />
@@ -638,7 +647,7 @@ const ActivityBookingCheckout: React.FC = () => {
 
               <div className="activity-checkout__summary-activity">
                 {heroImg
-                  ? <img src={resolveActivityImg(heroImg.url)} alt={activity.title} className="activity-checkout__summary-img" />
+                  ? <img src={resolveActivityImg(heroImg.url)} alt={activityImageAlt(activity, heroImg)} className="activity-checkout__summary-img" />
                   : <div className="activity-checkout__summary-img-placeholder" />}
                 <div>
                   <p className="activity-checkout__summary-act-name">{activity.title}</p>

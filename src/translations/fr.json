@@ -1167,6 +1167,14 @@
     "description": "Payez une petite partie en ligne pour réserver. Le reste ? À l'agence, clés en main, contrat signé.",
     "close": "Fermer"
   },
+  "activitiesAnnouncementPopup": {
+    "tag": "Nouveau : expériences en ligne",
+    "title": "Réservez votre expérience.",
+    "titleLine2": "Roulez à −5 %.",
+    "description": "Payez votre expérience intégralement en ligne, puis profitez de 5 % de réduction sur la voiture Cardnd de votre choix.",
+    "discountLabel": "sur la voiture",
+    "close": "Fermer"
+  },
   "activities": {
     "gridTitle": "Activités à découvrir",
     "gridSubtitle": "Tours, expériences et aventures organisés par des agences locales certifiées.",

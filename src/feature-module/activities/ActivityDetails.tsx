@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import axiosInstance from '../../core/services/axiosInstance';
 import BASE_URL from '../../config';
-import { resolveActivityImg } from './activityImgUtils';
+import { activityImageAlt, resolveActivityImg } from './activityImgUtils';
 import { useAuth } from '../../core/context/AuthContext';
 import { useCurrency } from '../../core/context/CurrencyContext';
 import { all_routes } from '../router/all_routes';
@@ -13,7 +13,8 @@ import { activityOptions, compareAtFor, defaultOption, discountBadge, groupPackI
 import ActivityAuthModal from './ActivityAuthModal';
 import ActivityCrossSell from './ActivityCrossSell';
 import VehicleCrossSellRow from './VehicleCrossSellRow';
-import { ActivityDetailSEO } from './ActivitySEO';
+import { ActivityDetailSEO, ActivityPrivatePageSEO } from './ActivitySEO';
+import { activityDetailPath } from './activityRouteUtils';
 import './activities.css';
 
 type Tab = 'apercu' | 'inclus' | 'conditions';
@@ -37,8 +38,9 @@ const CANCEL_POLICY_LABEL: Record<string, { fr: string; en: string }> = {
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
 const ActivityDetails: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const { id, publicId } = useParams<{ id?: string; publicId?: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { translations, selectedLanguage } = useLanguage();
   const t = translations?.activities || {};
   const isEn = selectedLanguage === 'en';
@@ -61,31 +63,44 @@ const ActivityDetails: React.FC = () => {
   const [lightboxIdx,  setLightboxIdx]  = useState(0);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id && !publicId) return;
     setLoading(true);
-    axios.get(`${BASE_URL}/api/client/activities/${id}`)
+    setError(null);
+    const endpoint = publicId
+      ? `${BASE_URL}/api/client/activities/public/${encodeURIComponent(publicId)}`
+      : `${BASE_URL}/api/client/activities/${encodeURIComponent(id as string)}`;
+    axios.get(endpoint)
       .then(r => {
-        setActivity(r.data);
-        setSelectedOptionId(defaultOption(r.data)?._id || null);
+        const loadedActivity: Activity = r.data;
+        setActivity(loadedActivity);
+        setSelectedOptionId(defaultOption(loadedActivity)?._id || null);
+
+        // Legacy or stale descriptive URLs converge on one canonical path.
+        // Query parameters are retained, including a user's booking selection.
+        const canonicalPath = activityDetailPath(loadedActivity);
+        if (loadedActivity.publicId && location.pathname !== canonicalPath) {
+          navigate(`${canonicalPath}${location.search}`, { replace: true });
+        }
       })
       .catch(e => setError(e.response?.data?.message || 'Activité introuvable'))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, publicId, location.pathname, location.search, navigate]);
 
   useEffect(() => {
-    if (!isAuthenticated || !id) return;
+    if (!isAuthenticated || !activity?._id) return;
     axiosInstance.get('/api/activity-wishlist')
-      .then(r => setIsWishlisted((r.data || []).some((a: any) => a._id === id)))
+      .then(r => setIsWishlisted((r.data || []).some((a: any) => a._id === activity._id)))
       .catch(() => { /* ignore — wishlist is non-critical */ });
-  }, [isAuthenticated, id]);
+  }, [isAuthenticated, activity?._id]);
 
   const doWishlistToggle = async () => {
+    if (!activity?._id) return;
     try {
       if (isWishlisted) {
-        await axiosInstance.delete(`/api/activity-wishlist/${id}`);
+        await axiosInstance.delete(`/api/activity-wishlist/${activity._id}`);
         setIsWishlisted(false);
       } else {
-        await axiosInstance.post(`/api/activity-wishlist/${id}`);
+        await axiosInstance.post(`/api/activity-wishlist/${activity._id}`);
         setIsWishlisted(true);
       }
     } catch { /* ignore — optimistic update, UI already reflects intent */ }
@@ -199,9 +214,12 @@ const ActivityDetails: React.FC = () => {
     </div>
   );
   if (error || !activity) return (
-    <div className="activity-detail activity-detail--loading">
-      <p>{error || (t.notFound || 'Activité introuvable')}</p>
-    </div>
+    <>
+      <ActivityPrivatePageSEO title={isEn ? 'Activity unavailable | Cardnd' : 'Activité indisponible | Cardnd'} />
+      <div className="activity-detail activity-detail--loading">
+        <p>{error || (t.notFound || 'Activité introuvable')}</p>
+      </div>
+    </>
   );
 
   const sortedImages = (activity.images || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -241,7 +259,7 @@ const ActivityDetails: React.FC = () => {
           ) : (
             <div className="activity-detail__gallery-main"
               onClick={() => { setLightboxIdx(0); setLightboxOpen(true); }}>
-              <img src={resolveActivityImg(sortedImages[0].url)} alt={sortedImages[0].alt || activity.title} />
+              <img src={resolveActivityImg(sortedImages[0].url)} alt={activityImageAlt(activity, sortedImages[0])} />
             </div>
           )}
 
@@ -251,7 +269,7 @@ const ActivityDetails: React.FC = () => {
               {sideImages.map((img, i) => (
                 <div key={i} className="activity-detail__gallery-cell"
                   onClick={() => { setLightboxIdx(i + 1); setLightboxOpen(true); }}>
-                  <img src={resolveActivityImg(img.url)} alt={img.alt || ''} />
+                  <img src={resolveActivityImg(img.url)} alt={activityImageAlt(activity, img)} />
                   {i === sideImages.length - 1 && extraCount > 0 && (
                     <div className="activity-detail__gallery-overlay">
                       <span>+{extraCount}</span>
@@ -322,11 +340,19 @@ const ActivityDetails: React.FC = () => {
           {/* Left — tabs + content */}
           <div className="activity-detail__main">
 
-            <div className="activity-detail__tabs">
+            <div
+              className="activity-detail__tabs"
+              role="tablist"
+              aria-label={isEn ? 'Activity information' : "Informations sur l'activité"}
+            >
               {(['apercu', 'inclus', 'conditions'] as Tab[]).map(tab => (
                 <button
                   key={tab}
+                  id={`activity-tab-${tab}`}
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab}
+                  aria-controls={`activity-panel-${tab}`}
                   className={`activity-detail__tab-btn${activeTab === tab ? ' activity-detail__tab-btn--active' : ''}`}
                   onClick={() => setActiveTab(tab)}
                 >
@@ -341,8 +367,12 @@ const ActivityDetails: React.FC = () => {
 
             <div className="activity-detail__tab-content">
 
-              {activeTab === 'apercu' && (
-                <>
+              <div
+                id="activity-panel-apercu"
+                role="tabpanel"
+                aria-labelledby="activity-tab-apercu"
+                hidden={activeTab !== 'apercu'}
+              >
                   {activity.descriptionLong && (
                     <div className="activity-detail__section">
                       <p className="activity-detail__description">{activity.descriptionLong}</p>
@@ -496,11 +526,14 @@ const ActivityDetails: React.FC = () => {
                       ))}
                     </div>
                   ) : null}
-                </>
-              )}
+              </div>
 
-              {activeTab === 'inclus' && (
-                <>
+              <div
+                id="activity-panel-inclus"
+                role="tabpanel"
+                aria-labelledby="activity-tab-inclus"
+                hidden={activeTab !== 'inclus'}
+              >
                   {(activity.includes?.length || activity.excludes?.length) ? (
                     <div className="activity-detail__section">
                       <div className="activity-detail__inc-grid">
@@ -532,11 +565,14 @@ const ActivityDetails: React.FC = () => {
                       </ul>
                     </div>
                   ) : null}
-                </>
-              )}
+              </div>
 
-              {activeTab === 'conditions' && (
-                <>
+              <div
+                id="activity-panel-conditions"
+                role="tabpanel"
+                aria-labelledby="activity-tab-conditions"
+                hidden={activeTab !== 'conditions'}
+              >
                   {activity.cancellationPolicy ? (
                     <div className="activity-detail__section">
                       <h2>{t.cancellationTitle || "Politique d'annulation"}</h2>
@@ -555,8 +591,7 @@ const ActivityDetails: React.FC = () => {
                       </p>
                     </div>
                   )}
-                </>
-              )}
+              </div>
 
             </div>
           </div>
@@ -720,7 +755,7 @@ const ActivityDetails: React.FC = () => {
             <i className="fas fa-chevron-left" />
           </button>
           <div className="activity-detail__lb-stage" onClick={e => e.stopPropagation()}>
-            <img src={resolveActivityImg(sortedImages[lightboxIdx].url)} alt={sortedImages[lightboxIdx].alt || activity.title} />
+            <img src={resolveActivityImg(sortedImages[lightboxIdx].url)} alt={activityImageAlt(activity, sortedImages[lightboxIdx])} />
           </div>
           <button type="button" className="activity-detail__lb-arrow activity-detail__lb-arrow--next"
             onClick={e => { e.stopPropagation(); setLightboxIdx(i => (i + 1) % sortedImages.length); }}>
