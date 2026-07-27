@@ -39,9 +39,14 @@ const BookingSuccess = () => {
   const returnDate = new Date(reservationData.returnDate);
   const numberOfDays = differenceInDays(returnDate, startDate) || 1;
 
-  // Generate dummy booking reference numbers
-  const reservationNumber = `CH${Date.now().toString().slice(-10)}`;
-  const confirmationCode = `${Date.now().toString().slice(-6)}mount855`;
+  // Real reference derived from the reservation id (mirrors the CD- reference the
+  // backend prints on the e-mail and PDF). The definitive booking code (CRD-CA-/
+  // CRD-BK-) does not exist yet at this point: it is minted only when an agency
+  // ACCEPTS, and reaches the client in the confirmation e-mail.
+  const reservationId = (reservationData as any)?._id || (reservationData as any)?.id || '';
+  const reservationNumber = reservationId
+    ? `CD-${String(reservationId).slice(-6).toUpperCase()}`
+    : '—';
 
 
 const formatDateTime = (date: Date, timeString?: string) => {
@@ -80,6 +85,9 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
 
                   <p className="success-subtitle">
                     {translations.bookingSuccess.Emailed} {reservationData.email}
+                  </p>
+                  <p className="success-subtitle">
+                    {translations.bookingSuccess.PendingNote}
                   </p>
                   <p className="success-subtitle message" style={{}}>
                     {translations.bookingSuccess.support}
@@ -151,7 +159,7 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                   
                   <div className="booking-detail-item">
                     <span className="detail-label">{translations.bookingSuccess.ConfirmationCode}</span>
-                    <span className="detail-value">{confirmationCode}</span>
+                    <span className="detail-value">{translations.bookingSuccess.PendingStatus}</span>
                   </div>
                   
                   <div className="booking-detail-item">
@@ -280,7 +288,7 @@ const dropoffDateTime = formatDateTime(returnDate, reservationData.returnTime);
                 </div>
                 <h3 className="act-succ__back-modal-title">Quitter cette page ?</h3>
                 <p className="act-succ__back-modal-body">
-                  Votre réservation est bien confirmée. Si vous revenez en arrière, vous pourriez accidentellement en créer une nouvelle.
+                  Votre demande de réservation est bien enregistrée. Si vous revenez en arrière, vous pourriez accidentellement en créer une nouvelle.
                 </p>
                 <div className="act-succ__back-modal-btns">
                   <button

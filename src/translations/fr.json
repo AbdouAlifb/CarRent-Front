@@ -869,7 +869,7 @@
     }
   },
   "bookingSuccess": {
-    "confirmation": "Votre réservation est confirmée !",
+    "confirmation": "Votre demande de réservation est bien reçue !",
     "Emailed": "Nous avons envoyé les détails par e-mail à ",
     "support": "L'un de nos agents vous contactera sous peu pour confirmer les détails de votre réservation et répondre à toutes vos questions.",
     "Thankyou": "Merci d'avoir choisi",
@@ -877,8 +877,8 @@
     "DropOff": "Restitution",
     "SummaryTitle": "Voici le récapitulatif de votre location",
     "BookingDetails": "Détails de la réservation",
-    "ReservationNumber": "Numéro de réservation",
-    "ConfirmationCode": "Code de confirmation",
+    "ReservationNumber": "Référence de la demande",
+    "ConfirmationCode": "Statut",
     "RentalDays": "Jours de location",
     "CarSpecifications": "Caractéristiques du véhicule",
     "Seats": "Sièges",
@@ -901,7 +901,9 @@
       "p5": " ou contactez-nous via le",
       "p6": "Chat en direct",
       "p7": " Disponible sur l'application"
-    }
+    },
+    "PendingStatus": "En cours de traitement",
+    "PendingNote": "Nous recherchons une agence partenaire disponible. Dès qu'une agence confirme, vous recevrez par e-mail votre bon de réservation avec un QR code à présenter sur place."
   },
   "Footer": {
     "Explore": {

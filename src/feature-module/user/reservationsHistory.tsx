@@ -354,6 +354,23 @@ const fetchReservations = async (): Promise<void> => {
     }
   };
 
+  // Vehicle (car/bike) bon de réservation. Separate endpoint from the activity
+  // voucher above — the voucher is only issued once an agency accepts.
+  const handleReservationVoucherDownload = async (reservationId: string, voucherCode: string) => {
+    try {
+      const resp = await axiosInstance.get(
+        `/api/reservations/${reservationId}/voucher.pdf`,
+        { responseType: 'blob' },
+      );
+      const url = URL.createObjectURL(new Blob([resp.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = `bon-reservation-${voucherCode}.pdf`; a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert('Impossible de télécharger le bon de réservation. Réessayez plus tard.');
+    }
+  };
+
   return (
     <>
       <Header2 />
@@ -506,6 +523,20 @@ const fetchReservations = async (): Promise<void> => {
                     <div className={`status-badge ${getStatusColor(reservation.status)}`}>
                       {getStatusLabel(reservation.status)}
                     </div>
+                    {Boolean((reservation as any).voucher?.code)
+                      && ['confirmed', 'completed'].includes(reservation.status) && (
+                      <button
+                        type="button"
+                        className="voucher-download-btn"
+                        title="Télécharger le bon de réservation (PDF)"
+                        aria-label="Télécharger le bon de réservation (PDF)"
+                        onClick={() => handleReservationVoucherDownload(reservation._id, (reservation as any).voucher.code)}
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                        </svg>
+                      </button>
+                    )}
                   </div>
 
                   <div className="card-body">
