@@ -2,13 +2,33 @@ import React, { useId } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { all_routes } from "../router/all_routes";
 import { useLanguage } from "../../core/context/LanguageContext";
+import { ACTIVITIES_ENABLED } from "../../core/featureFlags";
 
 const CategoryToggle: React.FC = () => {
   const { translations } = useLanguage();
   const uid = useId().replace(/:/g, "");
   const location = useLocation();
-  const isExperiences = location.pathname.startsWith("/activities");
+  const isExperiences = ACTIVITIES_ENABLED && location.pathname.startsWith("/activities");
   const isVehicules = !isExperiences;
+
+  // Activities not launched yet → the tab is shown as a disabled "Bientôt" pill
+  // instead of a link. Flip REACT_APP_ACTIVITIES_ENABLED to restore it.
+  const comingSoonLabel = translations?.nav?.comingSoon ?? "Bientôt";
+  const ExperiencesTab: any = ACTIVITIES_ENABLED ? Link : "div";
+  const experiencesTabProps: any = ACTIVITIES_ENABLED
+    ? {
+        to: all_routes.activities,
+        role: "tab",
+        "aria-selected": isExperiences,
+        className: `cat-toggle__tab${isExperiences ? " cat-toggle__tab--active" : ""}`,
+      }
+    : {
+        role: "tab",
+        "aria-selected": false,
+        "aria-disabled": true,
+        title: comingSoonLabel,
+        className: "cat-toggle__tab cat-toggle__tab--soon",
+      };
 
   return (
     <>
@@ -139,6 +159,25 @@ const CategoryToggle: React.FC = () => {
           box-shadow: 0 2px 10px rgba(0,0,0,0.30);
           animation: cat-badge-pop 3s ease-in-out infinite;
         }
+        /* ── "Bientôt" state (activities not launched) ──────────────── */
+        .cat-toggle__tab--soon {
+          cursor: default;
+          opacity: 0.55;
+        }
+        .cat-toggle__tab--soon .cat-toggle__balloon {
+          animation: none;
+          filter: grayscale(0.7) drop-shadow(0 3px 8px rgba(0,0,0,0.12));
+        }
+        .cat-toggle__tab--soon:hover .cat-toggle__balloon {
+          filter: grayscale(0.7) drop-shadow(0 3px 8px rgba(0,0,0,0.12));
+        }
+        .cat-toggle__tab--soon:hover .cat-toggle__label { color: #717171; }
+        .cat-toggle__new--soon {
+          background: #9ca3af;
+          animation: none;
+          letter-spacing: 0.10em;
+        }
+
         @keyframes cat-badge-pop {
           0%, 100% { transform: scale(1);    box-shadow: 0 2px 10px rgba(0,0,0,0.30); }
           45%      { transform: scale(1.08); box-shadow: 0 4px 16px rgba(0,0,0,0.40); }
@@ -342,12 +381,7 @@ const CategoryToggle: React.FC = () => {
         </Link>
 
         {/* ── Expériences tab ────────────────────────────────────────── */}
-        <Link
-          to={all_routes.activities}
-          role="tab"
-          aria-selected={isExperiences}
-          className={`cat-toggle__tab${isExperiences ? " cat-toggle__tab--active" : ""}`}
-        >
+        <ExperiencesTab {...experiencesTabProps}>
           <div className="cat-toggle__row">
             <div className="cat-toggle__balloon-wrap">
               <svg
@@ -404,7 +438,9 @@ const CategoryToggle: React.FC = () => {
                 <rect x="13" y="57" width="30" height="12" rx="3"
                   fill="none" stroke="#78350f" strokeWidth="0.9" />
               </svg>
-              <span className="cat-toggle__new">NEW</span>
+              <span className={`cat-toggle__new${ACTIVITIES_ENABLED ? "" : " cat-toggle__new--soon"}`}>
+                {ACTIVITIES_ENABLED ? "NEW" : comingSoonLabel}
+              </span>
             </div>
 
             <span className="cat-toggle__label">
@@ -412,7 +448,7 @@ const CategoryToggle: React.FC = () => {
             </span>
           </div>
           <div className="cat-toggle__underline" aria-hidden="true" />
-        </Link>
+        </ExperiencesTab>
       </div>
     </>
   );

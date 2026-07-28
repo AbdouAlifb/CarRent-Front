@@ -23,6 +23,7 @@ import BookingSuccess from "../booking/booking-success";
 import ChatBubble from "../user/ChatBubble";
 import TermsCondition from "../pages/termscondition/termscondition";
 import ActivityMiniFooter from "../activities/ActivityMiniFooter";
+import { ACTIVITIES_ENABLED } from "../../core/featureFlags";
 // import { all_routes } from "./all_routes";
 // import { agencyroutes } from "./agencyroutes";  
 const AllRoutes = () => {
@@ -101,13 +102,17 @@ const AllRoutes = () => {
           <Route path="/pages/terms-condition" element={<TermsCondition />} />
           <Route path="/user/user-wishlist" element={<UserWishList />} />
         </Route>
-        <Route element={<ActivityDetailLayout />}>
-          <Route path={activityPublicDetailRoute.path} element={activityPublicDetailRoute.element} />
-          <Route path={activityDetailRoute.path} element={activityDetailRoute.element} />
-          {activityCheckoutRoutes.map((route, idx) => (
-            <Route path={route.path} element={route.element} key={idx} />
-          ))}
-        </Route>
+        {/* Activities vertical — registered only when the flag is ON.
+            When OFF, the catch-all below sends every /activities/* URL home. */}
+        {ACTIVITIES_ENABLED && (
+          <Route element={<ActivityDetailLayout />}>
+            <Route path={activityPublicDetailRoute.path} element={activityPublicDetailRoute.element} />
+            <Route path={activityDetailRoute.path} element={activityDetailRoute.element} />
+            {activityCheckoutRoutes.map((route, idx) => (
+              <Route path={route.path} element={route.element} key={idx} />
+            ))}
+          </Route>
+        )}
         <Route path={"/pages"} element={<PageLayout />}>
           {pageroutes.map((route, idx) => (
             <Route path={route.path} element={route.element} key={idx} />
@@ -123,11 +128,15 @@ const AllRoutes = () => {
             <Route path={route.path} element={route.element} key={idx} />
           ))}
         </Route>
-        <Route path={"/activities"} element={<ActivityLayout />}>
-          {activityroutes.map((route, idx) => (
-            <Route path={route.path} element={route.element} key={idx} />
-          ))}
-        </Route>
+        {ACTIVITIES_ENABLED ? (
+          <Route path={"/activities"} element={<ActivityLayout />}>
+            {activityroutes.map((route, idx) => (
+              <Route path={route.path} element={route.element} key={idx} />
+            ))}
+          </Route>
+        ) : (
+          <Route path="/activities/*" element={<Navigate to="/" replace />} />
+        )}
         <Route path={"/user"} element={<UserLayout />}>
           {usermodule.map((route, idx) => (
             <Route path={route.path} element={route.element} key={idx} />

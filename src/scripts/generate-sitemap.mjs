@@ -7,6 +7,9 @@ const SITE_URL = process.env.SITE_URL || "https://cardnd.com";
 const USE_CLEAN_CITY_ROUTES = process.env.USE_CLEAN_CITY_ROUTES === "1";
 const CARS_SITEMAP_ENDPOINT = process.env.CARS_SITEMAP_ENDPOINT; // e.g. https://api.cardnd.com/api/cars/sitemap
 const ACTIVITIES_SITEMAP_ENDPOINT = process.env.ACTIVITIES_SITEMAP_ENDPOINT; // e.g. https://api.cardnd.com/api/client/activities/sitemap
+// Same kill switch as the app (src/core/featureFlags.ts). While the activities
+// vertical is unlaunched, no /activities URL may appear in the sitemap.
+const ACTIVITIES_ENABLED = process.env.REACT_APP_ACTIVITIES_ENABLED === "true";
 
 const CITIES = [
   { slug: "marrakech", label: "Marrakech" },
@@ -24,7 +27,7 @@ const STATIC_PAGES = [
   "/contact-us",
   "/pages/faq",
   "/pages/aboutUs",
-  "/activities",
+  ...(ACTIVITIES_ENABLED ? ["/activities"] : []),
 ];
 
 const LISTING_GRID = "/listings/listing-grid";
@@ -63,6 +66,7 @@ async function fetchCars() {
 }
 
 async function fetchActivities() {
+  if (!ACTIVITIES_ENABLED) return [];
   if (!ACTIVITIES_SITEMAP_ENDPOINT) return [];
   const doFetch =
     typeof fetch === "function"

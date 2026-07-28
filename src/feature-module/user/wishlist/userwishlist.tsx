@@ -9,6 +9,7 @@ import { useAuth } from '../../../core/context/AuthContext';
 import { useNavigate } from "react-router-dom";
 import CarCards from "../../home/home-one/CarCards";
 import ActivityCard from "../../activities/ActivityCard";
+import { ACTIVITIES_ENABLED } from "../../../core/featureFlags";
 
 const UserWishList = () => {
   const routes = all_routes;
@@ -58,7 +59,8 @@ const UserWishList = () => {
     };
 
     fetchVehicleWishlist();
-    fetchActivityWishlist();
+    // Activities not launched publicly yet — skip the call entirely.
+    if (ACTIVITIES_ENABLED) fetchActivityWishlist();
   }, [isAuthenticated]);
 
   const handleWishlistClick = async (carId: string) => {
@@ -97,7 +99,9 @@ const UserWishList = () => {
             <h1 className="welcome-title">Mes Favoris</h1>
           </div>
 
-          {/* Tabs */}
+          {/* Tabs — hidden entirely while the activities vertical is off,
+              a lone "Véhicules" tab would be pointless. */}
+          {ACTIVITIES_ENABLED && (
           <div className="d-flex gap-3 mb-4" style={{ borderBottom: '2px solid #e2e8f0' }}>
             <button
               className="btn btn-link px-0 pb-2"
@@ -128,6 +132,7 @@ const UserWishList = () => {
               Activités
             </button>
           </div>
+          )}
 
           {/* Vehicles tab */}
           {activeTab === 'vehicles' && (
@@ -155,7 +160,7 @@ const UserWishList = () => {
           )}
 
           {/* Activities tab */}
-          {activeTab === 'activities' && (
+          {ACTIVITIES_ENABLED && activeTab === 'activities' && (
             activityWishlist.length === 0 ? (
               <div className="row">
                 <div className="col-md-12">

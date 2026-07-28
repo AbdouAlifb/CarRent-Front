@@ -4,6 +4,7 @@ import BASE_URL from '../../config';
 import ActivityCard from './ActivityCard';
 import { Activity } from './types';
 import { useLanguage } from '../../core/context/LanguageContext';
+import { ACTIVITIES_ENABLED } from '../../core/featureFlags';
 import './activities.css';
 
 interface Props {
@@ -24,7 +25,8 @@ const ActivityCrossSell: React.FC<Props> = ({ city, from, to, title, subtitle, l
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!city) { setActivities([]); setLoading(false); return; }
+    // Activities not launched publicly yet → never call the API, never render.
+    if (!ACTIVITIES_ENABLED || !city) { setActivities([]); setLoading(false); return; }
     setLoading(true);
     const params: Record<string, string | number> = { city, limit };
     if (from) params.from = from;
@@ -35,6 +37,7 @@ const ActivityCrossSell: React.FC<Props> = ({ city, from, to, title, subtitle, l
       .finally(() => setLoading(false));
   }, [city, from, to, limit]);
 
+  if (!ACTIVITIES_ENABLED) return null;
   if (loading) return null;
   if (activities.length === 0) return null;
 
