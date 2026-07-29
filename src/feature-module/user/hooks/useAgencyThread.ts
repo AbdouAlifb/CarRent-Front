@@ -6,56 +6,60 @@
 // never resolved or rated, so sharing it would have meant agency branches inside
 // the live support path.
 import { useState, useEffect, useCallback, useRef } from 'react';
-import io, { Socket } from 'socket.io-client';
-import BASE_URL from '../../../config';
+import { Socket } from 'socket.io-client';
 import * as chatApi from '../services/chatApi';
 import type { Conversation, Message } from '../services/chatApi';
 
-export default function useAgencyThread(isAuthenticated: boolean, conversationId: string | null) {
+/**
+ * One client ⇄ agency thread.
+ *
+ * The socket is INJECTED (from `ChatInboxContext`) rather than opened here. Two
+ * reasons: the provider already holds a connection joined to every thread room for
+ * the unread badge, and a hook that opened its own would double the connections on
+ * the messages page and again on every remount. It also mirrors mobile, where
+ * `useAgencyChat(socket, id)` takes the socket from `AuthContext`.
+ *
+ * A null socket is a supported state — the thread still loads and sends over REST,
+ * it just will not update live. That is what happens for the brief window before the
+ * provider's connection is up.
+ */
+export default function useAgencyThread(socket: Socket | null, conversationId: string | null) {
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
-  const socketRef = useRef<Socket | null>(null);
   const conversationIdRef = useRef<string | null>(null);
+  // Held in a ref so the loader below can join a room without listing `socket` as a
+  // dependency — re-running the loader every time the connection is (re)established
+  // would refetch the whole thread on every reconnect.
+  const socketRef = useRef<Socket | null>(socket);
+  useEffect(() => { socketRef.current = socket; }, [socket]);
 
   useEffect(() => {
-    if (!isAuthenticated) return undefined;
+    if (!socket) return undefined;
 
-    const token = localStorage.getItem('jwt_token');
-    const socket = io(BASE_URL, { auth: { token }, transports: ['websocket', 'polling'] });
-    socketRef.current = socket;
-
-    socket.on('connect', () => {
-      const clientData = localStorage.getItem('user');
-      if (clientData) {
-        try {
-          socket.emit('register', JSON.parse(clientData).clientId);
-        } catch (e) {
-          // ignore parse error
-        }
-      }
-      if (conversationIdRef.current) {
-        socket.emit('chat:join', { conversationId: conversationIdRef.current });
-      }
-    });
-
-    socket.on('chat:new_message', ({ message, conversationId: cid }: { message: Message; conversationId: string }) => {
+    const onNewMessage = ({ message, conversationId: cid }: { message: Message; conversationId: string }) => {
       if (cid !== conversationIdRef.current) return;
       setMessages(prev => (prev.some(m => m._id === message._id) ? prev : [...prev, message]));
-    });
+    };
 
     // Closure (cancel / transfer / revert / date change) must hide the composer live.
-    socket.on('chat:conversation_updated', ({ conversation: updated }: { conversation: Conversation }) => {
+    const onConversationUpdated = ({ conversation: updated }: { conversation: Conversation }) => {
+      if (!updated?._id) return;
       setConversation(prev => (prev && prev._id === updated._id ? { ...prev, ...updated } : prev));
-    });
-
-    return () => {
-      socket.disconnect();
-      socketRef.current = null;
     };
-  }, [isAuthenticated]);
+
+    socket.on('chat:new_message', onNewMessage);
+    socket.on('chat:conversation_updated', onConversationUpdated);
+
+    // Only this hook's own listeners are removed — the provider owns the socket and
+    // keeps its own handlers (badge, list) attached across thread switches.
+    return () => {
+      socket.off('chat:new_message', onNewMessage);
+      socket.off('chat:conversation_updated', onConversationUpdated);
+    };
+  }, [socket]);
 
   useEffect(() => {
     if (!conversationId) {
@@ -66,15 +70,14 @@ export default function useAgencyThread(isAuthenticated: boolean, conversationId
     }
 
     let cancelled = false;
-    const previous = conversationIdRef.current;
-    if (previous && previous !== conversationId) {
-      socketRef.current?.emit('chat:leave', { conversationId: previous });
-    }
     conversationIdRef.current = conversationId;
 
     (async () => {
       setLoading(true);
       try {
+        // The provider joins every known thread's room, but a thread opened from a
+        // deep link can be reached before that list has landed — joining again is
+        // idempotent on the server (`socket.join` on a room already joined is a no-op).
         socketRef.current?.emit('chat:join', { conversationId });
         // The detail call carries `canWrite`; the list payload does not.
         const [convRes, msgRes] = await Promise.all([
@@ -88,7 +91,8 @@ export default function useAgencyThread(isAuthenticated: boolean, conversationId
 
         const msgs = msgRes.data.messages || [];
         if (msgs.length > 0) {
-          chatApi.markRead(conversationId, msgs[msgs.length - 1]._id).catch(() => {});
+          // A failed read receipt is cosmetic — never surface it.
+          chatApi.markRead(conversationId, msgs[msgs.length - 1]._id).catch(() => undefined);
         }
       } catch (err) {
         console.error('Error loading agency thread:', err);

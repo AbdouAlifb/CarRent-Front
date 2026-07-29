@@ -9,6 +9,11 @@ import {
   isAgencyConversation,
   isAgencyThreadClosed,
   messageAlignment,
+  agencyInitials,
+  unreadOf,
+  totalUnread,
+  openAgencyThreads,
+  pickDefaultThread,
 } from '../services/agencyChat';
 
 // Storefront side of the client ⇄ agency channel — the two-section messages page.
@@ -162,5 +167,123 @@ describe('labels', () => {
     expect(agencySubtitle(agency({ reservation: RES_ID }))).toBe('7A8B9C0D');
     expect(agencySubtitle(agency({ reservation: null }))).toBe('');
     expect(bookingHandle(agency({ reservation: {} }))).toBeNull();
+  });
+});
+
+// ── Identity, unread and thread selection ───────────────────────────────────
+// These exist because the storefront previously showed agency threads wearing the
+// Cardnd support avatar and never read `unreadCounts` at all, so a client had no
+// signal that an agency had replied.
+
+describe('agencyInitials', () => {
+  it('takes at most two initials, uppercased', () => {
+    expect(agencyInitials(agency())).toBe('AA');
+    expect(agencyInitials(agency({ agency: { name: 'sahara' } }))).toBe('S');
+    expect(agencyInitials(agency({ agency: { name: 'Loc Auto Marrakech Nord' } }))).toBe('LA');
+  });
+
+  it('never renders empty — the avatar always has a glyph', () => {
+    expect(agencyInitials(null)).toBe('A');
+    expect(agencyInitials(agency({ agency: { name: '   ' } }))).toBe('A');
+  });
+});
+
+describe('unreadOf', () => {
+  const withUnread = (count: number, participant: any = 'cli1') =>
+    agency({ unreadCounts: [{ participantModel: 'client', participant, count }] });
+
+  it("reads the client's own counter", () => {
+    expect(unreadOf(withUnread(3), 'cli1')).toBe(3);
+  });
+
+  it('matches a populated participant as well as a bare id', () => {
+    expect(unreadOf(withUnread(2, { _id: 'cli1' }), 'cli1')).toBe(2);
+    expect(unreadOf(withUnread(2, { id: 'cli1' }), 'cli1')).toBe(2);
+  });
+
+  it('ignores another participant\'s counter', () => {
+    expect(unreadOf(withUnread(5, 'someone-else'), 'cli1')).toBe(0);
+  });
+
+  it('is 0 — never NaN or negative — on missing or malformed data', () => {
+    expect(unreadOf(agency(), 'cli1')).toBe(0);
+    expect(unreadOf(null, 'cli1')).toBe(0);
+    expect(unreadOf(withUnread(3), null)).toBe(0);
+    expect(unreadOf(agency({ unreadCounts: [{ participant: null, count: 9 }] }), 'cli1')).toBe(0);
+    expect(unreadOf(agency({ unreadCounts: [{ participant: 'cli1', count: -4 }] }), 'cli1')).toBe(0);
+    expect(unreadOf(agency({ unreadCounts: [{ participant: 'cli1' }] }), 'cli1')).toBe(0);
+  });
+});
+
+describe('totalUnread — the single badge', () => {
+  it('sums both channels', () => {
+    const s = support({ unreadCounts: [{ participant: 'cli1', count: 2 }] });
+    const a = agency({ unreadCounts: [{ participant: 'cli1', count: 3 }] });
+    expect(totalUnread([s, a], 'cli1')).toBe(5);
+  });
+
+  it('is 0 on an empty or unknown inbox', () => {
+    expect(totalUnread([], 'cli1')).toBe(0);
+    expect(totalUnread(null, 'cli1')).toBe(0);
+    expect(totalUnread([agency()], null)).toBe(0);
+  });
+});
+
+describe('openAgencyThreads', () => {
+  const now = new Date('2026-07-28T12:00:00Z');
+
+  it('keeps only agency threads that still accept a reply', () => {
+    const closed = agency({ _id: 'closed', closesAt: undefined, status: 'archived' });
+    const list = openAgencyThreads([support(), agency(), closed], now);
+    expect(list.map((c: any) => c._id)).toEqual(['ag-conv-1']);
+  });
+
+  it('drops a thread past closesAt (D5)', () => {
+    const expired = agency({ agencyParty: { agency: 'ag1', closesAt: '2026-07-01T00:00:00Z' } });
+    expect(openAgencyThreads([expired], now)).toHaveLength(0);
+  });
+
+  it('handles an empty inbox', () => {
+    expect(openAgencyThreads(null, now)).toEqual([]);
+  });
+});
+
+describe('pickDefaultThread', () => {
+  const now = new Date('2026-07-28T12:00:00Z');
+
+  it('lands on support when nothing is unread', () => {
+    expect(pickDefaultThread([support(), agency()], 'cli1', now)).toBeNull();
+  });
+
+  it('opens onto the agency thread that is waiting to be read', () => {
+    const a = agency({ unreadCounts: [{ participant: 'cli1', count: 1 }] });
+    expect(pickDefaultThread([support(), a], 'cli1', now)).toBe('ag-conv-1');
+  });
+
+  it('prefers the most recent unread agency thread', () => {
+    const older = agency({
+      _id: 'older',
+      unreadCounts: [{ participant: 'cli1', count: 1 }],
+      lastMessage: { content: 'x', senderModel: 'agency', sentAt: '2026-07-01T00:00:00Z' },
+    });
+    const newer = agency({
+      _id: 'newer',
+      unreadCounts: [{ participant: 'cli1', count: 1 }],
+      lastMessage: { content: 'y', senderModel: 'agency', sentAt: '2026-07-27T00:00:00Z' },
+    });
+    expect(pickDefaultThread([older, newer], 'cli1', now)).toBe('newer');
+  });
+
+  it('never opens onto a CLOSED thread, unread or not', () => {
+    const closedUnread = agency({
+      status: 'archived',
+      unreadCounts: [{ participant: 'cli1', count: 4 }],
+    });
+    expect(pickDefaultThread([closedUnread], 'cli1', now)).toBeNull();
+  });
+
+  it('falls back to support for an unknown client', () => {
+    const a = agency({ unreadCounts: [{ participant: 'cli1', count: 1 }] });
+    expect(pickDefaultThread([a], null, now)).toBeNull();
   });
 });

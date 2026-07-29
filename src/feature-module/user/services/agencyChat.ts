@@ -48,6 +48,84 @@ export function agencyName(conv: Conversation | null | undefined): string {
   return conv?.agency?.name || conv?.reservation?.car?.agencyId?.name || 'Agence';
 }
 
+/**
+ * Up to two initials for the agency avatar.
+ *
+ * An agency thread must never wear the Cardnd support avatar: the client is talking
+ * to a rental agency, not to Cardnd, and reusing support's face (or its presence
+ * dot) misrepresents who is on the other end.
+ */
+export function agencyInitials(conv: Conversation | null | undefined): string {
+  const words = agencyName(conv).trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 'A';
+  return words.slice(0, 2).map(w => w[0]).join('').toUpperCase();
+}
+
+/**
+ * This client's unread count on one thread.
+ *
+ * `unreadCounts` is keyed by participant, and the client is the only participant on
+ * an agency thread (D2) — so this is the client's counter on either channel.
+ * `participant` may arrive populated or as a bare id depending on the endpoint.
+ */
+export function unreadOf(
+  conv: Conversation | null | undefined,
+  clientId: string | null | undefined
+): number {
+  if (!conv || !clientId) return 0;
+  const entry = (conv.unreadCounts || []).find((u: any) => {
+    const p = u?.participant;
+    if (!p) return false;
+    const id = typeof p === 'object' ? (p._id ?? p.id) : p;
+    return String(id) === String(clientId);
+  });
+  const count = entry?.count;
+  return typeof count === 'number' && count > 0 ? count : 0;
+}
+
+/** One badge across BOTH channels — the web twin of mobile's D3 single badge. */
+export function totalUnread(
+  conversations: Conversation[] | null | undefined,
+  clientId: string | null | undefined
+): number {
+  return (conversations || []).reduce((sum, c) => sum + unreadOf(c, clientId), 0);
+}
+
+/** The agency threads a client may still write in — drives the bubble's pill strip. */
+export function openAgencyThreads(
+  conversations: Conversation[] | null | undefined,
+  now: Date = new Date()
+): Conversation[] {
+  return (conversations || []).filter(
+    c => isAgencyConversation(c) && !isAgencyThreadClosed(c, now)
+  );
+}
+
+/**
+ * Which thread the bubble should show when it opens.
+ *
+ * The most recent UNREAD wins over support: opening onto support while an agency
+ * reply sits unread one pill away is how a client misses the message entirely.
+ * With nothing unread the client lands on support, which is the bubble's historical
+ * behaviour and what the "Besoin d'aide ?" tooltip promises.
+ *
+ * Returns a conversation id, or null meaning "the support thread".
+ */
+export function pickDefaultThread(
+  conversations: Conversation[] | null | undefined,
+  clientId: string | null | undefined,
+  now: Date = new Date()
+): string | null {
+  const unreadAgency = openAgencyThreads(conversations, now)
+    .filter(c => unreadOf(c, clientId) > 0)
+    .sort((a, b) => {
+      const at = new Date(a.lastMessage?.sentAt || a.updatedAt || 0).getTime();
+      const bt = new Date(b.lastMessage?.sentAt || b.updatedAt || 0).getTime();
+      return bt - at;
+    });
+  return unreadAgency.length > 0 ? unreadAgency[0]._id : null;
+}
+
 /** Short booking handle, matching what the reservation pages show. */
 export function bookingHandle(conv: Conversation | null | undefined): string | null {
   const id = conv?.reservation?._id || conv?.reservation;

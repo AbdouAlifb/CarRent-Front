@@ -2,10 +2,19 @@ import React from "react";
 import { all_routes } from "../../router/all_routes";
 import ImageWithBasePath from "../../../core/data/img/ImageWithBasePath";
 import { Link, useLocation } from "react-router-dom";
+import { useLanguage } from "../../../core/context/LanguageContext";
+import { useChatInbox } from "../contexts/ChatInboxContext";
+import "../chat-agency.css";
+
+// Labels were hardcoded English here ("My Bookings", "Reviews", …), which breaks the
+// French-first rule in CarRent-Front/CLAUDE.md. They now come from the translation
+// files like everywhere else — and this is where the client finds their Messages.
 
 const DashboardMenu = () => {
   const routes = all_routes;
   const location = useLocation();
+  const { translations } = useLanguage();
+  const { unreadTotal } = useChatInbox();
   const isLinkActive = (route: string) => {
     // Check if the current location matches the given route
     return location.pathname === route;
@@ -23,7 +32,7 @@ const DashboardMenu = () => {
                       src="assets/img/icons/dashboard-icon.svg"
                       alt="Icon"
                     />
-                    <span>Dashboard</span>
+                    <span>{translations.nav.dashboard}</span>
                   </Link>
                 </li>
                 <li>
@@ -32,7 +41,23 @@ const DashboardMenu = () => {
                       src="assets/img/icons/booking-icon.svg"
                       alt="Icon"
                     />
-                    <span>My Bookings</span>
+                    <span>{translations.nav.myBookings}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link to={routes.userMessages} className={isLinkActive(routes.userMessages) ? "active" : ""}>
+                    <ImageWithBasePath
+                      src="assets/img/icons/review-icon.svg"
+                      alt="Icon"
+                    />
+                    <span>
+                      {translations.nav.messages}
+                      {unreadTotal > 0 && (
+                        <span className="nav-unread-dot">
+                          {unreadTotal > 99 ? "99+" : unreadTotal}
+                        </span>
+                      )}
+                    </span>
                   </Link>
                 </li>
                 <li>
@@ -41,7 +66,7 @@ const DashboardMenu = () => {
                       src="assets/img/icons/review-icon.svg"
                       alt="Icon"
                     />
-                    <span>Reviews</span>
+                    <span>{translations.nav.reviews}</span>
                   </Link>
                 </li>
                 <li>
@@ -50,7 +75,7 @@ const DashboardMenu = () => {
                       src="assets/img/icons/wishlist-icon.svg"
                       alt="Icon"
                     />
-                    <span>Wishlist</span>
+                    <span>{translations.nav.wishlist}</span>
                   </Link>
                 </li>
                 {/* <li>
@@ -59,7 +84,7 @@ const DashboardMenu = () => {
                       src="assets/img/icons/wallet-icon.svg"
                       alt="Icon"
                     />
-                    <span>My Wallet</span>
+                    <span>{translations.nav.wallet}</span>
                   </Link>
                 </li> */}
                 <li>
@@ -68,7 +93,7 @@ const DashboardMenu = () => {
                       src="assets/img/icons/payment-icon.svg"
                       alt="Icon"
                     />
-                    <span>Payments</span>
+                    <span>{translations.nav.payments}</span>
                   </Link>
                 </li>
                 <li>
@@ -77,7 +102,7 @@ const DashboardMenu = () => {
                       src="assets/img/icons/settings-icon.svg"
                       alt="Icon"
                     />
-                    <span>Settings</span>
+                    <span>{translations.nav.settings}</span>
                   </Link>
                 </li>
               </ul>

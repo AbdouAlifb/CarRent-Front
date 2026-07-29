@@ -39,6 +39,7 @@ import UserBookingUpcoming from "../user/user-booking-upcoming";
 import UserBookingComplete from "../user/user-booking-complete";
 import { UserBookingInprogress } from "../user/user-booking-inprogress";
 import UserPayment from "../user/userpayment";
+import UserMessages from "../user/usermessages";
 import BookingAddon from "../booking/booking-addon";
 import BookingDetail from "../booking/booking-detail";
 import PaymentTest from "../booking/payment-test";
@@ -334,6 +335,14 @@ export const usermodule = [
   {
     path: routes.userReviews,
     element: <UserReview />,
+  },
+  // `usermessages.tsx` existed since the original chat build but was never
+  // registered here, and `publicRoutes` ends with a `path: "*"` catch-all that
+  // redirects to "/" — so /user/user-messages silently bounced to the homepage and
+  // the client side of the agency chat was unreachable on the web.
+  {
+    path: routes.userMessages,
+    element: <UserMessages />,
   },
   {
     path: routes.userBookingCancelled,

@@ -318,7 +318,10 @@
     "activities": "Experiences",
     "vehicules": "Vehicles",
     "experiences": "Experiences",
-    "comingSoon": "Coming Soon"
+    "comingSoon": "Coming Soon",
+    "myBookings": "My bookings",
+    "payments": "Payments",
+    "settings": "Settings"
   },
   "contact": {
     "title": "Contact us",

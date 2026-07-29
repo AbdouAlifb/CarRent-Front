@@ -69,7 +69,10 @@
     "activities": "Expériences",
     "vehicules": "Véhicules",
     "experiences": "Expériences",
-    "comingSoon": "Bientôt"
+    "comingSoon": "Bientôt",
+    "myBookings": "Mes réservations",
+    "payments": "Paiements",
+    "settings": "Paramètres"
   },
   "terms": {
     "pageTitle": "Conditions Générales d’Utilisation",

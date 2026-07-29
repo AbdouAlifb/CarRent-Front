@@ -10,10 +10,13 @@ import SearchNav from "./searchNav";
 import AppBanner from "./AppBanner";
 import CategoryToggle from "./CategoryToggle";
 import CurrencyToggle from "./CurrencyToggle";
+import { useChatInbox } from "../user/contexts/ChatInboxContext";
+import "../user/chat-agency.css";
 
 const Header = () => {
   const routes = all_routes;
   const { translations, selectedLanguage, setSelectedLanguage } = useLanguage();
+  const { unreadTotal: chatUnread } = useChatInbox();
 const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -319,6 +322,19 @@ const handleLogout = () => {
                     <li>
                       <Link className="dropdown-item" to={routes.userreservations}>
                         <i className="fa-solid fa-clock-rotate-left me-2" /> {translations.nav.myReservations}
+                      </Link>
+                    </li>
+                    {/* The client's threads with their agencies live here. Before
+                        this entry the page had no reachable link anywhere except a
+                        home-three-only nav item. */}
+                    <li>
+                      <Link className="dropdown-item" to={routes.userMessages}>
+                        <i className="fa-solid fa-comments me-2" /> {translations.nav.messages}
+                        {chatUnread > 0 && (
+                          <span className="nav-unread-dot">
+                            {chatUnread > 99 ? "99+" : chatUnread}
+                          </span>
+                        )}
                       </Link>
                     </li>
                     <li><hr className="dropdown-divider" /></li>

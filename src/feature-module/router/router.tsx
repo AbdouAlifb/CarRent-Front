@@ -21,6 +21,7 @@ import HeaderActivities from "../common/HeaderActivities";
 import BookingDetail from "../booking/booking-detail";
 import BookingSuccess from "../booking/booking-success";
 import ChatBubble from "../user/ChatBubble";
+import { ChatInboxProvider } from "../user/contexts/ChatInboxContext";
 import TermsCondition from "../pages/termscondition/termscondition";
 import ActivityMiniFooter from "../activities/ActivityMiniFooter";
 import { ACTIVITIES_ENABLED } from "../../core/featureFlags";
@@ -84,9 +85,10 @@ const AllRoutes = () => {
     </>
   );
   return (
-    <>
-   
-
+    // The inbox provider wraps the router, not just the bubble: the messages page,
+    // the reservation cards and the booking-success CTA all read the same thread
+    // list and the same unread counters, and they must share one socket.
+    <ChatInboxProvider>
       <ChatBubble />
       <Routes>
         <Route path="/" element={<HeaderLayout />}>
@@ -151,9 +153,7 @@ const AllRoutes = () => {
         <Route path="/robots.txt" element={<Navigate to="/robots.txt" replace />} />
           
       </Routes>
-
-
-    </>
+    </ChatInboxProvider>
   );
 };
 export default AllRoutes;

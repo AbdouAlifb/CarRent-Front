@@ -10,6 +10,8 @@ import RatingModal from "../common/RatingModal";
 import ActivityRatingModal from "../activities/ActivityRatingModal";
 import ExtendReservationModal from "./ExtendReservationModal";
 import CancelReservationModal from "./CancelReservationModal";
+import { useChatInbox } from "./contexts/ChatInboxContext";
+import "./chat-agency.css";
 
 // Type definitions
 interface Car {
@@ -100,6 +102,22 @@ const ReservationsHistory: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const { translations } = useLanguage();
+  const { conversations, openThread } = useChatInbox();
+
+  /**
+   * The agency thread that belongs to one booking, or null.
+   *
+   * The client never CREATES an agency thread — the diffusion confirm hook does, so
+   * this only ever looks one up. A confirmed booking with no thread is a real state
+   * (a booking confirmed before the channel shipped), and the button is hidden
+   * rather than offering an action that would fail.
+   */
+  const agencyThreadFor = (reservationId: string) =>
+    conversations.find(
+      (c) =>
+        c.channel === "agency" &&
+        String(c.reservation?._id || c.reservation) === String(reservationId)
+    ) || null;
 
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [selectedReservationForRating, setSelectedReservationForRating] =
@@ -586,6 +604,20 @@ const fetchReservations = async (): Promise<void> => {
                       <button disabled className="btn-review-disabled"
                         style={{ marginTop: 12, width: '100%', padding: '10px', background: '#e5e7eb', color: '#9ca3af', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'not-allowed', opacity: 0.6 }}>
                         {translations.reservationsHistory.reviewButton || 'Write a Review'}
+                      </button>
+                    )}
+
+                    {/* Contacter l'agence — the client's way into the thread that
+                        diffusion opened for this booking. Routed at the thread, not
+                        at the inbox, so they never have to work out which agency. */}
+                    {reservation.status === 'confirmed' && agencyThreadFor(reservation._id) && (
+                      <button
+                        type="button"
+                        className="btn-contact-agency"
+                        style={{ marginTop: 12, width: '100%' }}
+                        onClick={() => openThread(agencyThreadFor(reservation._id)!._id)}
+                      >
+                        <i className="fa-solid fa-comments" /> Contacter l&apos;agence
                       </button>
                     )}
 

@@ -8,10 +8,10 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../core/context/AuthContext";
 import useClientChat from "./hooks/useClientChat";
 import useAgencyThread from "./hooks/useAgencyThread";
-import * as chatApi from "./services/chatApi";
-import type { Conversation } from "./services/chatApi";
+import { useChatInbox } from "./contexts/ChatInboxContext";
 import {
   AGENCY_SECTION,
+  agencyInitials,
   agencyName,
   agencySubtitle,
   buildInboxSections,
@@ -19,14 +19,21 @@ import {
   isAgencyThreadClosed,
   messageAlignment,
 } from "./services/agencyChat";
+import "./chat-agency.css";
 
 // The client's messages page — two sections (D3): "Assistance" (the Cardnd support
 // thread, pinned) and "Mes agences" (one thread per confirmed booking).
 //
 // The support side is untouched: it still runs on useClientChat, with the same bot
 // flow and the same markup. Selecting an agency row switches the right-hand pane to
-// useAgencyThread. The floating ChatBubble stays support-only — on the web it is a
-// support affordance, not an inbox.
+// useAgencyThread.
+//
+// The thread list comes from ChatInboxContext rather than a local fetch. It used to
+// be loaded once on mount, and useAgencyThread's socket only listens while a thread
+// is SELECTED — so a reply on any other thread never reached this sidebar and the
+// list stayed stale until a reload. The provider holds one socket joined to every
+// thread's room and keeps the list and the unread counters live for both this page
+// and the floating bubble.
 
 const UserMessages: React.FC = () => {
   const [openChat, setOpenChat] = useState<boolean>(false);
@@ -34,23 +41,13 @@ const UserMessages: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // The inbox list spans both channels; every other call in the app stays scoped.
-  const [inbox, setInbox] = useState<Conversation[]>([]);
+  const {
+    conversations: inbox,
+    socket,
+    unreadFor,
+    clearUnread,
+  } = useChatInbox();
   const [selectedAgencyId, setSelectedAgencyId] = useState<string | null>(null);
-
-  const loadInbox = React.useCallback(async () => {
-    if (!isAuthenticated) return;
-    try {
-      const res = await chatApi.fetchMyConversations("all");
-      setInbox(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      console.error("Error loading inbox:", err);
-    }
-  }, [isAuthenticated]);
-
-  useEffect(() => {
-    loadInbox();
-  }, [loadInbox]);
 
   const {
     conversation,
@@ -66,7 +63,7 @@ const UserMessages: React.FC = () => {
     sendTyping
   } = useClientChat(isAuthenticated);
 
-  const agencyThread = useAgencyThread(isAuthenticated, selectedAgencyId);
+  const agencyThread = useAgencyThread(socket, selectedAgencyId);
 
   // Which pane is showing: the support thread or one agency thread.
   const isAgencyView = !!selectedAgencyId;
@@ -78,13 +75,19 @@ const UserMessages: React.FC = () => {
   const activeLoadMore = isAgencyView ? agencyThread.loadMoreMessages : loadMoreMessages;
 
   const sections = buildInboxSections(inbox);
+  const supportUnread = conversation?._id ? unreadFor(conversation._id) : 0;
 
   const selectSupport = () => {
     setSelectedAgencyId(null);
     startConversation();
+    // The support thread's own hook fires POST /read; drop its badge in the same tick.
+    if (conversation?._id) clearUnread(conversation._id);
   };
 
-  const selectAgency = (id: string) => setSelectedAgencyId(id);
+  const selectAgency = (id: string) => {
+    setSelectedAgencyId(id);
+    clearUnread(id);
+  };
 
   useEffect(() => {
     Aos.init({ duration: 1200, once: true });
@@ -107,8 +110,9 @@ const UserMessages: React.FC = () => {
     setNewMessage("");
     try {
       if (isAgencyView) {
+        // No refresh needed — the provider is in this thread's room and patches
+        // `lastMessage` from the echoed `chat:new_message`.
         await agencyThread.handleSendMessage(text);
-        loadInbox();
       } else {
         await handleSendMessage(text);
       }
@@ -183,7 +187,7 @@ const UserMessages: React.FC = () => {
                       </div>
                       <Link
                         to="#"
-                        className={`notify-block read-chat d-flex open-chat ${!isAgencyView && conversation ? "active" : ""}`}
+                        className={`notify-block read-chat d-flex open-chat ${!isAgencyView && conversation ? "active" : ""} ${supportUnread > 0 ? "chat-row-unread" : ""}`}
                         onClick={selectSupport}
                       >
                         <div className="media-img-wrap flex-shrink-0">
@@ -199,12 +203,17 @@ const UserMessages: React.FC = () => {
                           <div>
                             <div className="user-name">Support Cardnd</div>
                           </div>
-                          <div>
+                          <div className="d-flex align-items-center gap-2">
                             <div className="last-chat-time block">
                               {conversation
                                 ? (conversation.lastMessage?.content?.substring(0, 40) || "Conversation active")
                                 : "Démarrer une conversation"}
                             </div>
+                            {supportUnread > 0 && (
+                              <span className="chat-unread-badge">
+                                {supportUnread > 99 ? "99+" : supportUnread}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </Link>
@@ -217,37 +226,43 @@ const UserMessages: React.FC = () => {
                             <div className="fw-bold text-uppercase small text-muted px-3 pt-3 pb-1">
                               Mes agences
                             </div>
-                            {section.data.map((conv) => (
-                              <Link
-                                key={conv._id}
-                                to="#"
-                                className={`notify-block read-chat d-flex open-chat ${selectedAgencyId === conv._id ? "active" : ""}`}
-                                onClick={() => selectAgency(conv._id)}
-                              >
-                                <div className="media-img-wrap flex-shrink-0">
-                                  <div className="avatar avatar-away">
-                                    <ImageWithBasePath
-                                      src="assets/img/profiles/support-avatar.png"
-                                      alt={agencyName(conv)}
-                                      className="avatar-img rounded-circle"
-                                    />
+                            {section.data.map((conv) => {
+                              const unread = unreadFor(conv._id);
+                              return (
+                                <Link
+                                  key={conv._id}
+                                  to="#"
+                                  className={`notify-block read-chat d-flex open-chat ${selectedAgencyId === conv._id ? "active" : ""} ${unread > 0 ? "chat-row-unread" : ""}`}
+                                  onClick={() => selectAgency(conv._id)}
+                                >
+                                  {/* Initials, not the Cardnd support portrait — the
+                                      counterparty here is a rental agency (D2). */}
+                                  <div className="media-img-wrap flex-shrink-0">
+                                    <span className="agency-avatar" aria-hidden="true">
+                                      {agencyInitials(conv)}
+                                    </span>
                                   </div>
-                                </div>
-                                <div className="media-body chat-custom flex-grow-1">
-                                  <div>
-                                    <div className="user-name">{agencyName(conv)}</div>
-                                    <div className="small text-muted">{agencySubtitle(conv)}</div>
-                                  </div>
-                                  <div>
-                                    <div className="last-chat-time block">
-                                      {isAgencyThreadClosed(conv)
-                                        ? "Fermée"
-                                        : (conv.lastMessage?.content?.substring(0, 40) || "Aucun message")}
+                                  <div className="media-body chat-custom flex-grow-1">
+                                    <div>
+                                      <div className="user-name">{agencyName(conv)}</div>
+                                      <div className="small text-muted">{agencySubtitle(conv)}</div>
+                                    </div>
+                                    <div className="d-flex align-items-center gap-2">
+                                      <div className="last-chat-time block">
+                                        {isAgencyThreadClosed(conv)
+                                          ? "Fermée"
+                                          : (conv.lastMessage?.content?.substring(0, 40) || "Aucun message")}
+                                      </div>
+                                      {unread > 0 && (
+                                        <span className="chat-unread-badge">
+                                          {unread > 99 ? "99+" : unread}
+                                        </span>
+                                      )}
                                     </div>
                                   </div>
-                                </div>
-                              </Link>
-                            ))}
+                                </Link>
+                              );
+                            })}
                           </React.Fragment>
                         ))}
                     </div>
@@ -261,14 +276,23 @@ const UserMessages: React.FC = () => {
                       <i className="feather icon-chevron-left" />
                     </Link>
                     <div className="notify-block d-flex">
+                      {/* `agentOnline` is CARDND SUPPORT's presence. Showing it on an
+                          agency thread claimed the agency was online because a Cardnd
+                          agent happened to be — there is no agency presence signal. */}
                       <div className="media-img-wrap flex-shrink-0">
-                        <div className={`avatar ${agentOnline ? "avatar-online" : "avatar-away"}`}>
-                          <ImageWithBasePath
-                            src="assets/img/profiles/support-avatar.png"
-                            alt="Support"
-                            className="avatar-img rounded-circle"
-                          />
-                        </div>
+                        {isAgencyView ? (
+                          <span className="agency-avatar" aria-hidden="true">
+                            {agencyInitials(activeConversation)}
+                          </span>
+                        ) : (
+                          <div className={`avatar ${agentOnline ? "avatar-online" : "avatar-away"}`}>
+                            <ImageWithBasePath
+                              src="assets/img/profiles/support-avatar.png"
+                              alt="Support"
+                              className="avatar-img rounded-circle"
+                            />
+                          </div>
+                        )}
                       </div>
                       <div className="media-body flex-grow-1">
                         <div className="user-name">{headerName}</div>
@@ -324,13 +348,19 @@ const UserMessages: React.FC = () => {
                                 className={`notify-block d-flex ${isClient ? "sent" : "received"}`}
                               >
                                 {!isClient && (
-                                  <div className="avatar flex-shrink-0">
-                                    <ImageWithBasePath
-                                      src="assets/img/profiles/support-avatar.png"
-                                      alt="Agent"
-                                      className="avatar-img rounded-circle"
-                                    />
-                                  </div>
+                                  isAgencyView ? (
+                                    <span className="agency-avatar agency-avatar-sm flex-shrink-0" aria-hidden="true">
+                                      {agencyInitials(activeConversation)}
+                                    </span>
+                                  ) : (
+                                    <div className="avatar flex-shrink-0">
+                                      <ImageWithBasePath
+                                        src="assets/img/profiles/support-avatar.png"
+                                        alt="Agent"
+                                        className="avatar-img rounded-circle"
+                                      />
+                                    </div>
+                                  )
                                 )}
                                 <div className="media-body flex-grow-1">
                                   <div className="msg-box">
