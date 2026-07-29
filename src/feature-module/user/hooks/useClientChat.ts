@@ -123,7 +123,9 @@ export default function useClientChat(isAuthenticated: boolean) {
 
     const autoResume = async () => {
       try {
-        const myRes = await chatApi.fetchMyConversations();
+        // 'support' only — the bubble is the Cardnd support channel. Resuming into
+        // an agency thread here would hijack the bot flow and the composer.
+        const myRes = await chatApi.fetchMyConversations('support');
         const activeConvo = myRes.data.find(
           (c: Conversation) => c.status !== 'resolved' && c.status !== 'archived'
         );

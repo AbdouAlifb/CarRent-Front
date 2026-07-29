@@ -9,8 +9,9 @@ Disallow: /*?*fbclid=
 
 # Private flows (also keep meta noindex on-page)
 Disallow: /checkout/
-Disallow: /activities/checkout/
-Disallow: /activities/booking-success/
+# Activities vertical is not launched publicly yet — do not crawl any of it.
+# Remove this line when REACT_APP_ACTIVITIES_ENABLED is turned on.
+Disallow: /activities
 Disallow: /account/
 Disallow: /auth/
 Disallow: /admin/

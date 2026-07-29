@@ -1,8 +1,11 @@
 // services/chatApi.ts — Client-side chat API calls
 import axiosInstance from '../../../core/services/axiosInstance';
 
+export type ChatChannel = 'support' | 'agency';
+
 export interface Conversation {
   _id: string;
+  channel?: ChatChannel;
   participants: {
     participantModel: string;
     participant: any;
@@ -20,6 +23,14 @@ export interface Conversation {
   updatedAt: string;
   satisfactionRating?: number | null;
   botState?: { step: string | null; selectedTopicId: string | null };
+  reservation?: any;
+  agency?: any;
+  // Agency channel only — the counterparty is the agency ENTITY (D2), and
+  // `closesAt` is returnDate + 7d, after which the thread is read-only (D5).
+  agencyParty?: { agency: any; closesAt?: string | null };
+  // Returned by GET /:id on agency threads; authoritative for the composer state.
+  canWrite?: boolean;
+  unreadCounts?: { participantModel: string; participant: any; count: number }[];
 }
 
 export interface BotButton {
@@ -60,8 +71,17 @@ export const createConversation = () => {
   return axiosInstance.post<Conversation>('/api/conversations');
 };
 
-export const fetchMyConversations = () => {
-  return axiosInstance.get<Conversation[]>('/api/conversations/my');
+// `channel` scopes the result to one chat channel. The bubble/resume path must
+// always ask for 'support' so it can never land the client in an agency thread
+// (see specs/initiatives/2026-07-agency-client-chat.md).
+// 'all' is used ONLY by the two-section inbox page, which groups by channel itself.
+export const fetchMyConversations = (channel: ChatChannel | 'all' = 'support') => {
+  return axiosInstance.get<Conversation[]>('/api/conversations/my', { params: { channel } });
+};
+
+// The detail call carries `canWrite` on agency threads — the list payload does not.
+export const fetchConversation = (conversationId: string) => {
+  return axiosInstance.get<Conversation>(`/api/conversations/${conversationId}`);
 };
 
 export const fetchMessages = (conversationId: string, params?: { before?: string; limit?: number }) => {
