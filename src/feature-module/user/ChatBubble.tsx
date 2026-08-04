@@ -2,17 +2,62 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "../../core/context/AuthContext";
 import axiosInstance from "../../core/services/axiosInstance";
 import useClientChat from "./hooks/useClientChat";
+import useAgencyThread from "./hooks/useAgencyThread";
+import { useChatInbox } from "./contexts/ChatInboxContext";
+import {
+  agencyInitials,
+  agencyName,
+  agencySubtitle,
+  canClientWrite,
+  pickDefaultThread,
+} from "./services/agencyChat";
 import BASE_URL from "../../config";
+
+// The floating widget now carries BOTH channels.
+//
+// It used to be support-only, which meant the storefront had no place at all for a
+// client to answer their agency: the only other surface, /user/user-messages, was
+// never even registered as a route. Rather than a second widget, the window gains a
+// pill strip — Support plus one pill per open agency thread — and swaps which
+// thread the existing message pane renders. The strip is hidden entirely when the
+// client has no agency thread, so for everyone else the bubble is unchanged.
+//
+// The support side still runs on useClientChat with its bot flow, rating and
+// "nouvelle conversation" intact; none of that exists on the agency channel.
 
 const ChatBubble: React.FC = () => {
   const { isAuthenticated, client } = useAuth();
-  const [isOpen, setIsOpen] = useState(false);
+  const {
+    socket,
+    conversations,
+    unreadTotal,
+    unreadFor,
+    openAgencyConversations,
+    lastIncoming,
+    dismissLastIncoming,
+    isBubbleOpen: isOpen,
+    setBubbleOpen,
+    activeThreadId,
+    setActiveThreadId,
+  } = useChatInbox();
+
   const [showTooltip, setShowTooltip] = useState(false);
   const [newMessage, setNewMessage] = useState("");
   const [hasActiveReservation, setHasActiveReservation] = useState(false);
   const [checkDone, setCheckDone] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Visibility. The old gate was `hasActiveReservation` alone, re-derived from
+  // /api/stats/client/reservations — a predicate that excludes a confirmed booking
+  // whose returnDate has passed. But the agency thread stays open for 7 more days
+  // (D5), so the bubble disappeared during exactly the window where deposit, damage
+  // and fuel disputes are raised. An open agency thread is now sufficient on its own.
+  //
+  // It also gates the support hook: a client reachable only through an open agency
+  // thread must still get a LIVE support thread if they click the Support pill.
+  const isReachable =
+    isAuthenticated && (hasActiveReservation || openAgencyConversations.length > 0);
 
   const {
     conversation,
@@ -28,14 +73,16 @@ const ChatBubble: React.FC = () => {
     handleBotButtonClick,
     rateConversation,
     sendTyping,
-  } = useClientChat(isAuthenticated && hasActiveReservation);
+  } = useClientChat(isReachable);
+
+  // The agency side of the widget. `activeThreadId === null` means "support", and a
+  // null id makes this hook idle — it holds no thread and opens no request.
+  const agencyThread = useAgencyThread(socket, activeThreadId);
+  const isAgencyView = !!activeThreadId;
 
   const [pendingRating, setPendingRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [ratingSubmitted, setRatingSubmitted] = useState(false);
-  const [unreadPreview, setUnreadPreview] = useState<string | null>(null);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const seenCountRef = useRef(0);
 
   // Reset rating state when conversation changes
   useEffect(() => {
@@ -89,55 +136,27 @@ const ChatBubble: React.FC = () => {
     return () => clearTimeout(timer);
   }, [showTooltip]);
 
-  // Detect new agent messages when bubble is closed
-  useEffect(() => {
-    if (messages.length <= seenCountRef.current) return;
-
-    if (isOpen) {
-      // Bubble is open — mark everything as seen
-      seenCountRef.current = messages.length;
-      return;
-    }
-
-    // Bubble is closed — check if the new message is from agent/system (not client)
-    const latest = messages[messages.length - 1];
-    if (latest && latest.senderModel !== "client") {
-      const newUnread = messages.length - seenCountRef.current;
-      setUnreadCount(prev => prev + newUnread);
-      // Show preview of the latest message content (truncated)
-      const preview = latest.content?.length > 80
-        ? latest.content.substring(0, 80) + "..."
-        : latest.content;
-      setUnreadPreview(preview || "Nouveau message");
-    }
-
-    seenCountRef.current = messages.length;
-  }, [messages.length, isOpen]);
-
-  // Clear unread state when bubble opens
-  useEffect(() => {
-    if (isOpen) {
-      setUnreadPreview(null);
-      setUnreadCount(0);
-      seenCountRef.current = messages.length;
-    }
-  }, [isOpen, messages.length]);
+  // Unread and the preview popup are both owned by ChatInboxContext now. The old
+  // local version diffed the SUPPORT message array, so an agency reply produced
+  // neither a badge nor a preview — the client had no signal at all.
+  const unreadPreview = !isOpen && lastIncoming ? lastIncoming.content : null;
 
   // Auto-dismiss preview after 10 seconds
   useEffect(() => {
     if (!unreadPreview) return;
-    const timer = setTimeout(() => setUnreadPreview(null), 10000);
+    const timer = setTimeout(() => dismissLastIncoming(), 10000);
     return () => clearTimeout(timer);
-  }, [unreadPreview]);
+  }, [unreadPreview, dismissLastIncoming]);
 
   // Auto-scroll on new messages
+  const activeMessages = isAgencyView ? agencyThread.messages : messages;
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
       }, 100);
     }
-  }, [messages.length, isOpen]);
+  }, [activeMessages.length, isOpen]);
 
   // Focus input when chat opens
   useEffect(() => {
@@ -146,23 +165,74 @@ const ChatBubble: React.FC = () => {
     }
   }, [isOpen]);
 
+  const clientId =
+    (client as any)?.clientId || (client as any)?._id || (client as any)?.id || null;
+
   const handleOpen = useCallback(async () => {
-    setIsOpen(true);
+    // Land on whatever is actually waiting. Opening onto support while an agency
+    // reply sits unread one pill away is how a client misses the message entirely.
+    const target = pickDefaultThread(conversations, clientId);
+    setActiveThreadId(target);
+    setBubbleOpen(true);
     setShowTooltip(false);
-    if (!conversation) {
+    dismissLastIncoming();
+    if (!target && !conversation) {
       await startConversation();
     }
-  }, [conversation, startConversation]);
+  }, [
+    conversations,
+    clientId,
+    conversation,
+    startConversation,
+    setActiveThreadId,
+    setBubbleOpen,
+    dismissLastIncoming,
+  ]);
+
+  // The preview popup names one specific thread — clicking it must open THAT one.
+  const handleOpenPreview = useCallback(async () => {
+    const target = lastIncoming?.conversationId || null;
+    const isSupportThread = !target || target === conversation?._id;
+    setActiveThreadId(isSupportThread ? null : target);
+    setBubbleOpen(true);
+    setShowTooltip(false);
+    dismissLastIncoming();
+    if (isSupportThread && !conversation) {
+      await startConversation();
+    }
+  }, [
+    lastIncoming,
+    conversation,
+    startConversation,
+    setActiveThreadId,
+    setBubbleOpen,
+    dismissLastIncoming,
+  ]);
 
   const handleClose = () => {
-    setIsOpen(false);
+    setBubbleOpen(false);
   };
+
+  const selectSupport = useCallback(async () => {
+    setActiveThreadId(null);
+    if (!conversation) await startConversation();
+  }, [conversation, startConversation, setActiveThreadId]);
 
   const onSend = async () => {
     const text = newMessage.trim();
     if (!text) return;
     setNewMessage("");
-    await handleSendMessage(text);
+    try {
+      if (isAgencyView) {
+        await agencyThread.handleSendMessage(text);
+      } else {
+        await handleSendMessage(text);
+      }
+    } catch (err) {
+      // Put the text back so a failed send is recoverable rather than lost.
+      setNewMessage(text);
+      console.error("Error sending message:", err);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -174,7 +244,10 @@ const ChatBubble: React.FC = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setNewMessage(e.target.value);
-    sendTyping();
+    // Typing indicators are a support-thread affordance; useAgencyThread does not
+    // emit them, and firing the support hook's emitter while an agency thread is on
+    // screen would advertise typing in the wrong conversation.
+    if (!isAgencyView) sendTyping();
   };
 
   const formatTime = (dateStr: string) => {
@@ -184,12 +257,24 @@ const ChatBubble: React.FC = () => {
     });
   };
 
-  // Typing indicator
+  // Typing indicator — support thread only.
   const convTyping = conversation?._id ? typingUsers[conversation._id] : {};
-  const isAgentTyping = Object.keys(convTyping || {}).length > 0;
+  const isAgentTyping = !isAgencyView && Object.keys(convTyping || {}).length > 0;
 
-  const statusText =
-    conversation?.status === "bot_flow"
+  const activeAgencyConv = isAgencyView
+    ? (agencyThread.conversation ||
+       conversations.find(c => c._id === activeThreadId) ||
+       null)
+    : null;
+
+  const headerTitle = isAgencyView ? agencyName(activeAgencyConv) : "Support Cardnd";
+
+  // On an agency thread there is no presence signal to show. `agentOnline` is CARDND
+  // SUPPORT's presence — rendering it here claimed the agency was online because a
+  // Cardnd agent happened to be. The booking handle is shown instead.
+  const statusText = isAgencyView
+    ? (agencySubtitle(activeAgencyConv) || "Réservation confirmée")
+    : conversation?.status === "bot_flow"
       ? "Assistant automatique"
       : conversation?.status === "waiting_for_agent"
         ? "En attente d'un agent..."
@@ -197,8 +282,26 @@ const ChatBubble: React.FC = () => {
           ? "Agent en ligne"
           : "Support Cardnd";
 
-  // Don't render anything until check is done, or if no active reservation
-  if (!checkDone || !isAuthenticated || !hasActiveReservation) return null;
+  const showPills = openAgencyConversations.length > 0;
+
+  // The preview names whichever thread the message landed in, not always support.
+  const previewConv = lastIncoming
+    ? conversations.find(c => c._id === lastIncoming.conversationId)
+    : undefined;
+  const previewTitle =
+    previewConv && previewConv.channel === "agency" ? agencyName(previewConv) : "Support Cardnd";
+
+  const supportUnread = conversation?._id ? unreadFor(conversation._id) : 0;
+
+  // The pane renders whichever thread is selected; the message markup below is
+  // shared. Bot prompts and ratings simply never occur on the agency channel, and
+  // `senderModel: 'agency'` already falls through to the "received" branch.
+  const activeLoading = isAgencyView ? agencyThread.loading : loading;
+  const activeHasMore = isAgencyView ? agencyThread.hasMore : hasMore;
+  const activeLoadingMessages = isAgencyView ? agencyThread.loadingMessages : loadingMessages;
+  const activeLoadMore = isAgencyView ? agencyThread.loadMoreMessages : loadMoreMessages;
+
+  if (!checkDone || !isReachable) return null;
 
   return (
     <>
@@ -336,6 +439,66 @@ const ChatBubble: React.FC = () => {
           height: 100%;
           object-fit: contain;
         }
+        /* Agency identity in the header — initials, never the Cardnd logo. */
+        .cb-agency-initials {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          background: #065a2b;
+          color: #fff;
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: .3px;
+        }
+
+        /* Channel pills — rendered only when an open agency thread exists. */
+        .cb-pills {
+          display: flex;
+          gap: 6px;
+          padding: 8px 12px;
+          overflow-x: auto;
+          background: #f9fafb;
+          border-bottom: 1px solid #e5e7eb;
+          scrollbar-width: none;
+        }
+        .cb-pills::-webkit-scrollbar { display: none; }
+        .cb-pill {
+          position: relative;
+          flex: 0 0 auto;
+          max-width: 160px;
+          padding: 6px 12px;
+          border: 1px solid #e5e7eb;
+          border-radius: 999px;
+          background: #fff;
+          color: #4b5563;
+          font-size: 12.5px;
+          font-weight: 600;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          cursor: pointer;
+          transition: background .15s ease, color .15s ease, border-color .15s ease;
+        }
+        .cb-pill:hover { border-color: #065a2b; color: #065a2b; }
+        .cb-pill-active {
+          background: #065a2b;
+          border-color: #065a2b;
+          color: #fff;
+        }
+        .cb-pill-active:hover { color: #fff; }
+        .cb-pill-dot {
+          display: inline-block;
+          width: 7px;
+          height: 7px;
+          margin-left: 6px;
+          border-radius: 50%;
+          background: #ef4444;
+          vertical-align: middle;
+        }
+
         .cb-header-info { flex: 1; }
         .cb-header-title {
           color: #111827;
@@ -895,15 +1058,17 @@ const ChatBubble: React.FC = () => {
 
       {/* ── Message preview popup ── */}
       {unreadPreview && !isOpen && (
-        <div className="cb-preview" onClick={handleOpen}>
-          <button className="cb-preview-close" onClick={(e) => { e.stopPropagation(); setUnreadPreview(null); }}>
+        <div className="cb-preview" onClick={handleOpenPreview}>
+          <button className="cb-preview-close" onClick={(e) => { e.stopPropagation(); dismissLastIncoming(); }}>
             &times;
           </button>
           <div className="cb-preview-header">
             <span className="cb-preview-dot" />
-            <p className="cb-preview-title">Support Cardnd</p>
+            <p className="cb-preview-title">{previewTitle}</p>
           </div>
-          <p className="cb-preview-text">{unreadPreview}</p>
+          <p className="cb-preview-text">
+            {unreadPreview.length > 80 ? `${unreadPreview.substring(0, 80)}...` : unreadPreview}
+          </p>
         </div>
       )}
 
@@ -921,8 +1086,8 @@ const ChatBubble: React.FC = () => {
       {!isOpen && (
         <button className="cb-bubble" onClick={handleOpen} aria-label="Ouvrir le chat">
           <img src="/assets/img/Cardnd-Logo-Black.png" alt="Cardnd" />
-          {unreadCount > 0 && (
-            <span className="cb-unread-badge">{unreadCount > 9 ? "9+" : unreadCount}</span>
+          {unreadTotal > 0 && (
+            <span className="cb-unread-badge">{unreadTotal > 9 ? "9+" : unreadTotal}</span>
           )}
         </button>
       )}
@@ -933,12 +1098,19 @@ const ChatBubble: React.FC = () => {
           {/* Header */}
           <div className="cb-header">
             <div className="cb-header-avatar">
-              <img src="/assets/img/Cardnd-Logo-Black.png" alt="Cardnd" />
+              {isAgencyView ? (
+                <span className="cb-agency-initials">{agencyInitials(activeAgencyConv)}</span>
+              ) : (
+                <img src="/assets/img/Cardnd-Logo-Black.png" alt="Cardnd" />
+              )}
             </div>
             <div className="cb-header-info">
-              <p className="cb-header-title">Support Cardnd</p>
+              <p className="cb-header-title">{headerTitle}</p>
               <p className="cb-header-status">
-                <span className={`cb-dot ${agentOnline ? "cb-dot-green" : "cb-dot-yellow"}`} />
+                {/* No presence dot on an agency thread — see statusText above. */}
+                {!isAgencyView && (
+                  <span className={`cb-dot ${agentOnline ? "cb-dot-green" : "cb-dot-yellow"}`} />
+                )}
                 {statusText}
               </p>
             </div>
@@ -947,19 +1119,54 @@ const ChatBubble: React.FC = () => {
             </button>
           </div>
 
+          {/* ── Channel pills ──
+              Only rendered when the client actually has an open agency thread, so a
+              client with none sees exactly the widget they saw before. */}
+          {showPills && (
+            <div className="cb-pills" role="tablist" aria-label="Conversations">
+              <button
+                role="tab"
+                aria-selected={!isAgencyView}
+                className={`cb-pill ${!isAgencyView ? "cb-pill-active" : ""}`}
+                onClick={selectSupport}
+              >
+                Support
+                {supportUnread > 0 && <span className="cb-pill-dot" />}
+              </button>
+              {openAgencyConversations.map((conv) => {
+                const pillUnread = unreadFor(conv._id);
+                return (
+                  <button
+                    key={conv._id}
+                    role="tab"
+                    aria-selected={activeThreadId === conv._id}
+                    title={agencySubtitle(conv) || agencyName(conv)}
+                    className={`cb-pill ${activeThreadId === conv._id ? "cb-pill-active" : ""}`}
+                    onClick={() => setActiveThreadId(conv._id)}
+                  >
+                    {agencyName(conv)}
+                    {pillUnread > 0 && <span className="cb-pill-dot" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Messages */}
           <div className="cb-messages">
-            {loading ? (
-              <div className="cb-loading">Connexion au support...</div>
+            {activeLoading ? (
+              <div className="cb-loading">
+                {isAgencyView ? "Chargement de la conversation..." : "Connexion au support..."}
+              </div>
             ) : (
               <>
-                {hasMore && (
-                  <button className="cb-load-more" onClick={loadMoreMessages} disabled={loadingMessages}>
-                    {loadingMessages ? "Chargement..." : "Messages précédents"}
+                {activeHasMore && (
+                  <button className="cb-load-more" onClick={activeLoadMore} disabled={activeLoadingMessages}>
+                    {activeLoadingMessages ? "Chargement..." : "Messages précédents"}
                   </button>
                 )}
 
-                {messages.map((msg, idx) => {
+                {activeMessages.map((msg, idx) => {
                   const isBotPrompt = msg.contentType === "bot_prompt";
                   const isSystem = msg.senderModel === "system" || msg.contentType === "system";
                   const isClient = msg.senderModel === "client";
@@ -973,7 +1180,7 @@ const ChatBubble: React.FC = () => {
                   const showDate =
                     idx === 0 ||
                     new Date(msg.createdAt).toDateString() !==
-                      new Date(messages[idx - 1].createdAt).toDateString();
+                      new Date(activeMessages[idx - 1].createdAt).toDateString();
 
                   const formatDateShort = (d: string) =>
                     new Date(d).toLocaleDateString("fr-MA", { day: "2-digit", month: "2-digit" });
@@ -1133,8 +1340,41 @@ const ChatBubble: React.FC = () => {
             )}
           </div>
 
-          {/* Input */}
-          {conversation && conversation.status === "bot_flow" ? (
+          {/* Input.
+              The agency channel has none of support's states: no bot flow, no
+              "resolved", no rating, no "nouvelle conversation". The only question is
+              whether the thread is still open (D5), and the server's `canWrite` is
+              authoritative so the composer can never disagree with the send guard. */}
+          {isAgencyView ? (
+            canClientWrite(agencyThread.conversation) ? (
+              <div className="cb-input-area">
+                <textarea
+                  ref={inputRef}
+                  className="cb-textarea"
+                  placeholder="Tapez votre message..."
+                  rows={1}
+                  value={newMessage}
+                  onChange={handleInputChange}
+                  onKeyDown={handleKeyDown}
+                />
+                <button
+                  className="cb-send-btn"
+                  onClick={onSend}
+                  disabled={!newMessage.trim()}
+                  aria-label="Envoyer"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <div className="cb-bot-flow-hint">
+                Cette conversation est terminée. Vous pouvez la consulter, mais plus y répondre.
+              </div>
+            )
+          ) : conversation && conversation.status === "bot_flow" ? (
             <div className="cb-bot-flow-hint">
               Utilisez les options ci-dessus
             </div>

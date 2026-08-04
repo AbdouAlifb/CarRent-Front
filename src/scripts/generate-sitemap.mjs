@@ -6,6 +6,10 @@ import { SitemapStream, streamToPromise } from "sitemap";
 const SITE_URL = process.env.SITE_URL || "https://cardnd.com";
 const USE_CLEAN_CITY_ROUTES = process.env.USE_CLEAN_CITY_ROUTES === "1";
 const CARS_SITEMAP_ENDPOINT = process.env.CARS_SITEMAP_ENDPOINT; // e.g. https://api.cardnd.com/api/cars/sitemap
+const ACTIVITIES_SITEMAP_ENDPOINT = process.env.ACTIVITIES_SITEMAP_ENDPOINT; // e.g. https://api.cardnd.com/api/client/activities/sitemap
+// Same kill switch as the app (src/core/featureFlags.ts). While the activities
+// vertical is unlaunched, no /activities URL may appear in the sitemap.
+const ACTIVITIES_ENABLED = process.env.REACT_APP_ACTIVITIES_ENABLED === "true";
 
 const CITIES = [
   { slug: "marrakech", label: "Marrakech" },
@@ -23,6 +27,7 @@ const STATIC_PAGES = [
   "/contact-us",
   "/pages/faq",
   "/pages/aboutUs",
+  ...(ACTIVITIES_ENABLED ? ["/activities"] : []),
 ];
 
 const LISTING_GRID = "/listings/listing-grid";
@@ -56,6 +61,34 @@ async function fetchCars() {
     }));
   } catch (e) {
     console.error("Sitemap car fetch failed:", e.message);
+    return [];
+  }
+}
+
+async function fetchActivities() {
+  if (!ACTIVITIES_ENABLED) return [];
+  if (!ACTIVITIES_SITEMAP_ENDPOINT) return [];
+  const doFetch =
+    typeof fetch === "function"
+      ? fetch
+      : (...args) => import("node-fetch").then(({ default: f }) => f(...args));
+
+  try {
+    const res = await doFetch(ACTIVITIES_SITEMAP_ENDPOINT, {
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return (Array.isArray(data) ? data : [])
+      .filter((activity) => activity.publicId && activity.slug && activity.citySlug)
+      .map((activity) => ({
+        url: `/activities/${encodeURIComponent(activity.citySlug)}/${encodeURIComponent(activity.slug)}/${encodeURIComponent(activity.publicId)}`,
+        changefreq: "weekly",
+        priority: 0.8,
+        lastmod: activity.updatedAt ? new Date(activity.updatedAt) : new Date(),
+      }));
+  } catch (e) {
+    console.error("Sitemap activity fetch failed:", e.message);
     return [];
   }
 }
@@ -104,6 +137,10 @@ async function main() {
   // Car details (optional)
   const carDetailUrls = await fetchCars();
   urls.push(...carDetailUrls);
+
+  // Activity details (optional; set the endpoint in the production build environment)
+  const activityDetailUrls = await fetchActivities();
+  urls.push(...activityDetailUrls);
 
   // Build XML correctly: pass the STREAM (not a Promise) to streamToPromise
   const sm = new SitemapStream({ hostname: SITE_URL });

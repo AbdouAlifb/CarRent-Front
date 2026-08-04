@@ -1,0 +1,113 @@
+/* chat-agency.css — storefront bits specific to the client ⇄ agency channel.
+ *
+ * Kept out of the shared chat SCSS on purpose: these classes exist only to stop an
+ * agency thread from borrowing Cardnd support's identity (its avatar and its green
+ * "agent en ligne" dot) and to surface the unread counts the page previously
+ * dropped. Nothing here restyles the support thread.
+ */
+
+/* Agency avatar — initials, never the support portrait. */
+.agency-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #065a2b;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.agency-avatar-sm {
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+}
+
+/* Unread pill on an inbox row. */
+.chat-unread-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Nav counter next to a menu label. */
+.nav-unread-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 9px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* A row whose last message the client has not read yet. */
+.chat-row-unread .user-name {
+  font-weight: 700;
+}
+
+.chat-row-unread .last-chat-time {
+  color: #111827;
+  font-weight: 600;
+}
+
+/* Read-only footer where the composer would be on a closed thread. */
+.chat-closed-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+  color: #6b7280;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* "Contacter l'agence" on a confirmed booking card. */
+.btn-contact-agency {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1.5px solid #065a2b;
+  border-radius: 10px;
+  background: #fff;
+  color: #065a2b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn-contact-agency:hover {
+  background: #065a2b;
+  color: #fff;
+}
+
+.btn-contact-agency:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

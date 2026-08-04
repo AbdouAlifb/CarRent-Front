@@ -18,6 +18,7 @@ import { AuthProvider } from './core/context/AuthContext';
 import ScrollToTop from './ScrollToTop';
 import { ReservationProvider } from './feature-module/booking/ReservationContext';
 import { LanguageProvider } from "./core/context/LanguageContext";
+import { CurrencyProvider } from './core/context/CurrencyContext';
 import {GoogleOAuthProvider} from '@react-oauth/google';
 import MetaPixelBoot from './MetaPixelBoot';
 const rootElement = document.getElementById('root');
@@ -37,6 +38,7 @@ if (rootElement) {
 
       <AuthProvider>
       <LanguageProvider>
+      <CurrencyProvider>
           <ReservationProvider>
             <BrowserRouter basename={base_path}>
               <MetaPixelBoot />
@@ -45,6 +47,7 @@ if (rootElement) {
               </ScrollToTop>
             </BrowserRouter>
           </ReservationProvider>
+      </CurrencyProvider>
           </LanguageProvider>
         </AuthProvider>
         </GoogleOAuthProvider>

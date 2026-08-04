@@ -1,0 +1,25 @@
+/* ActivitySearchNav — activity-specific overrides on top of searchNav.css classes */
+
+/* Transparent pass-through wrapper — no background, no padding, no shadow */
+.act-search-wrapper {
+  background: transparent;
+  padding: 0;
+  width: 100%;
+}
+
+/* Narrower pill — only 2 fields, so much less width needed than vehicle bar */
+.act-search-wrapper .search-nav-form {
+  max-width: clamp(480px, 44vw, 640px);
+}
+
+/* Date field: balanced with city, no extra stretch */
+.act-search-date-field {
+  flex: 1.2 !important;
+}
+
+/* Mobile pill button label */
+.act-search-mobile-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #222;
+}

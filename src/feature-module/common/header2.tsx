@@ -6,12 +6,17 @@ import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 // import { set_is_mobile_sidebar } from "../../core/data/redux/action";
 import { useAuth } from "../../core/context/AuthContext";
 import { useLanguage } from "../../core/context/LanguageContext";
+import CategoryToggle from "./CategoryToggle";
+import CurrencyToggle from "./CurrencyToggle";
+import { useChatInbox } from "../user/contexts/ChatInboxContext";
+import "../user/chat-agency.css";
 
 const Header2 = () => {
   const routes = all_routes;
   // const location = useLocation();
 
   const { translations, selectedLanguage, setSelectedLanguage } = useLanguage();
+  const { unreadTotal: chatUnread, conversations: chatConversations } = useChatInbox();
 
   //track scroll position
   const [isScrolled, setIsScrolled] = useState(false);
@@ -95,6 +100,16 @@ const Header2 = () => {
              `}</style>
             </div>
 
+            {/* Category toggle — absolutely centred in the navbar row, desktop only */}
+            <div className="d-none d-lg-block" style={{
+              position: 'absolute',
+              left: '50%',
+              top: '50%',
+              transform: 'translate(-50%, -50%)',
+            }}>
+              <CategoryToggle />
+            </div>
+
             <ul className="navbar-nav ms-auto d-none d-lg-flex">
               {/* Join Us Button*/}
               {/* {(!isScrolled || isAuthenticated) && (
@@ -124,6 +139,8 @@ const Header2 = () => {
                   </Link>
                 </li>
               )} */}
+
+              <CurrencyToggle />
 
               {/* Language Dropdown */}
               {(!isScrolled || isAuthenticated) && (
@@ -256,7 +273,15 @@ const Header2 = () => {
                         className="dropdown-item"
                         to="/user/user-profile/profile"
                       >
-                        <i className="fa-solid fa-user me-2" /> Profile
+                        <i className="fa-solid fa-user me-2" /> {translations.nav.profile}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="dropdown-item"
+                        to={routes.userReviews}
+                      >
+                        <i className="fa-solid fa-star me-2" /> {translations.nav.reviews}
                       </Link>
                     </li>
                     <li>
@@ -264,10 +289,23 @@ const Header2 = () => {
                         className="dropdown-item"
                         to={routes.userreservations}
                       >
-                        <i className="fa-solid fa-clock-rotate-left me-2" /> My
-                        Reservations
+                        <i className="fa-solid fa-clock-rotate-left me-2" /> {translations.nav.myReservations}
                       </Link>
                     </li>
+                    {/* Same rule as the home header: only shown once there's an
+                        actual thread to read (see header.tsx). */}
+                    {chatConversations.length > 0 && (
+                      <li>
+                        <Link className="dropdown-item" to={routes.userMessages}>
+                          <i className="fa-solid fa-comments me-2" /> {translations.nav.messages}
+                          {chatUnread > 0 && (
+                            <span className="nav-unread-dot">
+                              {chatUnread > 99 ? "99+" : chatUnread}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    )}
                     <li>
                       <hr className="dropdown-divider" />
                     </li>

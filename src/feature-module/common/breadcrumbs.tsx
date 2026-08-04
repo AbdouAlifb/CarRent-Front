@@ -74,7 +74,6 @@ const Breadcrumbs = (props: breadcrumbs) => {
     location.pathname === routes.bookingAddon ||
     location.pathname.startsWith(all_routes.bookingCheckout)  ||
     location.pathname === routes.bookingDetail ||
-    location.pathname === routes.bookingPayment ||
     location.pathname === routes.bookingSuccess ||
     location.pathname === routes.bookingCheckout
   ) {

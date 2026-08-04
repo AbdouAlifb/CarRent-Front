@@ -7,11 +7,15 @@ import { useScrollBanner } from '../../hooks/useScrollBanner';
 interface HeroBannerProps {
   bannerImage?: string;
   overlayOpacity?: number;
+  searchSlot?: React.ReactNode;
+  alt?: string;
 }
 
-const HeroBanner: React.FC<HeroBannerProps> = ({ 
+const HeroBanner: React.FC<HeroBannerProps> = ({
   bannerImage = "assets/banner/banner-hero-3.jpeg",
-  overlayOpacity = 0.3 
+  overlayOpacity = 0.3,
+  searchSlot,
+  alt = "Rent a car in Morocco",
 }) => {
   useScrollBanner(420); // 420px = banner height, triggers search move at 70%
 
@@ -19,17 +23,17 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
     <div className="hero-banner-section">
       <ImageWithBasePath
         src={bannerImage}
-        className="hero-banner-image" 
-        alt="Rent a car in Morocco"
+        className="hero-banner-image"
+        alt={alt}
       />
-      <div 
+      <div
         className="hero-banner-overlay"
         style={{ opacity: overlayOpacity }}
       />
-      
+
       {/* Search Bar Overlay */}
       <div className="hero-banner-search">
-        <SearchNav />
+        {searchSlot ?? <SearchNav />}
       </div>
     </div>
   );

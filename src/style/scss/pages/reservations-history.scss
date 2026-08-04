@@ -145,6 +145,35 @@ $gray-900: #111827;
   object-fit: cover;
 }
 
+// Activity voucher quick-download (top-left corner of the card image)
+.voucher-download-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  border-radius: 8px;
+  color: #065a2b;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+  transition: transform 0.15s ease, background 0.15s ease;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover {
+    background: #fff;
+    transform: scale(1.06);
+  }
+}
+
 .status-badge {
   position: absolute;
   top: 8px;
@@ -460,4 +489,73 @@ $gray-900: #111827;
     &:hover { background: #991b1b; }
     &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
+}
+/* ── Pagination ───────────────────────────────────────────────────────────── */
+.reservations-pagination {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pagination-summary {
+  color: $gray-500;
+  font-size: 14px;
+  margin: 0;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.pagination-btn {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1.5px solid $gray-200;
+  background: #fff;
+  color: $gray-600;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover:not(:disabled):not(.is-active) {
+    background: $gray-100;
+    border-color: $gray-300;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &.is-active {
+    background: $primary;
+    border-color: $primary;
+    color: #fff;
+    cursor: default;
+  }
+
+  /* On phones the numbered buttons are the ones worth keeping — the
+     Précédent / Suivant labels are what overflow first. */
+  &--nav {
+    @media (max-width: 480px) {
+      padding: 0 10px;
+      font-size: 13px;
+    }
+  }
+}
+
+.pagination-ellipsis {
+  min-width: 24px;
+  text-align: center;
+  color: $gray-400;
+  user-select: none;
 }

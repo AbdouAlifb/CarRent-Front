@@ -68,7 +68,93 @@ export const phoneCountries: PhoneCountry[] = [
   { iso: "PK", dialCode: "92",  flag: "🇵🇰", name: "Pakistan" },
   { iso: "BD", dialCode: "880", flag: "🇧🇩", name: "Bangladesh" },
   { iso: "IR", dialCode: "98",  flag: "🇮🇷", name: "Iran" },
+  // ─── Rest of Europe (added 2026-07-30 with the checkout country picker) ───
+  { iso: "IE", dialCode: "353", flag: "🇮🇪", name: "Irlande" },
+  { iso: "LU", dialCode: "352", flag: "🇱🇺", name: "Luxembourg" },
+  { iso: "HU", dialCode: "36",  flag: "🇭🇺", name: "Hongrie" },
+  { iso: "BG", dialCode: "359", flag: "🇧🇬", name: "Bulgarie" },
+  { iso: "HR", dialCode: "385", flag: "🇭🇷", name: "Croatie" },
+  { iso: "SK", dialCode: "421", flag: "🇸🇰", name: "Slovaquie" },
+  { iso: "SI", dialCode: "386", flag: "🇸🇮", name: "Slovénie" },
+  { iso: "RS", dialCode: "381", flag: "🇷🇸", name: "Serbie" },
+  { iso: "BA", dialCode: "387", flag: "🇧🇦", name: "Bosnie-Herzégovine" },
+  { iso: "MK", dialCode: "389", flag: "🇲🇰", name: "Macédoine du Nord" },
+  { iso: "AL", dialCode: "355", flag: "🇦🇱", name: "Albanie" },
+  { iso: "UA", dialCode: "380", flag: "🇺🇦", name: "Ukraine" },
+  { iso: "MD", dialCode: "373", flag: "🇲🇩", name: "Moldavie" },
+  { iso: "BY", dialCode: "375", flag: "🇧🇾", name: "Biélorussie" },
+  { iso: "EE", dialCode: "372", flag: "🇪🇪", name: "Estonie" },
+  { iso: "LV", dialCode: "371", flag: "🇱🇻", name: "Lettonie" },
+  { iso: "LT", dialCode: "370", flag: "🇱🇹", name: "Lituanie" },
+  { iso: "IS", dialCode: "354", flag: "🇮🇸", name: "Islande" },
+  { iso: "MT", dialCode: "356", flag: "🇲🇹", name: "Malte" },
+  { iso: "CY", dialCode: "357", flag: "🇨🇾", name: "Chypre" },
+  { iso: "MC", dialCode: "377", flag: "🇲🇨", name: "Monaco" },
+  { iso: "AD", dialCode: "376", flag: "🇦🇩", name: "Andorre" },
+  // ─── Rest of the world (most-travelled origins) ───
+  { iso: "IL", dialCode: "972", flag: "🇮🇱", name: "Israël" },
+  { iso: "SG", dialCode: "65",  flag: "🇸🇬", name: "Singapour" },
+  { iso: "MY", dialCode: "60",  flag: "🇲🇾", name: "Malaisie" },
+  { iso: "TH", dialCode: "66",  flag: "🇹🇭", name: "Thaïlande" },
+  { iso: "ID", dialCode: "62",  flag: "🇮🇩", name: "Indonésie" },
+  { iso: "VN", dialCode: "84",  flag: "🇻🇳", name: "Vietnam" },
+  { iso: "PH", dialCode: "63",  flag: "🇵🇭", name: "Philippines" },
+  { iso: "HK", dialCode: "852", flag: "🇭🇰", name: "Hong Kong" },
+  { iso: "NZ", dialCode: "64",  flag: "🇳🇿", name: "Nouvelle-Zélande" },
+  { iso: "CL", dialCode: "56",  flag: "🇨🇱", name: "Chili" },
+  { iso: "CO", dialCode: "57",  flag: "🇨🇴", name: "Colombie" },
+  { iso: "PE", dialCode: "51",  flag: "🇵🇪", name: "Pérou" },
 ];
+
+/** A country as offered by the checkout's country picker. */
+export interface CountryOption {
+  /** Persisted on the reservation (`Reservation.country`, free-text String). */
+  name: string;
+  /** ISO-2 — the option's stable identity, also searchable ("US" → États-Unis). */
+  code: string;
+  flag: string;
+}
+
+/**
+ * Countries offered in the checkout's « Pays » picker, derived from
+ * `phoneCountries` so the country list and the phone dial-code list can never
+ * drift apart — add a country once, both fields get it.
+ *
+ * Morocco is pinned first because it is the default selection (see the
+ * `reservationData.country` effect in booking-detail.tsx, which takes
+ * `countryOptions[0]`); everything else is alphabetical by French name so it is
+ * findable by eye as well as by search.
+ *
+ * Names are French for every locale, exactly like the phone selector that sits
+ * next to it in the same form. `Reservation.country` is free-text and only ever
+ * displayed in the (French) ERP, so this also makes the persisted value stable
+ * instead of depending on the visitor's UI language.
+ */
+export const countryOptions: CountryOption[] = (() => {
+  const toOption = (c: PhoneCountry): CountryOption => ({
+    name: c.name,
+    code: c.iso,
+    flag: c.flag,
+  });
+  const morocco = phoneCountries.find((c) => c.iso === "MA");
+  const rest = phoneCountries
+    .filter((c) => c.iso !== "MA")
+    .map(toOption)
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  return morocco ? [toOption(morocco), ...rest] : rest;
+})();
+
+/**
+ * Accent- and case-insensitive haystack for searching a country: "emirats"
+ * matches « Émirats Arabes Unis », "etats unis" matches « États-Unis ».
+ * NFD + combining-marks strip rather than \p{Diacritic}, which needs a newer
+ * regex engine than this app's browser targets guarantee.
+ */
+export const foldForSearch = (value: string): string =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
 /**
  * Detects the dial code from a stored phone number string (digits only).

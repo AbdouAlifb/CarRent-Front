@@ -1,0 +1,251 @@
+/* ── Overlay ─────────────────────────────────────────────────────── */
+.afm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+@media (min-width: 640px) {
+  .afm-overlay {
+    align-items: center;
+  }
+}
+
+/* ── Modal shell ─────────────────────────────────────────────────── */
+.afm-modal {
+  background: #fff;
+  border-radius: 24px 24px 0 0;
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: afm-slide-up 0.22s ease;
+}
+@media (min-width: 640px) {
+  .afm-modal {
+    border-radius: 24px;
+    max-height: 82vh;
+  }
+}
+@keyframes afm-slide-up {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ── Header ──────────────────────────────────────────────────────── */
+.afm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+.afm-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+.afm-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #0f172a;
+  font-size: 14px;
+}
+
+/* ── Scrollable body ─────────────────────────────────────────────── */
+.afm-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+/* ── Section ─────────────────────────────────────────────────────── */
+.afm-section {
+  margin-bottom: 28px;
+}
+.afm-section:last-child {
+  margin-bottom: 0;
+}
+.afm-section + .afm-section {
+  border-top: 1px solid #f0f0f0;
+  padding-top: 24px;
+}
+.afm-section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 14px;
+}
+
+/* ── Pill chips ──────────────────────────────────────────────────── */
+.afm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.afm-chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #e2e8f0;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.afm-chip:hover {
+  border-color: #0f172a;
+}
+.afm-chip.active {
+  border-color: #0f3f2d;
+  background: #0f3f2d;
+  color: #fff;
+}
+
+/* ── Price range ─────────────────────────────────────────────────── */
+.afm-price-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.afm-price-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.afm-price-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.afm-price-input {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #0f172a;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.afm-price-input:focus {
+  border-color: #0f172a;
+}
+.afm-price-sep {
+  font-size: 18px;
+  color: #94a3b8;
+  margin-top: 20px;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+.afm-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-top: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+.afm-clear {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.afm-clear:disabled {
+  color: #94a3b8;
+  text-decoration: none;
+  cursor: default;
+}
+.afm-apply {
+  background: #0f3f2d;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.afm-apply:hover {
+  background: #1a5c3f;
+}
+
+/* ── Search row layout: filter button left + pill centered ───────── */
+.act-snav-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* The pill wrapper takes all remaining space */
+.act-snav-pill {
+  flex: 1;
+  max-width: none !important; /* override search-nav-form clamp */
+  margin: 0 !important;
+}
+
+/* ── Filter trigger button ───────────────────────────────────────── */
+.act-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #e2e8f0;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.act-filter-btn:hover {
+  border-color: #0f3f2d;
+}
+.act-filter-btn.active {
+  background: #0f3f2d;
+  border-color: #0f3f2d;
+  color: #fff;
+}
+.act-filter-btn__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0f3f2d;
+  font-size: 11px;
+  font-weight: 800;
+}

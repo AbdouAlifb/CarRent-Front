@@ -43,9 +43,17 @@ export const useCompletedReservationCheck = (isAuthenticated: boolean, clientId?
 
         if (unratedCompleted) {
           try {
-            const ratingsResponse = await axiosInstance.get(`/api/cars/${unratedCompleted.car._id}/ratings`);
-            const hasRating = ratingsResponse.data.some((rating: any) => 
-              rating.clientId === clientId || rating.clientId._id === clientId
+            // `GET /cars/:carId/ratings` resolves the car's AGENCY and returns every
+            // rating on every car that agency owns — and the old check matched on
+            // clientId alone, so rating any car of the agency suppressed the prompt
+            // for all of them. This client-scoped endpoint is one cheap query, and
+            // matching on carId asks the question that was actually intended.
+            const { data } = await axiosInstance.get('/api/ratings/client');
+            const ratings: any[] = Array.isArray(data) ? data : [];
+            const hasRating = ratings.some(
+              (rating) =>
+                String(rating?.carId?._id || rating?.carId || '') ===
+                String(unratedCompleted.car._id)
             );
 
             if (!hasRating) {

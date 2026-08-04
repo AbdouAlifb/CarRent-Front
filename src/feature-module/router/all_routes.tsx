@@ -37,7 +37,7 @@ export const all_routes = {
   bookingAddon: "/pages/booking-addon",
   bookingCheckout: "/pages/booking-checkout",
   bookingDetail: "/pages/booking-detail",
-  bookingPayment: "/pages/booking-payment",
+  paymentTest: "/pages/payment-test",
   bookingSuccess: "/pages/booking-success",
   invoiceDetails: "/pages/invoice-details",
   // bookingCalendar: "/pages/booking-calendar",
@@ -79,4 +79,10 @@ export const all_routes = {
   listingDetails: "/listings/listing-details",
   // listingDetails: "/listings/listing-details/:id",
   listingMap: "/listings/listing-map",
+
+  // activities routes
+  activities: "/activities",
+  activitiesDetails: "/activities/details",
+  activitiesCheckout: "/activities/checkout",
+  activitiesBookingSuccess: "/activities/booking-success",
 };

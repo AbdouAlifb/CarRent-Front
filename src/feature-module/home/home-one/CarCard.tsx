@@ -5,6 +5,7 @@ import ImageWithBasePath from "../../../core/data/img/ImageWithBasePath";
 import BASE_URL from "../../../config";
 import "../../../style/scss/components/CarCards.scss";
 import { useLanguage } from "../../../core/context/LanguageContext";
+import { useCurrency } from "../../../core/context/CurrencyContext";
 
 interface Car {
   _id: string;
@@ -20,7 +21,6 @@ interface Car {
   discount?: boolean;
   brand?: string;
   subBrand?: string;
-  registrationYear?: number | string;
   deposit?: number;
   pricePerDayDiscounted?: number;
   discountMeta?: { pct: number; type?: string; fromDays?: number; basePricePerDay?: number };
@@ -43,8 +43,7 @@ const CarCard: React.FC<CarCardProps> = ({
   isBestDeal,
 }) => {
   const { translations } = useLanguage();
-  const fmtMAD = (n: number) =>
-    Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  const { fmtPrice } = useCurrency();
 
   const SHOW_DISCOUNT_BANNER = true;
   const SHOW_BEST_BANNER = false;
@@ -81,7 +80,7 @@ const CarCard: React.FC<CarCardProps> = ({
               {typeof car.brand === 'object' && car.brand?.name ? car.brand.name : car.brand}
             </h3>
             <p className="card__category">
-              {`${car.subBrand || ''} ${car.registrationYear || ''}`}
+              {car.subBrand || ''}
             </p>
           </div>
           <button
@@ -112,11 +111,11 @@ const CarCard: React.FC<CarCardProps> = ({
               <div className="card__pricing-v2 compact">
                 <div className="price-inline">
                   <span className="price-new">
-                    {fmtMAD(car.pricePerDayDiscounted)} <span className="unit">MAD/{translations.home.CarCard.day}</span>
+                    {fmtPrice(car.pricePerDayDiscounted)} <span className="unit">/{translations.home.CarCard.day}</span>
                   </span>
                   {car.discountMeta?.pct ? (
                     <>
-                      <span className="price-old">{fmtMAD(car.discountMeta.basePricePerDay ?? car.pricePerDay)}</span>
+                      <span className="price-old">{fmtPrice(car.discountMeta.basePricePerDay ?? car.pricePerDay)}</span>
                       <span className="pct">-{car.discountMeta.pct}%</span>
                     </>
                   ) : null}
@@ -125,8 +124,7 @@ const CarCard: React.FC<CarCardProps> = ({
             </div>
           ) : (
             <div className="price-row-flat">
-              <span className="price-new">{fmtMAD(Math.ceil(car.pricePerDay))}</span>
-              <span className="price-currency">MAD</span>
+              <span className="price-new">{fmtPrice(Math.ceil(car.pricePerDay))}</span>
               <span className="price-period">/{translations.home.CarCard.day}</span>
             </div>
           )}

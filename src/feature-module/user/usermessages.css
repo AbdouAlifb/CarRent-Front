@@ -1,0 +1,354 @@
+/* usermessages.css — the client Messages page (/user/user-messages).
+ *
+ * The design ships from the UI designer as one `cd-` namespaced sheet. It is kept in
+ * a component-scoped .css file rather than the inline <style> tag it arrived in:
+ * this project's rule is CSS/SCSS files, not style blocks, and an inline tag would
+ * re-inject the whole sheet on every mount of the page.
+ *
+ * Everything is under `.cd-page` so nothing here can reach the header, the footer,
+ * the floating ChatBubble or the support markup those still share (chat-agency.css).
+ *
+ * Two deliberate changes to the designer's file:
+ *   1. The shell no longer fills the viewport. The page is a Header2 + core + Footer
+ *      sandwich, so a 100vh shell would push the footer a full screen below the fold
+ *      and, on mobile, cover the header entirely (it was `position:absolute;inset:0`
+ *      against the viewport). It is now a bounded block that leaves both visible.
+ *   2. Added the states the mock had no sample for: loading, empty, older-messages,
+ *      system lines, the bot's choice buttons and the read-only bar a closed agency
+ *      thread shows in place of the composer (D5).
+ */
+
+.cd-page {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #1d2b24;
+  /* No page canvas: the shell runs edge to edge between the header and the footer,
+     so the designer's grey mat and the card gutter it framed are both gone. */
+  background: #fff;
+  display: flex;
+  box-sizing: border-box;
+}
+.cd-page *,
+.cd-page *::before,
+.cd-page *::after { box-sizing: border-box; }
+
+.cd-shell {
+  position: relative;
+  display: flex;
+  width: 100%;
+  /* Full core width — no max-width, no card. Only the rules that separate it from
+     the header above and the footer below survive. */
+  height: calc(100vh - 190px);
+  min-height: 540px;
+  max-height: 900px;
+  background: #fff;
+  border-top: 1px solid #e2e6e4;
+  border-bottom: 1px solid #e2e6e4;
+  overflow: hidden;
+}
+
+/* ------------------------------- List ---------------------------------- */
+.cd-list {
+  width: 372px;
+  flex-shrink: 0;
+  border-right: 1px solid #eceeed;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  min-width: 0;
+}
+.cd-list-head { padding: 22px 20px 14px; }
+.cd-list-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cd-title { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: -.02em; color: #123a28; }
+.cd-search { margin-top: 14px; position: relative; }
+.cd-search-ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #9aa39d; }
+.cd-search input {
+  width: 100%;
+  padding: 11px 14px 11px 40px;
+  border: 1px solid #e8ebe9;
+  border-radius: 12px;
+  background: #f6f7f7;
+  font-size: 14px;
+  color: #1d2b24;
+  outline: none;
+  font-family: inherit;
+}
+.cd-conv-scroll { flex: 1; overflow-y: auto; padding: 2px 12px 16px; }
+.cd-section {
+  padding: 14px 8px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .11em;
+  color: #a9b1ab;
+  text-transform: uppercase;
+}
+.cd-conv-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 2px;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background .12s;
+}
+.cd-conv-row:hover { background: #f2f5f3; }
+.cd-conv-row[data-active="true"] { background: #eef4f0; }
+.cd-conv-main { flex: 1; min-width: 0; }
+.cd-conv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cd-conv-name {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #182b22;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cd-conv-time { font-size: 11.5px; color: #a9b1ab; flex-shrink: 0; }
+.cd-conv-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 3px; }
+.cd-conv-preview {
+  flex: 1;
+  font-size: 13.5px;
+  color: #8a938d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cd-conv-preview[data-unread="true"] { color: #182b22; font-weight: 600; }
+.cd-badge {
+  flex-shrink: 0;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #114b31;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+/* No thread matches the search box. */
+.cd-conv-empty { padding: 26px 14px; text-align: center; font-size: 13.5px; color: #8a938d; }
+
+/* ------------------------------ Avatar --------------------------------- */
+.cd-avatar { display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.cd-dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+}
+
+/* ------------------------------ Thread --------------------------------- */
+.cd-thread { flex: 1; display: flex; flex-direction: column; background: #f4f6f5; min-width: 0; }
+.cd-thread-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: #fff;
+  border-bottom: 1px solid #eceeed;
+}
+.cd-thread-id { flex: 1; min-width: 0; }
+.cd-thread-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #123a28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cd-thread-sub {
+  font-size: 13px;
+  margin-top: 1px;
+  font-weight: 500;
+  color: #8a938d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cd-ibtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #4a5750;
+  cursor: pointer;
+  transition: background .12s;
+}
+.cd-ibtn:hover { background: #eef1ef; }
+
+/* ----------------------------- Messages -------------------------------- */
+.cd-msgs { flex: 1; overflow-y: auto; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 8px; }
+.cd-day {
+  align-self: center;
+  margin: 4px 0 10px;
+  padding: 4px 13px;
+  border-radius: 20px;
+  background: #e6ebe8;
+  color: #6d766f;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.cd-row { display: flex; justify-content: flex-start; }
+.cd-row[data-me="true"] { justify-content: flex-end; }
+.cd-bubble {
+  max-width: 74%;
+  padding: 8px 12px 6px;
+  font-size: 15px;
+  line-height: 1.42;
+  box-shadow: 0 1px 1px rgba(18, 58, 40, .06);
+  word-break: break-word;
+  background: #fff;
+  color: #1d2b24;
+  border: 1px solid #ecefed;
+  border-radius: 16px 16px 16px 5px;
+}
+.cd-bubble[data-me="true"] { background: #d7f0e2; color: #123a28; border: none; border-radius: 16px 16px 5px 16px; }
+.cd-text { white-space: pre-wrap; }
+.cd-meta {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #9aa39d;
+}
+.cd-meta[data-me="true"] { color: rgba(18, 58, 40, .5); }
+
+/* A system line ("Votre agence peut désormais répondre…") is context, not a party
+   talking — it gets the day-chip treatment, never a bubble on either side. */
+.cd-system {
+  align-self: center;
+  max-width: 80%;
+  margin: 2px 0;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: #e6ebe8;
+  color: #6d766f;
+  font-size: 12.5px;
+  font-style: italic;
+  text-align: center;
+}
+
+/* The bot's choice buttons. Support channel only — the FAQ bot never runs on the
+   agency channel. */
+.cd-bot-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.cd-bot-btn {
+  padding: 7px 14px;
+  border: 1px solid #114b31;
+  border-radius: 18px;
+  background: #fff;
+  color: #114b31;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.cd-bot-btn:hover:not(:disabled) { background: #114b31; color: #fff; }
+.cd-bot-btn:disabled { cursor: default; opacity: .55; }
+.cd-bot-btn[data-selected="true"] { background: #114b31; color: #fff; border-color: #114b31; opacity: 1; }
+
+.cd-center-note { align-self: center; padding: 24px 16px; color: #8a938d; font-size: 14px; text-align: center; }
+.cd-load-more {
+  align-self: center;
+  margin-bottom: 6px;
+  padding: 6px 16px;
+  border: 1px solid #dfe4e1;
+  border-radius: 18px;
+  background: #fff;
+  color: #4a5750;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cd-load-more:disabled { opacity: .6; cursor: default; }
+
+/* ------------------------------ Compose -------------------------------- */
+.cd-compose-bar {
+  padding: 13px 16px 16px;
+  background: #fff;
+  border-top: 1px solid #eceeed;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.cd-compose-bar textarea {
+  flex: 1;
+  resize: none;
+  max-height: 120px;
+  border: 1px solid #e5e8e7;
+  border-radius: 22px;
+  padding: 11px 18px;
+  font-size: 15px;
+  font-family: inherit;
+  line-height: 1.4;
+  color: #1d2b24;
+  background: #f6f7f7;
+  outline: none;
+}
+.cd-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: none;
+  background: #114b31;
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(17, 75, 49, .32);
+  transition: transform .1s, background .15s;
+}
+.cd-send:hover:not(:disabled) { background: #0c3722; }
+.cd-send:active:not(:disabled) { transform: scale(.94); }
+.cd-send:disabled { opacity: .45; cursor: default; box-shadow: none; }
+
+/* Read-only bar, in place of the composer, once a thread is closed (D5) or the
+   support conversation is resolved. */
+.cd-locked {
+  padding: 16px;
+  background: #fff;
+  border-top: 1px solid #eceeed;
+  color: #8a938d;
+  font-size: 13.5px;
+  text-align: center;
+}
+
+.cd-page :focus-visible { outline: 2px solid #114b31; outline-offset: 2px; }
+.cd-mobile-only { display: none !important; }
+
+/* --------------- Mobile — WhatsApp-style single pane -------------------- */
+@media (max-width: 840px) {
+  .cd-shell {
+    /* Still bounded: the header stays above it and the footer below it. */
+    height: calc(100dvh - 170px);
+    min-height: 460px;
+    max-height: none;
+  }
+  .cd-list { width: 100%; border-right: none; }
+  .cd-thread { position: absolute; inset: 0; }
+  .cd-mobile-only { display: inline-flex !important; }
+  .view-list .cd-thread { display: none !important; }
+  .view-thread .cd-list { display: none !important; }
+}

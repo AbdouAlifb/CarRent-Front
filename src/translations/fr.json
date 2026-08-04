@@ -66,8 +66,13 @@
     "logout": "Se déconnecter",
     "profile": "Profil",
     "myReservations": "Mes Réservations",
-    "activities": "Activités",
-    "comingSoon": "Bientôt"
+    "activities": "Expériences",
+    "vehicules": "Véhicules",
+    "experiences": "Expériences",
+    "comingSoon": "Bientôt",
+    "myBookings": "Mes réservations",
+    "payments": "Paiements",
+    "settings": "Paramètres"
   },
   "terms": {
     "pageTitle": "Conditions Générales d’Utilisation",
@@ -227,13 +232,18 @@
       "title": "Modifier Le Profil",
       "picture": "Photo de profil",
       "upload": "Cliquez pour télécharger ou glissez-déposez",
-      "upload2": "PNG, JPG jusqu'à 5 Mo",
+      "upload2": "PNG, JPG, WEBP ou HEIC jusqu'à 10 Mo",
       "date": "Date de naissance",
       "phone": "Numéro de téléphone",
       "cancel": "Annuler",
       "save": "Enregistrer les modifications",
       "saving": "Sauvegarde...",
-      "error": "Impossible de mettre à jour le profil"
+      "error": "Impossible de mettre à jour le profil",
+      "name": "Nom complet",
+      "bio": "À propos de moi",
+      "bioPlaceholder": "Parlez un peu de vous…",
+      "nameError": "Le nom doit contenir entre 2 et 80 caractères.",
+      "bioError": "La présentation ne peut pas dépasser 500 caractères."
     },
     "faqs": [
       {
@@ -272,7 +282,89 @@
         "q": "Âge minimum",
         "a": "En général 21 ans (variable selon modèle/agence)."
       }
-    ]
+    ],
+    "kicker": "Profil membre",
+    "country": "Maroc",
+    "member": "Membre",
+    "memberSince": "Membre depuis",
+    "reviewsSingular": "avis",
+    "reviewsPlural": "avis",
+    "dashboard": "Tableau de bord",
+    "joinUs": "Devenir partenaire",
+    "edit": "Modifier",
+    "bioEmpty": "Vous n'avez pas encore de présentation. Ajoutez-en une pour que les agences vous connaissent mieux.",
+    "quick": {
+      "title": "Accès rapide",
+      "hint": "Tout ce dont vous avez besoin, en un clic",
+      "browse": "Explorer les voitures",
+      "browseSub": "Parcourir le catalogue",
+      "trips": "Mes réservations",
+      "tripsSub": "Historique & à venir",
+      "favorites": "Mes favoris",
+      "favoritesSub": "Véhicules enregistrés",
+      "reviews": "Mes avis",
+      "reviewsSub": "Les évaluations que j'ai laissées",
+      "dashboard": "Tableau de bord",
+      "dashboardSub": "Gérer mon agence",
+      "host": "Annoncer votre voiture",
+      "hostSub": "Devenez partenaire & gagnez"
+    },
+    "completion": {
+      "title": "Profil complété",
+      "hint": "Complétez votre profil pour inspirer confiance aux agences.",
+      "done": "Votre profil est complet. Merci !",
+      "email": "E-mail renseigné",
+      "emailConfirmed": "E-mail confirmé",
+      "photo": "Photo",
+      "phone": "Téléphone",
+      "birthDate": "Date de naissance",
+      "bio": "Présentation",
+      "languages": "Langues"
+    },
+    "trips": {
+      "title": "Mes voyages",
+      "all": "Tout l'historique",
+      "vehicle": "Véhicule",
+      "city": "Ville",
+      "dates": "Dates",
+      "status": "Statut",
+      "bike": "Moto",
+      "emptyTitle": "Aucun voyage pour l'instant",
+      "emptyText": "Votre première réservation apparaîtra ici.",
+      "statuses": {
+        "confirmed": "Confirmé",
+        "pending": "En attente",
+        "awaitingPayment": "Paiement en attente",
+        "completed": "Terminé",
+        "cancelled": "Annulé",
+        "declined": "Refusé"
+      }
+    },
+    "favorites": {
+      "title": "Mes favoris",
+      "all": "Voir tout",
+      "perDay": "jour",
+      "emptyTitle": "Aucun favori",
+      "emptyText": "Enregistrez un véhicule pour le retrouver ici."
+    },
+    "languages": {
+      "title": "Langues parlées",
+      "empty": "Aucune langue renseignée pour le moment.",
+      "placeholder": "Ajouter une langue…",
+      "level": "Niveau",
+      "add": "Ajouter la langue",
+      "saving": "Enregistrement…",
+      "remove": "Retirer",
+      "error": "Enregistrement impossible. Veuillez réessayer.",
+      "duplicate": "Cette langue est déjà dans la liste.",
+      "max": "8 langues au maximum.",
+      "levels": {
+        "natif": "Natif",
+        "courant": "Courant",
+        "intermediaire": "Intermédiaire",
+        "debutant": "Débutant"
+      }
+    }
   },
   "privacy": {
     "pageTitle": "Politique de Confidentialité",
@@ -746,7 +838,8 @@
       "deliveryLocationTime": "Lieu et Heure de Livraison",
       "pickupLocationTime": "Lieu et Heure de Récupération",
       "returnLocationTime": "Lieu et Heure de Retour",
-      "timeNotSet": "Heure non définie"
+      "timeNotSet": "Heure non définie",
+      "returnShort": "Retour"
     },
     "billingInfo": {
       "title": "Informations de Facturation",
@@ -795,10 +888,67 @@
       "title": "Avis Important (Paiement à la Livraison)",
       "description": "Les réservations en espèces ne sont pas sécurisées — les agences peuvent annuler si quelqu'un paie en ligne en premier. Confirmez instantanément en payant en ligne."
     },
+    "partialNotice": {
+      "title": "Paiement partiel en ligne",
+      "description": "Vous payez {amount} à l'avance en ligne. Le reste ({remaining}) sera à régler en espèces à l'agence lors de la récupération.",
+      "loading": "Calcul du montant à payer en ligne…",
+      "amountPending": "Le montant à payer en ligne n'a pas pu être calculé. Veuillez réessayer dans un instant."
+    },
+    "paymentPanel": {
+      "title": "Détails du paiement",
+      "totalLabel": "Montant total de la location",
+      "payNowTitle": "Payer la totalité maintenant",
+      "reserveNowTitle": "Réserver maintenant",
+      "todayAmount": "{amount} aujourd'hui",
+      "calculating": "Calcul en cours…"
+    },
+    "refundPolicy": {
+      "dateAtTime": "{date} à {time}",
+      "untilDate": "jusqu'au {date}",
+      "untilPickup": "jusqu'à la prise en charge",
+      "full": "Annulation gratuite {until} : remboursement intégral.",
+      "minusCommission": "Remboursement hors frais de service {until}.",
+      "half": "Remboursement de 50 % {until}.",
+      "freeCancelNote": "Annulation gratuite jusqu'au {date}."
+    },
+    "actions": {
+      "carDetails": "Détails de la voiture",
+      "details": "Détails"
+    },
+    "carSheet": {
+      "viewFullPage": "Voir la fiche complète",
+      "fuel": "Carburant",
+      "transmission": "Boîte de vitesses",
+      "seats": "Places",
+      "pricePerDay": "Prix par jour",
+      "fuelValues": {
+        "Diesel": "Diesel",
+        "Essence": "Essence",
+        "Hybrid": "Hybride",
+        "Electric": "Électrique"
+      },
+      "transmissionValues": {
+        "Manual": "Manuelle",
+        "Automatic": "Automatique"
+      }
+    },
+    "securePayment": {
+      "title": "Paiement sécurisé",
+      "amountLabel": "Montant à régler maintenant",
+      "holdTitle": "Votre carte est pré-autorisée, pas débitée",
+      "holdText": "Le montant est bloqué sur votre carte. Il n'est prélevé qu'au moment où une agence confirme votre réservation.",
+      "releaseTitle": "Aucune agence disponible ? Vous ne payez rien",
+      "releaseText": "Si aucune agence ne confirme votre réservation, la pré-autorisation est libérée automatiquement et rien n'est débité.",
+      "secureTitle": "Vos données bancaires sont protégées",
+      "secureText": "Le paiement est traité par Stripe. Vos coordonnées bancaires ne transitent jamais par CARDND et ne sont pas conservées.",
+      "acceptedCards": "Cartes acceptées",
+      "poweredByStripe": "Paiement sécurisé par Stripe"
+    },
     "navigation": {
       "backToCarDetails": "Détails de la Voiture",
       "confirmBooking": "Confirmer la Réservation",
-      "continueBooking": "Continuer la Réservation"
+      "continueBooking": "Continuer la Réservation",
+      "payAmount": "Payer {amount}"
     },
     "editModal": {
       "title": "Modifier Lieu et Heure",
@@ -838,11 +988,6 @@
       "processing": "Traitement de votre réservation…",
       "pleaseWait": "Veuillez patienter, ne fermez pas la page."
     },
-    "countries": {
-      "morocco": "Maroc",
-      "france": "France",
-      "spain": "Espagne"
-    },
     "noImage": "Aucune Image",
     "cityMismatchAlert": {
       "title": "Ville différente du véhicule",
@@ -850,7 +995,79 @@
     }
   },
   "bookingSuccess": {
-    "confirmation": "Votre réservation est confirmée !",
+    "noImage": "Aucune image",
+    "sections": {
+      "rental": "Votre location",
+      "payment": "Récapitulatif du paiement"
+    },
+    "facts": {
+      "pickupDate": "Date de prise en charge",
+      "returnDate": "Date de retour",
+      "duration": "Durée",
+      "days": "{count} jours",
+      "pickupPoint": "Point de prise en charge",
+      "deliveryPoint": "Lieu de livraison",
+      "pickupTime": "Heure de prise en charge",
+      "returnTime": "Heure de retour",
+      "mainDriver": "Conducteur principal",
+      "timeNotSet": "Heure non définie"
+    },
+    "actions": {
+      "viewBooking": "Voir ma réservation",
+      "addToCalendar": "Ajouter au calendrier"
+    },
+    "calendar": {
+      "eventTitle": "Location CARDND — {car}",
+      "eventDescription": "Référence de la demande : {reference}. Support CARDND : {support}."
+    },
+    "pay": {
+      "rentalTotal": "Total de la location",
+      "authorised": "Pré-autorisé sur votre carte",
+      "balanceOnPickup": "Restant à régler à la prise en charge",
+      "deposit": "Franchise (empreinte ou espèces)",
+      "documentsNote": "Pensez à vous munir d'un permis de conduire valide et d'une pièce d'identité en cours de validité lors de la prise en charge.",
+      "depositNote": "La franchise est gérée directement par l'agence lors de la prise en charge (empreinte bancaire ou espèces)."
+    },
+    "voucherPending": {
+      "title": "Votre bon de réservation",
+      "subtitle": "Il vous sera envoyé dès qu'une agence confirme votre demande.",
+      "badge": "En attente de confirmation",
+      "explain": "Le QR code, le numéro de réservation et le code PIN ne sont générés qu'à la confirmation de l'agence. Vous les recevrez par e-mail.",
+      "validFor": "Prise en charge prévue le {date} à {time}",
+      "step1": "Nous transmettons votre demande aux agences partenaires disponibles.",
+      "step2": "Dès qu'une agence confirme, vous recevez par e-mail votre bon avec le QR code et le code PIN.",
+      "step3": "Le jour J, présentez ce bon à l'agence : elle scanne le QR code ou saisit le PIN.",
+      "cancellation": "Votre carte est seulement pré-autorisée. Si aucune agence ne confirme, rien n'est débité."
+    },
+    "help": {
+      "title": "Besoin d'aide ?",
+      "body": "Notre équipe est disponible pour toute question ou modification de votre demande de réservation.",
+      "whatsapp": "WhatsApp",
+      "whatsappMessage": "Bonjour CARDND, j'ai besoin d'aide avec ma demande de réservation {reference}."
+    },
+    "sheet": {
+      "title": "Détails de la réservation",
+      "close": "Fermer",
+      "vehicle": "Véhicule",
+      "model": "Modèle",
+      "city": "Ville",
+      "rentalType": "Type de location",
+      "selfPickup": "Récupération à l'agence",
+      "delivery": "Livraison",
+      "when": "Dates et lieux",
+      "returnPlace": "Lieu de retour",
+      "driver": "Conducteur",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "allBookings": "Toutes mes réservations"
+    },
+    "exit": {
+      "title": "Quitter cette page ?",
+      "body": "Votre demande de réservation est bien enregistrée. Si vous revenez en arrière, vous pourriez accidentellement en créer une nouvelle.",
+      "goHome": "Aller à l'accueil",
+      "stay": "Rester sur cette page"
+    },
+    "confirmation": "Votre demande de réservation est bien reçue !",
     "Emailed": "Nous avons envoyé les détails par e-mail à ",
     "support": "L'un de nos agents vous contactera sous peu pour confirmer les détails de votre réservation et répondre à toutes vos questions.",
     "Thankyou": "Merci d'avoir choisi",
@@ -858,8 +1075,8 @@
     "DropOff": "Restitution",
     "SummaryTitle": "Voici le récapitulatif de votre location",
     "BookingDetails": "Détails de la réservation",
-    "ReservationNumber": "Numéro de réservation",
-    "ConfirmationCode": "Code de confirmation",
+    "ReservationNumber": "Référence de la demande",
+    "ConfirmationCode": "Statut",
     "RentalDays": "Jours de location",
     "CarSpecifications": "Caractéristiques du véhicule",
     "Seats": "Sièges",
@@ -882,7 +1099,9 @@
       "p5": " ou contactez-nous via le",
       "p6": "Chat en direct",
       "p7": " Disponible sur l'application"
-    }
+    },
+    "PendingStatus": "En cours de traitement",
+    "PendingNote": "Nous recherchons une agence partenaire disponible. Dès qu'une agence confirme, vous recevrez par e-mail votre bon de réservation avec un QR code à présenter sur place."
   },
   "Footer": {
     "Explore": {
@@ -1043,6 +1262,37 @@
       "title": "Attention :",
       "description": "Une location minimale de {{minDays}} jour(s) est requise. Vous avez sélectionné {{selectedDays}} jour(s). Veuillez prolonger votre période de location.",
       "modalMessage": "Une location minimale de {{minDays}} jour(s) est requise. Veuillez prolonger votre période de location."
+    },
+    "seats": {
+      "one": "place",
+      "other": "places"
+    },
+    "whatIsIncluded": {
+      "title": "Ce que comprend cette location",
+      "insurance": {
+        "title": "Assurance tous risques",
+        "subtitle": "Couverture complète incluse"
+      },
+      "assistance": {
+        "title": "Assistance 24/7",
+        "subtitle": "Dépannage partout au Maroc"
+      },
+      "mileage": {
+        "title": "Kilométrage généreux",
+        "subtitle": "200 km/jour inclus"
+      },
+      "cancellation": {
+        "title": "Annulation flexible",
+        "subtitle": "Gratuite jusqu'à 24h avant"
+      },
+      "sanitized": {
+        "title": "Véhicule sanitisé",
+        "subtitle": "Désinfecté avant chaque location"
+      },
+      "support": {
+        "title": "Support Cardnd",
+        "subtitle": "Notre équipe vous accompagne"
+      }
     }
   },
   "reservationsHistory": {
@@ -1075,7 +1325,13 @@
     },
     "day": "jour",
     "days": "jours",
-    "cancelButton": "Annuler la réservation"
+    "cancelButton": "Annuler la réservation",
+    "pagination": {
+      "label": "Pagination des réservations",
+      "summary": "Réservations {from} à {to} sur {total}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    }
   },
   "ratingModal": {
     "title": "Évaluez votre expérience",
@@ -1109,5 +1365,143 @@
     "error": "Échec de la mise à jour. Veuillez réessayer.",
     "privacy": "Vos données sont protégées. Consultez notre ",
     "privacyLink": "Politique de Confidentialité"
+  },
+  "onlinePaymentPopup": {
+    "tag": "Nouveau : paiement en ligne",
+    "title": "Votre voiture, réservée.",
+    "titleLine2": "Avant même votre arrivée.",
+    "description": "Payez une petite partie en ligne pour réserver. Le reste ? À l'agence, clés en main, contrat signé.",
+    "close": "Fermer"
+  },
+  "activitiesAnnouncementPopup": {
+    "tag": "Nouveau : expériences en ligne",
+    "title": "Réservez votre expérience.",
+    "titleLine2": "Roulez à −5 %.",
+    "description": "Payez votre expérience intégralement en ligne, puis profitez de 5 % de réduction sur la voiture Cardnd de votre choix.",
+    "discountLabel": "sur la voiture",
+    "close": "Fermer"
+  },
+  "activities": {
+    "gridTitle": "Activités à découvrir",
+    "gridSubtitle": "Tours, expériences et aventures organisés par des agences locales certifiées.",
+    "searchPlaceholder": "Rechercher (titre, ville)...",
+    "allCities": "Toutes les villes",
+    "allLanguages": "Toutes les langues",
+    "allDifficulties": "Toutes difficultés",
+    "diffEasy": "Facile",
+    "diffModerate": "Modérée",
+    "diffChallenging": "Exigeante",
+    "maxPricePlaceholder": "Prix max (MAD)",
+    "sortRating": "Mieux notées",
+    "sortPriceAsc": "Prix croissant",
+    "sortDurationAsc": "Durée croissante",
+    "loading": "Chargement...",
+    "emptyTitle": "Aucune activité trouvée",
+    "emptySubtitle": "Essayez d'élargir vos filtres.",
+    "notFound": "Activité introuvable",
+    "duration": "Durée",
+    "groupSize": "Taille du groupe",
+    "languages": "Langues",
+    "difficulty": "Difficulté",
+    "aboutTitle": "À propos de cette expérience",
+    "includesTitle": "Inclus / Non inclus",
+    "includes": "Inclus",
+    "excludes": "Non inclus",
+    "whatToBring": "À apporter",
+    "scheduleTitle": "Horaires",
+    "guidesTitle": "Vos guides",
+    "yearsExperience": "ans d'expérience",
+    "meetingPointTitle": "Point de rendez-vous",
+    "cancellationTitle": "Politique d'annulation",
+    "priceGroup": "À partir de",
+    "pricePerPerson": "Par personne",
+    "adults": "Adultes",
+    "children": "Enfants",
+    "totalLabel": "Total estimé",
+    "bookNow": "Réserver",
+    "directBookNote": "Direct-book — confirmation immédiate, pas d'enchère.",
+    "bookingComingSoon": "Le tunnel de réservation arrive dans la prochaine version.",
+    "groupOutOfRange": "Taille de groupe en dehors de la plage requise.",
+    "selectDate": "Sélectionner la Date",
+    "selectTime": "Sélectionner l'Heure",
+    "participantCount": "Nombre de Participants",
+    "fixedGroupHint": "Formule prévue pour {count} personne(s) — nombre fixe.",
+    "chooseOption": "Choisir une formule",
+    "packsSubtitle": "Sélectionnez l'offre qui vous convient le mieux.",
+    "packsAvailable": "disponibles",
+    "packsAvailableOne": "disponible",
+    "mostPopular": "Le plus populaire",
+    "optChoose": "Choisir",
+    "optSelected": "Sélectionné",
+    "freeCancellation": "Annulation gratuite jusqu'à 24h avant",
+    "reviewsTitle": "Avis & Notes",
+    "noReviewsYet": "Pas encore d'avis",
+    "noReviewsSub": "Réservez cette activité pour laisser un avis",
+    "tabApercu": "Aperçu",
+    "tabInclus": "Inclus",
+    "tabConditions": "Conditions",
+    "maxParticipants": "Max",
+    "booking": {
+      "title": "Confirmer votre réservation",
+      "pickSlot": "Choisir un créneau",
+      "noSlots": "Aucun créneau disponible pour le moment.",
+      "full": "complet",
+      "placesLeft": "restantes",
+      "participants": "Participants",
+      "groupOutOfRange": "Taille de groupe hors de la plage requise.",
+      "notEnoughSeats": "Ce créneau n'a pas assez de places pour ce groupe.",
+      "leadInfo": "Vos coordonnées",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Email",
+      "phone": "Téléphone",
+      "country": "Pays",
+      "city": "Ville",
+      "waiverText": "J'accepte la décharge de responsabilité pour cette activité.",
+      "paymentTitle": "Mode de paiement",
+      "payCod": "Payer sur place",
+      "payOnline": "Payer en ligne",
+      "proceedToPayment": "Procéder au paiement",
+      "confirmBooking": "Confirmer la réservation",
+      "submitting": "Envoi en cours…",
+      "error": "Erreur de réservation : "
+    },
+    "crossSell": {
+      "title": "Complétez votre séjour",
+      "subtitle": "Expériences populaires dans la même ville",
+      "alsoInCity": "Autres activités dans cette ville",
+      "alsoInCitySub": "Découvrez d'autres expériences proposées dans la même ville."
+    },
+    "rating": {
+      "title": "Évaluer votre expérience",
+      "knowledge": "Connaissances du guide",
+      "fun": "Plaisir / ambiance",
+      "value": "Rapport qualité-prix",
+      "communication": "Communication",
+      "accuracy": "Conformité à la description",
+      "commentLabel": "Commentaire (optionnel)",
+      "commentPlaceholder": "Partagez votre expérience...",
+      "submit": "Envoyer mon avis",
+      "submitting": "Envoi en cours…",
+      "cancel": "Annuler",
+      "allRequired": "Notez chaque dimension avant de soumettre."
+    },
+    "success": {
+      "title": "Réservation confirmée !",
+      "body": "Vous recevrez un email avec les détails et un rappel 24h avant.",
+      "awaitingPaymentTitle": "En attente de paiement",
+      "awaitingPaymentBody": "Veuillez régler le paiement pour finaliser votre réservation.",
+      "summaryTitle": "Récapitulatif",
+      "activityLabel": "Activité",
+      "dateLabel": "Date",
+      "participantsLabel": "Participants",
+      "totalLabel": "Total",
+      "nextStepsTitle": "Prochaines étapes",
+      "addToCalendar": "Ajouter au calendrier",
+      "shareWhatsApp": "Partager via WhatsApp",
+      "viewHistory": "Voir mes réservations",
+      "notFoundTitle": "Réservation introuvable",
+      "notFoundBody": "Nous n'avons pas trouvé cette réservation. Consultez votre historique."
+    }
   }
 }

@@ -19,7 +19,6 @@ interface Car {
   discount?: boolean;
   brand?: string;
   subBrand?: string;
-  registrationYear?: number | string;
   deposit?: number;
    pricePerDayDiscounted?: number;
   discountMeta?: { pct: number; type?: string; fromDays?: number; basePricePerDay?: number };

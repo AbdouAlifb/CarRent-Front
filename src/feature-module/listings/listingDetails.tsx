@@ -26,13 +26,12 @@ import { ReservationContext } from "../booking/ReservationContext";
 import { differenceInCalendarDays } from "date-fns"; // helper
 import { useContext } from "react";
 import { useLanguage } from "../../core/context/LanguageContext";
+import { useCurrency } from "../../core/context/CurrencyContext";
 import format from "date-fns/format";
 import { PrimeReactProvider } from "primereact/api";
 import Seo from "../../seo/Seo";
 import JsonLd from "../../seo/JsonLd";
-import LeftIcon from "../../assets/imgs/icons/left.png";
-import RightIcon from "../../assets/imgs/icons/right.png";
-import CardndLogoBlack from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
+// import CardndLogoBlack from "../../assets/imgs/logo/Cardnd-Logo-Black.png";
 import { toast } from "react-toastify";
 import { useAuth } from "../../core/context/AuthContext";
 import AuthGate from "./AuthGate";
@@ -298,12 +297,6 @@ const listingDetails = () => {
     resumeReserveRef.current = null;
     fn?.(); // resume the blocked action
   };
-  const onGuestContinue = () => {
-    // guest → close & still resume the reserve flow
-    setShowAuthModal(false);
-    resumeReserveRef.current?.();
-    // if you want guest to ONLY close (not proceed), remove the line above
-  };
   /* dates ------------------------------------------------------------ */
   const pickupParam =
     params.get("pickup") || // old name
@@ -380,8 +373,7 @@ const listingDetails = () => {
     returnTime: string;
   } | null>(null);
   // ---------- price helpers ----------
-  const fmtMAD = (n: number) =>
-    Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  const { fmtPrice } = useCurrency();
 
   /** nights (not hours) between the 2 dates, min 0 */
   const rentalNights = useMemo(() => {
@@ -537,19 +529,13 @@ useEffect(() => {
       v === true || v === false || v === "true" || v === "false";
     const toBool = (v: any) => v === true || v === "true";
 
+    // Agency rule amounts (e.g. per-km overage) are stored in MAD like every other
+    // price — route them through fmtPrice so they follow the selected currency
+    // instead of staying MAD next to converted prices.
     const fmtMoney = (n: any) => {
       const num = Number(n);
       if (!Number.isFinite(num)) return "";
-      try {
-        return new Intl.NumberFormat("fr-MA", {
-          style: "currency",
-          currency: "MAD",
-          maximumFractionDigits: 2,
-          minimumFractionDigits: 2,
-        }).format(num);
-      } catch {
-        return `${num.toFixed(2)} MAD`;
-      }
+      return fmtPrice(num);
     };
 
     return (items as any[])
@@ -590,7 +576,9 @@ useEffect(() => {
       })
       .flat() // Flatten the array since km rules now return arrays
       .filter(Boolean) as string[];
-  }, [agencyRules]);
+    // fmtPrice is a dep: rule text embeds converted amounts, so it must be
+    // recomputed when the selected currency (or the loaded rate) changes.
+  }, [agencyRules, fmtPrice]);
 
   console.log("one rule sample", agencyRules?.[0]?.rules?.[0]);
 
@@ -1315,68 +1303,71 @@ useEffect(() => {
                   {translations.listingDetails.title.in} {car.city}
                 </span>
               </h2>
-              <div
-                className="car-features car-features--left"
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-start",
-                  marginTop: 10,
-                  marginLeft: 20,
-                }}
-              >
-                {car && (
-                  <>
-                    {/* Check if this is a bike or car */}
-                    {car.engineCC !== undefined ? (
-                      <>
-                        {/* Bike Features */}
-                        <div className="feature-item">
-                          <i className="fas fa-gas-pump"></i>
-                          <span>{fuelLabel(car.fuelType)}</span>
+              {car && (
+                <div className="features-strip">
+                  {car.engineCC !== undefined ? (
+                    <>
+                      <div className="features-strip__item">
+                        <i className="fas fa-gas-pump" />
+                        <span>{fuelLabel(car.fuelType)}</span>
+                      </div>
+                      <div className="features-strip__item">
+                        <i className="fas fa-gauge" />
+                        <span>{car.engineCC}cc</span>
+                      </div>
+                      {car.gearType && (
+                        <div className="features-strip__item">
+                          <i className="fas fa-gears" />
+                          <span>{car.gearType === "automatic" ? "Automatique" : "Manuelle"}</span>
                         </div>
-
-                        <div className="feature-item">
-                          <i className="fas fa-gauge"></i>
-                          <span>{car.engineCC}cc</span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="features-strip__item">
+                        <i className="bx bx-user" />
+                        <span>{car.seats} {Number(car.seats) === 1 ? translations.listingDetails.seats?.one : translations.listingDetails.seats?.other}</span>
+                      </div>
+                      <div className="features-strip__item">
+                        <i className="bx bxs-cog" />
+                        <span>{transmissionLabel(car.transmission)}</span>
+                      </div>
+                      <div className="features-strip__item">
+                        <i className="bx bx-gas-pump" />
+                        <span>{fuelLabel(car.fuelType)}</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+              {/* Ce que comprend cette location */}
+              <div className="car-includes">
+                <div className="car-includes__title">
+                  {translations.listingDetails.whatIsIncluded?.title}
+                </div>
+                <div className="car-includes__grid">
+                  {[
+                    { icon: "bx bx-shield-quarter", key: "insurance" },
+                    { icon: "bx bx-headphone", key: "assistance" },
+                    { icon: "bx bx-trip", key: "mileage" },
+                    { icon: "bx bx-calendar-check", key: "cancellation" },
+                    { icon: "bx bx-spray-can", key: "sanitized" },
+                    { icon: "bx bx-support", key: "support" },
+                  ].map(({ icon, key }) => {
+                    const item = translations.listingDetails.whatIsIncluded?.[key];
+                    return (
+                      <div className="car-includes__item" key={key}>
+                        <i className={icon} />
+                        <div className="car-includes__text">
+                          <strong>{item?.title}</strong>
+                          <span>{item?.subtitle}</span>
                         </div>
-
-                        {car.gearType && (
-                          <div className="feature-item">
-                            <i className="fas fa-gears"></i>
-                            <span>{car.gearType === "automatic" ? "Automatique" : "Manuelle"}</span>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        {/* Car Features */}
-                        <div className="feature-item">
-                          <i className="bx bx-user"></i>
-                          <span>
-                            {car.seats} {Number(car.seats) === 1 ? "seat" : "seats"}
-                          </span>
-                        </div>
-
-                        <div className="feature-item">
-                          <img
-                            src="/assets/img/icons/car-parts-01.svg"
-                            alt="Transmission"
-                          />
-                          <span>{transmissionLabel(car.transmission)}</span>
-                        </div>
-
-                        <div className="feature-item">
-                          <img
-                            src="/assets/img/icons/car-parts-03.svg"
-                            alt="Fuel"
-                          />
-                          <span>{fuelLabel(car.fuelType)}</span>
-                        </div>
-                      </>
-                    )}
-                  </>
-                )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
+
               {notAvailable && (
                 <div
                   className="not-available-banner"
@@ -1429,94 +1420,15 @@ useEffect(() => {
               )}
 
               {/* Early Partner badge (same shell as Managed by) */}
-              <div className="review-sec agency-manager-section">
-                <div
-                  className="agency-manager-card early-partner-card"
-                  style={{ minHeight: 68 }} // keeps height consistent with manager card rows
-                >
-                  <div
-                    className="ep-inner"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexWrap: "wrap",
-                      columnGap: 12,
-                      rowGap: 6,
-                      width: "100%",
-                    }}
-                  >
-                    {/* left laurel */}
-                    <img
-                      src={LeftIcon}
-                      alt=""
-                      width={45}
-                      height={45}
-                      style={{ flexShrink: 0, objectFit: "contain" }}
-                      aria-hidden
-                    />
-
-                    {/* stacked title + right laurel */}
-                    <div
-                      style={{ display: "flex", alignItems: "center", gap: 8 }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          flexDirection: "column",
-                          textAlign: "center",
-                          fontWeight: 700,
-                          fontSize: 20,
-                          lineHeight: 1.1,
-                          color: "#0D3512",
-                          marginTop: 1,
-                        }}
-                      >
-                        <span>
-                          {
-                            translations.listingDetails.badges.earlyPartner
-                              .first
-                          }
-                        </span>
-                        <span>
-                          {
-                            translations.listingDetails.badges.earlyPartner
-                              .second
-                          }
-                        </span>
-                      </div>
-
-                      <img
-                        src={RightIcon}
-                        alt=""
-                        width={45}
-                        height={45}
-                        style={{ objectFit: "contain" }}
-                        aria-hidden
-                      />
-                    </div>
-
-                    {/* description */}
-                    <div
-                      style={{
-                        fontSize: 18,
-                        color: "#2B2F36",
-                        lineHeight: 1.35,
-                        flex: 1,
-                        minWidth: 220,
-                      }}
-                    >
-                      {
-                        translations.listingDetails.badges.earlyPartner
-                          .description
-                      }
-                    </div>
-                  </div>
-                </div>
-              </div>
-
+              
               <>
-                {/* Agency Manager Section */}
-                {agency && (
+                {/* Agency Manager Section — hidden under agency-agnostic booking.
+                    The reservation is broadcast to all city agencies; the client
+                    only learns which agency took it after confirmation.
+                    Kept in source (behind `false &&`) so it can be re-enabled
+                    if the product decision changes — and so the helpers below
+                    (agencyMonthsOnPlatform, formatAgencyDuration) stay referenced. */}
+                {false && agency && (
                   <div className="review-sec agency-manager-section">
                     <div className="agency-manager-card">
                       <div className="manager-info">
@@ -1535,8 +1447,7 @@ useEffect(() => {
                         </div>
                         <div className="manager-details">
                           <h4 className="manager-title">
-                            {translations.listingDetails?.ManagedBy ||
-                              "Managed by"}{" "}
+                            {translations.listingDetails?.ManagedBy || "Managed by"}{" "}
                             {agency.managerName}
                           </h4>
                           <p className="time-on-platform">
@@ -1554,129 +1465,22 @@ useEffect(() => {
                       {translations.listingDetails.Policies.Cancellation.Policies}
                     </h4>
                   </div>
-                  <div
-                    style={{
-                      border: "1px solid #e5e7eb",
-                      borderRadius: 12,
-                      overflow: "hidden",
-                    }}
-                  >
-                    {/* Row 1 — Agency activity */}
-                    <div
-                      style={{
-                        padding: "16px 18px",
-                        borderBottom: "1px solid #f0f0f0",
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                        <i
-                          className="bx bx-line-chart"
-                          style={{ fontSize: 20, color: "#065A2B", flexShrink: 0, marginTop: 2 }}
-                        />
-                        <div style={{ flex: 1 }}>
-                          <div
-                            style={{ fontWeight: 600, fontSize: 14, color: "#1a1a1a", marginBottom: 8 }}
-                          >
-                            {translations.listingDetails.Policies.AgencyActivity}
-                          </div>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
-                            <span
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 5,
-                                background: "#f0f7f3",
-                                color: "#065A2B",
-                                borderRadius: 20,
-                                padding: "3px 10px",
-                                fontSize: 13,
-                                fontWeight: 600,
-                              }}
-                            >
-                              <i className="bx bx-check-circle" style={{ fontSize: 14 }} />
-                              {agency?.stats?.confirmationRate ?? 96}%{" "}
-                              {translations.listingDetails.Policies.Confirmed}
-                            </span>
-                            <span
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 5,
-                                background: "#f0f7f3",
-                                color: "#065A2B",
-                                borderRadius: 20,
-                                padding: "3px 10px",
-                                fontSize: 13,
-                                fontWeight: 600,
-                              }}
-                            >
-                              <i className="bx bx-time" style={{ fontSize: 14 }} />
-                              {translations.listingDetails.Policies.RespondsIn}{" "}
-                              {(() => {
-                                const mins = agency?.stats?.avgConfirmMinutes ?? 60;
-                                if (mins < 60)
-                                  return `${mins} min`;
-                                const h = Math.round(mins / 60);
-                                return `${h}h`;
-                              })()}
-                            </span>
-                          </div>
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                              fontSize: 13,
-                              color: "#6b7280",
-                            }}
-                          >
-                            <img
-                              src={CardndLogoBlack}
-                              alt=""
-                              width={15}
-                              height={15}
-                              style={{ objectFit: "contain" }}
-                              aria-hidden
-                            />
-                            {translations.listingDetails.Policies.SecurityNote}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Row 2 — Cancellation */}
-                    <div
-                      style={{
-                        padding: "16px 18px",
-                        borderBottom: "1px solid #f0f0f0",
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                        <i
-                          className="bx bx-calendar-x"
-                          style={{ fontSize: 20, color: "#065A2B", flexShrink: 0, marginTop: 2 }}
-                        />
-                        <div style={{ flex: 1 }}>
-                          <div
-                            style={{ fontWeight: 600, fontSize: 14, color: "#1a1a1a", marginBottom: 4 }}
-                          >
+                  <div className="policy-cards">
+                    {/* Cancellation card */}
+                    <div className="policy-card">
+                      <div className="policy-card__row">
+                        <i className="bx bx-calendar-x policy-card__icon" />
+                        <div className="policy-card__body">
+                          <div className="policy-card__label">
                             {translations.listingDetails.Policies.Cancellation.CancellationPolicy}
                           </div>
-                          <p style={{ margin: 0, fontSize: 13, color: "#6b7280", lineHeight: 1.45 }}>
+                          <p className="policy-card__desc">
                             {translations.listingDetails.Policies.CancellationSummary}
                           </p>
                         </div>
                         <button
+                          className="policy-card__chevron"
                           onClick={() => setShowPolicy(true)}
-                          style={{
-                            border: "none",
-                            background: "none",
-                            padding: 0,
-                            cursor: "pointer",
-                            color: "#9ca3af",
-                            flexShrink: 0,
-                            alignSelf: "center",
-                          }}
                           aria-label="Voir la politique d’annulation complète"
                         >
                           <i className="fa-solid fa-chevron-right" />
@@ -1684,34 +1488,21 @@ useEffect(() => {
                       </div>
                     </div>
 
-                    {/* Row 3 — Agency rules */}
-                    <div style={{ padding: "16px 18px" }}>
-                      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                        <i
-                          className="bx bx-shield"
-                          style={{ fontSize: 20, color: "#065A2B", flexShrink: 0, marginTop: 2 }}
-                        />
-                        <div style={{ flex: 1 }}>
-                          <div
-                            style={{ fontWeight: 600, fontSize: 14, color: "#1a1a1a", marginBottom: 4 }}
-                          >
+                    {/* Agency rules card */}
+                    <div className="policy-card">
+                      <div className="policy-card__row">
+                        <i className="bx bx-shield policy-card__icon" />
+                        <div className="policy-card__body">
+                          <div className="policy-card__label">
                             {translations.listingDetails.Policies.Rules.AgencyRules}
                           </div>
-                          <p style={{ margin: 0, fontSize: 13, color: "#6b7280", lineHeight: 1.45 }}>
+                          <p className="policy-card__desc">
                             {translations.listingDetails.Policies.RulesSummary}
                           </p>
                         </div>
                         <button
+                          className="policy-card__chevron"
                           onClick={() => setShowAgencyRulesModal(true)}
-                          style={{
-                            border: "none",
-                            background: "none",
-                            padding: 0,
-                            cursor: "pointer",
-                            color: "#9ca3af",
-                            flexShrink: 0,
-                            alignSelf: "center",
-                          }}
                           aria-label="Voir toutes les règles de l’agence"
                         >
                           <i className="fa-solid fa-chevron-right" />
@@ -2257,7 +2048,7 @@ useEffect(() => {
                                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
                                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, whiteSpace: 'nowrap' }}>
                                     <span style={{ fontWeight: 600, fontSize: 18, color: '#0f172a', lineHeight: 1 }}>
-                                      {fmtMAD(bikeTier.pricePerDay)} MAD
+                                      {fmtPrice(bikeTier.pricePerDay)}
                                     </span>
                                     <span style={{ fontWeight: 600, fontSize: 11, color: '#6b7280', lineHeight: 1 }}>
                                       /jour
@@ -2265,7 +2056,7 @@ useEffect(() => {
                                   </div>
                                   {bikeTier.pricePerDay < bikeBasePerDay && (
                                     <span style={{ textDecoration: 'line-through', color: '#9ca3af', fontWeight: 600, fontSize: 13, lineHeight: 1, whiteSpace: 'nowrap' }}>
-                                      {fmtMAD(bikeBasePerDay)} MAD
+                                      {fmtPrice(bikeBasePerDay)}
                                     </span>
                                   )}
                                 </div>
@@ -2273,12 +2064,12 @@ useEffect(() => {
                                 {/* Total */}
                                 <div style={{ marginTop: 2, fontSize: 13, color: '#334155', display: 'flex', justifyContent: 'space-between' }}>
                                   Total {rentalNights} jour{rentalNights > 1 ? 's' : ''} :
-                                  <strong>{fmtMAD(bikeTierTotal!)} MAD</strong>
+                                  <strong>{fmtPrice(bikeTierTotal!)}</strong>
                                 </div>
 
                                 {car?.deposit > 0 && (
                                   <p style={{ fontSize: 13, fontWeight: 300, color: '#334155', margin: 0 }}>
-                                    {translations.listingDetails?.deposit || 'Deposit'} : {fmtMAD(car.deposit)} MAD
+                                    {translations.listingDetails?.deposit || 'Deposit'} : {fmtPrice(car.deposit)}
                                   </p>
                                 )}
                               </div>
@@ -2367,7 +2158,7 @@ useEffect(() => {
                                         lineHeight: 1,
                                       }}
                                     >
-                                      {fmtMAD(appliedPerDay)} MAD
+                                      {fmtPrice(appliedPerDay)}
                                     </span>
                                     <span
                                       style={{
@@ -2395,7 +2186,7 @@ useEffect(() => {
                                       whiteSpace: "nowrap",
                                     }}
                                   >
-                                    {fmtMAD(basePerDay)} MAD
+                                    {fmtPrice(basePerDay)}
                                   </span>
                                 </div>
 
@@ -2419,7 +2210,7 @@ useEffect(() => {
                                   }
                                   {rentalNights > 1 ? "s" : ""} :
                                   <strong style={{ marginRight: 0 }}>
-                                    {fmtMAD(totalAfter)} MAD
+                                    {fmtPrice(totalAfter)}
                                   </strong>
 
                               {car?.deposit > 0 && (
@@ -2433,7 +2224,7 @@ useEffect(() => {
                                 {/* <i className="bx bx-shield" style={{ fontSize: 14 }} /> {' '} */}
                                 {translations.listingDetails?.deposit ||
                                   "Deposit"}
-                                : {fmtMAD(car.deposit)} MAD
+                                : {fmtPrice(car.deposit)}
                               </p>
                             )}
                                 </div>
@@ -2449,7 +2240,7 @@ useEffect(() => {
                                   marginBottom: 6,
                                 }}
                               >
-                                {fmtMAD(seasonalTotal ?? totalBase ?? basePerDay)} MAD
+                                {fmtPrice(seasonalTotal ?? totalBase ?? basePerDay)}
                                 <span
                                   style={{
                                     fontSize: 14,
@@ -2483,7 +2274,7 @@ useEffect(() => {
                                 {/* <i className="bx bx-shield" style={{ fontSize: 14 }} /> {' '} */}
                                 {translations.listingDetails?.deposit ||
                                   "Deposit"}
-                                : {fmtMAD(car.deposit)} MAD
+                                : {fmtPrice(car.deposit)}
                               </p>
                             )}
                               </div>
@@ -2551,7 +2342,7 @@ useEffect(() => {
                                       {iv.note ? ` (${iv.note})` : ""}
                                     </span>
                                     <span style={{ fontWeight: 700, whiteSpace: "nowrap" }}>
-                                      {fmtMAD(iv.basePricePerDay)} MAD/jour
+                                      {fmtPrice(iv.basePricePerDay)}/jour
                                     </span>
                                   </div>
                                 );
@@ -3353,7 +3144,7 @@ useEffect(() => {
         keyboard
       >
         {/* <div style={{ padding: 20 }}> */}
-        <AuthGate onSuccess={onAuthSuccess} onDismiss={onGuestContinue} />
+        <AuthGate onSuccess={onAuthSuccess} allowGuest={false} />
         {/* </div> */}
       </Modal>
       <Modal show={showModal} onHide={() => setShowModal(false)}>
@@ -3589,11 +3380,18 @@ useEffect(() => {
 
               <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
                 {agencyRuleStatements.map((t, i) => {
-                  const isKmLine = t.toLowerCase().includes("km/jour") || t.toLowerCase().includes("mad/km");
+                  // Currency-agnostic: the per-km amount is rendered via fmtPrice, so the
+                  // unit reads "MAD/km", "€/km" or "$/km" depending on the selection.
+                  const isKmLine = t.toLowerCase().includes("km/jour") || t.toLowerCase().includes("/km");
                   const hl = (s: string) => `<strong style="background:rgba(6,90,43,0.1);color:#065A2B;padding:1px 6px;border-radius:5px;font-weight:700;white-space:nowrap">${s}</strong>`;
                   const html = t
                     .replace(/([\d.,]+)\s*(km\/jour)/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`))
-                    .replace(/([\d.,]+)\s*(MAD\/km)/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`))
+                    // Money highlight must survive the currency switch: the amount may be
+                    // "2,50 MAD", "2,50 €" or "$2.50" (symbol before or after the digits).
+                    .replace(
+                      /((?:[$€]\s?)?[\d][\d.,\u00A0\u202F ]*?(?:\s*(?:MAD|€|\$))?)\s*\/km/gi,
+                      (_m: string, amt: string) => hl(`${amt.trim()}/km`)
+                    )
                     .replace(/([\d.,]+)\s*(MAD)/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`))
                     .replace(/([\d.,]+)\s*(km)\b/gi, (_m: string, n: string, u: string) => hl(`${n} ${u}`));
 

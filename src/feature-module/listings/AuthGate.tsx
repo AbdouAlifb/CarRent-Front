@@ -9,38 +9,64 @@ type Props = {
   onSuccess: () => void;
   /** Fermer le modal sans friction (mode invité) */
   onDismiss?: () => void;
+  /** Afficher le bouton « Continuer en invité ». false = compte obligatoire (activités). */
+  allowGuest?: boolean;
 };
 
 // Règle simple: ≥8 caractères et ≥1 lettre
 const PASSWORD_RULE = /^(?=.*[A-Za-z]).{8,}$/;
 
 const humanizeError = (err: any): string => {
+  const code: string | undefined = err?.response?.data?.code || err?.code;
+  const status: number | undefined = err?.response?.status || err?.status;
   const apiMsg =
     err?.response?.data?.message ||
     err?.response?.data?.error ||
     err?.message ||
     "";
-
   const msg = String(apiMsg);
 
-  if (/email\s*already\s*exists/i.test(msg)) {
-    return "Cet e-mail est déjà utilisé. Essayez de vous connecter ou utilisez un autre e-mail.";
+  // Prefer the backend's stable error code — robust against message wording changes.
+  switch (code) {
+    case "EMAIL_EXISTS":
+      return "Cet e-mail est déjà utilisé. Connectez-vous, ou utilisez une autre adresse.";
+    case "ACCOUNT_NOT_FOUND":
+      return "Aucun compte n'est associé à cet e-mail. Vérifiez l'adresse ou créez un compte.";
+    case "INVALID_CREDENTIALS":
+      return "E-mail ou mot de passe incorrect.";
+    case "GOOGLE_AUTH_ACCOUNT":
+      return "Ce compte utilise la connexion Google. Connectez-vous avec Google.";
   }
-  if (
-    /invalid\s*credentials|unauthorized|wrong\s*(password|email)/i.test(msg)
-  ) {
+
+  // Fallbacks by message content (kept in sync with the API's wording).
+  if (/email\s*already\s*(exists|registered)|déjà\s*utilis/i.test(msg)) {
+    return "Cet e-mail est déjà utilisé. Connectez-vous, ou utilisez une autre adresse.";
+  }
+  if (/invalid\s*credentials|unauthorized|wrong\s*(password|email)/i.test(msg)) {
     return "E-mail ou mot de passe incorrect.";
+  }
+  if (/client\s*not\s*found|account\s*not\s*found|does\s*not\s*exist/i.test(msg)) {
+    return "Aucun compte n'est associé à cet e-mail. Vérifiez l'adresse ou créez un compte.";
+  }
+  if (/password.*(8|caract)|(8|huit).*(characters|caract)/i.test(msg)) {
+    return "Le mot de passe doit contenir au moins 8 caractères.";
+  }
+  if (/invalid\s*email|email\s*format/i.test(msg)) {
+    return "Format d'e-mail invalide.";
   }
   if (/network\s*error|failed to fetch|timeout/i.test(msg)) {
     return "Erreur réseau. Vérifiez votre connexion et réessayez.";
   }
-  if (err?.response?.status === 429) {
+  if (status === 429) {
     return "Trop de tentatives. Patientez un instant puis réessayez.";
+  }
+  if (typeof status === "number" && status >= 500) {
+    return "Une erreur serveur est survenue. Veuillez réessayer dans un instant.";
   }
   return msg || "Une erreur est survenue. Veuillez réessayer.";
 };
 
-const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
+const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss, allowGuest = true }) => {
   const { translations } = useLanguage();
   const { login, register, loginWithGoogle } = useAuth();
 
@@ -93,6 +119,13 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
       onSuccess();
     } catch (err: any) {
       toast.error(humanizeError(err));
+      // Guide the user: signing up with an existing e-mail → switch to sign-in (e-mail stays
+      // filled) so they can just log in instead of being stuck.
+      const code = err?.response?.data?.code || err?.code;
+      if (mode === "signup" && code === "EMAIL_EXISTS") {
+        setMode("signin");
+        setPassword("");
+      }
     } finally {
       setLoading(false);
     }
@@ -381,10 +414,15 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
               <div className="google-wrap">
                 <div className="gwrap">
                   <GoogleLogin
-                    onSuccess={(res) => {
-                      if (res.credential) {
-                        loginWithGoogle(res.credential);
+                    onSuccess={async (res) => {
+                      if (!res.credential) return;
+                      try {
+                        await loginWithGoogle(res.credential);
                         onSuccess();
+                      } catch {
+                        toast.error(
+                          "Échec de la connexion Google. Veuillez réessayer."
+                        );
                       }
                     }}
                     onError={() => {
@@ -423,16 +461,18 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
                 </span>
               </div>
 
-              <div className="foot-row">
-                <button
-                  type="button"
-                  className="guest-btn"
-                  onClick={() => onDismiss?.()}
-                  aria-label="Continuer en invité"
-                >
-                  {translations.SignIn.Guest}
-                </button>
-              </div>
+              {allowGuest && (
+                <div className="foot-row">
+                  <button
+                    type="button"
+                    className="guest-btn"
+                    onClick={() => onDismiss?.()}
+                    aria-label="Continuer en invité"
+                  >
+                    {translations.SignIn.Guest}
+                  </button>
+                </div>
+              )}
             </>
           )}
 
@@ -561,14 +601,16 @@ const AuthGate: React.FC<Props> = ({ onSuccess, onDismiss }) => {
                   </div>
                 )}
                 <div className="foot-row">
-                  <button
-                    type="button"
-                    className="guest-btn"
-                    onClick={() => onDismiss?.()}
-                    aria-label="Continuer en invité"
-                  >
-                    {translations.SignIn.Guest}
-                  </button>
+                  {allowGuest && (
+                    <button
+                      type="button"
+                      className="guest-btn"
+                      onClick={() => onDismiss?.()}
+                      aria-label="Continuer en invité"
+                    >
+                      {translations.SignIn.Guest}
+                    </button>
+                  )}
                   <span
                     className="alink"
                     onClick={() => {

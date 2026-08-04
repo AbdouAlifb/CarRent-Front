@@ -8,9 +8,12 @@ import React, { createContext, useState, useEffect, ReactNode, useContext } from
 import AuthService from '../services/authService'; // Adjust the import path if necessary
 import axios from 'axios';
 import BASE_URL from '../../config';
+import { getStoredToken, isTokenExpired } from '../utils/jwt';
 
 interface Client {
   clientId: string;
+  /** Même valeur que `clientId` — voir `mergeClient`. Les deux coexistent dans le front. */
+  _id?: string;
   clientname: string;
   email: string;
   createdAt: string;
@@ -66,11 +69,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   useEffect(() => {
     const storedClient = AuthService.getUser();
-    const token = localStorage.getItem('jwt_token');
-    if (storedClient && token) {
+    const token = getStoredToken();
+
+    // A stored token is not the same thing as a live session. Tokens carry a hard
+    // `exp` (365 days for clients) and the app used to trust their mere presence —
+    // so a user with a dead token booted fully "logged in" (name in the header,
+    // profile menu) and only found out when a call 401'd. Check `exp` up front and
+    // drop the session, so the UI tells the truth from the first paint.
+    if (storedClient && token && !isTokenExpired(token)) {
       setClient(storedClient);
       setIsAuthenticated(true);
       AuthService.setSession(token); // Ensure axiosInstance has the token set
+      return;
+    }
+
+    if (token || storedClient) {
+      // Expired or half-written session: clear it. No redirect — the visitor may be
+      // on a public page, and they simply continue as a guest.
+      AuthService.logout();
     }
   }, []);
   const login = async (email: string, password: string) => {
@@ -106,41 +122,58 @@ const loginWithGoogle = async (credential: string) => {
   setIsAuthenticated(true);
 };
 
+/**
+ * Fusionne au lieu de remplacer. La session est écrite par plusieurs sources qui ne renvoient
+ * PAS la même forme : /login expose `clientId`, un document Mongo expose `_id`, et Google ne
+ * renvoie que quatre champs. Remplacer la session par la dernière réponse reçue faisait
+ * disparaître des clés (`clientId` après une simple sauvegarde de profil), ce qui cassait
+ * l'historique des réservations jusqu'à la reconnexion. On fusionne, et on garantit que les
+ * deux clés d'identité sont toujours présentes.
+ */
+const mergeClient = (previous: Client | null, incoming: any): Client => {
+  const merged: any = { ...(previous || {}), ...(incoming || {}) };
+  const id = incoming?.clientId || incoming?._id || previous?.clientId || (previous as any)?._id;
+  if (id) {
+    merged.clientId = id;
+    merged._id = id;
+  }
+  return merged as Client;
+};
+
 const updateClient = (updatedClient: Client) => {
-    console.log('Updating client in AuthContext:', updatedClient);
-    setClient(updatedClient);
-    AuthService.storeUser(updatedClient);
+    setClient((prev) => {
+      const merged = mergeClient(prev, updatedClient);
+      AuthService.storeUser(merged);
+      return merged;
+    });
   };
 
+/**
+ * Recharge le profil depuis /me — la seule source de vérité. La page profil s'affichait
+ * jusqu'ici à partir de la copie localStorage écrite à la connexion : une photo ou un
+ * téléphone modifié ailleurs (ou une connexion Google, dont la réponse ne contient ni
+ * téléphone ni date de naissance) n'apparaissait jamais.
+ *
+ * L'ancienne implémentation appelait `/api/client/auth/:id`, dont la projection omettait ces
+ * mêmes champs : les rafraîchir effaçait la photo. Elle n'était appelée nulle part, ce qui
+ * est la seule raison pour laquelle le bug n'était pas visible.
+ *
+ * N'échoue jamais bruyamment : en cas d'erreur réseau on garde la session en place.
+ */
 const refreshClientData = async () => {
   try {
     const token = localStorage.getItem('jwt_token');
-    if (!token || !client) return;
+    if (!token) return;
 
-    const clientId = client._id || client.clientId;
-    if (!clientId) return;
-
-    const apiUrl = process.env.REACT_APP_API_URL || BASE_URL;
-    const response = await axios.get(`${apiUrl}/api/client/auth/${clientId}`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
+    const { data } = await axios.get(`${BASE_URL}/api/client/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
     });
 
-    if (response.status === 200) {
-      const refreshedClient = {
-        ...response.data,
-        clientId: response.data._id || response.data.clientId,
-        dateOfBirth: response.data.dateOfBirth,
-        phoneNumber: response.data.phoneNumber,
-        profilePicture: response.data.profilePicture,
-        marketingConsent: response.data.marketingConsent,
-      };
-      setClient(refreshedClient);
-      AuthService.storeUser(refreshedClient);
-      console.log('Client data refreshed:', refreshedClient);
-    }
+    setClient((prev) => {
+      const merged = mergeClient(prev, data);
+      AuthService.storeUser(merged);
+      return merged;
+    });
   } catch (error) {
     console.error('Error refreshing client data:', error);
   }

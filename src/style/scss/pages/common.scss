@@ -5,7 +5,46 @@
 .container, .container-sm {
     @include respond-below(custom1199) {
         max-width: 100%;
-    }   
+    }
+}
+
+/*
+ * Wide-screen container tiers.
+ *
+ * Bootstrap caps `.container` at 1320px from 1400px up, so every viewport wider
+ * than that just grows its side gutters while the content stays put — on a
+ * 1920px+ monitor the page reads as a narrow column floating in whitespace.
+ *
+ * These tiers are ADDITIVE: they only apply from 1600px up, so nothing at or
+ * below 1599px changes — every layout tuned against the 1140/1320 caps is
+ * untouched.
+ *
+ * Prefixed with `body` on purpose: that makes them out-specify Bootstrap's own
+ * `.container` rules instead of merely tying them, so this keeps working even
+ * if the bundler ever emits bootstrap.min.css after main.scss.
+ */
+@media (min-width: 1600px) {
+    body .container,
+    body .container-sm,
+    body .container-md,
+    body .container-lg,
+    body .container-xl,
+    body .container-xxl,
+    body .car-cards-section .container {
+        max-width: 1480px;
+    }
+}
+
+@media (min-width: 1920px) {
+    body .container,
+    body .container-sm,
+    body .container-md,
+    body .container-lg,
+    body .container-xl,
+    body .container-xxl,
+    body .car-cards-section .container {
+        max-width: 1640px;
+    }
 }
 .page-wrapper {
     margin-left: 247px;

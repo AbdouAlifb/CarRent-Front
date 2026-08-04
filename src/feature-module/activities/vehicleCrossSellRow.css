@@ -1,0 +1,150 @@
+.vcs-section {
+  background: #f8fafc;
+  padding: 32px 24px 24px;
+}
+
+.vcs-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0;
+  margin-bottom: 16px;
+}
+
+.vcs-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.vcs-viewmore {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.vcs-wrapper {
+  position: relative;
+}
+
+.vcs-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 0 12px;
+  scrollbar-width: none;
+}
+.vcs-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.vcs-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: opacity 0.2s;
+}
+.vcs-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.vcs-arrow--left  { left: 4px; }
+.vcs-arrow--right { right: 4px; }
+
+/* Card */
+.vcs-card {
+  flex: 0 0 200px;
+  scroll-snap-align: start;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.vcs-card__img-wrap {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e2e8f0;
+  margin-bottom: 8px;
+}
+.vcs-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.vcs-card:hover .vcs-card__img {
+  transform: scale(1.04);
+}
+.vcs-card__img-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #e2e8f0;
+}
+
+.vcs-card__type-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.vcs-card__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vcs-card__city {
+  font-size: 11px;
+  color: #64748b;
+  margin: 0 0 4px;
+}
+
+.vcs-card__price {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.vcs-card__price-original {
+  font-size: 11px;
+  color: #94a3b8;
+  text-decoration: line-through;
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+@media (max-width: 768px) {
+  .vcs-arrow { display: none; }
+  .vcs-card { flex: 0 0 160px; }
+}

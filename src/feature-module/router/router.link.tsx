@@ -7,6 +7,10 @@ import Login from "../authentication/login";
 import ForgotPassword from "../authentication/forgotpassword";
 import ResetPassword from "../authentication/resetpassword";
 import ListingGrid from "../listings/listing-grid";
+import ActivityGrid from "../activities/ActivityGrid";
+import ActivityDetails from "../activities/ActivityDetails";
+import ActivityBookingCheckout from "../activities/ActivityBookingCheckout";
+import ActivityBookingSuccess from "../activities/ActivityBookingSuccess";
 import Faq from "../pages/faq/faq";
 import Gallerys from "../pages/gallery";
 import BlogList from "../blog/bloglist";
@@ -28,7 +32,6 @@ import UserSecurity from "../user/settings/usersecurity";
 import UserPreferences from "../user/settings/userpreferences";
 import UserNotification from "../user/settings/usernotification";
 import UserWishList from "../user/wishlist/userwishlist";
-import UserReview from "../user/userreview";
 import UserBookingCancelled from "../user/userbookingcancelled";
 import UserBookings from "../user/userbookings";
 import UserBookingUpcoming from "../user/user-booking-upcoming";
@@ -37,7 +40,7 @@ import { UserBookingInprogress } from "../user/user-booking-inprogress";
 import UserPayment from "../user/userpayment";
 import BookingAddon from "../booking/booking-addon";
 import BookingDetail from "../booking/booking-detail";
-import BookingPayment from "../booking/booking-payment";
+import PaymentTest from "../booking/payment-test";
 import BookingSuccess from "../booking/booking-success";
 import HomeOne from "../home/home-one/home-one";
 import HomeTwo from "../home/home-two/home-two";
@@ -125,6 +128,38 @@ export const listingroutes = [
   },
 ];
 
+// Activities vertical — grid uses main header (with search)
+export const activityroutes = [
+  {
+    path: `${all_routes.activities}/:categorySlug?`,
+    element: <ActivityGrid />,
+  },
+];
+
+// Detail, checkout, and success all use Header2 (no search bar)
+export const activityDetailRoute = {
+  path: `${all_routes.activitiesDetails}/:id`,
+  element: <ActivityDetails />,
+};
+
+// Descriptive canonical route. The legacy ID route above remains mounted for
+// existing links and performs a client-side canonical replacement after lookup.
+export const activityPublicDetailRoute = {
+  path: `${all_routes.activities}/:citySlug/:activitySlug/:publicId`,
+  element: <ActivityDetails />,
+};
+
+export const activityCheckoutRoutes = [
+  {
+    path: `${all_routes.activitiesCheckout}/:id`,
+    element: <ActivityBookingCheckout />,
+  },
+  {
+    path: `${all_routes.activitiesBookingSuccess}/:id?`,
+    element: <ActivityBookingSuccess />,
+  },
+];
+
 export const pageroutes = [
   {
     path: routes.aboutUs,
@@ -185,8 +220,8 @@ export const pageroutes = [
     element: <BookingDetail />,
   },
   {
-    path: routes.bookingPayment,
-    element: <BookingPayment />,
+    path: routes.paymentTest,
+    element: <PaymentTest />,
   },
   {
     path: routes.bookingSuccess,
@@ -295,10 +330,15 @@ export const usermodule = [
     path: routes.userPayment,
     element: <UserPayment />,
   },
-  {
-    path: routes.userReviews,
-    element: <UserReview />,
-  },
+  // NOTE: /user/user-messages and /user/user-reviews are deliberately NOT registered
+  // here. Both render under Header2 (the header WITHOUT the search nav) + Footer,
+  // with no breadcrumb and no dashboard menu, so neither can use `UserLayout` like
+  // the rest of this table. Their <Route>s live in `router.tsx` — keep each
+  // registered in exactly ONE of the two files: the messages page was unreachable
+  // for weeks because it was in neither, and `publicRoutes`' `path: "*"` catch-all
+  // turned that into a silent
+  // redirect to the homepage rather than a 404. Guard:
+  // `router/__tests__/userRoutes.test.tsx`.
   {
     path: routes.userBookingCancelled,
     element: <UserBookingCancelled />,
