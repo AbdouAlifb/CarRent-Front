@@ -1,43 +1,135 @@
-import React, { useEffect, useState } from "react";
-// import Aos from "aos";
-import Breadcrumbs from "../common/breadcrumbs";
-import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { DataTable } from "primereact/datatable";
-import { Column } from "primereact/column";
-import "primereact/resources/primereact.css";
-import "primereact/resources/themes/lara-light-indigo/theme.css";
-// import { userReviewData } from "../../core/data/json/user_review";
-import DashboardMenu from "./common/dashboard-menu";
-// import axios from 'axios';
-import { Rating } from './types'; 
-import {toast , ToastContainer} from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import BASE_URL from '../../config';
-import { useAuth } from '../../core/context/AuthContext'; 
-import axiosInstance from '../../core/services/axiosInstance';
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { all_routes } from "../router/all_routes";
+import { Rating } from "./types";
+import BASE_URL from "../../config";
+import { useAuth } from "../../core/context/AuthContext";
+import axiosInstance from "../../core/services/axiosInstance";
+import {
+  ReviewFilter,
+  agencyLine,
+  categoryBreakdown,
+  filterReviews,
+  formatReviewDate,
+  formatScore,
+  memberSince,
+  overallAverage,
+  vehicleImagePath,
+  vehicleLabel,
+} from "./reviewsSummary";
+import "./userreview.css";
 
-// import axios from 'axios';
+// "Mes avis" — every review this client has written, on the UI designer's layout:
+// hero, a summary card (overall score + the five per-criterion bars), filter chips
+// and a two-up grid of review cards.
+//
+// Chrome: Header2 (the header WITHOUT the search bar) + this page + Footer. No
+// breadcrumb — the hero is the page title — and no `DashboardMenu`: the tile row
+// ("Tableau de bord / Mes réservations / …") was retired from this page by the PO on
+// 2026-08-04. The route therefore lives in `router.tsx`, not in `usermodule`.
+//
+// It replaces a PrimeReact DataTable whose columns were in English and whose "Car
+// Name" column showed `car.name` — a field that defaults to "Matricule" and holds the
+// registration plate. Cards are titled with `brand subBrand` instead; the endpoint's
+// populate was widened to carry that, plus the city and the agency name.
+//
+// The arithmetic lives in `reviewsSummary.ts` so it can be tested without booting the
+// page. Everything else here is the same wiring as before: `GET /api/ratings/client`
+// on mount, `DELETE /api/ratings/:id` behind a confirm, toast on both outcomes.
+//
+// Paging is client-side and grow-only ("Afficher plus d'avis"): the endpoint returns
+// a client's whole (short) review list in one call and has no skip/limit.
+
+const PAGE_SIZE = 6;
+
+const FILTERS: { id: ReviewFilter; label: string }[] = [
+  { id: "all", label: "Tous" },
+  { id: "5", label: "5 étoiles" },
+  { id: "4", label: "4 étoiles" },
+  { id: "recent", label: "Plus récents" },
+];
+
+/* ------------------------------- Icons --------------------------------- */
+
+const IconStar = ({ size = 15, filled = true }: { size?: number; filled?: boolean }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill={filled ? "#f0b429" : "none"}
+    stroke={filled ? "#f0b429" : "#d6ddd8"}
+    strokeWidth={1.4}
+    aria-hidden="true"
+  >
+    <path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z" />
+  </svg>
+);
+
+const IconCalendar = () => (
+  <svg
+    width={16}
+    height={16}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M8 2v4M16 2v4M3 10h18M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+  </svg>
+);
+
+const IconTrash = () => (
+  <svg
+    width={13}
+    height={13}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.7}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+  </svg>
+);
+
+/** Five stars, filled up to the rounded score. */
+const Stars = ({ score, size = 15 }: { score: number; size?: number }) => {
+  const filled = Math.round(score || 0);
+  return (
+    <>
+      {[1, 2, 3, 4, 5].map(i => (
+        <IconStar key={i} size={size} filled={i <= filled} />
+      ))}
+    </>
+  );
+};
+
+/* ------------------------------ Component ------------------------------- */
+
 const UserReview = () => {
   const [userReviews, setUserReviews] = useState<Rating[]>([]);
-  const [loading, setLoading] = useState<boolean>(true); // Correctly define the state variable for loading
-  const [error, setError] = useState<string | null>(null); // Correctly define the state variable for error
-  const { isAuthenticated} = useAuth(); 
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<ReviewFilter>("all");
+  const [visible, setVisible] = useState<number>(PAGE_SIZE);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const { isAuthenticated, client } = useAuth();
 
   useEffect(() => {
     const fetchReviews = async () => {
-      //  if (!isAuthenticated) {
-      //   setError("You must be logged in to view this data.");
-      //   setLoading(false);
-      //   return;
-      // }
-
       try {
         const response = await axiosInstance.get(`/api/ratings/client`);
-        setUserReviews(response.data);
-      } catch (error) {
-        console.error("Failed to fetch reviews:", error);
-        setError("Failed to fetch reviews.");
+        setUserReviews(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        console.error("Failed to fetch reviews:", err);
+        setError("Impossible de charger vos avis.");
       } finally {
         setLoading(false);
       }
@@ -46,369 +138,236 @@ const UserReview = () => {
     fetchReviews();
   }, [isAuthenticated]);
 
-  const renderCarImage = (rowData) => {
-    if (!rowData.carId || !rowData.carId._id || !rowData.carId.images || rowData.carId.images.length === 0) {
-      return <p>No image available</p>; // Fallback if car or image data is missing
-    }
-  
-    return (
-      <div style={{
-        width: '170px', 
-        height: '80px', 
-        overflow: 'hidden', 
-        display: 'flex',
-        justifyContent: 'center', 
-        alignItems: 'center' 
-      }}>
-        <Link to={`/cars/${rowData.carId._id}`} className="avatar avatar-lg flex-shrink-0">
-          <img
-            style={{
-              width: '100%', 
-              height: 'auto', 
-              minWidth: '120px', 
-              objectFit: 'contain'
-            }}
-            src={`${BASE_URL}/api${rowData.carId.images[0]}`}
-            alt={`Image of ${rowData.carId.name}`}
-          />
-        </Link>
-      </div>
-    );
+  const overall = useMemo(() => overallAverage(userReviews), [userReviews]);
+  const breakdown = useMemo(() => categoryBreakdown(userReviews), [userReviews]);
+  const filtered = useMemo(() => filterReviews(userReviews, filter), [userReviews, filter]);
+  const shown = filtered.slice(0, visible);
+
+  // A narrower filter must not leave the client staring at a "voir plus" button for
+  // reviews that are no longer in the list.
+  const selectFilter = (next: ReviewFilter) => {
+    setFilter(next);
+    setVisible(PAGE_SIZE);
   };
-  
 
-const renderCarName = (rowData) => (
-  <div className="table-head-name flex-grow-1">
-    {rowData.carId && rowData.carId.name ? (
-      rowData.carId.name
-    ) : (
-      <p>Car name unavailable</p>
-    )}
-  </div>
-);
-
-  const renderRating = (rowData: Rating) => (
-      <div className="review-rating">
-          {[...Array(Math.floor(rowData.averageRating))].map((_, i) => (
-              <i key={i} className="fas fa-star filled"></i>
-          ))}
-          {rowData.averageRating % 1 >= 0.5 && <i className="fas fa-star-half-stroke filled"></i>}
-          <span>{rowData.averageRating.toFixed(1)}</span>
-      </div>
-  );
-
-  const renderReview = (rowData: Rating) => (
-      <p>{rowData.comment}</p>
-  );
-
-  const renderAction = (rowData: Rating) => (
-      <div>
-          <button
-              onClick={() => handleDeleteReview(rowData._id)}
-              className="btn btn-danger btn-sm"
-          >
-              Delete
-          </button>
-      </div>
-  );
+  const avatarUrl = useMemo(() => {
+    const picture = client?.profilePicture;
+    if (!picture) return null;
+    if (picture.startsWith("http")) return picture;
+    return `${axiosInstance.defaults.baseURL}/uploads/profile-pictures/${picture}`;
+  }, [client]);
 
   const handleDeleteReview = async (reviewId: string) => {
-    if (!window.confirm("Are you sure you want to delete this review?")) return;
+    if (!window.confirm("Voulez-vous vraiment supprimer cet avis ?")) return;
 
+    setDeletingId(reviewId);
     try {
-      await axiosInstance.delete(`/api/ratings/${reviewId}`); // Ensure this endpoint exists
-        setUserReviews(prevReviews => prevReviews.filter(review => review._id !== reviewId));
-        toast.success("Review deleted successfully!");
-    } catch (error) {
-        console.error("Failed to delete review:", error);
-        toast.error("Failed to delete review.");
+      await axiosInstance.delete(`/api/ratings/${reviewId}`);
+      setUserReviews(prev => prev.filter(review => review._id !== reviewId));
+      toast.success("Avis supprimé.");
+    } catch (err) {
+      console.error("Failed to delete review:", err);
+      toast.error("La suppression de l'avis a échoué.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error}</div>;
+  const heroSubtitle = [
+    "Mes retours sur les véhicules et les agences après chaque location",
+    memberSince(client?.createdAt) ? `membre depuis ${memberSince(client?.createdAt)}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
-  // useEffect(() => {
-  //   Aos.init({ duration: 1200, once: true });
-  //   userReviewData.getReviewMedium().then((data: any) => setUserReview(data));
-  // }, []);
+  const initial = (client?.clientname || "").trim().charAt(0).toUpperCase() || "?";
 
   return (
     <>
-       <ToastContainer  />
+      <ToastContainer />
 
-      <Breadcrumbs title="User Review" subtitle="User Review" />
-      {/* <ToastContainer  /> */}
+      <div className="rv-page">
+        {/* ══ Hero ══ */}
+        <section className="rv-hero">
+          <div className="rv-inner rv-hero-grid">
+            <div className="rv-avatar-wrap">
+              {avatarUrl ? (
+                <img className="rv-avatar" src={avatarUrl} alt="" />
+              ) : (
+                <div className="rv-avatar rv-avatar-fallback" aria-hidden="true">
+                  {initial}
+                </div>
+              )}
+            </div>
+            <div>
+              <div className="rv-kicker">Mes avis</div>
+              <h1 className="rv-title">Les avis que j&apos;ai laissés</h1>
+              <p className="rv-subtitle">{heroSubtitle}</p>
+            </div>
+          </div>
+        </section>
 
-      <DashboardMenu />
-      <div className="content">
-        <div className="container">
-          
-          <div className="row">
-            {/* Reviews */}
-            <div className="col-lg-12 d-flex">
-              <div className="card book-card flex-fill mb-0">
-                <div className="card-header">
-                  <div className="row align-items-center">
-                    <div className="col-md-5">
-                      <h4>
-                        All Reviews 
-                      </h4>
-                    </div>
-                    <div className="col-md-7 text-md-end">
-                      <div className="table-search">
-                        <input
-                          type="text"
-                          placeholder="Search"
-                          id="tablefilter"
-                          className="inputsearch"
-                        />
+        {loading ? (
+          <div className="rv-state">Chargement de vos avis…</div>
+        ) : error ? (
+          <div className="rv-state" data-error="true">
+            {error}
+          </div>
+        ) : (
+          <>
+            {/* ══ Rating summary ══ */}
+            {userReviews.length > 0 && (
+              <section className="rv-summary-section">
+                <div className="rv-inner">
+                  <div className="rv-summary">
+                    <div className="rv-overall">
+                      <div className="rv-overall-score">{formatScore(overall)}</div>
+                      <div className="rv-overall-stars">
+                        <Stars score={overall || 0} size={18} />
                       </div>
+                      <div className="rv-overall-label">
+                        Note moyenne donnée ·{" "}
+                        {userReviews.length === 1 ? "1 avis" : `${userReviews.length} avis`}
+                      </div>
+                    </div>
+
+                    <div className="rv-summary-divider" />
+
+                    <div className="rv-breakdown">
+                      {breakdown.map(category => (
+                        <div className="rv-bar-row" key={category.key}>
+                          <span className="rv-bar-label">{category.label}</span>
+                          <span className="rv-bar-track">
+                            <span className="rv-bar-fill" style={{ width: category.pct }} />
+                          </span>
+                          <strong className="rv-bar-score">{formatScore(category.score)}</strong>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
-                <div className="card-body">
-                  <div className="table-responsive dashboard-table">
-                    <DataTable
-                          value={userReviews}
-                          paginator
-                          rows={5}
-                          rowsPerPageOptions={[5 , 10, 25, 50]}
-                          currentPageReportTemplate="{first} to {last} of {totalRecords}"
-                          emptyMessage="You haven't made any reviews yet."
-                      >
-                       <Column field="carImage" header="Car Image" body={renderCarImage}></Column>
-                      <Column field="carName" header="Car Name" body={renderCarName}></Column>
-                      {/* <Column field="rentalType" header="Rental Type" ></Column> */}
-                      <Column field="review" header="Comment" body={renderReview}></Column>
-                      <Column field="averageRating" header="Ratings" body={renderRating}></Column>
-                      <Column field="action" header="Action" body={renderAction}></Column>
-                  </DataTable>
-                  </div>
+              </section>
+            )}
+
+            {/* ══ Filter strip ══ */}
+            <section className="rv-filter-section">
+              <div className="rv-inner rv-filter-row">
+                <h2 className="rv-list-title">
+                  Tous les avis <span className="rv-list-count">· {userReviews.length}</span>
+                </h2>
+                <div className="rv-chips">
+                  {FILTERS.map(chip => (
+                    <button
+                      type="button"
+                      key={chip.id}
+                      className="rv-chip"
+                      data-active={filter === chip.id}
+                      onClick={() => selectFilter(chip.id)}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
                 </div>
               </div>
-            </div>
-            {/* /Reviews */}
-          </div>
-        </div>
-      </div>
+            </section>
 
-      {/* Delete Modal */}
-      <div
-        className="modal new-modal fade"
-        id="delete_modal"
-        data-keyboard="false"
-        data-backdrop="static"
-      >
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-body">
-              <div className="delete-action">
-                <div className="delete-header">
-                  <h4>Delete Reviews</h4>
-                  <p>Are you sure want to delete?</p>
+            {/* ══ Reviews list ══ */}
+            <section className="rv-list-section">
+              <div className="rv-inner">
+                <div className="rv-grid">
+                  {shown.length === 0 && (
+                    <div className="rv-empty">
+                      <p className="rv-empty-title">
+                        {userReviews.length === 0
+                          ? "Vous n'avez encore laissé aucun avis."
+                          : "Aucun avis ne correspond à ce filtre."}
+                      </p>
+                      <p style={{ margin: 0 }}>
+                        {userReviews.length === 0
+                          ? "Après une location terminée, vous pourrez noter le véhicule et l'agence."
+                          : "Essayez un autre filtre pour retrouver vos avis."}
+                      </p>
+                    </div>
+                  )}
+
+                  {shown.map(review => {
+                    const image = vehicleImagePath(review);
+                    const carId = (review.carId as any)?._id;
+                    const agency = agencyLine(review);
+
+                    return (
+                      <article className="rv-card" key={review._id}>
+                        <div className="rv-card-head">
+                          <span className="rv-card-img">
+                            {image ? (
+                              <img src={`${BASE_URL}/api${image}`} alt="" />
+                            ) : (
+                              <IconStar size={18} filled={false} />
+                            )}
+                          </span>
+                          <div className="rv-card-id">
+                            <div className="rv-card-vehicle">
+                              {/* The car page is the natural destination, but only
+                                  when the populate actually gave us an id.
+                                  `/listings/listing-details/:id`, NOT `/cars/:id` —
+                                  the old table linked to the latter, which has never
+                                  been a route and so fell through `publicRoutes`'
+                                  `*` catch-all onto the homepage. */}
+                              {carId ? (
+                                <Link to={`${all_routes.listingDetails}/${carId}`}>
+                                  {vehicleLabel(review)}
+                                </Link>
+                              ) : (
+                                vehicleLabel(review)
+                              )}
+                            </div>
+                            {agency && <div className="rv-card-agency">{agency}</div>}
+                          </div>
+                          <div className="rv-card-stars">
+                            <Stars score={review.averageRating} />
+                          </div>
+                        </div>
+
+                        <p className="rv-card-text">{review.comment}</p>
+
+                        <div className="rv-card-foot">
+                          <span className="rv-card-icon">
+                            <IconCalendar />
+                          </span>
+                          <span className="rv-card-date">
+                            Avis publié le {formatReviewDate(review.createdAt)}
+                          </span>
+                          <button
+                            type="button"
+                            className="rv-delete"
+                            onClick={() => handleDeleteReview(review._id)}
+                            disabled={deletingId === review._id}
+                          >
+                            <IconTrash />
+                            {deletingId === review._id ? "Suppression…" : "Supprimer"}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
-                <div className="modal-btn">
-                  <div className="row">
-                    <div className="col-6">
-                      <Link
-                        to="#"
-                        data-bs-dismiss="modal"
-                        className="btn btn-secondary w-100"
-                      >
-                        Delete
-                      </Link>
-                    </div>
-                    <div className="col-6">
-                      <Link
-                        to="#"
-                        data-bs-dismiss="modal"
-                        className="btn btn-primary w-100"
-                      >
-                        Cancel
-                      </Link>
-                    </div>
+
+                {filtered.length > shown.length && (
+                  <div className="rv-more-wrap">
+                    <button
+                      type="button"
+                      className="rv-more"
+                      onClick={() => setVisible(v => v + PAGE_SIZE)}
+                    >
+                      Afficher plus d&apos;avis
+                    </button>
                   </div>
-                </div>
+                )}
               </div>
-            </div>
-          </div>
-        </div>
+            </section>
+          </>
+        )}
       </div>
-      {/* /Delete Modal */}
-      {/* Custom Date Modal */}
-      <div
-        className="modal new-modal fade"
-        id="custom_date"
-        data-keyboard="false"
-        data-backdrop="static"
-      >
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h4 className="modal-title">Custom Date</h4>
-              <button
-                type="button"
-                className="close-btn"
-                data-bs-dismiss="modal"
-              >
-                <span>×</span>
-              </button>
-            </div>
-            <div className="modal-body">
-              <form action="#">
-                <div className="modal-form-group">
-                  <label>
-                    From Date <span className="text-danger">*</span>
-                  </label>
-                  <input type="date" className="form-control" />
-                </div>
-                <div className="modal-form-group">
-                  <label>
-                    To Date <span className="text-danger">*</span>
-                  </label>
-                  <input type="date" className="form-control" />
-                </div>
-                <div className="modal-btn modal-btn-item modal-btn-sm text-end">
-                  <Link
-                    to="#"
-                    data-bs-dismiss="modal"
-                    className="btn btn-secondary"
-                  >
-                    Cancel Booking
-                  </Link>
-                  <Link
-                    to="#"
-                    data-bs-dismiss="modal"
-                    className="btn btn-primary"
-                  >
-                    Start Ride
-                  </Link>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-      {/* /Custom Date Modal */}
-      {/* Add Payment Modal */}
-      <div
-        className="modal new-modal multi-step fade"
-        id="add_review"
-        data-keyboard="false"
-        data-backdrop="static"
-      >
-        <div className="modal-dialog modal-dialog-centered modal-lg">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h4 className="modal-title">Add New Review</h4>
-              <button
-                type="button"
-                className="close-btn"
-                data-bs-dismiss="modal"
-              >
-                <span>×</span>
-              </button>
-            </div>
-            <div className="modal-body">
-              <div className="review-wrap">
-                <div className="row">
-                  <div className="col-lg-4 col-md-12">
-                    <div className="booking-img-wrap">
-                      <div className="book-img">
-                        <ImageWithBasePath
-                          src="assets/img/cars/car-05.jpg"
-                          alt="img"
-                        />
-                      </div>
-                      <div className="book-info">
-                        <h6>Chevrolet Camaro</h6>
-                        <p>Delivery</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-8 col-md-12">
-                    <div className="row">
-                      <div className="col-md-4">
-                        <div className="booking-view">
-                          <h6>Rental Type</h6>
-                          <p>Hourly</p>
-                        </div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="booking-view">
-                          <h6>Total Amount</h6>
-                          <p>$3000</p>
-                        </div>
-                      </div>
-                      <div className="col-md-4">
-                        <div className="booking-view">
-                          <h6>Booked On</h6>
-                          <p>15 Sep 2023, 09:30 AM</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <form action="#">
-                <div className="rating-wrap">
-                  <div className="modal-form-group">
-                    <label>
-                      Overall Ratings <span className="text-danger">*</span>
-                    </label>
-                    <div className="rating">
-                      <Link to="#" className="fav-icon">
-                        <i className="fas fa-star" />
-                      </Link>
-                      <Link to="#" className="fav-icon">
-                        <i className="fas fa-star" />
-                      </Link>
-                      <Link to="#" className="fav-icon">
-                        <i className="fas fa-star" />
-                      </Link>
-                      <Link to="#" className="fav-icon">
-                        <i className="fas fa-star" />
-                      </Link>
-                      <Link to="#" className="fav-icon">
-                        <i className="fas fa-star" />
-                      </Link>
-                    </div>
-                  </div>
-                  <div className="modal-form-group">
-                    <label>
-                      Enter Review <span className="text-danger">*</span>
-                    </label>
-                    <textarea
-                      className="form-control"
-                      rows={4}
-                      placeholder="Enter Comments"
-                      defaultValue={""}
-                    />
-                  </div>
-                </div>
-                <div className="modal-btn modal-btn-sm text-end">
-                  <Link
-                    to="#"
-                    data-bs-dismiss="modal"
-                    className="btn btn-secondary"
-                  >
-                    Go Back
-                  </Link>
-                  <Link
-                    to="#"
-                    data-bs-dismiss="modal"
-                    className="btn btn-primary"
-                  >
-                    Submit
-                  </Link>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-      {/* /Add Payment Modal */}
     </>
   );
 };

@@ -387,13 +387,18 @@
       "title": "Edit Profile",
       "picture": "Profile Picture",
       "upload": "Click to upload or drag and drop",
-      "upload2": "PNG, JPG up to 5MB",
+      "upload2": "PNG, JPG, WEBP or HEIC up to 10MB",
       "date": "Date of Birth",
       "phone": "Phone Number",
       "cancel": "Cancel",
       "save": "Save Changes",
       "saving": "Saving...",
-      "error": "Failed to update profile"
+      "error": "Failed to update profile",
+      "name": "Full name",
+      "bio": "About me",
+      "bioPlaceholder": "Tell us a little about yourself…",
+      "nameError": "The name must be between 2 and 80 characters.",
+      "bioError": "The introduction cannot exceed 500 characters."
     },
     "faqs": [
       {
@@ -432,7 +437,89 @@
         "q": "Minimum age",
         "a": "Generally 21 years old (varies by model/agency)."
       }
-    ]
+    ],
+    "kicker": "Member profile",
+    "country": "Morocco",
+    "member": "Member",
+    "memberSince": "Member since",
+    "reviewsSingular": "review",
+    "reviewsPlural": "reviews",
+    "dashboard": "Dashboard",
+    "joinUs": "Become a partner",
+    "edit": "Edit",
+    "bioEmpty": "You haven't written an introduction yet. Add one so agencies get to know you.",
+    "quick": {
+      "title": "Quick access",
+      "hint": "Everything you need, one click away",
+      "browse": "Browse cars",
+      "browseSub": "Explore the catalogue",
+      "trips": "My bookings",
+      "tripsSub": "History & upcoming",
+      "favorites": "My favourites",
+      "favoritesSub": "Saved vehicles",
+      "reviews": "My reviews",
+      "reviewsSub": "The reviews I left",
+      "dashboard": "Dashboard",
+      "dashboardSub": "Manage my agency",
+      "host": "List your car",
+      "hostSub": "Become a partner & earn"
+    },
+    "completion": {
+      "title": "Profile completed",
+      "hint": "Complete your profile to build trust with agencies.",
+      "done": "Your profile is complete. Thank you!",
+      "email": "E-mail provided",
+      "emailConfirmed": "E-mail confirmed",
+      "photo": "Photo",
+      "phone": "Phone",
+      "birthDate": "Date of birth",
+      "bio": "Introduction",
+      "languages": "Languages"
+    },
+    "trips": {
+      "title": "My trips",
+      "all": "Full history",
+      "vehicle": "Vehicle",
+      "city": "City",
+      "dates": "Dates",
+      "status": "Status",
+      "bike": "Motorbike",
+      "emptyTitle": "No trips yet",
+      "emptyText": "Your first booking will appear here.",
+      "statuses": {
+        "confirmed": "Confirmed",
+        "pending": "Pending",
+        "awaitingPayment": "Awaiting payment",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "declined": "Declined"
+      }
+    },
+    "favorites": {
+      "title": "My favourites",
+      "all": "View all",
+      "perDay": "day",
+      "emptyTitle": "No favourites",
+      "emptyText": "Save a vehicle to find it here."
+    },
+    "languages": {
+      "title": "Spoken languages",
+      "empty": "No language added yet.",
+      "placeholder": "Add a language…",
+      "level": "Level",
+      "add": "Add language",
+      "saving": "Saving…",
+      "remove": "Remove",
+      "error": "Could not save. Please try again.",
+      "duplicate": "This language is already in the list.",
+      "max": "8 languages maximum.",
+      "levels": {
+        "natif": "Native",
+        "courant": "Fluent",
+        "intermediaire": "Intermediate",
+        "debutant": "Beginner"
+      }
+    }
   },
   "joinUs": {
     "breadcrumbs": {
@@ -715,7 +802,25 @@
       "title": "Car Details",
       "noImage": "No Image",
       "viewCarDetails": "View Car Details",
+      "carRental": "Car rental",
+      "deliveryFee": "Delivery fee",
+      "freeDelivery": "FREE",
       "subtotal": "Subtotal"
+    },
+    "rentalType": {
+      "title": "Rental type",
+      "delivery": "Delivery",
+      "deliveryDesc": "We deliver the car to your location",
+      "selfPickup": "Self pickup",
+      "selfPickupDesc": "Pick up the car at the agency location"
+    },
+    "delivery": {
+      "title": "Delivery",
+      "cityLimitNotice": "Delivery zone",
+      "cityLimit": "Delivery is limited to",
+      "address": "Delivery address",
+      "addressPlaceholder": "Enter the delivery address",
+      "addressHelper": "Street, number and any detail that helps the driver find you."
     },
     "coupon": {
       "label": "Have a coupon?",
@@ -739,7 +844,8 @@
       "deliveryLocationTime": "Delivery Location & Time",
       "pickupLocationTime": "Pickup Location & Time",
       "returnLocationTime": "Return Location & Time",
-      "timeNotSet": "Time not set"
+      "timeNotSet": "Time not set",
+      "returnShort": "Return"
     },
     "billingInfo": {
       "title": "Billing Info",
@@ -782,7 +888,47 @@
     },
     "partialNotice": {
       "title": "Partial online payment",
-      "description": "You pay {pct}% online now ({amount}). The remaining ({remaining}) is paid in cash at the agency on pickup."
+      "description": "You pay {amount} online now. The remaining ({remaining}) is paid in cash at the agency on pickup.",
+      "loading": "Calculating the amount due online…",
+      "amountPending": "The amount due online could not be calculated. Please try again in a moment."
+    },
+    "paymentPanel": {
+      "title": "Payment details",
+      "totalLabel": "Total rental amount",
+      "payNowTitle": "Pay in full now",
+      "reserveNowTitle": "Book now",
+      "todayAmount": "{amount} today",
+      "calculating": "Calculating…"
+    },
+    "refundPolicy": {
+      "dateAtTime": "{date} at {time}",
+      "untilDate": "until {date}",
+      "untilPickup": "until pickup",
+      "full": "Free cancellation {until}: full refund.",
+      "minusCommission": "Refund excluding the service fee {until}.",
+      "half": "50% refund {until}.",
+      "freeCancelNote": "Free cancellation until {date}."
+    },
+    "actions": {
+      "carDetails": "Car details",
+      "details": "Details"
+    },
+    "carSheet": {
+      "viewFullPage": "View the full listing",
+      "fuel": "Fuel",
+      "transmission": "Gearbox",
+      "seats": "Seats",
+      "pricePerDay": "Price per day",
+      "fuelValues": {
+        "Diesel": "Diesel",
+        "Essence": "Petrol",
+        "Hybrid": "Hybrid",
+        "Electric": "Electric"
+      },
+      "transmissionValues": {
+        "Manual": "Manual",
+        "Automatic": "Automatic"
+      }
     },
     "securePayment": {
       "title": "Secure payment",
@@ -816,7 +962,8 @@
       "enterLastName": "Enter last name",
       "enterEmail": "you@example.com",
       "selectCountry": "Select Country",
-      "selectCity": "Search a city..."
+      "selectCity": "Search a city...",
+      "addressPlaceholder": "Enter the delivery address"
     },
     "validationMessages": {
       "required": "Required",
@@ -839,11 +986,6 @@
       "processing": "Processing your booking…",
       "pleaseWait": "Please wait, do not close the page."
     },
-    "countries": {
-      "morocco": "Morocco",
-      "france": "France",
-      "spain": "Spain"
-    },
     "noImage": "No Image",
     "cityMismatchAlert": {
       "title": "City doesn't match the vehicle",
@@ -851,6 +993,78 @@
     }
   },
   "bookingSuccess": {
+    "noImage": "No image",
+    "sections": {
+      "rental": "Your rental",
+      "payment": "Payment summary"
+    },
+    "facts": {
+      "pickupDate": "Pickup date",
+      "returnDate": "Return date",
+      "duration": "Duration",
+      "days": "{count} days",
+      "pickupPoint": "Pickup point",
+      "deliveryPoint": "Delivery address",
+      "pickupTime": "Pickup time",
+      "returnTime": "Return time",
+      "mainDriver": "Main driver",
+      "timeNotSet": "Time not set"
+    },
+    "actions": {
+      "viewBooking": "View my booking",
+      "addToCalendar": "Add to calendar"
+    },
+    "calendar": {
+      "eventTitle": "CARDND rental — {car}",
+      "eventDescription": "Request reference: {reference}. CARDND support: {support}."
+    },
+    "pay": {
+      "rentalTotal": "Rental total",
+      "authorised": "Pre-authorised on your card",
+      "balanceOnPickup": "Balance due at pickup",
+      "deposit": "Deposit (card imprint or cash)",
+      "documentsNote": "Remember to bring a valid driving licence and a valid form of ID to the pickup.",
+      "depositNote": "The deposit is handled directly by the agency at pickup (card imprint or cash)."
+    },
+    "voucherPending": {
+      "title": "Your booking voucher",
+      "subtitle": "It will be sent to you as soon as an agency confirms your request.",
+      "badge": "Awaiting confirmation",
+      "explain": "The QR code, booking number and PIN are only generated once an agency confirms. You will receive them by e-mail.",
+      "validFor": "Pickup planned for {date} at {time}",
+      "step1": "We are sending your request to the available partner agencies.",
+      "step2": "As soon as an agency confirms, you receive your voucher with the QR code and PIN by e-mail.",
+      "step3": "On the day, show the voucher to the agency: they scan the QR code or enter the PIN.",
+      "cancellation": "Your card is only pre-authorised. If no agency confirms, nothing is charged."
+    },
+    "help": {
+      "title": "Need help?",
+      "body": "Our team is available for any question or change to your booking request.",
+      "whatsapp": "WhatsApp",
+      "whatsappMessage": "Hello CARDND, I need help with my booking request {reference}."
+    },
+    "sheet": {
+      "title": "Booking details",
+      "close": "Close",
+      "vehicle": "Vehicle",
+      "model": "Model",
+      "city": "City",
+      "rentalType": "Rental type",
+      "selfPickup": "Self pickup at the agency",
+      "delivery": "Delivery",
+      "when": "Dates and locations",
+      "returnPlace": "Return location",
+      "driver": "Driver",
+      "email": "E-mail",
+      "phone": "Phone",
+      "allBookings": "All my bookings"
+    },
+    "exit": {
+      "title": "Leave this page?",
+      "body": "Your booking request is safely recorded. Going back could accidentally create a new one.",
+      "goHome": "Go to the homepage",
+      "stay": "Stay on this page"
+    },
     "confirmation": "Your booking request has been received!",
     "Emailed": "We emailed the details to ",
     "support": "One of our support agents may reach out shortly to confirm your booking details and assist with any questions you might have.",
@@ -1109,7 +1323,13 @@
     },
     "day": "day",
     "days": "days",
-    "cancelButton": "Cancel reservation"
+    "cancelButton": "Cancel reservation",
+    "pagination": {
+      "label": "Reservations pagination",
+      "summary": "Reservations {from} to {to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    }
   },
   "ratingModal": {
     "title": "Rate Your Experience",

@@ -36,7 +36,10 @@ const agency = (over: any = {}): any => ({
   _id: 'ag-conv-1',
   channel: 'agency',
   status: 'active',
-  agency: { _id: 'ag1', name: 'Agence Atlas' },
+  // `agencyName` is the real field. The fixture used to say `name`, which the Agency
+  // model does not have — the test invented the payload it wanted, and that is how the
+  // inbox shipped labelling every thread with the fallback string "Agence".
+  agency: { _id: 'ag1', agencyName: 'Agence Atlas' },
   agencyParty: { agency: 'ag1', closesAt: '2026-08-20T00:00:00Z' },
   reservation: { _id: RES_ID, car: { brand: 'Dacia', subBrand: 'Duster' } },
   lastMessage: { content: 'À quelle heure ?', senderModel: 'client', sentAt: '2026-07-28T11:00:00Z' },
@@ -153,10 +156,22 @@ describe('labels', () => {
     expect(agencyName(agency())).toBe('Agence Atlas');
   });
 
+  // Regression: Agency has NO `name` field, and the backend used to `select('name')`,
+  // so `agency.name` was undefined on every payload and every row read "Agence".
+  it('reads agencyName, the field the API actually sends', () => {
+    expect(agencyName({ agency: { agencyName: 'Loc Atlas' } } as any)).toBe('Loc Atlas');
+    expect(agencyName({ agency: { _id: 'ag1' } } as any)).toBe('Agence');
+  });
+
   it('falls back to the vehicle agency, then to a generic French label', () => {
-    expect(agencyName({ reservation: { car: { agencyId: { name: 'Agence Sahara' } } } } as any)).toBe('Agence Sahara');
+    expect(agencyName({ reservation: { car: { agencyId: { agencyName: 'Agence Sahara' } } } } as any)).toBe('Agence Sahara');
     expect(agencyName({} as any)).toBe('Agence');
     expect(agencyName(null)).toBe('Agence');
+  });
+
+  // Tolerated so a caller that pre-normalises the shape still works.
+  it('still accepts a pre-normalised `name`', () => {
+    expect(agencyName({ agency: { name: 'Agence Rif' } } as any)).toBe('Agence Rif');
   });
 
   it('builds the subtitle from vehicle + booking handle', () => {
@@ -178,13 +193,13 @@ describe('labels', () => {
 describe('agencyInitials', () => {
   it('takes at most two initials, uppercased', () => {
     expect(agencyInitials(agency())).toBe('AA');
-    expect(agencyInitials(agency({ agency: { name: 'sahara' } }))).toBe('S');
-    expect(agencyInitials(agency({ agency: { name: 'Loc Auto Marrakech Nord' } }))).toBe('LA');
+    expect(agencyInitials(agency({ agency: { agencyName: 'sahara' } }))).toBe('S');
+    expect(agencyInitials(agency({ agency: { agencyName: 'Loc Auto Marrakech Nord' } }))).toBe('LA');
   });
 
   it('never renders empty — the avatar always has a glyph', () => {
     expect(agencyInitials(null)).toBe('A');
-    expect(agencyInitials(agency({ agency: { name: '   ' } }))).toBe('A');
+    expect(agencyInitials(agency({ agency: { agencyName: '   ' } }))).toBe('A');
   });
 });
 

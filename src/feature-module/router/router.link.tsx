@@ -32,14 +32,12 @@ import UserSecurity from "../user/settings/usersecurity";
 import UserPreferences from "../user/settings/userpreferences";
 import UserNotification from "../user/settings/usernotification";
 import UserWishList from "../user/wishlist/userwishlist";
-import UserReview from "../user/userreview";
 import UserBookingCancelled from "../user/userbookingcancelled";
 import UserBookings from "../user/userbookings";
 import UserBookingUpcoming from "../user/user-booking-upcoming";
 import UserBookingComplete from "../user/user-booking-complete";
 import { UserBookingInprogress } from "../user/user-booking-inprogress";
 import UserPayment from "../user/userpayment";
-import UserMessages from "../user/usermessages";
 import BookingAddon from "../booking/booking-addon";
 import BookingDetail from "../booking/booking-detail";
 import PaymentTest from "../booking/payment-test";
@@ -332,18 +330,15 @@ export const usermodule = [
     path: routes.userPayment,
     element: <UserPayment />,
   },
-  {
-    path: routes.userReviews,
-    element: <UserReview />,
-  },
-  // `usermessages.tsx` existed since the original chat build but was never
-  // registered here, and `publicRoutes` ends with a `path: "*"` catch-all that
-  // redirects to "/" — so /user/user-messages silently bounced to the homepage and
-  // the client side of the agency chat was unreachable on the web.
-  {
-    path: routes.userMessages,
-    element: <UserMessages />,
-  },
+  // NOTE: /user/user-messages and /user/user-reviews are deliberately NOT registered
+  // here. Both render under Header2 (the header WITHOUT the search nav) + Footer,
+  // with no breadcrumb and no dashboard menu, so neither can use `UserLayout` like
+  // the rest of this table. Their <Route>s live in `router.tsx` — keep each
+  // registered in exactly ONE of the two files: the messages page was unreachable
+  // for weeks because it was in neither, and `publicRoutes`' `path: "*"` catch-all
+  // turned that into a silent
+  // redirect to the homepage rather than a 404. Guard:
+  // `router/__tests__/userRoutes.test.tsx`.
   {
     path: routes.userBookingCancelled,
     element: <UserBookingCancelled />,

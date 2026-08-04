@@ -54,17 +54,107 @@ export function isPaymentComplete(status: string | null | undefined): boolean {
 }
 
 /**
- * Online/on-site split under the platform's partial online-payment percent
- * (GET /api/config/platform → onlinePaymentPercent; 100 = full total online).
- * Mirrors paymentReservationService.createIntentForReservation:
- *   online = percent >= 100 ? total : Math.round(total × percent / 100)
+ * What the platform charges online at booking time, from the public config
+ * (GET /api/config/platform → onlinePaymentMode). Mirrors
+ * PlatformConfig.onlinePaymentConfig.mode — the ONLY dial the backend reads:
+ *   'full'            → the entire reservation.totalPrice
+ *   'commission_only' → just Cardnd's commission (reservation.platformFee),
+ *                       the rest is cash at the agency on pickup
+ *
+ * NOTE the legacy `onlinePaymentConfig.percent` field is dead (kept in the
+ * schema for old documents only) and is NOT exposed by any endpoint — reading
+ * it always yielded undefined, which is what made this checkout silently
+ * assume "100% of the total" whatever the platform was actually configured to
+ * charge. Never reintroduce a percent here.
  */
-export function computeOnlineSplit(totalMad: number, percent: number | null | undefined) {
-  const total = Number(totalMad) || 0;
-  let pct = Number(percent);
-  if (!Number.isFinite(pct) || pct < 1 || pct > 100) pct = 100;
-  const onlineMad = pct >= 100 ? total : Math.round((total * pct) / 100);
-  return { onlineMad, onSiteMad: Math.max(0, total - onlineMad), percent: pct };
+export type OnlinePaymentMode = 'full' | 'commission_only';
+
+/** Anything that isn't the explicit 'commission_only' string means full total. */
+export function normalizeOnlinePaymentMode(raw: unknown): OnlinePaymentMode {
+  return raw === 'commission_only' ? 'commission_only' : 'full';
+}
+
+/** Shape of POST /api/reservations/quote (reservationController.getReservationQuote). */
+export interface ReservationQuote {
+  totalPrice: number;
+  platformFee: number;
+  agencyRevenue: number;
+}
+
+/**
+ * Cardnd's commission for a total the quote endpoint didn't see — it takes no
+ * couponCode, so a discounted checkout has to be re-derived from the quote.
+ *
+ * Mirrors splitReservationCommission (services/pricingService.js): the agency's
+ * cut is `netBaseSum` (+ delivery), which a coupon never touches, so
+ * `agencyRevenue` is invariant and the whole discount comes out of the
+ * commission:
+ *   platformFee = max(0, ceil(finalTotal) − agencyRevenue)
+ * With no coupon this returns quote.platformFee unchanged (the backend already
+ * ceil'd totalPrice, and agencyRevenue = totalPrice − platformFee).
+ *
+ * Returns null when the quote is unusable — callers must then withhold the
+ * amount rather than show a guess.
+ */
+export function previewPlatformFee(
+  finalTotalMad: number,
+  quote: ReservationQuote | null | undefined
+): number | null {
+  const total = Number(finalTotalMad);
+  // `== null` guard before Number(): Number(null) is 0, which would silently
+  // pass as a valid agency cut and hand back the whole total as "commission".
+  const raw = quote?.agencyRevenue;
+  const agencyRevenue = raw == null ? NaN : Number(raw);
+  if (!Number.isFinite(total) || total < 0) return null;
+  if (!Number.isFinite(agencyRevenue)) return null;
+  return Math.max(0, Math.ceil(total) - agencyRevenue);
+}
+
+/**
+ * Online/on-site split for the configured mode. `platformFeeMad` is required
+ * for 'commission_only' (from previewPlatformFee before the reservation exists,
+ * or reservation.platformFee after): without it we cannot know the charge, so
+ * we fall back to the full total — the safe direction, since the backend then
+ * charges less than what was displayed, never more.
+ *
+ * Mirrors paymentReservationService.createIntentForReservation:
+ *   online = mode === 'commission_only' ? round(platformFee) : totalPrice
+ */
+export function computeOnlineSplit(
+  totalMad: number,
+  mode: OnlinePaymentMode | null | undefined,
+  platformFeeMad?: number | null
+) {
+  const total = Math.max(0, Number(totalMad) || 0);
+  // `== null` first, deliberately: Number(null) is 0, not NaN, so a
+  // not-yet-known fee would otherwise read as "charge nothing online".
+  const fee = platformFeeMad == null ? NaN : Number(platformFeeMad);
+  if (mode !== 'commission_only' || !Number.isFinite(fee)) {
+    return { onlineMad: total, onSiteMad: 0, mode: 'full' as OnlinePaymentMode };
+  }
+  const onlineMad = Math.max(0, Math.min(total, Math.round(fee)));
+  return {
+    onlineMad,
+    onSiteMad: Math.max(0, total - onlineMad),
+    mode: 'commission_only' as OnlinePaymentMode,
+  };
+}
+
+/**
+ * Authoritative on-site cash remainder for a reservation the backend has just
+ * created: `payment.chargedPortionMad` is the MAD-equivalent of what the
+ * PaymentIntent actually charges (set on both the MAD and the FX paths), so
+ * this needs no client-side money rule at all. Falls back to 0 (fully online)
+ * when the field is absent — the pre-2026-07 shape.
+ */
+export function onSiteRemainderMad(reservation: any): number {
+  const total = Number(reservation?.totalPrice);
+  // `== null` guard before Number(): Number(null) is 0, which would report the
+  // ENTIRE total as still owed in cash.
+  const rawCharged = reservation?.payment?.chargedPortionMad;
+  const charged = rawCharged == null ? NaN : Number(rawCharged);
+  if (!Number.isFinite(total) || !Number.isFinite(charged)) return 0;
+  return Math.max(0, Math.round(total - charged));
 }
 
 /**

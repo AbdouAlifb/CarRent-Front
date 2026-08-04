@@ -1,0 +1,250 @@
+/* userreview.css — the client's "Mes avis" page (/user/user-reviews).
+ *
+ * The designer's file is a design-system prototype: it renders through `--color-*`
+ * tokens, `.blueprint` / `.tag` / `.btn` primitives and `<sc-for>` loops that none of
+ * this app has. The visual result is reproduced here with concrete values taken from
+ * the `:root` block at the top of that file (accent #12703f and its tints), under an
+ * `rv-` namespace so nothing can leak into the dashboard menu, the header or the
+ * shared Bootstrap classes this page sits between.
+ */
+
+.rv-page {
+  --rv-accent: #12703f;
+  --rv-accent-100: #e7f3ec;
+  --rv-accent-700: #0c4a2a;
+  --rv-text: #16241d;
+  --rv-muted: #6d7a72;
+  --rv-divider: #e3e8e5;
+  --rv-star: #f0b429;
+
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--rv-text);
+  background: #fff;
+}
+.rv-page *,
+.rv-page *::before,
+.rv-page *::after { box-sizing: border-box; }
+
+.rv-inner { max-width: 1180px; margin: 0 auto; }
+
+/* --------------------------------- Hero -------------------------------- */
+.rv-hero { border-bottom: 1px solid var(--rv-divider); padding: 52px 40px 56px; }
+.rv-hero-grid { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; }
+
+.rv-avatar-wrap { position: relative; width: 96px; height: 96px; flex: none; }
+.rv-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--rv-divider);
+  object-fit: cover;
+  background: var(--rv-accent-100);
+  display: block;
+}
+/* Initial-letter stand-in when the client has no profile picture. */
+.rv-avatar-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--rv-accent-700);
+}
+/* The mock hung an "Identité vérifiée" check badge off this avatar. There is no
+   verification field on the client model — nothing is actually verified — so the
+   badge is not rendered. Same call profile.tsx already made about its "Profil
+   vérifié" banner. */
+
+.rv-kicker {
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--rv-accent-700);
+  margin-bottom: 6px;
+}
+.rv-title { font-size: 44px; margin: 0 0 6px; line-height: 1.05; color: var(--rv-text); font-weight: 700; }
+.rv-subtitle { margin: 0; color: var(--rv-muted); font-size: 15px; }
+
+/* ------------------------------- Summary -------------------------------- */
+.rv-summary-section { padding: 40px 40px 8px; }
+.rv-summary {
+  padding: 28px;
+  border: 1px solid var(--rv-divider);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: auto 1px 1.4fr;
+  gap: 34px;
+  align-items: center;
+}
+.rv-overall { text-align: center; padding: 0 10px; }
+.rv-overall-score { font-weight: 600; font-size: 66px; line-height: 1; color: var(--rv-text); }
+.rv-overall-stars { display: flex; gap: 2px; justify-content: center; margin: 10px 0 6px; }
+.rv-overall-label { font-size: 13px; color: var(--rv-muted); }
+.rv-summary-divider { width: 1px; height: 100%; background: var(--rv-divider); }
+
+.rv-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 40px; }
+.rv-bar-row { display: flex; align-items: center; gap: 14px; }
+.rv-bar-label { font-size: 14px; width: 132px; flex: none; }
+.rv-bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--rv-accent-100);
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 0;
+}
+.rv-bar-fill { display: block; height: 100%; background: var(--rv-accent); border-radius: 999px; }
+.rv-bar-score { font-size: 14px; width: 34px; text-align: right; font-weight: 600; }
+
+/* ------------------------------- Filters -------------------------------- */
+.rv-filter-section { padding: 28px 40px 4px; }
+.rv-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.rv-list-title { font-size: 24px; margin: 0; font-weight: 700; }
+.rv-list-count { font-size: 16px; font-weight: 400; color: var(--rv-muted); }
+.rv-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.rv-chip {
+  cursor: pointer;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  border-radius: 999px;
+  border: 1px solid var(--rv-divider);
+  background: transparent;
+  color: var(--rv-text);
+  transition: all .15s ease;
+}
+.rv-chip:hover { border-color: var(--rv-accent); color: var(--rv-accent); }
+.rv-chip[data-active="true"] { background: var(--rv-accent); border-color: var(--rv-accent); color: #fff; }
+
+/* -------------------------------- Cards --------------------------------- */
+.rv-list-section { padding: 20px 40px 60px; }
+.rv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.rv-card {
+  padding: 22px;
+  border: 1px solid var(--rv-divider);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #fff;
+}
+.rv-card-head { display: flex; align-items: center; gap: 12px; }
+.rv-card-img {
+  width: 60px;
+  height: 46px;
+  flex: none;
+  border: 1px solid var(--rv-divider);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--rv-accent-100);
+  display: grid;
+  place-items: center;
+}
+.rv-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rv-card-id { min-width: 0; flex: 1; }
+.rv-card-vehicle {
+  font-weight: 600;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rv-card-vehicle a { color: inherit; text-decoration: none; }
+.rv-card-vehicle a:hover { color: var(--rv-accent); }
+.rv-card-agency {
+  font-size: 12px;
+  color: var(--rv-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rv-card-stars { display: flex; gap: 2px; flex: none; }
+.rv-card-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #384740;
+  overflow-wrap: anywhere;
+}
+.rv-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--rv-divider);
+}
+.rv-card-date { font-size: 12px; color: var(--rv-muted); }
+.rv-card-icon { color: var(--rv-accent); display: inline-flex; }
+
+/* Delete — carried over from the old table, which is the only place a client could
+   remove a review. Kept discreet: destructive, and never the point of the card. */
+.rv-delete {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--rv-divider);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rv-muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.rv-delete:hover:not(:disabled) { border-color: #dc2626; color: #dc2626; }
+.rv-delete:disabled { opacity: .5; cursor: default; }
+
+/* -------------------------- States & load more --------------------------- */
+.rv-more-wrap { display: flex; justify-content: center; margin-top: 32px; }
+.rv-more {
+  font-size: 14px;
+  font-family: inherit;
+  padding: 11px 24px;
+  border-radius: 9px;
+  border: 1px solid var(--rv-divider);
+  background: #fff;
+  color: var(--rv-text);
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.rv-more:hover { border-color: var(--rv-accent); color: var(--rv-accent); }
+
+.rv-empty {
+  grid-column: 1 / -1;
+  padding: 48px 24px;
+  text-align: center;
+  border: 1px dashed var(--rv-divider);
+  border-radius: 12px;
+  color: var(--rv-muted);
+  font-size: 14px;
+}
+.rv-empty-title { font-size: 16px; font-weight: 600; color: var(--rv-text); margin: 0 0 6px; }
+.rv-state { padding: 60px 40px; text-align: center; color: var(--rv-muted); font-size: 14px; }
+.rv-state[data-error="true"] { color: #dc2626; }
+
+/* ------------------------------ Responsive ------------------------------- */
+@media (max-width: 1024px) {
+  .rv-grid { grid-template-columns: 1fr; }
+  .rv-breakdown { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .rv-hero { padding: 32px 20px 36px; }
+  .rv-hero-grid { grid-template-columns: 1fr; gap: 18px; }
+  .rv-title { font-size: 30px; }
+  .rv-summary-section { padding: 24px 20px 4px; }
+  /* The vertical rule and the two-up split cannot survive one column. */
+  .rv-summary { grid-template-columns: 1fr; gap: 22px; padding: 22px; }
+  .rv-summary-divider { width: 100%; height: 1px; }
+  .rv-filter-section { padding: 20px 20px 4px; }
+  .rv-list-section { padding: 16px 20px 44px; }
+  .rv-bar-label { width: 116px; font-size: 13px; }
+}

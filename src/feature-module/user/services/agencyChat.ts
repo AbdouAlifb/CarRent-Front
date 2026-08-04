@@ -43,9 +43,24 @@ export function canClientWrite(
   return !isAgencyThreadClosed(conv, now);
 }
 
-/** The agency's display name — never a person (D2). */
+/**
+ * The agency's display name — never a person (D2).
+ *
+ * ⚠️ The field is **`agencyName`**. The Agency model has no `name` field at all, so
+ * reading `name` (and the backend `select('name')` that fed it) resolved to
+ * `undefined` on every thread and the whole inbox fell through to the literal string
+ * "Agence". `name` is still read as a fallback in case a caller pre-normalises.
+ */
 export function agencyName(conv: Conversation | null | undefined): string {
-  return conv?.agency?.name || conv?.reservation?.car?.agencyId?.name || 'Agence';
+  const party: any = conv?.agency;
+  const viaCar: any = conv?.reservation?.car?.agencyId;
+  return (
+    party?.agencyName ||
+    party?.name ||
+    viaCar?.agencyName ||
+    viaCar?.name ||
+    'Agence'
+  );
 }
 
 /**

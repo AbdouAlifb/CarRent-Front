@@ -1,9 +1,19 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../core/context/AuthContext";
 import Header2 from "../common/header2";
 import Footer from "../common/footer";
 import axiosInstance from "../../core/services/axiosInstance";
+import { getStoredToken } from "../../core/utils/jwt";
+import { applyClientRatings, indexRatingsByCarId } from "./clientRatings";
+import {
+  RESERVATIONS_PER_PAGE,
+  clampPage,
+  pageCount,
+  pageSlice,
+  pageWindow,
+} from "./pagination";
+import { all_routes } from "../router/all_routes";
 import "../../style/scss/pages/reservations-history.scss";
 import { useLanguage } from "../../core/context/LanguageContext";
 import RatingModal from "../common/RatingModal";
@@ -151,21 +161,49 @@ const ReservationsHistory: React.FC = () => {
     }
   }, [isAuthenticated, client]);
 
+/**
+ * Fill in `hasRating` / `userRating` for car bookings, in ONE request.
+ *
+ * This used to be an N+1: one `GET /api/cars/:carId/ratings` per reservation. That
+ * endpoint is not "ratings for this car" — it resolves the car's agency, loads every
+ * car that agency owns, then every rating on all of them. Ten bookings meant ten of
+ * those, which is what made this page slow.
+ *
+ * `GET /api/ratings/client` returns only this client's own ratings, so one call
+ * answers the question for every booking at once.
+ *
+ * ⚠️ Behaviour change: the old code matched purely on clientId against an
+ * agency-wide list, so rating ANY car of an agency marked EVERY car of that agency
+ * as rated. Matching on carId here is correct, and bookings wrongly shown as rated
+ * will now correctly offer the review prompt again.
+ */
+const hydrateVehicleRatings = async (): Promise<void> => {
+  try {
+    const { data } = await axiosInstance.get(`/api/ratings/client`);
+    const byCarId = indexRatingsByCarId(data);
+    if (byCarId.size === 0) return;
+
+    setReservations((current) => applyClientRatings(current, byCarId) as Reservation[]);
+  } catch {
+    // Non-fatal: the bookings are already on screen. A failed rating lookup just
+    // leaves the review buttons in their default (unrated) state.
+  }
+};
+
 const fetchReservations = async (): Promise<void> => {
   try {
     setLoading(true);
     setError(null);
 
-    // Support both email/password login (clientId) and Google login (_id / id)
-    const clientIdentifier =
-      (client as any)?.clientId ||
-      (client as any)?._id ||
-      (client as any)?.id;
-
     // Ensure token is included else go to login page
-    const token = localStorage.getItem("jwt_token");
+    // `/login` is not a route — `all_routes.login` is `/authentication/login`, and the
+    // `path: "*"` catch-all silently swallowed the old value into a homepage redirect.
+    const token = getStoredToken();
     if (!token) {
-      navigate("/login", { replace: true });
+      navigate(all_routes.login, {
+        replace: true,
+        state: { from: window.location.pathname },
+      });
       return;
     }
 
@@ -180,53 +218,35 @@ const fetchReservations = async (): Promise<void> => {
 
     if (response.data.success) {
       const reservationsData = response.data.data || [];
-      
+
       if (!Array.isArray(reservationsData)) {
         setReservations([]);
         return;
       }
 
-      // Check each reservation for existing ratings
-      const reservationsWithRatings = await Promise.all(
-        reservationsData.map(async (reservation) => {
-          // Activity reservations carry their rating inline — no extra API call needed
-          if (reservation.supplyType === 'activity') {
-            return {
-              ...reservation,
-              hasRating: !!(reservation as any).activityRating?.createdAt,
-              userRating: null,
-            };
-          }
-
-          if (!reservation.car?._id) {
-            return { ...reservation, hasRating: false, userRating: null };
-          }
-
-          try {
-            const ratingsResponse = await axiosInstance.get(
-              `/api/cars/${reservation.car._id}/ratings`
-            );
-            const ratings = ratingsResponse.data || [];
-            const userRating = Array.isArray(ratings)
-              ? ratings.find(
-                  (rating: any) =>
-                    rating.clientId === clientIdentifier ||
-                    rating.clientId?._id === clientIdentifier
-                )
-              : null;
-            return { ...reservation, hasRating: !!userRating, userRating: userRating || null };
-          } catch {
-            return { ...reservation, hasRating: false, userRating: null };
-          }
-        })
-      );
-
       // Sort by createdAt (newest first) — works for both vehicles and activities
-      const sortedReservations = reservationsWithRatings.sort(
+      const sortedReservations = [...reservationsData].sort(
         (a, b) =>
           new Date((b as any).createdAt).getTime() - new Date((a as any).createdAt).getTime()
       );
-      setReservations(sortedReservations);
+
+      // Activity ratings travel inline with the reservation, so they resolve now.
+      // Vehicle ratings need a second call — paint the list first rather than making
+      // the whole page wait on it (see hydrateVehicleRatings).
+      const withActivityRatings: Reservation[] = sortedReservations.map((reservation) =>
+        reservation.supplyType === 'activity'
+          ? {
+              ...reservation,
+              hasRating: !!(reservation as any).activityRating?.createdAt,
+              userRating: undefined,
+            }
+          : reservation
+      );
+
+      setReservations(withActivityRatings);
+      setLoading(false);
+
+      await hydrateVehicleRatings();
     } else {
       throw new Error(
         response.data.message || "Failed to fetch reservations"
@@ -234,7 +254,13 @@ const fetchReservations = async (): Promise<void> => {
     }
   } catch (err: any) {
     if (err.response?.status === 401) {
-      navigate("/login", { replace: true });
+      // Usually unreachable: the axiosInstance 401 interceptor already wipes the
+      // session and hard-redirects. Kept as a correct fallback rather than a
+      // silent bounce to the homepage via the `*` catch-all.
+      navigate(all_routes.login, {
+        replace: true,
+        state: { from: window.location.pathname },
+      });
       return;
     }
     
@@ -320,6 +346,25 @@ const fetchReservations = async (): Promise<void> => {
     }
   };
 
+  // ── Paging ──────────────────────────────────────────────────────────────────
+  const [page, setPage] = useState(1);
+  const totalPages = pageCount(reservations.length);
+  const pagedReservations = pageSlice(reservations, page);
+  const listTopRef = useRef<HTMLDivElement | null>(null);
+
+  // Cancelling a booking (or any refetch) can shrink the list under the current
+  // page — land on the new last page instead of an empty one.
+  useEffect(() => {
+    setPage((current) => clampPage(current, reservations.length));
+  }, [reservations.length]);
+
+  const goToPage = (next: number) => {
+    setPage(clampPage(next, reservations.length));
+    // Without this the user changes page and stays looking at the bottom of the
+    // list, which reads as "nothing happened".
+    listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const [showActivityRatingModal, setShowActivityRatingModal] = useState(false);
 
   const handleRatingSubmitted = () => {
@@ -402,6 +447,9 @@ const fetchReservations = async (): Promise<void> => {
           </p>
         </div>
 
+        {/* Anchor for the scroll-to-top on page change. */}
+        <div ref={listTopRef} />
+
         {loading ? (
           <div className="loading-state">
             {translations.reservationsHistory.loading}
@@ -437,7 +485,7 @@ const fetchReservations = async (): Promise<void> => {
           </div>
         ) : (
           <div className="reservations-grid">
-            {reservations.map((reservation) => {
+            {pagedReservations.map((reservation) => {
               const isCompleted = isReservationCompleted(reservation);
 
               // ── Activity reservation card ──
@@ -645,6 +693,65 @@ const fetchReservations = async (): Promise<void> => {
               );
             })}
           </div>
+        )}
+
+        {!loading && !error && totalPages > 1 && (
+          <nav
+            className="reservations-pagination"
+            aria-label={translations.reservationsHistory.pagination.label}
+          >
+            <p className="pagination-summary">
+              {translations.reservationsHistory.pagination.summary
+                .replace("{from}", String((page - 1) * RESERVATIONS_PER_PAGE + 1))
+                .replace(
+                  "{to}",
+                  String(Math.min(page * RESERVATIONS_PER_PAGE, reservations.length))
+                )
+                .replace("{total}", String(reservations.length))}
+            </p>
+
+            <div className="pagination-controls">
+              <button
+                type="button"
+                className="pagination-btn pagination-btn--nav"
+                onClick={() => goToPage(page - 1)}
+                disabled={page === 1}
+              >
+                {translations.reservationsHistory.pagination.previous}
+              </button>
+
+              {pageWindow(page, totalPages).map((token, index) =>
+                token === null ? (
+                  <span
+                    key={`gap-${index}`}
+                    className="pagination-ellipsis"
+                    aria-hidden="true"
+                  >
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={token}
+                    type="button"
+                    className={`pagination-btn${token === page ? " is-active" : ""}`}
+                    onClick={() => goToPage(token)}
+                    aria-current={token === page ? "page" : undefined}
+                  >
+                    {token}
+                  </button>
+                )
+              )}
+
+              <button
+                type="button"
+                className="pagination-btn pagination-btn--nav"
+                onClick={() => goToPage(page + 1)}
+                disabled={page === totalPages}
+              >
+                {translations.reservationsHistory.pagination.next}
+              </button>
+            </div>
+          </nav>
         )}
       </div>
       <Footer />

@@ -18,8 +18,10 @@ import "./payment-modal.css";
 /**
  * PaymentModal — Airbnb-style online-payment popup.
  *
- * Vehicles: the client pays the platform's online share (onlinePaymentPercent%
- * of the total — 100% by default) by card now. The intent uses MANUAL capture:
+ * Vehicles: the client pays the platform's online share by card now — the whole
+ * total under `onlinePaymentMode: 'full'` (the default), or just Cardnd's
+ * commission under 'commission_only', with the balance in cash at the agency
+ * (`amountOnSite`). The intent uses MANUAL capture:
  * confirming the card only places a HOLD (`requires_capture`); the money moves
  * when an agency accepts the reservation, and the hold is released if it is
  * declined. Activities: full total, captured immediately (`succeeded`).
@@ -143,7 +145,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   policyText,
 }) => {
   // Fully-online flow: nothing left to pay on site (activities always; vehicles
-  // when onlinePaymentPercent = 100). The on-site row is hidden.
+  // under onlinePaymentMode 'full'). The on-site row is hidden.
   const fullyOnline = amountOnSite == null || amountOnSite <= 0;
   const [stripePromise, setStripePromise] =
     useState<Promise<Stripe | null> | null>(null);

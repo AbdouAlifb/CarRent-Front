@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ImageWithBasePath from "../../core/data/img/ImageWithBasePath";
 import { CornerDownLeft } from "react-feather";
@@ -12,6 +12,11 @@ import "react-toastify/dist/ReactToastify.css";
 import { GoogleLogin } from "@react-oauth/google";
 // import { useGoogleLogin } from '@react-oauth/google';
 import { useLanguage } from "../../core/context/LanguageContext";
+import {
+  REDIRECT_PARAM,
+  SESSION_EXPIRED_FLAG,
+  SESSION_EXPIRED_VALUE,
+} from "../../core/services/sessionExpiry";
 
 const routes = all_routes;
 const Login = () => {
@@ -23,12 +28,29 @@ const Login = () => {
   const location = useLocation();
   const { translations } = useLanguage();
   const [showEmailForm, setShowEmailForm] = useState(false);
+
+  // Where to return after login. `state.from` covers in-app navigation; the `redirect`
+  // query param covers the session-expiry bounce, which is a hard `window.location`
+  // navigation and so cannot carry React Router state.
+  const resolveRedirect = () =>
+    location.state?.from ||
+    new URLSearchParams(location.search).get(REDIRECT_PARAM) ||
+    "/index";
+
+  // Explain the bounce instead of dropping the user on a bare login form.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get(SESSION_EXPIRED_FLAG) === SESSION_EXPIRED_VALUE) {
+      toast.info("Votre session a expiré. Veuillez vous reconnecter.");
+    }
+  }, [location.search]);
+
   const handleLogin = async (event: React.FormEvent) => {
     event.preventDefault();
     try {
       await login(email, password);
       toast.success("Logged in successfully!");
-      const redirectTo = location.state?.from || "/index";
+      const redirectTo = resolveRedirect();
 
       navigate(redirectTo);
       // Optionally, reset form fields
@@ -39,9 +61,7 @@ const Login = () => {
       toast.error(`Login failed: ${error.message || "Server error"}`);
     }
   };
-  const redirectTo = location.state?.from || "/index";
-
-  console.log("routdirect", redirectTo);
+  const redirectTo = resolveRedirect();
 
   return (
     <div className="main-wrapper login-body">

@@ -21,11 +21,13 @@ import HeaderActivities from "../common/HeaderActivities";
 import BookingDetail from "../booking/booking-detail";
 import BookingSuccess from "../booking/booking-success";
 import ChatBubble from "../user/ChatBubble";
+import UserMessages from "../user/usermessages";
+import UserReview from "../user/userreview";
 import { ChatInboxProvider } from "../user/contexts/ChatInboxContext";
 import TermsCondition from "../pages/termscondition/termscondition";
 import ActivityMiniFooter from "../activities/ActivityMiniFooter";
 import { ACTIVITIES_ENABLED } from "../../core/featureFlags";
-// import { all_routes } from "./all_routes";
+import { all_routes } from "./all_routes";
 // import { agencyroutes } from "./agencyroutes";  
 const AllRoutes = () => {
   // const routes =all_routes
@@ -103,6 +105,13 @@ const AllRoutes = () => {
         <Route element={<Header2PageLayout />}>
           <Route path="/pages/terms-condition" element={<TermsCondition />} />
           <Route path="/user/user-wishlist" element={<UserWishList />} />
+          {/* Messages and Avis sit here rather than in `usermodule` on purpose: both
+              designs are Header2 (no search nav) + the page + Footer, with no
+              breadcrumb and no dashboard menu, which `UserLayout` would both add.
+              Each must stay registered in exactly one route table — see the note
+              left in their place in router.link.tsx. */}
+          <Route path={all_routes.userMessages} element={<UserMessages />} />
+          <Route path={all_routes.userReviews} element={<UserReview />} />
         </Route>
         {/* Activities vertical — registered only when the flag is ON.
             When OFF, the catch-all below sends every /activities/* URL home. */}

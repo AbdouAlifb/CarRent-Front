@@ -1,249 +1,1128 @@
-.profile-container {
-  max-width: 400px;
-  margin: 20px auto;
-  padding: 0 20px;
+/* =============================================================================
+   Page profil client — /user/user-profile/profile
+   -----------------------------------------------------------------------------
+   Tout est scopé sous `.cd-profile` : la page est rendue dans le layout storefront
+   (Header2 + Footer) qui charge Bootstrap et Ant Design, et une règle nue
+   déborderait sur eux.
 
-.profile-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 50px 0px 30px 0px;
+   Écrit mobile-first : la majorité des visiteurs sont sur téléphone, donc la mise
+   en page de base EST celle du mobile et les media queries n'ajoutent que les
+   colonnes des écrans larges.
 
-    .page-title {
-      font-size: 32px;
-      font-weight: 500;
-      margin: 0;
-      color: #222222;
+   La palette reprend le vert historique du storefront (#065A2B, déjà utilisé par
+   le footer, les cartes véhicule et les modales) plutôt que le #12703f de la
+   maquette, pour que la page reste dans l'identité du site.
+   ============================================================================= */
+
+.cd-profile {
+  --cd-accent: #065a2b;
+  --cd-accent-600: #0a4d27;
+  --cd-accent-700: #073c1f;
+  --cd-accent-050: #f1f8f3;
+  --cd-accent-100: #e3f0e8;
+
+  --cd-text: #16181d;
+  --cd-muted: #6b7280;
+  --cd-bg: #f7f8f7;
+  --cd-surface: #ffffff;
+  --cd-border: #e5e7eb;
+  --cd-divider: #eef0ef;
+
+  --cd-radius: 14px;
+  --cd-radius-sm: 10px;
+  --cd-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --cd-shadow-md: 0 10px 28px rgba(16, 24, 40, 0.1);
+
+  --cd-gutter: 16px;
+  --cd-max: 1180px;
+
+  /* Inter — la police de tout le storefront. Elle est chargée et appliquée à <body>
+     par `base/typography.scss` ($__body__font__family) ; on la redéclare ici parce que
+     cette feuille est importée directement par le composant, hors de `main.scss`, donc
+     la variable SCSS n'y est pas visible. Si la police du site change, changer les deux. */
+  font-family: "Inter", sans-serif;
+  background: var(--cd-bg);
+  color: var(--cd-text);
+  min-height: 100vh;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* Les contrôles de formulaire n'héritent PAS de la police d'un ancêtre : sans cette
+     règle, <button> et <select> tombent sur la police système du navigateur. Un bouton
+     et un lien stylés à l'identique s'affichaient donc dans deux polices différentes
+     (« Modifier le profil » à côté de « Tableau de bord »). */
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  /* --- primitives ---------------------------------------------------------- */
+
+  &__shell {
+    max-width: var(--cd-max);
+    margin: 0 auto;
+    padding-left: var(--cd-gutter);
+    padding-right: var(--cd-gutter);
+    width: 100%;
+  }
+
+  .cd-card {
+    background: var(--cd-surface);
+    border: 1px solid var(--cd-border);
+    border-radius: var(--cd-radius);
+    box-shadow: var(--cd-shadow);
+  }
+
+  .cd-section {
+    margin-top: 32px;
+
+    &__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
-    .edit-button {
-      background: #f7f7f7;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #222222;
-      cursor: pointer;
-      transition: all 0.2s ease;
+    &__title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    /* Purement décoratif : sur un téléphone il vole la moitié de la ligne et force
+       le titre à passer sur deux lignes. */
+    &__hint {
+      display: none;
+      color: var(--cd-muted);
+      font-size: 13px;
+
+      @media (min-width: 768px) {
+        display: block;
+      }
+    }
+  }
+
+  .cd-link {
+    color: var(--cd-accent);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--cd-accent-600);
+      text-decoration: underline;
+    }
+  }
+
+  .cd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: var(--cd-radius-sm);
+    border: 1px solid var(--cd-border);
+    background: var(--cd-surface);
+    color: var(--cd-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+    &:hover {
+      background: #f3f4f6;
+      color: var(--cd-text);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cd-accent);
+      outline-offset: 2px;
+    }
+
+    svg {
+      flex: none;
+    }
+
+    &--primary {
+      background: var(--cd-accent);
+      border-color: var(--cd-accent);
+      color: #fff;
 
       &:hover {
-        background: #ebebeb;
+        background: var(--cd-accent-600);
+        border-color: var(--cd-accent-600);
+        color: #fff;
       }
+    }
 
-      &:active {
-        transform: scale(0.98);
-      }
+    &--block {
+      width: 100%;
+    }
+
+    &[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
   }
 
-  .profile-card {
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.12);
-    overflow: hidden;
-    padding: 10px;
+  .cd-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
 
-    .profile-content {
-      .profile-main {
-        .profile-layout {
-          display: flex;
-          flex-direction: row;
-          justify-content: space-between;
-          align-items: center;
-          gap: 30px;
+    &--accent {
+      background: var(--cd-accent-100);
+      color: var(--cd-accent-700);
+    }
 
-          .left-section {            
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            flex: 1;
+    &--neutral {
+      background: #f1f2f4;
+      color: #4b5563;
+    }
 
-            .avatar {
-              position: relative;
-              width: 90px;
-              height: 90px;
-              background: #222222;
-              border-radius: 50%;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              flex-shrink: 0;
+    &--muted {
+      background: transparent;
+      border: 1px dashed var(--cd-border);
+      color: var(--cd-muted);
+      font-weight: 500;
+    }
+  }
 
-              .avatar-letter {
-                color: white;
-                font-size: 42px;
-                font-weight: 600;
-              }
+  /* --- héros --------------------------------------------------------------- */
 
-              .verification-badge {
-                position: absolute;
-                bottom: -2px;
-                right: -2px;
-                width: 26px;
-                height: 26px;
-                background: #065a2b;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border: 2px solid white;
-              }
-            }
+  &__hero {
+    background: var(--cd-surface);
+    border-bottom: 1px solid var(--cd-border);
+    padding: 28px 0 30px;
+  }
 
-            .user-info {
-              text-align: center;
-              
-              .user-name {
-                font-size: 32px;
-                font-weight: 600;
-                color: #222222;
-                margin: 0 0 4px 0;
-              }
+  .cd-hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "avatar identity"
+      "stats  stats";
+    gap: 18px 16px;
+    align-items: start;
 
-              .user-location {
-                font-size: 16px;
-                color: #717171;
-                margin: 0;
-              }
-            }
-          }
+    &__avatar {
+      grid-area: avatar;
+      position: relative;
+      width: 84px;
+      height: 84px;
+      flex: none;
+    }
 
-          .right-section {
-            flex: 0.5;
-            
-            .stats-grid {
-              display: flex;
-              flex-direction: column;
-              gap: 0;
-              align-items: stretch;
+    &__img,
+    &__fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      display: block;
+      object-fit: cover;
+    }
 
-              .stat-item {
-                display: flex;
-                flex-direction: column;
-                align-items: flex-start;
-                text-align: left;
-                padding: 10px 0;
+    &__fallback {
+      display: grid;
+      place-items: center;
+      background: var(--cd-accent);
+      color: #fff;
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1;
+    }
 
-                .stat-number {
-                  font-size: 22px;
-                  font-weight: 600;
-                  color: #222222;
-                  display: block;
-                }
+    &__identity {
+      grid-area: identity;
+      min-width: 0;
+    }
 
-                .stat-label {
-                  font-size: 10px;
-                  color: #222222;
-                  letter-spacing: 0.5px;
-                  font-weight: 500;
-                }
+    &__kicker {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cd-accent);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
 
-              }
-            }
+    &__name {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
 
-            .stat-divider {
-                width: 100%;
-                height: 1px;
-                background-color: #ebebeb;
-                margin: 0;
-              }
-          }
+    &__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      color: var(--cd-muted);
+      font-size: 14px;
+    }
+
+    &__metaItem {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+
+      strong {
+        color: var(--cd-text);
+      }
+    }
+
+    &__sep {
+      width: 1px;
+      height: 13px;
+      background: var(--cd-border);
+      /* Les séparateurs n'ont de sens qu'en ligne continue : dès que la méta passe
+         sur deux lignes ils flottent en début de ligne. Masqués sur petit écran. */
+      display: none;
+    }
+
+    &__bio {
+      margin: 14px 0 0;
+      color: #4b5563;
+      font-size: 14px;
+      line-height: 1.65;
+      max-width: 560px;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+
+    &__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    &__stats {
+      grid-area: stats;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
+      overflow: hidden;
+    }
+
+    &__stat {
+      text-align: center;
+      padding: 14px 6px;
+
+      & + & {
+        border-left: 1px solid var(--cd-border);
+      }
+    }
+
+    &__statNum {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    &__statLbl {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cd-muted);
+      margin-top: 6px;
+    }
+  }
+
+  /* --- accès rapide -------------------------------------------------------- */
+
+  .cd-quick {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    &__item {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 116px;
+      padding: 16px;
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
+      background: var(--cd-surface);
+      color: var(--cd-text);
+      text-decoration: none;
+      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+
+      &:hover {
+        color: var(--cd-text);
+        border-color: var(--cd-accent);
+        transform: translateY(-3px);
+        box-shadow: var(--cd-shadow-md);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--cd-accent);
+        outline-offset: 2px;
+      }
+
+      &--accent {
+        background: var(--cd-accent);
+        border-color: var(--cd-accent);
+        color: #fff;
+
+        &:hover {
+          background: var(--cd-accent-600);
+          border-color: var(--cd-accent-600);
+          color: #fff;
+        }
+
+        .cd-quick__icon {
+          color: #fff;
+        }
+
+        .cd-quick__sub {
+          color: rgba(255, 255, 255, 0.82);
         }
       }
     }
+
+    &__icon {
+      color: var(--cd-accent);
+      line-height: 0;
+    }
+
+    /* Le contenu de la tuile est fait de <span> (un <a> ne peut pas contenir de
+       <div>) : sans passage en bloc, le libellé et son sous-titre se retrouvent
+       collés sur la même ligne. */
+    &__body {
+      margin-top: auto;
+      display: block;
+    }
+
+    &__label {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    &__sub {
+      display: block;
+      font-size: 12px;
+      color: var(--cd-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
   }
 
-  .profile-details {
-    padding: 24px;
-    // border-top: 1px solid #ebebeb;
-    margin-top: 0;
+  /* --- complétion du profil ------------------------------------------------ */
 
-    .detail-item {
+  .cd-completion {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    &__head {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 11px;
+    }
 
-      &:last-child {
-        margin-bottom: 0;
-      }
+    &__badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--cd-accent-100);
+      color: var(--cd-accent-700);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
 
-      .detail-icon {
-        width: 20px;
-        height: 20px;
-        color: #717171;
-        flex-shrink: 0;
-      }
+    &__title {
+      font-size: 15px;
+      font-weight: 700;
+    }
 
-      .detail-text {
-        font-size: 16px;
-        color: #222222;
+    &__sub {
+      font-size: 12px;
+      color: var(--cd-muted);
+    }
 
-        &.become-partner {
-          text-decoration: underline;
-          color: #222222;
+    &__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Un item non rempli est actionnable (il ouvre la modale) : c'est un vrai
+       <button>, remis à plat visuellement. */
+    &__chip {
+      font: inherit;
+      cursor: default;
+
+      &--todo {
+        cursor: pointer;
+
+        &:hover {
+          border-color: var(--cd-accent);
+          color: var(--cd-accent-700);
         }
       }
+    }
+  }
+
+  /* --- grille principale --------------------------------------------------- */
+
+  .cd-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding-bottom: 56px;
+  }
+
+  .cd-col,
+  .cd-aside {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* --- à propos ------------------------------------------------------------ */
+
+  .cd-about {
+    padding: 18px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #374151;
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+
+    &--empty {
+      color: var(--cd-muted);
+    }
+  }
+
+  /* --- mes voyages --------------------------------------------------------- */
+
+  .cd-trips {
+    padding: 4px 16px;
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cd-muted);
+      font-weight: 700;
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--cd-divider);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 8px;
+      font-size: 14px;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--cd-divider);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    &__status {
+      text-align: right;
+    }
+
+    &__vehicle {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    &__thumb {
+      width: 52px;
+      height: 39px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #f1f2f4;
+      flex: none;
+    }
+
+    &__name {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    &__sub {
+      font-size: 12px;
+      color: var(--cd-muted);
+    }
+  }
+
+  /* --- favoris ------------------------------------------------------------- */
+
+  .cd-favs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+
+    &__card {
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--cd-text);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+
+      &:hover {
+        color: var(--cd-text);
+        transform: translateY(-3px);
+        box-shadow: var(--cd-shadow-md);
+      }
+    }
+
+    &__media {
+      height: 118px;
+      background: #f1f2f4;
+      position: relative;
+    }
+
+    &__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    &__heart {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      display: grid;
+      place-items: center;
+      color: var(--cd-accent);
+      box-shadow: var(--cd-shadow);
+    }
+
+    &__body {
+      padding: 11px 13px 13px;
+    }
+
+    &__name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    &__city {
+      font-size: 12px;
+      color: var(--cd-muted);
+      margin: 2px 0 7px;
+    }
+
+    &__price strong {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    &__price span {
+      font-size: 12px;
+      color: var(--cd-muted);
+    }
+  }
+
+  /* --- état vide générique ------------------------------------------------- */
+
+  .cd-empty {
+    padding: 26px 18px;
+    text-align: center;
+    color: var(--cd-muted);
+    font-size: 14px;
+
+    &__title {
+      color: var(--cd-text);
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .cd-btn {
+      margin-top: 12px;
+    }
+  }
+
+  /* --- squelettes de chargement -------------------------------------------- */
+
+  .cd-skel {
+    background: linear-gradient(90deg, #eef0f2 25%, #f6f7f8 37%, #eef0f2 63%);
+    background-size: 400% 100%;
+    animation: cdSkeleton 1.4s ease infinite;
+    border-radius: 8px;
+    height: 14px;
+
+    &--row {
+      height: 56px;
+      margin: 10px 0;
+      border-radius: 10px;
+    }
+
+    &--card {
+      height: 180px;
+      border-radius: var(--cd-radius);
+    }
+  }
+
+  /* --- carte langues ------------------------------------------------------- */
+
+  .cd-langs {
+    padding: 18px;
+
+    &__head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+
+      svg {
+        color: var(--cd-accent);
+        flex: none;
+      }
+    }
+
+    &__title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    &__list {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 14px;
+    }
+
+    &__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--cd-divider);
+      font-size: 14px;
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    &__name {
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+
+    &__right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    &__remove {
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: #9ca3af;
+      display: grid;
+      place-items: center;
+      padding: 4px;
+      border-radius: 6px;
+
+      &:hover {
+        color: var(--cd-accent);
+        background: var(--cd-accent-050);
+      }
+    }
+
+    &__empty {
+      font-size: 13px;
+      color: var(--cd-muted);
+      padding: 2px 0 12px;
+    }
+
+    &__form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    &__error {
+      font-size: 12px;
+      color: #b42318;
+      margin-bottom: 10px;
+    }
+  }
+
+  .cd-input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--cd-border);
+    border-radius: var(--cd-radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--cd-text);
+    background: var(--cd-surface);
+
+    &:focus {
+      outline: none;
+      border-color: var(--cd-accent);
+      box-shadow: 0 0 0 3px var(--cd-accent-100);
+    }
+
+    &--select {
+      flex: none;
+      width: auto;
+    }
+  }
+
+  /* --- support + FAQ ------------------------------------------------------- */
+
+  .cd-support {
+    padding: 18px;
+
+    &__head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+
+      svg {
+        color: var(--cd-accent);
+        flex: none;
+      }
+    }
+
+    &__title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    &__text {
+      font-size: 13px;
+      color: var(--cd-muted);
+      margin: 0 0 14px;
+      line-height: 1.55;
+    }
+
+    &__actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    &__rule {
+      height: 1px;
+      background: var(--cd-divider);
+      margin: 18px 0 10px;
+    }
+
+    &__faqTitle {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cd-accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+  }
+
+  .cd-faq {
+    border-bottom: 1px solid var(--cd-divider);
+
+    &:last-of-type {
+      border-bottom: none;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 11px 0;
+      font-size: 14px;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::after {
+        content: "+";
+        color: var(--cd-accent);
+        font-size: 18px;
+        line-height: 1;
+        flex: none;
+      }
+    }
+
+    &[open] summary::after {
+      content: "−";
+    }
+
+    p {
+      font-size: 13px;
+      color: var(--cd-muted);
+      margin: 0;
+      padding: 0 0 12px;
+      line-height: 1.6;
+    }
+  }
+
+  /* =========================================================================
+     ≥ 600px — la méta du héros tient sur une ligne
+     ========================================================================= */
+  @media (min-width: 600px) {
+    .cd-hero__sep {
+      display: block;
+    }
+
+    .cd-quick {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* =========================================================================
+     ≥ 768px — plus d'air, héros plus grand
+     ========================================================================= */
+  @media (min-width: 768px) {
+    --cd-gutter: 24px;
+
+    &__hero {
+      padding: 40px 0 44px;
+    }
+
+    .cd-hero {
+      gap: 24px;
+
+      &__avatar {
+        width: 120px;
+        height: 120px;
+      }
+
+      &__name {
+        font-size: 38px;
+      }
+
+      &__fallback {
+        font-size: 48px;
+      }
+
+      &__stats {
+        max-width: 460px;
+      }
+    }
+
+    .cd-section {
+      margin-top: 40px;
+
+      &__title {
+        font-size: 22px;
+      }
+    }
+
+    .cd-trips {
+      padding: 4px 20px;
+    }
+  }
+
+  /* =========================================================================
+     ≥ 992px — héros sur une ligne, page en deux colonnes
+     ========================================================================= */
+  @media (min-width: 992px) {
+    --cd-gutter: 32px;
+
+    .cd-hero {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "avatar identity stats";
+      align-items: center;
+      gap: 34px;
+
+      &__avatar {
+        width: 140px;
+        height: 140px;
+      }
+
+      &__name {
+        font-size: 44px;
+      }
+
+      &__stats {
+        border: none;
+        border-radius: 0;
+        max-width: none;
+        grid-template-columns: repeat(3, auto);
+      }
+
+      &__stat {
+        padding: 0 22px;
+
+        & + & {
+          border-left: 1px solid var(--cd-border);
+        }
+      }
+
+      &__statNum {
+        font-size: 34px;
+      }
+    }
+
+    .cd-quick {
+      grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+      gap: 16px;
+    }
+
+    .cd-main {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* La colonne latérale est courte : elle suit le scroll de la colonne
+       principale, bien plus longue. */
+    .cd-aside {
+      position: sticky;
+      top: 24px;
+    }
+  }
+
+  /* =========================================================================
+     ≤ 640px — le tableau des voyages devient une liste de cartes
+     -------------------------------------------------------------------------
+     Un tableau à 4 colonnes ne rentre pas sur un téléphone : plutôt que de le
+     laisser déborder ou d'imposer un scroll horizontal, chaque ligne devient une
+     carte et chaque cellule porte son intitulé via `data-label`.
+     ========================================================================= */
+  @media (max-width: 640px) {
+    .cd-trips {
+      padding: 8px 12px 12px;
+
+      thead {
+        /* Masqué visuellement, conservé pour les lecteurs d'écran. */
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+
+      tr {
+        display: block;
+        border: 1px solid var(--cd-border);
+        border-radius: var(--cd-radius-sm);
+        padding: 12px;
+        margin: 10px 0;
+      }
+
+      td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 6px 0;
+        border-bottom: none;
+        text-align: right;
+
+        &::before {
+          content: attr(data-label);
+          font-size: 11px;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--cd-muted);
+          font-weight: 700;
+          text-align: left;
+          flex: none;
+        }
+      }
+
+      /* La cellule véhicule occupe toute la largeur, sans intitulé. */
+      td:first-child {
+        justify-content: flex-start;
+        text-align: left;
+        padding-bottom: 10px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--cd-divider);
+
+        &::before {
+          display: none;
+        }
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cd-quick__item,
+    .cd-favs__card,
+    .cd-btn {
+      transition: none;
+    }
+
+    .cd-quick__item:hover,
+    .cd-favs__card:hover {
+      transform: none;
+    }
+
+    .cd-skel {
+      animation: none;
     }
   }
 }
 
-// Responsive adjustments
-@media (max-width: 768px) {
-  .profile-container {
-    margin: 16px auto;
-    padding: 0 16px;
-    max-width: 380px;
-
-    .page-title {
-      font-size: 28px;
-      margin: 24px 0px;
-    }
-
-    .profile-card {
-      padding: 20px;
-
-      .profile-content {
-        .profile-main .profile-layout {
-          gap: 16px;
-
-          .left-section {
-            .avatar {
-              width: 64px;
-              height: 64px;
-
-              .avatar-letter {
-                font-size: 28px;
-              }
-
-              .verification-badge {
-                width: 20px;
-                height: 20px;
-              }
-            }
-
-            .user-info .user-name {
-              font-size: 28px;
-            }
-          }
-
-          .right-section .stats-grid {
-            .stat-item {
-              padding: 10px 0;
-
-              .stat-number {
-                font-size: 20px;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    .profile-details {
-      padding: 20px;
-    }
+@keyframes cdSkeleton {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
   }
 }

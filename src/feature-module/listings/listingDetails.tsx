@@ -297,12 +297,6 @@ const listingDetails = () => {
     resumeReserveRef.current = null;
     fn?.(); // resume the blocked action
   };
-  const onGuestContinue = () => {
-    // guest → close & still resume the reserve flow
-    setShowAuthModal(false);
-    resumeReserveRef.current?.();
-    // if you want guest to ONLY close (not proceed), remove the line above
-  };
   /* dates ------------------------------------------------------------ */
   const pickupParam =
     params.get("pickup") || // old name
@@ -3150,7 +3144,7 @@ useEffect(() => {
         keyboard
       >
         {/* <div style={{ padding: 20 }}> */}
-        <AuthGate onSuccess={onAuthSuccess} onDismiss={onGuestContinue} />
+        <AuthGate onSuccess={onAuthSuccess} allowGuest={false} />
         {/* </div> */}
       </Modal>
       <Modal show={showModal} onHide={() => setShowModal(false)}>

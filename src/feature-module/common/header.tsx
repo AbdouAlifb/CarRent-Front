@@ -16,7 +16,7 @@ import "../user/chat-agency.css";
 const Header = () => {
   const routes = all_routes;
   const { translations, selectedLanguage, setSelectedLanguage } = useLanguage();
-  const { unreadTotal: chatUnread } = useChatInbox();
+  const { unreadTotal: chatUnread, conversations: chatConversations } = useChatInbox();
 const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -320,23 +320,32 @@ const handleLogout = () => {
                       </Link>
                     </li>
                     <li>
+                      <Link className="dropdown-item" to={routes.userReviews}>
+                        <i className="fa-solid fa-star me-2" /> {translations.nav.reviews}
+                      </Link>
+                    </li>
+                    <li>
                       <Link className="dropdown-item" to={routes.userreservations}>
                         <i className="fa-solid fa-clock-rotate-left me-2" /> {translations.nav.myReservations}
                       </Link>
                     </li>
                     {/* The client's threads with their agencies live here. Before
                         this entry the page had no reachable link anywhere except a
-                        home-three-only nav item. */}
-                    <li>
-                      <Link className="dropdown-item" to={routes.userMessages}>
-                        <i className="fa-solid fa-comments me-2" /> {translations.nav.messages}
-                        {chatUnread > 0 && (
-                          <span className="nav-unread-dot">
-                            {chatUnread > 99 ? "99+" : chatUnread}
-                          </span>
-                        )}
-                      </Link>
-                    </li>
+                        home-three-only nav item. Only shown once there's an actual
+                        thread to read — surfacing it unconditionally reads as an
+                        invitation to message support for no reason. */}
+                    {chatConversations.length > 0 && (
+                      <li>
+                        <Link className="dropdown-item" to={routes.userMessages}>
+                          <i className="fa-solid fa-comments me-2" /> {translations.nav.messages}
+                          {chatUnread > 0 && (
+                            <span className="nav-unread-dot">
+                              {chatUnread > 99 ? "99+" : chatUnread}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    )}
                     <li><hr className="dropdown-divider" /></li>
                     <li>
                       <button className="dropdown-item" onClick={handleLogout}>
