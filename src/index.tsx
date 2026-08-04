@@ -5,8 +5,10 @@ import '../node_modules/bootstrap/dist/js/bootstrap.bundle.js';
 import { BrowserRouter } from 'react-router-dom';
 import Feature from './feature-module/feature';
 import 'aos/dist/aos.css';
+// all.min.css already contains every class in fontawesome.min.css (2518 vs 2000,
+// none unique to the latter) plus the 10 @font-face declarations it lacks, so
+// importing both shipped ~78 KB of duplicate CSS.
 import '../src/style/icons/fontawesome/css/all.min.css';
-import '../src/style/icons/fontawesome/css/fontawesome.min.css'
 import { Provider } from 'react-redux';
 import store from './core/data/redux/store';
 import '../src/style/icons/feather/css/iconfont.css'
