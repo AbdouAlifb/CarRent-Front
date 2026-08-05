@@ -369,7 +369,7 @@
   "privacy": {
     "pageTitle": "Politique de Confidentialité",
     "lastUpdatedLabel": "Dernière mise à jour :",
-    "lastUpdatedDate": "11 août 2025",
+    "lastUpdatedDate": "5 août 2026",
     "s1": {
       "title": "1) Qui nous sommes & périmètre",
       "body": "Cardnd est une plateforme qui met en relation des locataires (Clients) et des agences de location indépendantes (Agences) au Maroc. Nous agissons en tant qu’intermédiaire pour faciliter les annonces, les réservations, la messagerie et les paiements. La présente politique explique quelles données personnelles nous collectons, comment nous les utilisons, avec qui nous les partageons et vos droits selon la loi marocaine 09-08."
@@ -380,7 +380,7 @@
         "Compte & profil : nom, e-mail, téléphone, empreinte du mot de passe, langue, ville.",
         "Identité & conduite : carte d’identité/passeport, permis de conduire (présentés à l’agence lors du retrait).",
         "Réservation & location : véhicule choisi, dates/heures, lieux de retrait/retour, options, prix, dépôt.",
-        "Paiements : détails limités (tokenisés) gérés par nos prestataires (ex. NAPS, Stripe) ; nous ne conservons pas les numéros de carte complets.",
+        "Paiements : données de transaction (montant, devise, statut, identifiants de paiement Stripe) ; les données de carte sont saisies et traitées directement par Stripe — nous ne conservons jamais le numéro de carte complet ni le cryptogramme CVC (voir la section 7).",
         "Communications : messages, tickets de support, avis/évaluations.",
         "Appareil & analytics : adresse IP, appareil/navigateur, version de l’app, événements d’usage, pages de provenance (ex. Google Analytics, Meta Pixel).",
         "Localisation (optionnelle) : ville choisie ou géolocalisation approximative basée sur l’IP pour améliorer la recherche."
@@ -418,18 +418,109 @@
       "title": "6) Partage & destinataires",
       "bullets": [
         "Agences : reçoivent les détails de réservation, de conducteur et de contact pour préparer le véhicule et vérifier les documents.",
-        "Prestataires de paiement : pour gérer les encaissements, remboursements et contrôles anti-fraude (ex. NAPS, Stripe).",
+        "Prestataire de paiement : Stripe, pour gérer les pré-autorisations, encaissements, remboursements et contrôles anti-fraude (voir la section 7).",
         "Outils analytics & marketing : données agrégées/limitées pour la mesure (ex. Google Analytics, Meta Pixel).",
         "Cloud & infrastructure : hébergement, stockage, CDN, e-mail transactionnel, journalisation.",
         "Forces de l’ordre/autorités : lorsque la loi l’exige."
       ]
     },
+    "payments": {
+      "title": "7) Paiement en ligne, données bancaires & Stripe",
+      "intro": "Cardnd propose le paiement en ligne sécurisé par carte bancaire. Les paiements sont traités par Stripe, prestataire de services de paiement certifié PCI-DSS Niveau 1 — le plus haut niveau de certification de l’industrie des cartes de paiement. Cardnd n’héberge, ne traite et ne conserve jamais le numéro complet de votre carte.",
+      "groups": [
+        {
+          "title": "7.1 Qui traite votre paiement",
+          "bullets": [
+            "Le traitement des paiements par carte est assuré par Stripe (Stripe, Inc. et ses entités affiliées, dont Stripe Payments Europe, Ltd.).",
+            "Stripe agit comme responsable de traitement indépendant pour les données de paiement qu’il collecte, et comme sous-traitant de Cardnd pour l’exécution de la transaction.",
+            "Stripe est certifié PCI-DSS Niveau 1 (Service Provider Level 1) et prend en charge l’authentification forte du client (3-D Secure / SCA).",
+            "Le compte marchand utilisé pour l’encaissement est détenu par VCTRUM INC. (Canada), entité qui opère la plateforme Cardnd ; les fonds sont réglés au Canada.",
+            "Politique de confidentialité de Stripe : https://stripe.com/privacy"
+          ]
+        },
+        {
+          "title": "7.2 Données bancaires : ce que nous voyons, ce que nous ne voyons pas",
+          "bullets": [
+            "Les informations de votre carte (numéro, date d’expiration, cryptogramme CVC) sont saisies dans un champ de paiement chiffré et hébergé par Stripe — Stripe Elements sur le site web, Stripe PaymentSheet dans l’application mobile.",
+            "Ces informations sont transmises directement à Stripe et ne transitent jamais par les serveurs de Cardnd.",
+            "Cardnd ne stocke JAMAIS : le numéro de carte complet (PAN), le cryptogramme visuel (CVC/CVV), ni votre code confidentiel.",
+            "Cardnd conserve uniquement : l’identifiant de transaction Stripe (PaymentIntent), l’identifiant du débit, le montant, la devise, le taux de change appliqué, le statut du paiement, les horodatages et, le cas échéant, l’identifiant du remboursement — le tout rattaché à votre réservation.",
+            "Toutes les communications sont chiffrées en transit (TLS/HTTPS).",
+            "L’authentification forte 3-D Secure, lorsqu’elle est demandée, est réalisée par votre banque : Cardnd n’a jamais accès à vos identifiants bancaires."
+          ]
+        },
+        {
+          "title": "7.3 Comment se déroule le paiement : pré-autorisation, puis débit",
+          "bullets": [
+            "Au moment de la réservation, votre carte est PRÉ-AUTORISÉE : le montant est bloqué (empreinte bancaire), mais aucune somme n’est prélevée.",
+            "Votre demande est ensuite transmise aux agences de location partenaires pour acceptation.",
+            "Le débit n’intervient QUE lorsqu’une agence confirme votre réservation : la pré-autorisation est alors capturée et le montant est réellement prélevé.",
+            "Si aucune agence ne confirme, ou si la réservation est refusée ou annulée avant confirmation, la pré-autorisation est libérée et vous n’êtes jamais débité.",
+            "Le montant exact prélevé, la devise et, le cas échéant, le solde restant à régler sur place vous sont affichés avant la validation du paiement.",
+            "Une fois la réservation confirmée, vous recevez un e-mail de confirmation accompagné de votre bon de réservation (code et QR code).",
+            "Si un paiement échoue, la réservation reste en attente de paiement et vous pouvez réessayer ; une réservation demeurée impayée est automatiquement abandonnée après un court délai."
+          ]
+        },
+        {
+          "title": "7.4 Devises et conversion",
+          "bullets": [
+            "Le prix de référence est exprimé en dirhams marocains (MAD). Vous pouvez choisir d’être débité en MAD, EUR ou USD.",
+            "Lorsqu’une devise autre que le MAD est choisie, le montant est converti au taux appliqué par Cardnd au moment du paiement ; ce taux inclut une marge de change, et le montant final vous est affiché avant confirmation.",
+            "Votre banque peut appliquer ses propres frais de change ou de transaction internationale, indépendants de Cardnd."
+          ]
+        },
+        {
+          "title": "7.5 Remboursements et annulations",
+          "bullets": [
+            "Les remboursements sont exécutés par Stripe vers le moyen de paiement d’origine : nous ne pouvons pas rembourser sur une autre carte ni sur un autre compte.",
+            "Si la réservation n’a pas encore été confirmée par une agence, il n’y a aucun remboursement à effectuer : la pré-autorisation est simplement libérée et aucun montant n’a été prélevé.",
+            "Après confirmation, le montant remboursé dépend du délai entre votre annulation et l’heure de prise en charge, selon la politique d’annulation affichée avant le paiement et rappelée dans votre réservation.",
+            "Le délai de restitution des fonds sur votre compte dépend de votre banque, généralement 5 à 10 jours ouvrés."
+          ]
+        },
+        {
+          "title": "7.6 Prévention de la fraude",
+          "bullets": [
+            "Stripe analyse les transactions afin de détecter et prévenir la fraude (notamment via Stripe Radar). À cette fin, Stripe peut collecter et traiter des données techniques : adresse IP, caractéristiques de l’appareil et du navigateur, et signaux comportementaux liés à la transaction.",
+            "Cardnd peut refuser, suspendre ou annuler une transaction suspecte et conserver les éléments nécessaires au traitement d’un dossier de fraude ou d’un litige bancaire.",
+            "Bases légales : intérêt légitime (sécurité de la plateforme) et obligations légales (prévention de la fraude et du blanchiment)."
+          ]
+        },
+        {
+          "title": "7.7 Partage et transferts liés au paiement",
+          "bullets": [
+            "Transmis à Stripe : le montant, la devise, la référence de la réservation, votre nom, votre adresse e-mail et les données techniques nécessaires aux contrôles anti-fraude.",
+            "Transmis à l’agence de location : la confirmation que la réservation est payée en ligne et, le cas échéant, le solde à régler sur place — JAMAIS vos données bancaires.",
+            "Le traitement des paiements implique un transfert de données en dehors du Maroc, notamment vers l’Union européenne, les États-Unis et le Canada, encadré par les garanties contractuelles et techniques appropriées (voir la section 8)."
+          ]
+        },
+        {
+          "title": "7.8 Conservation des données de paiement",
+          "bullets": [
+            "Les enregistrements de transaction (montant, devise, statut, identifiants Stripe, remboursements) sont conservés pendant la durée de conservation comptable et fiscale applicable, puis supprimés ou anonymisés.",
+            "Ces enregistrements ne contiennent aucune donnée de carte exploitable.",
+            "La suppression de votre compte n’entraîne pas la suppression des enregistrements comptables que la loi nous impose de conserver."
+          ]
+        },
+        {
+          "title": "7.9 Vos droits sur les données de paiement",
+          "bullets": [
+            "Vous pouvez demander l’accès, la rectification ou la suppression de vos données de paiement détenues par Cardnd en écrivant à privacy@cardnd.com.",
+            "Pour les données que Stripe traite en tant que responsable de traitement indépendant, adressez votre demande à Stripe via https://stripe.com/privacy.",
+            "Pour contester un débit, écrivez d’abord à support@cardnd.com : nous pouvons retrouver la transaction à partir de sa référence Stripe et, si nécessaire, déclencher le remboursement."
+          ]
+        }
+      ],
+      "outro": "Cardnd ne vous demandera jamais votre numéro de carte complet, votre cryptogramme CVC ou vos identifiants bancaires par e-mail, par téléphone, par WhatsApp ou via le chat. Signalez toute demande de ce type à support@cardnd.com.",
+      "stripeLinkLabel": "Politique de confidentialité de Stripe",
+      "stripeLinkUrl": "https://stripe.com/privacy"
+    },
     "s7": {
-      "title": "7) Transferts internationaux",
-      "body": "Vos données peuvent être traitées en dehors du Maroc par des prestataires de confiance. Nous utilisons des garanties appropriées (ex. clauses contractuelles, mesures de sécurité) pour les protéger."
+      "title": "8) Transferts internationaux",
+      "body": "Vos données peuvent être traitées en dehors du Maroc par des prestataires de confiance, notamment notre prestataire de paiement Stripe (Union européenne, États-Unis, Canada). Nous utilisons des garanties appropriées (ex. clauses contractuelles types, mesures de sécurité techniques et organisationnelles) pour les protéger."
     },
     "s8": {
-      "title": "8) Cookies & technologies similaires",
+      "title": "9) Cookies & technologies similaires",
       "bullets": [
         "Cookies essentiels : nécessaires pour la connexion, la sécurité et les fonctions de base.",
         "Cookies analytics : pour mesurer l’usage et améliorer le produit.",
@@ -438,7 +529,7 @@
       ]
     },
     "s9": {
-      "title": "9) Conservation des données",
+      "title": "10) Conservation des données",
       "bullets": [
         "Données de compte : conservées tant que votre compte est actif puis pour une durée limitée après suppression pour la conformité et la gestion des litiges.",
         "Dossiers de réservation : conservés pour répondre aux exigences légales/fiscales et à la lutte contre la fraude.",
@@ -447,7 +538,7 @@
       ]
     },
     "s10": {
-      "title": "10) Vos droits (Loi 09-08)",
+      "title": "11) Vos droits (Loi 09-08)",
       "bullets": [
         "Accéder à vos données et en obtenir une copie.",
         "Rectifier des données inexactes ou incomplètes.",
@@ -457,7 +548,7 @@
       ]
     },
     "s11": {
-      "title": "11) Sécurité",
+      "title": "12) Sécurité",
       "bullets": [
         "Chiffrement en transit, infrastructure renforcée et contrôles d’accès.",
         "Surveillance régulière, sauvegardes et journaux d’audit pour détecter et répondre aux incidents.",
@@ -465,15 +556,15 @@
       ]
     },
     "s12": {
-      "title": "12) Protection des mineurs",
+      "title": "13) Protection des mineurs",
       "body": "Cardnd ne s’adresse pas aux enfants de moins de 16 ans. Si nous apprenons que des données ont été collectées sans consentement approprié, nous les supprimerons."
     },
     "s13": {
-      "title": "13) Modifications de la politique",
+      "title": "14) Modifications de la politique",
       "body": "Nous pouvons mettre à jour la présente Politique de Confidentialité. Les changements importants seront notifiés dans l’app ou par e-mail. La poursuite d’utilisation vaut acceptation."
     },
     "s14": {
-      "title": "14) Contact & DPO",
+      "title": "15) Contact & DPO",
       "body": "Pour toute demande relative à la confidentialité, contactez privacy@cardnd.com. Aucun DPO (Délégué à la Protection des Données) n’est nommé à ce jour."
     },
     "disclaimer": "Cette politique résume la manière dont Cardnd traite les données personnelles pour opérer la place de marché. Certaines fonctionnalités peuvent varier selon l’Agence et le moyen de paiement."
