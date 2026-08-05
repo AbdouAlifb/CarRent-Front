@@ -18,6 +18,60 @@ List.propTypes = {
   items: PropTypes.arrayOf(PropTypes.string),
 };
 
+/**
+ * The online-payment section is richer than the rest of the policy (app-store
+ * review requires a detailed, verifiable description of the Stripe flow), so it
+ * carries an intro, titled sub-blocks and a closing anti-phishing warning
+ * instead of the flat title + bullets shape the other sections use.
+ */
+const PaymentsSection = ({ section }) => {
+  if (!section) return null;
+  return (
+    <>
+      <h3 data-aos="fade-down">{section.title}</h3>
+      <p data-aos="fade-down">{section.intro}</p>
+
+      {(section.groups || []).map((group, i) => (
+        <div key={i}>
+          <h4 data-aos="fade-down">{group.title}</h4>
+          <List items={group.bullets} />
+        </div>
+      ))}
+
+      {section.stripeLinkUrl && (
+        <p data-aos="fade-down">
+          <a
+            href={section.stripeLinkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {section.stripeLinkLabel || section.stripeLinkUrl}
+          </a>
+        </p>
+      )}
+
+      <p data-aos="fade-down">
+        <strong>{section.outro}</strong>
+      </p>
+    </>
+  );
+};
+PaymentsSection.propTypes = {
+  section: PropTypes.shape({
+    title: PropTypes.string,
+    intro: PropTypes.string,
+    groups: PropTypes.arrayOf(
+      PropTypes.shape({
+        title: PropTypes.string,
+        bullets: PropTypes.arrayOf(PropTypes.string),
+      })
+    ),
+    outro: PropTypes.string,
+    stripeLinkLabel: PropTypes.string,
+    stripeLinkUrl: PropTypes.string,
+  }),
+};
+
 const PrivacyPolicy = () => {
   const { translations } = useLanguage();
   const t = translations.privacy;
@@ -55,6 +109,8 @@ const PrivacyPolicy = () => {
 
                 <h3 data-aos="fade-down">{t.s6.title}</h3>
                 <List items={t.s6.bullets} />
+
+                <PaymentsSection section={t.payments} />
 
                 <h3 data-aos="fade-down">{t.s7.title}</h3>
                 <p data-aos="fade-down">{t.s7.body}</p>
