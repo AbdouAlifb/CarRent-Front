@@ -25,6 +25,7 @@ import UserMessages from "../user/usermessages";
 import UserReview from "../user/userreview";
 import { ChatInboxProvider } from "../user/contexts/ChatInboxContext";
 import TermsCondition from "../pages/termscondition/termscondition";
+import PrivacyPolicy from "../pages/privacypolicy/privacypolicy";
 import ActivityMiniFooter from "../activities/ActivityMiniFooter";
 import { ACTIVITIES_ENABLED } from "../../core/featureFlags";
 import { all_routes } from "./all_routes";
@@ -104,6 +105,10 @@ const AllRoutes = () => {
     </Route>
         <Route element={<Header2PageLayout />}>
           <Route path="/pages/terms-condition" element={<TermsCondition />} />
+          {/* Privacy policy shares the terms page's design (hero + sticky TOC),
+              so it shares its chrome: Header2 has no search nav. It is
+              registered here ONLY — see the note left in router.link.tsx. */}
+          <Route path={all_routes.privacyPolicy} element={<PrivacyPolicy />} />
           <Route path="/user/user-wishlist" element={<UserWishList />} />
           {/* Messages and Avis sit here rather than in `usermodule` on purpose: both
               designs are Header2 (no search nav) + the page + Footer, with no

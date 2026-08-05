@@ -101,4 +101,31 @@ describe.each(LOCALES)("%s — privacy sections stay coherent", (_locale, bundle
     expect(typeof privacy.lastUpdatedDate).toBe("string");
     expect(privacy.lastUpdatedDate).toContain("2026");
   });
+
+  it("has the page chrome the redesign renders (hero + contents label)", () => {
+    for (const key of ["badge", "subtitle", "audience", "paymentChip"]) {
+      expect(typeof privacy.hero[key]).toBe("string");
+      expect(privacy.hero[key].trim().length).toBeGreaterThan(0);
+    }
+    expect(typeof privacy.tocTitle).toBe("string");
+    expect(privacy.tocTitle.trim().length).toBeGreaterThan(0);
+  });
+
+  it("every rendered section title parses into a number the TOC can show", () => {
+    // The redesign derives the anchor id and sidebar number by splitting the
+    // leading "N)" off each title — an unnumbered title would render a blank
+    // badge and collide on `section-undefined`.
+    const keys = [
+      "s1", "s2", "s3", "s4", "s5", "s6", "payments",
+      "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14",
+    ];
+    const numbers = keys.map((k) => {
+      const match = /^\s*(\d+)\)\s*(.+)$/.exec(privacy[k].title);
+      expect(match).not.toBeNull();
+      expect((match as RegExpExecArray)[2].trim().length).toBeGreaterThan(0);
+      return Number((match as RegExpExecArray)[1]);
+    });
+    // Reading order must be 1..15 with no gap or repeat.
+    expect(numbers).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
+  });
 });

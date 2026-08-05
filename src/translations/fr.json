@@ -370,6 +370,13 @@
     "pageTitle": "Politique de Confidentialité",
     "lastUpdatedLabel": "Dernière mise à jour :",
     "lastUpdatedDate": "5 août 2026",
+    "hero": {
+      "badge": "Document public · Conformité Loi 09-08",
+      "subtitle": "Comment Cardnd collecte, utilise et protège vos données personnelles — y compris vos paiements par carte, traités par Stripe et jamais stockés sur nos serveurs.",
+      "audience": "Clients & visiteurs Cardnd",
+      "paymentChip": "Paiement sécurisé — Stripe, PCI-DSS Niveau 1"
+    },
+    "tocTitle": "Sommaire",
     "s1": {
       "title": "1) Qui nous sommes & périmètre",
       "body": "Cardnd est une plateforme qui met en relation des locataires (Clients) et des agences de location indépendantes (Agences) au Maroc. Nous agissons en tant qu’intermédiaire pour faciliter les annonces, les réservations, la messagerie et les paiements. La présente politique explique quelles données personnelles nous collectons, comment nous les utilisons, avec qui nous les partageons et vos droits selon la loi marocaine 09-08."

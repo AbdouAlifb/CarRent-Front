@@ -160,6 +160,13 @@
     "pageTitle": "Privacy Policy",
     "lastUpdatedLabel": "Last updated:",
     "lastUpdatedDate": "5 August 2026",
+    "hero": {
+      "badge": "Public document · Law 09-08 compliance",
+      "subtitle": "How Cardnd collects, uses and protects your personal data — including your card payments, which are processed by Stripe and never stored on our servers.",
+      "audience": "Cardnd customers & visitors",
+      "paymentChip": "Secure payment — Stripe, PCI-DSS Level 1"
+    },
+    "tocTitle": "Contents",
     "s1": {
       "title": "1) Who we are & scope",
       "body": "Cardnd is a platform that connects renters (Customers) with independent car rental agencies (Agencies) in Morocco. We act as an intermediary to facilitate listings, bookings, messaging, and payments. This policy explains what personal data we collect, how we use it, who we share it with, and your rights under Moroccan Law 09-08."
