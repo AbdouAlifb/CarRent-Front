@@ -48,7 +48,6 @@ import HomeThree from "../home/home-three/home-three";
 import OurTeam from "../pages/ourteam/ourTeam";
 import ComingSoon from "../pages/comingsoon/comingsoon";
 import UserWallet from "../user/wallet/userwallet";
-import PrivacyPolicy from "../pages/privacypolicy/privacypolicy";
 import AboutUs from "../pages/aboutus";
 import BecamePartner from "../pages/bacamepartner";
 import InvoiceDetails from "../booking/invoice";
@@ -203,10 +202,10 @@ export const pageroutes = [
     path: routes.termsConditions,
     element: <TermsCondition />,
   },
-  {
-    path: routes.privacyPolicy,
-    element: <PrivacyPolicy />,
-  },
+  /* Privacy policy is NOT registered here on purpose: like terms-condition and
+     the messages/avis pages, its design is Header2 (no search nav) + page +
+     Footer, so it lives in the Header2PageLayout block in router.tsx. Leaving a
+     duplicate entry here would make the layout depend on route-ranking order. */
   {
     path: routes.bookingAddon,
     element: <BookingAddon />,
