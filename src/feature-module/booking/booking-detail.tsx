@@ -42,6 +42,8 @@ import type {
   CheckoutPaymentType,
 } from "./paymentFlow";
 import CardBrands from "./CardBrands";
+import LeaveCheckoutDialog from "./LeaveCheckoutDialog";
+import { useLeaveCheckoutGuard, leaveGuardStage } from "./useLeaveCheckoutGuard";
 import "./booking-detail.css";
 
 
@@ -126,6 +128,24 @@ const BookingDetail = () => {
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [apiError, setApiError] = useState<string | null>(null);
+
+  // ── Leaving the checkout ───────────────────────────────────────────────────
+  // Guards the ways out of this page. `paidRef` is set the moment the payment
+  // succeeds so the navigation to the success page is never intercepted by our
+  // own dialog. See useLeaveCheckoutGuard for what each browser lets us do.
+  const paidRef = useRef(false);
+  const leaveStage = leaveGuardStage({
+    // The reservation exists on the server, unpaid, the moment the popup has a
+    // clientSecret to pay against.
+    hasUnpaidReservation: Boolean(paymentModal.reservationId && paymentModal.clientSecret),
+    isFormTouched: Object.keys(touched).length > 0,
+    isPaid: paidRef.current,
+  });
+  const leaveGuard = useLeaveCheckoutGuard(leaveStage);
+  const leaveCopy =
+    leaveStage === "unpaid"
+      ? translations.bookingDetails.leaveGuard.unpaid
+      : translations.bookingDetails.leaveGuard.form;
 
 
     // 🔐 Coupon state
@@ -2226,12 +2246,40 @@ value: Number(finalPrice) * 0.10,
         // Close ≠ abandon: keep the context so reopening pays the SAME intent
         // (the reservation stays awaiting_payment; the 30-min server sweep
         // abandons it if the client never comes back).
-        onClose={() => setPaymentModal((m) => ({ ...m, open: false }))}
+        //
+        // Dismissing the card form is the sharpest "quit without paying"
+        // moment there is, so it asks first. requestLeave returns true only
+        // when there is nothing to guard.
+        onClose={() => {
+          if (leaveGuard.requestLeave("paymentModal")) {
+            setPaymentModal((m) => ({ ...m, open: false }));
+          }
+        }}
         onPaid={() => {
+          // Disarm BEFORE navigating, or the guard would challenge the client
+          // on their way to the success page.
+          paidRef.current = true;
           setPaymentModal({ open: false });
           navigate(routes.bookingSuccess, {
             state: { reservation: createdReservationRef.current },
           });
+        }}
+      />
+
+      {/* ───── "Leave without paying?" confirmation ───── */}
+      <LeaveCheckoutDialog
+        open={leaveGuard.pending !== null}
+        stage={leaveStage}
+        copy={leaveCopy}
+        onStay={leaveGuard.stay}
+        onLeave={() => {
+          const intent = leaveGuard.leave();
+          // Back navigates away on its own inside the hook; dismissing the
+          // popup only closes the popup — the client stays on the checkout
+          // with the reservation intact and can reopen it.
+          if (intent === "paymentModal") {
+            setPaymentModal((m) => ({ ...m, open: false }));
+          }
         }}
       />
 
