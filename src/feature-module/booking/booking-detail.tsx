@@ -982,7 +982,12 @@ if (
   const CTL_RING = "0 0 0 3.5px rgba(6,90,43,.12)";
   const phoneSelectStyles = {
     menuPortal: (base: any) => ({ ...base, zIndex: 1060 }),
-    container: (base: any) => ({ ...base, width: 112, flexShrink: 0 }),
+    // Was a fixed width with shrinking disabled, which meant a narrow field ate
+    // the number input instead of the selector: at 177px (the old 3-column
+    // layout on a 1280/1366 laptop) the input was left 65px and clipped digits.
+    // A shrinkable basis lets the selector give ground first, and the input's
+    // own min-width keeps it readable whatever the column does.
+    container: (base: any) => ({ ...base, flex: "0 1 112px", minWidth: 84 }),
     control: (base: any, state: any) => ({
       ...base,
       minHeight: CTL_H,

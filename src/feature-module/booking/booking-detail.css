@@ -6,9 +6,12 @@
    do NOT touch it). Every rule is presentation only; the page's behaviour lives
    in booking-detail.tsx and is untouched by this file.
 
-   Layout contract
-     >= 1200px : 3 columns  [ car + lieu ] [ form ] [ paiement ]  (sticky sides)
-     992-1199  : 2 columns  [ car + lieu ] [ form then paiement ]
+   Layout contract — breakpoints follow Bootstrap's .container width, not the
+   viewport, because the columns are carved out of the container.
+     >= 1400px : 3 columns  [ car + lieu ] [ form ] [ paiement ]  (sticky sides)
+                 container 1320 -> form column 550 inner
+     992-1399  : 2 columns  [ car + lieu ] [ form then paiement ]
+                 container 960/1140 -> form column 586/802 inner
      < 992px   : 1 column, mockup order, fixed action bar at the bottom
    ========================================================================== */
 
@@ -47,14 +50,22 @@
   .bkd-grid { grid-template-columns: 320px minmax(0, 1fr); }
   .bkd-col--pay { grid-column: 1 / -1; }
 }
-@media (min-width: 1200px) {
+/* Three columns only from 1400px — NOT 1200px, which is what this used to be.
+   The breakpoint has to follow Bootstrap's .container, not the viewport: at
+   1200–1399 the container is still 1140px, so 310 + 384 + 40 of gaps left the
+   billing column 406px (370 inner). With .bkd-fields two-across that is 177px
+   per field, and the phone country select takes 112 of them — a 65px number
+   input and a clipped e-mail. .container only reaches 1320px at 1400, where
+   the middle column is a comfortable 550px inner. Below that we fall back to
+   the two-column layout, which gives the form 586px. */
+@media (min-width: 1400px) {
   .bkd-grid { grid-template-columns: 310px minmax(0, 1fr) 384px; gap: 20px; }
   .bkd-col--pay { grid-column: auto; }
 }
 .bkd-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
 /* Sticky sides — only from the 3-column breakpoint, where there is room. */
-@media (min-width: 1200px) {
+@media (min-width: 1400px) {
   .bkd-col--side { position: sticky; top: 88px; }
 }
 
@@ -172,7 +183,12 @@
 }
 .bkd-legs { display: grid; grid-template-columns: 1fr; gap: 14px; }
 .bkd-legs > * + * { border-top: 1px solid var(--bkd-line-soft); padding-top: 14px; }
-@media (min-width: 576px) and (max-width: 1199px) {
+/* Two legs side by side only while this card is full-width (single-column
+   layout). The upper bound used to be 1199px because that was the old 3-column
+   boundary; now that three columns start at 1400 it has to be 991.98, or the
+   992–1199 band would keep splitting a 320px sidebar into two ~140px legs while
+   1200–1399 — the same 320px sidebar — stacks them. */
+@media (min-width: 576px) and (max-width: 991.98px) {
   .bkd-legs { grid-template-columns: 1fr 1fr; gap: 18px; }
   .bkd-legs > * + * {
     border-top: 0;
@@ -299,7 +315,11 @@
   border-radius: 0 var(--bkd-radius-ctl) var(--bkd-radius-ctl) 0;
   border-left: 0;
   flex: 1 1 auto;
-  min-width: 0;
+  /* Not min-width: 0 — that let the number input collapse to whatever the
+     country selector left over (65px on a 1280 laptop). The selector is now
+     the one that yields first (`flex: 0 1 112px` in phoneSelectStyles); this
+     floor stops the input ever shrinking below a readable number. */
+  min-width: 96px;
 }
 /* A focused number input must not lose its left neighbour's border. */
 .bkd-page .bkd-phone .form-control:focus { border-left: 1px solid var(--bkd-green); }
