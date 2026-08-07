@@ -44,6 +44,10 @@ import isSameDay from "date-fns/isSameDay";
 import isAfter from "date-fns/isAfter";
 import isBefore from "date-fns/isBefore";
 import { trackStd } from "../../analytics/metaPixel";
+import {
+  fetchPlatformConfig,
+  resolveMinRentalDays,
+} from "../../core/services/platformConfigService";
 
 type LabelMap = Record<string, string>;
 
@@ -74,7 +78,6 @@ interface Car {
   fuelType: string;
   agencyId: string;
   deposit: number;
-  agencyMinDays?: number;
   minRentalDays?: number;
   engineCC?: number; // For bikes
   gearType?: string; // For bikes
@@ -189,9 +192,6 @@ const getSubBrandName = (subBrand: any): string => {
   return String(subBrand || "");
 };
 
-/** Platform-wide minimum rental duration for cars (bikes are unaffected). */
-const APP_MIN_CAR_DAYS = 3;
-
 const listingDetails = () => {
   const routes = all_routes;
   const { isAuthenticated } = useAuth();
@@ -220,6 +220,9 @@ const listingDetails = () => {
   const [showTimeDiffAlert, setShowTimeDiffAlert] = useState(false);
 
   const [showMinDaysWarning, setShowMinDaysWarning] = useState(false);
+  // Platform-wide rental floor, set by super_admin. 1 = no floor, which is also
+  // what we assume until the config request lands (the server re-checks anyway).
+  const [platformMinDays, setPlatformMinDays] = useState(1);
   const [seasonalIntervals, setSeasonalIntervals] = useState<SeasonalInterval[]>([]);
   console.log('+++ booking page')
 
@@ -382,20 +385,26 @@ const listingDetails = () => {
     return n > 0 ? n : 0;
   }, [date1, date2]);
 
-  // Minimum nights requirement: car override → agency default → app floor (3 for cars, 1 for bikes).
-  // The app floor is a hard minimum — even if car/agency sets a lower value it gets clamped up.
-  const minRequiredNights = useMemo(() => {
-    const isBike = Boolean((car as any)?.engineCC);
-    const appFloor = isBike ? 1 : APP_MIN_CAR_DAYS;
-    const carMin = Number((car as any)?.minRentalDays);
-    const agencyMin = Number((car as any)?.agencyMinDays);
-    const configured =
-      Number.isFinite(carMin) && carMin > 0 ? carMin :
-      Number.isFinite(agencyMin) && agencyMin > 0 ? agencyMin : 0;
-    return Math.max(configured, appFloor);
-  }, [car]);
+  // Minimum nights requirement — mirrors the server exactly:
+  // max(platform floor, vehicle minimum). The platform floor is always applied
+  // and raises vehicles configured below it, but never lowers a vehicle that
+  // asks for longer. Same rule for cars and bikes.
+  const minRequiredNights = useMemo(
+    () => resolveMinRentalDays(platformMinDays, (car as any)?.minRentalDays),
+    [platformMinDays, car]
+  );
 
   /** Normalize any backend shape to a single object */
+
+useEffect(() => {
+  let cancelled = false;
+  fetchPlatformConfig().then((cfg) => {
+    if (!cancelled) setPlatformMinDays(cfg.minRentalDays);
+  });
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
 useEffect(() => {
   if (rentalNights > 0 && rentalNights < minRequiredNights) {
@@ -942,10 +951,6 @@ useEffect(() => {
             );
             setAgency(agencyResponse.data);
 
-            if (agencyResponse.data.minDays) {
-              carData.agencyMinDays = agencyResponse.data.minDays;
-            }
-
             // Fetch agency rules after getting agency details
             await fetchAgencyRules(carData.agencyId);
           } catch (agencyError) {
@@ -991,10 +996,6 @@ useEffect(() => {
                 `${BASE_URL}/api/client/agencies/${bikeData.agencyId}`
               );
               setAgency(agencyResponse.data);
-
-              if (agencyResponse.data.minDays) {
-                bikeData.agencyMinDays = agencyResponse.data.minDays;
-              }
 
               // Fetch agency rules after getting agency details
               await fetchAgencyRules(bikeData.agencyId);
