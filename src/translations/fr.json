@@ -64,6 +64,8 @@
     "reviews": "Avis",
     "messages": "Messages",
     "logout": "Se déconnecter",
+    "language": "Langue",
+    "menu": "Menu",
     "profile": "Profil",
     "myReservations": "Mes Réservations",
     "activities": "Expériences",
@@ -1090,6 +1092,21 @@
     "cityMismatchAlert": {
       "title": "Ville différente du véhicule",
       "body": "La ville sélectionnée ne correspond pas à la ville du véhicule. Des frais de livraison supplémentaires pourraient s'appliquer."
+    },
+    "leaveGuard": {
+      "form": {
+        "title": "Quitter la réservation ?",
+        "text": "Les informations que vous avez saisies seront perdues et aucune réservation ne sera créée.",
+        "stay": "Continuer ma réservation",
+        "leave": "Quitter"
+      },
+      "unpaid": {
+        "title": "Quitter sans finaliser le paiement ?",
+        "text": "Votre réservation n'est pas encore payée. Tant que le paiement n'est pas effectué, elle n'est pas envoyée aux agences et n'est pas confirmée.",
+        "hint": "Pas d'inquiétude : nous la gardons dans « Mes réservations ». Vous pourrez reprendre le paiement plus tard, tant que la date de départ n'est pas dépassée.",
+        "stay": "Continuer le paiement",
+        "leave": "Quitter sans payer"
+      }
     }
   },
   "bookingSuccess": {
@@ -1415,7 +1432,10 @@
       "cancelled": "Annulée",
       "cancelled_agency": "Annulée",
       "failed": "Annulée",
-      "declined": "Refusée"
+      "declined": "Refusée",
+      "abandoned": "Non finalisée",
+      "awaiting_payment": "Paiement en attente",
+      "no_show": "Non présentée"
     },
     "paymentMethod": {
       "online": "En Ligne",
@@ -1429,6 +1449,26 @@
       "summary": "Réservations {from} à {to} sur {total}",
       "previous": "Précédent",
       "next": "Suivant"
+    },
+    "cart": {
+      "notice": "Paiement non finalisé — cette demande n'a pas été envoyée aux agences.",
+      "expiredNotice": "Les dates de cette réservation sont dépassées.",
+      "resume": "Reprendre le paiement",
+      "resuming": "Ouverture du paiement…",
+      "delete": "Supprimer",
+      "deleting": "Suppression…",
+      "confirmTitle": "Supprimer cette réservation ?",
+      "confirmText": "Elle disparaîtra de votre historique. Aucun paiement n'a été effectué.",
+      "confirmCancel": "Annuler",
+      "confirmDelete": "Supprimer",
+      "errors": {
+        "generic": "Impossible de reprendre le paiement pour le moment. Réessayez.",
+        "expired": "Les dates de cette réservation sont dépassées.",
+        "alreadyPaid": "Un paiement est déjà enregistré pour cette réservation.",
+        "notResumable": "Cette réservation ne peut plus être payée.",
+        "rateUnavailable": "Devise temporairement indisponible. Réessayez ou payez en MAD.",
+        "delete": "Impossible de supprimer cette réservation. Réessayez."
+      }
     }
   },
   "ratingModal": {

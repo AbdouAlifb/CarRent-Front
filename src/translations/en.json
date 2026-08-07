@@ -411,6 +411,8 @@
     "reviews": "Reviews",
     "messages": "Messages",
     "logout": "Logout",
+    "language": "Language",
+    "menu": "Menu",
     "profile": "Profile",
     "myReservations": "My Reservations",
     "activities": "Experiences",
@@ -1088,6 +1090,21 @@
     "cityMismatchAlert": {
       "title": "City doesn't match the vehicle",
       "body": "The city you selected doesn't match the vehicle's location. Additional delivery charges may apply."
+    },
+    "leaveGuard": {
+      "form": {
+        "title": "Leave this booking?",
+        "text": "The details you entered will be lost and no booking will be created.",
+        "stay": "Continue my booking",
+        "leave": "Leave"
+      },
+      "unpaid": {
+        "title": "Leave without completing payment?",
+        "text": "Your booking hasn't been paid yet. Until payment goes through it isn't sent to agencies and isn't confirmed.",
+        "hint": "Don't worry — we keep it in “My bookings”. You can resume payment later, as long as the pickup date hasn't passed.",
+        "stay": "Continue payment",
+        "leave": "Leave without paying"
+      }
     }
   },
   "bookingSuccess": {
@@ -1413,7 +1430,10 @@
       "cancelled": "Cancelled",
       "cancelled_agency": "Cancelled",
       "failed": "Cancelled",
-      "declined": "Declined"
+      "declined": "Declined",
+      "abandoned": "Not completed",
+      "awaiting_payment": "Awaiting payment",
+      "no_show": "No-show"
     },
     "paymentMethod": {
       "online": "Online",
@@ -1427,6 +1447,26 @@
       "summary": "Reservations {from} to {to} of {total}",
       "previous": "Previous",
       "next": "Next"
+    },
+    "cart": {
+      "notice": "Payment not completed — this request was never sent to agencies.",
+      "expiredNotice": "The dates for this booking have passed.",
+      "resume": "Resume payment",
+      "resuming": "Opening payment…",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "confirmTitle": "Delete this booking?",
+      "confirmText": "It will disappear from your history. No payment was taken.",
+      "confirmCancel": "Cancel",
+      "confirmDelete": "Delete",
+      "errors": {
+        "generic": "Payment can't be resumed right now. Please try again.",
+        "expired": "The dates for this booking have passed.",
+        "alreadyPaid": "A payment is already recorded for this booking.",
+        "notResumable": "This booking can no longer be paid.",
+        "rateUnavailable": "Currency temporarily unavailable. Try again or pay in MAD.",
+        "delete": "This booking couldn't be deleted. Please try again."
+      }
     }
   },
   "ratingModal": {

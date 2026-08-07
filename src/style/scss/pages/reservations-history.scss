@@ -205,6 +205,13 @@ $gray-900: #111827;
     background: #fee2e2;
     color: #991b1b;
   }
+
+  // Unfinished checkout: neither running nor cancelled. Neutral grey so it
+  // never reads as "something is happening" or "we called it off".
+  &.status-cart {
+    background: #e5e7eb;
+    color: #4b5563;
+  }
 }
 
 .card-body {
@@ -558,4 +565,157 @@ $gray-900: #111827;
   text-align: center;
   color: $gray-400;
   user-select: none;
+}
+
+// ─── Unfinished checkout ("panier") ──────────────────────────────────────────
+// A cart is not a booking: it was never sent to an agency and no money moved.
+// Muted card, its own two actions, and no booking controls at all.
+.reservation-card--cart {
+  border-color: #e5e7eb;
+  background: #fafafa;
+
+  .car-image {
+    // Reads as inactive next to real bookings without hiding the vehicle.
+    filter: grayscale(0.55);
+    opacity: 0.85;
+  }
+}
+
+.cart-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cart-notice {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+.cart-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.btn-cart-resume {
+  width: 100%;
+  padding: 10px;
+  background: #065a2b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover:not(:disabled) {
+    background: #054a24;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-cart-delete {
+  width: 100%;
+  padding: 10px;
+  background: #fff;
+  color: #6b7280;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+
+  &:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+  }
+}
+
+// Delete confirmation
+.cart-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.cart-confirm {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+}
+
+.cart-confirm-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.cart-confirm-text {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.cart-confirm-actions {
+  display: flex;
+  gap: 10px;
+
+  button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.btn-cart-confirm-cancel {
+  background: #fff;
+  color: #374151;
+  border: 1.5px solid #e5e7eb;
+
+  &:hover:not(:disabled) {
+    background: #f9fafb;
+  }
+}
+
+.btn-cart-confirm-delete {
+  background: #b91c1c;
+  color: #fff;
+  border: none;
+
+  &:hover:not(:disabled) {
+    background: #991b1b;
+  }
 }

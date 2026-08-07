@@ -21,6 +21,9 @@ import ActivityRatingModal from "../activities/ActivityRatingModal";
 import ExtendReservationModal from "./ExtendReservationModal";
 import CancelReservationModal from "./CancelReservationModal";
 import { useChatInbox } from "./contexts/ChatInboxContext";
+import { useCurrency } from "../../core/context/CurrencyContext";
+import PaymentModal from "../booking/PaymentModal";
+import { isCartReservation, canResumeCart, resumeErrorKey } from "./abandonedCart";
 import "./chat-agency.css";
 
 // Type definitions
@@ -81,7 +84,7 @@ interface Reservation {
     | "confirmed" | "completed"
     | "cancelled" | "cancelled_agency"
     | "declined" | "failed"
-    | "awaiting_payment" | "no_show";
+    | "awaiting_payment" | "no_show" | "abandoned";
   hasRating?: boolean;
   extensionRequested?: boolean;
   extensionRequest?: ExtensionRequest;
@@ -113,6 +116,27 @@ const ReservationsHistory: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const { translations } = useLanguage();
   const { conversations, openThread } = useChatInbox();
+  const { currency } = useCurrency();
+
+  // ── Unfinished carts: resume payment / clear off the list ──────────────────
+  /** Stripe popup for a resumed cart. Mirrors the checkout's own modal usage. */
+  const [resumeModal, setResumeModal] = useState<{
+    open: boolean;
+    clientSecret?: string;
+    paymentIntentId?: string;
+    amountOnline?: number;
+    amountCurrency?: string;
+    totalPrice?: number;
+    startDate?: string;
+    pickupTime?: string;
+    carLabel?: string;
+  }>({ open: false });
+  /** Reservation id currently being resumed — drives the per-card spinner. */
+  const [resumingId, setResumingId] = useState<string | null>(null);
+  /** Per-card error text, keyed by reservation id: a failure belongs on its own card. */
+  const [cartErrors, setCartErrors] = useState<Record<string, string>>({});
+  const [cartToDelete, setCartToDelete] = useState<Reservation | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   /**
    * The agency thread that belongs to one booking, or null.
@@ -313,7 +337,11 @@ const fetchReservations = async (): Promise<void> => {
   };
 
   const getStatusLabel = (status: Reservation["status"]): string => {
-    return translations.reservationsHistory.status[status];
+    // Fall back to the raw status rather than rendering an empty badge. Three
+    // statuses (abandoned / awaiting_payment / no_show) reached this page with
+    // no key at all and drew a blank pill; they have keys now, and this keeps
+    // the next new backend status from doing the same.
+    return translations.reservationsHistory.status[status] || status;
   };
 
   const getStatusColor = (status: Reservation["status"]): string => {
@@ -331,6 +359,9 @@ const fetchReservations = async (): Promise<void> => {
       declined:            "status-declined",
       awaiting_payment:    "status-pending",
       no_show:             "status-cancelled",
+      // An unfinished checkout is neither pending nor cancelled — nothing is
+      // running and nothing was called off. Its own neutral treatment.
+      abandoned:           "status-cart",
     };
     return colors[status] || "status-pending";
   };
@@ -391,6 +422,94 @@ const fetchReservations = async (): Promise<void> => {
     const returnDate = new Date(reservation.returnDate);
     const now = new Date();
     return reservation.status === "completed" && returnDate < now;
+  };
+
+  /**
+   * Resume an unfinished checkout: the backend puts the cart back to
+   * `awaiting_payment` and hands back a FRESH clientSecret (the original intent
+   * was cancelled when the cart was swept and can never be confirmed again),
+   * then the same Stripe popup the checkout uses takes over.
+   *
+   * The price is whatever was frozen on the cart — the backend never reprices —
+   * so the client pays exactly what they were quoted.
+   */
+  const handleResumeCart = async (reservation: Reservation) => {
+    setResumingId(reservation._id);
+    setCartErrors((prev) => {
+      const next = { ...prev };
+      delete next[reservation._id];
+      return next;
+    });
+
+    try {
+      const { data } = await axiosInstance.patch(
+        `/api/reservations/${reservation._id}/resume-payment`,
+        { currency }
+      );
+
+      // A cart whose online share works out to zero is already finalized
+      // server-side; there is nothing to pay, so just refresh the list.
+      if (data?.zeroFee || !data?.clientSecret) {
+        fetchReservations();
+        return;
+      }
+
+      const car = reservation.car || reservation.bike;
+      setResumeModal({
+        open: true,
+        clientSecret: data.clientSecret,
+        paymentIntentId: data.paymentIntentId,
+        amountOnline: data.amount,
+        amountCurrency: (data.currency || "MAD").toUpperCase(),
+        totalPrice: reservation.totalPrice,
+        startDate: reservation.startDate,
+        pickupTime: (reservation as any).pickupTime,
+        carLabel: [
+          typeof car?.brand === "object" ? car?.brand?.name : car?.brand,
+          typeof car?.subBrand === "object" ? car?.subBrand?.name : car?.subBrand,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      });
+    } catch (err: any) {
+      // The backend answers refusals with a code; each maps to its own message
+      // so "dates dépassées" never reads as a generic failure.
+      const key = resumeErrorKey(err?.response?.data?.code);
+      setCartErrors((prev) => ({
+        ...prev,
+        [reservation._id]: translations.reservationsHistory.cart.errors[key],
+      }));
+      // A refusal usually means the row moved on server-side; re-read it so the
+      // card stops offering an action that no longer applies.
+      if (key !== "generic" && key !== "rateUnavailable") fetchReservations();
+    } finally {
+      setResumingId(null);
+    }
+  };
+
+  /**
+   * Clear an unfinished cart off the client's history.
+   *
+   * This HIDES the row (`clientHiddenAt`) — it is not deleted. The reservation
+   * stays whole for support's "Paniers abandonnés" follow-up list. The backend
+   * refuses anything that is not a cart or that carries money.
+   */
+  const handleDeleteCart = async () => {
+    if (!cartToDelete) return;
+    setDeleting(true);
+    try {
+      await axiosInstance.patch(`/api/reservations/${cartToDelete._id}/hide`);
+      setCartToDelete(null);
+      fetchReservations();
+    } catch (err: any) {
+      setCartErrors((prev) => ({
+        ...prev,
+        [cartToDelete._id]: translations.reservationsHistory.cart.errors.delete,
+      }));
+      setCartToDelete(null);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const handleActivityCancel = async (reservationId: string) => {
@@ -577,9 +696,17 @@ const fetchReservations = async (): Promise<void> => {
               // ── Vehicle (car / bike) reservation card ──
               const car = reservation.car || reservation.bike;
               const days = calculateDays(reservation.startDate, reservation.returnDate);
+              // An unfinished checkout: never sent to an agency, so none of the
+              // booking actions below (review / extend / cancel / contact) apply.
+              const isCart = isCartReservation(reservation);
+              const cartResumable = isCart && canResumeCart(reservation.startDate);
+              const cartError = cartErrors[reservation._id];
 
               return (
-                <div key={reservation._id} className="reservation-card">
+                <div
+                  key={reservation._id}
+                  className={`reservation-card${isCart ? " reservation-card--cart" : ""}`}
+                >
                   <div className="card-image-wrap">
                     <img
                       src={getCarImage(car)}
@@ -636,6 +763,49 @@ const fetchReservations = async (): Promise<void> => {
                       <div className="payment-badge">{getPaymentMethodLabel(reservation.paymentMethod)}</div>
                     </div>
 
+                    {/* ── Unfinished checkout ───────────────────────────────
+                        Two actions only: finish paying, or clear it away. It was
+                        never sent to an agency, so reviewing / extending /
+                        cancelling it are all meaningless here. */}
+                    {isCart && (
+                      <div className="cart-actions">
+                        <p className="cart-notice">
+                          {cartResumable
+                            ? translations.reservationsHistory.cart.notice
+                            : translations.reservationsHistory.cart.expiredNotice}
+                        </p>
+
+                        {cartError && (
+                          <p className="cart-error" role="alert">
+                            {cartError}
+                          </p>
+                        )}
+
+                        {cartResumable && (
+                          <button
+                            type="button"
+                            className="btn-cart-resume"
+                            disabled={resumingId === reservation._id}
+                            onClick={() => handleResumeCart(reservation)}
+                          >
+                            {resumingId === reservation._id
+                              ? translations.reservationsHistory.cart.resuming
+                              : translations.reservationsHistory.cart.resume}
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          className="btn-cart-delete"
+                          onClick={() => setCartToDelete(reservation)}
+                        >
+                          {translations.reservationsHistory.cart.delete}
+                        </button>
+                      </div>
+                    )}
+
+                    {!isCart && (
+                      <>
                     {isCompleted && !reservation.hasRating && (
                       <button onClick={() => handleReviewClick(reservation)} className="btn-review"
                         style={{ marginTop: 12, width: '100%', padding: '10px', background: '#065a2b', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
@@ -687,6 +857,8 @@ const fetchReservations = async (): Promise<void> => {
                         onClick={() => { setSelectedReservationForCancel(reservation); setShowCancelModal(true); }}>
                         Annuler la réservation
                       </button>
+                    )}
+                      </>
                     )}
                   </div>
                 </div>
@@ -792,6 +964,72 @@ const fetchReservations = async (): Promise<void> => {
           reservation={selectedReservationForExtend}
           onSuccess={handleExtensionSuccess}
         />
+      )}
+
+      {/* Resumed-cart payment. Same popup as the checkout — the reservation
+          already exists, only the intent is new. `holdUntilConfirmation` because
+          vehicles are manual-capture: confirming places a hold, and the money
+          moves when an agency accepts. */}
+      <PaymentModal
+        open={resumeModal.open}
+        clientSecret={resumeModal.clientSecret}
+        paymentIntentId={resumeModal.paymentIntentId}
+        amountOnline={resumeModal.amountOnline}
+        amountCurrency={resumeModal.amountCurrency}
+        totalPrice={resumeModal.totalPrice}
+        startDate={resumeModal.startDate}
+        pickupTime={resumeModal.pickupTime}
+        carLabel={resumeModal.carLabel}
+        holdUntilConfirmation
+        onClose={() => {
+          // Closing is not abandoning: the cart stays payable and the list is
+          // re-read so the card reflects whatever actually happened.
+          setResumeModal({ open: false });
+          fetchReservations();
+        }}
+        onPaid={() => {
+          setResumeModal({ open: false });
+          fetchReservations();
+        }}
+      />
+
+      {cartToDelete && (
+        <div
+          className="cart-confirm-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cart-confirm-title"
+          onClick={() => !deleting && setCartToDelete(null)}
+        >
+          <div className="cart-confirm" onClick={(e) => e.stopPropagation()}>
+            <h3 className="cart-confirm-title" id="cart-confirm-title">
+              {translations.reservationsHistory.cart.confirmTitle}
+            </h3>
+            <p className="cart-confirm-text">
+              {translations.reservationsHistory.cart.confirmText}
+            </p>
+            <div className="cart-confirm-actions">
+              <button
+                type="button"
+                className="btn-cart-confirm-cancel"
+                disabled={deleting}
+                onClick={() => setCartToDelete(null)}
+              >
+                {translations.reservationsHistory.cart.confirmCancel}
+              </button>
+              <button
+                type="button"
+                className="btn-cart-confirm-delete"
+                disabled={deleting}
+                onClick={handleDeleteCart}
+              >
+                {deleting
+                  ? translations.reservationsHistory.cart.deleting
+                  : translations.reservationsHistory.cart.confirmDelete}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {showCancelModal && selectedReservationForCancel && (
