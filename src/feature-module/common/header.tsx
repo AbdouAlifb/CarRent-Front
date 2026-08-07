@@ -10,6 +10,7 @@ import SearchNav from "./searchNav";
 import AppBanner from "./AppBanner";
 import CategoryToggle from "./CategoryToggle";
 import CurrencyToggle from "./CurrencyToggle";
+import NavDropdown from "./NavDropdown";
 import { useChatInbox } from "../user/contexts/ChatInboxContext";
 import "../user/chat-agency.css";
 
@@ -17,7 +18,6 @@ const Header = () => {
   const routes = all_routes;
   const { translations, selectedLanguage, setSelectedLanguage } = useLanguage();
   const { unreadTotal: chatUnread, conversations: chatConversations } = useChatInbox();
-const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   useEffect(() => {
     const lang = selectedLanguage === 'fr' ? 'fr' : 'en';
@@ -200,114 +200,60 @@ const handleLogout = () => {
               <CurrencyToggle />
 
               {/* Language Dropdown */}
-              {(
-              <li className="dropdown d-none d-lg-block" style={{ position: 'relative', marginRight: 12  ,zIndex: 300 }}>
-                <button
-                  type="button"
-                  className="dropdown-toggle"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 44,
-                    height: 44,
-                    borderRadius: '9999px',
-                    backgroundColor: '#F2F2F2',
-                    border: 'none',
-                    padding: 0,
-                    cursor: 'pointer'
-                  }}
-                >
-                  <i className="fas fa-globe" style={{ fontSize: 18, color: '#000' }} />
-                </button>
+              <NavDropdown
+                label={translations.nav.language || 'Langue'}
+                className="d-none d-lg-block"
+                style={{ marginRight: 12, zIndex: 300 }}
+                toggle={<i className="fas fa-globe" />}
+                menuStyle={{ minWidth: 180 }}
+              >
+                <li>
+                  <button
+                    className="dropdown-item"
+                    onClick={() => setSelectedLanguage('en')}
+                    style={{ fontWeight: selectedLanguage === 'en' ? 'bold' : 'normal' }}
+                  >
+                    English
+                  </button>
+                </li>
+                <li>
+                  <button
+                    className="dropdown-item"
+                    onClick={() => setSelectedLanguage('fr')}
+                    style={{ fontWeight: selectedLanguage === 'fr' ? 'bold' : 'normal' }}
+                  >
+                    Français
+                  </button>
+                </li>
+              </NavDropdown>
 
-                <ul
-                  className="dropdown-menu dropdown-menu-end mt-2 shadow-sm"
-                  style={{ minWidth: 180, zIndex: 2000 }}
-                >
-                  <li>
-                    <button
-                      className="dropdown-item"
-                      onClick={() => setSelectedLanguage('en')}
-                      style={{ fontWeight: selectedLanguage === 'en' ? 'bold' : 'normal' }}
-                    >
-                      English
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      className="dropdown-item"
-                      onClick={() => setSelectedLanguage('fr')}
-                      style={{ fontWeight: selectedLanguage === 'fr' ? 'bold' : 'normal' }}
-                    >
-                      Français
-                    </button>
-                  </li>
-                </ul>
-              </li>
-
-              )}
-
-              <li className="dropdown d-none d-lg-block" style={{ position: 'relative', marginRight: 8 ,zIndex:1000  }}>
-                <button
-                  type="button"
-                  className="dropdown-toggle"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                  aria-haspopup="menu"
-                  aria-controls="lang-menu"
-                  aria-label="Language menu"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 44,
-                    height: 44,
-                    borderRadius: '9999px',
-                    backgroundColor: '#F2F2F2',
-                    border: 'none',
-                    padding: 0,
-                    cursor: 'pointer'
-                  }}
-                >
-                  <i className="fas fa-bars" style={{ fontSize: 18, color: '#000' }} />
-                </button>
-
+              {/* Menu compte (hamburger) */}
+              <NavDropdown
+                label={translations.nav.menu || 'Menu'}
+                className="d-none d-lg-block"
+                style={{ marginRight: 8, zIndex: 1000 }}
+                toggle={<i className="fas fa-bars" />}
+                menuStyle={{ minWidth: 180 }}
+              >
                 {/* Unauthenticated */}
-           {!isAuthenticated && (
-  <ul
-    className={`dropdown-menu dropdown-menu-end mt-2 shadow-sm ${isUserMenuOpen ? "show" : ""}`}
-    style={{ zIndex: 10000 }}
-  >
-    <li>
-      <Link
-        className="dropdown-item"
-        to={routes.login}
-        onClick={() => setIsUserMenuOpen(false)}
-      >
-        <i className="fa-regular fa-user me-2" /> {translations.nav.signIn}
-      </Link>
-    </li>
-    <li>
-      <Link
-        className="dropdown-item"
-        to={routes.register}
-        onClick={() => setIsUserMenuOpen(false)}
-      >
-        <i className="fa-solid fa-lock me-2" /> {translations.nav.signUp}
-      </Link>
-    </li>
-  </ul>
-)}
-
+                {!isAuthenticated && (
+                  <>
+                    <li>
+                      <Link className="dropdown-item" to={routes.login}>
+                        <i className="fa-regular fa-user me-2" /> {translations.nav.signIn}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link className="dropdown-item" to={routes.register}>
+                        <i className="fa-solid fa-lock me-2" /> {translations.nav.signUp}
+                      </Link>
+                    </li>
+                  </>
+                )}
 
                 {/* Authenticated */}
                 {isAuthenticated && client && (
-                  <ul id="lang-menu" role="menu" aria-label="Language options"
-                    className="dropdown-menu dropdown-menu-end mt-2 shadow-sm"
-                    style={{ minWidth: 180, zIndex: 2000 }}>
+                  <>
                     <li className="dropdown-header">{client.clientname}</li>
                     <li>
                       <Link className="dropdown-item" to="/user/user-wishlist">
@@ -352,9 +298,9 @@ const handleLogout = () => {
                         <i className="fa-solid fa-sign-out-alt me-2" /> {translations.nav.logout}
                       </button>
                     </li>
-                  </ul>
+                  </>
                 )}
-              </li>
+              </NavDropdown>
              {false && (
                 <>
                   <li className="nav-item me-2">{/* moved to hamburger */}</li>

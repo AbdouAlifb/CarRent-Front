@@ -1,0 +1,51 @@
+/* Menus déroulants de la barre de navigation — pilotés par React, sans le JS de
+   Bootstrap. Bootstrap positionne normalement `.dropdown-menu` via Popper, qui
+   pose l'attribut `[data-bs-popper]` ; sans ce JS, les règles top/right de
+   Bootstrap ne s'appliquent plus, d'où le positionnement explicite ci-dessous. */
+
+.navdd {
+  position: relative;
+}
+
+.navdd .navdd-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: auto;
+  margin-top: 0.5rem;
+  z-index: 2000;
+}
+
+/* Bouton rond (globe, hamburger) */
+.navdd-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background-color: #f2f2f2;
+  color: #000;
+  cursor: pointer;
+}
+
+.navdd-toggle i {
+  font-size: 18px;
+  color: #000;
+}
+
+/* Bouton pilule (sélecteur de devise) */
+.navdd-toggle--pill {
+  width: auto;
+  padding: 0 12px;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Le caret Bootstrap n'a jamais été affiché sur ces boutons. */
+.navdd-toggle.dropdown-toggle::after {
+  display: none;
+}
