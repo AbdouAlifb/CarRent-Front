@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, KeyboardEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../core/context/AuthContext";
 import useClientChat from "./hooks/useClientChat";
 import useAgencyThread from "./hooks/useAgencyThread";
@@ -154,7 +155,8 @@ function Avatar({
 /* ------------------------------ Component ------------------------------- */
 
 const UserMessages: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, client } = useAuth();
+  const navigate = useNavigate();
   const { conversations: inbox, socket, unreadFor, clearUnread } = useChatInbox();
 
   // `null` = the support thread is selected; otherwise an agency conversation id.
@@ -164,6 +166,16 @@ const UserMessages: React.FC = () => {
   const [query, setQuery] = useState("");
 
   const msgsRef = useRef<HTMLDivElement>(null);
+
+  // No guard existed at all: logging out (or opening this URL unauthenticated)
+  // used to leave the chat shell mounted with an empty inbox instead of moving
+  // the client off the page. Same redirect-home pattern as reservationsHistory
+  // / userreview / profile.
+  useEffect(() => {
+    if (!isAuthenticated || !client) {
+      navigate("/", { replace: true });
+    }
+  }, [isAuthenticated, client, navigate]);
 
   const {
     conversation,
@@ -292,6 +304,10 @@ const UserMessages: React.FC = () => {
   /* -------------------------------- Render ----------------------------- */
 
   let lastRenderedDay = "";
+
+  // Placed after every hook above (Rules of Hooks) — evites le clignotement
+  // pendant la redirection déclenchée par l'effet ci-dessus.
+  if (!isAuthenticated || !client) return null;
 
   return (
     <div className="cd-page">

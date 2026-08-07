@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { all_routes } from "../router/all_routes";
@@ -121,8 +121,24 @@ const UserReview = () => {
   const [visible, setVisible] = useState<number>(PAGE_SIZE);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const { isAuthenticated, client } = useAuth();
+  const navigate = useNavigate();
+
+  // Logging out while on this page used to leave the client stuck here: the
+  // request below still fired with no token, the backend 401'd, and — because
+  // axiosInstance's interceptor only treats a 401 as "session died" when a
+  // token WAS sent (see its comment) — that 401 just fell into the catch
+  // block below as "Impossible de charger vos avis.". Same shape as the
+  // reservations-history redirect: bounce home instead of showing an error
+  // for a page that no longer applies.
+  useEffect(() => {
+    if (!isAuthenticated || !client) {
+      navigate("/", { replace: true });
+    }
+  }, [isAuthenticated, client, navigate]);
 
   useEffect(() => {
+    if (!isAuthenticated || !client) return;
+
     const fetchReviews = async () => {
       try {
         const response = await axiosInstance.get(`/api/ratings/client`);
@@ -136,7 +152,7 @@ const UserReview = () => {
     };
 
     fetchReviews();
-  }, [isAuthenticated]);
+  }, [isAuthenticated, client]);
 
   const overall = useMemo(() => overallAverage(userReviews), [userReviews]);
   const breakdown = useMemo(() => categoryBreakdown(userReviews), [userReviews]);
