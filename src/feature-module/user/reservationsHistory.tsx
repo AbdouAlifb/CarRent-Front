@@ -108,6 +108,92 @@ interface ApiResponse {
   message?: string;
 }
 
+/* ── Action-pill icons ────────────────────────────────────────────────────
+   One card can carry anywhere from zero to four actions (review / contact /
+   extend / cancel, or resume-payment / delete for a cart). Stacked full-width
+   buttons made that swing wildly visible as card-height variance across the
+   grid; a row of compact pills keeps every action visible — none hidden
+   behind a menu — while capping how much vertical space they can ever take. */
+const PillIcon = {
+  star: (
+    <svg viewBox="0 0 24 24" fill="currentColor" width={13} height={13}>
+      <path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z" />
+    </svg>
+  ),
+  check: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" width={13} height={13}>
+      <path d="m2 12 4 4L14 6" />
+      <path d="m11 15 1.5 1.5L22 6" />
+    </svg>
+  ),
+  card: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" width={13} height={13}>
+      <rect x={2} y={5} width={20} height={14} rx={2} />
+      <path d="M2 10h20" />
+    </svg>
+  ),
+  trash: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" width={13} height={13}>
+      <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    </svg>
+  ),
+  chat: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" width={13} height={13}>
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+  ),
+  calendarPlus: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" width={13} height={13}>
+      <rect x={3} y={4} width={18} height={18} rx={2} />
+      <path d="M3 10h18M8 2v4M16 2v4M12 14v6M9 17h6" />
+    </svg>
+  ),
+  clock: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" width={13} height={13}>
+      <circle cx={12} cy={12} r={9} />
+      <path d="M12 7v5l3 3" />
+    </svg>
+  ),
+  cancel: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" width={13} height={13}>
+      <circle cx={12} cy={12} r={9} />
+      <path d="m15 9-6 6M9 9l6 6" />
+    </svg>
+  ),
+};
+
+/** One action button in the pill strip. `tone` picks the visual weight — a
+ * card's single most useful action should read as `primary`, everything else
+ * as `outline`, and anything already done / not applicable as `muted`. */
+type PillTone = "primary" | "outline" | "danger" | "muted" | "success";
+function ActionPill({
+  tone,
+  icon,
+  children,
+  onClick,
+  disabled,
+  className,
+}: {
+  tone: PillTone;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={`action-pill action-pill--${tone}${className ? ` ${className}` : ""}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      <span className="action-pill-icon">{icon}</span>
+      {children}
+    </button>
+  );
+}
+
 const ReservationsHistory: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated, client } = useAuth();
@@ -314,9 +400,20 @@ const fetchReservations = async (): Promise<void> => {
     return Math.max(diffDays, 1);
   };
 
+  const IMAGE_FALLBACK = "https://placehold.co/400x300/e5e7eb/6b7280?text=No+Image";
+
+  /** A stored URL can still 404 (moved/deleted upload) — the browser then paints
+   *  its native broken-image glyph + the `alt` text, which bleeds out from under
+   *  the status badge. Swap to the same placeholder `getCarImage` already uses
+   *  for "no image at all", and never retry (an inline handler would loop). */
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    if (img.src !== IMAGE_FALLBACK) img.src = IMAGE_FALLBACK;
+  };
+
   const getCarImage = (car: Car): string => {
     if (!car?.images || car.images.length === 0) {
-      return "https://placehold.co/400x300/e5e7eb/6b7280?text=No+Image";
+      return IMAGE_FALLBACK;
     }
 
     const firstImage = car.images[0];
@@ -365,8 +462,6 @@ const fetchReservations = async (): Promise<void> => {
     };
     return colors[status] || "status-pending";
   };
-
-  if (!isAuthenticated || !client) return null;
 
   const handleReviewClick = (reservation: Reservation) => {
     setSelectedReservationForRating(reservation);
@@ -553,6 +648,14 @@ const fetchReservations = async (): Promise<void> => {
     }
   };
 
+  // Guard belongs here, AFTER every hook above is declared — not before. The
+  // logout effect (line ~169) flips isAuthenticated to false while this page
+  // is still mounted and navigate() to "/" hasn't committed yet, so this
+  // component re-renders once more first. An early `return null` any earlier
+  // than this skips whichever hooks are declared below it on that render,
+  // which is exactly "Rendered fewer hooks than expected".
+  if (!isAuthenticated || !client) return null;
+
   return (
     <>
       <Header2 />
@@ -623,7 +726,7 @@ const fetchReservations = async (): Promise<void> => {
                 return (
                   <div key={reservation._id} className="reservation-card">
                     <div className="card-image-wrap">
-                      <img src={imgUrl} alt={act?.title || 'Activité'} className="car-image" />
+                      <img src={imgUrl} alt={act?.title || 'Activité'} className="car-image" onError={handleImageError} />
                       <div className={`status-badge ${getStatusColor(reservation.status)}`}>
                         {getStatusLabel(reservation.status)}
                       </div>
@@ -669,25 +772,28 @@ const fetchReservations = async (): Promise<void> => {
                         <div className="payment-badge">{getPaymentMethodLabel(reservation.paymentMethod)}</div>
                       </div>
 
-                      {isCompleted && !reservation.hasRating && (
-                        <button onClick={() => handleReviewClick(reservation)} className="btn-review"
-                          style={{ marginTop: 12, width: '100%', padding: '10px', background: '#065a2b', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
-                          {translations.reservationsHistory.reviewButton || 'Write a Review'}
-                        </button>
-                      )}
-                      {isCompleted && reservation.hasRating && (
-                        <button disabled className="btn-review-submitted"
-                          style={{ marginTop: 12, width: '100%', padding: '10px', background: '#d1fae5', color: '#065f46', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'default' }}>
-                          {translations.reservationsHistory.reviewSubmitted || 'Review Submitted'}
-                        </button>
-                      )}
+                      <div className="card-actions">
+                        {isCompleted && !reservation.hasRating && (
+                          <ActionPill tone="primary" icon={PillIcon.star} onClick={() => handleReviewClick(reservation)}>
+                            {translations.reservationsHistory.reviewButton || 'Write a Review'}
+                          </ActionPill>
+                        )}
+                        {isCompleted && reservation.hasRating && (
+                          <ActionPill tone="success" icon={PillIcon.check} disabled>
+                            {translations.reservationsHistory.reviewSubmitted || 'Review Submitted'}
+                          </ActionPill>
+                        )}
 
-                      {isCancellable && (
-                        <button className="btn-cancel-reservation"
-                          onClick={() => { if (window.confirm('Annuler cette réservation ?')) handleActivityCancel(reservation._id); }}>
-                          Annuler la réservation
-                        </button>
-                      )}
+                        {isCancellable && (
+                          <ActionPill
+                            tone="danger"
+                            icon={PillIcon.cancel}
+                            onClick={() => { if (window.confirm('Annuler cette réservation ?')) handleActivityCancel(reservation._id); }}
+                          >
+                            Annuler la réservation
+                          </ActionPill>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -712,6 +818,7 @@ const fetchReservations = async (): Promise<void> => {
                       src={getCarImage(car)}
                       alt={car?.name || "Vehicle"}
                       className="car-image"
+                      onError={handleImageError}
                     />
                     <div className={`status-badge ${getStatusColor(reservation.status)}`}>
                       {getStatusLabel(reservation.status)}
@@ -781,84 +888,79 @@ const fetchReservations = async (): Promise<void> => {
                           </p>
                         )}
 
-                        {cartResumable && (
-                          <button
-                            type="button"
-                            className="btn-cart-resume"
-                            disabled={resumingId === reservation._id}
-                            onClick={() => handleResumeCart(reservation)}
-                          >
-                            {resumingId === reservation._id
-                              ? translations.reservationsHistory.cart.resuming
-                              : translations.reservationsHistory.cart.resume}
-                          </button>
-                        )}
+                        <div className="pill-row">
+                          {cartResumable && (
+                            <ActionPill
+                              tone="primary"
+                              icon={PillIcon.card}
+                              disabled={resumingId === reservation._id}
+                              onClick={() => handleResumeCart(reservation)}
+                            >
+                              {resumingId === reservation._id
+                                ? translations.reservationsHistory.cart.resuming
+                                : translations.reservationsHistory.cart.resume}
+                            </ActionPill>
+                          )}
 
-                        <button
-                          type="button"
-                          className="btn-cart-delete"
-                          onClick={() => setCartToDelete(reservation)}
-                        >
-                          {translations.reservationsHistory.cart.delete}
-                        </button>
+                          <ActionPill tone="outline" icon={PillIcon.trash} onClick={() => setCartToDelete(reservation)}>
+                            {translations.reservationsHistory.cart.delete}
+                          </ActionPill>
+                        </div>
                       </div>
                     )}
 
                     {!isCart && (
-                      <>
-                    {isCompleted && !reservation.hasRating && (
-                      <button onClick={() => handleReviewClick(reservation)} className="btn-review"
-                        style={{ marginTop: 12, width: '100%', padding: '10px', background: '#065a2b', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
-                        {translations.reservationsHistory.reviewButton || 'Write a Review'}
-                      </button>
-                    )}
-                    {isCompleted && reservation.hasRating && (
-                      <button disabled className="btn-review-submitted"
-                        style={{ marginTop: 12, width: '100%', padding: '10px', background: '#d1fae5', color: '#065f46', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'default' }}>
-                        {translations.reservationsHistory.reviewSubmitted || 'Review Submitted'}
-                      </button>
-                    )}
-                    {!isCompleted && (
-                      <button disabled className="btn-review-disabled"
-                        style={{ marginTop: 12, width: '100%', padding: '10px', background: '#e5e7eb', color: '#9ca3af', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'not-allowed', opacity: 0.6 }}>
-                        {translations.reservationsHistory.reviewButton || 'Write a Review'}
-                      </button>
-                    )}
+                      <div className="card-actions">
+                        {isCompleted && !reservation.hasRating && (
+                          <ActionPill tone="primary" icon={PillIcon.star} onClick={() => handleReviewClick(reservation)}>
+                            {translations.reservationsHistory.reviewButton || 'Write a Review'}
+                          </ActionPill>
+                        )}
+                        {isCompleted && reservation.hasRating && (
+                          <ActionPill tone="success" icon={PillIcon.check} disabled>
+                            {translations.reservationsHistory.reviewSubmitted || 'Review Submitted'}
+                          </ActionPill>
+                        )}
+                        {!isCompleted && (
+                          <ActionPill tone="muted" icon={PillIcon.star} disabled>
+                            {translations.reservationsHistory.reviewButton || 'Write a Review'}
+                          </ActionPill>
+                        )}
 
-                    {/* Contacter l'agence — the client's way into the thread that
-                        diffusion opened for this booking. Routed at the thread, not
-                        at the inbox, so they never have to work out which agency. */}
-                    {reservation.status === 'confirmed' && agencyThreadFor(reservation._id) && (
-                      <button
-                        type="button"
-                        className="btn-contact-agency"
-                        style={{ marginTop: 12, width: '100%' }}
-                        onClick={() => openThread(agencyThreadFor(reservation._id)!._id)}
-                      >
-                        <i className="fa-solid fa-comments" /> Contacter l&apos;agence
-                      </button>
-                    )}
+                        {/* Contacter l'agence — the client's way into the thread that
+                            diffusion opened for this booking. Routed at the thread, not
+                            at the inbox, so they never have to work out which agency. */}
+                        {reservation.status === 'confirmed' && agencyThreadFor(reservation._id) && (
+                          <ActionPill
+                            tone="outline"
+                            icon={PillIcon.chat}
+                            onClick={() => openThread(agencyThreadFor(reservation._id)!._id)}
+                          >
+                            Contacter l&apos;agence
+                          </ActionPill>
+                        )}
 
-                    {['pending', 'confirmed'].includes(reservation.status) && !reservation.extensionRequested && (
-                      <button onClick={() => handleOpenExtendModal(reservation)} className="btn-extend"
-                        style={{ marginTop: 12, width: '100%', padding: '10px', background: '#065A2B', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
-                        Extend Reservation
-                      </button>
-                    )}
-                    {reservation.extensionRequested && reservation.extensionRequest?.status === 'pending' && (
-                      <button disabled className="btn-extend-pending"
-                        style={{ marginTop: 12, width: '100%', padding: '10px', background: '#fbbf24', color: '#78350f', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'default' }}>
-                        Extension Pending
-                      </button>
-                    )}
+                        {['pending', 'confirmed'].includes(reservation.status) && !reservation.extensionRequested && (
+                          <ActionPill tone="primary" icon={PillIcon.calendarPlus} onClick={() => handleOpenExtendModal(reservation)}>
+                            Extend Reservation
+                          </ActionPill>
+                        )}
+                        {reservation.extensionRequested && reservation.extensionRequest?.status === 'pending' && (
+                          <ActionPill tone="muted" icon={PillIcon.clock} disabled className="action-pill--pending">
+                            Extension Pending
+                          </ActionPill>
+                        )}
 
-                    {!["cancelled", "cancelled_agency", "declined", "failed", "completed"].includes(reservation.status) && (
-                      <button className="btn-cancel-reservation"
-                        onClick={() => { setSelectedReservationForCancel(reservation); setShowCancelModal(true); }}>
-                        Annuler la réservation
-                      </button>
-                    )}
-                      </>
+                        {!["cancelled", "cancelled_agency", "declined", "failed", "completed"].includes(reservation.status) && (
+                          <ActionPill
+                            tone="danger"
+                            icon={PillIcon.cancel}
+                            onClick={() => { setSelectedReservationForCancel(reservation); setShowCancelModal(true); }}
+                          >
+                            Annuler la réservation
+                          </ActionPill>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>

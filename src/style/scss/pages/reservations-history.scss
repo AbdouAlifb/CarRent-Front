@@ -118,6 +118,16 @@ $gray-900: #111827;
 }
 
 .reservation-card {
+  display: flex;
+  flex-direction: column;
+  // The grid stretches every card in a row to the tallest one (default
+  // `align-items: stretch`) — fighting that with `align-items: start` just
+  // trades a blank gap for uneven row bottoms. Instead we accept the stretch
+  // and push the difference into `.card-actions`/`.cart-actions` via
+  // `margin-top: auto`, so a 0-button card and a 3-button card end up the
+  // same height with the buttons flush at the bottom of both, not a dead
+  // gap floating under the price.
+  height: 100%;
   background: #fff;
   border: 1px solid $gray-200;
   border-radius: 16px;
@@ -215,7 +225,113 @@ $gray-900: #111827;
 }
 
 .card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1; // fills the stretched card so `.card-actions` has room to sink to the bottom
   padding: 12px;
+}
+
+// Wraps whichever action button(s) a card ends up with (review / contact /
+// extend / cancel — any subset, including none). `margin-top: auto` is what
+// actually closes the whitespace gap: it eats all the extra height the grid
+// stretch handed this card, so the buttons sit flush at the bottom the same
+// way on every card regardless of how many of them there are.
+//
+// A row of pills (not stacked full-width buttons) so a card with 3 actions
+// doesn't tower over a card with 1: height only ever grows by one pill row
+// wrapping, never by 3 extra button-heights.
+.card-actions {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+// The buttons-only row inside `.cart-actions` (which also carries the notice/
+// error paragraphs above it, so it can't be a pill row itself).
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ── Action pills ─────────────────────────────────────────────────────────
+   `tone` = how much weight the action deserves, not what it does:
+     primary  → the one thing worth doing on this card (pay, review, extend)
+     outline  → available but secondary (contacter l'agence)
+     danger   → destructive (annuler)
+     muted    → not applicable yet (can't review before completion)
+     success  → already done (avis publié)
+   `--pending` is a `muted` pill re-colored amber for "en cours de traitement"
+   (extension pending) — still inert, but "waiting" reads differently from
+   "not applicable". */
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.action-pill-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.action-pill--primary {
+  background: $primary;
+  color: #fff;
+
+  &:hover:not(:disabled) { background: $primary-dark; }
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+}
+
+.action-pill--outline {
+  background: #fff;
+  color: $primary;
+  border-color: $primary;
+
+  &:hover:not(:disabled) { background: $primary; color: #fff; }
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+}
+
+.action-pill--danger {
+  background: #fff;
+  color: #b91c1c;
+  border-color: #fca5a5;
+
+  &:hover:not(:disabled) {
+    background: #fef2f2;
+    border-color: #f87171;
+  }
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+}
+
+.action-pill--muted {
+  background: $gray-200;
+  color: $gray-400;
+  cursor: not-allowed;
+}
+
+.action-pill--success {
+  background: #d1fae5;
+  color: #065f46;
+  cursor: default;
+}
+
+.action-pill--pending {
+  background: #fef3c7;
+  color: #92400e;
+  cursor: default;
 }
 
 .car-name {
@@ -292,30 +408,6 @@ $gray-900: #111827;
   &.status-failed {
     background: #fee2e2;
     color: #991b1b;
-  }
-}
-
-.btn-cancel-reservation {
-  margin-top: 12px;
-  width: 100%;
-  padding: 10px;
-  background: #fff;
-  color: #b91c1c;
-  border: 1.5px solid #fca5a5;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-
-  &:hover {
-    background: #fef2f2;
-    border-color: #f87171;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
   }
 }
 
@@ -582,7 +674,8 @@ $gray-900: #111827;
 }
 
 .cart-actions {
-  margin-top: 12px;
+  margin-top: auto; // same bottom-anchor as .card-actions, see .card-body above
+  padding-top: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -603,47 +696,6 @@ $gray-900: #111827;
   color: #991b1b;
   font-size: 12px;
   line-height: 1.4;
-}
-
-.btn-cart-resume {
-  width: 100%;
-  padding: 10px;
-  background: #065a2b;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s;
-
-  &:hover:not(:disabled) {
-    background: #054a24;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
-.btn-cart-delete {
-  width: 100%;
-  padding: 10px;
-  background: #fff;
-  color: #6b7280;
-  border: 1.5px solid #e5e7eb;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-
-  &:hover {
-    background: #fef2f2;
-    border-color: #fca5a5;
-    color: #b91c1c;
-  }
 }
 
 // Delete confirmation
