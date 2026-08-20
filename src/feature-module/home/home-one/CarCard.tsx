@@ -27,6 +27,10 @@ interface Car {
   deliveryEnabled?: boolean;
   freeDelivery: boolean;
   city: string;
+  // Park phase 2 (backend flag `badgeFreshness`): present and true only when an
+  // agency behind this model+city confirmed today that it has stock. Absent
+  // otherwise — never false — so the card renders exactly as before without it.
+  availabilityConfirmedToday?: boolean;
 }
 
 interface CarCardProps {
@@ -152,6 +156,12 @@ const CarCard: React.FC<CarCardProps> = ({
 
         <div className="delivery-row">
           <span>{car.city}</span>
+          {car.availabilityConfirmedToday && (
+            <span className="card__confirmed-today">
+              <span className="dot" aria-hidden="true" />
+              {translations.home.CarCard.confirmedToday}
+            </span>
+          )}
         </div>
       </div>
 

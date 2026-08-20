@@ -890,7 +890,8 @@
       },
       "day": "day",
       "for": "for",
-      "Deposit": "Deposit"
+      "Deposit": "Deposit",
+      "confirmedToday": "Availability confirmed today"
     },
     "CarsIn": "Cars in ",
     "MotosIn": "Bikes in ",

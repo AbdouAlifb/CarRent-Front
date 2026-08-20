@@ -892,7 +892,8 @@
       "dealLabel": "jours — Offre spéciale",
       "day": "jour",
       "for": "pour",
-      "Deposit": "Caution"
+      "Deposit": "Caution",
+      "confirmedToday": "Disponibilité confirmée aujourd'hui"
     },
     "CarsIn": "Voitures à ",
     "MotosIn": "Motos à ",
