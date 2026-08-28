@@ -7,6 +7,7 @@ import VehicleCrossSellRow from './VehicleCrossSellRow';
 import ActivityCrossSell from './ActivityCrossSell';
 import { activityImageAlt, resolveActivityImg } from './activityImgUtils';
 import { useCurrency } from '../../core/context/CurrencyContext';
+import { formatAmount } from '../../core/utils/currencyFormat';
 import { ActivityPrivatePageSEO } from './ActivitySEO';
 import './activities.css';
 
@@ -43,6 +44,21 @@ function buildIcsFile(opts: {
 /* Voucher issued by the backend at payment finalize (activityVoucherService):
  * reservation.voucher = { code, pin, qrToken, issuedAt }. The QR encodes the
  * signed qrToken the activity manager scans on arrival. */
+
+/**
+ * The total to display: what the card was actually billed when the booking carries a
+ * succeeded payment stamp (`payment.amount` is denominated in `payment.currency`),
+ * otherwise the MAD total converted live. Using `fmtPrice(totalPrice)` unconditionally
+ * would re-convert at today's rate and drift from the receipt the client just got.
+ */
+const paidLabel = (reservation: any, fmtPrice: (mad: number) => string): string => {
+  const p = reservation?.payment;
+  const amount = Number(p?.amount);
+  if (p?.status === 'succeeded' && Number.isFinite(amount) && amount > 0) {
+    return formatAmount(amount, String(p.currency || 'MAD'));
+  }
+  return fmtPrice(reservation?.totalPrice || 0);
+};
 
 const ActivityBookingSuccess: React.FC = () => {
   const { fmtPrice } = useCurrency();
@@ -252,7 +268,7 @@ const ActivityBookingSuccess: React.FC = () => {
                 <div className="act-succ__meta-item">
                   <span className="act-succ__meta-key"><i className="far fa-credit-card" /> Total</span>
                   <span className="act-succ__meta-val">
-                    {fmtPrice(reservation.totalPrice || 0)}
+                    {paidLabel(reservation, fmtPrice)}
                     <span className="act-succ__meta-note">
                       {reservation.paymentMethod === 'online_payment' ? ' · payé en ligne' : ' · à l’arrivée'}
                     </span>
