@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import BASE_URL from '../../config';
 import { Activity, ActivityCategory } from './types';
+import { ACTIVITY_CATEGORIES_VISIBLE } from '../../core/featureFlags';
 import './activityFilterModal.css';
 
 export interface LocalFilters {
@@ -88,6 +89,7 @@ const ActivityFilterModal: React.FC<Props> = ({
 
   // Fetch activity categories once
   useEffect(() => {
+    if (!ACTIVITY_CATEGORIES_VISIBLE) return;  // no chips to render — skip the request
     axios.get(`${BASE_URL}/api/categories?type=activities`)
       .then(r => setCategories(Array.isArray(r.data) ? r.data : []))
       .catch(e => console.error('[ActivityFilterModal]', e));
@@ -136,7 +138,7 @@ const ActivityFilterModal: React.FC<Props> = ({
         <div className="afm-body">
 
           {/* Categories */}
-          {categories.length > 0 && (
+          {ACTIVITY_CATEGORIES_VISIBLE && categories.length > 0 && (
             <div className="afm-section">
               <p className="afm-section-title">Catégorie</p>
               <div className="afm-chips">
