@@ -22,6 +22,7 @@ import ExtendReservationModal from "./ExtendReservationModal";
 import CancelReservationModal from "./CancelReservationModal";
 import { useChatInbox } from "./contexts/ChatInboxContext";
 import { useCurrency } from "../../core/context/CurrencyContext";
+import { formatAmount } from "../../core/utils/currencyFormat";
 import PaymentModal from "../booking/PaymentModal";
 import { isCartReservation, canResumeCart, resumeErrorKey } from "./abandonedCart";
 import "./chat-agency.css";
@@ -193,6 +194,20 @@ function ActionPill({
     </button>
   );
 }
+
+/**
+ * What an activity booking cost the client, in the currency their card was billed.
+ * Reads `payment.amount`/`payment.currency` stamped at charge time; falls back to the
+ * MAD total for cash-era, unpaid and legacy rows.
+ */
+const activityPaidLabel = (reservation: any): string => {
+  const p = reservation?.payment;
+  const amount = Number(p?.amount);
+  if (p?.status === "succeeded" && Number.isFinite(amount) && amount > 0) {
+    return formatAmount(amount, String(p.currency || "MAD"));
+  }
+  return `${reservation.totalPrice} MAD`;
+};
 
 const ReservationsHistory: React.FC = () => {
   const navigate = useNavigate();
@@ -768,7 +783,11 @@ const fetchReservations = async (): Promise<void> => {
                       <div className="card-divider" />
 
                       <div className="price-row">
-                        <div className="price-value">{reservation.totalPrice} MAD</div>
+                        {/* An activity charged in EUR/USD shows what the card was
+                            actually billed, read from the STAMPED payment (never a live
+                            conversion — a past booking must not drift with today's rate).
+                            MAD rows and legacy rows fall back to the dirham total. */}
+                        <div className="price-value">{activityPaidLabel(reservation)}</div>
                         <div className="payment-badge">{getPaymentMethodLabel(reservation.paymentMethod)}</div>
                       </div>
 

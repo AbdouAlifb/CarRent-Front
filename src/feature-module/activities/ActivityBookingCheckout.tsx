@@ -21,7 +21,9 @@ import './activities.css';
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
 const ActivityBookingCheckout: React.FC = () => {
-  const { fmtPrice } = useCurrency();
+  // `effectiveCurrency`, not `currency`: it already falls back to MAD when the rates
+  // are unavailable, so what the page displays and what Stripe charges cannot diverge.
+  const { fmtPrice, effectiveCurrency } = useCurrency();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -77,6 +79,9 @@ const ActivityBookingCheckout: React.FC = () => {
     paymentIntentId?: string;
     reservationId?: string;
     reservation?: any;
+    /** What Stripe will take, in `amountCurrency` — straight from the server. */
+    amount?: number;
+    amountCurrency?: string;
   }>({ open: false });
 
   const digitsOnly = (s: string) => (s || '').replace(/\D/g, '');
@@ -267,6 +272,9 @@ const ActivityBookingCheckout: React.FC = () => {
         phoneNumber,
         country: 'Maroc',
         city: activity.city,
+        // Charge currency. The server converts with the same margin-inclusive rate the
+        // PaymentIntent uses, so the page never converts money locally for the charge.
+        currency: effectiveCurrency,
       });
 
       const reservation = data?.reservation;
@@ -290,8 +298,14 @@ const ActivityBookingCheckout: React.FC = () => {
         paymentIntentId: payment.paymentIntentId,
         reservationId: reservation._id,
         reservation,
+        // The popup must show the SERVER-quoted charge. Passing the MAD total here is
+        // what used to make a euro-priced checkout open a dirham popup.
+        amount: payment.amount,
+        amountCurrency: payment.currency,
       });
     } catch (err: any) {
+      // 503 = the FX rate is unavailable and the backend refused to guess a charge.
+      // Its French message already tells the client to retry or pay in MAD.
       const msg = err.response?.data?.message || err.message;
       alert((tb.error || 'Erreur de réservation: ') + msg);
       setSubmitting(false);
@@ -748,7 +762,8 @@ const ActivityBookingCheckout: React.FC = () => {
         open={paymentModal.open}
         clientSecret={paymentModal.clientSecret}
         paymentIntentId={paymentModal.paymentIntentId}
-        amountOnline={totalPrice}
+        amountOnline={paymentModal.amount ?? totalPrice}
+        amountCurrency={paymentModal.amountCurrency}
         totalPrice={totalPrice}
         carLabel={activity?.title}
         policyText={t.freeCancellation || "Annulation gratuite jusqu'à 24h avant l'expérience — remboursement intégral."}
