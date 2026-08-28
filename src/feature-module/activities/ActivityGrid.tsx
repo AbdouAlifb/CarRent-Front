@@ -9,6 +9,7 @@ import ActivityAuthModal from './ActivityAuthModal';
 // import ActivitySearchNav from './ActivitySearchNav'; // [HERO MODE]
 import CityActivityRow from './CityActivityRow';
 import ActivityCategoryStrip from './ActivityCategoryStrip';
+import { ACTIVITY_CATEGORIES_VISIBLE } from '../../core/featureFlags';
 import VehicleCrossSellRow from './VehicleCrossSellRow';
 import OnlinePaymentAnnouncementModal from '../common/OnlinePaymentAnnouncementModal';
 import { ActivityGridSEO } from './ActivitySEO';
@@ -242,7 +243,7 @@ const ActivityGrid: React.FC = () => {
           </>
         ) : (
           <>
-            <ActivityCategoryStrip activities={activities} />
+            {ACTIVITY_CATEGORIES_VISIBLE && <ActivityCategoryStrip activities={activities} />}
             {cityRows.map(({ city, items }) => (
               <CityActivityRow
                 key={city}

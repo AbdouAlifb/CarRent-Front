@@ -17,3 +17,15 @@
  */
 export const ACTIVITIES_ENABLED =
   process.env.REACT_APP_ACTIVITIES_ENABLED !== 'false';
+
+/**
+ * ACTIVITY_CATEGORIES_VISIBLE : the category strip on /activities and the
+ *   "Catégorie" chips in the filter modal.
+ *   OFF by default (2026-08-28): with only four categories at launch, a row of
+ *   near-empty tiles reads as an unfinished catalogue rather than a way to browse.
+ *   Set REACT_APP_ACTIVITY_CATEGORIES=true and rebuild to bring both back.
+ *   WEB ONLY — the mobile app keeps its categories; nothing server-side changes,
+ *   so a /activities?categoryId=… link still filters correctly.
+ */
+export const ACTIVITY_CATEGORIES_VISIBLE =
+  process.env.REACT_APP_ACTIVITY_CATEGORIES === 'true';
