@@ -81,13 +81,15 @@ describe('flag parsing', () => {
     return flag;
   };
 
-  test('activities stay off unless the env var is exactly "true"', () => {
-    expect(flagFor(undefined)).toBe(false);
-    expect(flagFor('')).toBe(false);
-    expect(flagFor('false')).toBe(false);
-    expect(flagFor('TRUE')).toBe(false);
-    expect(flagFor('1')).toBe(false);
+  test('activities are on by default and only the exact string "false" shuts them', () => {
+    // Inverted at launch (2026-08-28): an unset variable means the vertical is
+    // live, so no build-time env var is required. A typo cannot close it.
+    expect(flagFor(undefined)).toBe(true);
+    expect(flagFor('')).toBe(true);
+    expect(flagFor('TRUE')).toBe(true);
+    expect(flagFor('1')).toBe(true);
     expect(flagFor('true')).toBe(true);
+    expect(flagFor('false')).toBe(false);
   });
 });
 
