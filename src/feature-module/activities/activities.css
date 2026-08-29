@@ -137,6 +137,56 @@
   .activity-page__search-grid { padding: 16px 16px 40px; }
 }
 
+/* ── Single-city browse grid ──────────────────────────────────────────────────
+   Used only when the whole catalogue is one city (see `soleCityRow` in
+   ActivityGrid). Same column rule as the search grid so there is one card size
+   to maintain, with one difference: it goes 2-up on phones instead of 1-up,
+   because a small catalogue as a single tall column reads as a very long page.
+   ------------------------------------------------------------------------- */
+.activity-page__city-block {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 8px 24px 32px;
+}
+
+.activity-page__city-heading-link {
+  text-decoration: none;
+  color: inherit;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+.activity-page__city-heading-link:hover { color: inherit; text-decoration: none; }
+
+/* Matches .act-city-title so the page looks identical whichever branch renders. */
+.activity-page__city-heading {
+  font-size: 20px;
+  font-weight: 500;
+  color: #222;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.activity-page__city-heading span { display: inline-flex; align-items: center; }
+.activity-page__city-heading i { font-size: 12px; color: #222; }
+
+.activity-page__city-grid {
+  display: grid;
+  /* auto-fill, NOT auto-fit: an incomplete last row must leave empty tracks
+     rather than stretching the remaining cards to absurd widths. */
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .activity-page__city-block { padding: 8px 16px 24px; }
+  .activity-page__city-heading { font-size: 18px; }
+  .activity-page__city-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
 /* ── Details page ─────────────────────────────────────────────────────────── */
 .activity-detail {
   background: #f8fafc;

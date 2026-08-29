@@ -1,12 +1,14 @@
 .act-city-section {
-  padding: 8px 25px;
+  /* No side padding here: the gutter belongs to the container, so this row lines
+     up with the single-city grid and the vehicle row on the same page. */
+  padding: 8px 0;
   background: #f8fafc;
 }
 
 .act-city-container {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
   position: relative;
 }
 
@@ -32,8 +34,10 @@
 
 .act-city-wrapper {
   position: relative;
-  margin: 0 -20px;
-  padding: 0 20px;
+  /* Cancels the container gutter so cards scroll past it, then puts it back as
+     padding — the first card still lines up with the heading. */
+  margin: 0 -24px;
+  padding: 0 24px;
 }
 
 .act-city-scroll {
@@ -76,6 +80,6 @@
 .act-scroll-arrow--right { right: 16px; }
 
 @media (max-width: 576px) {
-  .act-city-section { padding: 8px 0; }
+  .act-city-container { padding: 0 16px; }
   .act-city-title { font-size: 18px; }
 }
