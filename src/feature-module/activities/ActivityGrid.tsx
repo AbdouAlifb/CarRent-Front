@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import axiosInstance from '../../core/services/axiosInstance';
 import BASE_URL from '../../config';
@@ -180,6 +180,17 @@ const ActivityGrid: React.FC = () => {
 
   const empty = isSearchMode ? filteredResults.length === 0 : cityRows.length === 0;
 
+  /**
+   * One city in the catalogue → a wrapped grid of large cards instead of a
+   * horizontal scroller. A single row of small cards under a « Voir plus » arrow
+   * reads as a slice of a bigger catalogue that does not exist yet.
+   *
+   * Derived, never configured: the day a second city publishes an activity this
+   * is false again and the page returns to per-city rows on its own. There is no
+   * flag to unset and nothing to remember at launch.
+   */
+  const soleCityRow = cityRows.length === 1 ? cityRows[0] : null;
+
   // Derive category name from populated activities for SEO title
   const categoryName = useMemo(() => {
     if (!categoryIdParam || activities.length === 0) return '';
@@ -244,15 +255,42 @@ const ActivityGrid: React.FC = () => {
         ) : (
           <>
             {ACTIVITY_CATEGORIES_VISIBLE && <ActivityCategoryStrip activities={activities} />}
-            {cityRows.map(({ city, items }) => (
-              <CityActivityRow
-                key={city}
-                city={city}
-                activities={items}
-                wishlistIds={activityWishlistIds}
-                onWishlistClick={handleWishlistClick}
-              />
-            ))}
+            {soleCityRow ? (
+              <section className="activity-page__city-block">
+                <Link
+                  to={`/activities?city=${encodeURIComponent(soleCityRow.city)}`}
+                  className="activity-page__city-heading-link"
+                >
+                  <h2 className="activity-page__city-heading">
+                    Expériences à {soleCityRow.city}
+                    <span><i className="fas fa-chevron-right" /></span>
+                  </h2>
+                </Link>
+
+                <div className="activity-page__city-grid">
+                  {soleCityRow.items.map(a => (
+                    <ActivityCard
+                      key={a._id}
+                      activity={a}
+                      size="large"
+                      showCity={false}
+                      isWishlisted={activityWishlistIds.includes(a._id)}
+                      onWishlistClick={handleWishlistClick}
+                    />
+                  ))}
+                </div>
+              </section>
+            ) : (
+              cityRows.map(({ city, items }) => (
+                <CityActivityRow
+                  key={city}
+                  city={city}
+                  activities={items}
+                  wishlistIds={activityWishlistIds}
+                  onWishlistClick={handleWishlistClick}
+                />
+              ))
+            )}
             <VehicleCrossSellRow />
           </>
         )}

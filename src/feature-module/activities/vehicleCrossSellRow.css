@@ -1,14 +1,19 @@
 .vcs-section {
   background: #f8fafc;
-  padding: 32px 24px 24px;
+  /* Side padding lives on the inner blocks, not here, so this row shares the
+     1400px content column with the activities above it. Before this the row was
+     full-bleed at 24px while the activities were centred in 1400px, and the two
+     headings visibly stepped apart on a wide screen. */
+  padding: 32px 0 24px;
 }
 
 .vcs-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 0;
-  margin-bottom: 16px;
+  max-width: 1400px;
+  margin: 0 auto 16px;
+  padding: 0 24px;
 }
 
 .vcs-title {
@@ -28,6 +33,9 @@
 
 .vcs-wrapper {
   position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
 .vcs-scroll {
@@ -87,11 +95,22 @@
   overflow: hidden;
   background: #e2e8f0;
   margin-bottom: 8px;
+  /* Centre the vehicle in the tile rather than letting `contain` leave it
+     hugging one edge: press shots are wider than 4/3 and letterbox vertically. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .vcs-card__img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* `contain`, not `cover`. These are wide press shots of a whole vehicle, so
+     cropping to fill the tile cut the bumpers off at the card edge. Every other
+     vehicle surface (CarCards.scss, booking-detail, booking-success) already
+     contains them; this row was the outlier. */
+  object-fit: contain;
+  object-position: center;
+  padding: 6px 10px;
   transition: transform 0.3s ease;
 }
 .vcs-card:hover .vcs-card__img {

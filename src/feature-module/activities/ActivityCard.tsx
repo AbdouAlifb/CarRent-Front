@@ -9,11 +9,16 @@ import { activityDetailPath } from './activityRouteUtils';
 interface Props {
   activity: Activity;
   size?: 'default' | 'large';
+  /**
+   * The « MARRAKECH, MARRAKECH-SAFI » line above the title. Off when the whole
+   * surface is already one city — repeating it on every card is noise there.
+   */
+  showCity?: boolean;
   isWishlisted?: boolean;
   onWishlistClick?: (id: string, e: React.MouseEvent) => void;
 }
 
-const ActivityCard: React.FC<Props> = ({ activity, size = 'default', isWishlisted = false, onWishlistClick }) => {
+const ActivityCard: React.FC<Props> = ({ activity, size = 'default', showCity = true, isWishlisted = false, onWishlistClick }) => {
   const { fmtPrice } = useCurrency();
   const coverImage = activity.images?.find(i => i.order === 0) || activity.images?.[0];
   const cover = resolveActivityImg(coverImage?.url);
@@ -53,7 +58,9 @@ const ActivityCard: React.FC<Props> = ({ activity, size = 'default', isWishliste
           )}
         </div>
         <div className="act-card__body">
-          <p className="act-card__city">{activity.city}{activity.region ? `, ${activity.region}` : ''}</p>
+          {showCity && (
+            <p className="act-card__city">{activity.city}{activity.region ? `, ${activity.region}` : ''}</p>
+          )}
           <h3 className="act-card__title">{activity.title}</h3>
           <p className="act-card__meta-row">
             <span>
