@@ -27,7 +27,7 @@ describe("activity checkout currency wiring", () => {
   });
 
   it("hands the payment popup the server-quoted amount and its currency", () => {
-    expect(checkout).toMatch(/amountOnline=\{paymentModal\.amount\s*\?\?\s*totalPrice\}/);
+    expect(checkout).toMatch(/amountOnline=\{paymentModal\.amount\s*\?\?\s*totalPrice\s*\?\?\s*0\}/);
     expect(checkout).toMatch(/amountCurrency=\{paymentModal\.amountCurrency\}/);
   });
 

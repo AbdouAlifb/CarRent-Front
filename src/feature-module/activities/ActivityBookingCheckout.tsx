@@ -8,7 +8,9 @@ import { all_routes } from '../router/all_routes';
 import { useLanguage } from '../../core/context/LanguageContext';
 import { useAuth } from '../../core/context/AuthContext';
 import { Activity, ActivitySlot } from './types';
-import { activityOptions, compareAtFor, defaultOption, groupPackInfo, hasPacks, participantBounds, priceFor, resolveOption, seasonalLabel, unitPriceFor } from './activityPricing';
+import { activityOptions, defaultOption, hasPacks, participantBounds, resolveOption, seasonalLabel } from './activityPricing';
+import { optionPrice } from './activityQuote';
+import { useActivityQuote } from './useActivityQuote';
 import Select from 'react-select';
 import { phoneCountries, detectDialCode } from '../../core/data/phoneCountries';
 import { useCurrency } from '../../core/context/CurrencyContext';
@@ -173,23 +175,19 @@ const ActivityBookingCheckout: React.FC = () => {
     [addonCatalog, selectedAddonNames]
   );
 
-  const unitPrice = useMemo(
-    () => unitPriceFor(activity, { optionId: selectedOptionId, seats: participants, slotDate: selectedDate }),
-    [activity, selectedOptionId, participants, selectedDate]
-  );
+  // The price is the SERVER's (B12.4). The storefront used to recompute it from the
+  // activity document, which is how a displayed total could drift from the charged one
+  // whenever a tier or a commission rule changed on the backend alone.
+  const { quote, loading: quoteLoading, error: quoteError } = useActivityQuote(id, {
+    optionId: selectedOptionId,
+    slotId: selectedSlot?._id ?? null,
+    date: selectedDate,
+    participants,
+    selectedAddonNames: selectedAddons.map(a => a.name),
+  }, !!activity);
 
-  // Flat-priced (privatisation) pack info — null for per-person packs.
-  const currentGp = useMemo(
-    () => groupPackInfo(activity, selectedOptionId, selectedDate),
-    [activity, selectedOptionId, selectedDate]
-  );
-
-  const totalPrice = useMemo(
-    () => priceFor(activity, { optionId: selectedOptionId, adults: participants, selectedAddons, slotDate: selectedDate }),
-    [activity, selectedOptionId, participants, selectedAddons, selectedDate]
-  );
-
-  const compareAt = useMemo(() => compareAtFor(activity, totalPrice), [activity, totalPrice]);
+  const totalPrice = quote?.total ?? null;
+  const compareAt = quote?.compareAt ?? null;
   const seasonNote = useMemo(() => seasonalLabel(activity, selectedDate), [activity, selectedDate]);
 
   // Allowed participant range for the selected pack (private/fixed packs lock the counter).
@@ -224,6 +222,8 @@ const ActivityBookingCheckout: React.FC = () => {
     fullName.trim() !== '' &&
     email.trim() !== '' &&
     (!activity.waiverRequired || waiverAccepted) &&
+    // No quote ⇒ no price the server agreed to ⇒ nothing to charge (B12.4).
+    !!quote && quote.bookable && !quoteLoading &&
     !submitting;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -435,8 +435,9 @@ const ActivityBookingCheckout: React.FC = () => {
                     <div className="activity-checkout__options">
                       {options.map(o => {
                         const active = String(o._id) === String(selectedOptionId);
-                        const gp = groupPackInfo(activity, o._id, selectedDate);
-                        const u = gp ? gp.price : unitPriceFor(activity, { optionId: o._id, seats: participants, slotDate: selectedDate });
+                        const op = optionPrice(activity, o._id);
+                        const gp = op.basis === 'per_group';
+                        const u = op.amount;
                         return (
                           <button
                             type="button"
@@ -452,12 +453,12 @@ const ActivityBookingCheckout: React.FC = () => {
                               )}
                             </span>
                             <span className="activity-checkout__option-price">
-                              {fmtPrice(u)}
+                              {u == null ? '—' : fmtPrice(u)}
                               <small>
                                 {gp
                                   ? (isEn
-                                      ? ` total${gp.maxIncluded ? ` · up to ${gp.maxIncluded}` : ''}`
-                                      : ` total${gp.maxIncluded ? ` · jusqu'à ${gp.maxIncluded} pers` : ''}`)
+                                      ? ` total${op.included ? ` · up to ${op.included}` : ''}`
+                                      : ` total${op.included ? ` · jusqu'à ${op.included} pers` : ''}`)
                                   : `/${isEn ? 'pers' : 'pers'}`}
                               </small>
                             </span>
@@ -703,28 +704,13 @@ const ActivityBookingCheckout: React.FC = () => {
                 </div>
               )}
 
-              {currentGp ? (
-                <div className="activity-checkout__summary-row">
+              {(quote?.lines || []).map((line, i) => (
+                <div className="activity-checkout__summary-row" key={`${line.kind}-${line.label}-${i}`}>
                   <span className="activity-checkout__summary-row-label">
-                    {isEn
-                      ? `Private — group price (${participants} guest${participants > 1 ? 's' : ''})`
-                      : `Formule privée — prix de groupe (${participants} pers.)`}
+                    {line.kind === 'addon' ? `+ ${line.label}` : line.label}
+                    {line.kind !== 'addon' && line.quantity > 1 && ` — ${fmtPrice(line.unit)} × ${line.quantity}`}
                   </span>
-                  <span className="activity-checkout__summary-row-value">{fmtPrice(currentGp.price)}</span>
-                </div>
-              ) : (packs || activity.pricingModel === 'per_person') && (
-                <div className="activity-checkout__summary-row">
-                  <span className="activity-checkout__summary-row-label">
-                    {fmtPrice(unitPrice)} × {participants}
-                  </span>
-                  <span className="activity-checkout__summary-row-value">{fmtPrice(unitPrice * participants)}</span>
-                </div>
-              )}
-
-              {selectedAddons.map(a => (
-                <div className="activity-checkout__summary-row" key={a.name}>
-                  <span className="activity-checkout__summary-row-label">+ {a.name}</span>
-                  <span className="activity-checkout__summary-row-value">{fmtPrice(a.price)}</span>
+                  <span className="activity-checkout__summary-row-value">{fmtPrice(line.amount)}</span>
                 </div>
               ))}
 
@@ -732,9 +718,17 @@ const ActivityBookingCheckout: React.FC = () => {
                 <span>Total</span>
                 <span className="activity-checkout__total-prices">
                   {compareAt && <span className="activity-checkout__old-price">{fmtPrice(compareAt)}</span>}
-                  {fmtPrice(totalPrice)}
+                  {totalPrice == null
+                    ? (quoteLoading ? '…' : '—')
+                    : fmtPrice(totalPrice)}
                 </span>
               </div>
+
+              {quoteError && (
+                <p className="activity-checkout__season-note" role="alert">
+                  <i className="fas fa-exclamation-circle" /> {quoteError}
+                </p>
+              )}
 
               {seasonNote && (
                 <p className="activity-checkout__season-note">
@@ -762,9 +756,9 @@ const ActivityBookingCheckout: React.FC = () => {
         open={paymentModal.open}
         clientSecret={paymentModal.clientSecret}
         paymentIntentId={paymentModal.paymentIntentId}
-        amountOnline={paymentModal.amount ?? totalPrice}
+        amountOnline={paymentModal.amount ?? totalPrice ?? 0}
         amountCurrency={paymentModal.amountCurrency}
-        totalPrice={totalPrice}
+        totalPrice={totalPrice ?? 0}
         carLabel={activity?.title}
         policyText={t.freeCancellation || "Annulation gratuite jusqu'à 24h avant l'expérience — remboursement intégral."}
         onClose={() => setPaymentModal({ open: false })}

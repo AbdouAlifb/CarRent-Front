@@ -107,6 +107,31 @@ export interface Activity {
     total?: number;
     byDimension?: Record<string, number>;
   };
+  /** Seasonal windows — read only for their LABEL now; the price is the server's. */
+  seasonalRates?: Array<{ label?: string; startDate: string; endDate: string; adjustmentType?: string; adjustmentValue?: number }>;
+  /** Marketing discount config — read only for the "-20%" badge. */
+  discount?: { enabled?: boolean; compareAtType?: 'percentage' | 'absolute'; compareAtValue?: number };
+  // ── Server-computed prices (B12.4) — the client renders these, never derives them.
+  /** Cheapest per-person price, in integer minor units. Null ⇒ nothing priced. */
+  fromPriceMinor?: number | null;
+  /** The struck-through marketing price beside it, in minor units. */
+  compareAtFromMinor?: number | null;
+  /** One line per bookable option, with its own from-price. */
+  optionsSummary?: Array<{
+    _id?: string | null;
+    title?: string;
+    fromPriceMinor?: number | null;
+    scheduleCount?: number;
+    pickupAvailable?: boolean;
+    meetingMode?: string;
+  }>;
+  availability?: {
+    bookableFrom?: string | null;
+    bookableUntil?: string | null;
+    modes?: string[];
+    capacityEnforced?: boolean;
+    cutoffMinutes?: number;
+  } | null;
 }
 
 export interface ActivitySlot {

@@ -1,12 +1,19 @@
 /**
- * Storefront pricing helper for activities — mirrors the backend
- * activityPricingService so the UI can show accurate prices. The backend remains
- * authoritative on the charged amount; this is for display only.
+ * Storefront SELECTION helpers for activities — which packs exist, which one is
+ * selected, how many people a pack allows, what the seasonal note says.
  *
- * Supports packs/options (per-person tiers by group size) with a legacy flat fallback.
- * See specs/modules/activities/packs-options.md.
+ * ⚠️ It no longer computes money. Until B12.4 this file mirrored the backend
+ * `activityPricingService`, which meant a tier or commission change had to ship on
+ * three release trains (backend, web, mobile) before the price a client SAW matched the
+ * one they were CHARGED. Every amount now comes from the server: `activityQuote.ts` for
+ * a selection's total, and `fromPriceMinor` / `optionsSummary` / `compareAtFromMinor`
+ * on the public payload for the figures a card or an option row shows.
+ *
+ * Adding a price calculation back to this file re-opens that defect. Don't.
+ *
+ * See specs/modules/activities/packs-options.md and specs/modules/payments/.
  */
-import { Activity, ActivityOption, ActivityPriceTier, ActivityAddon } from './types';
+import { Activity, ActivityOption, ActivityPriceTier } from './types';
 
 export function activityOptions(activity?: Activity | null): ActivityOption[] {
   return (activity?.options || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -57,24 +64,6 @@ export function isGroupPack(option?: ActivityOption | null): boolean {
   return option?.pricingMode === 'per_group';
 }
 
-/**
- * Display info for a group-priced pack: the (seasonal-adjusted) flat total and
- * the number of people included. Null for per-person packs.
- */
-export function groupPackInfo(
-  activity: Activity | null | undefined,
-  optionId?: string | null,
-  slotDate?: string | null
-): { price: number; maxIncluded: number | null } | null {
-  const option = resolveOption(activity, optionId);
-  if (!option || !isGroupPack(option)) return null;
-  const base = Number(option.groupPrice || 0);
-  return {
-    price: applySeasonal(base, resolveSeasonalRate(activity, slotDate)),
-    maxIncluded: option.maxParticipants == null ? null : Number(option.maxParticipants),
-  };
-}
-
 export function participantBounds(
   activity?: Activity | null,
   optionId?: string | null
@@ -115,23 +104,9 @@ export function groupSizeLabel(
   return `${b.min}–${b.max} ${unit}`;
 }
 
-function addonsTotal(selected: ActivityAddon[] | undefined, catalog: ActivityAddon[] | undefined): number {
-  const cat = catalog || [];
-  const seen = new Set<string>();
-  let total = 0;
-  for (const sel of selected || []) {
-    if (!sel?.name || seen.has(sel.name)) continue;
-    const match = cat.find((a) => a.name === sel.name);
-    if (match) { total += Number(match.price || 0); seen.add(sel.name); }
-  }
-  for (const a of cat) {
-    if (a.required && !seen.has(a.name)) { total += Number(a.price || 0); seen.add(a.name); }
-  }
-  return total;
-}
-
-// ── Seasonal pricing + discount (mirror of backend activityPricingService) ────
-export function resolveSeasonalRate(activity?: Activity | null, slotDate?: string | null) {
+// ── Seasonal note (a LABEL, not a price) ─────────────────────────────────────
+/** The seasonal rate covering the slot date, used only for its label. */
+function resolveSeasonalRate(activity?: Activity | null, slotDate?: string | null) {
   if (!slotDate) return null;
   const rates = activity?.seasonalRates || [];
   if (!rates.length) return null;
@@ -143,117 +118,19 @@ export function resolveSeasonalRate(activity?: Activity | null, slotDate?: strin
   }) || null;
 }
 
-function applySeasonal(base: number, rate: any): number {
-  if (!rate) return base;
-  const v = Number(rate.adjustmentValue || 0);
-  const adjusted = rate.adjustmentType === 'absolute' ? base + v : base * (1 + v / 100);
-  return Math.max(0, Math.round(adjusted * 100) / 100);
-}
-
 /** Label of the seasonal rate covering the slot date (for a UI note), or null. */
 export function seasonalLabel(activity?: Activity | null, slotDate?: string | null): string | null {
   const r = resolveSeasonalRate(activity, slotDate);
   return r ? (r.label || 'Tarif saisonnier') : null;
 }
 
-/** Resolve the seasonal-adjusted base subtotal (no add-ons) for a selection. */
-function baseSubtotal(
-  activity: Activity,
-  opts: { optionId?: string | null; adults: number; children?: number; slotDate?: string | null }
-): number | null {
-  const adults = Number(opts.adults || 0);
-  const children = Number(opts.children || 0);
-  const seats = adults + children;
-  const option = resolveOption(activity, opts.optionId);
-  let base: number;
-  if (option && isGroupPack(option)) {
-    // Flat privatisation price — constant for 1..maxParticipants people.
-    const included = Number(option.maxParticipants) || null;
-    if (seats < 1 || (included && seats > included)) return null;
-    base = Number(option.groupPrice || 0);
-  } else if (option) {
-    const tier = pickTier(option.priceTiers, seats);
-    if (!tier) return null;
-    const childPP = option.childPricePerPerson || 0;
-    base = adults * tier.pricePerPerson + children * (childPP || tier.pricePerPerson);
-  } else {
-    base =
-      activity.pricingModel === 'per_group'
-        ? activity.basePricePerGroup || 0
-        : adults * (activity.basePricePerPerson || 0) + children * (activity.childPricePerPerson || 0);
-  }
-  return applySeasonal(base, resolveSeasonalRate(activity, opts.slotDate));
-}
-
 /**
- * Total display price for a booking selection (seasonal applied to base, then add-ons).
- * Returns 0 when no tier matches (the UI should block submit in that case).
+ * Discount badge text, e.g. "-20%". A percentage read straight off the config — it
+ * multiplies nothing, so it is a label, not a price.
  */
-export function priceFor(
-  activity: Activity | null | undefined,
-  opts: { optionId?: string | null; adults: number; children?: number; selectedAddons?: ActivityAddon[]; slotDate?: string | null }
-): number {
-  if (!activity) return 0;
-  const sub = baseSubtotal(activity, opts);
-  if (sub == null) return 0;
-  const option = resolveOption(activity, opts.optionId);
-  return sub + addonsTotal(opts.selectedAddons, option ? option.addons : activity.addons);
-}
-
-/** Per-person unit price (seasonal-applied, add-ons excluded) for "X × N" lines. */
-export function unitPriceFor(
-  activity: Activity | null | undefined,
-  opts: { optionId?: string | null; seats: number; slotDate?: string | null }
-): number {
-  if (!activity) return 0;
-  const seats = Number(opts.seats || 0);
-  if (seats > 0) {
-    const sub = baseSubtotal(activity, { optionId: opts.optionId, adults: seats, slotDate: opts.slotDate });
-    if (sub != null) return Math.round((sub / seats) * 100) / 100;
-  }
-  // Fallback: raw tier / base unit when seats unknown.
-  const option = resolveOption(activity, opts.optionId);
-  if (option) return (pickTier(option.priceTiers, seats) || (option.priceTiers || [])[0])?.pricePerPerson || 0;
-  return activity.pricingModel === 'per_group' ? activity.basePricePerGroup || 0 : activity.basePricePerPerson || 0;
-}
-
-/**
- * Display-only struck "old" price from a final amount + the activity discount config.
- * percentage = "X% off" (struck = amount / (1 - X/100)); absolute = amount + X.
- * Returns null when no discount applies. NEVER the charged price.
- */
-export function compareAtFor(activity: Activity | null | undefined, amount: number): number | null {
-  const d: any = activity?.discount;
-  if (!d || !d.enabled) return null;
-  const v = Number(d.compareAtValue || 0);
-  if (v <= 0) return null;
-  let struck: number;
-  if (d.compareAtType === 'absolute') struck = amount + v;
-  else { if (v >= 100) return null; struck = amount / (1 - v / 100); }
-  struck = Math.round(struck * 100) / 100;
-  return struck > amount ? struck : null;
-}
-
-/** Discount badge text, e.g. "-20%". Null when no percentage discount. */
 export function discountBadge(activity?: Activity | null): string | null {
   const d: any = activity?.discount;
   if (!d?.enabled || d.compareAtType !== 'percentage') return null;
   const v = Number(d.compareAtValue || 0);
   return v > 0 && v < 100 ? `-${v}%` : null;
-}
-
-/** "From" price for cards/headers: cheapest per-person at a single participant across packs. */
-export function fromPrice(activity?: Activity | null): number {
-  const opts = activityOptions(activity);
-  if (opts.length) {
-    const prices = opts
-      .map((o) => isGroupPack(o)
-        ? Number(o.groupPrice || 0) || undefined
-        : (pickTier(o.priceTiers, 1) || (o.priceTiers || [])[0])?.pricePerPerson)
-      .filter((p): p is number => typeof p === 'number' && p > 0);
-    return prices.length ? Math.min(...prices) : 0;
-  }
-  return activity?.pricingModel === 'per_group'
-    ? activity?.basePricePerGroup || 0
-    : activity?.basePricePerPerson || 0;
 }
