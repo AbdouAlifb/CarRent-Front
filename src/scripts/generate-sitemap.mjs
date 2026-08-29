@@ -5,11 +5,25 @@ import { SitemapStream, streamToPromise } from "sitemap";
 // ---------- CONFIG ----------
 const SITE_URL = process.env.SITE_URL || "https://cardnd.com";
 const USE_CLEAN_CITY_ROUTES = process.env.USE_CLEAN_CITY_ROUTES === "1";
-const CARS_SITEMAP_ENDPOINT = process.env.CARS_SITEMAP_ENDPOINT; // e.g. https://api.cardnd.com/api/cars/sitemap
-const ACTIVITIES_SITEMAP_ENDPOINT = process.env.ACTIVITIES_SITEMAP_ENDPOINT; // e.g. https://api.cardnd.com/api/client/activities/sitemap
-// Same kill switch as the app (src/core/featureFlags.ts). While the activities
-// vertical is unlaunched, no /activities URL may appear in the sitemap.
-const ACTIVITIES_ENABLED = process.env.REACT_APP_ACTIVITIES_ENABLED === "true";
+// API base. This script is a plain Node postbuild step: it does NOT load .env* the
+// way CRA does, so an unset REACT_APP_BASE_URL must not silently empty the sitemap.
+const API_BASE = (
+  process.env.SITEMAP_API_BASE ||
+  process.env.REACT_APP_BASE_URL ||
+  "https://api.cardnd.com"
+).replace(/\/+$/, "");
+
+// Endpoints default off the API base — leaving them unset used to drop every
+// detail URL from the sitemap without any error (that is how /activities stayed
+// invisible after the 2026-08-28 launch).
+const CARS_SITEMAP_ENDPOINT =
+  process.env.CARS_SITEMAP_ENDPOINT || `${API_BASE}/api/cars/sitemap`;
+const ACTIVITIES_SITEMAP_ENDPOINT =
+  process.env.ACTIVITIES_SITEMAP_ENDPOINT ||
+  `${API_BASE}/api/client/activities/sitemap`;
+// Same kill switch as the app (src/core/featureFlags.ts), same inverted default
+// since the launch: only the literal "false" removes /activities from the sitemap.
+const ACTIVITIES_ENABLED = process.env.REACT_APP_ACTIVITIES_ENABLED !== "false";
 
 const CITIES = [
   { slug: "marrakech", label: "Marrakech" },
