@@ -853,6 +853,196 @@
   color: #94a3b8;
 }
 
+/* ── Structured content (badges, benefits, highlights, fees, restrictions) ──
+   Added 2026-08-30 with ActivityContentSections.tsx. The payload carried all of
+   this since the supplier-form waves; only the storefront was not reading it. */
+.activity-detail__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+.activity-detail__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 20px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.activity-detail__benefits {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.activity-detail__benefits li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f766e;
+}
+.activity-detail__benefits i { font-size: 15px; }
+
+.activity-detail__section-note {
+  margin: -4px 0 12px;
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.55;
+}
+.activity-detail__list--check {
+  list-style: none;
+  padding-left: 0;
+}
+.activity-detail__list--check li {
+  position: relative;
+  padding-left: 26px;
+  margin-bottom: 6px;
+}
+.activity-detail__list--check li::before {
+  content: '\2713';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #0f766e;
+  font-weight: 700;
+}
+.activity-detail__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.activity-detail__chip {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+}
+.activity-detail__fees {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.activity-detail__fees li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px dashed #e2e8f0;
+  font-size: 14px;
+  color: #475569;
+}
+.activity-detail__fees li:last-child { border-bottom: none; }
+.activity-detail__fees strong { color: #0f172a; white-space: nowrap; }
+.activity-detail__fee-flag {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 20px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+.activity-detail__restriction-group { margin-bottom: 14px; }
+.activity-detail__restriction-group:last-of-type { margin-bottom: 0; }
+
+/* ── Reviews list ─────────────────────────────────────────────────────────── */
+.activity-detail__reviews-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.activity-detail__reviews-header .activity-detail__reviews-title { margin: 0; }
+.activity-detail__reviews-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #64748b;
+}
+.activity-detail__reviews-score strong {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1;
+}
+.activity-detail__stars {
+  display: inline-flex;
+  gap: 2px;
+  color: #f59e0b;
+  font-size: 13px;
+}
+.activity-detail__reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.activity-detail__review {
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.activity-detail__review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.activity-detail__review-head > div { flex: 1; min-width: 0; }
+.activity-detail__review-avatar {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #0f766e;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.activity-detail__review-author {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.activity-detail__review-country {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.activity-detail__review-text {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.6;
+}
+.activity-detail__review-date {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .activity-detail__reviews-grid { grid-template-columns: 1fr; }
+  .activity-detail__benefits { gap: 8px 14px; }
+}
+
 /* ── Cross-sell rail ─────────────────────────────────────────────────────── */
 .activity-crosssell {
   max-width: 1400px;
@@ -1941,6 +2131,50 @@
 .activity-checkout__addon-name em { font-style: normal; font-weight: 500; color: #16a34a; }
 .activity-checkout__addon-desc { font-size: 12px; color: #64748b; }
 .activity-checkout__addon-price { font-size: 13px; font-weight: 600; color: #475569; white-space: nowrap; }
+
+/* ── Pickup point picker (ActivityPickupPicker.tsx) ───────────────────────────
+   A pickup option is unbookable without an address; this is where it is asked. */
+.activity-checkout__block { margin-top: 18px; }
+.activity-checkout__block-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.activity-checkout__block-title i { color: #0f766e; font-size: 14px; }
+.activity-checkout__required { color: #dc2626; }
+.activity-checkout__pickup-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.55;
+}
+.activity-checkout__pickup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.activity-checkout__pickup-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.activity-checkout__pickup-option--active {
+  border-color: #0f766e;
+  background: #f0fdfa;
+}
+.activity-checkout__pickup-option input { flex-shrink: 0; }
+.activity-checkout__pickup-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.activity-checkout__pickup-name { font-size: 13px; font-weight: 600; color: #0f172a; }
+.activity-checkout__pickup-address { font-size: 12px; color: #64748b; }
+.activity-checkout__pickup-price { font-size: 13px; font-weight: 600; color: #0f766e; white-space: nowrap; }
 
 /* ── Seasonal pricing + discount (seasonal-and-discount-pricing use case) ───── */
 .activity-detail__old-price,

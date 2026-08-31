@@ -18,7 +18,7 @@ const major = (minor?: number | null): number | null =>
   minor === null || minor === undefined ? null : minor / 100;
 
 export interface QuoteLine {
-  kind: 'participant' | 'tier' | 'addon' | 'adjustment';
+  kind: 'participant' | 'tier' | 'addon' | 'adjustment' | 'pickup';
   label: string;
   quantity: number;
   unit: number;
@@ -34,9 +34,16 @@ export interface ActivityQuote {
   compareAt: number | null;
   seats: number;
   lines: QuoteLine[];
-  /** False when the slot's booking cut-off has passed: price shown, button disabled. */
+  /**
+   * False when the booking cannot go through as selected — the cut-off has passed, or
+   * a pickup option has no covered address yet. Price shown, button disabled.
+   */
   bookable: boolean;
+  /** Which of the two blocked it: 'cutoff' | 'pickup_required' | null. */
+  blockedBy: 'cutoff' | 'pickup_required' | null;
   cutoffAt: string | null;
+  /** True when this option is a pickup product and an address must be chosen. */
+  pickupRequired: boolean;
   pickup: { covered: boolean; reason?: string; surcharge: number | null } | null;
 }
 
@@ -100,7 +107,9 @@ export async function fetchActivityQuote(
         amount: major(line.amountMinor) ?? 0,
       })),
       bookable: data.bookable !== false,
+      blockedBy: data.blockedBy ?? null,
       cutoffAt: data.cutoffAt ?? null,
+      pickupRequired: !!data.pickupRequired,
       pickup: data.pickupSelection
         ? {
             covered: !!data.pickupSelection.covered,

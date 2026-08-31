@@ -13,6 +13,11 @@ import { activityOptions, defaultOption, discountBadge, hasPacks, isGroupPack, p
 import { activityFromPrice, optionPrice } from './activityQuote';
 import { useActivityQuote } from './useActivityQuote';
 import ActivityAuthModal from './ActivityAuthModal';
+import { cancelPolicyFull, cancelPolicyShort } from './activityPolicy';
+import {
+  ActivityBadges, ActivityBenefits, ActivityHighlights, ActivityVisitedPlaces,
+  ActivityOnSiteFees, ActivityRestrictionsBlock, ActivityReviews,
+} from './ActivityContentSections';
 import ActivityCrossSell from './ActivityCrossSell';
 import VehicleCrossSellRow from './VehicleCrossSellRow';
 import { ActivityDetailSEO, ActivityPrivatePageSEO } from './ActivitySEO';
@@ -29,12 +34,6 @@ const fmtDuration = (min: number) => {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`;
-};
-
-const CANCEL_POLICY_LABEL: Record<string, { fr: string; en: string }> = {
-  flexible: { fr: "Flexible — Remboursement intégral jusqu'à 24h avant", en: 'Flexible — full refund up to 24h before' },
-  moderate: { fr: 'Modérée — 100% à 48h, 50% à 24h avant',              en: 'Moderate — 100% at 48h, 50% at 24h before' },
-  strict:   { fr: 'Stricte — non remboursable dans les 7 jours',         en: 'Strict — non-refundable within 7 days' },
 };
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -246,6 +245,11 @@ const ActivityDetails: React.FC = () => {
     ? (activity.categoryId as { name?: string }).name
     : undefined;
 
+  // The blended figure (real ratings + the editorial seeded ones) is what every other
+  // surface shows; the raw `ratingStats` is only the fallback for an older payload.
+  const ratingAvg   = activity.displayRating?.avg ?? activity.ratingStats?.avg ?? 0;
+  const ratingTotal = activity.displayRating?.total ?? activity.ratingStats?.total ?? 0;
+
   return (
     <div className="activity-detail">
       <ActivityDetailSEO activity={activity} />
@@ -321,9 +325,10 @@ const ActivityDetails: React.FC = () => {
           <p className="activity-detail__breadcrumb">
             {activity.city}{activity.region ? `, ${activity.region}` : ''}
             {categoryName ? ` · ${categoryName}` : ''}
-            {activity.ratingStats?.total ? ` · ★ ${activity.ratingStats.avg?.toFixed(1)} (${activity.ratingStats.total})` : ''}
+            {ratingTotal ? ` · ★ ${ratingAvg.toFixed(1)} (${ratingTotal})` : ''}
           </p>
           <h1 className="activity-detail__title">{activity.title}</h1>
+          <ActivityBadges activity={activity} isEn={isEn} t={t} />
           <div className="activity-detail__quick-meta">
             <span><i className="far fa-clock" />{fmtDuration(activity.durationMinutes)}</span>
             {activity.groupSizeMax && (
@@ -340,6 +345,7 @@ const ActivityDetails: React.FC = () => {
               </span>
             )}
           </div>
+          <ActivityBenefits activity={activity} isEn={isEn} t={t} />
         </div>
 
         {/* ── Two-column layout ─────────────────────────────────────────── */}
@@ -386,6 +392,9 @@ const ActivityDetails: React.FC = () => {
                       <p className="activity-detail__description">{activity.descriptionLong}</p>
                     </div>
                   )}
+
+                  <ActivityHighlights activity={activity} isEn={isEn} t={t} />
+                  <ActivityVisitedPlaces activity={activity} isEn={isEn} t={t} />
 
                   {activity.meetingPoint?.address && (
                     <div className="activity-detail__section">
@@ -574,6 +583,8 @@ const ActivityDetails: React.FC = () => {
                       </ul>
                     </div>
                   ) : null}
+
+                  <ActivityOnSiteFees activity={activity} isEn={isEn} t={t} />
               </div>
 
               <div
@@ -582,11 +593,13 @@ const ActivityDetails: React.FC = () => {
                 aria-labelledby="activity-tab-conditions"
                 hidden={activeTab !== 'conditions'}
               >
+                  <ActivityRestrictionsBlock activity={activity} isEn={isEn} t={t} />
+
                   {activity.cancellationPolicy ? (
                     <div className="activity-detail__section">
                       <h2>{t.cancellationTitle || "Politique d'annulation"}</h2>
                       <p className="activity-detail__cancel-text">
-                        {CANCEL_POLICY_LABEL[activity.cancellationPolicy]?.[isEn ? 'en' : 'fr']}
+                        {cancelPolicyFull(activity.cancellationPolicy, isEn)}
                       </p>
                     </div>
                   ) : null}
@@ -725,19 +738,17 @@ const ActivityDetails: React.FC = () => {
                 : (t.bookNow || 'Réserver')}
             </button>
 
-            <p className="activity-detail__cancel-note">
-              <i className="far fa-check-circle" />
-              {t.freeCancellation || 'Annulation gratuite jusqu\'à 24h avant'}
-            </p>
+            {activity.cancellationPolicy && (
+              <p className="activity-detail__cancel-note">
+                <i className="far fa-check-circle" />
+                {cancelPolicyShort(activity.cancellationPolicy, isEn)}
+              </p>
+            )}
           </aside>
         </div>
 
-        {/* ── Reviews — only shown when ratings exist ───────────────── */}
-        {!!activity.ratingStats?.total && (
-          <div className="activity-detail__reviews">
-            <h2 className="activity-detail__reviews-title">{t.reviewsTitle || 'Avis & Notes'}</h2>
-          </div>
-        )}
+        {/* ── Reviews ────────────────────────────────────────────────── */}
+        <ActivityReviews activity={activity} isEn={isEn} t={t} />
       </div>
 
       <ActivityAuthModal

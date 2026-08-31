@@ -17,9 +17,30 @@ export interface ActivityPriceTier {
   pricePerPerson: number;
 }
 
+export interface ActivityPickupPlace {
+  _id?: string;
+  name: string;
+  address?: string;
+  geo?: { lat: number; lng: number };
+  /** Integer minor units, charged on top of the option price (backend prices it). */
+  surchargeMinor?: number;
+}
+
+/** The public half of an option's pickup block — see the form contract's visibility. */
+export interface ActivityPickup {
+  coverage?: 'place_list' | 'radius' | 'area';
+  radiusMeters?: number;
+  places?: ActivityPickupPlace[];
+  dropOff?: string;
+  vehicleType?: string;
+}
+
 export interface ActivityOption {
   _id: string;
   name: string;
+  title?: string;
+  meetingMode?: 'meeting_point' | 'pickup';
+  pickup?: ActivityPickup;
   description?: string;
   /** 'per_group' = flat privatisation price (groupPrice, up to maxParticipants). */
   pricingMode?: 'per_person' | 'per_group';
@@ -56,6 +77,51 @@ export interface ActivityScheduleTemplate {
   startDate?: string;
   endDate?: string;
   exceptions?: string[];
+}
+
+/**
+ * Structured content authored in the supplier wizard (backend waves 1–3) and already
+ * emitted by `utiles/activityPublicView.js`. The storefront read none of it until
+ * 2026-08-30: the detail page showed includes/excludes and an empty "Avis" heading
+ * while the app rendered reviews, badges and pickup. These types close that gap and
+ * mirror `Cardnd_Mobile/types/experiences.ts` field for field — one payload, one shape.
+ */
+export type ActivityBadge = 'top_sale' | 'most_booked';
+
+export interface ActivitySeededReview {
+  authorName: string;
+  authorCountry?: string;
+  rating: number;
+  comment?: string;
+  date?: string;
+  isSeeded?: boolean;
+}
+
+export interface ActivityDisplayRating {
+  avg: number;
+  total: number;
+  realTotal?: number;
+  seededTotal?: number;
+}
+
+export interface ActivityVisitedPlace {
+  id: string;
+  label: string;
+}
+
+/** A fee paid ON SITE — surfaced before checkout so it is never a surprise. */
+export interface ActivityOnSiteFee {
+  label: string;
+  amountMinor?: number;
+  currency?: string;
+  mandatory?: boolean;
+}
+
+export interface ActivityRestrictions {
+  notSuitableFor?: string[];
+  notAllowed?: string[];
+  petPolicy?: 'allowed' | 'not_allowed' | 'on_request';
+  mandatoryItems?: string[];
 }
 
 export interface Activity {
@@ -101,7 +167,25 @@ export interface Activity {
   waiverRequired?: boolean;
   guides?: ActivityGuide[];
   scheduleTemplate?: ActivityScheduleTemplate;
-  status: 'draft' | 'active' | 'inactive';
+  status: 'draft' | 'pending_review' | 'active' | 'inactive';
+
+  // ── Structured content (waves 1–3) ───────────────────────────────────────────
+  highlights?: string[];
+  visitedPlaces?: ActivityVisitedPlace[];
+  tags?: string[];
+  onSiteFees?: ActivityOnSiteFee[];
+  restrictions?: ActivityRestrictions;
+  /** Inclusion lines the server derives from food/transport/guide — never re-derived. */
+  derivedInclusions?: string[];
+  skipTheLine?: boolean;
+
+  // ── Decorations from utiles/activityPublicView.js ────────────────────────────
+  seededReviews?: ActivitySeededReview[];
+  /** Real ratings blended with the editorial seeded ones. Prefer this over ratingStats. */
+  displayRating?: ActivityDisplayRating;
+  privateAvailable?: boolean;
+  pickupIncluded?: boolean;
+  badges?: ActivityBadge[];
   ratingStats?: {
     avg?: number;
     total?: number;
