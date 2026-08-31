@@ -32,6 +32,9 @@ const make = (over: Partial<Activity> = {}): Activity => ({
   bookingType: 'shared',
   pricingModel: 'per_person',
   basePricePerPerson: 140,
+  // The card renders the SERVER's from-price now (B12.4) — it no longer scans the
+  // activity for a price of its own, so the fixture carries what the API sends.
+  fromPriceMinor: 14000,
   status: 'active',
   ...over,
 } as Activity);

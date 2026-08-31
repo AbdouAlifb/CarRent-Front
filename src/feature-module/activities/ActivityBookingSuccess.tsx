@@ -54,11 +54,23 @@ function buildIcsFile(opts: {
 const paidLabel = (reservation: any, fmtPrice: (mad: number) => string): string => {
   const p = reservation?.payment;
   const amount = Number(p?.amount);
-  if (p?.status === 'succeeded' && Number.isFinite(amount) && amount > 0) {
+  // A hold shows the same figure: it is exactly what will be captured on confirmation.
+  if (['succeeded', 'requires_capture'].includes(p?.status) && Number.isFinite(amount) && amount > 0) {
     return formatAmount(amount, String(p.currency || 'MAD'));
   }
   return fmtPrice(reservation?.totalPrice || 0);
 };
+
+/**
+ * Has the organiser confirmed yet?
+ *
+ * Activities became hold-then-capture on 2026-08-30: paying places an AUTHORISATION on
+ * the card and the booking waits at `pending` until the organiser confirms in their
+ * dashboard, which is what captures the money and issues the voucher. Until then this
+ * page must promise nothing — no "confirmée", no voucher, no charge.
+ */
+const isAwaitingConfirmation = (reservation: any): boolean =>
+  reservation?.status === 'pending' || reservation?.payment?.status === 'requires_capture';
 
 const ActivityBookingSuccess: React.FC = () => {
   const { fmtPrice } = useCurrency();
@@ -146,8 +158,12 @@ const ActivityBookingSuccess: React.FC = () => {
   const refId     = String(reservation._id).slice(-8).toUpperCase();
   const city      = activity?.city || '';
 
-  // Real voucher from the backend (issued at payment finalize). Legacy bookings
-  // made before the voucher rollout have none — degrade gracefully.
+  // Waiting on the organiser: money held, no voucher yet, nothing charged.
+  const awaitingConfirmation = isAwaitingConfirmation(reservation);
+
+  // Real voucher from the backend (issued when the organiser confirms and the hold is
+  // captured). Legacy bookings made before the voucher rollout have none — degrade
+  // gracefully.
   const voucher   = reservation.voucher?.code ? reservation.voucher : null;
   const bookingId = voucher?.code || `CRD-EX-${refId}`;
   const pinCode   = voucher?.pin || '——————';
@@ -204,21 +220,34 @@ const ActivityBookingSuccess: React.FC = () => {
 
   return (
     <div className="act-succ">
-      <ActivityPrivatePageSEO title="Réservation d'activité confirmée | Cardnd" />
+      <ActivityPrivatePageSEO title={awaitingConfirmation ? "Demande d'activité envoyée | Cardnd" : "Réservation d'activité confirmée | Cardnd"} />
 
       {/* ── 1. Confirmation band ────────────────────────────────────────── */}
       <header className="act-succ__hero">
         <div className="act-succ__hero-inner">
           <div className="act-succ__hero-main">
             <div className="act-succ__check-circle">
-              <i className="fas fa-check" />
+              <i className={awaitingConfirmation ? 'far fa-clock' : 'fas fa-check'} />
             </div>
             <div className="act-succ__hero-text">
-              <h1 className="act-succ__headline">Réservation confirmée</h1>
+              <h1 className="act-succ__headline">
+                {awaitingConfirmation ? 'Demande envoyée' : 'Réservation confirmée'}
+              </h1>
               <p className="act-succ__subline">
                 Merci{reservation.firstName ? ` ${reservation.firstName}` : ''}&nbsp;!
-                {reservation.email && (
-                  <> Confirmation envoyée à <strong>{reservation.email}</strong>.</>
+                {awaitingConfirmation ? (
+                  <>
+                    {' '}Votre demande est en attente de confirmation par l&apos;organisateur.
+                    {' '}<strong>Aucun montant n&apos;a été prélevé</strong> : il est seulement
+                    {' '}bloqué sur votre carte et ne sera débité qu&apos;à la confirmation.
+                    {reservation.email && (
+                      <> Récapitulatif envoyé à <strong>{reservation.email}</strong>.</>
+                    )}
+                  </>
+                ) : (
+                  reservation.email && (
+                    <> Confirmation envoyée à <strong>{reservation.email}</strong>.</>
+                  )
                 )}
               </p>
             </div>
@@ -270,7 +299,9 @@ const ActivityBookingSuccess: React.FC = () => {
                   <span className="act-succ__meta-val">
                     {paidLabel(reservation, fmtPrice)}
                     <span className="act-succ__meta-note">
-                      {reservation.paymentMethod === 'online_payment' ? ' · payé en ligne' : ' · à l’arrivée'}
+                      {reservation.paymentMethod === 'online_payment'
+                        ? (awaitingConfirmation ? ' · bloqué, non débité' : ' · payé en ligne')
+                        : ' · à l’arrivée'}
                     </span>
                   </span>
                 </div>
@@ -323,10 +354,17 @@ const ActivityBookingSuccess: React.FC = () => {
                   <span>Présentez ce QR code (ou le PIN) au fournisseur le jour de l&apos;expérience.</span>
                 </>
               ) : (
+                awaitingConfirmation ? (
+                <>
+                  <i className="far fa-clock" />
+                  <span>Votre voucher (QR code + PIN) vous sera envoyé par e-mail dès que l&apos;organisateur aura confirmé votre demande.</span>
+                </>
+                ) : (
                 <>
                   <i className="far fa-envelope" />
                   <span>Votre voucher (QR code + PIN) vous a été envoyé par e-mail. Retrouvez-le aussi dans votre historique de réservations.</span>
                 </>
+                )
               )}
             </p>
 
@@ -446,7 +484,9 @@ const ActivityBookingSuccess: React.FC = () => {
             </div>
             <h3 className="act-succ__back-modal-title">Quitter cette page&nbsp;?</h3>
             <p className="act-succ__back-modal-body">
-              Votre réservation est bien confirmée. Si vous revenez en arrière, vous pourriez accidentellement en créer une nouvelle.
+              {awaitingConfirmation
+                ? 'Votre demande est bien enregistrée. Si vous revenez en arrière, vous pourriez accidentellement en créer une nouvelle.'
+                : 'Votre réservation est bien confirmée. Si vous revenez en arrière, vous pourriez accidentellement en créer une nouvelle.'}
             </p>
             <div className="act-succ__back-modal-btns">
               <button

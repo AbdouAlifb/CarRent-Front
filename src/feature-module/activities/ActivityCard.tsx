@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { Activity } from './types';
 import { activityImageAlt, resolveActivityImg } from './activityImgUtils';
 import { useCurrency } from '../../core/context/CurrencyContext';
-import { activityOptions, compareAtFor, discountBadge, fromPrice, hasPacks, isGroupPack } from './activityPricing';
+import { discountBadge } from './activityPricing';
+import { activityCompareAt, activityFromPrice } from './activityQuote';
 import { activityDetailPath } from './activityRouteUtils';
 
 interface Props {
@@ -22,15 +23,15 @@ const ActivityCard: React.FC<Props> = ({ activity, size = 'default', showCity = 
   const { fmtPrice } = useCurrency();
   const coverImage = activity.images?.find(i => i.order === 0) || activity.images?.[0];
   const cover = resolveActivityImg(coverImage?.url);
-  // Pack-aware "from" price (cheapest per-person across packs); legacy flat fallback.
-  const price = fromPrice(activity);
-  // "/ groupe" when every bookable path is a flat group price (privatisation-only).
-  const opts = activityOptions(activity);
-  const priceUnit =
-    (opts.length > 0 && opts.every(isGroupPack)) ||
-    (!hasPacks(activity) && activity.pricingModel === 'per_group')
-      ? 'groupe' : 'pers.';
-  const oldPrice = compareAtFor(activity, price);
+  // The "from" price and its struck-through twin are computed server-side across
+  // whichever price model the activity is on (B12.4) — the card derives no money.
+  const price = activityFromPrice(activity);
+  // Always "/ pers." — `fromPriceMinor` is a PER-PERSON figure by construction (a flat
+  // group price is divided by the people it covers) so that cards stay comparable. It
+  // used to read "/ groupe" for a privatisation-only activity, which now would label a
+  // divided figure as a group total.
+  const priceUnit = 'pers.';
+  const oldPrice = activityCompareAt(activity);
   const badge = discountBadge(activity);
   const rating = activity.ratingStats?.avg || 0;
   const ratingCount = activity.ratingStats?.total || 0;
@@ -66,7 +67,7 @@ const ActivityCard: React.FC<Props> = ({ activity, size = 'default', showCity = 
             <span>
               À partir de{' '}
               {oldPrice && <span className="act-card__old-price">{fmtPrice(oldPrice)}</span>}
-              {fmtPrice(price)} / {priceUnit}
+              {price == null ? '—' : `${fmtPrice(price)} / ${priceUnit}`}
               {badge && <span className="act-card__disc-badge">{badge}</span>}
             </span>
             {ratingCount > 0 && (

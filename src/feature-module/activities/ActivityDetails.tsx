@@ -9,8 +9,15 @@ import { useCurrency } from '../../core/context/CurrencyContext';
 import { all_routes } from '../router/all_routes';
 import { useLanguage } from '../../core/context/LanguageContext';
 import { Activity } from './types';
-import { activityOptions, compareAtFor, defaultOption, discountBadge, groupPackInfo, hasPacks, participantBounds, priceFor, resolveOption, seasonalLabel, unitPriceFor } from './activityPricing';
+import { activityOptions, defaultOption, discountBadge, hasPacks, isGroupPack, participantBounds, resolveOption, seasonalLabel } from './activityPricing';
+import { activityFromPrice, optionPrice } from './activityQuote';
+import { useActivityQuote } from './useActivityQuote';
 import ActivityAuthModal from './ActivityAuthModal';
+import { cancelPolicyFull, cancelPolicyShort } from './activityPolicy';
+import {
+  ActivityBadges, ActivityBenefits, ActivityHighlights, ActivityVisitedPlaces,
+  ActivityOnSiteFees, ActivityRestrictionsBlock, ActivityReviews,
+} from './ActivityContentSections';
 import ActivityCrossSell from './ActivityCrossSell';
 import VehicleCrossSellRow from './VehicleCrossSellRow';
 import { ActivityDetailSEO, ActivityPrivatePageSEO } from './ActivitySEO';
@@ -27,12 +34,6 @@ const fmtDuration = (min: number) => {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`;
-};
-
-const CANCEL_POLICY_LABEL: Record<string, { fr: string; en: string }> = {
-  flexible: { fr: "Flexible — Remboursement intégral jusqu'à 24h avant", en: 'Flexible — full refund up to 24h before' },
-  moderate: { fr: 'Modérée — 100% à 48h, 50% à 24h avant',              en: 'Moderate — 100% at 48h, 50% at 24h before' },
-  strict:   { fr: 'Stricte — non remboursable dans les 7 jours',         en: 'Strict — non-refundable within 7 days' },
 };
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -156,27 +157,33 @@ const ActivityDetails: React.FC = () => {
   const options = useMemo(() => activityOptions(activity), [activity]);
   const packs = hasPacks(activity);
 
-  // Per-person unit price for the selected pack at the current headcount + selected date
-  // (seasonal applied; legacy fallback inside).
+  // The price shown here is the SERVER's, exactly as the checkout will charge it
+  // (B12.4) — the page no longer reimplements the tier and commission rules.
+  const { quote, loading: quoteLoading, error: quoteError } = useActivityQuote(
+    activity?._id,
+    { optionId: selectedOptionId, date: selectedDate, participants },
+    !!activity
+  );
+
+  const totalPrice = quote?.total ?? null;
+  const compareAt = quote?.compareAt ?? null;
+  // The headline "à partir de" figure is the server's per-option from-price.
+  // Per-person by construction — `fromPriceMinor` divides a flat group price by the
+  // people it covers so the headline stays comparable across options.
   const unitPrice = useMemo(
-    () => unitPriceFor(activity, { optionId: selectedOptionId, seats: participants, slotDate: selectedDate }),
-    [activity, selectedOptionId, participants, selectedDate]
+    () => optionPrice(activity, selectedOptionId).basis === 'per_group'
+      ? activityFromPrice(activity)
+      : (optionPrice(activity, selectedOptionId).amount ?? activityFromPrice(activity)),
+    [activity, selectedOptionId]
   );
-
-  const totalPrice = useMemo(
-    () => priceFor(activity, { optionId: selectedOptionId, adults: participants, slotDate: selectedDate }),
-    [activity, selectedOptionId, participants, selectedDate]
-  );
-
-  const compareAt = useMemo(() => compareAtFor(activity, totalPrice), [activity, totalPrice]);
   const seasonNote = useMemo(() => seasonalLabel(activity, selectedDate), [activity, selectedDate]);
   const discBadge = useMemo(() => discountBadge(activity), [activity]);
   const currentOption = useMemo(() => resolveOption(activity, selectedOptionId), [activity, selectedOptionId]);
-  // Flat-priced (privatisation) pack info for the current selection — null for per-person packs.
-  const currentGp = useMemo(
-    () => groupPackInfo(activity, selectedOptionId, selectedDate),
-    [activity, selectedOptionId, selectedDate]
-  );
+  // Whether the selected pack is flat-priced (privatisation). Structure, not money:
+  // the amount comes from the quote like every other price on this page.
+  const currentOptionDoc = useMemo(() => resolveOption(activity, selectedOptionId), [activity, selectedOptionId]);
+  const isPrivatePack = isGroupPack(currentOptionDoc);
+  const privateMax = currentOptionDoc?.maxParticipants ?? null;
   const defaultPackId = useMemo(() => defaultOption(activity)?._id, [activity]); // tagged "most popular"
 
   // Allowed participant range for the selected pack (private/fixed packs lock the counter).
@@ -237,6 +244,11 @@ const ActivityDetails: React.FC = () => {
   const categoryName = typeof activity.categoryId === 'object' && activity.categoryId !== null
     ? (activity.categoryId as { name?: string }).name
     : undefined;
+
+  // The blended figure (real ratings + the editorial seeded ones) is what every other
+  // surface shows; the raw `ratingStats` is only the fallback for an older payload.
+  const ratingAvg   = activity.displayRating?.avg ?? activity.ratingStats?.avg ?? 0;
+  const ratingTotal = activity.displayRating?.total ?? activity.ratingStats?.total ?? 0;
 
   return (
     <div className="activity-detail">
@@ -313,9 +325,10 @@ const ActivityDetails: React.FC = () => {
           <p className="activity-detail__breadcrumb">
             {activity.city}{activity.region ? `, ${activity.region}` : ''}
             {categoryName ? ` · ${categoryName}` : ''}
-            {activity.ratingStats?.total ? ` · ★ ${activity.ratingStats.avg?.toFixed(1)} (${activity.ratingStats.total})` : ''}
+            {ratingTotal ? ` · ★ ${ratingAvg.toFixed(1)} (${ratingTotal})` : ''}
           </p>
           <h1 className="activity-detail__title">{activity.title}</h1>
+          <ActivityBadges activity={activity} isEn={isEn} t={t} />
           <div className="activity-detail__quick-meta">
             <span><i className="far fa-clock" />{fmtDuration(activity.durationMinutes)}</span>
             {activity.groupSizeMax && (
@@ -332,6 +345,7 @@ const ActivityDetails: React.FC = () => {
               </span>
             )}
           </div>
+          <ActivityBenefits activity={activity} isEn={isEn} t={t} />
         </div>
 
         {/* ── Two-column layout ─────────────────────────────────────────── */}
@@ -378,6 +392,9 @@ const ActivityDetails: React.FC = () => {
                       <p className="activity-detail__description">{activity.descriptionLong}</p>
                     </div>
                   )}
+
+                  <ActivityHighlights activity={activity} isEn={isEn} t={t} />
+                  <ActivityVisitedPlaces activity={activity} isEn={isEn} t={t} />
 
                   {activity.meetingPoint?.address && (
                     <div className="activity-detail__section">
@@ -439,9 +456,10 @@ const ActivityDetails: React.FC = () => {
                           {options.map(o => {
                             const active = String(o._id) === String(selectedOptionId);
                             const popular = String(o._id) === String(defaultPackId);
-                            const gp = groupPackInfo(activity, o._id, selectedDate);
-                            const u = gp ? gp.price : unitPriceFor(activity, { optionId: o._id, seats: participants, slotDate: selectedDate });
-                            const oldU = compareAtFor(activity, u);
+                            const op = optionPrice(activity, o._id);
+                            const gp = op.basis === 'per_group';
+                            const u = op.amount;
+                            const oldU = null;
                             return (
                               <button
                                 type="button"
@@ -480,12 +498,12 @@ const ActivityDetails: React.FC = () => {
                                       </div>
                                     )}
                                     <div className="activity-detail__pack-price-now">
-                                      <strong>{fmtPrice(u)}</strong>
+                                      <strong>{u == null ? '—' : fmtPrice(u)}</strong>
                                       <small>
                                         {gp
                                           ? (isEn
-                                              ? `total${gp.maxIncluded ? ` · up to ${gp.maxIncluded} guests` : ''}`
-                                              : `prix total${gp.maxIncluded ? ` · jusqu'à ${gp.maxIncluded} pers` : ''}`)
+                                              ? `total${op.included ? ` · up to ${op.included} guests` : ''}`
+                                              : `prix total${op.included ? ` · jusqu'à ${op.included} pers` : ''}`)
                                           : `/ ${isEn ? 'pers' : 'pers'}`}
                                       </small>
                                     </div>
@@ -565,6 +583,8 @@ const ActivityDetails: React.FC = () => {
                       </ul>
                     </div>
                   ) : null}
+
+                  <ActivityOnSiteFees activity={activity} isEn={isEn} t={t} />
               </div>
 
               <div
@@ -573,11 +593,13 @@ const ActivityDetails: React.FC = () => {
                 aria-labelledby="activity-tab-conditions"
                 hidden={activeTab !== 'conditions'}
               >
+                  <ActivityRestrictionsBlock activity={activity} isEn={isEn} t={t} />
+
                   {activity.cancellationPolicy ? (
                     <div className="activity-detail__section">
                       <h2>{t.cancellationTitle || "Politique d'annulation"}</h2>
                       <p className="activity-detail__cancel-text">
-                        {CANCEL_POLICY_LABEL[activity.cancellationPolicy]?.[isEn ? 'en' : 'fr']}
+                        {cancelPolicyFull(activity.cancellationPolicy, isEn)}
                       </p>
                     </div>
                   ) : null}
@@ -600,12 +622,12 @@ const ActivityDetails: React.FC = () => {
           <aside className="activity-detail__booking">
             <p className="activity-detail__price-from">{t.priceGroup || 'À partir de'}</p>
             <div className="activity-detail__price-now">
-              {fmtPrice(currentGp ? currentGp.price : unitPrice)}
-              {currentGp ? (
+              {unitPrice == null ? '—' : fmtPrice(unitPrice)}
+              {isPrivatePack ? (
                 <span className="activity-detail__price-unit">
                   {isEn
-                    ? ` total${currentGp.maxIncluded ? ` · up to ${currentGp.maxIncluded} guests` : ''}`
-                    : ` prix total${currentGp.maxIncluded ? ` · jusqu'à ${currentGp.maxIncluded} pers` : ''}`}
+                    ? ` /person${privateMax ? ` · private, up to ${privateMax}` : ''}`
+                    : ` /pers${privateMax ? ` · privé, jusqu'à ${privateMax}` : ''}`}
                 </span>
               ) : (packs || activity.pricingModel === 'per_person') && (
                 <span className="activity-detail__price-unit">
@@ -668,34 +690,36 @@ const ActivityDetails: React.FC = () => {
                 >+</button>
               </div>
               {fixedHint && <p className="activity-detail__counter-hint">{fixedHint}</p>}
-              {currentGp && !fixedHint && (
+              {isPrivatePack && !fixedHint && (
                 <p className="activity-detail__counter-hint">
                   {isEn
-                    ? `Private option — one price for the whole group${currentGp.maxIncluded ? ` (up to ${currentGp.maxIncluded} guests)` : ''}.`
-                    : `Formule privée — un seul prix pour tout le groupe${currentGp.maxIncluded ? ` (jusqu'à ${currentGp.maxIncluded} personnes)` : ''}.`}
+                    ? `Private option — one price for the whole group${privateMax ? ` (up to ${privateMax} guests)` : ''}.`
+                    : `Formule privée — un seul prix pour tout le groupe${privateMax ? ` (jusqu'à ${privateMax} personnes)` : ''}.`}
                 </p>
               )}
             </div>
 
-            {currentGp ? (
-              <div className="activity-detail__price-line">
-                <span>{isEn ? 'Private — group price' : 'Formule privée — prix de groupe'}</span>
-                <span>{fmtPrice(totalPrice)}</span>
+            {(quote?.lines || []).map((line, i) => (
+              <div className="activity-detail__price-line" key={`${line.kind}-${line.label}-${i}`}>
+                <span>
+                  {line.kind === 'addon' ? `+ ${line.label}` : line.label}
+                  {line.kind !== 'addon' && line.quantity > 1 && ` — ${fmtPrice(line.unit)} × ${line.quantity}`}
+                </span>
+                <span>{fmtPrice(line.amount)}</span>
               </div>
-            ) : (packs || activity.pricingModel === 'per_person') && (
-              <div className="activity-detail__price-line">
-                <span>{fmtPrice(unitPrice)} × {participants} {isEn ? 'people' : 'personnes'}</span>
-                <span>{fmtPrice(totalPrice)}</span>
-              </div>
-            )}
+            ))}
 
             <div className="activity-detail__total">
               <span>Total</span>
               <span className="activity-detail__total-prices">
                 {compareAt && <span className="activity-detail__old-price">{fmtPrice(compareAt)}</span>}
-                {fmtPrice(totalPrice)}
+                {totalPrice == null ? (quoteLoading ? '…' : '—') : fmtPrice(totalPrice)}
               </span>
             </div>
+
+            {quoteError && (
+              <p className="activity-detail__season-note" role="alert">{quoteError}</p>
+            )}
 
             {seasonNote && (
               <p className="activity-detail__season-note">
@@ -714,19 +738,17 @@ const ActivityDetails: React.FC = () => {
                 : (t.bookNow || 'Réserver')}
             </button>
 
-            <p className="activity-detail__cancel-note">
-              <i className="far fa-check-circle" />
-              {t.freeCancellation || 'Annulation gratuite jusqu\'à 24h avant'}
-            </p>
+            {activity.cancellationPolicy && (
+              <p className="activity-detail__cancel-note">
+                <i className="far fa-check-circle" />
+                {cancelPolicyShort(activity.cancellationPolicy, isEn)}
+              </p>
+            )}
           </aside>
         </div>
 
-        {/* ── Reviews — only shown when ratings exist ───────────────── */}
-        {!!activity.ratingStats?.total && (
-          <div className="activity-detail__reviews">
-            <h2 className="activity-detail__reviews-title">{t.reviewsTitle || 'Avis & Notes'}</h2>
-          </div>
-        )}
+        {/* ── Reviews ────────────────────────────────────────────────── */}
+        <ActivityReviews activity={activity} isEn={isEn} t={t} />
       </div>
 
       <ActivityAuthModal
