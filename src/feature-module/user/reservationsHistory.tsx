@@ -203,7 +203,9 @@ function ActionPill({
 const activityPaidLabel = (reservation: any): string => {
   const p = reservation?.payment;
   const amount = Number(p?.amount);
-  if (p?.status === "succeeded" && Number.isFinite(amount) && amount > 0) {
+  // 'requires_capture' = authorised but NOT charged (the organiser has yet to confirm).
+  // Same figure, different promise — the badge beside it says which.
+  if (["succeeded", "requires_capture"].includes(p?.status) && Number.isFinite(amount) && amount > 0) {
     return formatAmount(amount, String(p.currency || "MAD"));
   }
   return `${reservation.totalPrice} MAD`;
@@ -788,7 +790,11 @@ const fetchReservations = async (): Promise<void> => {
                             conversion — a past booking must not drift with today's rate).
                             MAD rows and legacy rows fall back to the dirham total. */}
                         <div className="price-value">{activityPaidLabel(reservation)}</div>
-                        <div className="payment-badge">{getPaymentMethodLabel(reservation.paymentMethod)}</div>
+                        <div className="payment-badge">
+                          {(reservation as any).payment?.status === 'requires_capture'
+                            ? 'Bloqué · non débité'
+                            : getPaymentMethodLabel(reservation.paymentMethod)}
+                        </div>
                       </div>
 
                       <div className="card-actions">

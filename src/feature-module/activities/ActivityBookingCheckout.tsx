@@ -10,6 +10,8 @@ import { useAuth } from '../../core/context/AuthContext';
 import { Activity, ActivitySlot } from './types';
 import { activityOptions, defaultOption, hasPacks, participantBounds, resolveOption, seasonalLabel } from './activityPricing';
 import { optionPrice } from './activityQuote';
+import ActivityPickupPicker, { PickupChoice } from './ActivityPickupPicker';
+import { cancelPolicyFull, cancelPolicyShort } from './activityPolicy';
 import { useActivityQuote } from './useActivityQuote';
 import Select from 'react-select';
 import { phoneCountries, detectDialCode } from '../../core/data/phoneCountries';
@@ -65,6 +67,7 @@ const ActivityBookingCheckout: React.FC = () => {
   const [participants, setParticipants]   = useState(preState.participants  || 2);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(preState.selectedOptionId || null);
   const [selectedAddonNames, setSelectedAddonNames] = useState<string[]>([]);
+  const [pickupChoice, setPickupChoice] = useState<PickupChoice | null>(null);
 
   const [fullName,         setFullName]         = useState('');
   const [email,            setEmail]            = useState('');
@@ -170,6 +173,13 @@ const ActivityBookingCheckout: React.FC = () => {
     [activity, selectedOptionId]
   );
   const addonCatalog = currentOption?.addons || activity?.addons || [];
+
+  // A pickup option needs an address before it can be booked at all — the server
+  // refuses the reservation with 422 `pickup_required` otherwise, and the pickup
+  // place's surcharge is part of the price the quote returns.
+  const pickupConfig = currentOption?.meetingMode === 'pickup' ? currentOption.pickup : null;
+  // Switching pack must drop a point that belonged to the previous one.
+  useEffect(() => { setPickupChoice(null); }, [selectedOptionId]);
   const selectedAddons = useMemo(
     () => addonCatalog.filter(a => a.required || selectedAddonNames.includes(a.name)),
     [addonCatalog, selectedAddonNames]
@@ -184,6 +194,7 @@ const ActivityBookingCheckout: React.FC = () => {
     date: selectedDate,
     participants,
     selectedAddonNames: selectedAddons.map(a => a.name),
+    pickup: pickupChoice,
   }, !!activity);
 
   const totalPrice = quote?.total ?? null;
@@ -265,6 +276,7 @@ const ActivityBookingCheckout: React.FC = () => {
         participantCount: { adults: participants, children: 0 },
         participants: participantsArr,
         selectedAddons: selectedAddons.map(a => ({ name: a.name })),
+        ...(pickupChoice ? { pickup: pickupChoice } : {}),
         waiverAccepted,
         firstName,
         lastName,
@@ -280,7 +292,8 @@ const ActivityBookingCheckout: React.FC = () => {
       const reservation = data?.reservation;
       const payment = data?.payment;
 
-      // Free booking (promo wiped the total) → already confirmed, straight to success.
+      // Free booking (promo wiped the total) → nothing to charge, but the organiser
+      // still confirms it; the success page shows the awaiting-confirmation variant.
       if (payment?.zeroFee) {
         navigate(`${all_routes.activitiesBookingSuccess}/${reservation._id}`, {
           state: { reservation, activity },
@@ -491,6 +504,16 @@ const ActivityBookingCheckout: React.FC = () => {
                         );
                       })}
                     </div>
+                  )}
+
+                  {pickupConfig && (
+                    <ActivityPickupPicker
+                      pickup={pickupConfig}
+                      value={pickupChoice}
+                      onChange={setPickupChoice}
+                      fmtPrice={fmtPrice}
+                      isEn={isEn}
+                    />
                   )}
                 </div>
               )}
@@ -730,16 +753,33 @@ const ActivityBookingCheckout: React.FC = () => {
                 </p>
               )}
 
+              {/* A disabled pay button with no reason beside it is the worst version of
+                  this. The server says what blocks the booking; print it. */}
+              {!quoteError && quote && !quote.bookable && (
+                <p className="activity-checkout__season-note" role="alert">
+                  <i className="fas fa-circle-info" />{' '}
+                  {quote.blockedBy === 'pickup_required'
+                    ? (isEn
+                        ? 'Choose your pickup point to continue.'
+                        : 'Choisissez votre point de prise en charge pour continuer.')
+                    : (isEn
+                        ? 'Bookings for this departure are closed.'
+                        : 'Les réservations pour ce départ sont closes.')}
+                </p>
+              )}
+
               {seasonNote && (
                 <p className="activity-checkout__season-note">
                   <i className="far fa-calendar-check" /> {seasonNote}
                 </p>
               )}
 
-              <p className="activity-checkout__summary-cancel">
-                <i className="far fa-check-circle" />
-                {t.freeCancellation || "Annulation gratuite jusqu'à 24h avant"}
-              </p>
+              {activity?.cancellationPolicy && (
+                <p className="activity-checkout__summary-cancel">
+                  <i className="far fa-check-circle" />
+                  {cancelPolicyShort(activity.cancellationPolicy, isEn)}
+                </p>
+              )}
             </aside>
           </div>
         </form>
@@ -760,14 +800,25 @@ const ActivityBookingCheckout: React.FC = () => {
         amountCurrency={paymentModal.amountCurrency}
         totalPrice={totalPrice ?? 0}
         carLabel={activity?.title}
-        policyText={t.freeCancellation || "Annulation gratuite jusqu'à 24h avant l'expérience — remboursement intégral."}
+        policyText={cancelPolicyFull(activity?.cancellationPolicy, isEn) || ''}
         onClose={() => setPaymentModal({ open: false })}
         onPaid={() => {
           const resv = paymentModal.reservation;
           const rid = paymentModal.reservationId;
           setPaymentModal({ open: false });
+          // Paying only AUTHORISES the card (hold): the organiser still has to confirm,
+          // and that confirmation is what captures. Never claim 'confirmed' here — the
+          // success page reads this status to decide what it promises the client.
           navigate(`${all_routes.activitiesBookingSuccess}/${rid}`, {
-            state: { reservation: { ...resv, status: 'confirmed', paymentMethod: 'online_payment' }, activity },
+            state: {
+              reservation: {
+                ...resv,
+                status: 'pending',
+                paymentMethod: 'online_payment',
+                payment: { ...(resv?.payment || {}), status: 'requires_capture' },
+              },
+              activity,
+            },
           });
         }}
       />
