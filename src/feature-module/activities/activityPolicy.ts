@@ -41,8 +41,10 @@ export const CANCEL_POLICY_LABEL: Record<CancellationPolicy, Copy> = {
 const isPolicy = (value?: string): value is CancellationPolicy =>
   value === 'flexible' || value === 'moderate' || value === 'strict';
 
-export const cancelPolicyShort = (policy: string | undefined, isEn: boolean): string | null =>
-  isPolicy(policy) ? CANCEL_POLICY_SHORT[policy][isEn ? 'en' : 'fr'] : null;
+type PolicyInput = string | undefined | { fullRefundHoursBefore?: number | null; notes?: string };
+const customCopy = (policy: PolicyInput, isEn: boolean) => typeof policy === 'object' && policy.fullRefundHoursBefore != null ? (isEn ? `Full refund up to ${policy.fullRefundHoursBefore} hours before; non-refundable afterwards` : `Remboursement intégral jusqu’à ${policy.fullRefundHoursBefore} heures avant ; non remboursable ensuite`) : null;
+export const cancelPolicyShort = (policy: PolicyInput, isEn: boolean): string | null =>
+  customCopy(policy, isEn) || (typeof policy === 'string' && isPolicy(policy) ? CANCEL_POLICY_SHORT[policy][isEn ? 'en' : 'fr'] : null);
 
-export const cancelPolicyFull = (policy: string | undefined, isEn: boolean): string | null =>
-  isPolicy(policy) ? CANCEL_POLICY_LABEL[policy][isEn ? 'en' : 'fr'] : null;
+export const cancelPolicyFull = (policy: PolicyInput, isEn: boolean): string | null =>
+  customCopy(policy, isEn) || (typeof policy === 'string' && isPolicy(policy) ? CANCEL_POLICY_LABEL[policy][isEn ? 'en' : 'fr'] : null);

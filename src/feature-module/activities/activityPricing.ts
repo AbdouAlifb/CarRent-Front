@@ -77,7 +77,7 @@ export function participantBounds(
     return { min: 1, max: Math.max(1, max), fixed: max === 1 };
   }
   const tiers = option?.priceTiers || [];
-  if (!option || !tiers.length) return { min: actMin, max: actMax, fixed: false };
+  if (!option || !tiers.length) { const min = option?.operationalGroupSize?.min || actMin; const max = option?.operationalGroupSize?.max || actMax; return { min, max, fixed: min === max }; }
 
   let min = Infinity;
   let max = 0;
@@ -133,4 +133,12 @@ export function discountBadge(activity?: Activity | null): string | null {
   if (!d?.enabled || d.compareAtType !== 'percentage') return null;
   const v = Number(d.compareAtValue || 0);
   return v > 0 && v < 100 ? `-${v}%` : null;
+}
+
+export function optionTimes(activity: Activity | null, optionId: string | null, date: string): string[] {
+  const option = resolveOption(activity, optionId);
+  const schedule = (option?.schedules || []).find(s => s.isActive !== false && date >= s.dateFrom.slice(0,10) && date <= s.dateTo.slice(0,10));
+  const day = new Date(`${date}T12:00:00`).getDay();
+  if (option?.schedules?.length) return schedule?.weeklySlots?.find(d => d.dayOfWeek === day)?.times || schedule?.openingHours?.find(d => d.dayOfWeek === day)?.windows.map(w => w.from) || [];
+  return activity?.scheduleTemplate?.weeklyPattern?.find(d => d.dayOfWeek === day)?.times || [];
 }

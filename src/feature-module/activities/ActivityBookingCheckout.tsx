@@ -8,7 +8,7 @@ import { all_routes } from '../router/all_routes';
 import { useLanguage } from '../../core/context/LanguageContext';
 import { useAuth } from '../../core/context/AuthContext';
 import { Activity, ActivitySlot } from './types';
-import { activityOptions, defaultOption, hasPacks, participantBounds, resolveOption, seasonalLabel } from './activityPricing';
+import { optionTimes, activityOptions, defaultOption, hasPacks, participantBounds, resolveOption, seasonalLabel } from './activityPricing';
 import { optionPrice } from './activityQuote';
 import ActivityPickupPicker, { PickupChoice } from './ActivityPickupPicker';
 import { cancelPolicyFull, cancelPolicyShort } from './activityPolicy';
@@ -20,6 +20,7 @@ import PaymentModal from '../booking/PaymentModal';
 import ActivityAuthModal from './ActivityAuthModal';
 import { ActivityPrivatePageSEO } from './ActivitySEO';
 import { activityDetailPath } from './activityRouteUtils';
+import { ActivitySupplierContent, BookingQuestions } from './ActivitySupplierContent';
 import './activities.css';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -65,6 +66,12 @@ const ActivityBookingCheckout: React.FC = () => {
   const [selectedDate, setSelectedDate]   = useState(preState.selectedDate || todayISO());
   const [selectedTime, setSelectedTime]   = useState(preState.selectedTime || '');
   const [participants, setParticipants]   = useState(preState.participants  || 2);
+  const [children, setChildren] = useState(0);
+  const [infants, setInfants] = useState(0);
+  const [bookingAnswers, setBookingAnswers] = useState<Record<string,string>>({});
+  const [physicalText, setPhysicalText] = useState<Record<string,string>>({});
+  const [driverAgesText, setDriverAgesText] = useState('');
+  const [passengerAgesText, setPassengerAgesText] = useState('');
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(preState.selectedOptionId || null);
   const [selectedAddonNames, setSelectedAddonNames] = useState<string[]>([]);
   const [pickupChoice, setPickupChoice] = useState<PickupChoice | null>(null);
@@ -144,12 +151,7 @@ const ActivityBookingCheckout: React.FC = () => {
     }
   }, [activity]); // eslint-disable-line
 
-  const availableTimes = useMemo(() => {
-    if (!activity?.scheduleTemplate?.weeklyPattern?.length) return [];
-    const dow = new Date(selectedDate + 'T00:00:00').getDay();
-    const pattern = activity.scheduleTemplate.weeklyPattern.find(p => p.dayOfWeek === dow);
-    return pattern?.times || [];
-  }, [activity, selectedDate]);
+  const availableTimes = useMemo(() => optionTimes(activity, selectedOptionId, selectedDate), [activity, selectedOptionId, selectedDate]);
 
   useEffect(() => {
     if (availableTimes.length > 0 && !availableTimes.includes(selectedTime)) {
@@ -161,9 +163,9 @@ const ActivityBookingCheckout: React.FC = () => {
     () => slots.find(s =>
       s.date.slice(0, 10) === selectedDate &&
       s.startTime === selectedTime &&
-      s.status === 'open'
+      s.status === 'open' && (!s.optionId || String(s.optionId) === String(selectedOptionId))
     ) || null,
-    [slots, selectedDate, selectedTime]
+    [slots, selectedDate, selectedTime, selectedOptionId]
   );
 
   const packs = hasPacks(activity);
@@ -172,6 +174,11 @@ const ActivityBookingCheckout: React.FC = () => {
     () => resolveOption(activity, selectedOptionId),
     [activity, selectedOptionId]
   );
+  const supplierText = t.supplier || {};
+  const ageNumbers = (text: string) => text.trim() ? text.split(',').map(x => Number(x.trim())) : [];
+  const allocation = { driverAges: ageNumbers(driverAgesText), passengerAges: ageNumbers(passengerAgesText) };
+  const questionsOk = (currentOption?.bookingQuestions || []).every(q => !q.required || !!bookingAnswers[q.key]?.trim());
+  const allocationOk = !currentOption?.vehicleAllocation?.enabled || (allocation.driverAges.length > 0 && allocation.driverAges.length + allocation.passengerAges.length === participants + children + infants && [...allocation.driverAges, ...allocation.passengerAges].every(n => Number.isInteger(n) && n >= 0 && n <= 120));
   const addonCatalog = currentOption?.addons || activity?.addons || [];
 
   // A pickup option needs an address before it can be booked at all — the server
@@ -179,7 +186,7 @@ const ActivityBookingCheckout: React.FC = () => {
   // place's surcharge is part of the price the quote returns.
   const pickupConfig = currentOption?.meetingMode === 'pickup' ? currentOption.pickup : null;
   // Switching pack must drop a point that belonged to the previous one.
-  useEffect(() => { setPickupChoice(null); }, [selectedOptionId]);
+  useEffect(() => { setPickupChoice(null); setBookingAnswers({}); setDriverAgesText(''); setPassengerAgesText(''); }, [selectedOptionId]);
   const selectedAddons = useMemo(
     () => addonCatalog.filter(a => a.required || selectedAddonNames.includes(a.name)),
     [addonCatalog, selectedAddonNames]
@@ -191,8 +198,8 @@ const ActivityBookingCheckout: React.FC = () => {
   const { quote, loading: quoteLoading, error: quoteError } = useActivityQuote(id, {
     optionId: selectedOptionId,
     slotId: selectedSlot?._id ?? null,
-    date: selectedDate,
-    participants,
+    date: selectedDate, startTime: selectedTime,
+    participants, children, infants,
     selectedAddonNames: selectedAddons.map(a => a.name),
     pickup: pickupChoice,
   }, !!activity);
@@ -219,7 +226,7 @@ const ActivityBookingCheckout: React.FC = () => {
   // Validate the headcount against the SELECTED PACK's range (a private pack's
   // included max can differ from the activity-level group bounds).
   const groupOk = activity
-    ? participants >= bounds.min && participants <= bounds.max
+    ? participants + children + infants >= bounds.min && participants + children + infants <= bounds.max
     : false;
 
   // Capacity disabled (2026-06-13) — no per-slot seat limit for launch
@@ -229,7 +236,7 @@ const ActivityBookingCheckout: React.FC = () => {
     !!activity &&
     !!selectedSlot &&
     participants > 0 &&
-    groupOk &&
+    groupOk && questionsOk && allocationOk &&
     fullName.trim() !== '' &&
     email.trim() !== '' &&
     (!activity.waiverRequired || waiverAccepted) &&
@@ -273,7 +280,10 @@ const ActivityBookingCheckout: React.FC = () => {
       const { data } = await axiosAuth.post('/api/client/activity-reservations', {
         activitySlotId: selectedSlot._id,
         selectedOptionId,
-        participantCount: { adults: participants, children: 0 },
+        participantCount: { adults: participants, children, infants },
+        bookingAnswers,
+        vehicleAllocation: allocation,
+        physicalDetails: Object.fromEntries(Object.entries(physicalText).map(([key,value]) => [key, ageNumbers(value)])),
         participants: participantsArr,
         selectedAddons: selectedAddons.map(a => ({ name: a.name })),
         ...(pickupChoice ? { pickup: pickupChoice } : {}),
@@ -402,7 +412,7 @@ const ActivityBookingCheckout: React.FC = () => {
                 </div>
 
                 <div className="activity-checkout__field" style={{ marginTop: 12 }}>
-                  <label>{t.participantCount || 'Nombre de Participants'}</label>
+                  <label>{supplierText.adults}</label>
                   <div
                     className={`activity-checkout__counter${bounds.fixed ? ' activity-checkout__counter--locked' : ''}`}
                     title={fixedHint || undefined}
@@ -422,6 +432,20 @@ const ActivityBookingCheckout: React.FC = () => {
                   {fixedHint && <p className="activity-checkout__counter-hint">{fixedHint}</p>}
                 </div>
 
+                {[{ label: supplierText.children, value: children, change: setChildren }, { label: supplierText.infants, value: infants, change: setInfants }].map(c => <div key={c.label} className="activity-checkout__field">
+                  <label>{c.label}</label><div className="activity-checkout__counter"><button type="button" disabled={c.value <= 0} onClick={() => c.change(v => Math.max(0,v-1))}>−</button><span>{c.value}</span><button type="button" disabled={participants + children + infants >= bounds.max} onClick={() => c.change(v => v+1)}>+</button></div>
+                </div>)}
+                <BookingQuestions option={currentOption} answers={bookingAnswers} onChange={(key,value) => setBookingAnswers(a => ({ ...a, [key]: value }))} />
+                {currentOption?.vehicleAllocation?.enabled && <>
+                  <p>{currentOption.vehicleAllocation.instructions}</p>
+                  <div className="activity-checkout__field"><label>{supplierText.driverAges}</label><input value={driverAgesText} onChange={e => setDriverAgesText(e.target.value)} placeholder="30, 25" /></div>
+                  <div className="activity-checkout__field"><label>{supplierText.passengerAges}</label><input value={passengerAgesText} onChange={e => setPassengerAgesText(e.target.value)} placeholder="12, 8" /></div>
+                  <p>{supplierText.allocationHelp}</p>
+                </>}
+                {(currentOption?.requirements?.minAge != null || currentOption?.requirements?.requireAdultCompanion) && <div className="activity-checkout__field"><label>{supplierText.ages}</label><input required value={physicalText.ages || ''} onChange={e => setPhysicalText(p => ({ ...p, ages: e.target.value }))} /></div>}
+                {currentOption?.requirements?.minHeightCm != null && <div className="activity-checkout__field"><label>{supplierText.heights}</label><input required value={physicalText.heightsCm || ''} onChange={e => setPhysicalText(p => ({ ...p, heightsCm: e.target.value }))} /></div>}
+                {currentOption?.requirements?.approvalAboveWeightKg != null && <div className="activity-checkout__field"><label>{supplierText.weights}</label><input required value={physicalText.weightsKg || ''} onChange={e => setPhysicalText(p => ({ ...p, weightsKg: e.target.value }))} /><p>{supplierText.providerReview}</p></div>}
+                <ActivitySupplierContent activity={activity} option={currentOption} />
                 {!groupOk && participants > 0 && (
                   <p className="activity-checkout__field-error">
                     {`Groupe de ${activity.groupSizeMin}–${activity.groupSizeMax} participants requis.`}
@@ -713,7 +737,7 @@ const ActivityBookingCheckout: React.FC = () => {
                 <span className="activity-checkout__summary-row-label">
                   <i className="fas fa-users" /> {isEn ? 'Participants' : 'Participants'}
                 </span>
-                <span className="activity-checkout__summary-row-value">{participants}</span>
+                <span className="activity-checkout__summary-row-value">{participants + children + infants}</span>
               </div>
 
               <div className="activity-checkout__summary-divider" />
@@ -777,7 +801,7 @@ const ActivityBookingCheckout: React.FC = () => {
               {activity?.cancellationPolicy && (
                 <p className="activity-checkout__summary-cancel">
                   <i className="far fa-check-circle" />
-                  {cancelPolicyShort(activity.cancellationPolicy, isEn)}
+                  {cancelPolicyShort(activity.cancellationTerms?.fullRefundHoursBefore != null ? activity.cancellationTerms : activity.cancellationPolicy, isEn)}
                 </p>
               )}
             </aside>
@@ -800,7 +824,7 @@ const ActivityBookingCheckout: React.FC = () => {
         amountCurrency={paymentModal.amountCurrency}
         totalPrice={totalPrice ?? 0}
         carLabel={activity?.title}
-        policyText={cancelPolicyFull(activity?.cancellationPolicy, isEn) || ''}
+        policyText={cancelPolicyFull(activity?.cancellationTerms?.fullRefundHoursBefore != null ? activity.cancellationTerms : activity?.cancellationPolicy, isEn) || ''}
         onClose={() => setPaymentModal({ open: false })}
         onPaid={() => {
           const resv = paymentModal.reservation;

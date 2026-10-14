@@ -34,6 +34,11 @@ interface Props {
 const ActivityPickupPicker: React.FC<Props> = ({ pickup, value, onChange, fmtPrice, isEn }) => {
   const places = pickup.places || [];
 
+  if (pickup.coverage === 'on_confirmation') return <div className="activity-checkout__field">
+    <label>{isEn ? 'Pickup address — subject to provider confirmation' : 'Adresse de prise en charge — sous réserve de confirmation'}</label>
+    <input required value={value?.address || ''} onChange={e => onChange({ address: e.target.value })} />
+    <p>{isEn ? 'Your request is reviewed before payment is captured. An unconfirmed address is not a guarantee of pickup.' : 'Votre demande est vérifiée avant le prélèvement. Une adresse non confirmée ne garantit pas la prise en charge.'}</p>
+  </div>;
   if (pickup.coverage !== 'place_list' || !places.length) {
     return (
       <div className="activity-checkout__block">

@@ -13,7 +13,8 @@ export interface ActivityAddon {
 
 export interface ActivityPriceTier {
   minParticipants: number;
-  maxParticipants?: number | null; // null = open-ended ("et plus")
+  maxParticipants?: number | null;
+  operationalGroupSize?: { min?: number | null; max?: number | null }; // null = open-ended ("et plus")
   pricePerPerson: number;
 }
 
@@ -28,7 +29,7 @@ export interface ActivityPickupPlace {
 
 /** The public half of an option's pickup block — see the form contract's visibility. */
 export interface ActivityPickup {
-  coverage?: 'place_list' | 'radius' | 'area';
+  coverage?: 'place_list' | 'radius' | 'area' | 'on_confirmation';
   radiusMeters?: number;
   places?: ActivityPickupPlace[];
   dropOff?: string;
@@ -39,13 +40,27 @@ export interface ActivityOption {
   _id: string;
   name: string;
   title?: string;
-  meetingMode?: 'meeting_point' | 'pickup';
+  meetingMode?: 'meeting_point' | 'pickup' | 'direct_entry';
   pickup?: ActivityPickup;
   description?: string;
+  servicesMode?: 'inherit' | 'replace';
+  includes?: string[];
+  excludes?: string[];
+  serviceRoles?: Array<{ role: string; languages: string[] }>;
+  bookingQuestions?: Array<{ key: string; label: string; type: 'text' | 'select' | 'time'; required?: boolean; choices?: string[] }>;
+  dedicatedGuide?: boolean;
+  timing?: 'exact' | 'indicative';
+  timingInstructions?: string;
+  durationDisplay?: { kind?: string; value?: number; nights?: number; returnFrom?: string; returnTo?: string };
+  requirements?: { minAge?: number; minHeightCm?: number; approvalAboveWeightKg?: number; requireAdultCompanion?: boolean; providerApprovalRequired?: boolean };
+  images?: string[];
+  vehicleAllocation?: { enabled?: boolean; peoplePerVehicle?: number; maxVehicles?: number; driverMinAge?: number; passengerMinAge?: number; instructions?: string };
+  schedules?: Array<{ _id?: string; dateFrom: string; dateTo: string; isActive?: boolean; weeklySlots?: Array<{ dayOfWeek: number; times: string[] }>; openingHours?: Array<{ dayOfWeek: number; windows: Array<{ from: string; to: string }> }>; pricePlan?: { model: string; categories?: Array<{ key: string; label: string; ageMin: number; ageMax: number }> } }>;
   /** 'per_group' = flat privatisation price (groupPrice, up to maxParticipants). */
   pricingMode?: 'per_person' | 'per_group';
   groupPrice?: number;
   maxParticipants?: number | null;
+  operationalGroupSize?: { min?: number | null; max?: number | null };
   priceTiers?: ActivityPriceTier[];
   childPricePerPerson?: number;
   addons?: ActivityAddon[];
@@ -115,12 +130,17 @@ export interface ActivityOnSiteFee {
   amountMinor?: number;
   currency?: string;
   mandatory?: boolean;
+  condition?: string;
+  optionIds?: string[];
+  unit?: string;
+  onRequest?: boolean;
+  minimumParticipants?: number;
 }
 
 export interface ActivityRestrictions {
   notSuitableFor?: string[];
   notAllowed?: string[];
-  petPolicy?: 'allowed' | 'not_allowed' | 'on_request';
+  petPolicy?: 'allowed' | 'not_allowed' | 'on_request' | 'unspecified' | 'assistance_only';
   mandatoryItems?: string[];
 }
 
@@ -148,6 +168,9 @@ export interface Activity {
   images?: ActivityImage[];
   languages?: string[];
   durationMinutes: number;
+  cancellationTerms?: { fullRefundHoursBefore?: number | null; notes?: string };
+  ticketDelivery?: { required?: boolean; instructions?: string };
+
   difficulty?: 'easy' | 'moderate' | 'challenging';
   minAge?: number;
   maxAge?: number;
@@ -165,6 +188,8 @@ export interface Activity {
   whatToBring?: string[];
   cancellationPolicy?: 'flexible' | 'moderate' | 'strict';
   waiverRequired?: boolean;
+  waiver?: { mode?: string; documentUrl?: string; instructions?: string };
+  itineraryDays?: Array<{ title: string; stops: string[]; details?: Array<{ label: string; optional?: boolean; alternative?: string; durationMinutes?: number; altitudeMeters?: number; walkingHours?: number; entryFeeMinor?: number; currency?: string; conditions?: string }>; overnight?: string; accommodation?: string; meals: string[] }>;
   guides?: ActivityGuide[];
   scheduleTemplate?: ActivityScheduleTemplate;
   status: 'draft' | 'pending_review' | 'active' | 'inactive';
@@ -228,4 +253,6 @@ export interface ActivitySlot {
   participantsBooked: number;
   status: 'open' | 'full' | 'cancelled' | 'completed';
   assignedGuideId?: ActivityGuide | string;
+  optionId?: string;
+  scheduleId?: string;
 }
