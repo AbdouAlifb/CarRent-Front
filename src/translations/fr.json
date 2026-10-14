@@ -1675,7 +1675,8 @@
       "resendTickets": "Renvoyer les billets par e-mail",
       "ticketSent": "Billets renvoyés",
       "ticketError": "Envoi impossible",
-      "optional": "facultatif"
+      "optional": "facultatif",
+      "organiserContacts": "Contacts de l’organisateur"
     }
   }
 }

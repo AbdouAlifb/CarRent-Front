@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { ActivitySupplierContent, BookingQuestions, ProviderTicketsPanel } from '../ActivitySupplierContent';
+import { ActivitySupplierContent, BookingQuestions, ProviderTicketsPanel, PostBookingContacts } from '../ActivitySupplierContent';
 import fr from '../../../translations/fr.json';
 jest.mock('../../../core/context/LanguageContext', () => ({ useLanguage: () => ({ translations: require('../../../translations/fr.json') }) }));
 jest.mock('../../../core/services/axiosInstance', () => ({ __esModule:true, default: { post: jest.fn() } }));
@@ -16,4 +16,9 @@ test('booking questions collect structured answers and preserve required control
 test('Cardnd confirmation is explicitly separate from provider entrance tickets', () => {
  render(<ProviderTicketsPanel reservation={{activityDetails:{ticketDeliveryRequired:true},providerTickets:{status:'pending'}}} />);
  expect(screen.getByText(fr.activities.supplier.ticketPending)).toBeInTheDocument();expect(screen.queryByRole('link')).toBeNull();
+});
+
+test('paid-owner logistics show the provider role and contact number', () => {
+ render(<PostBookingContacts reservation={{postBookingInfo:{contacts:[{role:'Pilote',phone:'+212600000000',instructions:'Appeler la veille'}]}}} />);
+ expect(screen.getByText('Pilote')).toBeInTheDocument();expect(screen.getByRole('link',{name:'+212600000000'})).toHaveAttribute('href','tel:+212600000000');
 });
