@@ -27,8 +27,8 @@ export function useActivityQuote(
   const requestRef = useRef(0);
 
   const key = JSON.stringify([
-    selection.optionId, selection.slotId, selection.date, selection.participants,
-    selection.children, selection.selectedAddonNames, selection.pickup,
+    selection.optionId, selection.slotId, selection.date, selection.startTime, selection.participants,
+    selection.children, selection.infants, selection.selectedAddonNames, selection.pickup,
   ]);
 
   useEffect(() => {

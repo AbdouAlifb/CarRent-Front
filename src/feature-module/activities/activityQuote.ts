@@ -51,8 +51,10 @@ export interface QuoteSelection {
   optionId?: string | null;
   slotId?: string | null;
   date?: string | null;
+  startTime?: string | null;
   participants: number;
   children?: number;
+  infants?: number;
   selectedAddonNames?: string[];
   pickup?: { address?: string; geo?: { lat: number; lng: number }; placeId?: string } | null;
 }
@@ -79,11 +81,13 @@ export async function fetchActivityQuote(
     participantCount: {
       adults: selection.participants,
       children: selection.children || 0,
+      infants: selection.infants || 0,
     },
   };
   if (selection.optionId) body.optionId = selection.optionId;
   if (selection.slotId) body.slotId = selection.slotId;
   if (selection.date) body.date = selection.date;
+  if (selection.startTime) body.startTime = selection.startTime;
   if (selection.selectedAddonNames?.length) {
     body.selectedAddons = selection.selectedAddonNames.map(name => ({ name }));
   }

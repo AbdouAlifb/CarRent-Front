@@ -2393,3 +2393,9 @@
 }
 .activity-detail__selected-pack-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #16a34a; }
 .activity-detail__selected-pack-name { font-size: 14px; font-weight: 600; color: #0f172a; }
+
+.activity-supplier-content { margin: 16px 0; font-size: 14px; color: #475569; }
+.activity-supplier-content section { margin: 12px 0; }
+.activity-supplier-content h3 { font-size: 16px; }
+.activity-supplier-content h4 { font-size: 14px; }
+.activity-supplier-content article { border-left: 2px solid #e2e8f0; padding-left: 12px; margin: 12px 0; }

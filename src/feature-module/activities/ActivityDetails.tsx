@@ -9,7 +9,7 @@ import { useCurrency } from '../../core/context/CurrencyContext';
 import { all_routes } from '../router/all_routes';
 import { useLanguage } from '../../core/context/LanguageContext';
 import { Activity } from './types';
-import { activityOptions, defaultOption, discountBadge, hasPacks, isGroupPack, participantBounds, resolveOption, seasonalLabel } from './activityPricing';
+import { optionTimes, activityOptions, defaultOption, discountBadge, hasPacks, isGroupPack, participantBounds, resolveOption, seasonalLabel } from './activityPricing';
 import { activityFromPrice, optionPrice } from './activityQuote';
 import { useActivityQuote } from './useActivityQuote';
 import ActivityAuthModal from './ActivityAuthModal';
@@ -22,6 +22,7 @@ import ActivityCrossSell from './ActivityCrossSell';
 import VehicleCrossSellRow from './VehicleCrossSellRow';
 import { ActivityDetailSEO, ActivityPrivatePageSEO } from './ActivitySEO';
 import { activityDetailPath } from './activityRouteUtils';
+import { ActivitySupplierContent } from './ActivitySupplierContent';
 import './activities.css';
 
 type Tab = 'apercu' | 'inclus' | 'conditions';
@@ -139,12 +140,7 @@ const ActivityDetails: React.FC = () => {
     });
   };
 
-  const availableTimes = useMemo(() => {
-    if (!activity?.scheduleTemplate?.weeklyPattern?.length) return [];
-    const dow = new Date(selectedDate + 'T00:00:00').getDay();
-    const pattern = activity.scheduleTemplate.weeklyPattern.find(p => p.dayOfWeek === dow);
-    return pattern?.times || [];
-  }, [activity, selectedDate]);
+  const availableTimes = useMemo(() => optionTimes(activity, selectedOptionId, selectedDate), [activity, selectedOptionId, selectedDate]);
 
   useEffect(() => {
     if (availableTimes.length > 0 && !availableTimes.includes(selectedTime)) {
@@ -161,7 +157,7 @@ const ActivityDetails: React.FC = () => {
   // (B12.4) — the page no longer reimplements the tier and commission rules.
   const { quote, loading: quoteLoading, error: quoteError } = useActivityQuote(
     activity?._id,
-    { optionId: selectedOptionId, date: selectedDate, participants },
+    { optionId: selectedOptionId, date: selectedDate, startTime: selectedTime, participants },
     !!activity
   );
 
@@ -229,7 +225,10 @@ const ActivityDetails: React.FC = () => {
     </>
   );
 
-  const sortedImages = (activity.images || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+  const displayedImages = currentOption?.images?.length ? (activity.images || []).filter(img => currentOption.images?.includes(img.url)) : activity.images || [];
+  const displayedIncludes = currentOption?.servicesMode === 'replace' ? currentOption.includes || [] : activity.includes || [];
+  const displayedExcludes = currentOption?.servicesMode === 'replace' ? currentOption.excludes || [] : activity.excludes || [];
+  const sortedImages = displayedImages.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
   const sideImages   = sortedImages.slice(1, 5);
   const extraCount   = Math.max(0, sortedImages.length - 5);
   const galleryMod   = sortedImages.length === 0 ? 'single'
@@ -330,7 +329,7 @@ const ActivityDetails: React.FC = () => {
           <h1 className="activity-detail__title">{activity.title}</h1>
           <ActivityBadges activity={activity} isEn={isEn} t={t} />
           <div className="activity-detail__quick-meta">
-            <span><i className="far fa-clock" />{fmtDuration(activity.durationMinutes)}</span>
+            <span><i className="far fa-clock" />{currentOption?.durationDisplay?.kind === 'unknown' ? t.supplier?.durationUnknown : currentOption?.durationDisplay?.kind === 'days' ? `${currentOption.durationDisplay.value} ${t.supplier?.days}` : fmtDuration(currentOption?.durationMinutes || activity.durationMinutes)}</span>
             {activity.groupSizeMax && (
               <span>
                 <i className="fas fa-users" />
@@ -346,6 +345,7 @@ const ActivityDetails: React.FC = () => {
             )}
           </div>
           <ActivityBenefits activity={activity} isEn={isEn} t={t} />
+          <ActivitySupplierContent activity={activity} option={currentOption} />
         </div>
 
         {/* ── Two-column layout ─────────────────────────────────────────── */}
@@ -552,7 +552,7 @@ const ActivityDetails: React.FC = () => {
                 aria-labelledby="activity-tab-inclus"
                 hidden={activeTab !== 'inclus'}
               >
-                  {(activity.includes?.length || activity.excludes?.length) ? (
+                  {(displayedIncludes.length || displayedExcludes.length) ? (
                     <div className="activity-detail__section">
                       <div className="activity-detail__inc-grid">
                         <div>
@@ -560,7 +560,7 @@ const ActivityDetails: React.FC = () => {
                             ✓ {t.includes || 'Inclus'}
                           </h3>
                           <ul className="activity-detail__list">
-                            {(activity.includes || []).map((s, i) => <li key={i}>{s}</li>)}
+                            {displayedIncludes.map((s, i) => <li key={i}>{s}</li>)}
                           </ul>
                         </div>
                         <div>
@@ -568,7 +568,7 @@ const ActivityDetails: React.FC = () => {
                             ✗ {t.excludes || 'Non inclus'}
                           </h3>
                           <ul className="activity-detail__list">
-                            {(activity.excludes || []).map((s, i) => <li key={i}>{s}</li>)}
+                            {displayedExcludes.map((s, i) => <li key={i}>{s}</li>)}
                           </ul>
                         </div>
                       </div>
@@ -599,7 +599,7 @@ const ActivityDetails: React.FC = () => {
                     <div className="activity-detail__section">
                       <h2>{t.cancellationTitle || "Politique d'annulation"}</h2>
                       <p className="activity-detail__cancel-text">
-                        {cancelPolicyFull(activity.cancellationPolicy, isEn)}
+                        {cancelPolicyFull(activity.cancellationTerms?.fullRefundHoursBefore != null ? activity.cancellationTerms : activity.cancellationPolicy, isEn)}
                       </p>
                     </div>
                   ) : null}
@@ -741,7 +741,7 @@ const ActivityDetails: React.FC = () => {
             {activity.cancellationPolicy && (
               <p className="activity-detail__cancel-note">
                 <i className="far fa-check-circle" />
-                {cancelPolicyShort(activity.cancellationPolicy, isEn)}
+                {cancelPolicyShort(activity.cancellationTerms?.fullRefundHoursBefore != null ? activity.cancellationTerms : activity.cancellationPolicy, isEn)}
               </p>
             )}
           </aside>

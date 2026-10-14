@@ -1,3 +1,4 @@
+import { ProviderTicketsPanel } from './ActivitySupplierContent';
 import React, { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -102,7 +103,7 @@ const ActivityBookingSuccess: React.FC = () => {
     // Re-fetch when the voucher is missing: the reservation passed through
     // navigation state was created BEFORE payment, and the voucher (code/PIN/QR)
     // is only issued at payment finalize. One shot — never loop.
-    if ((reservation && reservation.voucher?.code) || !id || refetchedRef.current) { setLoading(false); return; }
+    if (!id || refetchedRef.current) { setLoading(false); return; }
     refetchedRef.current = true;
     axiosAuth.get(`/api/client/activity-reservations/${id}`)
       .then(r => {
@@ -318,6 +319,7 @@ const ActivityBookingSuccess: React.FC = () => {
           <div className="act-succ__card act-succ__ticket">
             <p className="act-succ__card-label act-succ__card-label--voucher">VOTRE VOUCHER</p>
 
+            <ProviderTicketsPanel reservation={reservation} />
             <div className="act-succ__ticket-qr">
               {voucher ? (
                 <div className="act-succ__qr-box">

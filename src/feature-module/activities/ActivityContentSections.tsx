@@ -137,13 +137,14 @@ export const ActivityOnSiteFees: React.FC<{ activity: Activity } & L> = ({ activ
           <li key={i}>
             <span>
               {fee.label}
+              {fee.condition && <small> — {fee.condition}</small>}
               {fee.mandatory && (
                 <em className="activity-detail__fee-flag">
                   {isEn ? 'mandatory' : 'obligatoire'}
                 </em>
               )}
             </span>
-            <strong>{money(fee.amountMinor, fee.currency, isEn)}</strong>
+            <strong>{fee.onRequest ? (isEn ? 'Price on request' : 'Prix sur demande') : money(fee.amountMinor, fee.currency, isEn)} {fee.unit}{fee.minimumParticipants ? ` · min. ${fee.minimumParticipants}` : ''}</strong>
           </li>
         ))}
       </ul>
@@ -153,6 +154,8 @@ export const ActivityOnSiteFees: React.FC<{ activity: Activity } & L> = ({ activ
 
 // ─── Conditions ───────────────────────────────────────────────────────────────
 const PET_POLICY: Record<string, { fr: string; en: string }> = {
+  unspecified: { fr: 'Animaux : politique à confirmer avec le prestataire', en: 'Pets: please confirm the policy with the provider' },
+  assistance_only: { fr: 'Chiens d’assistance uniquement', en: 'Assistance dogs only' },
   allowed:     { fr: 'Animaux acceptés',            en: 'Pets allowed' },
   not_allowed: { fr: 'Animaux non acceptés',        en: 'Pets not allowed' },
   on_request:  { fr: 'Animaux acceptés sur demande', en: 'Pets allowed on request' },

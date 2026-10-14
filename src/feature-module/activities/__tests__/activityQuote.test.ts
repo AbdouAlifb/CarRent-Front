@@ -55,7 +55,7 @@ test('it sends only the client\'s CHOICES — never a price', async () => {
     optionId: 'o1',
     slotId: 'sl1',
     date: '2026-09-08',
-    participantCount: { adults: 2, children: 1 },
+    participantCount: { adults: 2, children: 1, infants: 0 },
     selectedAddons: [{ name: 'Déjeuner' }],
   });
   // Nothing resembling an amount may leave the browser.
