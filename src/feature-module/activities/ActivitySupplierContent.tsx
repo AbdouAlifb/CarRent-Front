@@ -44,3 +44,14 @@ export const ProviderTicketsPanel: React.FC<{ reservation: any }> = ({ reservati
     {message && <p role="status">{message}</p>}
   </section>;
 };
+
+export const PostBookingContacts: React.FC<{ reservation: any }> = ({ reservation }) => {
+  const { translations } = useLanguage();
+  const t = translations.activities?.supplier || {};
+  const info = reservation.postBookingInfo;
+  if (!info?.contacts?.length && !info?.instructions) return null;
+  return <section className="activity-checkout__block"><h3>{t.organiserContacts}</h3>
+    {(info.contacts || []).map((c: any,i: number) => <div key={i}><strong>{c.role}</strong>{c.phone && <p><a href={`tel:${c.phone}`}>{c.phone}</a></p>}{c.instructions && <p>{c.instructions}</p>}</div>)}
+    {info.instructions && <p>{info.instructions}</p>}
+  </section>;
+};

@@ -1,4 +1,4 @@
-import { ProviderTicketsPanel } from './ActivitySupplierContent';
+import { ProviderTicketsPanel, PostBookingContacts } from './ActivitySupplierContent';
 import React, { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -320,6 +320,7 @@ const ActivityBookingSuccess: React.FC = () => {
             <p className="act-succ__card-label act-succ__card-label--voucher">VOTRE VOUCHER</p>
 
             <ProviderTicketsPanel reservation={reservation} />
+            <PostBookingContacts reservation={reservation} />
             <div className="act-succ__ticket-qr">
               {voucher ? (
                 <div className="act-succ__qr-box">

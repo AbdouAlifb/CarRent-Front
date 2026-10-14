@@ -1673,7 +1673,8 @@
       "resendTickets": "Resend tickets by email",
       "ticketSent": "Tickets sent",
       "ticketError": "Unable to send tickets",
-      "optional": "optional"
+      "optional": "optional",
+      "organiserContacts": "Organiser contacts"
     }
   }
 }
