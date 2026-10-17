@@ -129,3 +129,9 @@ describe('server-computed display prices', () => {
     expect(optionFromPrice(activity, 'missing')).toBeNull();
   });
 });
+
+test('verified free admissions retain their count for an honest checkout breakdown',async()=>{
+ mockedPost.mockResolvedValueOnce({data:{...serverQuote,breakdown:[{kind:'participant',label:'10+ (1 gratuité vérifiée)',quantity:2,freeCount:1,unitMinor:56200,amountMinor:56200}]}});
+ const quote=await fetchActivityQuote('a1',{participants:2,date:'2099-01-01'});
+ expect(quote?.lines[0]).toMatchObject({quantity:2,freeCount:1,unit:562,amount:562});
+});

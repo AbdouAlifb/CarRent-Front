@@ -760,7 +760,7 @@ const ActivityBookingCheckout: React.FC = () => {
                 <div className="activity-checkout__summary-row" key={`${line.kind}-${line.label}-${i}`}>
                   <span className="activity-checkout__summary-row-label">
                     {line.kind === 'addon' ? `+ ${line.label}` : line.label}
-                    {line.kind !== 'addon' && line.quantity > 1 && ` — ${fmtPrice(line.unit)} × ${line.quantity}`}
+                    {line.kind !== 'addon' && !line.freeCount && line.quantity > 1 && ` — ${fmtPrice(line.unit)} × ${line.quantity}`}
                   </span>
                   <span className="activity-checkout__summary-row-value">{fmtPrice(line.amount)}</span>
                 </div>

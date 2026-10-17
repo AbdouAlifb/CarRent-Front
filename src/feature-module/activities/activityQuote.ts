@@ -21,6 +21,7 @@ export interface QuoteLine {
   kind: 'participant' | 'tier' | 'addon' | 'adjustment' | 'pickup';
   label: string;
   quantity: number;
+  freeCount?: number;
   unit: number;
   amount: number;
 }
@@ -111,6 +112,7 @@ export async function fetchActivityQuote(
         kind: line.kind,
         label: line.label,
         quantity: line.quantity,
+        freeCount: line.freeCount || 0,
         unit: major(line.unitMinor) ?? 0,
         amount: major(line.amountMinor) ?? 0,
       })),
