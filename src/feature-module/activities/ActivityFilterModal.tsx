@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import BASE_URL from '../../config';
+import { activityFromPrice } from './activityQuote';
 import { Activity, ActivityCategory } from './types';
 import { ACTIVITY_CATEGORIES_VISIBLE } from '../../core/featureFlags';
 import './activityFilterModal.css';
@@ -22,9 +23,7 @@ export const DEFAULT_FILTERS: LocalFilters = {
 };
 
 export const effectivePrice = (a: Activity): number =>
-  a.pricingModel === 'per_person'
-    ? (a.basePricePerPerson || 0)
-    : (a.basePricePerGroup || 0);
+  activityFromPrice(a) ?? Number.NaN;
 
 const applyLocalFilters = (list: Activity[], filters: LocalFilters): Activity[] => {
   let out = [...list];

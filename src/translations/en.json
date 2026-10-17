@@ -1683,7 +1683,8 @@
         "hours": "hours",
         "days": "days",
         "months": "months"
-      }
+      },
+      "directEntry": "Direct entry to the site"
     },
     "eligibility": {
       "title": "Request verified free admission",

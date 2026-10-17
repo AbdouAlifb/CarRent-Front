@@ -180,7 +180,7 @@ const ActivityDetails: React.FC = () => {
   const currentOptionDoc = useMemo(() => resolveOption(activity, selectedOptionId), [activity, selectedOptionId]);
   const isPrivatePack = isGroupPack(currentOptionDoc);
   const privateMax = currentOptionDoc?.maxParticipants ?? null;
-  const defaultPackId = useMemo(() => defaultOption(activity)?._id, [activity]); // tagged "most popular"
+  const defaultPackId = useMemo(() => activityOptions(activity).find(o => o.isDefault)?._id, [activity]); // tagged "most popular"
 
   // Allowed participant range for the selected pack (private/fixed packs lock the counter).
   const bounds = useMemo(() => participantBounds(activity, selectedOptionId), [activity, selectedOptionId]);
@@ -400,7 +400,7 @@ const ActivityDetails: React.FC = () => {
                     <div className="activity-detail__section">
                       <h2>
                         <i className="fas fa-location-dot activity-detail__section-icon" />
-                        {t.meetingPointTitle || 'Point de rendez-vous'}
+                        {currentOption?.meetingMode === 'direct_entry' ? t.supplier?.directEntry : (t.meetingPointTitle || 'Point de rendez-vous')}
                       </h2>
                       <p className="activity-detail__meeting-address">{activity.meetingPoint.address}</p>
                       {meetingInstructions && (

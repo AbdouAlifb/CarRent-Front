@@ -1685,7 +1685,8 @@
         "hours": "heures",
         "days": "jours",
         "months": "mois"
-      }
+      },
+      "directEntry": "Entrée directe au site"
     },
     "eligibility": {
       "title": "Demander une gratuité sur justificatif",

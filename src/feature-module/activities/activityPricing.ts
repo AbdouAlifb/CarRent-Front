@@ -25,7 +25,7 @@ export function hasPacks(activity?: Activity | null): boolean {
 
 export function defaultOption(activity?: Activity | null): ActivityOption | null {
   const opts = activityOptions(activity);
-  return opts.find((o) => o.isDefault) || opts[0] || null;
+  return opts.find(o => String(o._id) === String(activity?.fromPriceOptionId)) || opts.find((o) => o.isDefault) || opts[0] || null;
 }
 
 export function resolveOption(
