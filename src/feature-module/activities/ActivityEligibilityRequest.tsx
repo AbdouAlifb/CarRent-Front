@@ -5,9 +5,9 @@ export default function ActivityEligibilityRequest({ activityId, option, date, p
   const { translations } = useLanguage(); const t = translations.activities?.eligibility || {};
   const [wanted,setWanted] = useState(false), [free,setFree] = useState<any>({ adults:0, children:0, infants:0 }), [proof,setProof] = useState(''), [request,setRequest] = useState<any>(null), [error,setError] = useState(''), [busy,setBusy] = useState(false);
   const currentSelection = useRef('');
-  const key = JSON.stringify([activityId,option?._id,date,participantCount]);
+  const key = JSON.stringify([activityId,option?._id,!!option?.eligibilityPolicy?.enabled,date,participantCount]);
   currentSelection.current = key;
-  useEffect(() => { setRequest(null);setFree({adults:0,children:0,infants:0});setWanted(false);onChange({requested:false,grantId:null}); }, [key]); // eslint-disable-line
+  useEffect(() => { setRequest(null);setFree({adults:0,children:0,infants:0});setWanted(wanted && !!option?.eligibilityPolicy?.enabled);onChange({requested:wanted && !!option?.eligibilityPolicy?.enabled,grantId:null}); }, [key]); // eslint-disable-line
   const valid = ['adults','children','infants'].every(k => Number.isInteger(free[k]) && free[k]>=0 && free[k] <= participantCount[k]) && Object.values(free).some((n:any)=>n>0);
   const update = (r:any) => { setRequest(r); onChange({requested:true,grantId:r.status==='approved' && !r.reservation ? r._id:null}); };
   const send = async () => { const selection = key; if(!authenticated){onLogin();return;} setBusy(true);setError('');try { const {data}=await axiosAuth.post('/api/client/activity-eligibility',{activityId,optionId:option._id,date,participantCount,freeCount:free,proofReference:proof});if (currentSelection.current === selection) update(data); } catch(e:any){setError(e.response?.data?.message || t.error);}finally{setBusy(false);} };

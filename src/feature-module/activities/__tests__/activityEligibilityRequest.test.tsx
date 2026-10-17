@@ -12,5 +12,5 @@ test('free admission remains blocked until staff verification and resets with th
  fireEvent.click(container.querySelector('input[type="checkbox"]')!);fireEvent.change(container.querySelector('input[type="number"]')!,{target:{value:'1'}});fireEvent.change(container.querySelector('textarea')!,{target:{value:'Carte transmise au prestataire'}});
  fireEvent.click(screen.getByText(fr.activities.eligibility.request));await screen.findByText(fr.activities.eligibility.pending);expect(change).toHaveBeenLastCalledWith({requested:true,grantId:null});
  fireEvent.click(screen.getByText(fr.activities.eligibility.refresh));await screen.findByText(fr.activities.eligibility.approved);expect(change).toHaveBeenLastCalledWith({requested:true,grantId:'grant'});
- rerender(<ActivityEligibilityRequest {...props} participantCount={{adults:3,children:0,infants:0}}/>);await waitFor(()=>expect(change).toHaveBeenLastCalledWith({requested:false,grantId:null}));
+ rerender(<ActivityEligibilityRequest {...props} participantCount={{adults:3,children:0,infants:0}}/>);await waitFor(()=>expect(change).toHaveBeenLastCalledWith({requested:true,grantId:null}));
 });
