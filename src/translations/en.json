@@ -1698,7 +1698,9 @@
       "approved": "Eligibility verified for this date and party",
       "rejected": "Request declined — read the reason before continuing",
       "refresh": "Refresh decision",
-      "error": "The request could not be processed"
+      "error": "The request could not be processed",
+      "used": "This allowance is already linked to a booking. A new verification is required.",
+      "newRequest": "Request a new verification"
     }
   }
 }
