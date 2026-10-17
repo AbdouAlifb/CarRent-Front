@@ -28,15 +28,15 @@ export function useActivityQuote(
 
   const key = JSON.stringify([
     selection.optionId, selection.slotId, selection.date, selection.startTime, selection.participants,
-    selection.children, selection.infants, selection.selectedAddonNames, selection.pickup,
+    selection.children, selection.infants, selection.eligibilityGrantId, selection.selectedAddonNames, selection.pickup,
   ]);
 
   useEffect(() => {
+    const ticket = ++requestRef.current;
     if (!activityId || !enabled || !selection.participants || selection.participants < 1) {
       setState({ quote: null, loading: false, error: null });
       return;
     }
-    const ticket = ++requestRef.current;
     setState(prev => ({ ...prev, loading: true, error: null }));
 
     const timer = setTimeout(() => {

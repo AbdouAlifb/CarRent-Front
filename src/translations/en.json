@@ -1674,7 +1674,31 @@
       "ticketSent": "Tickets sent",
       "ticketError": "Unable to send tickets",
       "optional": "optional",
-      "organiserContacts": "Organiser contacts"
+      "organiserContacts": "Organiser contacts",
+      "ticketValidity": "Ticket validity",
+      "ticketDateTime": "On the supplier ticket date and time",
+      "validityUnspecified": "Unspecified — confirm with the organiser",
+      "estimatedDuration": "Estimated visit duration",
+      "validityUnits": {
+        "hours": "hours",
+        "days": "days",
+        "months": "months"
+      }
+    },
+    "eligibility": {
+      "title": "Request verified free admission",
+      "beforePayment": "The organiser verifies eligibility before payment. No payment is requested until approval. Do not include medical documents here.",
+      "adults": "Requested adult free admissions",
+      "children": "Requested child free admissions",
+      "infants": "Requested infant free admissions",
+      "proof": "Reference for proof supplied to the organiser and verification arrangements",
+      "request": "Request verification",
+      "login": "Sign in to request",
+      "pending": "Verification pending — payment paused",
+      "approved": "Eligibility verified for this date and party",
+      "rejected": "Request declined — read the reason before continuing",
+      "refresh": "Refresh decision",
+      "error": "The request could not be processed"
     }
   }
 }

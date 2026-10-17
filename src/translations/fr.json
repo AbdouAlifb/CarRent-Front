@@ -1676,7 +1676,31 @@
       "ticketSent": "Billets renvoyés",
       "ticketError": "Envoi impossible",
       "optional": "facultatif",
-      "organiserContacts": "Contacts de l’organisateur"
+      "organiserContacts": "Contacts de l’organisateur",
+      "ticketValidity": "Validité du billet",
+      "ticketDateTime": "À la date et à l’heure du billet fournisseur",
+      "validityUnspecified": "Non précisée — à confirmer auprès du prestataire",
+      "estimatedDuration": "Durée de visite estimée",
+      "validityUnits": {
+        "hours": "heures",
+        "days": "jours",
+        "months": "mois"
+      }
+    },
+    "eligibility": {
+      "title": "Demander une gratuité sur justificatif",
+      "beforePayment": "Le prestataire vérifie votre droit avant paiement. Aucune somme n’est demandée tant que la gratuité n’est pas approuvée. Aucun document médical ne doit être ajouté ici.",
+      "adults": "Gratuités adultes demandées",
+      "children": "Gratuités enfants demandées",
+      "infants": "Gratuités bébés demandées",
+      "proof": "Référence du justificatif transmis au prestataire et modalités de vérification",
+      "request": "Envoyer la demande de vérification",
+      "login": "Se connecter pour demander",
+      "pending": "Vérification en attente — paiement suspendu",
+      "approved": "Gratuité vérifiée pour cette date et cet effectif",
+      "rejected": "Demande refusée — consultez le motif avant de continuer",
+      "refresh": "Actualiser la décision",
+      "error": "La demande n’a pas pu être traitée"
     }
   }
 }

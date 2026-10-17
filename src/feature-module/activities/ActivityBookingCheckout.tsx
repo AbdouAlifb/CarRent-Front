@@ -1,3 +1,4 @@
+import ActivityEligibilityRequest from './ActivityEligibilityRequest';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
@@ -68,6 +69,7 @@ const ActivityBookingCheckout: React.FC = () => {
   const [participants, setParticipants]   = useState(preState.participants  || 2);
   const [children, setChildren] = useState(0);
   const [infants, setInfants] = useState(0);
+  const [eligibility, setEligibility] = useState<{requested:boolean;grantId:string|null}>({requested:false,grantId:null});
   const [bookingAnswers, setBookingAnswers] = useState<Record<string,string>>({});
   const [physicalText, setPhysicalText] = useState<Record<string,string>>({});
   const [driverAgesText, setDriverAgesText] = useState('');
@@ -200,9 +202,10 @@ const ActivityBookingCheckout: React.FC = () => {
     slotId: selectedSlot?._id ?? null,
     date: selectedDate, startTime: selectedTime,
     participants, children, infants,
+    eligibilityGrantId: eligibility.grantId,
     selectedAddonNames: selectedAddons.map(a => a.name),
     pickup: pickupChoice,
-  }, !!activity);
+  }, !!activity && (!eligibility.requested || !!eligibility.grantId));
 
   const totalPrice = quote?.total ?? null;
   const compareAt = quote?.compareAt ?? null;
@@ -241,7 +244,7 @@ const ActivityBookingCheckout: React.FC = () => {
     email.trim() !== '' &&
     (!activity.waiverRequired || waiverAccepted) &&
     // No quote ⇒ no price the server agreed to ⇒ nothing to charge (B12.4).
-    !!quote && quote.bookable && !quoteLoading &&
+    (!eligibility.requested || !!eligibility.grantId) && !!quote && quote.bookable && !quoteLoading &&
     !submitting;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -281,6 +284,7 @@ const ActivityBookingCheckout: React.FC = () => {
         activitySlotId: selectedSlot._id,
         selectedOptionId,
         participantCount: { adults: participants, children, infants },
+        eligibilityGrantId: eligibility.grantId,
         bookingAnswers,
         vehicleAllocation: allocation,
         physicalDetails: Object.fromEntries(Object.entries(physicalText).map(([key,value]) => [key, ageNumbers(value)])),
@@ -435,6 +439,7 @@ const ActivityBookingCheckout: React.FC = () => {
                 {[{ label: supplierText.children, value: children, change: setChildren }, { label: supplierText.infants, value: infants, change: setInfants }].map(c => <div key={c.label} className="activity-checkout__field">
                   <label>{c.label}</label><div className="activity-checkout__counter"><button type="button" disabled={c.value <= 0} onClick={() => c.change(v => Math.max(0,v-1))}>−</button><span>{c.value}</span><button type="button" disabled={participants + children + infants >= bounds.max} onClick={() => c.change(v => v+1)}>+</button></div>
                 </div>)}
+                <ActivityEligibilityRequest activityId={id} option={currentOption} date={selectedDate} participantCount={{adults:participants,children,infants}} onChange={setEligibility} authenticated={isAuthenticated} onLogin={() => setAuthOpen(true)} />
                 <BookingQuestions option={currentOption} answers={bookingAnswers} onChange={(key,value) => setBookingAnswers(a => ({ ...a, [key]: value }))} />
                 {currentOption?.vehicleAllocation?.enabled && <>
                   <p>{currentOption.vehicleAllocation.instructions}</p>
@@ -442,7 +447,7 @@ const ActivityBookingCheckout: React.FC = () => {
                   <div className="activity-checkout__field"><label>{supplierText.passengerAges}</label><input value={passengerAgesText} onChange={e => setPassengerAgesText(e.target.value)} placeholder="12, 8" /></div>
                   <p>{supplierText.allocationHelp}</p>
                 </>}
-                {(currentOption?.requirements?.minAge != null || currentOption?.requirements?.requireAdultCompanion) && <div className="activity-checkout__field"><label>{supplierText.ages}</label><input required value={physicalText.ages || ''} onChange={e => setPhysicalText(p => ({ ...p, ages: e.target.value }))} /></div>}
+                {(currentOption?.requirements?.minAge != null || currentOption?.requirements?.requireAdultCompanion || currentOption?.eligibilityPolicy?.enabled) && <div className="activity-checkout__field"><label>{supplierText.ages}</label><input required value={physicalText.ages || ''} onChange={e => setPhysicalText(p => ({ ...p, ages: e.target.value }))} /></div>}
                 {currentOption?.requirements?.minHeightCm != null && <div className="activity-checkout__field"><label>{supplierText.heights}</label><input required value={physicalText.heightsCm || ''} onChange={e => setPhysicalText(p => ({ ...p, heightsCm: e.target.value }))} /></div>}
                 {currentOption?.requirements?.approvalAboveWeightKg != null && <div className="activity-checkout__field"><label>{supplierText.weights}</label><input required value={physicalText.weightsKg || ''} onChange={e => setPhysicalText(p => ({ ...p, weightsKg: e.target.value }))} /><p>{supplierText.providerReview}</p></div>}
                 <ActivitySupplierContent activity={activity} option={currentOption} />
@@ -755,7 +760,7 @@ const ActivityBookingCheckout: React.FC = () => {
                 <div className="activity-checkout__summary-row" key={`${line.kind}-${line.label}-${i}`}>
                   <span className="activity-checkout__summary-row-label">
                     {line.kind === 'addon' ? `+ ${line.label}` : line.label}
-                    {line.kind !== 'addon' && line.quantity > 1 && ` — ${fmtPrice(line.unit)} × ${line.quantity}`}
+                    {line.kind !== 'addon' && !line.freeCount && line.quantity > 1 && ` — ${fmtPrice(line.unit)} × ${line.quantity}`}
                   </span>
                   <span className="activity-checkout__summary-row-value">{fmtPrice(line.amount)}</span>
                 </div>

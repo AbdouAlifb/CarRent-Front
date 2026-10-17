@@ -21,6 +21,7 @@ export interface QuoteLine {
   kind: 'participant' | 'tier' | 'addon' | 'adjustment' | 'pickup';
   label: string;
   quantity: number;
+  freeCount?: number;
   unit: number;
   amount: number;
 }
@@ -48,6 +49,7 @@ export interface ActivityQuote {
 }
 
 export interface QuoteSelection {
+  eligibilityGrantId?: string | null;
   optionId?: string | null;
   slotId?: string | null;
   date?: string | null;
@@ -84,6 +86,7 @@ export async function fetchActivityQuote(
       infants: selection.infants || 0,
     },
   };
+  if (selection.eligibilityGrantId) body.eligibilityGrantId = selection.eligibilityGrantId;
   if (selection.optionId) body.optionId = selection.optionId;
   if (selection.slotId) body.slotId = selection.slotId;
   if (selection.date) body.date = selection.date;
@@ -94,7 +97,9 @@ export async function fetchActivityQuote(
   if (selection.pickup) body.pickup = selection.pickup;
 
   try {
-    const { data } = await axios.post(`${BASE_URL}/api/client/activities/${activityId}/quote`, body);
+    const { data } = selection.eligibilityGrantId
+      ? await (await import('../../core/services/axiosInstance')).default.post(`/api/client/activities/${activityId}/quote`, body)
+      : await axios.post(`${BASE_URL}/api/client/activities/${activityId}/quote`, body);
     return {
       optionId: data.optionId ?? null,
       scheduleId: data.scheduleId ?? null,
@@ -107,6 +112,7 @@ export async function fetchActivityQuote(
         kind: line.kind,
         label: line.label,
         quantity: line.quantity,
+        freeCount: line.freeCount || 0,
         unit: major(line.unitMinor) ?? 0,
         amount: major(line.amountMinor) ?? 0,
       })),
