@@ -22,3 +22,12 @@ test('paid-owner logistics show the provider role and contact number', () => {
  render(<PostBookingContacts reservation={{postBookingInfo:{contacts:[{role:'Pilote',phone:'+212600000000',instructions:'Appeler la veille'}]}}} />);
  expect(screen.getByText('Pilote')).toBeInTheDocument();expect(screen.getByRole('link',{name:'+212600000000'})).toHaveAttribute('href','tel:+212600000000');
 });
+
+test('empty legacy validity objects do not add ticket instructions to a transfer',()=>{
+ const {container}=render(<ActivitySupplierContent activity={{categoryKey:'transport'} as any} option={{validity:{value:null,unit:null}} as any}/>);
+ expect(container.textContent).not.toContain(fr.activities.supplier.ticketValidity);
+});
+test('dated ticket validity is shown separately from the estimated visit duration',()=>{
+ const {container}=render(<ActivitySupplierContent activity={{categoryKey:'entry_ticket'} as any} option={{validity:{mode:'ticket_datetime'},durationDisplay:{kind:'estimated',value:120}} as any}/>);
+ expect(container.textContent).toContain(fr.activities.supplier.ticketDateTime);expect(container.textContent).toContain('120 min');expect(container.textContent).not.toContain('120 heures');
+});

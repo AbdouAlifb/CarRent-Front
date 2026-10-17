@@ -3,6 +3,7 @@ import React from 'react';
 // @ts-ignore — react-helmet has no bundled types; same pattern used in contact.tsx, listing-list.tsx
 import { Helmet } from 'react-helmet';
 import { Activity } from './types';
+import { activityFromPrice } from './activityQuote';
 import { resolveActivityImg } from './activityImgUtils';
 import {
   ACTIVITY_PRIVATE_ROBOTS,
@@ -81,10 +82,7 @@ export const ActivityDetailSEO: React.FC<DetailSEOProps> = ({ activity }) => {
       ? (activity.categoryId as { name?: string }).name || ''
       : '';
 
-  const effectivePrice =
-    activity.pricingModel === 'per_person'
-      ? activity.basePricePerPerson
-      : activity.basePricePerGroup;
+  const effectivePrice = activityFromPrice(activity);
 
   const { title, description, canonical } = buildActivityDetailSeoMetadata(activity);
 

@@ -11,7 +11,7 @@ export const ActivitySupplierContent: React.FC<{ activity: Activity; option?: Ac
     {!!option?.excludes?.length && <section><h3>{t.optionExcludes}</h3><ul>{option.excludes.map((s,i) => <li key={i}>{s}</li>)}</ul></section>}
     {!!option?.serviceRoles?.length && <section><h3>{t.roles}</h3>{option.serviceRoles.map((r,i) => <p key={i}>{r.role}: {r.languages.join(', ')}</p>)}</section>}
     {option?.timing === 'indicative' && <p><strong>{t.indicative}</strong> — {option.timingInstructions}</p>}
-    {option?.validity && <p>{t.ticketValidity}: {option.validity.mode === 'ticket_datetime' ? t.ticketDateTime : option.validity.value && (!option.validity.mode || option.validity.mode === 'window') ? `${option.validity.value} ${t.validityUnits?.[option.validity.unit || ''] || option.validity.unit || ''}` : t.validityUnspecified}</p>}
+    {option?.validity && (option.validity.mode || option.validity.value || ['entry_ticket', 'city_pass'].includes(activity.categoryKey || '')) && <p>{t.ticketValidity}: {option.validity.mode === 'ticket_datetime' ? t.ticketDateTime : option.validity.value && (!option.validity.mode || option.validity.mode === 'window') ? `${option.validity.value} ${t.validityUnits?.[option.validity.unit || ''] || option.validity.unit || ''}` : t.validityUnspecified}</p>}
     {option?.durationDisplay?.kind === 'estimated' && <p>{t.estimatedDuration}: {option.durationDisplay.value} min</p>}
     {option?.durationDisplay?.kind === 'unknown' && <p>{t.durationUnknown}</p>}
     {option?.durationDisplay?.kind === 'days' && <p>{option.durationDisplay.value} {t.days} / {option.durationDisplay.nights || 0} {t.nights}</p>}

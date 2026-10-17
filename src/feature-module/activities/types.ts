@@ -183,6 +183,7 @@ export interface Activity {
   basePricePerPerson?: number;
   childPricePerPerson?: number;
   basePricePerGroup?: number;
+  fromPriceOptionId?: string | null;
   options?: ActivityOption[];
   addons?: ActivityAddon[];
   includes?: string[];
