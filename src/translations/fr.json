@@ -1700,7 +1700,9 @@
       "approved": "Gratuité vérifiée pour cette date et cet effectif",
       "rejected": "Demande refusée — consultez le motif avant de continuer",
       "refresh": "Actualiser la décision",
-      "error": "La demande n’a pas pu être traitée"
+      "error": "La demande n’a pas pu être traitée",
+      "used": "Ce droit est déjà rattaché à une réservation. Une nouvelle vérification est nécessaire.",
+      "newRequest": "Demander une nouvelle vérification"
     }
   }
 }
