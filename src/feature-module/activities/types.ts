@@ -52,6 +52,8 @@ export interface ActivityOption {
   timing?: 'exact' | 'indicative';
   timingInstructions?: string;
   durationDisplay?: { kind?: string; value?: number; nights?: number; returnFrom?: string; returnTo?: string };
+  validity?: { mode?: 'window' | 'ticket_datetime' | 'unspecified'; value?: number | null; unit?: string | null };
+  eligibilityPolicy?: { enabled?: boolean; instructions?: string };
   requirements?: { minAge?: number; minHeightCm?: number; approvalAboveWeightKg?: number; requireAdultCompanion?: boolean; providerApprovalRequired?: boolean };
   images?: string[];
   vehicleAllocation?: { enabled?: boolean; peoplePerVehicle?: number; maxVehicles?: number; driverMinAge?: number; passengerMinAge?: number; instructions?: string };
