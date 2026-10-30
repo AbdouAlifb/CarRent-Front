@@ -1,0 +1,10 @@
+.hm { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: var(--h-topbar); align-items: center; gap: 10px; padding: 0 14px; background: var(--g-topbar); -webkit-backdrop-filter: saturate(1.4) blur(18px); backdrop-filter: saturate(1.4) blur(18px); border-bottom: 1px solid var(--c-line); color: var(--c-ink); transition: background-color 0.35s, border-color 0.35s, color 0.35s; }
+.over { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: #ffffff; }
+.logo { display: flex; align-items: center; border: 0; background: none; padding: 0; color: inherit; flex: 0 0 auto; }
+.switch { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.title { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.centered { text-align: center; }
+.spacer { width: 42px; flex: 0 0 42px; }
+@media (--sm) {
+  .hm { display: flex; }
+}

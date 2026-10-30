@@ -1,0 +1,7 @@
+.step { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--c-line-strong); background: #ffffff; display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: 0 0 auto; transition: transform 0.15s, background-color 0.2s; }
+.step:active { transform: scale(0.9); }
+.step:hover { background: #f2f5f1; }
+.step:disabled { opacity: 0.4; cursor: not-allowed; }
+.s34 { width: 34px; height: 34px; }
+.ctl { display: flex; align-items: center; gap: 12px; }
+.ctl b { min-width: 18px; text-align: center; font-size: 16px; }

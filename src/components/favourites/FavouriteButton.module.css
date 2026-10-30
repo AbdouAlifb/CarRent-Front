@@ -1,0 +1,7 @@
+.fav { position: absolute; top: 16px; right: 16px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.94); display: flex; align-items: center; justify-content: center; color: #0e1a14; box-shadow: 0 4px 12px -4px rgba(14, 26, 20, 0.3); padding: 0; transition: transform 0.2s, color 0.2s; }
+.fav:active { transform: scale(0.86); }
+.ib { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--c-line); background: #ffffff; display: inline-flex; align-items: center; justify-content: center; color: var(--c-ink); flex: 0 0 auto; padding: 0; transition: background-color 0.2s, transform 0.2s; }
+.ib:active { transform: scale(0.92); }
+.fav svg, .ib svg { fill: transparent; transition: fill 0.2s; }
+.on { color: #e2483d; }
+.on svg { fill: #e2483d; animation: rv-heart 0.45s var(--e-spring); }

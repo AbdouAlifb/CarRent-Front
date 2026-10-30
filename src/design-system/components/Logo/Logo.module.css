@@ -1,0 +1,7 @@
+.mark { flex: 0 0 auto; }
+.disc { fill: #0f4d32; transition: fill 0.35s; }
+.glyph { fill: #ffffff; transition: fill 0.35s; }
+.inverted .disc { fill: #ffffff; }
+.inverted .glyph { fill: #0f4d32; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.word { font-weight: 700; letter-spacing: -0.03em; }

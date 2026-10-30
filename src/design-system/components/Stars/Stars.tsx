@@ -1,0 +1,35 @@
+import clsx from 'clsx';
+import { Icon } from '../Icon/Icon';
+import styles from './Stars.module.css';
+
+export interface StarsProps {
+  value: number;
+  /** When set, the stars are buttons (rating input). */
+  onChange?: (value: number) => void;
+  label?: string;
+  className?: string;
+}
+
+/** Five stars, display or input (`.stars`). */
+export function Stars({ value, onChange, label = 'Note', className }: StarsProps) {
+  if (!onChange) {
+    return (
+      <span className={clsx(styles.stars, styles.display, className)} role="img" aria-label={`${label} : ${value} sur 5`}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <span key={n} className={clsx(styles.star, n <= Math.round(value) && styles.on)}>
+            <Icon name="star" size={16} strokeWidth={1.6} />
+          </span>
+        ))}
+      </span>
+    );
+  }
+  return (
+    <div className={clsx(styles.stars, className)} role="radiogroup" aria-label={label}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} sur 5`} className={clsx(styles.btn, n <= value && styles.on)} onClick={() => onChange(n)}>
+          <Icon name="star" size={26} strokeWidth={1.6} />
+        </button>
+      ))}
+    </div>
+  );
+}

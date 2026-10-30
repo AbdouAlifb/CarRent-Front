@@ -1,0 +1,36 @@
+.hd { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: var(--h-header); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 0 28px; background: var(--g-header); -webkit-backdrop-filter: saturate(1.4) blur(18px); backdrop-filter: saturate(1.4) blur(18px); border-bottom: 1px solid var(--c-line); color: var(--c-ink); transition: background-color 0.35s, border-color 0.35s, color 0.35s, box-shadow 0.35s; }
+.over { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: #ffffff; top: 12px; left: 12px; right: 12px; }
+.lifted { box-shadow: 0 12px 30px -22px rgba(14, 26, 20, 0.5); }
+
+.logo { justify-self: start; display: flex; align-items: center; gap: 10px; min-width: 0; border: 0; background: none; padding: 0; color: inherit; }
+.word { font-size: 25px; font-weight: 700; letter-spacing: -0.03em; }
+
+.center { display: flex; justify-content: center; min-width: 0; }
+.secure { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--c-primary); padding: 10px 16px; border-radius: 999px; background: var(--c-tint); }
+[data-universe='exp'] .secure { color: #8f4a04; }
+
+.actions { justify-self: end; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.link { border: 0; background: none; color: inherit; font-size: 14px; font-weight: 700; padding: 10px 12px; border-radius: 999px; white-space: nowrap; transition: background-color 0.2s; }
+.link:hover { background: rgba(14, 26, 20, 0.06); }
+.over .link:hover { background: rgba(255, 255, 255, 0.12); }
+
+.pref { height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--c-line); background: #ffffff; color: var(--c-ink); font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.over .pref { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+
+.acc { height: 46px; padding: 0 5px 0 14px; border-radius: 999px; border: 1px solid #e4e9e3; background: #ffffff; color: #0e1a14; display: flex; align-items: center; gap: 10px; transition: box-shadow 0.2s; }
+.acc:hover { box-shadow: 0 6px 18px -8px rgba(14, 26, 20, 0.4); }
+.over .acc { border-color: #ffffff; }
+
+@media (--xl) {
+  .partnerLink { display: none; }
+}
+@media (--xl-nav) {
+  .uniLink { display: none; }
+}
+@media (--nav-compact) {
+  .prefText { display: none; }
+  .pref { width: 44px; padding: 0; justify-content: center; }
+}
+@media (--sm) {
+  .hd { display: none; }
+}
