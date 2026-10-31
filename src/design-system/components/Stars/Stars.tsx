@@ -27,7 +27,7 @@ export function Stars({ value, onChange, label = 'Note', className }: StarsProps
     <div className={clsx(styles.stars, className)} role="radiogroup" aria-label={label}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} sur 5`} className={clsx(styles.btn, n <= value && styles.on)} onClick={() => onChange(n)}>
-          <Icon name="star" size={26} strokeWidth={1.6} />
+          <Icon name="star" size={28} strokeWidth={1.5} />
         </button>
       ))}
     </div>

@@ -4,7 +4,7 @@ import type { UseFormRegisterReturn } from 'react-hook-form';
 import { usePreferences } from '@/app/state/preferences';
 import { Alert, Icon, Pill, Skeleton, TextField } from '@/design-system';
 import type { Quote, RefundTier } from '@/services/domain';
-import { PriceRow } from '@/features/vehicles/components/vehicle/PriceLines';
+import { PriceRow } from '@/components/pricing/PriceLines';
 import { CheckoutSection } from '../CheckoutSection';
 import { refundSummary } from './checkoutForm';
 import styles from './PaymentSection.module.css';

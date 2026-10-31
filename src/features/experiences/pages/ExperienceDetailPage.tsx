@@ -11,7 +11,7 @@ import { formatDayShort } from '@/lib/format';
 import type { Experience, ExperiencePack, ExperienceSelection } from '@/services/domain';
 import { useExperience, useExperienceDays, useExperienceQuote, usePlatformConfig, useSession } from '@/services/queries';
 import { DayStrip } from '../components/DayStrip';
-import { PriceLines } from '../components/PriceLines';
+import { PriceLines } from '@/components/pricing/PriceLines';
 import { checkoutUrl, childrenAllowed, readSelection, resolveDate, resolveSelection, selectionParams, stripStart } from '../selection';
 import styles from './ExperienceDetailPage.module.css';
 
@@ -186,7 +186,7 @@ export default function ExperienceDetailPage() {
                   <b>{perGroup ? 'Passagers' : 'Adultes'}</b>
                   {adultSub ? <span className="t-small t-muted">{adultSub}</span> : <Skeleton className={styles.subSk} width={120} height={15} radius={6} />}
                 </div>
-                <NumberStepper label={perGroup ? 'passagers' : 'adultes'} value={adults} min={1} max={Math.max(1, e.maxGroup - children)} onChange={(v) => change({ adults: v })} />
+                <NumberStepper label={perGroup ? 'Passagers' : 'Adultes'} value={adults} min={1} max={Math.max(1, e.maxGroup - children)} onChange={(v) => change({ adults: v })} />
               </div>
               {childrenAllowed(e) && (
                 <div className={styles.ppl}>
@@ -194,12 +194,12 @@ export default function ExperienceDetailPage() {
                     <b>Enfants</b>
                     <span className="t-small t-muted">{e.childPrice === 0 ? 'Gratuit' : `${money(kidsLine?.unitPrice ?? e.childPrice ?? 0)} / enfant`}</span>
                   </div>
-                  <NumberStepper label="enfants" value={children} min={0} max={Math.max(0, e.maxGroup - adults)} onChange={(v) => change({ children: v })} />
+                  <NumberStepper label="Enfants" value={children} min={0} max={Math.max(0, e.maxGroup - adults)} onChange={(v) => change({ children: v })} />
                 </div>
               )}
             </div>
 
-            <PriceLines quote={q} stale={quote.isPlaceholderData} />
+            <PriceLines lines={q?.lines} total={q?.total} stale={quote.isPlaceholderData} unitOrder="quantity-first" />
 
             <Button variant="saffron" block className={styles.book} disabled={!sel} onClick={book}>
               {q ? `Réserver · ${money(q.total)}` : 'Réserver'}

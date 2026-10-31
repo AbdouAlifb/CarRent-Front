@@ -1,6 +1,6 @@
 import { ButtonLink, EmptyState, Skeleton } from '@/design-system';
 import { useSession } from '@/services/queries';
-import { AccountGate } from '../components/shared/AccountGate';
+import { SignInGate } from '@/components/layout/SignInGate';
 import { PageHeader } from '../components/shared/PageHeader';
 import { tripsUrl } from '../components/trips/tripsTab';
 
@@ -16,9 +16,9 @@ export default function ReviewsPage() {
       {session.isPending ? (
         <Skeleton height={260} radius={28} />
       ) : !session.data ? (
-        <AccountGate icon="star" title="Vos avis">
+        <SignInGate icon="star" title="Vos avis">
           Connectez-vous pour retrouver les avis laissés après vos locations.
-        </AccountGate>
+        </SignInGate>
       ) : (
         <EmptyState
           icon="star"

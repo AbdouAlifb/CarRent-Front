@@ -2,16 +2,16 @@ import type { ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { paths, withRedirect } from '@/app/paths';
 import { ButtonLink, Icon, type IconName } from '@/design-system';
-import styles from './AccountGate.module.css';
+import styles from './SignInGate.module.css';
 
-interface AccountGateProps {
+interface SignInGateProps {
   icon: IconName;
   title: string;
   children: ReactNode;
 }
 
 /** Signed-out panel (`.gate`): why to sign in, with sign-in / create-account links that come back here. */
-export function AccountGate({ icon, title, children }: AccountGateProps) {
+export function SignInGate({ icon, title, children }: SignInGateProps) {
   const { pathname, search } = useLocation();
   const here = pathname + search;
   return (

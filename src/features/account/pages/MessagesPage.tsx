@@ -7,7 +7,7 @@ import { useMarkThreadRead, useSession, useThreads } from '@/services/queries';
 import { MessagesLayout, NoThreadSelected } from '../components/messages/MessagesLayout';
 import { ThreadList } from '../components/messages/ThreadList';
 import { ThreadView } from '../components/messages/ThreadView';
-import { AccountGate } from '../components/shared/AccountGate';
+import { SignInGate } from '@/components/layout/SignInGate';
 import { PageHeader } from '../components/shared/PageHeader';
 import styles from './MessagesPage.module.css';
 
@@ -33,9 +33,9 @@ export default function MessagesPage() {
       {session.isPending || (user && threads.isPending) ? (
         <MessagesLayout open={false} list={<ListSkeleton />} pane={<div />} />
       ) : !user ? (
-        <AccountGate icon="chat" title="Vos conversations">
+        <SignInGate icon="chat" title="Vos conversations">
           Connectez-vous pour échanger avec le support Cardnd et avec l’agence qui confirme votre réservation.
-        </AccountGate>
+        </SignInGate>
       ) : threads.isError || !threads.data ? (
         <EmptyState
           icon="alert"

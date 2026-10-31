@@ -5,7 +5,7 @@ import { useShell } from '@/app/shell/ShellContext';
 import { Button, ButtonLink, EmptyState, Icon, Pill, Skeleton } from '@/design-system';
 import { useBooking, useSession } from '@/services/queries';
 import { ExperienceVoucher } from '../components/ExperienceVoucher';
-import { downloadIcs } from '../ics';
+import { downloadBookingIcs } from '@/lib/ics';
 import styles from './ExperienceBookedPage.module.css';
 
 /** Experience booked (screen 17): confirmation, voucher, add to calendar, cars cross-link. */
@@ -68,7 +68,7 @@ export default function ExperienceBookedPage() {
             <ButtonLink variant="ghost" to={paths.experiences}>
               Autres expériences
             </ButtonLink>
-            <Button variant="ghost" onClick={() => downloadIcs(b)}>
+            <Button variant="ghost" onClick={() => downloadBookingIcs(b)}>
               <Icon name="calendar" size={18} strokeWidth={1.9} />
               Ajouter au calendrier
             </Button>

@@ -23,7 +23,7 @@ export interface NumberStepperProps {
   onChange: (value: number) => void;
   min?: number;
   max?: number;
-  /** Used for the button labels, e.g. «adultes». */
+  /** Accessible name of the control, e.g. «Adultes». Buttons read «Retirer : Adultes» / «Ajouter : Adultes». */
   label: string;
 }
 
@@ -31,11 +31,11 @@ export interface NumberStepperProps {
 export function NumberStepper({ value, onChange, min = 0, max = 99, label }: NumberStepperProps) {
   return (
     <div className={styles.ctl} role="group" aria-label={label}>
-      <StepButton direction="down" label={`Moins de ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))} />
+      <StepButton direction="down" label={`Retirer : ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))} />
       <b aria-live="polite" aria-atomic="true">
         {value}
       </b>
-      <StepButton direction="up" label={`Plus de ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))} />
+      <StepButton direction="up" label={`Ajouter : ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))} />
     </div>
   );
 }

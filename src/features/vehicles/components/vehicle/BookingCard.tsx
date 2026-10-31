@@ -9,7 +9,7 @@ import { formatDayShort } from '@/lib/format';
 import { addMinutes, billableDays, EXTRA_DAY_GRACE_MINUTES, isLateReturn, stepTime } from '@/lib/rental';
 import type { Quote, Vehicle, VehicleSearch } from '@/services/domain';
 import { longStayMeter } from './longStay';
-import { PriceLines } from './PriceLines';
+import { PriceLines } from '@/components/pricing/PriceLines';
 import styles from './BookingCard.module.css';
 
 interface Props {

@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { useMoney } from '@/app/state/preferences';
 import { Alert, Button, Skeleton } from '@/design-system';
 import type { Quote, Vehicle } from '@/services/domain';
-import { PriceLines, PriceRow } from '@/features/vehicles/components/vehicle/PriceLines';
+import { PriceLines, PriceRow } from '@/components/pricing/PriceLines';
 import { Panel } from '../CheckoutSection';
 import styles from './CheckoutSummary.module.css';
 

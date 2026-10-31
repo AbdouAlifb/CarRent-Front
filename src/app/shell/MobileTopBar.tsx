@@ -31,7 +31,7 @@ export function MobileTopBar({ handle, scroll }: { handle: ShellHandle; scroll: 
             <UniverseSwitch universe={handle.universe} compact overHero={over} />
           </div>
         ) : (
-          <h1 className={styles.title}>{overrides.title ?? top.title ?? ''}</h1>
+          <span className={styles.title}>{overrides.title ?? top.title ?? ''}</span>
         )}
         {overrides.actions ?? <IconButton icon="chat" size={42} label={messagesLabel(unread)} badge={unread} overHero={over} onClick={() => navigate(paths.messages)} />}
       </header>
@@ -42,7 +42,7 @@ export function MobileTopBar({ handle, scroll }: { handle: ShellHandle; scroll: 
   return (
     <header className={clsx(styles.hm, over && styles.over)}>
       <IconButton icon="chevronLeft" size={42} label="Retour" iconSize={20} strokeWidth={2.2} onClick={back} />
-      {top.pill ? <SearchPill mobile /> : <h1 className={clsx(styles.title, !overrides.actions && styles.centered)}>{title}</h1>}
+      {top.pill ? <SearchPill mobile /> : <span className={clsx(styles.title, styles.centered)}>{title}</span>}
       {overrides.actions ?? <span className={styles.spacer} aria-hidden="true" />}
     </header>
   );

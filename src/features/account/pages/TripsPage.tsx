@@ -4,7 +4,7 @@ import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { Button, ButtonLink, EmptyState } from '@/design-system';
 import type { Cart, Trip } from '@/services/domain';
 import { useCarts, useSession, useTrips } from '@/services/queries';
-import { AccountGate } from '../components/shared/AccountGate';
+import { SignInGate } from '@/components/layout/SignInGate';
 import { PageHeader } from '../components/shared/PageHeader';
 import { CartCard } from '../components/trips/CartCard';
 import { TripCard } from '../components/trips/TripCard';
@@ -41,9 +41,9 @@ export default function TripsPage() {
       {session.isPending ? (
         <TripListSkeleton />
       ) : !user ? (
-        <AccountGate icon="briefcase" title="Vos voyages vous attendent">
+        <SignInGate icon="briefcase" title="Vos voyages vous attendent">
           Connectez-vous pour retrouver vos réservations, vos bons QR et vos paniers en attente.
-        </AccountGate>
+        </SignInGate>
       ) : (
         <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)}>
           {tab === 'cart' ? <CartsPanel query={carts} /> : <TripsPanel query={trips} tab={tab} />}

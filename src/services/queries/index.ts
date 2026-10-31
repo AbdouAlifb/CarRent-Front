@@ -80,7 +80,8 @@ export const useRefundPolicy = (start: string, pickupTime: string) =>
   useQuery({ queryKey: qk.refund(start, pickupTime), queryFn: () => api.vehicles.refundPolicy(start, pickupTime) });
 
 /* ── Experiences ── */
-export const useExperiences = (filters: ExperienceFilters) => useQuery({ queryKey: qk.experiences(filters), queryFn: () => api.experiences.list(filters), placeholderData: keepPreviousData });
+export const useExperiences = (filters: ExperienceFilters, enabled = true) =>
+  useQuery({ queryKey: qk.experiences(filters), queryFn: () => api.experiences.list(filters), placeholderData: keepPreviousData, enabled });
 export const useExperienceCategories = (city: string) => useQuery({ queryKey: qk.experienceCategories(city), queryFn: () => api.experiences.categories(city) });
 export const useExperience = (id: string) => useQuery({ queryKey: qk.experience(id), queryFn: () => api.experiences.get(id) });
 export const useExperienceDays = (id: string, from: string) => useQuery({ queryKey: qk.experienceDays(id, from), queryFn: () => api.experiences.days(id, from) });

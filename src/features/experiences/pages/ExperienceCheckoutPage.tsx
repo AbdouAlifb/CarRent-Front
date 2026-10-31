@@ -8,7 +8,7 @@ import { Alert, Avatar, Button, ButtonLink, Checkbox, EmptyState, Icon, Pill, Sk
 import { formatDayShort } from '@/lib/format';
 import type { Experience, ExperienceSelection, PaymentMode } from '@/services/domain';
 import { useCreateExperienceBooking, useExperience, useExperienceDays, useExperienceQuote, useSession } from '@/services/queries';
-import { PriceLines } from '../components/PriceLines';
+import { PriceLines } from '@/components/pricing/PriceLines';
 import { childrenAllowed, detailUrl, readSelection, resolveSelection } from '../selection';
 import styles from './ExperienceCheckoutPage.module.css';
 
@@ -302,7 +302,7 @@ export default function ExperienceCheckoutPage() {
                 </span>
               </div>
             </div>
-            <PriceLines quote={q} stale={quote.isPlaceholderData} />
+            <PriceLines lines={q?.lines} total={q?.total} stale={quote.isPlaceholderData} unitOrder="quantity-first" />
             <div className={styles.policy}>
               <Icon name="calendar" size={18} strokeWidth={1.9} />
               <span>

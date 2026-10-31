@@ -89,9 +89,12 @@ h1, h2, h3, h4, p { margin: 0; }
 @keyframes rv-gb3 { 0%, 66% { width: 0; } 97%, 100% { width: 100%; } }
 @keyframes rv-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-/* Entrance helpers shared by every page. */
-.m-page { animation: rv-pg-in 0.55s var(--e-out) both; min-height: 60vh; }
-.m-rise { animation: rv-rise 0.8s var(--e-out) both; }
+/*
+ * Entrance helpers shared by every page. Fill mode is `backwards`: once finished, the animation
+ * leaves no transform behind, so `position: fixed` children (sheets, bars) stay relative to the screen.
+ */
+.m-page { animation: rv-pg-in 0.55s var(--e-out) backwards; min-height: 60vh; }
+.m-rise { animation: rv-rise 0.8s var(--e-out) backwards; }
 .m-d1 { animation-delay: 0.08s; }
 .m-d2 { animation-delay: 0.16s; }
 .m-d3 { animation-delay: 0.24s; }

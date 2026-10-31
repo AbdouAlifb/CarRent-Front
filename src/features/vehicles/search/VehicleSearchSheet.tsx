@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { addDays, parseISO } from 'date-fns';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { resultsUrl } from '@/app/paths';
+import { paths, resultsUrl, searchToParams } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { Button, Calendar, Icon, Segmented, Sheet, StepButton, Toggle, useToast } from '@/design-system';
@@ -30,12 +30,12 @@ export function VehicleSearchSheet() {
 
 function OpenSheet() {
   const overlays = useOverlays();
-  const { search, update } = useVehicleSearch();
-  const [draft, setDraft] = useState<VehicleSearch>(search);
-  const [end, setEnd] = useState<string | null>(search.end);
-  const [month, setMonth] = useState(() => parseISO(search.start));
+  const { search: searchState, update } = useVehicleSearch();
+  const [draft, setDraft] = useState<VehicleSearch>(searchState);
+  const [end, setEnd] = useState<string | null>(searchState.end);
+  const [month, setMonth] = useState(() => parseISO(searchState.start));
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const toast = useToast();
   const { data: cities } = useVehicleCities(draft.kind);
   const complete = { ...draft, end: end ?? toISODate(addDays(parseISO(draft.start), 1)) };
@@ -62,8 +62,21 @@ function OpenSheet() {
     const next = { ...draft, end };
     update(next);
     overlays.close();
-    if (pathname !== '/listings/listing-grid') navigate(resultsUrl(next));
-    else navigate(resultsUrl(next), { replace: true });
+    // Pages that read the search from their URL stay where they are; elsewhere the search opens the results.
+    if (pathname.startsWith('/listings/listing-details/') || pathname.startsWith('/pages/booking-detail/')) {
+      navigate(`${pathname}?${searchToParams(next)}`, { replace: true });
+    } else if (pathname.startsWith(paths.results)) {
+      // Keep the active filters (category, gearbox, sort…), except a category of the other vehicle kind.
+      const keep = new URLSearchParams(search);
+      if (next.kind !== searchState.kind) keep.delete('category');
+      const params = new URLSearchParams(searchToParams(next));
+      keep.forEach((v, k) => {
+        if (!params.has(k)) params.set(k, v);
+      });
+      navigate(`${pathname}?${params.toString()}`, { replace: true });
+    } else {
+      navigate(resultsUrl(next));
+    }
   };
 
   const late = isLateReturn(draft.pickupTime, draft.returnTime);

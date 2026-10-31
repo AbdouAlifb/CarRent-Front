@@ -82,7 +82,19 @@ try {
           if (state.appSetup) await state.appSetup(page, vp.name);
         }
         await page.waitForTimeout(900);
-        const buf = await page.screenshot({ fullPage: vp.full && state.full !== false });
+        const full = vp.full && state.full !== false;
+        if (full) {
+          // Scroll through the page once so lazy images load, then back to the top.
+          await page.evaluate(async () => {
+            for (let y = 0; y < document.body.scrollHeight; y += 700) {
+              window.scrollTo(0, y);
+              await new Promise((r) => setTimeout(r, 60));
+            }
+            window.scrollTo(0, 0);
+          });
+          await page.waitForTimeout(700);
+        }
+        const buf = await page.screenshot({ fullPage: full });
         shots.push(PNG.sync.read(buf));
         if (errors.length) console.warn(`[${state.id} ${vp.name} ${side}]`, errors.join(' | '));
         await ctx.close();

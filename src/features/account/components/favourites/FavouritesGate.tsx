@@ -1,25 +1,10 @@
-import clsx from 'clsx';
-import { paths, withRedirect } from '@/app/paths';
-import { ButtonLink, Icon } from '@/design-system';
-import styles from './FavouritesGate.module.css';
+import { SignInGate } from '@/components/layout/SignInGate';
 
-/** Signed-out state (`.gate`): favourites need an account. */
+/** Signed-out state: favourites need an account. */
 export function FavouritesGate() {
   return (
-    <div className={styles.gate}>
-      <span className={styles.ei}>
-        <Icon name="heart" size={30} strokeWidth={1.9} />
-      </span>
-      <b className={clsx('t-display', styles.title)}>Gardez vos coups de cœur</b>
-      <p className={clsx('t-muted', styles.text)}>
-        Connectez-vous pour enregistrer des véhicules et les retrouver sur tous vos appareils.
-      </p>
-      <div className={styles.actions}>
-        <ButtonLink to={withRedirect(paths.login, paths.favourites)}>Se connecter</ButtonLink>
-        <ButtonLink variant="ghost" to={withRedirect(paths.register, paths.favourites)}>
-          Créer un compte
-        </ButtonLink>
-      </div>
-    </div>
+    <SignInGate icon="heart" title="Gardez vos coups de cœur">
+      Connectez-vous pour enregistrer des véhicules et les retrouver sur tous vos appareils.
+    </SignInGate>
   );
 }

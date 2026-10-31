@@ -9,8 +9,12 @@
 @media (--xl-nav) {
   .grid { grid-template-columns: 1fr 1fr; }
 }
+/* As in the mockup: on wide screens the footer spans the full 1320 px, without the side gutter. */
+@media (min-width: 1400px) {
+  .foot { padding-left: 0; padding-right: 0; }
+}
 @media (--sm) {
-  .foot { margin-top: 64px; padding-top: 34px; }
+  .foot { margin-top: 64px; padding-top: 34px; padding-bottom: 0; }
   .grid { grid-template-columns: 1fr 1fr; }
   .grid > div:first-child { grid-column: 1 / -1; }
 }
