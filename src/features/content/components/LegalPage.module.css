@@ -1,0 +1,95 @@
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: start; padding-top: 6px; }
+
+/* ── Table of contents ── */
+.toc {
+  position: sticky;
+  top: calc(var(--h-header) + 20px);
+  padding: 20px 14px 14px;
+  border-radius: var(--r-card);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+.tocLabel { padding: 0 12px; margin-bottom: 10px; }
+.tocList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.tocLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--c-body);
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+.tocLink:hover { background: var(--c-hover); color: var(--c-ink); }
+.tocNum { flex: 0 0 20px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--c-faint); transition: color 0.2s; }
+.tocLink.on { background: var(--c-tint); color: var(--c-primary); font-weight: 700; }
+.tocLink.on .tocNum { color: var(--c-primary); }
+
+/* ── Document ── */
+.main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.doc { padding: 6px 44px; border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-line); }
+/* Contiguous sections (padding, no margins) so the reading line always crosses one of them. */
+.section { padding: 34px 0; border-top: 1px solid var(--c-line-soft); scroll-margin-top: calc(var(--h-header) + 24px); }
+.section:first-child { border-top: 0; }
+.h2 { display: flex; align-items: baseline; gap: 14px; font-size: 24px; line-height: 1.2; letter-spacing: -0.03em; font-weight: 800; outline: none; }
+.h2:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 4px; border-radius: 6px; }
+.num { flex: 0 0 auto; font-size: 14px; font-weight: 800; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--c-primary); }
+
+.placeholder {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1.5px dashed var(--c-line-strong);
+  background: var(--c-surface-alt);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.placeholder p { font-size: 14.5px; line-height: 1.6; color: var(--c-body); max-width: 68ch; }
+
+/* ── Related links ── */
+.more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.moreLink {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  text-decoration: none;
+  color: var(--c-ink);
+}
+.moreIcon { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 14px; background: var(--c-tint); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
+.moreText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.moreText b { font-size: 15px; }
+.moreText span { font-size: 13px; line-height: 1.45; color: var(--c-muted); }
+.moreChev { color: var(--c-muted); }
+
+@media (--lg) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .toc { position: static; padding: 16px; }
+  .tocLabel { padding: 0 2px; }
+  .tocList { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .tocLink { min-height: 36px; padding: 7px 12px; gap: 8px; border-radius: var(--r-pill); border: 1px solid var(--c-line); font-size: 13px; }
+  .tocLink.on { border-color: transparent; }
+  .tocNum { flex: 0 0 auto; font-size: 11px; }
+}
+
+@media (--sm) {
+  .doc { padding: 2px 20px; border-radius: 26px; }
+  .section { padding: 24px 0; scroll-margin-top: calc(var(--h-topbar) + 16px); }
+  .h2 { font-size: 20px; gap: 10px; }
+  .num { font-size: 13px; }
+  .placeholder { padding: 16px; border-radius: 16px; }
+  .placeholder p { font-size: 14px; }
+  .more { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .moreLink { padding: 16px; border-radius: 22px; }
+}

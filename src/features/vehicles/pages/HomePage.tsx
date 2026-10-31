@@ -1,5 +1,37 @@
-import { PagePlaceholder } from '@/app/shell/PagePlaceholder';
+import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
+import { useVehicleSearch } from '@/app/state/vehicleSearch';
+import { useExperiences, useFeaturedVehicles, usePlatformConfig } from '@/services/queries';
+import { AvailableRail } from '../components/home/AvailableRail';
+import { CategoryTiles } from '../components/home/CategoryTiles';
+import { Destinations } from '../components/home/Destinations';
+import { ExperiencesTeaser } from '../components/home/ExperiencesTeaser';
+import { HomeHero } from '../components/home/HomeHero';
+import { HowItWorks } from '../components/home/HowItWorks';
+import { PartnerBlock } from '../components/home/PartnerBlock';
+import styles from './HomePage.module.css';
 
+/** Vehicles home (screen 01): hero + search bar, categories, available rail, how it works, experiences, destinations, partner. */
 export default function HomePage() {
-  return <PagePlaceholder title="Accueil" />;
+  const { search } = useVehicleSearch();
+  const featured = useFeaturedVehicles(search.city);
+  const config = usePlatformConfig();
+  const activities = config.data?.activitiesEnabled === true;
+  const experiences = useExperiences(DEFAULT_EXPERIENCE_FILTERS);
+
+  return (
+    <div className="m-page">
+      <HomeHero featured={featured.data} />
+      <CategoryTiles headingClassName={styles.h2} />
+      <AvailableRail
+        vehicles={featured.data}
+        isError={featured.isError}
+        onRetry={() => void featured.refetch()}
+        headingClassName={styles.h2}
+      />
+      <HowItWorks headingClassName={styles.h2} />
+      {activities && !experiences.isError && <ExperiencesTeaser experiences={experiences.data?.slice(0, 3)} />}
+      <Destinations headingClassName={styles.h2} />
+      <PartnerBlock />
+    </div>
+  );
 }

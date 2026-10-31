@@ -1,0 +1,11 @@
+.skeleton { display: flex; flex-direction: column; }
+.skeletonRow { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--c-line-soft); }
+.skeletonText { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+
+@media (--sm) {
+  /*
+   * The page entrance animates `transform`, which would make the page the containing block of the
+   * full-screen (position: fixed) conversation. No entrance animation while a conversation is open.
+   */
+  .threadOpen { animation: none; }
+}

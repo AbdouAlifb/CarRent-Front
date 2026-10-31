@@ -1,0 +1,2 @@
+/* A little air between the fixed header and the section title when scrolled to. */
+.anchor { scroll-margin-top: 20px; }

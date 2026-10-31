@@ -1,0 +1,58 @@
+import clsx from 'clsx';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { Icon, type IconName } from '@/design-system';
+import styles from './ProfileList.module.css';
+
+/** A rounded group of rows (`.plist`). */
+export function ProfileGroup({ children }: { children: ReactNode }) {
+  return <div className={styles.group}>{children}</div>;
+}
+
+/** Stack of groups (`.prof-list`). */
+export function ProfileList({ children }: { children: ReactNode }) {
+  return <div className={styles.list}>{children}</div>;
+}
+
+interface ProfileRowProps {
+  icon: IconName;
+  title: string;
+  hint: ReactNode;
+  /** Navigates when set, otherwise `onClick`. */
+  to?: string;
+  onClick?: () => void;
+  /** Count bubble before the chevron (unread messages). */
+  count?: number;
+  /** Logout look: red icon tile, no chevron. */
+  danger?: boolean;
+}
+
+/** One row: icon tile, title with a hint below, optional count, chevron. A link or a button. */
+export function ProfileRow({ icon, title, hint, to, onClick, count, danger }: ProfileRowProps) {
+  const content = (
+    <>
+      <span className={clsx(styles.icon, danger && styles.danger)}>
+        <Icon name={icon} size={19} strokeWidth={1.9} />
+      </span>
+      <span className={styles.text}>
+        {title}
+        <small>{hint}</small>
+      </span>
+      {count ? (
+        <span className={styles.count} aria-label={`${count} non lu${count > 1 ? 's' : ''}`}>
+          {count}
+        </span>
+      ) : null}
+      {!danger && <Icon name="chevronRight" size={18} strokeWidth={2} />}
+    </>
+  );
+  return to ? (
+    <Link to={to} className={styles.row}>
+      {content}
+    </Link>
+  ) : (
+    <button type="button" className={styles.row} onClick={onClick}>
+      {content}
+    </button>
+  );
+}

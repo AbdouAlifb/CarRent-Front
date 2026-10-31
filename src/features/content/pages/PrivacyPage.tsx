@@ -1,5 +1,23 @@
-import { PagePlaceholder } from '@/app/shell/PagePlaceholder';
+import { paths } from '@/app/paths';
+import { LegalPage } from '../components/LegalPage';
+import { PRIVACY_SECTIONS } from '../data/legal';
 
 export default function PrivacyPage() {
-  return <PagePlaceholder title="Confidentialité" />;
+  return (
+    <LegalPage
+      eyebrow="Informations légales"
+      title={
+        <>
+          Politique de <span className="t-serif">confidentialité.</span>
+        </>
+      }
+      lead="Quelles données nous collectons lorsque vous utilisez Cardnd, pourquoi, et comment exercer vos droits."
+      sections={PRIVACY_SECTIONS}
+      related={{
+        label: 'Conditions générales',
+        text: 'Les règles de réservation, de paiement et d’annulation.',
+        to: paths.terms,
+      }}
+    />
+  );
 }

@@ -1,0 +1,134 @@
+.seg {
+  width: 260px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+.tile {
+  position: relative;
+  height: 216px;
+  border-radius: var(--r-tile);
+  overflow: hidden;
+  border: 0;
+  padding: 20px;
+  text-align: left;
+  color: var(--c-ink);
+  background: var(--tile-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+}
+.tileSk {
+  height: 216px;
+}
+/* The mockup's label block sits 14 px lower and its title keeps a 2 px bottom margin (inherited there from a shared `.tl` rule). */
+.tl {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 40px;
+  margin-top: 14px;
+}
+.tl b {
+  display: block;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+.tl span {
+  font-size: 12.5px;
+  color: var(--c-body);
+}
+.tv {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  height: 54%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.tv img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 12px rgba(14, 26, 20, 0.16));
+}
+.arr {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  transition:
+    transform 0.3s,
+    background-color 0.3s;
+}
+.tile:hover .arr {
+  transform: rotate(-45deg);
+  background: var(--c-accent);
+}
+
+@media (--sm) {
+  .seg {
+    width: 100%;
+  }
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tile {
+    height: auto;
+    min-height: 0;
+    padding: 10px 8px 12px;
+    border-radius: 20px;
+    align-items: center;
+    text-align: center;
+  }
+  .tileSk {
+    height: 118px;
+  }
+  .tv {
+    position: static;
+    order: -1;
+    height: 62px;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .tv img {
+    filter: drop-shadow(0 8px 8px rgba(14, 26, 20, 0.14));
+  }
+  .tl {
+    padding: 0;
+    gap: 1px;
+    align-items: center;
+  }
+  .tl b {
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+  .tl span {
+    font-size: 11px;
+  }
+  .arr {
+    display: none;
+  }
+}

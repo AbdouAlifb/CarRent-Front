@@ -1,0 +1,13 @@
+/* Fields grid from `.pt-form .fields`. */
+.form { min-width: 0; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.full { grid-column: 1 / -1; }
+/* Empty subject reads as a placeholder (`required` + empty value = :invalid; the form is noValidate). */
+.subject select:invalid { color: var(--c-faint); font-weight: 500; }
+.subject option { color: var(--c-ink); font-weight: 600; }
+.submit { margin-top: 16px; }
+.note { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--c-muted); text-align: center; }
+
+@media (--sm) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+}

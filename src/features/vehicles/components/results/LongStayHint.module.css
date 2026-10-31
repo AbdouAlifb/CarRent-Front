@@ -1,0 +1,53 @@
+.longstay {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  border-radius: 24px;
+  background: var(--c-ink);
+  color: #ffffff;
+  margin-bottom: 18px;
+}
+.ic {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: var(--c-accent);
+  color: var(--c-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 46px;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.text b {
+  font-size: 15.5px;
+}
+.text span {
+  display: block;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 2px;
+}
+
+@media (--md) {
+  .longstay {
+    flex-wrap: wrap;
+  }
+}
+
+@media (--sm) {
+  .longstay {
+    align-items: flex-start;
+    padding: 16px;
+  }
+  .text {
+    flex: 1 1 calc(100% - 64px);
+  }
+  .longstay .btn {
+    width: 100%;
+  }
+}

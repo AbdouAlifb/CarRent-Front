@@ -1,0 +1,99 @@
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 28px 0 18px;
+}
+.head .title {
+  margin-top: 6px;
+}
+.head .lead {
+  margin-top: 6px;
+}
+.countSk {
+  display: inline-block;
+  vertical-align: -0.05em;
+}
+.seg {
+  width: 240px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 22px;
+}
+.chips {
+  flex: 1;
+  min-width: 0;
+}
+.bar .fltBtn {
+  display: none;
+}
+
+.res {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.main {
+  min-width: 0;
+}
+.vgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+  gap: 18px;
+}
+.cardSk {
+  height: 386px;
+}
+
+.note {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-top: 22px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--c-tint);
+}
+.noteIc {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 14px;
+  background: var(--c-primary);
+  color: var(--c-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.note p {
+  margin-top: 4px;
+  color: var(--c-ink-2);
+}
+
+@media (--md) {
+  .res {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bar .fltBtn {
+    display: inline-flex;
+  }
+}
+
+@media (--sm) {
+  .head {
+    padding: 18px 0 12px;
+  }
+  .bar {
+    padding-bottom: 16px;
+  }
+  .vgrid {
+    gap: 14px;
+  }
+}

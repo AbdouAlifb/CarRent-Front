@@ -1,0 +1,6 @@
+.body { display: flex; flex-direction: column; gap: 14px; }
+.body :global(.t-label) { margin-bottom: 0; }
+.lead { font-size: 14px; line-height: 1.5; color: var(--c-body); }
+.tiers { list-style: none; margin: 0; padding: 0; border-radius: 18px; border: 1px solid var(--c-line); overflow: hidden; }
+.tiers li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; font-size: 13.5px; font-weight: 600; }
+.tiers li + li { border-top: 1px solid var(--c-line-soft); }

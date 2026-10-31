@@ -1,0 +1,8 @@
+.cs { padding: 26px; border-radius: 30px; background: #ffffff; border: 1px solid var(--c-line); }
+.head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.n { width: 32px; height: 32px; border-radius: 50%; background: var(--c-ink); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex: 0 0 32px; }
+.head h2 { font-size: 21px; letter-spacing: -0.025em; font-weight: 800; }
+
+@media (--sm) {
+  .cs { padding: 20px 18px; border-radius: 26px; }
+}

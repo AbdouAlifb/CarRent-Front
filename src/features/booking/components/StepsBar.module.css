@@ -1,0 +1,11 @@
+.stepsbar { display: flex; align-items: center; gap: 10px; padding: 26px 0 8px; margin: 0; list-style: none; font-size: 13px; font-weight: 700; color: var(--c-muted); flex-wrap: wrap; }
+.k { display: flex; align-items: center; gap: 8px; }
+.k i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--c-line-dot); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; }
+.done i { background: #0f4d32; border-color: #0f4d32; color: #c6f16d; }
+.now { color: var(--c-ink); }
+.now i { border-color: var(--c-ink); background: var(--c-ink); color: #ffffff; }
+.bar { width: 40px; height: 2px; background: var(--c-line-strong); border-radius: 2px; }
+
+@media (--sm) {
+  .stepsbar { display: none; }
+}

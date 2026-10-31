@@ -1,0 +1,28 @@
+.state { padding-top: 34px; }
+
+/* `.edone-hero` */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; align-items: center; padding-top: 34px; }
+.copy { min-width: 0; }
+.titleRow { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.title { margin-top: 10px; }
+.lead { margin-top: 16px; }
+
+/* `.radar.ok` in saffron, without the pulsing rings (the booking is confirmed). */
+.radar { position: relative; width: 120px; height: 120px; border-radius: 50%; background: var(--c-saffron); display: flex; align-items: center; justify-content: center; flex: 0 0 120px; }
+.core { position: relative; z-index: 1; width: 64px; height: 64px; border-radius: 22px; background: #1e140a; color: var(--c-saffron); display: flex; align-items: center; justify-content: center; animation: rv-heart 0.6s; }
+
+/* Cars cross-link, in the mockup's forest alert. */
+.cross { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 22px; padding: 18px; border-radius: 22px; background: #0f4d32; color: #ffffff; font-size: 13.5px; line-height: 1.5; }
+.cross > svg { color: #c6f16d; }
+.crossText { flex: 1; min-width: 200px; }
+
+.skCross { display: block; margin-top: 22px; }
+.actions { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+@media (--lg) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (--sm) {
+  .hero { padding-top: 18px; gap: 24px; }
+}
