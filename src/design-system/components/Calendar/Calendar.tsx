@@ -26,7 +26,17 @@ export interface CalendarProps {
 const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 /** Month grid with range highlighting (`.cal`, `.cd`). Monday first, French labels. */
-export function Calendar({ month, start, end = null, onPick, isDisabled, hint, onMonthChange, legend, className }: CalendarProps) {
+export function Calendar({
+  month,
+  start,
+  end = null,
+  onPick,
+  isDisabled,
+  hint,
+  onMonthChange,
+  legend,
+  className,
+}: CalendarProps) {
   const first = startOfMonth(month);
   const last = endOfMonth(month);
   const lead = (first.getDay() + 6) % 7;
@@ -40,13 +50,23 @@ export function Calendar({ month, start, end = null, onPick, isDisabled, hint, o
       <div className={styles.head}>
         <div className={styles.titleRow}>
           {onMonthChange && (
-            <button type="button" className={styles.nav} aria-label="Mois précédent" onClick={() => onMonthChange(addMonths(first, -1))}>
+            <button
+              type="button"
+              className={styles.nav}
+              aria-label="Mois précédent"
+              onClick={() => onMonthChange(addMonths(first, -1))}
+            >
               <Icon name="chevronLeft" size={16} strokeWidth={2.2} />
             </button>
           )}
           <b className="t-display">{titleCap}</b>
           {onMonthChange && (
-            <button type="button" className={styles.nav} aria-label="Mois suivant" onClick={() => onMonthChange(addMonths(first, 1))}>
+            <button
+              type="button"
+              className={styles.nav}
+              aria-label="Mois suivant"
+              onClick={() => onMonthChange(addMonths(first, 1))}
+            >
               <Icon name="chevronRight" size={16} strokeWidth={2.2} />
             </button>
           )}

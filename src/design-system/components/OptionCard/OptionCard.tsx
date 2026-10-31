@@ -11,7 +11,13 @@ export interface OptionCardProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 /** Radio card with a dot (`.opt`). Put several in a container with role="radiogroup". */
 export function OptionCard({ selected, size = 'md', className, children, type = 'button', ...rest }: OptionCardProps) {
   return (
-    <button type={type} role="radio" aria-checked={selected} className={clsx(styles.opt, size === 'sm' && styles.sm, selected && styles.on, className)} {...rest}>
+    <button
+      type={type}
+      role="radio"
+      aria-checked={selected}
+      className={clsx(styles.opt, size === 'sm' && styles.sm, selected && styles.on, className)}
+      {...rest}
+    >
       <span className={styles.dot} aria-hidden="true" />
       {children}
     </button>

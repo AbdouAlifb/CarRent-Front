@@ -47,13 +47,20 @@ export function PaymentSection({ quote, refund, coupon, couponError, error, payB
           <Pill tone="mint">Défini par Cardnd</Pill>
         </div>
         <div className={styles.modeLines}>
-          <PriceRow label="Aujourd'hui, pré-autorisé" value={quote ? money(quote.payOnline) : <Skeleton width={90} height={20} />} valueClassName={clsx('t-display', styles.today)} />
-          {quote && quote.payAtPickup > 0 && <PriceRow label="À l'agence, en espèces" value={money(quote.payAtPickup)} />}
+          <PriceRow
+            label="Aujourd'hui, pré-autorisé"
+            value={quote ? money(quote.payOnline) : <Skeleton width={90} height={20} />}
+            valueClassName={clsx('t-display', styles.today)}
+          />
+          {quote && quote.payAtPickup > 0 && (
+            <PriceRow label="À l'agence, en espèces" value={money(quote.payAtPickup)} />
+          )}
         </div>
       </div>
 
       <Alert tone="ok" icon="lock" className={styles.mt14}>
-        <b>Votre carte est pré-autorisée, pas débitée.</b> Aucune agence ne confirme ? La pré-autorisation est libérée, vous ne payez rien.
+        <b>Votre carte est pré-autorisée, pas débitée.</b> Aucune agence ne confirme ? La pré-autorisation est libérée,
+        vous ne payez rien.
       </Alert>
       <div className={styles.tl}>
         <div>
@@ -85,7 +92,9 @@ export function PaymentSection({ quote, refund, coupon, couponError, error, payB
             <span>Emplacement réservé : le formulaire Stripe Elements s’affiche ici.</span>
           </span>
         </div>
-        <p className={clsx('t-small t-muted', styles.mt10)}>Paiement traité par Stripe. Vos coordonnées bancaires ne transitent jamais par Cardnd.</p>
+        <p className={clsx('t-small t-muted', styles.mt10)}>
+          Paiement traité par Stripe. Vos coordonnées bancaires ne transitent jamais par Cardnd.
+        </p>
       </div>
 
       {couponOpen || couponError ? (
@@ -100,7 +109,12 @@ export function PaymentSection({ quote, refund, coupon, couponError, error, payB
           {...coupon}
         />
       ) : (
-        <button type="button" className={clsx('t-small', styles.couponLink)} aria-expanded="false" onClick={() => setCouponOpen(true)}>
+        <button
+          type="button"
+          className={clsx('t-small', styles.couponLink)}
+          aria-expanded="false"
+          onClick={() => setCouponOpen(true)}
+        >
           Ajouter un code promo
         </button>
       )}

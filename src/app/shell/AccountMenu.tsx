@@ -11,7 +11,19 @@ import styles from './AccountMenu.module.css';
 
 const LANG_NAMES = { fr: 'Français', en: 'English', ar: 'العربية' } as const;
 
-function Item({ icon, children, aside, onClick, strong }: { icon: IconName; children: string; aside?: ReactNode; onClick: () => void; strong?: boolean }) {
+function Item({
+  icon,
+  children,
+  aside,
+  onClick,
+  strong,
+}: {
+  icon: IconName;
+  children: string;
+  aside?: ReactNode;
+  onClick: () => void;
+  strong?: boolean;
+}) {
   return (
     <button type="button" role="menuitem" className={clsx(styles.item, strong && styles.strong)} onClick={onClick}>
       <Icon name={icon} size={19} />
@@ -51,13 +63,25 @@ export function AccountMenu() {
           </div>
           <div className="l-rule" />
           <div className={styles.group}>
-            <Item icon="briefcase" onClick={() => go(paths.trips)} aside={<span className={styles.aside}>{upcoming} à venir</span>}>
+            <Item
+              icon="briefcase"
+              onClick={() => go(paths.trips)}
+              aside={<span className={styles.aside}>{upcoming} à venir</span>}
+            >
               Mes réservations
             </Item>
-            <Item icon="heart" onClick={() => go(paths.favourites)} aside={<span className={styles.aside}>{favIds?.length ?? 0}</span>}>
+            <Item
+              icon="heart"
+              onClick={() => go(paths.favourites)}
+              aside={<span className={styles.aside}>{favIds?.length ?? 0}</span>}
+            >
               Favoris
             </Item>
-            <Item icon="chat" onClick={() => go(paths.messages)} aside={unread ? <span className={styles.count}>{unread}</span> : undefined}>
+            <Item
+              icon="chat"
+              onClick={() => go(paths.messages)}
+              aside={unread ? <span className={styles.count}>{unread}</span> : undefined}
+            >
               Messages
             </Item>
             <Item icon="user" onClick={() => go(paths.profile)}>
@@ -79,10 +103,18 @@ export function AccountMenu() {
           <div className={clsx('l-rule', styles.ruleTop)} />
         </>
       )}
-      <Item icon="globe" onClick={() => overlays.open('preferences')} aside={<span className={styles.aside}>{`${LANG_NAMES[language]} · ${currency}`}</span>}>
+      <Item
+        icon="globe"
+        onClick={() => overlays.open('preferences')}
+        aside={<span className={styles.aside}>{`${LANG_NAMES[language]} · ${currency}`}</span>}
+      >
         Langue et devise
       </Item>
-      <Item icon="briefcasePlus" onClick={() => go(paths.partner)} aside={<span className={styles.aside}>Agences</span>}>
+      <Item
+        icon="briefcasePlus"
+        onClick={() => go(paths.partner)}
+        aside={<span className={styles.aside}>Agences</span>}
+      >
         Devenir partenaire
       </Item>
       <Item icon="headset" onClick={() => go(paths.contact)} aside={<span className={styles.aside}>24/7</span>}>

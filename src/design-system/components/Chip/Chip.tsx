@@ -11,7 +11,12 @@ export interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /** 42 px filter chip (`.chip`). Selected inverts. */
 export function Chip({ selected = false, count, className, children, type = 'button', ...rest }: ChipProps) {
   return (
-    <button type={type} aria-pressed={selected} className={clsx(styles.chip, selected && styles.on, className)} {...rest}>
+    <button
+      type={type}
+      aria-pressed={selected}
+      className={clsx(styles.chip, selected && styles.on, className)}
+      {...rest}
+    >
       {children}
       {count !== undefined && <span className={styles.count}>{count}</span>}
     </button>

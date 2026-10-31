@@ -13,25 +13,45 @@ export function Footer() {
       <div className={styles.grid}>
         <div className={styles.brand}>
           <Logo size={36} wordSize={22} />
-          <p className="t-small t-muted">Location de voitures, de motos et expériences auprès d'agences vérifiées au Maroc.</p>
+          <p className="t-small t-muted">
+            Location de voitures, de motos et expériences auprès d'agences vérifiées au Maroc.
+          </p>
         </div>
         <div>
           <h4>Louer</h4>
-          <button type="button" onClick={() => navigate(resultsUrl({ ...search, kind: 'car' }))}>Voitures</button>
-          <button type="button" onClick={() => navigate(resultsUrl({ ...search, kind: 'moto' }))}>Motos</button>
-          <button type="button" onClick={() => navigate(paths.experiences)}>Expériences</button>
+          <button type="button" onClick={() => navigate(resultsUrl({ ...search, kind: 'car' }))}>
+            Voitures
+          </button>
+          <button type="button" onClick={() => navigate(resultsUrl({ ...search, kind: 'moto' }))}>
+            Motos
+          </button>
+          <button type="button" onClick={() => navigate(paths.experiences)}>
+            Expériences
+          </button>
         </div>
         <div>
           <h4>Votre compte</h4>
-          <button type="button" onClick={() => navigate(paths.trips)}>Mes réservations</button>
-          <button type="button" onClick={() => navigate(paths.favourites)}>Favoris</button>
-          <button type="button" onClick={() => navigate(paths.messages)}>Messages</button>
+          <button type="button" onClick={() => navigate(paths.trips)}>
+            Mes réservations
+          </button>
+          <button type="button" onClick={() => navigate(paths.favourites)}>
+            Favoris
+          </button>
+          <button type="button" onClick={() => navigate(paths.messages)}>
+            Messages
+          </button>
         </div>
         <div>
           <h4>Cardnd</h4>
-          <button type="button" onClick={() => navigate(paths.partner)}>Devenir partenaire</button>
-          <button type="button" onClick={() => navigate(paths.contact)}>Assistance</button>
-          <button type="button" onClick={() => navigate(paths.terms)}>Conditions générales</button>
+          <button type="button" onClick={() => navigate(paths.partner)}>
+            Devenir partenaire
+          </button>
+          <button type="button" onClick={() => navigate(paths.contact)}>
+            Assistance
+          </button>
+          <button type="button" onClick={() => navigate(paths.terms)}>
+            Conditions générales
+          </button>
         </div>
       </div>
       <div className={styles.bottom}>

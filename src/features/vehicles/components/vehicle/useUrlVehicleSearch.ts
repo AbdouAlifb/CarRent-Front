@@ -28,7 +28,10 @@ export function useUrlVehicleSearch() {
       update(next);
       const searchKeys = new Set(new URLSearchParams(searchToParams({ ...next, delivery: true })).keys());
       const extra = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => !searchKeys.has(k)));
-      navigate({ pathname: location.pathname, search: `?${searchToParams(next, extra)}` }, { replace: true, preventScrollReset: true });
+      navigate(
+        { pathname: location.pathname, search: `?${searchToParams(next, extra)}` },
+        { replace: true, preventScrollReset: true },
+      );
     },
     [effective, update, location.pathname, location.search, navigate],
   );

@@ -43,7 +43,10 @@ export function AuthOptions({ mode, emailTo, switchTo }: Props) {
         {c.sub}
       </AuthHeading>
       {google.error && <AuthError message={google.error.message} />}
-      <GoogleButton loading={google.isPending} onClick={() => google.mutate(undefined, { onSuccess: () => finish('Connexion réussie avec Google !') })} />
+      <GoogleButton
+        loading={google.isPending}
+        onClick={() => google.mutate(undefined, { onSuccess: () => finish('Connexion réussie avec Google !') })}
+      />
       <OrDivider />
       <Button variant="ghost" block onClick={() => navigate(emailTo)}>
         <Icon name="mail" size={18} strokeWidth={1.9} />

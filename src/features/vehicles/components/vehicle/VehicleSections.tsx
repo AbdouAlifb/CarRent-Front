@@ -51,8 +51,8 @@ export function AgencySection({ city }: { city: string }) {
             </div>
           </div>
           <p className={clsx('t-small', styles.ink2)}>
-            Vous réservez le modèle. Cardnd transmet votre demande aux agences partenaires disponibles ; la première qui confirme vous envoie son bon de réservation. Si aucune ne
-            confirme, la pré-autorisation est libérée.
+            Vous réservez le modèle. Cardnd transmet votre demande aux agences partenaires disponibles ; la première qui
+            confirme vous envoie son bon de réservation. Si aucune ne confirme, la pré-autorisation est libérée.
           </p>
           <div className={styles.pills}>
             <Pill tone="mint">Agences contrôlées</Pill>
@@ -64,7 +64,9 @@ export function AgencySection({ city }: { city: string }) {
           <AreaMap className={styles.map} />
           <div className={styles.mapNote}>
             <b>{city} · zone indicative</b>
-            <span className="t-small t-muted">Adresse exacte communiquée après la réservation. Livraison possible à votre adresse.</span>
+            <span className="t-small t-muted">
+              Adresse exacte communiquée après la réservation. Livraison possible à votre adresse.
+            </span>
           </div>
         </div>
       </div>
@@ -146,7 +148,9 @@ export function ReviewsSection({ vehicle, city }: { vehicle: Vehicle; city: stri
             <Icon name="star" size={26} strokeWidth={1.9} />
           </span>
           <b className={clsx('t-display', styles.emptyTitle)}>Pas encore d'avis</b>
-          <p className={clsx('t-small t-muted', styles.emptyText)}>Aucun avis pour ce modèle à {city} pour l’instant. Après votre location, vous noterez cinq critères.</p>
+          <p className={clsx('t-small t-muted', styles.emptyText)}>
+            Aucun avis pour ce modèle à {city} pour l’instant. Après votre location, vous noterez cinq critères.
+          </p>
           <div className={styles.crit}>
             {CRITERIA.map((c) => (
               <div key={c}>

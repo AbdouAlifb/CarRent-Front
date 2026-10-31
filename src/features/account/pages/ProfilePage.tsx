@@ -49,14 +49,26 @@ export default function ProfilePage() {
 function PreferencesRow() {
   const overlays = useOverlays();
   const { language, currency } = usePreferences();
-  return <ProfileRow icon="globe" title="Langue et devise" hint={`${LANG_NAMES[language]} · ${currency}`} onClick={() => overlays.open('preferences')} />;
+  return (
+    <ProfileRow
+      icon="globe"
+      title="Langue et devise"
+      hint={`${LANG_NAMES[language]} · ${currency}`}
+      onClick={() => overlays.open('preferences')}
+    />
+  );
 }
 
 function CommonRows({ withPreferences = true }: { withPreferences?: boolean }) {
   return (
     <>
       {withPreferences && <PreferencesRow />}
-      <ProfileRow icon="briefcasePlus" title="Devenir partenaire" hint="Vous êtes une agence ? Rejoignez Cardnd" to={paths.partner} />
+      <ProfileRow
+        icon="briefcasePlus"
+        title="Devenir partenaire"
+        hint="Vous êtes une agence ? Rejoignez Cardnd"
+        to={paths.partner}
+      />
       <ProfileRow icon="headset" title="Assistance" hint="24/7 · chat et WhatsApp" to={paths.contact} />
     </>
   );
@@ -81,21 +93,52 @@ function SignedIn({ user }: { user: User }) {
       <ProfileCard user={user} stats={stats.data} />
       <ProfileList>
         <ProfileGroup>
-          <ProfileRow icon="briefcase" title="Mes réservations" hint={upcoming === undefined ? LOADING_HINT : `${upcoming} à venir`} to={paths.trips} />
-          <ProfileRow icon="heart" title="Favoris" hint={favourites.data ? favouritesLabel(favourites.data) : LOADING_HINT} to={paths.favourites} />
+          <ProfileRow
+            icon="briefcase"
+            title="Mes réservations"
+            hint={upcoming === undefined ? LOADING_HINT : `${upcoming} à venir`}
+            to={paths.trips}
+          />
+          <ProfileRow
+            icon="heart"
+            title="Favoris"
+            hint={favourites.data ? favouritesLabel(favourites.data) : LOADING_HINT}
+            to={paths.favourites}
+          />
           <ProfileRow
             icon="chat"
             title="Messages"
-            hint={threads.data ? (unread ? `${unread} ${unread > 1 ? 'messages non lus' : 'message non lu'}` : 'Aucun message non lu') : LOADING_HINT}
+            hint={
+              threads.data
+                ? unread
+                  ? `${unread} ${unread > 1 ? 'messages non lus' : 'message non lu'}`
+                  : 'Aucun message non lu'
+                : LOADING_HINT
+            }
             count={unread}
             to={paths.messages}
           />
         </ProfileGroup>
         <ProfileGroup>
-          <ProfileRow icon="user" title="Informations personnelles" hint="Nom, téléphone, e-mail" onClick={() => setSheet('info')} />
-          <ProfileRow icon="lock" title="Sécurité" hint="Mot de passe et connexion" onClick={() => setSheet('security')} />
+          <ProfileRow
+            icon="user"
+            title="Informations personnelles"
+            hint="Nom, téléphone, e-mail"
+            onClick={() => setSheet('info')}
+          />
+          <ProfileRow
+            icon="lock"
+            title="Sécurité"
+            hint="Mot de passe et connexion"
+            onClick={() => setSheet('security')}
+          />
           <PreferencesRow />
-          <ProfileRow icon="bell" title="Notifications" hint="E-mail et SMS" onClick={() => toast.show('Les réglages de notification arrivent bientôt.')} />
+          <ProfileRow
+            icon="bell"
+            title="Notifications"
+            hint="E-mail et SMS"
+            onClick={() => toast.show('Les réglages de notification arrivent bientôt.')}
+          />
         </ProfileGroup>
         <ProfileGroup>
           <CommonRows withPreferences={false} />

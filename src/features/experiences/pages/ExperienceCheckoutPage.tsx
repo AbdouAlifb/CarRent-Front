@@ -4,15 +4,39 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { paths, withRedirect } from '@/app/paths';
 import { StickyActionBar } from '@/app/shell/StickyActionBar';
 import { useMoney, usePreferences } from '@/app/state/preferences';
-import { Alert, Avatar, Button, ButtonLink, Checkbox, EmptyState, Icon, Pill, Skeleton, useToast } from '@/design-system';
+import {
+  Alert,
+  Avatar,
+  Button,
+  ButtonLink,
+  Checkbox,
+  EmptyState,
+  Icon,
+  Pill,
+  Skeleton,
+  useToast,
+} from '@/design-system';
 import { formatDayShort } from '@/lib/format';
 import type { Experience, ExperienceSelection, PaymentMode } from '@/services/domain';
-import { useCreateExperienceBooking, useExperience, useExperienceDays, useExperienceQuote, useSession } from '@/services/queries';
+import {
+  useCreateExperienceBooking,
+  useExperience,
+  useExperienceDays,
+  useExperienceQuote,
+  useSession,
+} from '@/services/queries';
 import { PriceLines } from '@/components/pricing/PriceLines';
 import { childrenAllowed, detailUrl, readSelection, resolveSelection } from '../selection';
 import styles from './ExperienceCheckoutPage.module.css';
 
-const NO_SELECTION: ExperienceSelection = { experienceId: '', date: '', packId: '', adults: 1, children: 0, addonIds: [] };
+const NO_SELECTION: ExperienceSelection = {
+  experienceId: '',
+  date: '',
+  packId: '',
+  adults: 1,
+  children: 0,
+  addonIds: [],
+};
 
 const PAYMENT_COPY: Record<PaymentMode, { title: string; text: string }> = {
   full: {
@@ -28,7 +52,9 @@ const PAYMENT_COPY: Record<PaymentMode, { title: string; text: string }> = {
 function participantsLabel(e: Experience, sel: ExperienceSelection): string {
   if (e.pricing === 'per_group') return `${sel.adults} ${sel.adults > 1 ? 'passagers' : 'passager'}`;
   const a = `${sel.adults} ${sel.adults > 1 ? 'adultes' : 'adulte'}`;
-  return childrenAllowed(e) && sel.children > 0 ? `${a} · ${sel.children} ${sel.children > 1 ? 'enfants' : 'enfant'}` : a;
+  return childrenAllowed(e) && sel.children > 0
+    ? `${a} · ${sel.children} ${sel.children > 1 ? 'enfants' : 'enfant'}`
+    : a;
 }
 
 /** Experience checkout: recap from the URL selection, contact, payment-mode copy, Stripe placeholder, pay. */
@@ -64,7 +90,9 @@ export default function ExperienceCheckoutPage() {
             </ButtonLink>
           }
         >
-          {e ? 'Choisissez une date et vos participants sur la fiche de l’expérience.' : (experience.error?.message ?? 'Réessayez dans un instant.')}
+          {e
+            ? 'Choisissez une date et vos participants sur la fiche de l’expérience.'
+            : (experience.error?.message ?? 'Réessayez dans un instant.')}
         </EmptyState>
       </div>
     );
@@ -187,13 +215,17 @@ export default function ExperienceCheckoutPage() {
                     Modifier
                   </Link>
                 </div>
-                <p className={clsx('t-small t-muted', styles.note)}>Votre bon de réservation est envoyé à cette adresse.</p>
+                <p className={clsx('t-small t-muted', styles.note)}>
+                  Votre bon de réservation est envoyé à cette adresse.
+                </p>
               </>
             ) : (
               <div className={styles.guest}>
                 <div>
                   <b>Un compte est nécessaire</b>
-                  <span>Connectez-vous ou créez un compte : votre bon et vos échanges avec le prestataire y sont rattachés.</span>
+                  <span>
+                    Connectez-vous ou créez un compte : votre bon et vos échanges avec le prestataire y sont rattachés.
+                  </span>
                 </div>
                 <div className={styles.guestActions}>
                   <ButtonLink variant="lime" size="sm" to={withRedirect(paths.login, here)}>
@@ -269,7 +301,9 @@ export default function ExperienceCheckoutPage() {
                   Emplacement réservé : le formulaire de carte Stripe Elements s’affiche ici (phase 4).
                 </span>
               </div>
-              <p className={clsx('t-small t-muted', styles.note)}>Paiement traité par Stripe. Vos coordonnées bancaires ne transitent jamais par Cardnd.</p>
+              <p className={clsx('t-small t-muted', styles.note)}>
+                Paiement traité par Stripe. Vos coordonnées bancaires ne transitent jamais par Cardnd.
+              </p>
             </div>
 
             {currency !== 'MAD' && (
@@ -282,7 +316,14 @@ export default function ExperienceCheckoutPage() {
                 {create.error.message}
               </Alert>
             )}
-            <Button variant="saffron" block className={styles.payGo} loading={create.isPending} disabled={!canPay} onClick={pay}>
+            <Button
+              variant="saffron"
+              block
+              className={styles.payGo}
+              loading={create.isPending}
+              disabled={!canPay}
+              onClick={pay}
+            >
               <Icon name="lock" size={18} strokeWidth={2} />
               {payLabel}
             </Button>

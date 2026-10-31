@@ -44,12 +44,20 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
 
       <div className={styles.actions}>
         {!showSwitch && (
-          <button type="button" className={clsx(styles.link, styles.uniLink)} onClick={() => navigate(isExp ? paths.home : paths.experiences)}>
+          <button
+            type="button"
+            className={clsx(styles.link, styles.uniLink)}
+            onClick={() => navigate(isExp ? paths.home : paths.experiences)}
+          >
             {isExp ? 'Véhicules' : 'Expériences'}
           </button>
         )}
         {showSwitch && (
-          <button type="button" className={clsx(styles.link, styles.partnerLink)} onClick={() => navigate(paths.partner)}>
+          <button
+            type="button"
+            className={clsx(styles.link, styles.partnerLink)}
+            onClick={() => navigate(paths.partner)}
+          >
             Devenir partenaire
           </button>
         )}
@@ -66,7 +74,13 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
             {language.toUpperCase()} · {currency}
           </span>
         </button>
-        <IconButton icon="chat" label={messagesLabel(unread)} badge={unread} overHero={over} onClick={() => navigate(paths.messages)} />
+        <IconButton
+          icon="chat"
+          label={messagesLabel(unread)}
+          badge={unread}
+          overHero={over}
+          onClick={() => navigate(paths.messages)}
+        />
         <button
           type="button"
           className={styles.acc}

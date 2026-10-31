@@ -27,7 +27,10 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { name: user.name, email: user.email, phone: user.phone } });
+  } = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { name: user.name, email: user.email, phone: user.phone },
+  });
 
   const submit = handleSubmit(() => {
     onClose();
@@ -54,9 +57,25 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
     >
       <form id={formId} className={styles.form} noValidate onSubmit={submit}>
         <TextField label="Nom complet" autoComplete="name" error={errors.name?.message} {...register('name')} />
-        <TextField label="E-mail" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <TextField label="Téléphone" type="tel" inputMode="tel" autoComplete="tel" error={errors.phone?.message} {...register('phone')} />
-        <Alert tone="warn">La modification en ligne de ces informations arrive bientôt. En attendant, l’assistance peut les mettre à jour.</Alert>
+        <TextField
+          label="E-mail"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <TextField
+          label="Téléphone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          error={errors.phone?.message}
+          {...register('phone')}
+        />
+        <Alert tone="warn">
+          La modification en ligne de ces informations arrive bientôt. En attendant, l’assistance peut les mettre à
+          jour.
+        </Alert>
       </form>
     </Sheet>
   );

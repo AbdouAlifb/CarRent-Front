@@ -44,7 +44,8 @@ export function CancelTripSheet({ trip, open, onClose }: CancelTripSheetProps) {
     >
       <div className={styles.body}>
         <p className={styles.lead}>
-          {trip.title} · {formatDayShort(trip.start)} · {trip.pickupTime} → {formatDayShort(trip.end)} · {trip.returnTime}
+          {trip.title} · {formatDayShort(trip.start)} · {trip.pickupTime} → {formatDayShort(trip.end)} ·{' '}
+          {trip.returnTime}
         </p>
         <span className="t-label">Conditions d’annulation</span>
         {policy.isPending ? (

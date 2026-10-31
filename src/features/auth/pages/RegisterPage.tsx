@@ -35,10 +35,15 @@ function RegisterForm() {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<RegisterValues>({ resolver: zodResolver(registerSchema), defaultValues: { name: '', email: '', password: '', marketing: false } });
+  } = useForm<RegisterValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { name: '', email: '', password: '', marketing: false },
+  });
   const password = useWatch({ control, name: 'password' });
 
-  const onSubmit = handleSubmit((v) => signUp.mutate(v, { onSuccess: () => finish('Compte créé : bienvenue sur Cardnd !') }));
+  const onSubmit = handleSubmit((v) =>
+    signUp.mutate(v, { onSuccess: () => finish('Compte créé : bienvenue sur Cardnd !') }),
+  );
 
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
@@ -47,9 +52,29 @@ function RegisterForm() {
         Quelques secondes, puis vous reprenez là où vous en étiez.
       </AuthHeading>
       {signUp.error && <AuthError message={signUp.error.message} />}
-      <TextField label="Nom complet *" placeholder="Votre nom complet" autoComplete="name" error={errors.name?.message} {...register('name')} />
-      <TextField label="E-mail *" type="email" placeholder="vous@exemple.com" autoComplete="email" inputMode="email" error={errors.email?.message} {...register('email')} />
-      <PasswordField label="Mot de passe *" placeholder="••••••••" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
+      <TextField
+        label="Nom complet *"
+        placeholder="Votre nom complet"
+        autoComplete="name"
+        error={errors.name?.message}
+        {...register('name')}
+      />
+      <TextField
+        label="E-mail *"
+        type="email"
+        placeholder="vous@exemple.com"
+        autoComplete="email"
+        inputMode="email"
+        error={errors.email?.message}
+        {...register('email')}
+      />
+      <PasswordField
+        label="Mot de passe *"
+        placeholder="••••••••"
+        autoComplete="new-password"
+        error={errors.password?.message}
+        {...register('password')}
+      />
       <PasswordRules value={password} />
       <Controller
         name="marketing"

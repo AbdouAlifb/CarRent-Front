@@ -9,7 +9,15 @@ export function MiniVoucher({ reference, pin }: { reference: string; pin: string
   return (
     <div className={styles.voucher}>
       <span className={styles.qr}>
-        <QRCodeSVG value={reference} size={42} marginSize={0} minVersion={2} fgColor="#0E1A14" bgColor="#FFFFFF" title={`QR code de la réservation ${reference}`} />
+        <QRCodeSVG
+          value={reference}
+          size={42}
+          marginSize={0}
+          minVersion={2}
+          fgColor="#0E1A14"
+          bgColor="#FFFFFF"
+          title={`QR code de la réservation ${reference}`}
+        />
       </span>
       <div className={styles.text}>
         <span className={styles.ref}>Bon de réservation · {reference}</span>

@@ -1,7 +1,15 @@
 import { paramsToSearch, resultsUrl, searchToParams } from './paths';
 import type { VehicleSearch } from '@/services/domain';
 
-const s: VehicleSearch = { city: 'Marrakech – Aéroport', kind: 'car', start: '2026-11-13', end: '2026-11-17', pickupTime: '10:00', returnTime: '10:30', delivery: true };
+const s: VehicleSearch = {
+  city: 'Marrakech – Aéroport',
+  kind: 'car',
+  start: '2026-11-13',
+  end: '2026-11-17',
+  pickupTime: '10:00',
+  returnTime: '10:30',
+  delivery: true,
+};
 
 describe('search ⇄ URL', () => {
   it('round-trips a search', () => {

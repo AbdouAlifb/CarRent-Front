@@ -16,7 +16,13 @@ import { cityShort } from '../components/labels';
 import { BookingCard } from '../components/vehicle/BookingCard';
 import { useUrlVehicleSearch } from '../components/vehicle/useUrlVehicleSearch';
 import { VehicleGallery } from '../components/vehicle/VehicleGallery';
-import { AgencySection, IncludedSection, PoliciesSection, ReviewsSection, SimilarSection } from '../components/vehicle/VehicleSections';
+import {
+  AgencySection,
+  IncludedSection,
+  PoliciesSection,
+  ReviewsSection,
+  SimilarSection,
+} from '../components/vehicle/VehicleSections';
 import styles from './VehiclePage.module.css';
 
 /** Vehicle page (screen 05): gallery, specs, sticky booking card, inclusions, agency, policies, reviews, similar models. */
@@ -35,11 +41,19 @@ export default function VehiclePage() {
     return (
       <div className={clsx('l-wrap m-page', styles.state)}>
         {gone ? (
-          <EmptyState icon="car" title="Ce véhicule n’est plus disponible" actions={<ButtonLink to={resultsUrl(search)}>Voir les véhicules disponibles</ButtonLink>}>
+          <EmptyState
+            icon="car"
+            title="Ce véhicule n’est plus disponible"
+            actions={<ButtonLink to={resultsUrl(search)}>Voir les véhicules disponibles</ButtonLink>}
+          >
             Il a peut-être été retiré par l’agence. D’autres modèles vous attendent à {cityShort(search.city)}.
           </EmptyState>
         ) : (
-          <EmptyState icon="alert" title="Impossible d’afficher ce véhicule" actions={<Button onClick={() => void vehicle.refetch()}>Réessayer</Button>}>
+          <EmptyState
+            icon="alert"
+            title="Impossible d’afficher ce véhicule"
+            actions={<Button onClick={() => void vehicle.refetch()}>Réessayer</Button>}
+          >
             Vérifiez votre connexion, puis réessayez.
           </EmptyState>
         )}
@@ -49,7 +63,15 @@ export default function VehiclePage() {
   return <VehicleView vehicle={vehicle.data} search={search} apply={apply} />;
 }
 
-function VehicleView({ vehicle: v, search, apply }: { vehicle: Vehicle; search: VehicleSearch; apply: (patch: Partial<VehicleSearch>) => void }) {
+function VehicleView({
+  vehicle: v,
+  search,
+  apply,
+}: {
+  vehicle: Vehicle;
+  search: VehicleSearch;
+  apply: (patch: Partial<VehicleSearch>) => void;
+}) {
   const navigate = useNavigate();
   const toast = useToast();
   const money = useMoney();

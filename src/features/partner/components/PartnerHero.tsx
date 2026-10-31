@@ -26,7 +26,8 @@ export function PartnerHero({ onStart, onHow }: PartnerHeroProps) {
           Il est facile de <span className={`t-serif ${styles.accent}`}>commencer sur Cardnd.</span>
         </h1>
         <p className={`m-rise m-d2 ${styles.lead}`}>
-          Recevez des demandes de clients déjà pré-autorisées, acceptez celles qui vous conviennent et remettez le véhicule sur présentation du bon.
+          Recevez des demandes de clients déjà pré-autorisées, acceptez celles qui vous conviennent et remettez le
+          véhicule sur présentation du bon.
         </p>
         <div className={`m-rise m-d3 ${styles.ctas}`}>
           <Button variant="lime" onClick={onStart}>
@@ -85,7 +86,11 @@ function SampleRequest() {
       </div>
       <div className={styles.stage}>{vehicle && <img src={vehicle.image} alt="" />}</div>
       <div>
-        {vehicle ? <b className={styles.vehicle}>{vehicle.name} · ou similaire</b> : <Skeleton width="70%" height={23} radius={8} />}
+        {vehicle ? (
+          <b className={styles.vehicle}>{vehicle.name} · ou similaire</b>
+        ) : (
+          <Skeleton width="70%" height={23} radius={8} />
+        )}
         <span className={`t-small t-muted ${styles.when}`}>
           {search.city} · {dayRange(search.start, search.end)} · {formatDays(days)}
         </span>
@@ -101,7 +106,11 @@ function SampleRequest() {
         </div>
       </div>
       <div className={styles.requestActions}>
-        <Button variant="ghost" size="sm" onClick={() => toast.show('La demande reste ouverte pour les autres agences de la ville.')}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => toast.show('La demande reste ouverte pour les autres agences de la ville.')}
+        >
           Laisser passer
         </Button>
         <Button size="sm" onClick={() => toast.show('Acceptée : le client est débité et reçoit son bon QR.')}>

@@ -33,7 +33,16 @@ export function MobileTopBar({ handle, scroll }: { handle: ShellHandle; scroll: 
         ) : (
           <span className={styles.title}>{overrides.title ?? top.title ?? ''}</span>
         )}
-        {overrides.actions ?? <IconButton icon="chat" size={42} label={messagesLabel(unread)} badge={unread} overHero={over} onClick={() => navigate(paths.messages)} />}
+        {overrides.actions ?? (
+          <IconButton
+            icon="chat"
+            size={42}
+            label={messagesLabel(unread)}
+            badge={unread}
+            overHero={over}
+            onClick={() => navigate(paths.messages)}
+          />
+        )}
       </header>
     );
   }

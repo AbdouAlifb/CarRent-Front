@@ -40,10 +40,16 @@ export function PriceLines({ lines, total, stale, unitOrder = 'price-first', chi
   }
   const label = (l: PriceLine) => {
     if (l.unitPrice === undefined || !l.quantityLabel) return l.label;
-    return unitOrder === 'price-first' ? `${money(l.unitPrice)} × ${l.quantityLabel}` : `${l.quantityLabel} × ${money(l.unitPrice)}`;
+    return unitOrder === 'price-first'
+      ? `${money(l.unitPrice)} × ${l.quantityLabel}`
+      : `${l.quantityLabel} × ${money(l.unitPrice)}`;
   };
   return (
-    <div className={clsx(styles.lines, stale && styles.stale, className)} aria-live="polite" aria-busy={stale || undefined}>
+    <div
+      className={clsx(styles.lines, stale && styles.stale, className)}
+      aria-live="polite"
+      aria-busy={stale || undefined}
+    >
       {lines.map((l, i) =>
         l.kind === 'discount' ? (
           <div key={`${l.label}-${i}`} className={clsx(styles.row, styles.discount)}>
@@ -64,7 +70,15 @@ export function PriceLines({ lines, total, stale, unitOrder = 'price-first', chi
 }
 
 /** One «label … value» row in the same style. */
-export function PriceRow({ label, value, valueClassName }: { label: ReactNode; value: ReactNode; valueClassName?: string }) {
+export function PriceRow({
+  label,
+  value,
+  valueClassName,
+}: {
+  label: ReactNode;
+  value: ReactNode;
+  valueClassName?: string;
+}) {
   return (
     <div className={styles.row}>
       <span>{label}</span>

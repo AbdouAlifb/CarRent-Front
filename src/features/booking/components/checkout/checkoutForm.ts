@@ -32,9 +32,20 @@ export type CheckoutValues = z.input<typeof fields>;
 /** The address is required only for a delivery. */
 export const checkoutSchema = (delivery: boolean) =>
   fields.superRefine((v, ctx) => {
-    if (delivery && v.address.trim().length < 8) ctx.addIssue({ code: 'custom', path: ['address'], message: 'Indiquez l’adresse de livraison : rue, numéro et un point de repère.' });
-    if (v.licenceYears === 'lt2') ctx.addIssue({ code: 'custom', path: ['licenceYears'], message: 'Votre permis doit avoir au moins 2 ans pour réserver.' });
-    if (!v.terms) ctx.addIssue({ code: 'custom', path: ['terms'], message: 'Acceptez les conditions générales pour continuer.' });
+    if (delivery && v.address.trim().length < 8)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['address'],
+        message: 'Indiquez l’adresse de livraison : rue, numéro et un point de repère.',
+      });
+    if (v.licenceYears === 'lt2')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['licenceYears'],
+        message: 'Votre permis doit avoir au moins 2 ans pour réserver.',
+      });
+    if (!v.terms)
+      ctx.addIssue({ code: 'custom', path: ['terms'], message: 'Acceptez les conditions générales pour continuer.' });
   });
 
 /** Driver defaults: the signed-in user, else empty. */
@@ -58,4 +69,5 @@ export const DRIVER_FIELDS = ['firstName', 'lastName', 'phone', 'email'] as cons
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** «remboursement intégral jusqu’au mer. 11 nov. à 10:00, puis …» from the policy tiers. */
-export const refundSummary = (tiers: RefundTier[]): string => `${tiers.map((t, i) => `${i ? 'puis ' : ''}${lowerFirst(t.outcome)} ${lowerFirst(t.when)}`).join(', ')}.`;
+export const refundSummary = (tiers: RefundTier[]): string =>
+  `${tiers.map((t, i) => `${i ? 'puis ' : ''}${lowerFirst(t.outcome)} ${lowerFirst(t.when)}`).join(', ')}.`;

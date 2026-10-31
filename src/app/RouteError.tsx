@@ -4,7 +4,11 @@ import { ButtonLink, EmptyState } from '@/design-system';
 /** Last-resort error screen (a page crashed or its code failed to load). */
 export function RouteError() {
   const error = useRouteError();
-  const message = isRouteErrorResponse(error) ? `${error.status} ${error.statusText}` : error instanceof Error ? error.message : '';
+  const message = isRouteErrorResponse(error)
+    ? `${error.status} ${error.statusText}`
+    : error instanceof Error
+      ? error.message
+      : '';
   if (import.meta.env.DEV && message) console.error(error);
   return (
     <div className="l-wrap" style={{ padding: '120px 0' }}>

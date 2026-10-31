@@ -38,7 +38,8 @@ export function SecuritySheet({ user, onClose }: { user: User; onClose: () => vo
     >
       <div className={styles.form}>
         <p className={styles.text}>
-          Nous envoyons un lien de réinitialisation à <b>{user.email}</b>. Il vous permet de choisir un nouveau mot de passe.
+          Nous envoyons un lien de réinitialisation à <b>{user.email}</b>. Il vous permet de choisir un nouveau mot de
+          passe.
         </p>
         {send.isError && <Alert tone="error">{send.error.message}</Alert>}
       </div>

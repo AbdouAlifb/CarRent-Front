@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { Icon, Pill } from '@/design-system';
 import { paths } from '@/app/paths';
 import type { LegalSection } from '../data/legal';
-import { PageHeader } from './PageHeader';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { scrollToSection } from './scrollToSection';
 import { useActiveSection } from './useActiveSection';
 import styles from './LegalPage.module.css';

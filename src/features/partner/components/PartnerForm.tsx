@@ -4,7 +4,18 @@ import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { paths, withRedirect } from '@/app/paths';
-import { Alert, Avatar, Button, ButtonLink, Icon, Segmented, SelectField, StepButton, TextField, useToast } from '@/design-system';
+import {
+  Alert,
+  Avatar,
+  Button,
+  ButtonLink,
+  Icon,
+  Segmented,
+  SelectField,
+  StepButton,
+  TextField,
+  useToast,
+} from '@/design-system';
 import type { PartnerLead, User } from '@/services/domain';
 import { useSubmitPartnerLead } from '@/services/queries';
 import { MAX_PHONES, PARTNER_CITIES, PARTNER_TYPES } from '../content';
@@ -26,17 +37,35 @@ const schema = z.object({
     .superRefine((list, ctx) =>
       list.forEach((p, i) => {
         const digits = nationalDigits(p.value);
-        if (i === 0 && !digits) ctx.addIssue({ code: 'custom', path: [i, 'value'], message: 'Indiquez un numéro de téléphone.' });
-        else if (digits && !MOROCCAN_NUMBER.test(digits)) ctx.addIssue({ code: 'custom', path: [i, 'value'], message: 'Numéro à 9 chiffres, par exemple 6 12 34 56 78.' });
+        if (i === 0 && !digits)
+          ctx.addIssue({ code: 'custom', path: [i, 'value'], message: 'Indiquez un numéro de téléphone.' });
+        else if (digits && !MOROCCAN_NUMBER.test(digits))
+          ctx.addIssue({
+            code: 'custom',
+            path: [i, 'value'],
+            message: 'Numéro à 9 chiffres, par exemple 6 12 34 56 78.',
+          });
       }),
     ),
-  fleetSize: z.string().trim().regex(/^[1-9]\d{0,4}$/, 'Indiquez un nombre (1 ou plus).'),
+  fleetSize: z
+    .string()
+    .trim()
+    .regex(/^[1-9]\d{0,4}$/, 'Indiquez un nombre (1 ou plus).'),
   city: z.enum(PARTNER_CITIES),
   address: z.string().trim().min(1, 'Indiquez l’adresse complète.'),
 });
 type Values = z.infer<typeof schema>;
 
-const DEFAULTS: Values = { type: 'cars', company: '', contactName: '', email: '', phones: [{ value: '' }], fleetSize: '', city: 'Marrakech', address: '' };
+const DEFAULTS: Values = {
+  type: 'cars',
+  company: '',
+  contactName: '',
+  email: '',
+  phones: [{ value: '' }],
+  fleetSize: '',
+  city: 'Marrakech',
+  address: '',
+};
 
 const toLead = (v: Values): PartnerLead => ({
   type: v.type,
@@ -44,7 +73,10 @@ const toLead = (v: Values): PartnerLead => ({
   city: v.city,
   contactName: v.contactName.trim(),
   email: v.email.trim(),
-  phones: v.phones.map((p) => nationalDigits(p.value)).filter(Boolean).map((d) => `+212${d}`),
+  phones: v.phones
+    .map((p) => nationalDigits(p.value))
+    .filter(Boolean)
+    .map((d) => `+212${d}`),
   address: v.address.trim(),
   fleetSize: v.fleetSize.trim(),
 });
@@ -61,7 +93,9 @@ export function PartnerForm({ user, id }: { user: User | null | undefined; id: s
           <h2 id={`${id}-title`} className="t-display t-h2">
             Parlez-nous de <span className="t-serif">votre agence.</span>
           </h2>
-          <p className={`t-lead ${styles.lead}`}>Un chargé de partenariat examine votre dossier et vous contacte sous 2 jours ouvrés.</p>
+          <p className={`t-lead ${styles.lead}`}>
+            Un chargé de partenariat examine votre dossier et vous contacte sous 2 jours ouvrés.
+          </p>
           {user === undefined ? null : user ? (
             <div className={styles.account}>
               <Avatar name={user.name} size={46} />
@@ -79,7 +113,9 @@ export function PartnerForm({ user, id }: { user: User | null | undefined; id: s
             </Alert>
           )}
         </div>
-        <div className={styles.side}>{sent ? <Sent onClose={() => setSent(false)} /> : <Fields user={user ?? null} onSent={() => setSent(true)} />}</div>
+        <div className={styles.side}>
+          {sent ? <Sent onClose={() => setSent(false)} /> : <Fields user={user ?? null} onSent={() => setSent(true)} />}
+        </div>
       </div>
     </section>
   );
@@ -113,9 +149,29 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
   return (
     <form noValidate onSubmit={onSubmit}>
       <div className={styles.fields}>
-        <TextField className={styles.full} label="Nom commercial de l’agence *" placeholder="Nom de votre agence" autoComplete="organization" error={errors.company?.message} {...register('company')} />
-        <TextField label="Nom du directeur de l’agence *" placeholder="Prénom et nom" autoComplete="name" error={errors.contactName?.message} {...register('contactName')} />
-        <TextField label="E-mail *" type="email" placeholder="vous@agence.ma" autoComplete="email" error={errors.email?.message} {...register('email')} />
+        <TextField
+          className={styles.full}
+          label="Nom commercial de l’agence *"
+          placeholder="Nom de votre agence"
+          autoComplete="organization"
+          error={errors.company?.message}
+          {...register('company')}
+        />
+        <TextField
+          label="Nom du directeur de l’agence *"
+          placeholder="Prénom et nom"
+          autoComplete="name"
+          error={errors.contactName?.message}
+          {...register('contactName')}
+        />
+        <TextField
+          label="E-mail *"
+          type="email"
+          placeholder="vous@agence.ma"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register('email')}
+        />
         {phones.fields.map((f, i) => (
           <TextField
             key={f.id}
@@ -127,7 +183,17 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
             inputMode="tel"
             autoComplete={i === 0 ? 'tel-national' : 'off'}
             error={errors.phones?.[i]?.value?.message}
-            suffix={i > 0 ? <StepButton direction="down" size={34} className={styles.remove} label="Retirer ce numéro" onClick={() => phones.remove(i)} /> : undefined}
+            suffix={
+              i > 0 ? (
+                <StepButton
+                  direction="down"
+                  size={34}
+                  className={styles.remove}
+                  label="Retirer ce numéro"
+                  onClick={() => phones.remove(i)}
+                />
+              ) : undefined
+            }
             {...register(`phones.${i}.value`)}
           />
         ))}
@@ -152,7 +218,19 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
           <span className={styles.typeLabel} aria-hidden="true">
             Type d’agence *
           </span>
-          <Controller control={control} name="type" render={({ field }) => <Segmented className={styles.seg} label="Type d’agence" options={PARTNER_TYPES} value={field.value} onChange={field.onChange} />} />
+          <Controller
+            control={control}
+            name="type"
+            render={({ field }) => (
+              <Segmented
+                className={styles.seg}
+                label="Type d’agence"
+                options={PARTNER_TYPES}
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
         </div>
         <SelectField className={styles.full} label="Ville *" error={errors.city?.message} {...register('city')}>
           {PARTNER_CITIES.map((c) => (
@@ -161,13 +239,25 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
             </option>
           ))}
         </SelectField>
-        <TextField className={styles.full} label="Adresse complète *" placeholder="Entrez l’adresse" autoComplete="street-address" error={errors.address?.message} {...register('address')} />
+        <TextField
+          className={styles.full}
+          label="Adresse complète *"
+          placeholder="Entrez l’adresse"
+          autoComplete="street-address"
+          error={errors.address?.message}
+          {...register('address')}
+        />
         <label className={`${styles.full} ${styles.upload}`}>
           <Icon name="camera" size={20} strokeWidth={1.9} />
           <span>
             {photo ? photo.name : 'Photo du responsable'} <span className={styles.optional}>(facultatif)</span>
           </span>
-          <input className="u-visually-hidden" type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+          <input
+            className="u-visually-hidden"
+            type="file"
+            accept="image/*"
+            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+          />
         </label>
       </div>
       {submit.isError && (
@@ -191,7 +281,10 @@ function Sent({ onClose }: { onClose: () => void }) {
         <Icon name="check" size={34} strokeWidth={3} />
       </span>
       <b className={styles.sentTitle}>Merci ! Nous avons bien reçu vos informations.</b>
-      <p className={styles.sentText}>Votre demande a été envoyée avec succès. Un chargé de partenariat examinera votre dossier et vous contactera sous 2 jours ouvrés.</p>
+      <p className={styles.sentText}>
+        Votre demande a été envoyée avec succès. Un chargé de partenariat examinera votre dossier et vous contactera
+        sous 2 jours ouvrés.
+      </p>
       <div className={styles.sentActions}>
         <Button onClick={onClose}>Fermer</Button>
         <ButtonLink variant="ghost" to={paths.home}>

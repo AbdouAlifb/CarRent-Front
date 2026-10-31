@@ -38,7 +38,11 @@ export type ForgotValues = z.infer<typeof forgotSchema>;
 
 export const resetSchema = z
   .object({
-    code: z.string().trim().min(1, 'Saisissez le code reçu par e-mail.').min(4, 'Le code contient au moins 4 caractères.'),
+    code: z
+      .string()
+      .trim()
+      .min(1, 'Saisissez le code reçu par e-mail.')
+      .min(4, 'Le code contient au moins 4 caractères.'),
     password: newPasswordField,
     confirm: z.string().min(1, 'Confirmez le mot de passe.'),
   })

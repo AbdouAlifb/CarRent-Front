@@ -8,7 +8,17 @@ export function Panel({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
 }
 
 /** A numbered checkout step: «1 Votre trajet», «2 Conducteur principal», «3 Paiement». */
-export function CheckoutSection({ n, title, children, className }: { n: number; title: string; children: ReactNode; className?: string }) {
+export function CheckoutSection({
+  n,
+  title,
+  children,
+  className,
+}: {
+  n: number;
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
   const id = useId();
   return (
     <section className={clsx(styles.cs, className)} aria-labelledby={id}>

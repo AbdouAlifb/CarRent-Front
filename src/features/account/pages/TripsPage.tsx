@@ -36,7 +36,14 @@ export default function TripsPage() {
   return (
     <div className="l-wrap m-page">
       <PageHeader lead="Mes" accent="voyages">
-        {user && <TripsTabs value={tab} onChange={selectTab} upcoming={trips.data?.filter(isUpcoming).length} carts={carts.data?.length} />}
+        {user && (
+          <TripsTabs
+            value={tab}
+            onChange={selectTab}
+            upcoming={trips.data?.filter(isUpcoming).length}
+            carts={carts.data?.length}
+          />
+        )}
       </PageHeader>
       {session.isPending ? (
         <TripListSkeleton />

@@ -17,7 +17,9 @@ interface TripLayoutProps {
 export function TripLayout({ image, alt = '', look, media, actions, children }: TripLayoutProps) {
   return (
     <article className={styles.trip}>
-      <span className={clsx(styles.thumb, look === 'photo' && styles.photo)}>{media ?? <img src={image} alt={alt} />}</span>
+      <span className={clsx(styles.thumb, look === 'photo' && styles.photo)}>
+        {media ?? <img src={image} alt={alt} />}
+      </span>
       <div className={styles.body}>{children}</div>
       {actions && <div className={styles.actions}>{actions}</div>}
     </article>

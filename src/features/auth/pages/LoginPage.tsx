@@ -23,7 +23,11 @@ export default function LoginPage() {
       {params.get('step') === 'email' ? (
         <LoginForm />
       ) : (
-        <AuthOptions mode="login" emailTo={link(paths.login, { step: 'email' })} switchTo={link(paths.register, { step: 'options' })} />
+        <AuthOptions
+          mode="login"
+          emailTo={link(paths.login, { step: 'email' })}
+          switchTo={link(paths.register, { step: 'options' })}
+        />
       )}
     </AuthLayout>
   );
@@ -37,9 +41,14 @@ function LoginForm() {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '', remember: true } });
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '', remember: true },
+  });
 
-  const onSubmit = handleSubmit((v) => login.mutate({ email: v.email, password: v.password }, { onSuccess: () => finish('Connexion réussie') }));
+  const onSubmit = handleSubmit((v) =>
+    login.mutate({ email: v.email, password: v.password }, { onSuccess: () => finish('Connexion réussie') }),
+  );
 
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
@@ -48,8 +57,22 @@ function LoginForm() {
         Avec votre e-mail et votre mot de passe.
       </AuthHeading>
       {login.error && <AuthError message={login.error.message} />}
-      <TextField label="E-mail *" type="email" placeholder="Entrez votre e-mail" autoComplete="email" inputMode="email" error={errors.email?.message} {...register('email')} />
-      <PasswordField label="Mot de passe *" placeholder="Entrez votre mot de passe" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
+      <TextField
+        label="E-mail *"
+        type="email"
+        placeholder="Entrez votre e-mail"
+        autoComplete="email"
+        inputMode="email"
+        error={errors.email?.message}
+        {...register('email')}
+      />
+      <PasswordField
+        label="Mot de passe *"
+        placeholder="Entrez votre mot de passe"
+        autoComplete="current-password"
+        error={errors.password?.message}
+        {...register('password')}
+      />
       <div className={styles.row}>
         <Controller
           name="remember"

@@ -55,7 +55,9 @@ export function BookingCard({ vehicle, search, apply, quote, conflict, pendingSt
         <div>
           <b className={clsx('t-display', styles.price)}>{money(ppd)}</b>
           <span className="t-muted"> / jour</span>
-          {vehicle.tierPricePerDay !== undefined && <span className={clsx('t-small', styles.tier)}>Dès 2 jours : {money(vehicle.tierPricePerDay)} / jour</span>}
+          {vehicle.tierPricePerDay !== undefined && (
+            <span className={clsx('t-small', styles.tier)}>Dès 2 jours : {money(vehicle.tierPricePerDay)} / jour</span>
+          )}
         </div>
         <div className={styles.dep}>
           <span className="t-small t-muted">Caution</span>
@@ -102,10 +104,18 @@ export function BookingCard({ vehicle, search, apply, quote, conflict, pendingSt
       </div>
       <p className={clsx(styles.grace, late ? styles.graceWarn : styles.graceOk)}>
         <Icon name="clock" size={16} strokeWidth={2} />
-        <span>{late ? `Retour à partir de ${graceAt} : une journée supplémentaire est comptée.` : `Retour avant ${graceAt} : aucune journée supplémentaire.`}</span>
+        <span>
+          {late
+            ? `Retour à partir de ${graceAt} : une journée supplémentaire est comptée.`
+            : `Retour avant ${graceAt} : aucune journée supplémentaire.`}
+        </span>
       </p>
 
-      {conflict && <Alert tone="error">Ce modèle est déjà réservé le {formatDayShort(conflict)} : choisissez d’autres dates.</Alert>}
+      {conflict && (
+        <Alert tone="error">
+          Ce modèle est déjà réservé le {formatDayShort(conflict)} : choisissez d’autres dates.
+        </Alert>
+      )}
 
       <div>
         <div className={clsx('t-small', styles.meterHead)}>
@@ -137,7 +147,15 @@ export function BookingCard({ vehicle, search, apply, quote, conflict, pendingSt
   );
 }
 
-function TimeBox({ label, value, onChange }: { label: 'Départ' | 'Retour'; value: string; onChange: (v: string) => void }) {
+function TimeBox({
+  label,
+  value,
+  onChange,
+}: {
+  label: 'Départ' | 'Retour';
+  value: string;
+  onChange: (v: string) => void;
+}) {
   return (
     <div className={styles.hrBox}>
       <div>
@@ -145,8 +163,18 @@ function TimeBox({ label, value, onChange }: { label: 'Départ' | 'Retour'; valu
         <b>{value}</b>
       </div>
       <div className={styles.st}>
-        <StepButton size={34} direction="down" label={`${label} plus tôt`} onClick={() => onChange(stepTime(value, -1))} />
-        <StepButton size={34} direction="up" label={`${label} plus tard`} onClick={() => onChange(stepTime(value, 1))} />
+        <StepButton
+          size={34}
+          direction="down"
+          label={`${label} plus tôt`}
+          onClick={() => onChange(stepTime(value, -1))}
+        />
+        <StepButton
+          size={34}
+          direction="up"
+          label={`${label} plus tard`}
+          onClick={() => onChange(stepTime(value, 1))}
+        />
       </div>
     </div>
   );

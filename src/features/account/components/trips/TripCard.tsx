@@ -19,7 +19,8 @@ const STATUS: Record<Trip['status'], { label: string; tone: PillTone }> = {
 };
 
 function statusPill(trip: Trip) {
-  if (trip.kind === 'experience' && trip.status === 'confirmed') return { label: 'Expérience confirmée', tone: 'saffron' as const };
+  if (trip.kind === 'experience' && trip.status === 'confirmed')
+    return { label: 'Expérience confirmée', tone: 'saffron' as const };
   return STATUS[trip.status];
 }
 
@@ -57,7 +58,11 @@ export function TripCard({ trip }: { trip: Trip }) {
   let actions;
   if (!upcoming) {
     actions = (
-      <ButtonLink variant="ghost" size="sm" to={vehicle ? resultsUrl({ ...search, city: trip.city }) : paths.experiences}>
+      <ButtonLink
+        variant="ghost"
+        size="sm"
+        to={vehicle ? resultsUrl({ ...search, city: trip.city }) : paths.experiences}
+      >
         Réserver à nouveau
       </ButtonLink>
     );
@@ -99,9 +104,15 @@ export function TripCard({ trip }: { trip: Trip }) {
       </Pill>
       <TripTitle>{trip.title}</TripTitle>
       <TripLine>{details}</TripLine>
-      {vehicle && trip.status === 'pending' && <TripLine>{money(trip.payOnline)} pré-autorisés. Débit et bon de réservation dès qu’une agence confirme.</TripLine>}
+      {vehicle && trip.status === 'pending' && (
+        <TripLine>
+          {money(trip.payOnline)} pré-autorisés. Débit et bon de réservation dès qu’une agence confirme.
+        </TripLine>
+      )}
       {vehicle && trip.status === 'confirmed' && trip.pin && <MiniVoucher reference={trip.ref} pin={trip.pin} />}
-      {(trip.canRate || rated > 0) && <TripRating value={rated} onRate={onRate} disabled={rated > 0 || rate.isPending} />}
+      {(trip.canRate || rated > 0) && (
+        <TripRating value={rated} onRate={onRate} disabled={rated > 0 || rate.isPending} />
+      )}
       {cancelOpen && <CancelTripSheet trip={trip} open onClose={() => setCancelOpen(false)} />}
     </TripLayout>
   );

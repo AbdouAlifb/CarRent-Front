@@ -5,7 +5,7 @@ import { paths, resultsUrl } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { usePlatformConfig } from '@/services/queries';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeader } from '@/components/layout/PageHeader';
 import styles from './AboutPage.module.css';
 
 const PROMISES: { icon: IconName; title: string; text: string }[] = [

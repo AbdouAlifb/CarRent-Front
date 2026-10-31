@@ -11,7 +11,11 @@ const NBSP = '\u00A0';
 const groupThousands = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP);
 
 /** «1 196 MAD», «110 €», «120 $». Amounts are stored in MAD. */
-export function formatMoney(amountMad: number, currency: Currency = 'MAD', rates: Record<Currency, number> = DEFAULT_RATES): string {
+export function formatMoney(
+  amountMad: number,
+  currency: Currency = 'MAD',
+  rates: Record<Currency, number> = DEFAULT_RATES,
+): string {
   const v = amountMad * (rates[currency] ?? 1);
   if (currency === 'EUR') return `${groupThousands(v)}${NBSP}€`;
   if (currency === 'USD') return `${groupThousands(v)}${NBSP}$`;
@@ -46,4 +50,5 @@ export function formatRange(start: string, end: string | null): string {
 export const formatDays = (n: number): string => `${n} ${n > 1 ? 'jours' : 'jour'}`;
 
 /** Calendar nights between two ISO dates. */
-export const nightsBetween = (start: string, end: string): number => differenceInCalendarDays(parseISO(end), parseISO(start));
+export const nightsBetween = (start: string, end: string): number =>
+  differenceInCalendarDays(parseISO(end), parseISO(start));

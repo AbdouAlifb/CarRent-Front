@@ -51,7 +51,13 @@ export default function MessagesPage() {
       ) : (
         <MessagesLayout
           open={!!open}
-          list={<ThreadList threads={threads.data} selectedId={open?.id ?? null} onOpen={(id) => setParams({ thread: id })} />}
+          list={
+            <ThreadList
+              threads={threads.data}
+              selectedId={open?.id ?? null}
+              onOpen={(id) => setParams({ thread: id })}
+            />
+          }
           pane={open ? <ThreadView key={open.id} thread={open} /> : <NoThreadSelected />}
         />
       )}

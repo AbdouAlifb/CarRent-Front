@@ -22,7 +22,10 @@ export default function ResetPasswordPage() {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<ResetValues>({ resolver: zodResolver(resetSchema), defaultValues: { code: params.get('code') ?? '', password: '', confirm: '' } });
+  } = useForm<ResetValues>({
+    resolver: zodResolver(resetSchema),
+    defaultValues: { code: params.get('code') ?? '', password: '', confirm: '' },
+  });
   const password = useWatch({ control, name: 'password' });
   const loginEmail = link(paths.login, { step: 'email' });
 
@@ -45,9 +48,28 @@ export default function ResetPasswordPage() {
           Il doit être différent de vos mots de passe précédents.
         </AuthHeading>
         {reset.error && <AuthError message={reset.error.message} />}
-        <TextField label="Code reçu par e-mail *" placeholder="Entrez le code" autoComplete="one-time-code" error={errors.code?.message} {...register('code')} />
-        <PasswordField label="Nouveau mot de passe *" placeholder="Entrez le nouveau mot de passe" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
-        <TextField label="Confirmez le mot de passe *" type="password" placeholder="Confirmez le mot de passe" autoComplete="new-password" error={errors.confirm?.message} {...register('confirm')} />
+        <TextField
+          label="Code reçu par e-mail *"
+          placeholder="Entrez le code"
+          autoComplete="one-time-code"
+          error={errors.code?.message}
+          {...register('code')}
+        />
+        <PasswordField
+          label="Nouveau mot de passe *"
+          placeholder="Entrez le nouveau mot de passe"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <TextField
+          label="Confirmez le mot de passe *"
+          type="password"
+          placeholder="Confirmez le mot de passe"
+          autoComplete="new-password"
+          error={errors.confirm?.message}
+          {...register('confirm')}
+        />
         <PasswordRules value={password} />
         <Button type="submit" block loading={reset.isPending}>
           Enregistrer

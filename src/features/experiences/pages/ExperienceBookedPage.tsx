@@ -20,7 +20,15 @@ export default function ExperienceBookedPage() {
   if (!b) {
     return (
       <div className={clsx('l-wrap m-page', styles.state)}>
-        <EmptyState icon="search" title="Réservation introuvable" actions={<ButtonLink size="sm" to={paths.experiences}>Voir les expériences</ButtonLink>}>
+        <EmptyState
+          icon="search"
+          title="Réservation introuvable"
+          actions={
+            <ButtonLink size="sm" to={paths.experiences}>
+              Voir les expériences
+            </ButtonLink>
+          }
+        >
           Retrouvez toutes vos réservations dans Mes voyages.
         </EmptyState>
       </div>
@@ -42,7 +50,9 @@ export default function ExperienceBookedPage() {
               </span>
             </div>
             <div>
-              <Pill tone={confirmed ? 'saffron' : 'warn'}>{confirmed ? 'Paiement effectué' : 'Confirmation en cours'}</Pill>
+              <Pill tone={confirmed ? 'saffron' : 'warn'}>
+                {confirmed ? 'Paiement effectué' : 'Confirmation en cours'}
+              </Pill>
               <h1 className={clsx('t-display t-h2', styles.title)}>
                 C’est réservé{firstName ? ', ' : '.'}
                 {firstName && <span className="t-serif">{firstName}.</span>}
@@ -50,7 +60,8 @@ export default function ExperienceBookedPage() {
             </div>
           </div>
           <p className={clsx('t-lead', styles.lead)}>
-            {user ? `Votre bon a été envoyé à ${user.email}.` : 'Votre bon a été envoyé par e-mail.'} Présentez-le à votre guide le jour J.
+            {user ? `Votre bon a été envoyé à ${user.email}.` : 'Votre bon a été envoyé par e-mail.'} Présentez-le à
+            votre guide le jour J.
           </p>
 
           <div className={styles.cross}>

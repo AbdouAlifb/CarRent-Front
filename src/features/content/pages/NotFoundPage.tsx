@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Button, ButtonLink, EmptyState, Icon } from '@/design-system';
 import { paths } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeader } from '@/components/layout/PageHeader';
 import styles from './NotFoundPage.module.css';
 
 export default function NotFoundPage() {

@@ -11,7 +11,9 @@ export function CarsCrossLink({ city }: { city: string }) {
       <div className={styles.text}>
         <span className={clsx('t-eyebrow', styles.eyebrow)}>Expérience + voiture</span>
         <h3 className={clsx('t-display', styles.title)}>Continuez le voyage en voiture</h3>
-        <p className={styles.lead}>Louez une voiture auprès d’agences vérifiées à {city}, au prix affiché, et partez à votre rythme.</p>
+        <p className={styles.lead}>
+          Louez une voiture auprès d’agences vérifiées à {city}, au prix affiché, et partez à votre rythme.
+        </p>
       </div>
       <img className={styles.car} src={carImage} alt="" loading="lazy" />
       <ButtonLink variant="lime" to={paths.home} className={styles.cta}>

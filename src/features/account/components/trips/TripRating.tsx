@@ -19,7 +19,15 @@ export function TripRating({ value, onRate, disabled }: TripRatingProps) {
       </p>
       <div className={styles.stars} role="group" aria-label="Note globale">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" className={clsx(styles.star, n <= value && styles.on)} aria-label={`${n} sur 5`} aria-pressed={n === value} disabled={disabled} onClick={() => onRate(n)}>
+          <button
+            key={n}
+            type="button"
+            className={clsx(styles.star, n <= value && styles.on)}
+            aria-label={`${n} sur 5`}
+            aria-pressed={n === value}
+            disabled={disabled}
+            onClick={() => onRate(n)}
+          >
             <Icon name="star" size={28} strokeWidth={1.5} />
           </button>
         ))}

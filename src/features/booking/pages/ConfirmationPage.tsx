@@ -51,7 +51,11 @@ function BookingConfirmation({ id }: { id: string }) {
     if (booking.error instanceof ApiError && booking.error.code === 'not_found') return <Missing />;
     return (
       <div className={clsx('l-wrap m-page', styles.state)}>
-        <EmptyState icon="alert" title="Impossible d’afficher votre réservation" actions={<Button onClick={() => void booking.refetch()}>Réessayer</Button>}>
+        <EmptyState
+          icon="alert"
+          title="Impossible d’afficher votre réservation"
+          actions={<Button onClick={() => void booking.refetch()}>Réessayer</Button>}
+        >
           Vérifiez votre connexion, puis réessayez. Votre demande reste enregistrée.
         </EmptyState>
       </div>
@@ -70,7 +74,11 @@ function ConfirmationView({ booking: b, user }: { booking: Booking; user: User |
   const today = money(b.payOnline);
 
   const steps: TimelineStep[] = [
-    { state: 'done', title: 'Carte pré-autorisée', sub: confirmed ? `${today} débités à la confirmation` : `${today} bloqués, non débités` },
+    {
+      state: 'done',
+      title: 'Carte pré-autorisée',
+      sub: confirmed ? `${today} débités à la confirmation` : `${today} bloqués, non débités`,
+    },
     confirmed
       ? { state: 'done', title: 'Agence confirmée', sub: b.agency }
       : { state: 'now', title: 'Confirmation d’une agence', sub: 'En cours · le débit n’a lieu qu’à cette étape' },
@@ -79,7 +87,11 @@ function ConfirmationView({ booking: b, user }: { booking: Booking; user: User |
       title: 'Bon de réservation envoyé',
       sub: confirmed ? `${b.ref}${email ? ` · envoyé à ${email}` : ''}` : 'QR code, numéro de réservation et code PIN',
     },
-    { state: 'todo', title: 'Prise en charge', sub: `${formatDayShort(b.start)} · ${b.pickupTime} · présentez le bon à l'agence` },
+    {
+      state: 'todo',
+      title: 'Prise en charge',
+      sub: `${formatDayShort(b.start)} · ${b.pickupTime} · présentez le bon à l'agence`,
+    },
   ];
 
   const addToCalendar = () => {
@@ -94,7 +106,9 @@ function ConfirmationView({ booking: b, user }: { booking: Booking; user: User |
           <div className={styles.hero}>
             <Radar confirmed={confirmed} />
             <div className={styles.heroText}>
-              <Pill tone={confirmed ? 'lime' : 'mint'}>{confirmed ? 'Confirmée' : 'En direct · recherche d’une agence'}</Pill>
+              <Pill tone={confirmed ? 'lime' : 'mint'}>
+                {confirmed ? 'Confirmée' : 'En direct · recherche d’une agence'}
+              </Pill>
               <h1 className={clsx('t-display t-h2', styles.title)} aria-live="polite">
                 {confirmed ? 'C’est confirmé' : 'Demande reçue'}
                 {firstName ? (
@@ -157,7 +171,8 @@ function ConfirmationView({ booking: b, user }: { booking: Booking; user: User |
 function ExperiencesRow({ city }: { city: string }) {
   const config = usePlatformConfig().data;
   const experiences = useExperiences(DEFAULT_EXPERIENCE_FILTERS);
-  if (!config?.activitiesEnabled || experiences.isError || (experiences.isSuccess && experiences.data.length === 0)) return null;
+  if (!config?.activitiesEnabled || experiences.isError || (experiences.isSuccess && experiences.data.length === 0))
+    return null;
   return (
     <section className="l-section" aria-labelledby="conf-exp">
       <div className="l-section-head">
@@ -184,7 +199,11 @@ function ExperiencesRow({ city }: { city: string }) {
 function Missing() {
   return (
     <div className={clsx('l-wrap m-page', styles.state)}>
-      <EmptyState icon="search" title="Réservation introuvable" actions={<ButtonLink to={paths.home}>Retour à l'accueil</ButtonLink>}>
+      <EmptyState
+        icon="search"
+        title="Réservation introuvable"
+        actions={<ButtonLink to={paths.home}>Retour à l'accueil</ButtonLink>}
+      >
         Ce lien ne correspond à aucune réservation. Retrouvez vos demandes dans «&nbsp;Mes voyages&nbsp;».
       </EmptyState>
     </div>

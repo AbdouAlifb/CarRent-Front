@@ -45,6 +45,14 @@ export function IconButton({
   );
 }
 
-export function Badge({ count, tone = 'danger', className }: { count: number; tone?: 'danger' | 'primary'; className?: string }) {
+export function Badge({
+  count,
+  tone = 'danger',
+  className,
+}: {
+  count: number;
+  tone?: 'danger' | 'primary';
+  className?: string;
+}) {
   return <span className={clsx(styles.badge, tone === 'primary' && styles.badgePrimary, className)}>{count}</span>;
 }

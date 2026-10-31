@@ -27,7 +27,17 @@ export interface SheetProps {
  * Dialog sheet (`.so`): a centred card on desktop, a full-height sheet sliding up on mobile.
  * Scrim click and Esc close it; focus is trapped and restored; page scroll is locked.
  */
-export function Sheet({ open, onClose, title, eyebrow, footer, children, tone = 'veh', bodyClassName, size = 'lg' }: SheetProps) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  eyebrow,
+  footer,
+  children,
+  tone = 'veh',
+  bodyClassName,
+  size = 'lg',
+}: SheetProps) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useFocusTrap(ref, open);
@@ -37,7 +47,14 @@ export function Sheet({ open, onClose, title, eyebrow, footer, children, tone = 
   return createPortal(
     <div data-universe={tone}>
       <button type="button" className={styles.scrim} aria-label="Fermer" tabIndex={-1} onClick={onClose} />
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={clsx(styles.so, styles[size], tone === 'exp' && styles.exp)}>
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={clsx(styles.so, styles[size], tone === 'exp' && styles.exp)}
+      >
         <div className={styles.head}>
           <div>
             {eyebrow && <span className="t-eyebrow">{eyebrow}</span>}

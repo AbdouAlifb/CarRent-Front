@@ -12,7 +12,6 @@ import { useExperienceCategories, useExperienceCities, useExperiences } from '@/
 import { DURATION_LABELS, DURATIONS, experienceSummarySub, experienceSummaryTitle } from './labels';
 import styles from './ExperienceSearchSheet.module.css';
 
-
 /** «Où et quand ?» for experiences (screen 15). */
 export function ExperienceSearchSheet() {
   const overlays = useOverlays();
@@ -59,7 +58,11 @@ function OpenSheet() {
             <span className="t-small t-muted">{experienceSummarySub(draft)}</span>
           </div>
           <div className={styles.actions}>
-            <button type="button" className={styles.clear} onClick={() => setDraft({ ...draft, date: null, category: 'Toutes', duration: '' })}>
+            <button
+              type="button"
+              className={styles.clear}
+              onClick={() => setDraft({ ...draft, date: null, category: 'Toutes', duration: '' })}
+            >
               Effacer
             </button>
             <Button variant="saffron" onClick={submit}>
@@ -74,14 +77,25 @@ function OpenSheet() {
         <span className={clsx('t-label', styles.flush)}>Où ?</span>
         <label className={styles.where}>
           <Icon name="search" size={18} strokeWidth={2.2} />
-          <input placeholder="Rechercher une destination" aria-label="Destination" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input
+            placeholder="Rechercher une destination"
+            aria-label="Destination"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </label>
         <span className={clsx('t-label', styles.flushTop)}>Suggestions</span>
         <div className={styles.cities}>
           {shown.map((c) => {
             const on = c.name === draft.city;
             return (
-              <button key={c.id} type="button" aria-pressed={on} className={clsx(styles.city, on && styles.cityOn)} onClick={() => patch({ city: c.name })}>
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={on}
+                className={clsx(styles.city, on && styles.cityOn)}
+                onClick={() => patch({ city: c.name })}
+              >
                 <span className={styles.pin}>
                   <Icon name="pin" size={17} />
                 </span>
@@ -119,7 +133,12 @@ function OpenSheet() {
               Toutes
             </Chip>
             {(categories ?? []).map((c) => (
-              <Chip key={c.label} selected={draft.category === c.label} count={c.count} onClick={() => patch({ category: c.label })}>
+              <Chip
+                key={c.label}
+                selected={draft.category === c.label}
+                count={c.count}
+                onClick={() => patch({ category: c.label })}
+              >
                 {c.label}
               </Chip>
             ))}

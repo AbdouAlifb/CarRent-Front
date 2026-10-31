@@ -12,7 +12,12 @@ export function SearchPill({ mobile = false }: { mobile?: boolean }) {
   const range = formatRange(search.start, search.end);
   if (mobile) {
     return (
-      <button type="button" className={styles.m} onClick={() => open('vehicleSearch')} aria-label="Modifier la recherche">
+      <button
+        type="button"
+        className={styles.m}
+        onClick={() => open('vehicleSearch')}
+        aria-label="Modifier la recherche"
+      >
         <Icon name="search" size={17} strokeWidth={2.2} />
         <span className={styles.mText}>
           <b>{search.city}</b>
@@ -24,7 +29,12 @@ export function SearchPill({ mobile = false }: { mobile?: boolean }) {
     );
   }
   return (
-    <button type="button" className={styles.hp} onClick={() => open('vehicleSearch')} aria-label="Modifier la recherche">
+    <button
+      type="button"
+      className={styles.hp}
+      onClick={() => open('vehicleSearch')}
+      aria-label="Modifier la recherche"
+    >
       <span>{search.city}</span>
       <span className={clsx(styles.sep, styles.dates)} />
       <span className={styles.dates}>{range}</span>

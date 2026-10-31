@@ -48,7 +48,15 @@ export function Voucher({ booking: b }: { booking: Booking }) {
         {confirmed ? (
           <>
             <div className={clsx(styles.qr, styles.qrOk)}>
-              <QRCodeSVG value={b.ref} size={112} marginSize={0} minVersion={2} fgColor="#0E1A14" bgColor="#FFFFFF" title={`QR code de la réservation ${b.ref}`} />
+              <QRCodeSVG
+                value={b.ref}
+                size={112}
+                marginSize={0}
+                minVersion={2}
+                fgColor="#0E1A14"
+                bgColor="#FFFFFF"
+                title={`QR code de la réservation ${b.ref}`}
+              />
             </div>
             <div className={styles.info}>
               <span className={styles.label}>N° de réservation</span>
@@ -67,14 +75,23 @@ export function Voucher({ booking: b }: { booking: Booking }) {
         ) : (
           <>
             <div className={clsx(styles.qr, styles.qrWait)} aria-hidden="true">
-              <QRCodeSVG value="cardnd-pending" size={112} marginSize={0} minVersion={2} fgColor="#0E1A14" bgColor="#FFFFFF" />
+              <QRCodeSVG
+                value="cardnd-pending"
+                size={112}
+                marginSize={0}
+                minVersion={2}
+                fgColor="#0E1A14"
+                bgColor="#FFFFFF"
+              />
               <span className={styles.spin}>
                 <Icon name="spinner" size={34} strokeWidth={2.4} />
               </span>
             </div>
             <div className={styles.info}>
               <b className={styles.waitTitle}>En attente de confirmation</b>
-              <p className={styles.waitText}>Le QR code, le numéro de réservation et le code PIN sont générés dès qu'une agence confirme.</p>
+              <p className={styles.waitText}>
+                Le QR code, le numéro de réservation et le code PIN sont générés dès qu'une agence confirme.
+              </p>
             </div>
           </>
         )}

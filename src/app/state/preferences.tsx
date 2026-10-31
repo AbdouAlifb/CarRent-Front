@@ -35,7 +35,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }, []);
   const money = useCallback((n: number) => formatMoney(n, currency, rates), [currency, rates]);
 
-  const value = useMemo(() => ({ language, currency, setLanguage, setCurrency, money }), [language, currency, setLanguage, setCurrency, money]);
+  const value = useMemo(
+    () => ({ language, currency, setLanguage, setCurrency, money }),
+    [language, currency, setLanguage, setCurrency, money],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

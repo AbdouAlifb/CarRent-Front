@@ -1,5 +1,12 @@
 import clsx from 'clsx';
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import {
+  forwardRef,
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react';
 import styles from './Field.module.css';
 
 interface FrameProps {
@@ -13,7 +20,16 @@ interface FrameProps {
   className?: string;
 }
 
-function Frame({ id, label, error, hint, prefix, suffix, className, children }: FrameProps & { id: string; children: ReactNode }) {
+function Frame({
+  id,
+  label,
+  error,
+  hint,
+  prefix,
+  suffix,
+  className,
+  children,
+}: FrameProps & { id: string; children: ReactNode }) {
   return (
     <div className={clsx(styles.wrap, className)}>
       <div className={clsx(styles.fld, error && styles.invalid)}>
@@ -56,7 +72,13 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   const fid = id ?? auto;
   return (
     <Frame id={fid} label={label} error={error} hint={hint} prefix={prefix} suffix={suffix} className={className}>
-      <input ref={ref} id={fid} aria-invalid={!!error || undefined} aria-describedby={describedBy(fid, error, hint)} {...input} />
+      <input
+        ref={ref}
+        id={fid}
+        aria-invalid={!!error || undefined}
+        aria-describedby={describedBy(fid, error, hint)}
+        {...input}
+      />
     </Frame>
   );
 });
@@ -71,7 +93,13 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
   const fid = id ?? auto;
   return (
     <Frame id={fid} label={label} error={error} hint={hint} className={className}>
-      <select ref={ref} id={fid} aria-invalid={!!error || undefined} aria-describedby={describedBy(fid, error, hint)} {...select}>
+      <select
+        ref={ref}
+        id={fid}
+        aria-invalid={!!error || undefined}
+        aria-describedby={describedBy(fid, error, hint)}
+        {...select}
+      >
         {children}
       </select>
     </Frame>
@@ -88,7 +116,13 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
   const fid = id ?? auto;
   return (
     <Frame id={fid} label={label} error={error} hint={hint} className={className}>
-      <textarea ref={ref} id={fid} aria-invalid={!!error || undefined} aria-describedby={describedBy(fid, error, hint)} {...area} />
+      <textarea
+        ref={ref}
+        id={fid}
+        aria-invalid={!!error || undefined}
+        aria-describedby={describedBy(fid, error, hint)}
+        {...area}
+      />
     </Frame>
   );
 });

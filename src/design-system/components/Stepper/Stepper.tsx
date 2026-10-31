@@ -12,7 +12,12 @@ export function StepButton({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { direction: 'down' | 'up'; label: string; size?: 38 | 34 }) {
   return (
-    <button type="button" aria-label={label} className={clsx(styles.step, size === 34 && styles.s34, className)} {...rest}>
+    <button
+      type="button"
+      aria-label={label}
+      className={clsx(styles.step, size === 34 && styles.s34, className)}
+      {...rest}
+    >
       <Icon name={direction === 'down' ? 'minus' : 'plus'} size={14} strokeWidth={2.4} />
     </button>
   );
@@ -31,11 +36,21 @@ export interface NumberStepperProps {
 export function NumberStepper({ value, onChange, min = 0, max = 99, label }: NumberStepperProps) {
   return (
     <div className={styles.ctl} role="group" aria-label={label}>
-      <StepButton direction="down" label={`Retirer : ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))} />
+      <StepButton
+        direction="down"
+        label={`Retirer : ${label}`}
+        disabled={value <= min}
+        onClick={() => onChange(Math.max(min, value - 1))}
+      />
       <b aria-live="polite" aria-atomic="true">
         {value}
       </b>
-      <StepButton direction="up" label={`Ajouter : ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))} />
+      <StepButton
+        direction="up"
+        label={`Ajouter : ${label}`}
+        disabled={value >= max}
+        onClick={() => onChange(Math.min(max, value + 1))}
+      />
     </div>
   );
 }

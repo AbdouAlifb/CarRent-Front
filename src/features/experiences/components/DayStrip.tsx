@@ -36,7 +36,12 @@ export function DayStrip({ days, selected, onSelect }: Props) {
           <button
             key={d.date}
             type="button"
-            className={clsx(styles.dd, on && styles.on, !d.available && styles.full, d.available && d.low && styles.low)}
+            className={clsx(
+              styles.dd,
+              on && styles.on,
+              !d.available && styles.full,
+              d.available && d.low && styles.low,
+            )}
             aria-pressed={on}
             aria-label={`${formatDayLong(d.date)}, ${statusLong(d)}`}
             disabled={!d.available}

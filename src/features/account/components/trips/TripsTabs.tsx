@@ -24,7 +24,20 @@ export function TripsTabs({ value, onChange, upcoming, carts }: TripsTabsProps) 
 
   const onKey = (e: KeyboardEvent, index: number) => {
     const last = tabs.length - 1;
-    const next = e.key === 'ArrowRight' ? (index === last ? 0 : index + 1) : e.key === 'ArrowLeft' ? (index === 0 ? last : index - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : -1;
+    const next =
+      e.key === 'ArrowRight'
+        ? index === last
+          ? 0
+          : index + 1
+        : e.key === 'ArrowLeft'
+          ? index === 0
+            ? last
+            : index - 1
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? last
+              : -1;
     const tab = tabs[next];
     if (!tab) return;
     e.preventDefault();

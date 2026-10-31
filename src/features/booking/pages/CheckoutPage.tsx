@@ -12,7 +12,12 @@ import { useUrlVehicleSearch } from '@/features/vehicles/components/vehicle/useU
 import { ApiError } from '@/services';
 import type { User, Vehicle, VehicleSearch } from '@/services/domain';
 import { useCreateVehicleBooking, useRefundPolicy, useSession, useVehicle, useVehicleQuote } from '@/services/queries';
-import { checkoutSchema, DRIVER_FIELDS, driverDefaults, type CheckoutValues } from '../components/checkout/checkoutForm';
+import {
+  checkoutSchema,
+  DRIVER_FIELDS,
+  driverDefaults,
+  type CheckoutValues,
+} from '../components/checkout/checkoutForm';
 import { CheckoutSummary } from '../components/checkout/CheckoutSummary';
 import { DriverSection } from '../components/checkout/DriverSection';
 import { PaymentSection } from '../components/checkout/PaymentSection';
@@ -35,11 +40,19 @@ export default function CheckoutPage() {
     return (
       <div className={clsx('l-wrap m-page', styles.state)}>
         {gone ? (
-          <EmptyState icon="car" title="Ce véhicule n’est plus disponible" actions={<ButtonLink to={resultsUrl(search)}>Voir les véhicules disponibles</ButtonLink>}>
+          <EmptyState
+            icon="car"
+            title="Ce véhicule n’est plus disponible"
+            actions={<ButtonLink to={resultsUrl(search)}>Voir les véhicules disponibles</ButtonLink>}
+          >
             Il a peut-être été retiré par l’agence. Choisissez un autre modèle pour vos dates.
           </EmptyState>
         ) : (
-          <EmptyState icon="alert" title="Impossible de préparer votre réservation" actions={<Button onClick={() => void vehicle.refetch()}>Réessayer</Button>}>
+          <EmptyState
+            icon="alert"
+            title="Impossible de préparer votre réservation"
+            actions={<Button onClick={() => void vehicle.refetch()}>Réessayer</Button>}
+          >
             Vérifiez votre connexion, puis réessayez.
           </EmptyState>
         )}
@@ -81,7 +94,13 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
           vehicleId: vehicle.id,
           search,
           delivery: { enabled: search.delivery, address: search.delivery ? v.address.trim() : '' },
-          driver: { firstName: v.firstName.trim(), lastName: v.lastName.trim(), email: v.email.trim(), phone: `+212 ${v.phone.trim()}`, licenceYears: v.licenceYears },
+          driver: {
+            firstName: v.firstName.trim(),
+            lastName: v.lastName.trim(),
+            email: v.email.trim(),
+            phone: `+212 ${v.phone.trim()}`,
+            licenceYears: v.licenceYears,
+          },
           coupon: v.coupon.trim() || undefined,
         },
         { onSuccess: (b) => navigate(paths.confirmation(b.id)) },
@@ -100,7 +119,12 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
       {apiError instanceof ApiError && apiError.code === 'unauthorized' && (
         <>
           {' '}
-          <ButtonLink variant="ghost" size="sm" to={withRedirect(paths.login, location.pathname + location.search)} className={styles.inlineBtn}>
+          <ButtonLink
+            variant="ghost"
+            size="sm"
+            to={withRedirect(paths.login, location.pathname + location.search)}
+            className={styles.inlineBtn}
+          >
             Se connecter
           </ButtonLink>
         </>
@@ -131,7 +155,11 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
                 <span>Connectez-vous pour retrouver vos informations, ou continuez en invité.</span>
               </div>
               <div className={styles.guestActs}>
-                <ButtonLink variant="lime" size="sm" to={withRedirect(paths.login, location.pathname + location.search)}>
+                <ButtonLink
+                  variant="lime"
+                  size="sm"
+                  to={withRedirect(paths.login, location.pathname + location.search)}
+                >
                   Se connecter
                 </ButtonLink>
                 <Button
@@ -165,7 +193,13 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
             couponError={formState.errors.coupon?.message}
             error={payError}
             payButton={
-              <Button type="submit" block className={styles.payGo} disabled={blocked || !quote} loading={create.isPending}>
+              <Button
+                type="submit"
+                block
+                className={styles.payGo}
+                disabled={blocked || !quote}
+                loading={create.isPending}
+              >
                 {!create.isPending && <Icon name="lock" size={18} strokeWidth={2} />}
                 {today ? `Pré-autoriser ${today}` : 'Pré-autoriser'}
               </Button>
@@ -174,7 +208,13 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
         </form>
 
         <aside className={styles.sum} aria-label="Récapitulatif">
-          <CheckoutSummary vehicle={vehicle} city={city} quote={quote} quoteError={quoteQ.isError} onRetry={() => void quoteQ.refetch()} />
+          <CheckoutSummary
+            vehicle={vehicle}
+            city={city}
+            quote={quote}
+            quoteError={quoteQ.isError}
+            onRetry={() => void quoteQ.refetch()}
+          />
         </aside>
       </div>
 

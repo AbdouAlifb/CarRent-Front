@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { ButtonLink, Icon, Pill, type IconName } from '@/design-system';
 import { paths } from '@/app/paths';
 import { ContactForm } from '../components/ContactForm';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { mailUrl, SUPPORT, whatsappUrl } from '../data/support';
 import styles from './ContactPage.module.css';
 

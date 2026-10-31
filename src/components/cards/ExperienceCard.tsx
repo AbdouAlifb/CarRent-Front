@@ -17,7 +17,12 @@ export function ExperienceCard({ experience: e, className }: Props) {
   const money = useMoney();
   const unit = e.priceUnit === 'vehicle' ? '/ véhicule' : '/ pers.';
   return (
-    <button type="button" className={clsx(styles.ec, 'm-lift', className)} onClick={() => navigate(paths.experience(e.id))} aria-label={`${e.title}, dès ${money(e.fromPrice)} ${unit}`}>
+    <button
+      type="button"
+      className={clsx(styles.ec, 'm-lift', className)}
+      onClick={() => navigate(paths.experience(e.id))}
+      aria-label={`${e.title}, dès ${money(e.fromPrice)} ${unit}`}
+    >
       <span className={styles.photo}>
         <img className="m-lift-photo" src={e.image} alt={e.imageAlt} loading="lazy" />
         <Pill tone="white" className={styles.cat}>
@@ -43,7 +48,8 @@ export function ExperienceCard({ experience: e, className }: Props) {
           )}
         </span>
         <span className={styles.price}>
-          dès {e.compareAt ? <s className={styles.strike}>{money(e.compareAt)}</s> : null} <b className="t-display">{money(e.fromPrice)}</b> {unit}
+          dès {e.compareAt ? <s className={styles.strike}>{money(e.compareAt)}</s> : null}{' '}
+          <b className="t-display">{money(e.fromPrice)}</b> {unit}
         </span>
       </span>
     </button>

@@ -33,7 +33,9 @@ export function TripSection({ vehicle, search, city, onDelivery, onEditDates, ad
             <b>Livraison</b>
             <span className="t-small t-muted">Nous livrons le véhicule à l'adresse</span>
           </span>
-          <Pill tone={vehicle.freeDelivery ? 'lime' : 'warn'}>{vehicle.freeDelivery ? 'Gratuite' : 'Selon l’adresse'}</Pill>
+          <Pill tone={vehicle.freeDelivery ? 'lime' : 'warn'}>
+            {vehicle.freeDelivery ? 'Gratuite' : 'Selon l’adresse'}
+          </Pill>
         </OptionCard>
       </div>
 
@@ -47,7 +49,9 @@ export function TripSection({ vehicle, search, city, onDelivery, onEditDates, ad
             error={addressError}
             {...address}
           />
-          <p className={clsx('t-small t-muted', styles.hint)}>Incluez la rue, le numéro et un point de repère. La livraison est limitée à {city}.</p>
+          <p className={clsx('t-small t-muted', styles.hint)}>
+            Incluez la rue, le numéro et un point de repère. La livraison est limitée à {city}.
+          </p>
         </>
       )}
 

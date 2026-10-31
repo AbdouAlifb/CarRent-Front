@@ -9,17 +9,45 @@ import { useMoney } from '@/app/state/preferences';
 import { Button, EmptyState, Icon, NumberStepper, OptionCard, Pill, Skeleton, useToast } from '@/design-system';
 import { formatDayShort } from '@/lib/format';
 import type { Experience, ExperiencePack, ExperienceSelection } from '@/services/domain';
-import { useExperience, useExperienceDays, useExperienceQuote, usePlatformConfig, useSession } from '@/services/queries';
+import {
+  useExperience,
+  useExperienceDays,
+  useExperienceQuote,
+  usePlatformConfig,
+  useSession,
+} from '@/services/queries';
 import { DayStrip } from '../components/DayStrip';
 import { PriceLines } from '@/components/pricing/PriceLines';
-import { checkoutUrl, childrenAllowed, readSelection, resolveDate, resolveSelection, selectionParams, stripStart } from '../selection';
+import {
+  checkoutUrl,
+  childrenAllowed,
+  readSelection,
+  resolveDate,
+  resolveSelection,
+  selectionParams,
+  stripStart,
+} from '../selection';
 import styles from './ExperienceDetailPage.module.css';
 
-const NO_SELECTION: ExperienceSelection = { experienceId: '', date: '', packId: '', adults: 1, children: 0, addonIds: [] };
+const NO_SELECTION: ExperienceSelection = {
+  experienceId: '',
+  date: '',
+  packId: '',
+  adults: 1,
+  children: 0,
+  addonIds: [],
+};
 
 /** Per-unit price shown on a pack card (the totals come from the quote). */
-function packUnit(e: Experience, p: ExperiencePack, adults: number, participants: number, money: (n: number) => string): string {
-  if (e.pricing === 'tiered' && e.tiers?.length) return `${money(e.tiers[Math.min(adults, e.tiers.length) - 1] ?? p.price)} / pers.`;
+function packUnit(
+  e: Experience,
+  p: ExperiencePack,
+  adults: number,
+  participants: number,
+  money: (n: number) => string,
+): string {
+  if (e.pricing === 'tiered' && e.tiers?.length)
+    return `${money(e.tiers[Math.min(adults, e.tiers.length) - 1] ?? p.price)} / pers.`;
   if (e.pricing === 'per_group') return `${money(p.price)} / véhicule`;
   return `${money(p.groupPrice && participants >= 3 ? p.groupPrice : p.price)} / pers.`;
 }
@@ -92,7 +120,10 @@ export default function ExperienceDetailPage() {
   const perGroup = e.pricing === 'per_group';
   const unit = perGroup ? '/ véhicule' : '/ pers.';
   const paymentMode = q?.paymentMode ?? config?.paymentMode ?? 'full';
-  const payNote = paymentMode === 'full' ? 'Paiement intégral en ligne · bon envoyé par e-mail' : 'Acompte en ligne, solde le jour J · bon envoyé par e-mail';
+  const payNote =
+    paymentMode === 'full'
+      ? 'Paiement intégral en ligne · bon envoyé par e-mail'
+      : 'Acompte en ligne, solde le jour J · bon envoyé par e-mail';
   const adultSub = perGroup
     ? `Prix fixe par véhicule · max. ${e.maxGroup}`
     : unitPrice !== undefined
@@ -169,14 +200,19 @@ export default function ExperienceDetailPage() {
             <div>
               <span className="t-small t-muted">À partir de</span>
               <div>
-                <b className={clsx('t-display', styles.from)}>{money(e.fromPrice)}</b> <span className="t-muted">{unit}</span>
+                <b className={clsx('t-display', styles.from)}>{money(e.fromPrice)}</b>{' '}
+                <span className="t-muted">{unit}</span>
               </div>
             </div>
 
             <div>
               <span className="t-label">Date</span>
               <DayStrip days={days.data} selected={date} onSelect={(d) => change({ date: d })} />
-              {days.data && !date && <p className={clsx('t-small', styles.noDay)}>Complet sur ces dates : choisissez une autre date dans la recherche.</p>}
+              {days.data && !date && (
+                <p className={clsx('t-small', styles.noDay)}>
+                  Complet sur ces dates : choisissez une autre date dans la recherche.
+                </p>
+              )}
             </div>
 
             <div>
@@ -184,17 +220,35 @@ export default function ExperienceDetailPage() {
               <div className={styles.ppl}>
                 <div>
                   <b>{perGroup ? 'Passagers' : 'Adultes'}</b>
-                  {adultSub ? <span className="t-small t-muted">{adultSub}</span> : <Skeleton className={styles.subSk} width={120} height={15} radius={6} />}
+                  {adultSub ? (
+                    <span className="t-small t-muted">{adultSub}</span>
+                  ) : (
+                    <Skeleton className={styles.subSk} width={120} height={15} radius={6} />
+                  )}
                 </div>
-                <NumberStepper label={perGroup ? 'Passagers' : 'Adultes'} value={adults} min={1} max={Math.max(1, e.maxGroup - children)} onChange={(v) => change({ adults: v })} />
+                <NumberStepper
+                  label={perGroup ? 'Passagers' : 'Adultes'}
+                  value={adults}
+                  min={1}
+                  max={Math.max(1, e.maxGroup - children)}
+                  onChange={(v) => change({ adults: v })}
+                />
               </div>
               {childrenAllowed(e) && (
                 <div className={styles.ppl}>
                   <div>
                     <b>Enfants</b>
-                    <span className="t-small t-muted">{e.childPrice === 0 ? 'Gratuit' : `${money(kidsLine?.unitPrice ?? e.childPrice ?? 0)} / enfant`}</span>
+                    <span className="t-small t-muted">
+                      {e.childPrice === 0 ? 'Gratuit' : `${money(kidsLine?.unitPrice ?? e.childPrice ?? 0)} / enfant`}
+                    </span>
                   </div>
-                  <NumberStepper label="Enfants" value={children} min={0} max={Math.max(0, e.maxGroup - adults)} onChange={(v) => change({ children: v })} />
+                  <NumberStepper
+                    label="Enfants"
+                    value={children}
+                    min={0}
+                    max={Math.max(0, e.maxGroup - adults)}
+                    onChange={(v) => change({ children: v })}
+                  />
                 </div>
               )}
             </div>
@@ -240,7 +294,13 @@ export default function ExperienceDetailPage() {
                       type="button"
                       className={clsx(styles.add, on && styles.addOn)}
                       aria-pressed={on}
-                      onClick={() => change({ addonIds: on ? (sel?.addonIds ?? []).filter((x) => x !== a.id) : [...(sel?.addonIds ?? []), a.id] })}
+                      onClick={() =>
+                        change({
+                          addonIds: on
+                            ? (sel?.addonIds ?? []).filter((x) => x !== a.id)
+                            : [...(sel?.addonIds ?? []), a.id],
+                        })
+                      }
                     >
                       {a.label} <b>+{money(a.price)}</b>
                     </button>

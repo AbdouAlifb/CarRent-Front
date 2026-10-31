@@ -19,7 +19,12 @@ export function UniverseSwitch({ universe, compact = false, overHero = false }: 
   const expEnabled = config?.activitiesEnabled ?? true;
   return (
     <nav className={clsx(styles.sw, compact && styles.compact, overHero && styles.over)} aria-label="Univers">
-      <button type="button" className={clsx(styles.item, universe === 'veh' && styles.on)} aria-pressed={universe === 'veh'} onClick={() => navigate(paths.home)}>
+      <button
+        type="button"
+        className={clsx(styles.item, universe === 'veh' && styles.on)}
+        aria-pressed={universe === 'veh'}
+        onClick={() => navigate(paths.home)}
+      >
         <Icon name="car" size={compact ? 17 : 20} />
         <span>Véhicules</span>
       </button>

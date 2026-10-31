@@ -25,6 +25,8 @@ import type {
   VehicleSummary,
 } from '../domain';
 import {
+  AGENCY,
+  BLOG_POSTS,
   CATEGORY_IMAGE,
   DEMO_USER,
   DESTINATIONS,
@@ -38,14 +40,26 @@ import {
 } from './fixtures';
 
 const LATENCY = Number(import.meta.env.VITE_MOCK_LATENCY ?? 180);
-const wait = <T>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), LATENCY));
+const wait = <T>(value: T): Promise<T> =>
+  new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), LATENCY));
 const fail = (error: ApiError): Promise<never> => new Promise((_, reject) => setTimeout(() => reject(error), LATENCY));
 
-const PAYMENT_MODE = new URLSearchParams(window.location.search).get('mode') === 'commission_only' ? 'commission_only' : 'full';
+const PAYMENT_MODE =
+  new URLSearchParams(window.location.search).get('mode') === 'commission_only' ? 'commission_only' : 'full';
 const LONG_STAY = { weeklyPct: 10, monthlyPct: 20 };
 
 const summary = (v: Vehicle): VehicleSummary => {
-  const { gallery: _g, agency: _a, mileage: _m, minDays: _d, rating: _r, included: _i, rules: _ru, unavailable: _u, ...rest } = v;
+  const {
+    gallery: _g,
+    agency: _a,
+    mileage: _m,
+    minDays: _d,
+    rating: _r,
+    included: _i,
+    rules: _ru,
+    unavailable: _u,
+    ...rest
+  } = v;
   return rest;
 };
 
@@ -73,7 +87,14 @@ const requireUser = (): User => {
   return user;
 };
 
-function vehicleQuote(v: Vehicle, start: string, end: string, pickupTime: string, returnTime: string, delivery: boolean): Quote {
+function vehicleQuote(
+  v: Vehicle,
+  start: string,
+  end: string,
+  pickupTime: string,
+  returnTime: string,
+  delivery: boolean,
+): Quote {
   const days = billableDays(start, end, pickupTime, returnTime);
   const ppd = v.tierPricePerDay && days >= 2 ? v.tierPricePerDay : v.pricePerDay;
   const base = ppd * days;
@@ -82,11 +103,18 @@ function vehicleQuote(v: Vehicle, start: string, end: string, pickupTime: string
   const total = base - discount;
   const agencyShare = Math.round(Math.round(ppd / 1.15) * days * (1 - pct / 100));
   const payOnline = PAYMENT_MODE === 'full' ? total : Math.max(0, total - agencyShare);
-  const lines: PriceLine[] = [{ kind: 'base', label: 'Location', amount: base, unitPrice: ppd, quantityLabel: formatDays(days) }];
+  const lines: PriceLine[] = [
+    { kind: 'base', label: 'Location', amount: base, unitPrice: ppd, quantityLabel: formatDays(days) },
+  ];
   if (discount > 0) lines.push({ kind: 'discount', label: `Remise longue durée (${pct} %)`, amount: discount });
   lines.push(
     delivery
-      ? { kind: 'info', label: 'Livraison à l’adresse', amount: 0, valueText: v.freeDelivery ? 'Gratuite' : 'Selon l’adresse' }
+      ? {
+          kind: 'info',
+          label: 'Livraison à l’adresse',
+          amount: 0,
+          valueText: v.freeDelivery ? 'Gratuite' : 'Selon l’adresse',
+        }
       : { kind: 'info', label: 'Récupération en agence', amount: 0, valueText: 'Incluse' },
   );
   return {
@@ -108,7 +136,12 @@ function experienceQuote(sel: ExperienceSelection): ExperienceQuote {
   if (!e) throw new ApiError('Expérience introuvable.', 'not_found');
   const pack = e.packs.find((p) => p.id === sel.packId) ?? e.packs[0];
   const people = sel.adults + sel.children;
-  const unit = e.pricing === 'tiered' && e.tiers ? (e.tiers[Math.min(sel.adults, 4) - 1] ?? 0) : pack?.groupPrice && people >= 3 ? pack.groupPrice : (pack?.price ?? 0);
+  const unit =
+    e.pricing === 'tiered' && e.tiers
+      ? (e.tiers[Math.min(sel.adults, 4) - 1] ?? 0)
+      : pack?.groupPrice && people >= 3
+        ? pack.groupPrice
+        : (pack?.price ?? 0);
   const kidsOn = e.childPrice !== null && e.pricing !== 'per_group';
   const childUnit = kidsOn ? (e.pricing === 'per_person' ? Math.min(e.childPrice ?? 0, unit) : (e.childPrice ?? 0)) : 0;
   const base = e.pricing === 'per_group' ? unit : sel.adults * unit;
@@ -119,7 +152,14 @@ function experienceQuote(sel: ExperienceSelection): ExperienceQuote {
       ? { kind: 'base', label: `Transfert · ${people} ${people > 1 ? 'passagers' : 'passager'}`, amount: base }
       : { kind: 'base', label: 'Adultes', amount: base, unitPrice: unit, quantityLabel: String(sel.adults) },
   ];
-  if (kidsOn && sel.children > 0) lines.push({ kind: 'base', label: `${sel.children} ${sel.children > 1 ? 'enfants' : 'enfant'}`, amount: kids, unitPrice: childUnit, quantityLabel: `${sel.children} ${sel.children > 1 ? 'enfants' : 'enfant'}` });
+  if (kidsOn && sel.children > 0)
+    lines.push({
+      kind: 'base',
+      label: `${sel.children} ${sel.children > 1 ? 'enfants' : 'enfant'}`,
+      amount: kids,
+      unitPrice: childUnit,
+      quantityLabel: `${sel.children} ${sel.children > 1 ? 'enfants' : 'enfant'}`,
+    });
   if (addons > 0) lines.push({ kind: 'fee', label: 'Options', amount: addons });
   return { lines, total: base + kids + addons, participants: people, paymentMode: PAYMENT_MODE };
 }
@@ -144,18 +184,65 @@ function refundTiers(start: string, pickupTime: string): RefundTier[] {
 
 const baseTrips = (): Trip[] => [
   {
-    id: 't-tucson', ref: 'CDN-47391', kind: 'vehicle', status: 'confirmed', title: 'Hyundai Tucson', image: VEHICLES.find((v) => v.id === 'tucson')?.image ?? '', imageLook: 'cutout',
-    city: 'Casablanca', start: rel(40), end: rel(44), pickupTime: '09:00', returnTime: '09:00', place: 'Casablanca – Aéroport Mohammed V', total: 2300, payOnline: 2300, agency: 'Agence partenaire vérifiée · Casablanca', pin: '4817', canRate: false,
+    id: 't-tucson',
+    ref: 'CDN-47391',
+    kind: 'vehicle',
+    status: 'confirmed',
+    title: 'Hyundai Tucson',
+    image: VEHICLES.find((v) => v.id === 'tucson')?.image ?? '',
+    imageLook: 'cutout',
+    city: 'Casablanca',
+    start: rel(40),
+    end: rel(44),
+    pickupTime: '09:00',
+    returnTime: '09:00',
+    place: 'Casablanca – Aéroport Mohammed V',
+    total: 2300,
+    payOnline: 2300,
+    agency: 'Agence partenaire vérifiée · Casablanca',
+    pin: '4817',
+    canRate: false,
   },
   {
-    id: 't-duster', ref: 'CDN-45120', kind: 'vehicle', status: 'completed', title: 'Dacia Duster', image: VEHICLES.find((v) => v.id === 'duster')?.image ?? '', imageLook: 'cutout',
-    city: 'Dakhla', start: rel(-19), end: rel(-14), pickupTime: '10:00', returnTime: '10:00', place: 'Dakhla', total: 2590, payOnline: 2590, agency: 'Agence partenaire vérifiée · Dakhla', canRate: true,
+    id: 't-duster',
+    ref: 'CDN-45120',
+    kind: 'vehicle',
+    status: 'completed',
+    title: 'Dacia Duster',
+    image: VEHICLES.find((v) => v.id === 'duster')?.image ?? '',
+    imageLook: 'cutout',
+    city: 'Dakhla',
+    start: rel(-19),
+    end: rel(-14),
+    pickupTime: '10:00',
+    returnTime: '10:00',
+    place: 'Dakhla',
+    total: 2590,
+    payOnline: 2590,
+    agency: 'Agence partenaire vérifiée · Dakhla',
+    canRate: true,
   },
 ];
 
 const bookingToTrip = (b: Booking): Trip => ({
-  id: b.id, ref: b.ref, kind: b.kind, status: b.status, title: b.title, image: b.image, imageLook: b.kind === 'vehicle' ? 'cutout' : 'photo',
-  city: b.city, start: b.start, end: b.end, pickupTime: b.pickupTime, returnTime: b.returnTime, place: b.place, total: b.total, payOnline: b.payOnline, agency: b.agency, pin: b.pin, canRate: false,
+  id: b.id,
+  ref: b.ref,
+  kind: b.kind,
+  status: b.status,
+  title: b.title,
+  image: b.image,
+  imageLook: b.kind === 'vehicle' ? 'cutout' : 'photo',
+  city: b.city,
+  start: b.start,
+  end: b.end,
+  pickupTime: b.pickupTime,
+  returnTime: b.returnTime,
+  place: b.place,
+  total: b.total,
+  payOnline: b.payOnline,
+  agency: b.agency,
+  pin: b.pin,
+  canRate: false,
 });
 
 /** A confirmation arrives a few seconds after a vehicle request, like a real agency accepting it. */
@@ -164,7 +251,13 @@ const AUTO_CONFIRM_MS = 6500;
 export function createMockApi(): Api {
   return {
     config: {
-      get: () => wait({ paymentMode: PAYMENT_MODE, activitiesEnabled: import.meta.env.REACT_APP_ACTIVITIES_ENABLED !== 'false', longStay: LONG_STAY, rates: { MAD: 1, EUR: 0.092, USD: 0.1 } }),
+      get: () =>
+        wait({
+          paymentMode: PAYMENT_MODE,
+          activitiesEnabled: import.meta.env.REACT_APP_ACTIVITIES_ENABLED !== 'false',
+          longStay: LONG_STAY,
+          rates: { MAD: 1, EUR: 0.092, USD: 0.1 },
+        }),
     },
     cities: {
       vehicles: () => wait(VEHICLE_CITIES),
@@ -185,19 +278,32 @@ export function createMockApi(): Api {
         return wait(list.map((v) => ({ ...summary(v), city: search.city })));
       },
       categories: (kind) => {
-        const cats = kind === 'car' ? ['Économique', 'SUV / 4×4', 'Van / MPV', 'Sport', 'Luxe', 'SUV Luxe'] : ['Scooter', 'Trail'];
+        const cats =
+          kind === 'car' ? ['Économique', 'SUV / 4×4', 'Van / MPV', 'Sport', 'Luxe', 'SUV Luxe'] : ['Scooter', 'Trail'];
         return wait(
           cats.map((category) => {
             const inCat = VEHICLES.filter((v) => v.kind === kind && v.category === category);
             const img = VEHICLES.find((v) => v.id === CATEGORY_IMAGE[category]);
-            return { category, count: inCat.length, fromPrice: Math.min(...inCat.map((v) => v.pricePerDay)), image: img?.image ?? '' };
+            return {
+              category,
+              count: inCat.length,
+              fromPrice: Math.min(...inCat.map((v) => v.pricePerDay)),
+              image: img?.image ?? '',
+            };
           }),
         );
       },
-      featured: () => wait(VEHICLES.filter((v) => v.kind === 'car').slice(0, 8).map(summary)),
+      featured: () =>
+        wait(
+          VEHICLES.filter((v) => v.kind === 'car')
+            .slice(0, 8)
+            .map(summary),
+        ),
       get: (id) => {
         const v = VEHICLES.find((x) => x.id === id);
-        return v ? wait({ ...v, unavailable: offDates(v.id) }) : fail(new ApiError('Ce véhicule n’est plus disponible.', 'not_found'));
+        return v
+          ? wait({ ...v, unavailable: offDates(v.id) })
+          : fail(new ApiError('Ce véhicule n’est plus disponible.', 'not_found'));
       },
       similar: (id) => {
         const v = VEHICLES.find((x) => x.id === id);
@@ -210,7 +316,9 @@ export function createMockApi(): Api {
       },
       quote: (vehicleId, s) => {
         const v = VEHICLES.find((x) => x.id === vehicleId);
-        return v ? wait(vehicleQuote(v, s.start, s.end, s.pickupTime, s.returnTime, s.delivery)) : fail(new ApiError('Ce véhicule n’est plus disponible.', 'not_found'));
+        return v
+          ? wait(vehicleQuote(v, s.start, s.end, s.pickupTime, s.returnTime, s.delivery))
+          : fail(new ApiError('Ce véhicule n’est plus disponible.', 'not_found'));
       },
       availability: (vehicleId, start, end) => {
         const conflict = offDates(vehicleId).find((d) => d >= start && d <= end);
@@ -218,14 +326,48 @@ export function createMockApi(): Api {
       },
       refundPolicy: (start, pickupTime) => wait(refundTiers(start, pickupTime)),
     },
+    agencies: {
+      get: (slug) =>
+        slug === AGENCY.slug
+          ? wait({
+              ...AGENCY,
+              vehicles: VEHICLES.filter((v) => v.kind === 'car')
+                .slice(0, 6)
+                .map(summary),
+            })
+          : fail(new ApiError('Cette agence est introuvable.', 'not_found')),
+    },
+    blog: {
+      list: () => wait(BLOG_POSTS.map(({ paragraphs: _p, ...p }) => p)),
+      get: (id) => {
+        const post = BLOG_POSTS.find((p) => p.id === id);
+        return post ? wait(post) : fail(new ApiError('Cet article est introuvable.', 'not_found'));
+      },
+    },
     experiences: {
       list: (f) => {
         const mins = (m: number) =>
-          !f.duration ? true : f.duration === 'court' ? m <= 60 : f.duration === 'moyen' ? m > 60 && m <= 180 : f.duration === 'long' ? m > 180 && m <= 360 : m > 360;
-        const list = EXPERIENCES.filter((e) => (f.category === 'Toutes' || e.category === f.category) && mins(e.durationMinutes));
+          !f.duration
+            ? true
+            : f.duration === 'court'
+              ? m <= 60
+              : f.duration === 'moyen'
+                ? m > 60 && m <= 180
+                : f.duration === 'long'
+                  ? m > 180 && m <= 360
+                  : m > 360;
+        const list = EXPERIENCES.filter(
+          (e) => (f.category === 'Toutes' || e.category === f.category) && mins(e.durationMinutes),
+        );
         return wait(list.map(({ gallery: _g, ...e }) => e));
       },
-      categories: () => wait(EXPERIENCE_CATEGORIES.map((label) => ({ label, count: EXPERIENCES.filter((e) => e.category === label).length }))),
+      categories: () =>
+        wait(
+          EXPERIENCE_CATEGORIES.map((label) => ({
+            label,
+            count: EXPERIENCES.filter((e) => e.category === label).length,
+          })),
+        ),
       get: (id) => {
         const e = EXPERIENCES.find((x) => x.id === id);
         return e ? wait(e) : fail(new ApiError('Cette expérience n’est plus disponible.', 'not_found'));
@@ -254,7 +396,14 @@ export function createMockApi(): Api {
         requireUser();
         const v = VEHICLES.find((x) => x.id === input.vehicleId);
         if (!v) return fail(new ApiError('Ce véhicule n’est plus disponible.', 'not_found'));
-        const q = vehicleQuote(v, input.search.start, input.search.end, input.search.pickupTime, input.search.returnTime, input.delivery.enabled);
+        const q = vehicleQuote(
+          v,
+          input.search.start,
+          input.search.end,
+          input.search.pickupTime,
+          input.search.returnTime,
+          input.delivery.enabled,
+        );
         const n = bookings.length + 1;
         const booking: Booking = {
           id: `b-${Date.now()}`,
@@ -304,7 +453,7 @@ export function createMockApi(): Api {
           total: q.total,
           payOnline: q.total,
           deposit: 0,
-          pin: String(2000 + (bookings.length * 263) % 7999),
+          pin: String(2000 + ((bookings.length * 263) % 7999)),
           agency: 'Prestataire vérifié',
         };
         bookings.unshift(booking);
@@ -323,7 +472,19 @@ export function createMockApi(): Api {
       },
       carts: () => {
         if (!user) return fail(new ApiError('Connectez-vous pour voir vos voyages.', 'unauthorized'));
-        const c: Cart[] = cartRemoved ? [] : [{ id: 'c-208', title: 'Peugeot 208', image: VEHICLES.find((v) => v.id === '208')?.image ?? '', start: rel(58), end: rel(60), total: 690, vehicleId: '208' }];
+        const c: Cart[] = cartRemoved
+          ? []
+          : [
+              {
+                id: 'c-208',
+                title: 'Peugeot 208',
+                image: VEHICLES.find((v) => v.id === '208')?.image ?? '',
+                start: rel(58),
+                end: rel(60),
+                total: 690,
+                vehicleId: '208',
+              },
+            ];
         return wait(c);
       },
       cancel: (id) => {
@@ -359,12 +520,14 @@ export function createMockApi(): Api {
     auth: {
       session: () => wait(user),
       login: (email, password) => {
-        if (!email.includes('@') || password.length < 8) return fail(new ApiError('E-mail ou mot de passe incorrect.', 'unauthorized'));
+        if (!email.includes('@') || password.length < 8)
+          return fail(new ApiError('E-mail ou mot de passe incorrect.', 'unauthorized'));
         user = DEMO_USER;
         return wait(user);
       },
       register: (input) => {
-        if (input.email.toLowerCase() === 'exists@cardnd.test') return fail(new ApiError('Un compte existe déjà avec cet e-mail.', 'invalid'));
+        if (input.email.toLowerCase() === 'exists@cardnd.test')
+          return fail(new ApiError('Un compte existe déjà avec cet e-mail.', 'invalid'));
         user = { ...DEMO_USER, name: input.name, email: input.email, memberSince: toISODate(today()) };
         return wait(user);
       },
@@ -377,7 +540,8 @@ export function createMockApi(): Api {
         return wait(undefined);
       },
       forgotPassword: () => wait(undefined),
-      resetPassword: (code) => (code.trim().length < 4 ? fail(new ApiError('Code invalide ou expiré.', 'invalid')) : wait(undefined)),
+      resetPassword: (code) =>
+        code.trim().length < 4 ? fail(new ApiError('Code invalide ou expiré.', 'invalid')) : wait(undefined),
     },
     profile: {
       stats: () => wait({ trips: baseTrips().length + bookings.length, favourites: favourites.size }),
@@ -397,8 +561,18 @@ export function createMockApi(): Api {
             unread: !read.has('agency'),
             time: 'À l’instant',
             messages: [
-              { id: 'a1', from: 'them', text: `Bonjour ${u.name.split(' ')[0]}, nous avons confirmé votre réservation : ${confirmed.title}.`, time: 'À l’instant' },
-              { id: 'a2', from: 'them', text: 'Présentez votre bon QR et le code PIN au comptoir, avec votre permis et la carte utilisée pour le paiement.', time: 'À l’instant' },
+              {
+                id: 'a1',
+                from: 'them',
+                text: `Bonjour ${u.name.split(' ')[0]}, nous avons confirmé votre réservation : ${confirmed.title}.`,
+                time: 'À l’instant',
+              },
+              {
+                id: 'a2',
+                from: 'them',
+                text: 'Présentez votre bon QR et le code PIN au comptoir, avec votre permis et la carte utilisée pour le paiement.',
+                time: 'À l’instant',
+              },
             ],
           });
         }
@@ -410,7 +584,12 @@ export function createMockApi(): Api {
         const msg: Message = { id: `m-${Date.now()}`, from: 'me', text, time: now };
         (sent[threadId] ??= []).push(msg);
         setTimeout(() => {
-          (sent[threadId] ??= []).push({ id: `r-${Date.now()}`, from: 'them', text: 'Merci, un conseiller vous répond dans quelques minutes.', time: format(new Date(), 'HH:mm') });
+          (sent[threadId] ??= []).push({
+            id: `r-${Date.now()}`,
+            from: 'them',
+            text: 'Merci, un conseiller vous répond dans quelques minutes.',
+            time: format(new Date(), 'HH:mm'),
+          });
         }, 1600);
         return wait(msg);
       },

@@ -3,7 +3,17 @@ import { REASONS, STEPS } from '../content';
 import styles from './PartnerSections.module.css';
 
 /** Section title (`.sec-hd`): eyebrow, then «Lead *accent*». */
-export function SectionHead({ eyebrow, lead, accent, id }: { eyebrow: string; lead: string; accent: string; id?: string }) {
+export function SectionHead({
+  eyebrow,
+  lead,
+  accent,
+  id,
+}: {
+  eyebrow: string;
+  lead: string;
+  accent: string;
+  id?: string;
+}) {
   return (
     <div className="l-section-head">
       <div>

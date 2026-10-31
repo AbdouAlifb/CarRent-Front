@@ -31,7 +31,12 @@ export function CartCard({ cart }: { cart: Cart }) {
           <Button size="sm" onClick={resume}>
             Reprendre
           </Button>
-          <Button variant="ghost" size="sm" loading={remove.isPending} onClick={() => remove.mutate(cart.id, { onSuccess: () => toast.show('Réservation retirée.') })}>
+          <Button
+            variant="ghost"
+            size="sm"
+            loading={remove.isPending}
+            onClick={() => remove.mutate(cart.id, { onSuccess: () => toast.show('Réservation retirée.') })}
+          >
             Retirer
           </Button>
         </>

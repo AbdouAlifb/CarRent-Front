@@ -11,7 +11,6 @@ interface ExperienceSearchState {
   markSearched: () => void;
 }
 
-
 const Ctx = createContext<ExperienceSearchState | null>(null);
 
 export function ExperienceSearchProvider({ children }: { children: ReactNode }) {
@@ -23,7 +22,10 @@ export function ExperienceSearchProvider({ children }: { children: ReactNode }) 
     setSearched(false);
   }, []);
   const markSearched = useCallback(() => setSearched(true), []);
-  const value = useMemo(() => ({ filters, update, clear, searched, markSearched }), [filters, update, clear, searched, markSearched]);
+  const value = useMemo(
+    () => ({ filters, update, clear, searched, markSearched }),
+    [filters, update, clear, searched, markSearched],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

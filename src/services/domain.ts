@@ -103,6 +103,31 @@ export interface AgencySummary {
   rating?: { average: number; count: number };
 }
 
+/** Public agency page (`/pages/agency/:agencyName`). */
+export interface Agency extends AgencySummary {
+  slug: string;
+  description: string;
+  address: string;
+  memberSince: string;
+  vehicles: VehicleSummary[];
+}
+
+export interface BlogPostSummary {
+  id: string;
+  title: string;
+  excerpt: string;
+  image: string;
+  imageAlt: string;
+  date: string;
+  category: string;
+  readingMinutes: number;
+}
+
+export interface BlogPost extends BlogPostSummary {
+  /** Body as paragraphs of plain text (the http mapper sanitises the CMS HTML into this). */
+  paragraphs: string[];
+}
+
 export interface IncludedItem {
   icon: 'shieldCheck' | 'road' | 'sparkle' | 'headset' | 'truck' | 'clock';
   title: string;

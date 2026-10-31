@@ -23,7 +23,17 @@ export interface ButtonProps extends Common, Omit<ButtonHTMLAttributes<HTMLButto
 }
 
 /** Pill button (`.btn`). `loading` keeps the label and adds a spinner + aria-busy. */
-export function Button({ variant, size, block, className, loading, disabled, children, type = 'button', ...rest }: ButtonProps) {
+export function Button({
+  variant,
+  size,
+  block,
+  className,
+  loading,
+  disabled,
+  children,
+  type = 'button',
+  ...rest
+}: ButtonProps) {
   return (
     <button
       type={type}

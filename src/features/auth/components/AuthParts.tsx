@@ -62,7 +62,11 @@ export function AuthFoot({ text, to, cta }: { text: string; to: string; cta: str
 export function GoogleButton({ onClick, loading }: { onClick: () => void; loading?: boolean }) {
   return (
     <button type="button" className={styles.gbtn} onClick={onClick} disabled={loading} aria-busy={loading || undefined}>
-      {loading ? <Icon name="spinner" size={18} strokeWidth={2.4} className={styles.spin} /> : <span className={styles.g}>G</span>}
+      {loading ? (
+        <Icon name="spinner" size={18} strokeWidth={2.4} className={styles.spin} />
+      ) : (
+        <span className={styles.g}>G</span>
+      )}
       Continuer avec Google
     </button>
   );
@@ -73,7 +77,10 @@ export function OrDivider() {
 }
 
 /** Password input with the show/hide toggle (`.pw`). */
-export const PasswordField = forwardRef<HTMLInputElement, Omit<ComponentProps<typeof TextField>, 'type' | 'suffix' | 'ref'>>(function PasswordField(props, ref) {
+export const PasswordField = forwardRef<
+  HTMLInputElement,
+  Omit<ComponentProps<typeof TextField>, 'type' | 'suffix' | 'ref'>
+>(function PasswordField(props, ref) {
   const [shown, setShown] = useState(false);
   return (
     <TextField
@@ -81,7 +88,13 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<ComponentProps<ty
       {...props}
       type={shown ? 'text' : 'password'}
       suffix={
-        <button type="button" className={styles.eye} aria-label={shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={shown} onClick={() => setShown((s) => !s)}>
+        <button
+          type="button"
+          className={styles.eye}
+          aria-label={shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+          aria-pressed={shown}
+          onClick={() => setShown((s) => !s)}
+        >
           <Icon name="eye" size={19} strokeWidth={1.9} />
         </button>
       }

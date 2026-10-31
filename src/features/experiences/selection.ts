@@ -41,7 +41,12 @@ export function readSelection(params: URLSearchParams): SelectionDraft {
 }
 
 export function selectionParams(sel: Omit<ExperienceSelection, 'experienceId'>): URLSearchParams {
-  const p = new URLSearchParams({ [KEYS.date]: sel.date, [KEYS.pack]: sel.packId, [KEYS.adults]: String(sel.adults), [KEYS.children]: String(sel.children) });
+  const p = new URLSearchParams({
+    [KEYS.date]: sel.date,
+    [KEYS.pack]: sel.packId,
+    [KEYS.adults]: String(sel.adults),
+    [KEYS.children]: String(sel.children),
+  });
   if (sel.addonIds.length) p.set(KEYS.addons, sel.addonIds.join(','));
   return p;
 }
@@ -80,7 +85,8 @@ export function resolveDate(days: ExperienceDay[], chosen: string | null): strin
 }
 
 export const detailUrl = (sel: ExperienceSelection) => `${paths.experience(sel.experienceId)}?${selectionParams(sel)}`;
-export const checkoutUrl = (sel: ExperienceSelection) => `${paths.experienceCheckout(sel.experienceId)}?${selectionParams(sel)}`;
+export const checkoutUrl = (sel: ExperienceSelection) =>
+  `${paths.experienceCheckout(sel.experienceId)}?${selectionParams(sel)}`;
 
 /** «2 personnes», «1 personne». */
 export const peopleLabel = (n: number) => `${n} ${n > 1 ? 'personnes' : 'personne'}`;

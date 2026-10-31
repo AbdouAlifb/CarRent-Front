@@ -26,7 +26,12 @@ export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
   const total = money(ppd * days);
   return (
     <article className={clsx(styles.vc, 'm-lift', inRail && styles.rail, className)}>
-      <button type="button" className={styles.hit} aria-label={`Voir ${v.name}, ${total} pour ${formatDays(days)}`} onClick={() => navigate(vehicleUrl(v.id, search))} />
+      <button
+        type="button"
+        className={styles.hit}
+        aria-label={`Voir ${v.name}, ${total} pour ${formatDays(days)}`}
+        onClick={() => navigate(vehicleUrl(v.id, search))}
+      />
       {v.tag && (
         <Pill tone={v.tag.tone} className={styles.tag}>
           {v.tag.label}

@@ -25,7 +25,14 @@ export function PreferencesPopover() {
       <PopoverGroup>Langue</PopoverGroup>
       <div className={styles.opts} role="radiogroup" aria-label="Langue">
         {LANGS.map(([code, label, sub]) => (
-          <button key={code} type="button" role="radio" aria-checked={language === code} className={clsx(language === code && styles.on)} onClick={() => setLanguage(code)}>
+          <button
+            key={code}
+            type="button"
+            role="radio"
+            aria-checked={language === code}
+            className={clsx(language === code && styles.on)}
+            onClick={() => setLanguage(code)}
+          >
             {label}
             <small>{sub}</small>
           </button>
@@ -34,13 +41,22 @@ export function PreferencesPopover() {
       <PopoverGroup>Devise</PopoverGroup>
       <div className={styles.opts} role="radiogroup" aria-label="Devise">
         {CURRENCIES.map(([code, sub]) => (
-          <button key={code} type="button" role="radio" aria-checked={currency === code} className={clsx(currency === code && styles.on)} onClick={() => setCurrency(code)}>
+          <button
+            key={code}
+            type="button"
+            role="radio"
+            aria-checked={currency === code}
+            className={clsx(currency === code && styles.on)}
+            onClick={() => setCurrency(code)}
+          >
             {code}
             <small>{sub}</small>
           </button>
         ))}
       </div>
-      <p className={clsx('t-small t-muted', styles.note)}>Les prix sont établis en MAD. En EUR ou USD, le montant est indicatif et le taux est fixé au moment du paiement.</p>
+      <p className={clsx('t-small t-muted', styles.note)}>
+        Les prix sont établis en MAD. En EUR ou USD, le montant est indicatif et le taux est fixé au moment du paiement.
+      </p>
     </Popover>
   );
 }

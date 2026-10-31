@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { Alert, ButtonLink, Icon } from '@/design-system';
 import { paths } from '@/app/paths';
 import { FaqAccordion } from '../components/FaqAccordion';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { scrollToSection } from '../components/scrollToSection';
 import { FAQ_GROUPS } from '../data/faq';
 import styles from './FaqPage.module.css';

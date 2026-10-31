@@ -15,7 +15,12 @@ export function PartnerFaq() {
         return (
           <div key={item.q} className={clsx(styles.item, on && styles.on)}>
             <h3>
-              <button type="button" aria-expanded={on} aria-controls={`${base}-${i}`} onClick={() => setOpen(on ? -1 : i)}>
+              <button
+                type="button"
+                aria-expanded={on}
+                aria-controls={`${base}-${i}`}
+                onClick={() => setOpen(on ? -1 : i)}
+              >
                 {item.q}
                 <Icon name="chevronRight" size={18} strokeWidth={2.2} />
               </button>

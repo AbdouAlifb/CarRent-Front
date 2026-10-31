@@ -11,7 +11,11 @@ const memberSince = (iso: string) => format(parseISO(iso), 'MMMM yyyy', { locale
 function Stat({ value, label }: { value: number | undefined; label: string }) {
   return (
     <div>
-      {value === undefined ? <Skeleton width={30} height={31} radius={8} /> : <b className={styles.statValue}>{value}</b>}
+      {value === undefined ? (
+        <Skeleton width={30} height={31} radius={8} />
+      ) : (
+        <b className={styles.statValue}>{value}</b>
+      )}
       <span className="t-small t-muted">{label}</span>
     </div>
   );
@@ -44,7 +48,9 @@ export function GuestProfileCard() {
         <Icon name="user" size={30} strokeWidth={1.8} />
       </span>
       <h2 className={styles.name}>Bienvenue sur Cardnd</h2>
-      <span className={`t-small t-muted ${styles.guestText}`}>Connectez-vous pour gérer vos réservations, vos favoris et vos messages.</span>
+      <span className={`t-small t-muted ${styles.guestText}`}>
+        Connectez-vous pour gérer vos réservations, vos favoris et vos messages.
+      </span>
       <ButtonLink block className={styles.firstAction} to={withRedirect(paths.login, pathname)}>
         Se connecter
       </ButtonLink>

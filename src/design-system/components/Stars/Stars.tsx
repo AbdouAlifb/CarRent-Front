@@ -14,7 +14,11 @@ export interface StarsProps {
 export function Stars({ value, onChange, label = 'Note', className }: StarsProps) {
   if (!onChange) {
     return (
-      <span className={clsx(styles.stars, styles.display, className)} role="img" aria-label={`${label} : ${value} sur 5`}>
+      <span
+        className={clsx(styles.stars, styles.display, className)}
+        role="img"
+        aria-label={`${label} : ${value} sur 5`}
+      >
         {[1, 2, 3, 4, 5].map((n) => (
           <span key={n} className={clsx(styles.star, n <= Math.round(value) && styles.on)}>
             <Icon name="star" size={16} strokeWidth={1.6} />
@@ -26,7 +30,15 @@ export function Stars({ value, onChange, label = 'Note', className }: StarsProps
   return (
     <div className={clsx(styles.stars, className)} role="radiogroup" aria-label={label}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} sur 5`} className={clsx(styles.btn, n <= value && styles.on)} onClick={() => onChange(n)}>
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={value === n}
+          aria-label={`${n} sur 5`}
+          className={clsx(styles.btn, n <= value && styles.on)}
+          onClick={() => onChange(n)}
+        >
           <Icon name="star" size={28} strokeWidth={1.5} />
         </button>
       ))}

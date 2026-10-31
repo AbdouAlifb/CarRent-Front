@@ -39,7 +39,12 @@ function OpenSheet() {
   const toast = useToast();
   const { data: cities } = useVehicleCities(draft.kind);
   const complete = { ...draft, end: end ?? toISODate(addDays(parseISO(draft.start), 1)) };
-  const { data: models } = useVehicleSearchResults(complete, { category: 'Toutes', transmission: 'all', freeDelivery: false, sort: 'price-asc' });
+  const { data: models } = useVehicleSearchResults(complete, {
+    category: 'Toutes',
+    transmission: 'all',
+    freeDelivery: false,
+    sort: 'price-asc',
+  });
 
   const patch = (p: Partial<VehicleSearch>) => setDraft((d) => ({ ...d, ...p }));
   const minDay = toISODate(today());
@@ -109,14 +114,25 @@ function OpenSheet() {
       }
     >
       <div className={styles.a}>
-        <Segmented label="Type de véhicule" options={KINDS} value={draft.kind} onChange={(kind: VehicleKind) => patch({ kind })} />
+        <Segmented
+          label="Type de véhicule"
+          options={KINDS}
+          value={draft.kind}
+          onChange={(kind: VehicleKind) => patch({ kind })}
+        />
         <div>
           <span className="t-label">Lieu de prise en charge</span>
           <div className={styles.cities}>
             {(cities ?? []).map((c) => {
               const on = c.name === draft.city;
               return (
-                <button key={c.id} type="button" aria-pressed={on} className={clsx(styles.city, on && styles.cityOn)} onClick={() => patch({ city: c.name })}>
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={on}
+                  className={clsx(styles.city, on && styles.cityOn)}
+                  onClick={() => patch({ city: c.name })}
+                >
                   <span className={styles.pin}>
                     <Icon name="pin" size={17} />
                   </span>
@@ -153,7 +169,11 @@ function OpenSheet() {
           </div>
           <p className={clsx(styles.grace, late ? styles.graceWarn : styles.graceOk)}>
             <Icon name="clock" size={16} strokeWidth={2} />
-            <span>{late ? `Retour à partir de ${graceAt} : une journée supplémentaire est comptée.` : `Retour avant ${graceAt} : aucune journée supplémentaire.`}</span>
+            <span>
+              {late
+                ? `Retour à partir de ${graceAt} : une journée supplémentaire est comptée.`
+                : `Retour avant ${graceAt} : aucune journée supplémentaire.`}
+            </span>
           </p>
         </div>
         <div className={styles.delivery}>
@@ -161,14 +181,26 @@ function OpenSheet() {
             <b>Livraison à mon adresse</b>
             <span className="t-small t-muted">L'agence vous apporte le véhicule</span>
           </div>
-          <Toggle label="Livraison à mon adresse" checked={draft.delivery} onChange={(delivery) => patch({ delivery })} />
+          <Toggle
+            label="Livraison à mon adresse"
+            checked={draft.delivery}
+            onChange={(delivery) => patch({ delivery })}
+          />
         </div>
       </div>
     </Sheet>
   );
 }
 
-function TimeBox({ label, value, onChange }: { label: 'Départ' | 'Retour'; value: string; onChange: (v: string) => void }) {
+function TimeBox({
+  label,
+  value,
+  onChange,
+}: {
+  label: 'Départ' | 'Retour';
+  value: string;
+  onChange: (v: string) => void;
+}) {
   const noun = label === 'Départ' ? 'Départ' : 'Retour';
   return (
     <div className={styles.hrBox}>
@@ -177,7 +209,12 @@ function TimeBox({ label, value, onChange }: { label: 'Départ' | 'Retour'; valu
         <b>{value}</b>
       </div>
       <div className={styles.st}>
-        <StepButton size={34} direction="down" label={`${noun} plus tôt`} onClick={() => onChange(stepTime(value, -1))} />
+        <StepButton
+          size={34}
+          direction="down"
+          label={`${noun} plus tôt`}
+          onClick={() => onChange(stepTime(value, -1))}
+        />
         <StepButton size={34} direction="up" label={`${noun} plus tard`} onClick={() => onChange(stepTime(value, 1))} />
       </div>
     </div>

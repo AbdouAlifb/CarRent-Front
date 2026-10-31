@@ -16,7 +16,13 @@ export interface CheckboxProps {
 export function Checkbox({ checked, onChange, children, className, id }: CheckboxProps) {
   return (
     <label className={clsx(styles.row, className)} htmlFor={id}>
-      <input id={id} type="checkbox" className={styles.native} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input
+        id={id}
+        type="checkbox"
+        className={styles.native}
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       <span className={clsx(styles.box, checked && styles.on)} aria-hidden="true">
         <Icon name="check" size={14} strokeWidth={3} />
       </span>

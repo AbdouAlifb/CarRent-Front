@@ -31,7 +31,10 @@ export function ExperiencesHero() {
               <br />
               <span className="t-serif">vécu de près.</span>
             </h1>
-            <p className={clsx(styles.lead, 'm-rise m-d2')}>Désert, montagnes, médinas : des excursions guidées et des transferts réservés en ligne, au prix affiché.</p>
+            <p className={clsx(styles.lead, 'm-rise m-d2')}>
+              Désert, montagnes, médinas : des excursions guidées et des transferts réservés en ligne, au prix affiché.
+              Chaque sortie est encadrée par un prestataire vérifié.
+            </p>
             <div className={clsx(styles.ticks, 'm-rise m-d3')}>
               <span>
                 <Icon name="lock" size={18} strokeWidth={1.8} />

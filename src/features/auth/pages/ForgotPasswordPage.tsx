@@ -45,7 +45,15 @@ export default function ForgotPasswordPage() {
             Entrez votre e-mail : nous vous envoyons un lien pour le réinitialiser.
           </AuthHeading>
           {forgot.error && <AuthError message={forgot.error.message} />}
-          <TextField label="E-mail *" type="email" placeholder="Entrez votre e-mail" autoComplete="email" inputMode="email" error={errors.email?.message} {...register('email')} />
+          <TextField
+            label="E-mail *"
+            type="email"
+            placeholder="Entrez votre e-mail"
+            autoComplete="email"
+            inputMode="email"
+            error={errors.email?.message}
+            {...register('email')}
+          />
           <Button type="submit" block loading={forgot.isPending}>
             Envoyer le lien
           </Button>

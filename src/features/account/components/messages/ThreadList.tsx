@@ -24,7 +24,12 @@ export function ThreadList({ threads, selectedId, onOpen }: ThreadListProps) {
           const on = t.id === selectedId;
           return (
             <li key={t.id}>
-              <button type="button" className={clsx(styles.item, on && styles.on)} aria-current={on || undefined} onClick={() => onOpen(t.id)}>
+              <button
+                type="button"
+                className={clsx(styles.item, on && styles.on)}
+                aria-current={on || undefined}
+                onClick={() => onOpen(t.id)}
+              >
                 <ThreadAvatar thread={t} className={styles.avatar} />
                 <span className={styles.text}>
                   <b className={styles.name}>{t.name}</b>

@@ -65,7 +65,13 @@ export function ThreadView({ thread }: { thread: Thread }) {
           <span className="t-small t-muted">{thread.subtitle}</span>
         </div>
       </div>
-      <div ref={listRef} className={styles.bubbles} role="log" aria-live="polite" aria-label={`Conversation avec ${thread.name}`}>
+      <div
+        ref={listRef}
+        className={styles.bubbles}
+        role="log"
+        aria-live="polite"
+        aria-label={`Conversation avec ${thread.name}`}
+      >
         <span className={styles.day}>Aujourd’hui</span>
         {thread.messages.map((m) => (
           <Bubble key={m.id} thread={thread} mine={m.from === 'me'} text={m.text} time={m.time} />
@@ -90,7 +96,13 @@ export function ThreadView({ thread }: { thread: Thread }) {
         ))}
       </div>
       <form className={styles.composer} onSubmit={submit}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Écrire un message…" aria-label="Votre message" autoComplete="off" />
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Écrire un message…"
+          aria-label="Votre message"
+          autoComplete="off"
+        />
         <button type="submit" className={styles.send} aria-label="Envoyer">
           <Icon name="arrowUp" size={20} strokeWidth={2.4} />
         </button>

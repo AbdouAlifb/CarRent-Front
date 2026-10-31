@@ -29,13 +29,24 @@ export const paths = {
   terms: '/pages/terms-condition',
   privacy: '/pages/privacy-policy',
   contact: '/contact-us',
+  blog: '/blog',
+  blogPost: (id: string) => `/blog/blog-details/${encodeURIComponent(id)}`,
+  agency: (slug: string) => `/pages/agency/${encodeURIComponent(slug)}`,
 } as const;
 
 /** Adds `?redirect=` so sign-in returns the user where they were. */
 export const withRedirect = (path: string, redirect: string) => `${path}?redirect=${encodeURIComponent(redirect)}`;
 
 /* ── Vehicle search in the URL ── */
-const KEYS = { city: 'city', kind: 'type', start: 'startDate', end: 'returnDate', pickupTime: 'pickupTime', returnTime: 'returnTime', delivery: 'delivery' } as const;
+const KEYS = {
+  city: 'city',
+  kind: 'type',
+  start: 'startDate',
+  end: 'returnDate',
+  pickupTime: 'pickupTime',
+  returnTime: 'returnTime',
+  delivery: 'delivery',
+} as const;
 
 export function searchToParams(s: VehicleSearch, extra: Record<string, string> = {}): string {
   const p = new URLSearchParams({
@@ -73,5 +84,6 @@ export function paramsToSearch(params: URLSearchParams): Partial<VehicleSearch> 
   return out;
 }
 
-export const resultsUrl = (s: VehicleSearch, category?: string) => `${paths.results}?${searchToParams(s, category && category !== 'Toutes' ? { category } : {})}`;
+export const resultsUrl = (s: VehicleSearch, category?: string) =>
+  `${paths.results}?${searchToParams(s, category && category !== 'Toutes' ? { category } : {})}`;
 export const vehicleUrl = (id: string, s: VehicleSearch) => `${paths.vehicle(id)}?${searchToParams(s)}`;

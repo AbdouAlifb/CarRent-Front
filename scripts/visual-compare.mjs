@@ -32,16 +32,33 @@ mkdirSync(OUT, { recursive: true });
 // Extra states per feature: scripts/states/*.mjs export `STATES`.
 const extraDir = join(ROOT, 'scripts/states');
 const extra = existsSync(extraDir)
-  ? (await Promise.all(readdirSync(extraDir).filter((f) => f.endsWith('.mjs')).map((f) => import(pathToFileURL(join(extraDir, f)).href)))).flatMap((m) => m.STATES ?? [])
+  ? (
+      await Promise.all(
+        readdirSync(extraDir)
+          .filter((f) => f.endsWith('.mjs'))
+          .map((f) => import(pathToFileURL(join(extraDir, f)).href)),
+      )
+    ).flatMap((m) => m.STATES ?? [])
   : [];
 const ALL = [...STATES, ...extra];
 const only = process.argv.slice(2);
 const states = only.length ? ALL.filter((s) => only.includes(s.id)) : ALL;
 
 /* ── Static server for the mockup ── */
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.css': 'text/css' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.woff2': 'font/woff2',
+  '.css': 'text/css',
+};
 const mockServer = createServer((req, res) => {
-  const p = join(ROOT, 'design/mockup', decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\/$/, '/index.html'));
+  const p = join(
+    ROOT,
+    'design/mockup',
+    decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\/$/, '/index.html'),
+  );
   if (!existsSync(p) || statSync(p).isDirectory()) return res.writeHead(404).end();
   res.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'application/octet-stream' });
   res.end(readFileSync(p));
@@ -50,9 +67,18 @@ const mockServer = createServer((req, res) => {
 /* ── Build and preview the app ── */
 const env = { ...process.env, VITE_FIXED_TODAY: '2026-10-23', VITE_MOCK_LATENCY: '0' };
 if (!process.env.SKIP_BUILD) {
-  await new Promise((ok, ko) => spawn('npx', ['vite', 'build', '--outDir', DIST, '--emptyOutDir'], { cwd: ROOT, env, stdio: 'inherit' }).on('exit', (c) => (c ? ko(new Error('build failed')) : ok())));
+  await new Promise((ok, ko) =>
+    spawn('npx', ['vite', 'build', '--outDir', DIST, '--emptyOutDir'], { cwd: ROOT, env, stdio: 'inherit' }).on(
+      'exit',
+      (c) => (c ? ko(new Error('build failed')) : ok()),
+    ),
+  );
 }
-const preview = spawn('npx', ['vite', 'preview', '--outDir', DIST, '--port', String(APP_PORT), '--strictPort'], { cwd: ROOT, env, stdio: 'ignore' });
+const preview = spawn('npx', ['vite', 'preview', '--outDir', DIST, '--port', String(APP_PORT), '--strictPort'], {
+  cwd: ROOT,
+  env,
+  stdio: 'ignore',
+});
 await new Promise((r) => setTimeout(r, 2500));
 
 const VIEWPORTS = [
@@ -69,7 +95,13 @@ try {
       if (state.only && state.only !== vp.name) continue;
       const shots = [];
       for (const side of ['mockup', 'app']) {
-        const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, isMobile: vp.width < 500, hasTouch: vp.width < 500, reducedMotion: 'reduce' });
+        const ctx = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          deviceScaleFactor: 1,
+          isMobile: vp.width < 500,
+          hasTouch: vp.width < 500,
+          reducedMotion: 'reduce',
+        });
         const page = await ctx.newPage();
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e)));
@@ -119,9 +151,17 @@ try {
       const diff = new PNG({ width: cw, height: ch });
       const n = pixelmatch(crop(a).data, crop(b).data, diff.data, cw, ch, { threshold: 0.15 });
       writeFileSync(join(OUT, `${state.id}-${vp.name}.diff.png`), PNG.sync.write(diff));
-      const score = { id: state.id, viewport: vp.name, diffPct: +((n / (cw * ch)) * 100).toFixed(2), mockupHeight: a.height, appHeight: b.height };
+      const score = {
+        id: state.id,
+        viewport: vp.name,
+        diffPct: +((n / (cw * ch)) * 100).toFixed(2),
+        mockupHeight: a.height,
+        appHeight: b.height,
+      };
       summary.push(score);
-      console.log(`${state.id.padEnd(28)} ${vp.name.padEnd(8)} diff ${String(score.diffPct).padStart(6)} %   height ${a.height} → ${b.height}`);
+      console.log(
+        `${state.id.padEnd(28)} ${vp.name.padEnd(8)} diff ${String(score.diffPct).padStart(6)} %   height ${a.height} → ${b.height}`,
+      );
     }
   }
 } finally {

@@ -1,5 +1,8 @@
 import type {
+  Agency,
   AvailabilityResult,
+  BlogPost,
+  BlogPostSummary,
   Booking,
   Cart,
   CategorySummary,
@@ -52,6 +55,13 @@ export interface Api {
     quote(vehicleId: string, search: VehicleSearch): Promise<Quote>;
     availability(vehicleId: string, start: string, end: string): Promise<AvailabilityResult>;
     refundPolicy(start: string, pickupTime: string): Promise<RefundTier[]>;
+  };
+  agencies: {
+    get(slug: string): Promise<Agency>;
+  };
+  blog: {
+    list(): Promise<BlogPostSummary[]>;
+    get(id: string): Promise<BlogPost>;
   };
   experiences: {
     list(filters: ExperienceFilters): Promise<ExperienceSummary[]>;

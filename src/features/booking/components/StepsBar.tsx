@@ -11,7 +11,10 @@ export function StepsBar({ current }: { current: number }) {
       {STEPS.map((label, i) => (
         <Fragment key={label}>
           {i > 0 && <li className={styles.bar} aria-hidden="true" />}
-          <li className={clsx(styles.k, i < current && styles.done, i === current && styles.now)} aria-current={i === current ? 'step' : undefined}>
+          <li
+            className={clsx(styles.k, i < current && styles.done, i === current && styles.now)}
+            aria-current={i === current ? 'step' : undefined}
+          >
             <i aria-hidden="true">{i < current ? '✓' : i + 1}</i>
             {label}
           </li>

@@ -44,8 +44,20 @@ export function DriverSection({ form, user, editing, onEdit }: Props) {
       ) : (
         <>
           <div className={styles.g2}>
-            <TextField label="Prénom" placeholder="Votre prénom" autoComplete="given-name" error={errors.firstName?.message} {...register('firstName')} />
-            <TextField label="Nom" placeholder="Votre nom" autoComplete="family-name" error={errors.lastName?.message} {...register('lastName')} />
+            <TextField
+              label="Prénom"
+              placeholder="Votre prénom"
+              autoComplete="given-name"
+              error={errors.firstName?.message}
+              {...register('firstName')}
+            />
+            <TextField
+              label="Nom"
+              placeholder="Votre nom"
+              autoComplete="family-name"
+              error={errors.lastName?.message}
+              {...register('lastName')}
+            />
             <TextField
               label="Téléphone"
               prefix="+212"
@@ -55,7 +67,14 @@ export function DriverSection({ form, user, editing, onEdit }: Props) {
               error={errors.phone?.message}
               {...register('phone')}
             />
-            <TextField label="E-mail" type="email" placeholder="vous@exemple.com" autoComplete="email" error={errors.email?.message} {...register('email')} />
+            <TextField
+              label="E-mail"
+              type="email"
+              placeholder="vous@exemple.com"
+              autoComplete="email"
+              error={errors.email?.message}
+              {...register('email')}
+            />
           </div>
           <p className={clsx('t-small t-muted', styles.hint)}>Votre bon de réservation est envoyé à cette adresse.</p>
         </>
@@ -77,7 +96,11 @@ export function DriverSection({ form, user, editing, onEdit }: Props) {
         )}
       </div>
 
-      <Checkbox className={styles.terms} checked={terms} onChange={(c) => setValue('terms', c, { shouldValidate: isSubmitted })}>
+      <Checkbox
+        className={styles.terms}
+        checked={terms}
+        onChange={(c) => setValue('terms', c, { shouldValidate: isSubmitted })}
+      >
         J'ai lu et j'accepte les{' '}
         <Link to={paths.terms} target="_blank" className={styles.doc}>
           Conditions générales

@@ -55,7 +55,8 @@ export function CheckoutSummary({ vehicle: v, city, quote, quoteError, onRetry }
         </div>
       )}
       <Alert tone="warn" icon="idCard" className={styles.deposit}>
-        Caution de {money(v.deposit)} gérée par l'agence à la prise en charge (empreinte bancaire ou espèces). Munissez-vous de votre permis et d'une pièce d'identité.
+        Caution de {money(v.deposit)} gérée par l'agence à la prise en charge (empreinte bancaire ou espèces).
+        Munissez-vous de votre permis et d'une pièce d'identité.
       </Alert>
     </Panel>
   );

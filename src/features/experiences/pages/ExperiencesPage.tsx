@@ -31,7 +31,9 @@ export default function ExperiencesPage() {
   const { data: categories } = useExperienceCategories(filters.city);
 
   // `/activities/:categorySlug` pre-selects the category once the categories are known.
-  const slugCategory = categorySlug ? categories?.find((c) => slugify(c.label) === slugify(decodeURIComponent(categorySlug)))?.label : undefined;
+  const slugCategory = categorySlug
+    ? categories?.find((c) => slugify(c.label) === slugify(decodeURIComponent(categorySlug)))?.label
+    : undefined;
   useEffect(() => {
     if (slugCategory) update({ category: slugCategory });
   }, [slugCategory, update]);
@@ -40,7 +42,9 @@ export default function ExperiencesPage() {
   const list = experiences.data;
   const total = (categories ?? []).reduce((n, c) => n + c.count, 0);
   const filtered =
-    filters.date !== DEFAULT_EXPERIENCE_FILTERS.date || filters.category !== DEFAULT_EXPERIENCE_FILTERS.category || filters.duration !== DEFAULT_EXPERIENCE_FILTERS.duration;
+    filters.date !== DEFAULT_EXPERIENCE_FILTERS.date ||
+    filters.category !== DEFAULT_EXPERIENCE_FILTERS.category ||
+    filters.duration !== DEFAULT_EXPERIENCE_FILTERS.duration;
   const showSummary = searched || filtered;
 
   return (
@@ -121,11 +125,20 @@ export default function ExperiencesPage() {
             )}
             {categories && categories.length > 0 && (
               <ChipGroup role="group" aria-label="Catégories" className={styles.chips}>
-                <Chip selected={filters.category === 'Toutes'} count={total} onClick={() => update({ category: 'Toutes' })}>
+                <Chip
+                  selected={filters.category === 'Toutes'}
+                  count={total}
+                  onClick={() => update({ category: 'Toutes' })}
+                >
                   Toutes
                 </Chip>
                 {categories.map((c) => (
-                  <Chip key={c.label} selected={filters.category === c.label} count={c.count} onClick={() => update({ category: c.label })}>
+                  <Chip
+                    key={c.label}
+                    selected={filters.category === c.label}
+                    count={c.count}
+                    onClick={() => update({ category: c.label })}
+                  >
                     {c.label}
                   </Chip>
                 ))}
@@ -133,7 +146,9 @@ export default function ExperiencesPage() {
             )}
 
             <div className={styles.grid} aria-busy={!list || undefined}>
-              {list ? list.map((e) => <ExperienceCard key={e.id} experience={e} />) : Array.from({ length: 8 }, (_, i) => <ExperienceCardSkeleton key={i} />)}
+              {list
+                ? list.map((e) => <ExperienceCard key={e.id} experience={e} />)
+                : Array.from({ length: 8 }, (_, i) => <ExperienceCardSkeleton key={i} />)}
             </div>
           </>
         )}

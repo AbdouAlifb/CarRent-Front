@@ -38,7 +38,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <div className={styles.f}>
         <div className={styles.card}>
           {children}
-          <p className={clsx('t-small t-muted', styles.copy)}>© {today().getFullYear()} Cardnd · Agences vérifiées au Maroc</p>
+          <p className={clsx('t-small t-muted', styles.copy)}>
+            © {today().getFullYear()} Cardnd · Agences vérifiées au Maroc
+          </p>
         </div>
       </div>
     </div>
