@@ -22,7 +22,6 @@ export const STATES = [
   },
   { id: 'results', mockup: "c.go('results',{cat:'Toutes'})", app: `/listings/listing-grid?${Q}` },
   {
-    id: 'results-filters',
     mockup: "c.go('results',{cat:'Toutes'}); c.setState({open:'filters'})",
     app: `/listings/listing-grid?${Q}`,
     full: false,
