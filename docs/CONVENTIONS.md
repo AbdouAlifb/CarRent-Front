@@ -21,9 +21,11 @@ src/
   services/
     domain.ts          domain types: the only data shapes pages see
     api.ts             the Api interface (one implementation per data source)
-    mock/              phase-1 demo backend
+    mock/              phase-1 demo backend (VITE_DATA_SOURCE=mock)
+    http/              the real API (VITE_DATA_SOURCE=http): fetch client, session, zod schemas + mappers
     queries/           React Query hooks: pages read and write ONLY through these
-  lib/                 pure helpers: format (money, dates), rental (display day count, time slots), clock
+  lib/                 pure helpers: format (money, dates), rental (display day count, time slots), clock,
+                       pricing (port of the backend price rules, for the guest estimate only)
 design/                the validated mockup, its screenshots and DESIGN-SPEC.md (reference only)
 ```
 

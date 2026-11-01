@@ -76,6 +76,8 @@ export default function ExperienceCheckoutPage() {
   const create = useCreateExperienceBooking();
   const [terms, setTerms] = useState(false);
   const [termsError, setTermsError] = useState(false);
+  // A booking whose card payment must still be taken (Stripe Elements mounts in the next step).
+  const [awaitingPayment, setAwaitingPayment] = useState(false);
 
   if (experience.isPending) return <CheckoutSkeleton />;
   if (!e || !sel) {
@@ -119,6 +121,10 @@ export default function ExperienceCheckoutPage() {
     }
     create.mutate(sel, {
       onSuccess: (booking) => {
+        if (booking.payment?.clientSecret && !booking.payment.zeroFee) {
+          setAwaitingPayment(true);
+          return;
+        }
         toast.show('Réservation confirmée');
         navigate(paths.experienceBooked(booking.id));
       },
@@ -309,6 +315,11 @@ export default function ExperienceCheckoutPage() {
             {currency !== 'MAD' && (
               <Alert tone="warn" icon="globe" className={styles.mt}>
                 Montants en {currency} indicatifs : le débit est effectué en MAD, au taux fixé au moment du paiement.
+              </Alert>
+            )}
+            {awaitingPayment && (
+              <Alert tone="warn" className={styles.mt}>
+                Réservation enregistrée, en attente de paiement : retrouvez-la dans Mes voyages.
               </Alert>
             )}
             {create.error && (

@@ -18,10 +18,12 @@ export type Tone = 'lime' | 'mint' | 'ink' | 'white' | 'warn' | 'saffron' | 'san
 export interface PlatformConfig {
   paymentMode: PaymentMode;
   activitiesEnabled: boolean;
-  /** Long-stay discount, platform-wide. */
+  /** Long-stay discount, platform-wide (from 7 and 28 billable days: fixed server-side). */
   longStay: { weeklyPct: number; monthlyPct: number };
   /** Indicative display rates from MAD. */
   rates: Record<Currency, number>;
+  /** Platform-wide minimum rental length (a floor over each vehicle's own minimum). */
+  minRentalDays?: number;
 }
 
 export interface City {
@@ -84,8 +86,10 @@ export interface VehicleSummary {
   seats: number;
   /** Client price per day, commission included. */
   pricePerDay: number;
-  /** Lower daily price from 2 days (bikes). */
+  /** Lower daily price from `tierFromDays` days (bikes). */
   tierPricePerDay?: number;
+  /** Days from which `tierPricePerDay` applies (2 when not given). */
+  tierFromDays?: number;
   deposit: number;
   freeDelivery: boolean;
   /** Cut-out vehicle image (transparent PNG). */
@@ -163,7 +167,11 @@ export interface PriceLine {
   valueText?: string;
 }
 
-/** The amount of record comes from the server quote. */
+/**
+ * The amount of record comes from the server quote. Guests cannot ask the server
+ * (`POST /api/reservations/quote` needs a session): they get a front-end estimate computed with the
+ * same rules (`lib/pricing`), flagged `isEstimate` so the page says «Estimation».
+ */
 export interface Quote {
   days: number;
   /** Return later than the pickup time + tolerance adds one billable day. */
@@ -178,6 +186,8 @@ export interface Quote {
   payAtPickup: number;
   deposit: number;
   longStay?: { pct: number; amount: number };
+  /** True when computed in the browser (guest), false for the server quote. */
+  isEstimate: boolean;
 }
 
 export interface RefundTier {
@@ -188,7 +198,7 @@ export interface RefundTier {
 
 export interface AvailabilityResult {
   available: boolean;
-  /** First conflicting day, when not available. */
+  /** First conflicting day, when not available and the source knows it (the backend does not). */
   conflict?: string;
 }
 
@@ -245,6 +255,8 @@ export interface Experience extends ExperienceSummary {
   packs: ExperiencePack[];
   addons: ExperienceAddon[];
   languages: string[];
+  /** Reviews, when there are any. */
+  rating?: { average: number; count: number };
 }
 
 export interface ExperienceDay {
@@ -252,6 +264,8 @@ export interface ExperienceDay {
   available: boolean;
   /** Few places left. */
   low: boolean;
+  /** Departure times open that day (`HH:mm`), when the source lists them. */
+  times?: string[];
 }
 
 export interface ExperienceSelection {
@@ -287,6 +301,12 @@ export interface User {
   memberSince: string;
 }
 
+/** Editable profile fields (the e-mail is the account key: not editable here). */
+export interface ProfileUpdate {
+  name?: string;
+  phone?: string;
+}
+
 export type TripStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
 
 export interface Trip {
@@ -309,7 +329,12 @@ export interface Trip {
   agency: string;
   pin?: string;
   canRate: boolean;
+  /** The vehicle booked (to book it again), for vehicle trips. */
+  vehicleId?: string;
 }
+
+/** Why the client cancels (backend enum). The trips page does not ask yet: «other». */
+export type CancelReason = 'cheaper_offer' | 'plans_changed' | 'support_no_contact' | 'car_mismatch' | 'other';
 
 export interface Cart {
   id: string;
@@ -320,6 +345,7 @@ export interface Cart {
   total: number;
   /** The vehicle page to resume the booking. */
   vehicleId: string;
+  city?: string;
 }
 
 export interface Favourites {
@@ -336,6 +362,8 @@ export interface Thread {
   unread: boolean;
   time: string;
   messages: Message[];
+  /** Suggested replies offered by the conversation itself (support bot choices); else the page's defaults. */
+  quickReplies?: string[];
 }
 
 export interface Message {
@@ -343,6 +371,8 @@ export interface Message {
   from: 'me' | 'them';
   text: string;
   time: string;
+  /** ISO day of the message (day separators). */
+  date?: string;
 }
 
 export interface ProfileStats {
@@ -387,6 +417,31 @@ export interface Booking {
   deposit: number;
   pin: string;
   agency: string;
+  /** Paid at the agency at pickup (commission_only), when known. */
+  payAtPickup?: number;
+  /** Name on the booking (driver or lead traveller). */
+  driverName?: string;
+  /** Experiences: chosen pack, participants and end time of the slot. */
+  packLabel?: string;
+  participants?: { adults: number; children: number };
+  endTime?: string;
+  /** Vehicle booked, for vehicle bookings. */
+  vehicleId?: string;
+  /**
+   * Online payment to complete, right after creation (`POST /api/reservations` and
+   * `POST /api/client/activity-reservations`): mount Stripe with `clientSecret`, or nothing to pay
+   * when `zeroFee`. Absent on bookings read back later.
+   */
+  payment?: BookingPayment;
+}
+
+export interface BookingPayment {
+  clientSecret?: string;
+  paymentIntentId?: string;
+  zeroFee: boolean;
+  /** What Stripe will charge, in `currency` (minor units are not used: major units). */
+  amount?: number;
+  currency?: string;
 }
 
 export interface PartnerLead {
@@ -398,4 +453,8 @@ export interface PartnerLead {
   phones: string[];
   address: string;
   fleetSize: string;
+  /** Neighbourhood or area in the city. */
+  zone?: string;
+  /** Manager photo (optional upload). */
+  photo?: File | null;
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { paths, resultsUrl } from '@/app/paths';
+import { paths, resultsUrl, vehicleUrl } from '@/app/paths';
 import { useMoney } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { Button, ButtonLink, Icon, Pill, useToast, type PillTone } from '@/design-system';
@@ -61,7 +61,13 @@ export function TripCard({ trip }: { trip: Trip }) {
       <ButtonLink
         variant="ghost"
         size="sm"
-        to={vehicle ? resultsUrl({ ...search, city: trip.city }) : paths.experiences}
+        to={
+          vehicle
+            ? trip.vehicleId
+              ? vehicleUrl(trip.vehicleId, { ...search, city: trip.city || search.city })
+              : resultsUrl({ ...search, city: trip.city })
+            : paths.experiences
+        }
       >
         Réserver à nouveau
       </ButtonLink>

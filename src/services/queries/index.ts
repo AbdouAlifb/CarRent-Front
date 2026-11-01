@@ -8,6 +8,7 @@ import type {
   ExperienceFilters,
   ExperienceSelection,
   PartnerLead,
+  ProfileUpdate,
   VehicleBookingInput,
   VehicleFilters,
   VehicleKind,
@@ -93,10 +94,17 @@ export const useVehicleQuote = (id: string, search: VehicleSearch, enabled = tru
     enabled,
     placeholderData: keepPreviousData,
   });
-export const useAvailability = (id: string, start: string, end: string, enabled = true) =>
+/** Availability of the model on the dates (and hours, when given: the backend checks the exact window). */
+export const useAvailability = (
+  id: string,
+  start: string,
+  end: string,
+  times?: { pickupTime: string; returnTime: string },
+  enabled = true,
+) =>
   useQuery({
-    queryKey: qk.availability(id, start, end),
-    queryFn: () => api.vehicles.availability(id, start, end),
+    queryKey: qk.availability(id, start, end, times?.pickupTime, times?.returnTime),
+    queryFn: () => api.vehicles.availability(id, start, end, times?.pickupTime, times?.returnTime),
     enabled,
   });
 export const useRefundPolicy = (start: string, pickupTime: string) =>
@@ -208,6 +216,13 @@ export function useToggleFavourite() {
 /* ── Profile, messages, partner ── */
 export const useProfileStats = (enabled = true) =>
   useQuery({ queryKey: qk.stats, queryFn: api.profile.stats, enabled });
+export function useUpdateProfile() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ProfileUpdate) => api.profile.update(input),
+    onSuccess: (user) => qc.setQueryData(qk.session, user),
+  });
+}
 export const useThreads = (enabled = true) =>
   useQuery({ queryKey: qk.threads, queryFn: api.messages.threads, enabled, refetchInterval: 3000 });
 export function useSendMessage() {

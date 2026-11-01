@@ -128,6 +128,7 @@ function vehicleQuote(
     payAtPickup: total - payOnline,
     deposit: v.deposit,
     longStay: pct ? { pct, amount: discount } : undefined,
+    isEstimate: false,
   };
 }
 
@@ -545,6 +546,11 @@ export function createMockApi(): Api {
     },
     profile: {
       stats: () => wait({ trips: baseTrips().length + bookings.length, favourites: favourites.size }),
+      update: (input) => {
+        const u = requireUser();
+        user = { ...u, name: input.name?.trim() || u.name, phone: input.phone?.trim() || u.phone };
+        return wait(user);
+      },
     },
     messages: {
       threads: () => {

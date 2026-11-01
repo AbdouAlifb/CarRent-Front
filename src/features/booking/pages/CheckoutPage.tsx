@@ -79,6 +79,8 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const create = useCreateVehicleBooking();
   const [editing, setEditing] = useState(false);
   const [guestBox, setGuestBox] = useState(!user);
+  // A booking whose card payment must still be taken (Stripe Elements mounts in the next step).
+  const [awaitingPayment, setAwaitingPayment] = useState(false);
   const city = cityShort(search.city);
 
   const resolver = useMemo(() => zodResolver(checkoutSchema(search.delivery)), [search.delivery]);
@@ -103,7 +105,12 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
           },
           coupon: v.coupon.trim() || undefined,
         },
-        { onSuccess: (b) => navigate(paths.confirmation(b.id)) },
+        {
+          onSuccess: (b) => {
+            if (b.payment?.clientSecret && !b.payment.zeroFee) setAwaitingPayment(true);
+            else navigate(paths.confirmation(b.id));
+          },
+        },
       );
     },
     (errors: FieldErrors<CheckoutValues>) => {
@@ -113,23 +120,29 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   );
 
   const apiError = create.error;
-  const payError = apiError && (
-    <Alert tone="error" className={styles.payError}>
-      {apiError.message}
-      {apiError instanceof ApiError && apiError.code === 'unauthorized' && (
-        <>
-          {' '}
-          <ButtonLink
-            variant="ghost"
-            size="sm"
-            to={withRedirect(paths.login, location.pathname + location.search)}
-            className={styles.inlineBtn}
-          >
-            Se connecter
-          </ButtonLink>
-        </>
-      )}
+  const payError = awaitingPayment ? (
+    <Alert tone="warn" className={styles.payError}>
+      Réservation enregistrée, en attente de paiement : retrouvez-la dans Mes voyages, onglet « À payer ».
     </Alert>
+  ) : (
+    apiError && (
+      <Alert tone="error" className={styles.payError}>
+        {apiError.message}
+        {apiError instanceof ApiError && apiError.code === 'unauthorized' && (
+          <>
+            {' '}
+            <ButtonLink
+              variant="ghost"
+              size="sm"
+              to={withRedirect(paths.login, location.pathname + location.search)}
+              className={styles.inlineBtn}
+            >
+              Se connecter
+            </ButtonLink>
+          </>
+        )}
+      </Alert>
+    )
   );
 
   const today = quote ? money(quote.payOnline) : '';

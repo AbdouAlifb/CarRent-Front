@@ -14,9 +14,11 @@
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
     "test": "vitest run",
+    "test:api": "vitest run --config vitest.api.config.ts",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "visual": "node scripts/visual-compare.mjs"
+    "visual": "node scripts/visual-compare.mjs",
+    "seed:local": "node scripts/local-backend/seed.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "6.0.2",

@@ -5,7 +5,7 @@
 | 1 | Front end on demo data: design system, shell, every page, matched to the mockup | **done** |
 | 2 | Owner test on the laptop (`npm run dev`), feedback round | next |
 | 3 | Use-case inventory: every behaviour of the current site, mapped to the new app (keep / server does it / drop), owner sign-off | |
-| 4 | Wire the backend: `services/http` implements `Api` with the real endpoints; Stripe, Google sign-in, chat socket, pixel, SEO | |
+| 4 | Wire the backend: `services/http` implements `Api` with the real endpoints; Stripe, Google sign-in, chat socket, pixel, SEO | data **wired** ([BACKEND-WIRING.md](BACKEND-WIRING.md)); Stripe, Google, socket, pixel, SEO next |
 | 5 | Launch on a subdomain, then switch cardnd.com; rollback = switch back | |
 
 ## 1. Page coverage
@@ -73,15 +73,16 @@ Account and platform
 
 ## 3. Data the screens need from the backend
 
-Found while building the pages (fields that are not in the demo model yet):
+Found while building the pages. Status after the phase-4 wiring (details in [BACKEND-WIRING.md](BACKEND-WIRING.md)):
 
-- `Trip.vehicleId` (re-book the same car), `Cart.city`, `Message` date (day separators)
-- `Booking`: driver name, pack and participants (experiences), amount due at pickup, end time for experiences
-- Experience quote: online / on-site split for `commission_only`
-- `User`: licence date (profile shows «member since» meanwhile)
-- Services: profile update, notification settings, the client's reviews list, support WhatsApp number and e-mail
-- `PartnerLead`: zone and photo upload
-- Long-stay thresholds in the platform config (7 and 28 are constants today)
+- **Done:** `Trip.vehicleId` (re-book the same car), `Cart.city`, `Message.date` (day separators),
+  `Booking` driver name / pack / participants / amount due at pickup / end time, profile update,
+  `PartnerLead` zone and photo upload, platform minimum rental days, `Quote.isEstimate` (guest estimate).
+- Experience quote online / on-site split: the backend charges experiences online in full (no
+  `commission_only` for activities), so there is nothing to split.
+- **Not in the backend:** `User` licence date (profile shows «member since»), notification settings,
+  the client's reviews list, support WhatsApp number and e-mail, long-stay thresholds (7 and 28 days
+  are constants in the backend too), agency response time.
 
 ## 4. Decisions for the owner
 

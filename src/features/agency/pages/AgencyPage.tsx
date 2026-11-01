@@ -79,13 +79,15 @@ export default function AgencyPage() {
             <span className="t-small t-muted">{agency.address}</span>
           </span>
         </div>
-        <div>
-          <Icon name="clock" size={18} />
-          <span>
-            <b>Réactivité</b>
-            <span className="t-small t-muted">{agency.responseTime}</span>
-          </span>
-        </div>
+        {agency.responseTime && (
+          <div>
+            <Icon name="clock" size={18} />
+            <span>
+              <b>Réactivité</b>
+              <span className="t-small t-muted">{agency.responseTime}</span>
+            </span>
+          </div>
+        )}
         {agency.rating && (
           <div>
             <Icon name="star" size={18} />

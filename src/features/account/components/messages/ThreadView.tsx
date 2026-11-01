@@ -1,6 +1,8 @@
 import clsx from 'clsx';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Icon, useToast } from '@/design-system';
+import { toISODate, today } from '@/lib/clock';
+import { formatDayShort } from '@/lib/format';
 import type { Message, Thread } from '@/services/domain';
 import { useSendMessage } from '@/services/queries';
 import { QUICK_REPLIES } from './quickReplies';
@@ -72,10 +74,17 @@ export function ThreadView({ thread }: { thread: Thread }) {
         aria-live="polite"
         aria-label={`Conversation avec ${thread.name}`}
       >
-        <span className={styles.day}>Aujourd’hui</span>
-        {thread.messages.map((m) => (
-          <Bubble key={m.id} thread={thread} mine={m.from === 'me'} text={m.text} time={m.time} />
-        ))}
+        {thread.messages.map((m, i) => {
+          const day = m.date ?? todayIso;
+          const newDay = i === 0 || day !== (thread.messages[i - 1]?.date ?? todayIso);
+          return (
+            <Fragment key={m.id}>
+              {newDay && <span className={styles.day}>{dayLabel(day)}</span>}
+              <Bubble thread={thread} mine={m.from === 'me'} text={m.text} time={m.time} />
+            </Fragment>
+          );
+        })}
+        {thread.messages.length === 0 && <span className={styles.day}>Aujourd’hui</span>}
         {sending && <Bubble thread={thread} mine text={sending} time="Envoi…" />}
         {typing && (
           <div className={styles.row}>
@@ -89,7 +98,7 @@ export function ThreadView({ thread }: { thread: Thread }) {
         )}
       </div>
       <div className={styles.quick}>
-        {QUICK_REPLIES[thread.kind].map((q) => (
+        {(thread.quickReplies ?? QUICK_REPLIES[thread.kind]).map((q) => (
           <button key={q} type="button" onClick={() => sendText(q)}>
             {q}
           </button>
@@ -109,6 +118,15 @@ export function ThreadView({ thread }: { thread: Thread }) {
       </form>
     </>
   );
+}
+
+const todayIso = toISODate(today());
+/** «Aujourd’hui», «Hier», else the short date. */
+function dayLabel(iso: string): string {
+  if (iso === todayIso) return 'Aujourd’hui';
+  const y = today();
+  y.setDate(y.getDate() - 1);
+  return iso === toISODate(y) ? 'Hier' : formatDayShort(iso);
 }
 
 function Bubble({ thread, mine, text, time }: { thread: Thread; mine: boolean; text: string; time: string }) {

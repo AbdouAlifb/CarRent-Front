@@ -34,7 +34,7 @@ export function CheckoutSummary({ vehicle: v, city, quote, quoteError, onRetry }
         </div>
       </div>
       {quote ? (
-        <PriceLines lines={quote.lines} total={quote.total}>
+        <PriceLines lines={quote.lines} total={quote.total} estimate={quote.isEstimate}>
           <PriceRow label="Aujourd'hui (pré-autorisé)" value={money(quote.payOnline)} />
           <PriceRow label="À l'agence, en espèces" value={money(quote.payAtPickup)} />
         </PriceLines>

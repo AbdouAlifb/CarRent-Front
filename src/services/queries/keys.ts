@@ -13,7 +13,8 @@ export const qk = {
   vehicle: (id: string) => ['vehicles', id] as const,
   similar: (id: string) => ['vehicles', id, 'similar'] as const,
   quote: (id: string, s: VehicleSearch) => ['vehicles', id, 'quote', s] as const,
-  availability: (id: string, start: string, end: string) => ['vehicles', id, 'availability', start, end] as const,
+  availability: (id: string, start: string, end: string, pickupTime?: string, returnTime?: string) =>
+    ['vehicles', id, 'availability', start, end, pickupTime ?? '', returnTime ?? ''] as const,
   refund: (start: string, time: string) => ['refund', start, time] as const,
   experiences: (f: ExperienceFilters) => ['experiences', f] as const,
   experienceCategories: (city: string) => ['experiences', 'categories', city] as const,

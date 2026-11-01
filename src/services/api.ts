@@ -4,6 +4,7 @@ import type {
   BlogPost,
   BlogPostSummary,
   Booking,
+  CancelReason,
   Cart,
   CategorySummary,
   City,
@@ -19,6 +20,7 @@ import type {
   PartnerLead,
   PlatformConfig,
   ProfileStats,
+  ProfileUpdate,
   Quote,
   RefundTier,
   Thread,
@@ -53,7 +55,14 @@ export interface Api {
     get(id: string): Promise<Vehicle>;
     similar(id: string): Promise<VehicleSummary[]>;
     quote(vehicleId: string, search: VehicleSearch): Promise<Quote>;
-    availability(vehicleId: string, start: string, end: string): Promise<AvailabilityResult>;
+    /** Times are `HH:mm`; without them the whole days are checked. */
+    availability(
+      vehicleId: string,
+      start: string,
+      end: string,
+      pickupTime?: string,
+      returnTime?: string,
+    ): Promise<AvailabilityResult>;
     refundPolicy(start: string, pickupTime: string): Promise<RefundTier[]>;
   };
   agencies: {
@@ -76,9 +85,10 @@ export interface Api {
     get(id: string): Promise<Booking>;
     trips(): Promise<Trip[]>;
     carts(): Promise<Cart[]>;
-    cancel(tripId: string): Promise<void>;
+    cancel(tripId: string, reason?: CancelReason): Promise<void>;
+    /** Hides an unpaid cart from the client's history (the platform keeps it). */
     removeCart(cartId: string): Promise<void>;
-    rate(tripId: string, stars: number): Promise<void>;
+    rate(tripId: string, stars: number, comment?: string): Promise<void>;
   };
   favourites: {
     list(): Promise<Favourites>;
@@ -96,6 +106,7 @@ export interface Api {
   };
   profile: {
     stats(): Promise<ProfileStats>;
+    update(input: ProfileUpdate): Promise<User>;
   };
   messages: {
     threads(): Promise<Thread[]>;
@@ -110,11 +121,24 @@ export interface Api {
   };
 }
 
+export type ApiErrorCode = 'unauthorized' | 'not_found' | 'unavailable' | 'invalid' | 'network';
+
+/** What an error can carry besides its message (e.g. the reservation a failed payment left behind). */
+export interface ApiErrorDetails {
+  /** HTTP status, when the error came from the server. */
+  status?: number;
+  /** Backend error code (`EMAIL_EXISTS`, `RATE_UNAVAILABLE`…), when it sent one. */
+  serverCode?: string;
+  /** Reservation created before the payment step failed (kept: retried, never duplicated). */
+  reservationId?: string;
+}
+
 /** Errors the UI knows how to show. Message is user-facing French. */
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly code: 'unauthorized' | 'not_found' | 'unavailable' | 'invalid' | 'network' = 'invalid',
+    readonly code: ApiErrorCode = 'invalid',
+    readonly details: ApiErrorDetails = {},
   ) {
     super(message);
     this.name = 'ApiError';

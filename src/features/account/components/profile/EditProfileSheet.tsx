@@ -4,11 +4,12 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Alert, Button, Sheet, TextField, useToast } from '@/design-system';
 import type { User } from '@/services/domain';
+import { useUpdateProfile } from '@/services/queries';
 import styles from './ProfileSheets.module.css';
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Indiquez votre nom complet.'),
-  email: z.string().trim().email('Saisissez une adresse e-mail valide.'),
+  email: z.string(),
   phone: z
     .string()
     .trim()
@@ -17,12 +18,13 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 /**
- * «Informations personnelles» (EditProfileModal fields). The services have no profile update yet,
- * so a valid form is checked and the user is told that nothing was changed.
+ * «Informations personnelles» (EditProfileModal fields): name and phone are saved on the account;
+ * the e-mail is the sign-in key and cannot be changed here.
  */
 export function EditProfileSheet({ user, onClose }: { user: User; onClose: () => void }) {
   const formId = useId();
   const toast = useToast();
+  const update = useUpdateProfile();
   const {
     register,
     handleSubmit,
@@ -32,10 +34,17 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
     defaultValues: { name: user.name, email: user.email, phone: user.phone },
   });
 
-  const submit = handleSubmit(() => {
-    onClose();
-    toast.show('La modification en ligne arrive bientôt : rien n’a été changé.');
-  });
+  const submit = handleSubmit((v) =>
+    update.mutate(
+      { name: v.name.trim(), phone: v.phone.trim() },
+      {
+        onSuccess: () => {
+          onClose();
+          toast.show('Informations enregistrées.');
+        },
+      },
+    ),
+  );
 
   return (
     <Sheet
@@ -49,7 +58,7 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
           <Button variant="ghost" size="sm" onClick={onClose}>
             Annuler
           </Button>
-          <Button type="submit" form={formId} size="sm">
+          <Button type="submit" form={formId} size="sm" loading={update.isPending}>
             Enregistrer
           </Button>
         </>
@@ -57,13 +66,7 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
     >
       <form id={formId} className={styles.form} noValidate onSubmit={submit}>
         <TextField label="Nom complet" autoComplete="name" error={errors.name?.message} {...register('name')} />
-        <TextField
-          label="E-mail"
-          type="email"
-          autoComplete="email"
-          error={errors.email?.message}
-          {...register('email')}
-        />
+        <TextField label="E-mail" type="email" autoComplete="email" readOnly {...register('email')} />
         <TextField
           label="Téléphone"
           type="tel"
@@ -72,10 +75,11 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
           error={errors.phone?.message}
           {...register('phone')}
         />
-        <Alert tone="warn">
-          La modification en ligne de ces informations arrive bientôt. En attendant, l’assistance peut les mettre à
-          jour.
-        </Alert>
+        {update.error ? (
+          <Alert tone="error">{update.error.message}</Alert>
+        ) : (
+          <Alert tone="warn">L’e-mail sert à vous connecter : pour le changer, contactez l’assistance.</Alert>
+        )}
       </form>
     </Sheet>
   );

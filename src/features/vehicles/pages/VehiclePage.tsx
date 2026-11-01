@@ -78,8 +78,12 @@ function VehicleView({
   const session = useSession();
   const [pendingStart, setPendingStart] = useState<string | null>(null);
   const quote = useVehicleQuote(v.id, search).data;
-  const availability = useAvailability(v.id, search.start, search.end).data;
-  const conflict = availability && !availability.available ? availability.conflict : undefined;
+  const availability = useAvailability(v.id, search.start, search.end, {
+    pickupTime: search.pickupTime,
+    returnTime: search.returnTime,
+  }).data;
+  // '' = taken on these dates, first booked day unknown (the backend does not say which).
+  const conflict = availability && !availability.available ? (availability.conflict ?? '') : undefined;
   const city = cityShort(search.city);
 
   const book = () => {

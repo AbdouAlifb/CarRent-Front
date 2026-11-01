@@ -1,0 +1,1389 @@
+/**
+ * The Cardnd backend behind the `Api` interface (phase 4). Every method calls the real endpoints
+ * (see docs/legacy-audit/API.md for how the old site called them) and maps the responses into the
+ * domain types with the pure mappers of ./mappers.
+ *
+ * State kept in memory (per tab): small TTL caches of reference data and vehicle/activity records,
+ * the kind of each vehicle id seen (car or bike), the bookings created in this tab (a guest can see
+ * the booking they just made) and the reservation a failed payment left behind (never duplicated).
+ */
+import { addDays, parseISO } from 'date-fns';
+import { toISODate } from '@/lib/clock';
+import { PricingError, quoteReservation, type PricingCampaign } from '@/lib/pricing';
+import { ApiError, type Api } from '../api';
+import { z } from 'zod';
+import type {
+  Booking,
+  ExperienceSelection,
+  RefundTier,
+  User,
+  VehicleBookingInput,
+  VehicleFilters,
+  VehicleKind,
+  VehicleSearch,
+  VehicleSummary,
+} from '../domain';
+import { readSession, writeSession } from '../storage';
+import { createHttpClient, MESSAGES, type HttpClient } from './client';
+import { clearSession, readClient, readToken, saveSession } from './session';
+import {
+  AUTH_MESSAGES,
+  authMessage,
+  AuthResponseSchema,
+  ClientSchema,
+  ForgotPasswordSchema,
+  ProfileUpdateSchema,
+  toUser,
+} from './mappers/account';
+import {
+  ClientRatingsSchema,
+  ClientReservationsSchema,
+  compactPhone,
+  CreateActivityReservationSchema,
+  CreateReservationSchema,
+  isActivityRow,
+  isCartRow,
+  LICENCE_AGE,
+  OrphanSchema,
+  ResumePaymentSchema,
+  ServerQuoteSchema,
+  toBooking,
+  toBookingPayment,
+  toCart,
+  toQuote,
+  toTrip,
+  utcDay,
+  type ReservationRow,
+} from './mappers/bookings';
+import {
+  AGENCY_TYPE,
+  BlogListSchema,
+  BlogPostSchema,
+  longStayOf,
+  partnerLeadForm,
+  PlatformConfigSchema,
+  RatesSchema,
+  toAgency,
+  toBlogPost,
+  toPlatformConfig,
+  type PlatformConfigRecord,
+} from './mappers/content';
+import {
+  ActivityListSchema,
+  ActivityQuoteSchema,
+  ActivitySchema,
+  isObjectId,
+  pickSlot,
+  quoteBody,
+  SlotListSchema,
+  toExperience,
+  toExperienceDays,
+  toExperienceQuote,
+  toExperienceSummary,
+  type ActivityRecord,
+  type SlotRecord,
+} from './mappers/experiences';
+import {
+  ConversationListSchema,
+  ConversationSchema,
+  MessagePageSchema,
+  MessageSchema,
+  pendingBotButtons,
+  toMessage,
+  toThread,
+  type ConversationRecord,
+  type MessageRecord,
+} from './mappers/messages';
+import {
+  AgencyRulesSchema,
+  AvailabilitySchema,
+  AvailableBikesSchema,
+  AvailableCarsSchema,
+  BikesByCitySchema,
+  CarsByCitySchema,
+  CategoryListSchema,
+  idOf,
+  PublicAgencySchema,
+  toCategorySummaries,
+  toCities,
+  toCityCounts,
+  toDestinations,
+  toPricingVehicle,
+  toVehicle,
+  toVehicleSummary,
+  TRANSMISSION_PARAM,
+  VehicleRecordSchema,
+  vehicleKindOf,
+  type CategoryRecord,
+  type PublicAgency,
+  type VehicleRecord,
+} from './mappers/vehicles';
+import { refundTiers } from './mappers/refund';
+
+interface ThreadsCache {
+  conversations: Map<string, ConversationRecord>;
+  messages: Map<string, MessageRecord[]>;
+}
+
+export interface HttpApiOptions {
+  /** API origin, e.g. `https://api.example.com`; empty = same origin (dev proxy). */
+  baseUrl: string;
+  /** Build flag of the old site (REACT_APP_ACTIVITIES_ENABLED !== 'false'). */
+  activitiesEnabled?: boolean;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+}
+
+/** Commission rate of the platform (AppParam `commissionRate`, not public): only the guest estimate uses it. */
+const DEFAULT_COMMISSION_RATE = 0.15;
+const TTL = 60_000;
+const LIST_LIMIT = 200;
+
+/** A tiny TTL cache of promises (concurrent callers share one request; failures are not kept). */
+function memo<T>(ttl = TTL) {
+  const map = new Map<string, { at: number; value: Promise<T> }>();
+  return {
+    get(key: string, load: () => Promise<T>): Promise<T> {
+      const hit = map.get(key);
+      if (hit && Date.now() - hit.at < ttl) return hit.value;
+      const value = load();
+      map.set(key, { at: Date.now(), value });
+      value.catch(() => map.delete(key));
+      return value;
+    },
+    set(key: string, value: T) {
+      map.set(key, { at: Date.now(), value: Promise.resolve(value) });
+    },
+    delete: (key: string) => map.delete(key),
+    clear: () => map.clear(),
+  };
+}
+
+const SORT: Record<VehicleFilters['sort'], { sortBy: string; order: 'asc' | 'desc' }> = {
+  'price-asc': { sortBy: 'pricePerDay', order: 'asc' },
+  'price-desc': { sortBy: 'pricePerDay', order: 'desc' },
+  'deposit-asc': { sortBy: 'deposit', order: 'asc' },
+};
+
+const notFound = (message: string) => new ApiError(message, 'not_found', { status: 404 });
+
+export function createHttpApi(options: HttpApiOptions): Api {
+  const baseUrl = options.baseUrl.replace(/\/$/, '');
+  const activitiesBuildFlag = options.activitiesEnabled ?? true;
+  const http: HttpClient = createHttpClient({
+    baseUrl,
+    getToken: readToken,
+    // The old site's interceptor: a refused token means the session is over (AU-02).
+    onUnauthorized: clearSession,
+    timeoutMs: options.timeoutMs,
+    fetchImpl: options.fetchImpl,
+  });
+
+  /* ── Caches ─────────────────────────────────────────────────────────── */
+  const configRaw = memo<PlatformConfigRecord>();
+  const categories = memo<CategoryRecord[]>(5 * TTL);
+  const vehicleRaw = memo<VehicleRecord>();
+  const cityVehicles = memo<VehicleRecord[]>();
+  const agencies = memo<PublicAgency | null>(5 * TTL);
+  const activities = memo<ActivityRecord>();
+  const activityLists = memo<ActivityRecord[]>();
+  const slots = memo<SlotRecord[]>(30_000);
+  const kinds = new Map<string, VehicleKind>();
+  const activityIds = new Set<string>();
+  const created = new Map<string, Booking>();
+  let pendingPayment: { key: string; reservationId: string } | null = null;
+  let threadsCache: ThreadsCache = { conversations: new Map(), messages: new Map() };
+  const rowKinds = new Map<string, 'vehicle' | 'experience'>();
+  const rowVehicle = new Map<string, string>();
+
+  const getConfigRaw = () =>
+    configRaw.get('platform', () => http.get('/api/config/platform', { auth: 'none', schema: PlatformConfigSchema }));
+
+  const categoryNames = async () => {
+    const list = await getCategories().catch(() => [] as CategoryRecord[]);
+    const map = new Map<string, string>();
+    for (const c of list) {
+      map.set(c._id, c.name);
+      if (c.slug) map.set(c.slug, c.name);
+    }
+    return map;
+  };
+  const getCategories = () =>
+    categories.get('all', () => http.get('/api/categories', { auth: 'none', schema: CategoryListSchema }));
+
+  const remember = (raw: VehicleRecord) => {
+    kinds.set(raw._id, vehicleKindOf(raw));
+    return raw;
+  };
+
+  /** A vehicle document: the endpoint is chosen from the kind already seen for this id (cars first otherwise). */
+  const getVehicleRaw = (id: string): Promise<VehicleRecord> => {
+    if (!isObjectId(id)) return Promise.reject(notFound('Ce véhicule n’est plus disponible.'));
+    return vehicleRaw.get(id, async () => {
+      const known = kinds.get(id);
+      const order: VehicleKind[] = known ? [known] : ['car', 'moto'];
+      for (const kind of order) {
+        try {
+          const raw = await http.get(`/api/client/${kind === 'moto' ? 'bikes' : 'cars'}/${id}`, {
+            auth: 'none',
+            schema: VehicleRecordSchema,
+          });
+          return remember(raw);
+        } catch (e) {
+          if (!(e instanceof ApiError && e.code === 'not_found')) throw e;
+        }
+      }
+      throw notFound('Ce véhicule n’est plus disponible.');
+    });
+  };
+
+  const getAgency = (id: string): Promise<PublicAgency | null> =>
+    id
+      ? agencies.get(id, () =>
+          http.get(`/api/client/agencies/${id}`, { auth: 'none', schema: PublicAgencySchema }).catch((e: unknown) => {
+            if (e instanceof ApiError && e.code === 'not_found') return null;
+            throw e;
+          }),
+        )
+      : Promise.resolve(null);
+
+  /** Vehicles of a city (no dates): one card per model, as the storefront lists them. */
+  const getCityVehicles = (kind: VehicleKind, city: string): Promise<VehicleRecord[]> =>
+    cityVehicles.get(`${kind}|${city}`, async () => {
+      const list =
+        kind === 'moto'
+          ? (
+              await http.get('/api/client/bikes/available', {
+                auth: 'none',
+                query: { city },
+                schema: AvailableBikesSchema,
+              })
+            ).bikes
+          : (
+              await http.get('/api/client/available-cars', {
+                auth: 'none',
+                query: { city, limit: LIST_LIMIT },
+                schema: AvailableCarsSchema,
+              })
+            ).cars;
+      return list.map(remember);
+    });
+
+  const getActivity = (id: string): Promise<ActivityRecord> =>
+    activities.get(id, async () => {
+      const path = isObjectId(id)
+        ? `/api/client/activities/${id}`
+        : `/api/client/activities/public/${encodeURIComponent(id)}`;
+      const a = await http.get(path, {
+        auth: 'none',
+        schema: ActivitySchema,
+        messages: { not_found: 'Cette expérience n’est plus disponible.' },
+      });
+      activityIds.add(a._id);
+      activities.set(a._id, a);
+      return a;
+    });
+
+  const listActivities = (city: string) =>
+    activityLists.get(city, async () => {
+      const list = await http.get('/api/client/activities', {
+        auth: 'none',
+        query: { city: city || undefined },
+        schema: ActivityListSchema,
+      });
+      for (const a of list) {
+        activityIds.add(a._id);
+        activities.set(a._id, a);
+      }
+      return list;
+    });
+
+  /** Open departures of an activity around `from` (slot dates are Moroccan midnights). */
+  const getSlots = (activityId: string, from: string, days: number) =>
+    slots.get(`${activityId}|${from}|${days}`, () =>
+      http.get(`/api/client/activities/${activityId}/slots`, {
+        auth: 'none',
+        query: {
+          from: toISODate(addDays(parseISO(from), -1)),
+          to: toISODate(addDays(parseISO(from), days + 1)),
+        },
+        schema: SlotListSchema,
+      }),
+    );
+
+  /** The departure a selection books, refused when the day has none left for the party. */
+  async function slotFor(a: ActivityRecord, sel: ExperienceSelection): Promise<SlotRecord> {
+    const daySlots = await getSlots(a._id, sel.date, 1);
+    const seats = sel.adults + sel.children;
+    const slot = pickSlot(daySlots, sel.date, sel.packId, seats);
+    if (slot) return slot;
+    throw new ApiError(
+      pickSlot(daySlots, sel.date, sel.packId)
+        ? `Plus assez de places ce jour-là pour ${seats} ${seats > 1 ? 'personnes' : 'personne'} : choisissez une autre date.`
+        : 'Plus de départ ce jour-là : choisissez une autre date.',
+      'invalid',
+    );
+  }
+
+  const paymentMode = async (): Promise<'full' | 'commission_only'> =>
+    (await getConfigRaw()).onlinePaymentMode === 'commission_only' ? 'commission_only' : 'full';
+
+  /** Reservations of the signed-in client (vehicles and experiences), each one's kind remembered. */
+  const getReservations = async (): Promise<ReservationRow[]> => {
+    const res = await http.get('/api/stats/client/reservations', {
+      auth: 'required',
+      schema: ClientReservationsSchema,
+      messages: { unauthorized: 'Connectez-vous pour voir vos voyages.' },
+    });
+    for (const r of res.data) {
+      rowKinds.set(r._id, isActivityRow(r) ? 'experience' : 'vehicle');
+      const v = r.car ?? r.bike;
+      if (v) rowVehicle.set(r._id, idOf(v));
+    }
+    return res.data.filter((r) => !r.clientHiddenAt);
+  };
+
+  const agencyNames = async (rows: ReservationRow[]) => {
+    const ids = [...new Set(rows.map((r) => r.confirmedAgencyId).filter((x): x is string => !!x))];
+    const list = await Promise.all(ids.map((id) => getAgency(id).catch(() => null)));
+    return new Map(
+      ids.map((id, i) => [id, list[i]?.agencyName ?? '']).filter(([, nme]) => !!nme) as [string, string][],
+    );
+  };
+
+  const user = (): User | null => {
+    const c = readClient();
+    return c && readToken() ? toUser(ClientSchema.parse(c)) : null;
+  };
+
+  /* ── Vehicles helpers ───────────────────────────────────────────────── */
+
+  const effectivePrice = (v: VehicleSummary, days: number) =>
+    v.tierPricePerDay !== undefined && days >= (v.tierFromDays ?? 2) ? v.tierPricePerDay : v.pricePerDay;
+
+  async function searchVehicles(search: VehicleSearch, filters: VehicleFilters): Promise<VehicleSummary[]> {
+    const { sortBy, order } = SORT[filters.sort] ?? SORT['price-asc'];
+    const dates = {
+      startDate: search.start,
+      returnDate: search.end,
+      pickupTime: search.pickupTime,
+      returnTime: search.returnTime,
+    };
+    const names = await categoryNames();
+    let records: VehicleRecord[];
+    if (search.kind === 'moto') {
+      records = (
+        await http.get('/api/client/bikes/available', {
+          auth: 'none',
+          query: { city: search.city, ...dates, sortBy, order },
+          schema: AvailableBikesSchema,
+        })
+      ).bikes;
+    } else {
+      records = (
+        await http.get('/api/client/available-cars', {
+          auth: 'none',
+          query: {
+            city: search.city,
+            ...dates,
+            sortBy,
+            order,
+            limit: LIST_LIMIT,
+            category: filters.category !== 'Toutes' ? filters.category : undefined,
+            transmission: filters.transmission !== 'all' ? TRANSMISSION_PARAM[filters.transmission] : undefined,
+            // The backend reads `freeDelivery` (the old grid sent `delivery`: F-06).
+            freeDelivery: filters.freeDelivery ? 'true' : undefined,
+          },
+          schema: AvailableCarsSchema,
+        })
+      ).cars;
+    }
+    const days = Math.max(
+      1,
+      Math.round((parseISO(search.end).getTime() - parseISO(search.start).getTime()) / 86_400_000),
+    );
+    let list = records
+      .map(remember)
+      .map((r) => toVehicleSummary(r, baseUrl, names))
+      .filter((v) => filters.category === 'Toutes' || v.category === filters.category)
+      .filter((v) => filters.transmission === 'all' || v.transmission.startsWith(filters.transmission))
+      .filter((v) => !filters.freeDelivery || v.freeDelivery);
+    if (filters.sort === 'price-asc')
+      list = [...list].sort((a, b) => effectivePrice(a, days) - effectivePrice(b, days));
+    if (filters.sort === 'price-desc')
+      list = [...list].sort((a, b) => effectivePrice(b, days) - effectivePrice(a, days));
+    if (filters.sort === 'deposit-asc') list = [...list].sort((a, b) => a.deposit - b.deposit);
+    return list;
+  }
+
+  /** The campaign the backend would apply on the start date (listing payloads carry the one active today). */
+  function campaignFor(raw: VehicleRecord, start: string): { campaign: PricingCampaign | null; pricePerDay: number } {
+    const price = Number(raw.pricePerDay) || 0;
+    if (raw.pricingSource !== 'campaign' || !raw.campaignStartDate || !raw.campaignEndDate) {
+      return { campaign: null, pricePerDay: price };
+    }
+    const from = utcDay(raw.campaignStartDate);
+    const to = utcDay(raw.campaignEndDate);
+    if (start >= from && start < to) {
+      return { campaign: { pricePerDay: price, pricingTiers: raw.pricingTiers ?? undefined }, pricePerDay: price };
+    }
+    return { campaign: null, pricePerDay: Number(raw.originalPricePerDay) || price };
+  }
+
+  async function vehicleQuote(vehicleId: string, search: VehicleSearch) {
+    const [raw, cfg] = await Promise.all([getVehicleRaw(vehicleId), getConfigRaw()]);
+    const kind = vehicleKindOf(raw);
+    const mode = cfg.onlinePaymentMode === 'commission_only' ? 'commission_only' : 'full';
+    const longStay = longStayOf(cfg);
+    const agency = await getAgency(idOf(raw.agencyId)).catch(() => null);
+    const freeDelivery =
+      agency?.freeDelivery === true ||
+      ((agency?.deliveryEnabled === true || agency?.deliveryEnabled === 'true') && !Number(agency?.deliveryPrice));
+    const common = {
+      pickupTime: search.pickupTime,
+      returnTime: search.returnTime,
+      delivery: search.delivery,
+      freeDelivery,
+      deposit: Number(raw.deposit) || 0,
+      paymentMode: mode,
+      longStay,
+    } as const;
+    const body = {
+      ...(kind === 'moto' ? { bike: vehicleId, vehicleType: 'bike' } : { car: vehicleId, vehicleType: 'car' }),
+      startDate: search.start,
+      returnDate: search.end,
+      pickupTime: search.pickupTime,
+      returnTime: search.returnTime,
+      rentalType: search.delivery ? 'delivery' : 'pickup',
+    };
+    if (readToken()) {
+      try {
+        const q = await http.post('/api/reservations/quote', {
+          auth: 'required',
+          json: body,
+          schema: ServerQuoteSchema,
+          messages: { 404: 'Ce véhicule n’est plus disponible.' },
+        });
+        return toQuote(
+          {
+            days: q.nights,
+            totalPrice: q.totalPrice,
+            platformFee: q.platformFee,
+            deliveryFee: Number(q.deliveryFee) || 0,
+          },
+          { ...common, isEstimate: false },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.details.status === 400) throw quoteRefusal(e, raw);
+        // An expired session falls back to the guest estimate below.
+        if (!(e instanceof ApiError && e.code === 'unauthorized')) throw e;
+      }
+    }
+    const { campaign, pricePerDay } = campaignFor(raw, search.start);
+    try {
+      const q = quoteReservation(
+        { ...toPricingVehicle(raw), pricePerDay },
+        {
+          commissionRate: DEFAULT_COMMISSION_RATE,
+          longStay,
+          platformMinRentalDays: Number(cfg.minRentalDays) || 1,
+          campaign,
+          agencyDelivery: agency
+            ? {
+                enabled: agency.deliveryEnabled === true || agency.deliveryEnabled === 'true',
+                price: Number(agency.deliveryPrice) || 0,
+              }
+            : { enabled: raw.deliveryEnabled === true, price: Number(raw.deliveryPrice) || 0 },
+        },
+        {
+          startDate: search.start,
+          returnDate: search.end,
+          pickupTime: search.pickupTime,
+          returnTime: search.returnTime,
+          rentalType: search.delivery ? 'delivery' : 'pickup',
+        },
+      );
+      return toQuote(
+        { days: q.nights, totalPrice: q.totalPrice, platformFee: q.platformFee, deliveryFee: q.deliveryFee },
+        { ...common, isEstimate: true },
+      );
+    } catch (e) {
+      if (e instanceof PricingError) throw pricingRefusal(e);
+      throw e;
+    }
+  }
+
+  const minDaysMessage = (n: number) =>
+    `Ce véhicule se loue pour ${n} ${n > 1 ? 'jours' : 'jour'} minimum : allongez la location.`;
+  const DATES_MESSAGE = 'La date de retour doit être après la date de départ.';
+  const pricingRefusal = (e: PricingError) =>
+    new ApiError(
+      e.code === 'min_days' && e.minRentalDays
+        ? minDaysMessage(e.minRentalDays)
+        : e.code === 'invalid_dates'
+          ? DATES_MESSAGE
+          : MESSAGES.invalid,
+      'invalid',
+      { status: 400, serverCode: e.code },
+    );
+  function quoteRefusal(e: ApiError, raw: VehicleRecord) {
+    const min = Number(raw.minRentalDays) || 0;
+    return /minimum/i.test(e.message) || e.details.serverCode === 'min_days'
+      ? new ApiError(minDaysMessage(min || 1), 'invalid', e.details)
+      : e;
+  }
+
+  /* ── Bookings helpers ───────────────────────────────────────────────── */
+
+  const bookingKey = (i: VehicleBookingInput) =>
+    JSON.stringify([
+      i.vehicleId,
+      i.search.start,
+      i.search.end,
+      i.search.pickupTime,
+      i.search.returnTime,
+      i.delivery.enabled ? i.delivery.address.trim() : '',
+      (i.coupon ?? '').trim().toUpperCase(),
+    ]);
+
+  function vehicleBookingForm(input: VehicleBookingInput, kind: VehicleKind, total: number | undefined): FormData {
+    const f = new FormData();
+    const d = input.driver;
+    // Field order of the old checkout (PAY-08).
+    if (kind === 'moto') {
+      f.append('bike', input.vehicleId);
+      f.append('vehicleType', 'bike');
+    } else {
+      f.append('car', input.vehicleId);
+      f.append('vehicleType', 'car');
+    }
+    f.append('client', user()?.id ?? '');
+    f.append('rentalType', input.delivery.enabled ? 'delivery' : 'pickup');
+    f.append('sameReturnLocation', 'true');
+    // Local calendar dates as typed: no UTC shift (F3).
+    f.append('startDate', input.search.start);
+    f.append('returnDate', input.search.end);
+    if (total !== undefined) f.append('totalPrice', total.toFixed(2)); // informative: the server reprices
+    if (input.delivery.enabled && input.delivery.address.trim())
+      f.append('deliveryLocation', input.delivery.address.trim());
+    f.append('returnLocation', '');
+    f.append('pickupTime', input.search.pickupTime);
+    f.append('returnTime', input.search.returnTime);
+    f.append('firstName', d.firstName);
+    f.append('lastName', d.lastName);
+    f.append('country', 'Maroc');
+    f.append('city', input.search.city);
+    f.append('email', d.email);
+    f.append('phoneNumber', compactPhone(d.phone));
+    f.append('driverLicenceAge', LICENCE_AGE[d.licenceYears]);
+    f.append('termsAccepted', 'true');
+    f.append('paymentMethod', 'online_payment');
+    f.append('currency', 'MAD');
+    if (input.coupon?.trim()) f.append('couponCode', input.coupon.trim().toUpperCase());
+    return f;
+  }
+
+  const eventId = () =>
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2);
+
+  /** A 502/503 after the reservation was written: keep its id so a retry resumes it instead of creating another. */
+  function paymentFailure(e: ApiError, body: unknown, key?: string): ApiError {
+    const orphan = OrphanSchema.safeParse(body);
+    const reservationId = orphan.success ? (orphan.data.data?._id ?? orphan.data.reservation?._id) : undefined;
+    if (reservationId && key) pendingPayment = { key, reservationId };
+    const message =
+      e.details.status === 503 || e.details.serverCode === 'RATE_UNAVAILABLE'
+        ? 'Le paiement dans cette devise est momentanément indisponible. Réessayez dans un instant ou payez en MAD.'
+        : 'Le paiement en ligne n’a pas pu être initialisé. Votre demande est conservée : réessayez dans un instant.';
+    return new ApiError(message, 'unavailable', { ...e.details, reservationId });
+  }
+
+  const bookingErrorMessages = {
+    400: 'La réservation n’a pas pu être créée. Vérifiez les dates et les informations du conducteur.',
+    404: 'Ce véhicule n’est plus disponible.',
+    409: 'Ce modèle n’est plus disponible sur ces dates : choisissez d’autres dates.',
+  } as const;
+
+  function bookingError(status: number, body: unknown): ApiError {
+    const b = (body ?? {}) as { message?: unknown; code?: unknown; minRentalDays?: unknown };
+    const serverCode = typeof b.code === 'string' ? b.code : undefined;
+    const msg = typeof b.message === 'string' ? b.message : '';
+    if (status === 401 || status === 403)
+      return new ApiError(MESSAGES.unauthorized, 'unauthorized', { status, serverCode });
+    if (typeof b.minRentalDays === 'number')
+      return new ApiError(minDaysMessage(b.minRentalDays), 'invalid', { status, serverCode });
+    if (/licen[cs]e/i.test(msg))
+      return new ApiError('Votre permis doit avoir au moins 2 ans pour réserver.', 'invalid', { status });
+    if (/returnDate must be after/i.test(msg)) return new ApiError(DATES_MESSAGE, 'invalid', { status });
+    const french = msg && /[éèàùçêô’']|\b(la|le|les|ce|cette|merci)\b/i.test(msg) ? msg : undefined;
+    const code = status === 404 ? 'not_found' : status === 429 || status >= 500 ? 'unavailable' : 'invalid';
+    return new ApiError(french ?? (bookingErrorMessages as Record<number, string>)[status] ?? MESSAGES[code], code, {
+      status,
+      serverCode,
+    });
+  }
+
+  const fromBooking = async (row: ReservationRow, extra: Partial<Parameters<typeof toBooking>[1]> = {}) =>
+    toBooking(row, { baseUrl, paymentMode: await paymentMode(), ...extra });
+
+  /* ── Messages helpers ───────────────────────────────────────────────── */
+
+  const getMessages = async (id: string): Promise<MessageRecord[]> =>
+    (
+      await http.get(`/api/conversations/${id}/messages`, {
+        auth: 'required',
+        query: { limit: 50 },
+        schema: MessagePageSchema,
+      })
+    ).messages;
+
+  const getConversation = (id: string) =>
+    http.get(`/api/conversations/${id}`, { auth: 'required', schema: ConversationSchema });
+
+  const botClick = (id: string, buttonId: string) =>
+    http.post(`/api/conversations/${id}/bot-response`, { auth: 'required', json: { buttonId } });
+
+  /**
+   * The support bot accepts only its buttons while it runs. Typing a message means «I want a person»:
+   * walk the bot's own path to an agent (`Parler à un agent`, `Autre sujet`, `Autres sujets`, `Non…`).
+   */
+  async function handOffToAgent(id: string): Promise<void> {
+    const PATH = ['talk_to_agent', 'other', 'back_to_topics', 'no'];
+    for (let step = 0; step < 4; step++) {
+      const conv = await getConversation(id);
+      if (conv.status !== 'bot_flow') return;
+      const buttons = pendingBotButtons(conv, await getMessages(id));
+      const next = PATH.map((p) => buttons.find((x) => x.id === p)).find(Boolean);
+      if (!next) break;
+      await botClick(id, next.id);
+    }
+    const conv = await getConversation(id);
+    if (conv.status === 'bot_flow') {
+      throw new ApiError('Choisissez une des réponses proposées pour continuer.', 'invalid');
+    }
+  }
+
+  /* ── The Api ────────────────────────────────────────────────────────── */
+
+  return {
+    config: {
+      get: async () => {
+        const [cfg, rates] = await Promise.all([
+          getConfigRaw(),
+          http.get('/api/currency/rates', { auth: 'none', schema: RatesSchema }).catch(() => null),
+        ]);
+        return toPlatformConfig(cfg, rates, activitiesBuildFlag);
+      },
+    },
+
+    cities: {
+      vehicles: async (kind) => {
+        if (kind === 'moto') {
+          const res = await http.get('/api/client/bikes-by-city', { auth: 'none', schema: BikesByCitySchema });
+          return toCities(toCityCounts(res.citiesWithBikes.map((c) => ({ _id: c._id, items: c.bikes }))));
+        }
+        const res = await http.get('/api/client/cars-by-city', { auth: 'none', schema: CarsByCitySchema });
+        return toCities(toCityCounts(res.citiesWithCars.map((c) => ({ _id: c._id, items: c.cars }))));
+      },
+      experiences: async () => {
+        const list = await listActivities('').catch((e: unknown) => {
+          if (e instanceof ApiError && e.code === 'not_found') return [] as ActivityRecord[]; // activities gate off
+          throw e;
+        });
+        const counts = new Map<string, number>();
+        for (const a of list) if (a.city) counts.set(a.city, (counts.get(a.city) ?? 0) + 1);
+        return [...counts.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([city, count]) => ({
+            id: city,
+            name: city,
+            caption: `${count} ${count > 1 ? 'expériences' : 'expérience'}`,
+          }));
+      },
+      destinations: async () => {
+        const res = await http.get('/api/client/cars-by-city', { auth: 'none', schema: CarsByCitySchema });
+        return toDestinations(toCityCounts(res.citiesWithCars.map((c) => ({ _id: c._id, items: c.cars }))));
+      },
+    },
+
+    vehicles: {
+      search: searchVehicles,
+      categories: async (kind, city) => {
+        const [cats, records] = await Promise.all([getCategories(), getCityVehicles(kind, city)]);
+        const names = await categoryNames();
+        const type = kind === 'moto' ? 'bikes' : 'cars';
+        return toCategorySummaries(
+          cats.filter((c) => (c.type ?? 'cars') === type),
+          records.map((r) => toVehicleSummary(r, baseUrl, names)),
+          baseUrl,
+        );
+      },
+      featured: async (city) => {
+        const names = await categoryNames();
+        return (await getCityVehicles('car', city)).slice(0, 8).map((r) => toVehicleSummary(r, baseUrl, names));
+      },
+      get: async (id) => {
+        const raw = await getVehicleRaw(id);
+        const agencyId = idOf(raw.agencyId);
+        const [agency, rules, names] = await Promise.all([
+          getAgency(agencyId).catch(() => null),
+          agencyId
+            ? http
+                .get(`/api/agency-rules/public/${agencyId}`, { auth: 'none', schema: AgencyRulesSchema })
+                .catch(() => [])
+            : Promise.resolve([]),
+          categoryNames(),
+        ]);
+        return toVehicle(raw, baseUrl, agency, rules, names);
+      },
+      similar: async (id) => {
+        const raw = await getVehicleRaw(id);
+        const kind = vehicleKindOf(raw);
+        const names = await categoryNames();
+        const price = Number(raw.pricePerDay) || 0;
+        return (await getCityVehicles(kind, raw.city ?? ''))
+          .filter((r) => r._id !== id)
+          .map((r) => toVehicleSummary(r, baseUrl, names))
+          .sort((a, b) => Math.abs(a.pricePerDay - price) - Math.abs(b.pricePerDay - price))
+          .slice(0, 4);
+      },
+      quote: vehicleQuote,
+      availability: async (vehicleId, start, end, pickupTime, returnTime) => {
+        const raw = await getVehicleRaw(vehicleId);
+        const res = await http.get(
+          `/api/client/${vehicleKindOf(raw) === 'moto' ? 'bikes' : 'cars'}/${vehicleId}/check-availability`,
+          {
+            auth: 'none',
+            // Local calendar dates and wall times, exactly as typed (AV-01; no toISOString shift: F3).
+            query: { startDate: start, returnDate: end, pickupTime, returnTime },
+            schema: AvailabilitySchema,
+            messages: { 400: DATES_MESSAGE },
+          },
+        );
+        return { available: res.available === true };
+      },
+      refundPolicy: async (start, pickupTime): Promise<RefundTier[]> => refundTiers(start, pickupTime, new Date()),
+    },
+
+    agencies: {
+      get: async (slug) => {
+        // The public route is the agency's cars by exact name (`/api/agency/:agencyName`); the agency
+        // profile by name is staff-only (F-03), so it is read from its id.
+        const cars = await http.get(`/api/agency/${encodeURIComponent(slug)}`, {
+          auth: 'none',
+          schema: z.array(VehicleRecordSchema),
+          messages: { not_found: 'Cette agence est introuvable.' },
+        });
+        const agencyId = idOf(cars[0]?.agencyId);
+        const agency = await getAgency(agencyId);
+        if (!agency) throw notFound('Cette agence est introuvable.');
+        const names = await categoryNames();
+        const seen = new Set<string>();
+        const models = cars
+          .filter((c) => c.status !== 'Maintenance')
+          .filter((c) => {
+            const key = `${String(c.brand)}|${String(c.subBrand)}|${c.city ?? ''}`;
+            return !seen.has(key) && seen.add(key);
+          })
+          .map(remember)
+          .map((c) => toVehicleSummary(c, baseUrl, names));
+        return toAgency(slug, agency, models);
+      },
+    },
+
+    blog: {
+      // `/api/blogs` is not mounted by the backend today (F-05): an empty list, never a crash.
+      list: async () => {
+        try {
+          const posts = await http.get('/api/blogs', { auth: 'none', schema: BlogListSchema });
+          return posts.map((p) => {
+            const { paragraphs: _p, ...summary } = toBlogPost(p, baseUrl);
+            return summary;
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.code === 'not_found') return [];
+          throw e;
+        }
+      },
+      get: async (id) => {
+        const res = await http.get(`/api/blogs/${encodeURIComponent(id)}`, {
+          auth: 'none',
+          schema: BlogPostSchema,
+          messages: { not_found: 'Cet article est introuvable.' },
+        });
+        const post = 'post' in res && res.post && typeof res.post === 'object' ? (res.post as typeof res) : res;
+        return toBlogPost(post as Parameters<typeof toBlogPost>[0], baseUrl);
+      },
+    },
+
+    experiences: {
+      list: async (f) => {
+        const list = await listActivities(f.city);
+        const mins = (m: number) =>
+          !f.duration
+            ? true
+            : f.duration === 'court'
+              ? m <= 60
+              : f.duration === 'moyen'
+                ? m > 60 && m <= 180
+                : f.duration === 'long'
+                  ? m > 180 && m <= 360
+                  : m > 360;
+        return list
+          .map((a) => toExperienceSummary(a, baseUrl))
+          .filter((e) => (f.category === 'Toutes' || e.category === f.category) && mins(e.durationMinutes));
+      },
+      categories: async (city) => {
+        const counts = new Map<string, number>();
+        for (const a of await listActivities(city)) {
+          const label = toExperienceSummary(a, baseUrl).category;
+          if (label) counts.set(label, (counts.get(label) ?? 0) + 1);
+        }
+        return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([label, count]) => ({ label, count }));
+      },
+      get: async (id) => toExperience(await getActivity(id), baseUrl),
+      days: async (id, from) => {
+        const a = await getActivity(id);
+        return toExperienceDays(await getSlots(a._id, from, 5), from, 5);
+      },
+      quote: async (sel) => {
+        const [a, mode] = await Promise.all([getActivity(sel.experienceId), paymentMode()]);
+        const slot = await slotFor(a, sel);
+        const q = await http.post(`/api/client/activities/${a._id}/quote`, {
+          auth: 'none',
+          json: quoteBody(a, sel, slot),
+          schema: ActivityQuoteSchema,
+        });
+        return toExperienceQuote(q, mode);
+      },
+    },
+
+    bookings: {
+      createVehicle: async (input) => {
+        const raw = await getVehicleRaw(input.vehicleId);
+        const kind = vehicleKindOf(raw);
+        const key = bookingKey(input);
+        const summary = toVehicleSummary(raw, baseUrl, await categoryNames());
+        const vehicle = {
+          id: raw._id,
+          name: summary.name,
+          image: summary.image,
+          city: input.search.city,
+          year: summary.year,
+        };
+
+        // F7: the previous attempt left a reservation whose payment did not start. Same booking → resume it.
+        if (pendingPayment && readToken()) {
+          const prev = pendingPayment;
+          if (prev.key === key) {
+            try {
+              const pay = await http.patch(`/api/reservations/${prev.reservationId}/resume-payment`, {
+                auth: 'required',
+                json: { currency: 'MAD' },
+                schema: ResumePaymentSchema,
+              });
+              pendingPayment = null;
+              const rows = await getReservations().catch(() => [] as ReservationRow[]);
+              const row = rows.find((r) => r._id === prev.reservationId);
+              if (row) {
+                const booking = await fromBooking(row, { vehicle, payment: toBookingPayment(pay) });
+                created.set(booking.id, booking);
+                return booking;
+              }
+            } catch (e) {
+              if (e instanceof ApiError && (e.details.status === 502 || e.details.status === 503)) {
+                throw new ApiError(paymentFailure(e, null).message, 'unavailable', {
+                  ...e.details,
+                  reservationId: prev.reservationId,
+                });
+              }
+              // Not resumable any more (expired, dates passed…): book again below.
+              pendingPayment = null;
+            }
+          } else {
+            // A different booking: release the unpaid one (fire and forget), as the old checkout did.
+            pendingPayment = null;
+            void http
+              .patch(`/api/reservations/${prev.reservationId}/abandon-payment`, { auth: 'required' })
+              .catch(() => undefined);
+          }
+        }
+
+        const quote = await vehicleQuote(input.vehicleId, input.search).catch(() => undefined);
+        const res = await http.raw('POST', '/api/reservations', {
+          form: vehicleBookingForm(input, kind, quote?.total),
+          headers: { 'X-Meta-Event-Id': eventId() },
+        });
+        if (res.status === 502 || res.status === 503) {
+          throw paymentFailure(
+            new ApiError('', 'unavailable', { status: res.status, serverCode: (res.body as { code?: string })?.code }),
+            res.body,
+            key,
+          );
+        }
+        if (res.status < 200 || res.status >= 300) throw bookingError(res.status, res.body);
+        const parsed = CreateReservationSchema.safeParse(res.body);
+        if (!parsed.success) throw new ApiError(MESSAGES.badResponse, 'unavailable', { status: res.status });
+        const booking = await fromBooking(parsed.data.data, {
+          vehicle,
+          payment: toBookingPayment(parsed.data.payment),
+        });
+        created.set(booking.id, booking);
+        rowKinds.set(booking.id, 'vehicle');
+        return booking;
+      },
+
+      createExperience: async (sel: ExperienceSelection) => {
+        const me = user();
+        if (!me)
+          throw new ApiError('Un compte est nécessaire pour réserver une expérience.', 'unauthorized', { status: 401 });
+        const a = await getActivity(sel.experienceId);
+        const slot = await slotFor(a, sel);
+        const q = quoteBody(a, sel, slot);
+        const [firstName = '', ...rest] = me.name.trim().split(/\s+/);
+        const res = await http.raw('POST', '/api/client/activity-reservations', {
+          auth: 'required',
+          json: {
+            activitySlotId: slot._id,
+            selectedOptionId: q.optionId,
+            participantCount: q.participantCount,
+            // AC-01c: the lead traveller's name, the others unnamed.
+            participants: Array.from({ length: sel.adults + sel.children }, (_, i) => ({
+              name: i === 0 ? me.name : '',
+              age: 30,
+              isChild: i >= sel.adults,
+            })),
+            selectedAddons: q.selectedAddons,
+            // The checkout's terms box covers the supplier's conditions.
+            waiverAccepted: true,
+            firstName,
+            lastName: rest.join(' '),
+            email: me.email,
+            phoneNumber: me.phone,
+            country: 'Maroc',
+            city: a.city ?? '',
+            currency: 'MAD',
+          },
+        });
+        if (res.status === 502 || res.status === 503) {
+          throw paymentFailure(new ApiError('', 'unavailable', { status: res.status }), res.body);
+        }
+        if (res.status < 200 || res.status >= 300) throw bookingError(res.status, res.body);
+        const parsed = CreateActivityReservationSchema.safeParse(res.body);
+        if (!parsed.success) throw new ApiError(MESSAGES.badResponse, 'unavailable', { status: res.status });
+        const row: ReservationRow = {
+          ...parsed.data.reservation,
+          supplyType: 'activity',
+          activity: { _id: a._id, title: a.title, city: a.city, images: a.images ?? [] },
+        };
+        const booking = await fromBooking(row, {
+          agencyName: 'Prestataire vérifié',
+          payment: toBookingPayment(parsed.data.payment),
+        });
+        created.set(booking.id, booking);
+        rowKinds.set(booking.id, 'experience');
+        return booking;
+      },
+
+      get: async (id) => {
+        const local = created.get(id);
+        if (!readToken()) {
+          if (local) return local;
+          throw new ApiError('Connectez-vous pour voir cette réservation.', 'unauthorized', { status: 401 });
+        }
+        const rows = await getReservations();
+        const row = rows.find((r) => r._id === id);
+        if (!row) {
+          if (local) return local;
+          throw notFound('Réservation introuvable.');
+        }
+        const names = await agencyNames([row]);
+        const booking = await fromBooking(row, {
+          agencyName: names.get(row.confirmedAgencyId ?? ''),
+          payment: local?.payment,
+          vehicle:
+            local && local.kind === 'vehicle'
+              ? { id: local.vehicleId ?? '', name: local.title, image: local.image, city: local.city }
+              : undefined,
+        });
+        return booking;
+      },
+
+      trips: async () => {
+        const rows = (await getReservations()).filter((r) => !isCartRow(r) && r.status !== 'expired');
+        const [agencies, ratings] = await Promise.all([
+          agencyNames(rows),
+          http.get('/api/ratings/client', { auth: 'required', schema: ClientRatingsSchema }).catch(() => []),
+        ]);
+        const rated = new Set(ratings.map((r) => idOf(r.carId)).filter(Boolean));
+        return rows.map((r) => toTrip(r, { baseUrl, agencies, ratedVehicleIds: rated }));
+      },
+
+      carts: async () => {
+        const today = toISODate(new Date());
+        return (await getReservations())
+          .map((r) => toCart(r, baseUrl))
+          .filter((c): c is NonNullable<typeof c> => !!c && c.start >= today);
+      },
+
+      cancel: async (tripId, reason = 'other') => {
+        if (!rowKinds.has(tripId)) await getReservations();
+        if (rowKinds.get(tripId) === 'experience') {
+          await http.patch(`/api/client/activity-reservations/${tripId}/cancel`, {
+            auth: 'required',
+            messages: { 409: 'Cette réservation ne peut plus être annulée.' },
+          });
+          return;
+        }
+        await http.patch(`/api/reservations/${tripId}/client-cancel`, {
+          auth: 'required',
+          json: { reason },
+          messages: { 404: 'Réservation introuvable.' },
+        });
+      },
+
+      removeCart: async (cartId) => {
+        await http.patch(`/api/reservations/${cartId}/hide`, { auth: 'required' });
+      },
+
+      rate: async (tripId, stars, comment) => {
+        if (!rowKinds.has(tripId)) await getReservations();
+        const text = comment?.trim() || `Note globale : ${stars}/5`;
+        if (rowKinds.get(tripId) === 'experience') {
+          await http.post(`/api/client/activity-reservations/${tripId}/rating`, {
+            auth: 'required',
+            json: { knowledge: stars, fun: stars, value: stars, communication: stars, accuracy: stars, comment: text },
+            messages: { 409: 'Vous avez déjà noté cette expérience.' },
+          });
+          return;
+        }
+        const carId = rowVehicle.get(tripId);
+        if (!carId) throw notFound('Réservation introuvable.');
+        // One score for the five criteria the vehicle form shows; the backend requires a comment.
+        await http.post(`/api/cars/${carId}/ratings`, {
+          auth: 'required',
+          json: {
+            service: stars,
+            carCondition: stars,
+            valueForMoney: stars,
+            carPerformance: stars,
+            cleanliness: stars,
+            comment: text,
+          },
+        });
+      },
+    },
+
+    favourites: {
+      list: async () => {
+        const cfg = await getConfigRaw().catch(() => null);
+        const [vehicleDocs, activityDocs] = await Promise.all([
+          http.get('/api/wishlist', {
+            auth: 'required',
+            schema: z.array(VehicleRecordSchema),
+            messages: { unauthorized: 'Connectez-vous pour voir vos favoris.' },
+          }),
+          activitiesBuildFlag && cfg?.activitiesEnabled !== false
+            ? http.get('/api/activity-wishlist', { auth: 'required', schema: ActivityListSchema }).catch(() => [])
+            : Promise.resolve([] as ActivityRecord[]),
+        ]);
+        const names = await categoryNames();
+        // Wishlist rows are raw documents (no matrix price, bike brands as ids): read each model's public card.
+        const vehicles = await Promise.all(
+          vehicleDocs.map(async (doc) => {
+            remember(doc);
+            const raw = await getVehicleRaw(doc._id).catch(() => doc);
+            return toVehicleSummary(raw, baseUrl, names);
+          }),
+        );
+        for (const a of activityDocs) activityIds.add(a._id);
+        return { vehicles, experiences: activityDocs.map((a) => toExperienceSummary(a, baseUrl)) };
+      },
+      ids: async () => {
+        if (!readToken()) return [];
+        const [vehicles, acts] = await Promise.all([
+          http.get('/api/wishlist', { auth: 'required', schema: z.array(z.object({ _id: z.string() }).passthrough()) }),
+          activitiesBuildFlag
+            ? http
+                .get('/api/activity-wishlist', {
+                  auth: 'required',
+                  schema: z.array(z.object({ _id: z.string() }).passthrough()),
+                })
+                .catch(() => [])
+            : Promise.resolve([]),
+        ]);
+        for (const a of acts) activityIds.add(a._id);
+        return [...vehicles.map((v) => v._id), ...acts.map((a) => a._id)];
+      },
+      toggle: async (id) => {
+        if (!readToken())
+          throw new ApiError('Connectez-vous pour enregistrer vos favoris.', 'unauthorized', { status: 401 });
+        const activity = activityIds.has(id);
+        const base = activity ? '/api/activity-wishlist' : '/api/wishlist';
+        const current = await http.get(base, {
+          auth: 'required',
+          schema: z.array(z.object({ _id: z.string() }).passthrough()),
+        });
+        const on = current.some((x) => x._id === id);
+        await http.request(on ? 'DELETE' : 'POST', `${base}/${id}`, {
+          auth: 'required',
+          messages: { not_found: 'Cet élément n’est plus disponible.' },
+        });
+        return !on;
+      },
+    },
+
+    auth: {
+      session: async () => {
+        const token = readToken();
+        if (!token) {
+          clearSession();
+          return null;
+        }
+        try {
+          const me = await http.get('/api/client/auth/me', { auth: 'required', schema: ClientSchema });
+          saveSession(null, me);
+          return toUser(me);
+        } catch (e) {
+          if (e instanceof ApiError && e.code === 'unauthorized') {
+            clearSession();
+            return null;
+          }
+          // Offline or server down: keep the stored session.
+          const stored = readClient();
+          return stored ? toUser(ClientSchema.parse(stored)) : null;
+        }
+      },
+      login: async (email, password) => {
+        try {
+          const res = await http.post('/api/client/auth/login', {
+            auth: 'none',
+            json: { email: email.trim(), password },
+            schema: AuthResponseSchema,
+          });
+          saveSession(res.token, res.client);
+          return toUser(res.client);
+        } catch (e) {
+          if (e instanceof ApiError && authMessage(e.details.serverCode)) {
+            throw new ApiError(authMessage(e.details.serverCode) ?? MESSAGES.invalid, 'unauthorized', e.details);
+          }
+          if (e instanceof ApiError && (e.code === 'unauthorized' || e.code === 'not_found' || e.code === 'invalid')) {
+            throw new ApiError(AUTH_MESSAGES.INVALID_CREDENTIALS, 'unauthorized', e.details);
+          }
+          throw e;
+        }
+      },
+      register: async ({ name, email, password, marketing }) => {
+        try {
+          const res = await http.post('/api/client/auth/register', {
+            auth: 'none',
+            json: { clientname: name.trim(), email: email.trim(), password, marketingConsent: marketing },
+            schema: AuthResponseSchema,
+          });
+          saveSession(res.token, res.client);
+          return toUser(res.client);
+        } catch (e) {
+          if (e instanceof ApiError && authMessage(e.details.serverCode)) {
+            throw new ApiError(authMessage(e.details.serverCode) ?? MESSAGES.invalid, 'invalid', e.details);
+          }
+          throw e;
+        }
+      },
+      google: async () => {
+        throw new ApiError(
+          'La connexion avec Google n’est pas encore disponible sur ce site : utilisez votre e-mail.',
+          'unavailable',
+        );
+      },
+      logout: async () => {
+        clearSession();
+        pendingPayment = null;
+        created.clear();
+        threadsCache = { conversations: new Map(), messages: new Map() };
+      },
+      forgotPassword: async (email) => {
+        try {
+          const res = await http.post('/api/client/auth/forgot-password', {
+            auth: 'none',
+            json: { email: email.trim().toLowerCase() },
+            schema: ForgotPasswordSchema,
+          });
+          // The reset needs the account id the server returns here (the e-mail only carries a code).
+          if (res.clientId) writeSession('reset', { email: email.trim().toLowerCase(), clientId: res.clientId });
+        } catch (e) {
+          // No account: same answer as for an existing one (no account enumeration).
+          if (e instanceof ApiError && e.code === 'not_found') return;
+          if (e instanceof ApiError && e.details.serverCode === 'GOOGLE_AUTH_ACCOUNT') {
+            throw new ApiError(AUTH_MESSAGES.GOOGLE_AUTH_ACCOUNT, 'invalid', e.details);
+          }
+          throw e;
+        }
+      },
+      resetPassword: async (code, password) => {
+        const pending = readSession<{ clientId?: string } | null>('reset', null);
+        if (!pending?.clientId) {
+          throw new ApiError('Demandez d’abord un code depuis « Mot de passe oublié », sur cet appareil.', 'invalid');
+        }
+        try {
+          await http.post('/api/client/auth/reset-password', {
+            auth: 'none',
+            json: { clientId: pending.clientId, code: code.trim(), password },
+          });
+        } catch (e) {
+          // The backend answers 404 for a wrong or expired code.
+          if (e instanceof ApiError && e.details.status === 404) {
+            throw new ApiError('Code invalide ou expiré : demandez-en un nouveau.', 'invalid', e.details);
+          }
+          throw e;
+        }
+        writeSession('reset', null);
+      },
+    },
+
+    profile: {
+      stats: async () => {
+        const [rows, ids] = await Promise.all([getReservations(), readToken() ? apiFavIds() : Promise.resolve([])]);
+        return { trips: rows.filter((r) => !isCartRow(r) && r.status !== 'expired').length, favourites: ids.length };
+      },
+      update: async ({ name, phone }) => {
+        const json: Record<string, string> = {};
+        if (name !== undefined) json.clientname = name.trim();
+        if (phone !== undefined) json.phoneNumber = phone.trim();
+        try {
+          const res = await http.post('/api/client/auth/profile/update', {
+            auth: 'required',
+            json,
+            schema: ProfileUpdateSchema,
+          });
+          saveSession(null, res.client);
+          return toUser(res.client);
+        } catch (e) {
+          if (e instanceof ApiError && authMessage(e.details.serverCode)) {
+            throw new ApiError(authMessage(e.details.serverCode) ?? MESSAGES.invalid, 'invalid', e.details);
+          }
+          throw e;
+        }
+      },
+    },
+
+    messages: {
+      threads: async () => {
+        const me = user();
+        if (!me) throw new ApiError('Connectez-vous pour voir vos messages.', 'unauthorized', { status: 401 });
+        let list = await http.get('/api/conversations/my', {
+          auth: 'required',
+          query: { channel: 'all' },
+          schema: ConversationListSchema,
+        });
+        const live = (c: ConversationRecord) => c.status !== 'resolved' && c.status !== 'archived';
+        // The support thread is found or opened, as the old messages page did (CHT-2 → CHT-1).
+        if (!list.some((c) => c.channel !== 'agency' && live(c))) {
+          const support = await http.post('/api/conversations', { auth: 'required', schema: ConversationSchema });
+          list = [support, ...list];
+        }
+        const shown = list.filter((c) => c.channel === 'agency' || live(c));
+        const pages = await Promise.all(shown.map((c) => getMessages(c._id).catch(() => [] as MessageRecord[])));
+        threadsCache = {
+          conversations: new Map(shown.map((c) => [c._id, c])),
+          messages: new Map(shown.map((c, i) => [c._id, pages[i] ?? []])),
+        };
+        return shown
+          .map((c, i) => ({
+            thread: toThread(c, pages[i] ?? [], me.id),
+            at: (pages[i] ?? []).at(-1)?.createdAt ?? c.updatedAt ?? '',
+          }))
+          .sort((a, b) => b.at.localeCompare(a.at))
+          .map((x) => x.thread);
+      },
+      send: async (threadId, text) => {
+        const conv = threadsCache.conversations.get(threadId) ?? (await getConversation(threadId));
+        if (conv.channel !== 'agency' && conv.status === 'bot_flow') {
+          const msgs = threadsCache.messages.get(threadId) ?? (await getMessages(threadId));
+          const button = pendingBotButtons(conv, msgs).find((x) => x.label === text);
+          if (button) {
+            // A bot choice: answered with the button, shown as the client's message.
+            await botClick(threadId, button.id);
+            return {
+              id: `choice-${button.id}-${Date.now()}`,
+              from: 'me',
+              text,
+              time: toMessage({ _id: '', content: text, createdAt: new Date().toISOString() }).time,
+              date: toISODate(new Date()),
+            };
+          }
+          await handOffToAgent(threadId);
+        }
+        const m = await http.post(`/api/conversations/${threadId}/messages`, {
+          auth: 'required',
+          json: { content: text },
+          schema: MessageSchema,
+        });
+        return toMessage(m);
+      },
+      markRead: async (threadId) => {
+        const msgs = threadsCache.messages.get(threadId) ?? (await getMessages(threadId));
+        const last = msgs.at(-1);
+        if (!last) return;
+        await http.post(`/api/conversations/${threadId}/read`, { auth: 'required', json: { messageId: last._id } });
+      },
+    },
+
+    partner: {
+      submit: async (lead) => {
+        const type = AGENCY_TYPE[lead.type];
+        if (!type) {
+          throw new ApiError(
+            'Les demandes de partenariat pour les expériences ne se font pas encore en ligne : écrivez-nous depuis la page Contact.',
+            'invalid',
+          );
+        }
+        await http.post('/api/agencyRequests', {
+          auth: 'required',
+          form: partnerLeadForm(lead, type),
+          messages: {
+            unauthorized: 'Connectez-vous pour envoyer votre demande.',
+            400: 'Vérifiez les numéros de téléphone et les champs obligatoires.',
+            500: 'La demande n’a pas pu être enregistrée. Réessayez dans un instant.',
+          },
+        });
+      },
+    },
+
+    newsletter: {
+      subscribe: async (email) => {
+        // `/api/newsletter/add` (emailController.addEmail) answers 500 for both a duplicate and an
+        // address its own pattern refuses: told apart from the message.
+        const res = await http.raw('POST', '/api/newsletter/add', { auth: 'none', json: { email: email.trim() } });
+        if (res.status >= 200 && res.status < 300) return;
+        const msg = String(
+          (res.body as { message?: unknown; error?: unknown } | null)?.message ??
+            (res.body as { error?: unknown } | null)?.error ??
+            '',
+        );
+        // Already subscribed: the visitor's wish is fulfilled.
+        if (/duplicate|already/i.test(msg)) return;
+        if (/valid email/i.test(msg))
+          throw new ApiError('Cette adresse e-mail n’est pas acceptée : vérifiez-la.', 'invalid', {
+            status: res.status,
+          });
+        throw new ApiError(MESSAGES.unavailable, 'unavailable', { status: res.status });
+      },
+    },
+  };
+
+  async function apiFavIds(): Promise<string[]> {
+    const vehicles = await http.get('/api/wishlist', {
+      auth: 'required',
+      schema: z.array(z.object({ _id: z.string() }).passthrough()),
+    });
+    const acts = activitiesBuildFlag
+      ? await http
+          .get('/api/activity-wishlist', {
+            auth: 'required',
+            schema: z.array(z.object({ _id: z.string() }).passthrough()),
+          })
+          .catch(() => [])
+      : [];
+    return [...vehicles.map((v) => v._id), ...acts.map((a) => a._id)];
+  }
+}

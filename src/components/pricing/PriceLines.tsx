@@ -11,6 +11,8 @@ interface Props {
   total: number | undefined;
   /** A previous quote is shown while a new one loads. */
   stale?: boolean;
+  /** The total is an estimate (guest: no server quote yet): labelled «Estimation». */
+  estimate?: boolean;
   /**
    * How a line with a unit price reads: vehicles «299 MAD × 4 jours» (`price-first`),
    * experiences «2 × 1 030 MAD» (`quantity-first`), as in the mockup.
@@ -22,7 +24,7 @@ interface Props {
 }
 
 /** Quote breakdown (`.lines`): one row per server price line, then the total. */
-export function PriceLines({ lines, total, stale, unitOrder = 'price-first', children, className }: Props) {
+export function PriceLines({ lines, total, stale, estimate, unitOrder = 'price-first', children, className }: Props) {
   const money = useMoney();
   if (!lines || total === undefined) {
     return (
@@ -61,7 +63,17 @@ export function PriceLines({ lines, total, stale, unitOrder = 'price-first', chi
         ),
       )}
       <div className={clsx(styles.row, styles.total)}>
-        <span>Total</span>
+        <span>
+          Total
+          {estimate && (
+            <small
+              className={styles.estimate}
+              title="Prix calculé avant connexion : le montant exact est confirmé à l’étape suivante."
+            >
+              Estimation
+            </small>
+          )}
+        </span>
         <span>{money(total)}</span>
       </div>
       {children}

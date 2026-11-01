@@ -143,7 +143,7 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
       navigate(withRedirect(paths.login, paths.partner));
       return;
     }
-    void handleSubmit((values) => submit.mutate(toLead(values), { onSuccess: onSent }))(e);
+    void handleSubmit((values) => submit.mutate({ ...toLead(values), photo }, { onSuccess: onSent }))(e);
   };
 
   return (

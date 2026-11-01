@@ -17,7 +17,7 @@ interface Props {
   search: VehicleSearch;
   apply: (patch: Partial<VehicleSearch>) => void;
   quote: Quote | undefined;
-  /** First already-booked day in the chosen period (from the availability check). */
+  /** Not available on the chosen period: the first booked day, or '' when the source does not say. */
   conflict: string | undefined;
   /** Start day picked in the calendar while the return day is not chosen yet. */
   pendingStart: string | null;
@@ -56,7 +56,9 @@ export function BookingCard({ vehicle, search, apply, quote, conflict, pendingSt
           <b className={clsx('t-display', styles.price)}>{money(ppd)}</b>
           <span className="t-muted"> / jour</span>
           {vehicle.tierPricePerDay !== undefined && (
-            <span className={clsx('t-small', styles.tier)}>Dès 2 jours : {money(vehicle.tierPricePerDay)} / jour</span>
+            <span className={clsx('t-small', styles.tier)}>
+              Dès {vehicle.tierFromDays ?? 2} jours : {money(vehicle.tierPricePerDay)} / jour
+            </span>
           )}
         </div>
         <div className={styles.dep}>
@@ -111,9 +113,11 @@ export function BookingCard({ vehicle, search, apply, quote, conflict, pendingSt
         </span>
       </p>
 
-      {conflict && (
+      {conflict !== undefined && (
         <Alert tone="error">
-          Ce modèle est déjà réservé le {formatDayShort(conflict)} : choisissez d’autres dates.
+          {conflict
+            ? `Ce modèle est déjà réservé le ${formatDayShort(conflict)} : choisissez d’autres dates.`
+            : 'Ce modèle n’est pas disponible sur ces dates : choisissez d’autres dates.'}
         </Alert>
       )}
 
@@ -129,7 +133,7 @@ export function BookingCard({ vehicle, search, apply, quote, conflict, pendingSt
       </div>
 
       {quote ? (
-        <PriceLines lines={quote.lines} total={quote.total} />
+        <PriceLines lines={quote.lines} total={quote.total} estimate={quote.isEstimate} />
       ) : (
         <div className={styles.linesSk} aria-busy="true" aria-label="Calcul du prix">
           <Skeleton height={17} />

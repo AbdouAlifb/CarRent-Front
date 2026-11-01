@@ -65,7 +65,8 @@ const mockServer = createServer((req, res) => {
 }).listen(MOCK_PORT);
 
 /* ── Build and preview the app ── */
-const env = { ...process.env, VITE_FIXED_TODAY: '2026-10-23', VITE_MOCK_LATENCY: '0' };
+// The comparison always runs on the demo data, whatever .env says.
+const env = { ...process.env, VITE_FIXED_TODAY: '2026-10-23', VITE_MOCK_LATENCY: '0', VITE_DATA_SOURCE: 'mock' };
 if (!process.env.SKIP_BUILD) {
   await new Promise((ok, ko) =>
     spawn('npx', ['vite', 'build', '--outDir', DIST, '--emptyOutDir'], { cwd: ROOT, env, stdio: 'inherit' }).on(
