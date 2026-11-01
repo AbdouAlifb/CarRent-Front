@@ -1,0 +1,23 @@
+/* Card step sheet: the checkout's payment block (`.paymode`, `.stripe`) in a Sheet. */
+.amount { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 16px 18px; border-radius: 20px; border: 2px solid var(--c-primary); background: var(--c-tint-2); font-size: 14px; }
+.amount b { font-size: 22px; letter-spacing: -0.02em; }
+.fx { margin-top: 8px; }
+
+.card { margin-top: 16px; min-height: 180px; }
+
+.demo { display: flex; align-items: center; gap: 12px; min-height: 64px; margin-top: 16px; padding: 10px 16px; border-radius: 16px; border: 1.5px dashed var(--c-line-dot); background: var(--c-surface-alt); }
+.demoIc { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px; background: var(--c-soft); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
+.demoText { flex: 1; min-width: 0; line-height: 1.35; }
+.demoText b { display: block; font-size: 14px; }
+.demoText span { display: block; font-size: 12.5px; color: var(--c-muted); }
+
+.footSum { min-width: 0; line-height: 1.2; }
+.footSum b { display: block; font-size: 20px; letter-spacing: -0.02em; }
+
+.mt10 { margin-top: 10px; }
+.mt14 { margin-top: 14px; }
+
+@media (--sm) {
+  .amount b { font-size: 19px; }
+  .footSum b { font-size: 17px; }
+}

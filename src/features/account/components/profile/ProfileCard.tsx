@@ -25,7 +25,7 @@ function Stat({ value, label }: { value: number | undefined; label: string }) {
 export function ProfileCard({ user, stats }: { user: User; stats: ProfileStats | undefined }) {
   return (
     <section className={styles.card} aria-label="Votre compte">
-      <Avatar name={user.name} size={72} />
+      <ProfilePhoto user={user} size={72} />
       <h2 className={styles.name}>{user.name}</h2>
       <span className="t-small t-muted">
         {user.email} · {user.phone}
@@ -36,6 +36,22 @@ export function ProfileCard({ user, stats }: { user: User; stats: ProfileStats |
         <Stat value={stats?.favourites} label="favoris" />
       </div>
     </section>
+  );
+}
+
+/** The client's photo when uploaded, else the initials avatar. */
+export function ProfilePhoto({ user, size }: { user: Pick<User, 'name' | 'avatar'>; size: number }) {
+  if (!user.avatar) return <Avatar name={user.name} size={size} />;
+  return (
+    <img
+      className={styles.photo}
+      src={user.avatar}
+      alt=""
+      width={size}
+      height={size}
+      // Shown at the avatar's size: the CSS reads it.
+      style={{ ['--size' as string]: `${size}px` }}
+    />
   );
 }
 

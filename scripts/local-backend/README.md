@@ -47,13 +47,17 @@ Idempotent (natural keys and fixed ids): run it twice, get the same database.
 | Motorbikes | Yamaha TMAX 560, Honda X-ADV, … with day-1 / day-2+ price tiers |
 | Experiences | the backend's own experience bootstrap: 8 activities with packs, options and their open slots for the coming months |
 | Blog | 2 posts (stored only: the blog routes are not mounted in CarRent-back) |
+| Coupons | `BIENVENUE10` (−10 %), `EPUISE5` (usage limit reached) |
 | Client | `client@cardnd.test` / `Client12345`, registered through the API, phone +212 6 12 34 56 78 |
 | Reservations | one upcoming confirmed trip (Tucson, voucher CDN-47391, PIN 481736), one completed trip (Duster, to rate), one cart to pay; agency conversation for the upcoming trip; favourites and the Duster rating reset |
 
 Payments: `backend.env.sh` uses a dummy Stripe key, so creating a booking stores the reservation
 and then answers 502; the app shows «paiement indisponible» (and never creates a second
-reservation on retry). Export `STRIPE_SECRET_KEY=sk_test_…` before `run-backend.sh` to get a real
-test client secret (Stripe Elements is not mounted yet: next wave).
+reservation on retry). For a real Stripe **test-mode** run, export `STRIPE_SECRET_KEY=sk_test_…` and
+`STRIPE_PUBLISHABLE_KEY=pk_test_…` (same Stripe account) before `run-backend.sh`: the checkout's card
+step then mounts Stripe's PaymentElement (cards `4242 4242 4242 4242`, 3-D Secure `4000 0027 6000 3184`,
+declined `4000 0000 0000 0002`). Without network to Stripe, `node e2e/payment-flows.mjs` drives the
+same flows with a fake Stripe.js.
 
 ## Tests against the local API
 
@@ -65,6 +69,7 @@ Browser flows (app running with `VITE_DATA_SOURCE=http npm run dev`):
 
 ```bash
 APP_URL=http://localhost:5173 node scripts/local-backend/flows.mjs   # screenshots in e2e/.out/flows/
+node e2e/payment-flows.mjs   # money path, http + mock (starts its own Vite servers, fakes Stripe.js)
 # CHROMIUM_PATH=/path/to/chrome when Playwright's own Chromium is not installed
 ```
 

@@ -4,7 +4,20 @@ import type {
   BlogPost,
   BlogPostSummary,
   Booking,
+  BookingPayment,
+  CancelOutcome,
+  CancelPreview,
   CancelReason,
+  CancelRequest,
+  DownloadFile,
+  ExtensionRequest,
+  PartnerStatus,
+  Review,
+  TripExtension,
+  TripRatingInput,
+  VehicleResultsPage,
+  CouponCheck,
+  Currency,
   Cart,
   CategorySummary,
   City,
@@ -18,6 +31,8 @@ import type {
   Favourites,
   Message,
   PartnerLead,
+  PaymentConfig,
+  PaymentFinalizeResult,
   PlatformConfig,
   ProfileStats,
   ProfileUpdate,
@@ -118,6 +133,61 @@ export interface Api {
   };
   newsletter: {
     subscribe(email: string): Promise<void>;
+  };
+
+  /* ── Payments (P4): the Stripe card step, shared by the vehicle checkout, cart resume and experiences ── */
+  payments: {
+    /** Publishable key and readiness (`GET /api/payments/config`). */
+    config(): Promise<PaymentConfig>;
+    /** After the card step: the server re-reads the intent from Stripe and moves the reservation on. */
+    finalize(paymentIntentId: string): Promise<PaymentFinalizeResult>;
+    /**
+     * Re-opens the payment of an unpaid vehicle reservation (a cart; INVENTORY Appendix A `resumeCart`):
+     * the server reuses a usable intent or mints a new one. Errors carry the server code (PAY-11).
+     */
+    resume(reservationId: string, currency: Currency): Promise<BookingPayment>;
+  };
+
+  /* ── Coupons (P3) ── */
+  coupons: {
+    /** `GET /api/coupons/check`: the label and percentage, or a French error. */
+    check(code: string): Promise<CouponCheck>;
+  };
+
+  /* ── Trip actions (P5): cancel with the server preview, extension, rating, voucher, rating prompt ── */
+  trips: {
+    /** Vehicles: `GET /api/reservations/:id/cancel-preview`. Experiences have no preview (policy text on the trip). */
+    cancelPreview(tripId: string): Promise<CancelPreview>;
+    /** Vehicles `PATCH …/client-cancel {reason, note, alertAnswers}`; experiences `PATCH …/activity-reservations/:id/cancel`. */
+    cancel(tripId: string, request: CancelRequest): Promise<CancelOutcome>;
+    /** `POST /api/reservations/:id/request-extension`: the agency confirms later; the server prices it. */
+    requestExtension(tripId: string, request: ExtensionRequest): Promise<TripExtension>;
+    /** The five criteria of the trip's kind plus a comment (required by the server). */
+    rate(tripId: string, rating: TripRatingInput): Promise<void>;
+    /** Voucher PDF (vehicle `bon-reservation-<code>.pdf`, experience `cardnd-voucher-<code>.pdf`). */
+    voucherPdf(tripId: string): Promise<DownloadFile>;
+    /** The first completed, unrated vehicle trip (legacy home prompt STA-5 → RAT-7), or null. */
+    toRate(): Promise<Trip | null>;
+  };
+
+  /* ── Account (P13): the client's reviews and partner status ── */
+  reviews: {
+    /** `GET /api/ratings/client`. */
+    list(): Promise<Review[]>;
+    /** `DELETE /api/ratings/:id`. */
+    remove(reviewId: string): Promise<void>;
+  };
+  account: {
+    /** `GET /api/client/auth/partner/status`. */
+    partnerStatus(): Promise<PartnerStatus>;
+  };
+
+  /* ── Results (P15): server paging and legacy URL lookups ── */
+  results: {
+    /** One page of the search (cars: the server's `page`/`limit`; motorbikes: one page, the API has no paging). */
+    page(search: VehicleSearch, filters: VehicleFilters, page: number): Promise<VehicleResultsPage>;
+    /** Name of an experience category by id (legacy `/activities?categoryId=`), or null. */
+    activityCategory(id: string): Promise<string | null>;
   };
 }
 

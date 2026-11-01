@@ -5,6 +5,8 @@
 
 .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .hint { margin-top: 8px; }
+/* Téléphone cell: country (gives the dial code) + number, side by side. */
+.phone { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px; min-width: 0; }
 
 .licence { margin-top: 18px; }
 .h3 { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
@@ -17,5 +19,6 @@
 
 @media (--sm) {
   .g2 { grid-template-columns: minmax(0, 1fr); }
+  .phone { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
   .seg { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

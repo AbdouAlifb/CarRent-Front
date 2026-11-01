@@ -20,6 +20,8 @@ interface ProfileRowProps {
   hint: ReactNode;
   /** Navigates when set, otherwise `onClick`. */
   to?: string;
+  /** External page (opens in a new tab), e.g. the agency dashboard. */
+  href?: string;
   onClick?: () => void;
   /** Count bubble before the chevron (unread messages). */
   count?: number;
@@ -28,7 +30,7 @@ interface ProfileRowProps {
 }
 
 /** One row: icon tile, title with a hint below, optional count, chevron. A link or a button. */
-export function ProfileRow({ icon, title, hint, to, onClick, count, danger }: ProfileRowProps) {
+export function ProfileRow({ icon, title, hint, to, href, onClick, count, danger }: ProfileRowProps) {
   const content = (
     <>
       <span className={clsx(styles.icon, danger && styles.danger)}>
@@ -46,6 +48,12 @@ export function ProfileRow({ icon, title, hint, to, onClick, count, danger }: Pr
       {!danger && <Icon name="chevronRight" size={18} strokeWidth={2} />}
     </>
   );
+  if (href)
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={styles.row}>
+        {content}
+      </a>
+    );
   return to ? (
     <Link to={to} className={styles.row}>
       {content}

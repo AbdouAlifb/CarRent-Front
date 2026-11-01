@@ -23,10 +23,25 @@ interface Props {
   pendingStart: string | null;
   onPendingStart: (iso: string | null) => void;
   onBook: () => void;
+  /** «Minimum N jours…» when the stay is shorter than the minimum (AV-03): «Réserver» is blocked. */
+  minStayMessage?: string | null;
+  /** Earliest pickup slot when the start day is today (AV-08). */
+  earliestPickup?: string | null;
 }
 
 /** Sticky booking card (`.bk`): dates, availability calendar, hours, long-stay meter, quote and «Réserver». */
-export function BookingCard({ vehicle, search, apply, quote, conflict, pendingStart, onPendingStart, onBook }: Props) {
+export function BookingCard({
+  vehicle,
+  search,
+  apply,
+  quote,
+  conflict,
+  pendingStart,
+  onPendingStart,
+  onBook,
+  minStayMessage,
+  earliestPickup,
+}: Props) {
   const money = useMoney();
   const overlays = useOverlays();
   const start = pendingStart ?? search.start;
@@ -101,7 +116,12 @@ export function BookingCard({ vehicle, search, apply, quote, conflict, pendingSt
       />
 
       <div className={styles.hrs}>
-        <TimeBox label="Départ" value={search.pickupTime} onChange={(pickupTime) => apply({ pickupTime })} />
+        <TimeBox
+          label="Départ"
+          value={search.pickupTime}
+          min={earliestPickup ?? undefined}
+          onChange={(pickupTime) => apply({ pickupTime })}
+        />
         <TimeBox label="Retour" value={search.returnTime} onChange={(returnTime) => apply({ returnTime })} />
       </div>
       <p className={clsx(styles.grace, late ? styles.graceWarn : styles.graceOk)}>
@@ -113,6 +133,7 @@ export function BookingCard({ vehicle, search, apply, quote, conflict, pendingSt
         </span>
       </p>
 
+      {minStayMessage && <Alert tone="error">{minStayMessage}</Alert>}
       {conflict !== undefined && (
         <Alert tone="error">
           {conflict
@@ -142,7 +163,7 @@ export function BookingCard({ vehicle, search, apply, quote, conflict, pendingSt
         </div>
       )}
 
-      <Button block className={styles.book} onClick={onBook}>
+      <Button block className={styles.book} onClick={onBook} disabled={!!minStayMessage}>
         Réserver
         <Icon name="arrowRight" size={18} strokeWidth={2.2} />
       </Button>
@@ -154,12 +175,16 @@ export function BookingCard({ vehicle, search, apply, quote, conflict, pendingSt
 function TimeBox({
   label,
   value,
+  min,
   onChange,
 }: {
   label: 'Départ' | 'Retour';
   value: string;
+  /** No slot before this one (today's pickup). */
+  min?: string;
   onChange: (v: string) => void;
 }) {
+  const earlier = stepTime(value, -1);
   return (
     <div className={styles.hrBox}>
       <div>
@@ -171,7 +196,8 @@ function TimeBox({
           size={34}
           direction="down"
           label={`${label} plus tôt`}
-          onClick={() => onChange(stepTime(value, -1))}
+          disabled={min !== undefined && earlier < min}
+          onClick={() => onChange(earlier)}
         />
         <StepButton
           size={34}

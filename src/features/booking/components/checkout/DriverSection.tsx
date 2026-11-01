@@ -2,10 +2,11 @@ import clsx from 'clsx';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { Link } from 'react-router';
 import { paths } from '@/app/paths';
-import { Alert, Avatar, Checkbox, Segmented, TextField } from '@/design-system';
+import { Alert, Avatar, Checkbox, Segmented, SelectField, TextField } from '@/design-system';
 import type { User } from '@/services/domain';
 import { CheckoutSection } from '../CheckoutSection';
 import { LICENCE_OPTIONS, type CheckoutValues } from './checkoutForm';
+import { COUNTRIES, dialOf } from './phone';
 import styles from './DriverSection.module.css';
 
 interface Props {
@@ -24,7 +25,8 @@ export function DriverSection({ form, user, editing, onEdit }: Props) {
     setValue,
     formState: { errors, isSubmitted },
   } = form;
-  const [licence, terms] = useWatch({ control, name: ['licenceYears', 'terms'] });
+  const [licence, terms, country] = useWatch({ control, name: ['licenceYears', 'terms', 'country'] });
+  const dial = dialOf(country);
 
   return (
     <CheckoutSection n={2} title="Conducteur principal">
@@ -33,9 +35,7 @@ export function DriverSection({ form, user, editing, onEdit }: Props) {
           <Avatar name={user.name} size={46} />
           <div className={styles.drvText}>
             <b>{user.name}</b>
-            <span className="t-small t-muted">
-              {user.email} · {user.phone}
-            </span>
+            <span className="t-small t-muted">{[user.email, user.phone, country].filter(Boolean).join(' · ')}</span>
           </div>
           <button type="button" className={styles.link} onClick={onEdit}>
             Modifier
@@ -58,15 +58,25 @@ export function DriverSection({ form, user, editing, onEdit }: Props) {
               error={errors.lastName?.message}
               {...register('lastName')}
             />
-            <TextField
-              label="Téléphone"
-              prefix="+212"
-              placeholder="6 12 34 56 78"
-              inputMode="tel"
-              autoComplete="tel-national"
-              error={errors.phone?.message}
-              {...register('phone')}
-            />
+            {/* Country of the driver (default Maroc, CK-01d) and its dial code + local digits (CK-01b). */}
+            <div className={styles.phone}>
+              <SelectField label="Pays" error={errors.country?.message} {...register('country')}>
+                {COUNTRIES.map((c) => (
+                  <option key={c.name} value={c.name}>
+                    {c.dial ? `${c.name} (${c.dial})` : c.name}
+                  </option>
+                ))}
+              </SelectField>
+              <TextField
+                label="Téléphone"
+                prefix={dial}
+                placeholder={dial === '+212' ? '6 12 34 56 78' : dial ? 'Numéro' : '+44 7700 900123'}
+                inputMode="tel"
+                autoComplete={dial ? 'tel-national' : 'tel'}
+                error={errors.phone?.message}
+                {...register('phone')}
+              />
+            </div>
             <TextField
               label="E-mail"
               type="email"

@@ -1,6 +1,12 @@
 .body { display: flex; flex-direction: column; gap: 14px; }
 .body :global(.t-label) { margin-bottom: 0; }
 .lead { font-size: 14px; line-height: 1.5; color: var(--c-body); }
-.tiers { list-style: none; margin: 0; padding: 0; border-radius: 18px; border: 1px solid var(--c-line); overflow: hidden; }
-.tiers li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; font-size: 13.5px; font-weight: 600; }
-.tiers li + li { border-top: 1px solid var(--c-line-soft); }
+.form { display: flex; flex-direction: column; gap: 10px; }
+.refund { padding: 14px 16px; border-radius: 18px; border: 1px solid var(--c-line); font-size: 14px; line-height: 1.5; color: var(--c-body); display: flex; flex-direction: column; gap: 4px; }
+.amount { font-size: 22px; letter-spacing: -0.02em; font-weight: 800; color: var(--c-ink); }
+.link { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; }
+.alert { margin: 0; padding: 14px 16px; border: 0; border-radius: 18px; background: var(--c-warn-bg); color: var(--c-warn-fg); display: flex; flex-direction: column; gap: 12px; }
+.critical { background: var(--c-danger-bg); color: var(--c-danger-fg); }
+.alertTitle { padding: 0; font-size: 13.5px; font-weight: 800; float: left; width: 100%; }
+.question { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.5; }
+.question p { font-weight: 600; }

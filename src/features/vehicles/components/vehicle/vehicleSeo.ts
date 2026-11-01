@@ -1,0 +1,53 @@
+/**
+ * schema.org data of the vehicle page (P10 for this page): a Product with its daily Offer in MAD, and the
+ * breadcrumb Accueil › Location à <ville> › <modèle>. Canonical URLs are on the production site.
+ */
+import { paths } from '@/app/paths';
+import type { Vehicle } from '@/services/domain';
+
+const SITE = 'https://cardnd.com';
+
+export function vehicleJsonLd(v: Vehicle, city: string, absolute: (src: string) => string): object[] {
+  const url = `${SITE}${paths.vehicle(v.id)}`;
+  const images = [v.image, ...v.gallery].filter(Boolean).map(absolute);
+  const price = String(Math.round(v.pricePerDay));
+  const product: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: v.year ? `${v.name} ${v.year}` : v.name,
+    image: images,
+    description: `${v.name} à louer à ${city} : ${v.seats} places, ${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}. Agence vérifiée attribuée à la confirmation.`,
+    category: v.category,
+    brand: { '@type': 'Brand', name: v.name.split(' ')[0] },
+    offers: {
+      '@type': 'Offer',
+      url,
+      price,
+      priceCurrency: 'MAD',
+      availability: 'https://schema.org/InStock',
+      priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: 'MAD', unitCode: 'DAY' },
+    },
+  };
+  if (v.rating && v.rating.count > 0) {
+    product.aggregateRating = {
+      '@type': 'AggregateRating',
+      ratingValue: Number(v.rating.average.toFixed(1)),
+      reviewCount: v.rating.count,
+    };
+  }
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${SITE}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: `Location à ${city}`,
+        item: `${SITE}${paths.results}?city=${encodeURIComponent(city)}`,
+      },
+      { '@type': 'ListItem', position: 3, name: v.name, item: url },
+    ],
+  };
+  return [product, breadcrumb];
+}

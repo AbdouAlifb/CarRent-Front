@@ -3,8 +3,16 @@ import { useState } from 'react';
 import { Button } from '@/design-system';
 import styles from './MiniVoucher.module.css';
 
-/** Compact booking voucher (`.mini-v`): QR, reference and the PIN, hidden until asked. */
-export function MiniVoucher({ reference, pin }: { reference: string; pin: string }) {
+interface MiniVoucherProps {
+  reference: string;
+  pin: string;
+  /** Offers the PDF voucher when the backend has one. */
+  onDownload?: () => void;
+  downloading?: boolean;
+}
+
+/** Compact booking voucher (`.mini-v`): QR, reference and the PIN, hidden until asked; the PDF when available. */
+export function MiniVoucher({ reference, pin, onDownload, downloading }: MiniVoucherProps) {
   const [shown, setShown] = useState(false);
   return (
     <div className={styles.voucher}>
@@ -32,6 +40,17 @@ export function MiniVoucher({ reference, pin }: { reference: string; pin: string
             </>
           )}
         </b>
+        {onDownload && (
+          <button
+            type="button"
+            className={styles.pdf}
+            disabled={downloading}
+            aria-label={`Télécharger le bon de réservation ${reference} (PDF)`}
+            onClick={onDownload}
+          >
+            {downloading ? 'Téléchargement…' : 'Télécharger le PDF'}
+          </button>
+        )}
       </div>
       <Button variant="white" size="sm" aria-pressed={shown} onClick={() => setShown((s) => !s)}>
         {shown ? 'Masquer' : 'Afficher'}

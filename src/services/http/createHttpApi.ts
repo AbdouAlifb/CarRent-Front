@@ -53,8 +53,23 @@ import {
   toQuote,
   toTrip,
   utcDay,
+  fallbackRef,
   type ReservationRow,
 } from './mappers/bookings';
+import {
+  ActivityCancelSchema,
+  CancelPreviewSchema,
+  ClientReviewListSchema,
+  clientCancelBody,
+  ExtensionResponseSchema,
+  PartnerStatusSchema,
+  toCancelOutcome,
+  toCancelPreview,
+  toExtension,
+  toPartnerStatus,
+  toReview,
+  VehicleCancelSchema,
+} from './mappers/tripActions';
 import {
   AGENCY_TYPE,
   BlogListSchema,
@@ -119,6 +134,17 @@ import {
   type VehicleRecord,
 } from './mappers/vehicles';
 import { refundTiers } from './mappers/refund';
+import {
+  COUPON_MESSAGES,
+  CouponCheckSchema,
+  FinalizeSchema,
+  PaymentConfigSchema,
+  RESUME_MESSAGES,
+  toCouponCheck,
+  toFinalizeResult,
+  toPaymentConfig,
+} from './mappers/payments';
+import { metaCookies, newEventId } from '../analytics';
 
 interface ThreadsCache {
   conversations: Map<string, ConversationRecord>;
@@ -132,6 +158,8 @@ export interface HttpApiOptions {
   activitiesEnabled?: boolean;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+  /** Cars per results page (P15, «Voir plus»); default 20, the server's own default. */
+  resultsPageSize?: number;
 }
 
 /** Commission rate of the platform (AppParam `commissionRate`, not public): only the guest estimate uses it. */
@@ -170,6 +198,7 @@ const notFound = (message: string) => new ApiError(message, 'not_found', { statu
 export function createHttpApi(options: HttpApiOptions): Api {
   const baseUrl = options.baseUrl.replace(/\/$/, '');
   const activitiesBuildFlag = options.activitiesEnabled ?? true;
+  const resultsPageSize = options.resultsPageSize && options.resultsPageSize > 0 ? options.resultsPageSize : 20;
   const http: HttpClient = createHttpClient({
     baseUrl,
     getToken: readToken,
@@ -191,7 +220,17 @@ export function createHttpApi(options: HttpApiOptions): Api {
   const kinds = new Map<string, VehicleKind>();
   const activityIds = new Set<string>();
   const created = new Map<string, Booking>();
-  let pendingPayment: { key: string; reservationId: string } | null = null;
+  /**
+   * The vehicle reservation of this tab whose payment is not done (F7/F8): its booking key, the Meta event
+   * id it was created with and, once known, its intent. Same booking again → resume it; another → abandon it.
+   */
+  let pendingPayment: {
+    key: string;
+    reservationId: string;
+    eventId?: string;
+    paymentIntentId?: string;
+    booking?: Booking;
+  } | null = null;
   let threadsCache: ThreadsCache = { conversations: new Map(), messages: new Map() };
   const rowKinds = new Map<string, 'vehicle' | 'experience'>();
   const rowVehicle = new Map<string, string>();
@@ -544,6 +583,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
       i.search.returnTime,
       i.delivery.enabled ? i.delivery.address.trim() : '',
       (i.coupon ?? '').trim().toUpperCase(),
+      i.currency ?? 'MAD',
     ]);
 
   function vehicleBookingForm(input: VehicleBookingInput, kind: VehicleKind, total: number | undefined): FormData {
@@ -571,20 +611,24 @@ export function createHttpApi(options: HttpApiOptions): Api {
     f.append('returnTime', input.search.returnTime);
     f.append('firstName', d.firstName);
     f.append('lastName', d.lastName);
-    f.append('country', 'Maroc');
+    f.append('country', d.country?.trim() || 'Maroc');
     f.append('city', input.search.city);
     f.append('email', d.email);
     f.append('phoneNumber', compactPhone(d.phone));
     f.append('driverLicenceAge', LICENCE_AGE[d.licenceYears]);
     f.append('termsAccepted', 'true');
     f.append('paymentMethod', 'online_payment');
-    f.append('currency', 'MAD');
+    // CUR-01: the card is charged in the chosen currency, converted by the server at its own rate.
+    f.append('currency', input.currency ?? 'MAD');
     if (input.coupon?.trim()) f.append('couponCode', input.coupon.trim().toUpperCase());
     return f;
   }
 
-  const eventId = () =>
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2);
+  /** The Meta headers of a reservation (F-07): the event id the Purchase pixel reuses, and the cookies. */
+  const metaHeaders = (eventId: string): Record<string, string> => {
+    const { fbp, fbc } = metaCookies();
+    return { 'X-Meta-Event-Id': eventId, 'X-Meta-FBP': fbp ?? '', 'X-Meta-FBC': fbc ?? '' };
+  };
 
   /** A 502/503 after the reservation was written: keep its id so a retry resumes it instead of creating another. */
   function paymentFailure(e: ApiError, body: unknown, key?: string): ApiError {
@@ -760,7 +804,8 @@ export function createHttpApi(options: HttpApiOptions): Api {
             messages: { 400: DATES_MESSAGE },
           },
         );
-        return { available: res.available === true };
+        // Only `available === true` counts (H20).
+        return res.blackout === true ? { available: false, blackout: true } : { available: res.available === true };
       },
       refundPolicy: async (start, pickupTime): Promise<RefundTier[]> => refundTiers(start, pickupTime, new Date()),
     },
@@ -872,54 +917,73 @@ export function createHttpApi(options: HttpApiOptions): Api {
           year: summary.year,
         };
 
-        // F7: the previous attempt left a reservation whose payment did not start. Same booking → resume it.
-        if (pendingPayment && readToken()) {
-          const prev = pendingPayment;
-          if (prev.key === key) {
-            try {
-              const pay = await http.patch(`/api/reservations/${prev.reservationId}/resume-payment`, {
-                auth: 'required',
-                json: { currency: 'MAD' },
-                schema: ResumePaymentSchema,
-              });
-              pendingPayment = null;
-              const rows = await getReservations().catch(() => [] as ReservationRow[]);
-              const row = rows.find((r) => r._id === prev.reservationId);
-              if (row) {
-                const booking = await fromBooking(row, { vehicle, payment: toBookingPayment(pay) });
-                created.set(booking.id, booking);
-                return booking;
-              }
-            } catch (e) {
-              if (e instanceof ApiError && (e.details.status === 502 || e.details.status === 503)) {
-                throw new ApiError(paymentFailure(e, null).message, 'unavailable', {
-                  ...e.details,
-                  reservationId: prev.reservationId,
-                });
-              }
-              // Not resumable any more (expired, dates passed…): book again below.
-              pendingPayment = null;
+        // F7/F8: this tab already holds an unpaid reservation (payment not started, or card step closed).
+        // Same booking → resume it (the server reuses the intent while Stripe accepts it); another booking →
+        // release the unpaid one first (fire and forget), as the old checkout did.
+        const prev = pendingPayment;
+        if (prev && prev.key === key && !readToken() && prev.booking) return prev.booking;
+        if (prev && prev.key === key && readToken()) {
+          try {
+            const pay = await http.patch(`/api/reservations/${prev.reservationId}/resume-payment`, {
+              auth: 'required',
+              json: { currency: input.currency ?? 'MAD' },
+              schema: ResumePaymentSchema,
+            });
+            const payment = toBookingPayment(pay);
+            const rows = await getReservations().catch(() => [] as ReservationRow[]);
+            const row = rows.find((r) => r._id === prev.reservationId);
+            const booking = row
+              ? await fromBooking(row, { vehicle, payment })
+              : prev.booking && { ...prev.booking, payment };
+            if (booking) {
+              booking.metaEventId = prev.eventId;
+              created.set(booking.id, booking);
+              pendingPayment = payment?.zeroFee
+                ? null
+                : { ...prev, paymentIntentId: payment?.paymentIntentId, booking };
+              return booking;
             }
-          } else {
-            // A different booking: release the unpaid one (fire and forget), as the old checkout did.
             pendingPayment = null;
+          } catch (e) {
+            if (e instanceof ApiError && (e.details.status === 502 || e.details.status === 503)) {
+              throw new ApiError(paymentFailure(e, null).message, 'unavailable', {
+                ...e.details,
+                reservationId: prev.reservationId,
+              });
+            }
+            pendingPayment = null;
+            // Already authorised: never book the same stay twice.
+            if (e instanceof ApiError && e.details.serverCode === 'ALREADY_PAID') {
+              throw new ApiError(RESUME_MESSAGES.ALREADY_PAID ?? MESSAGES.invalid, 'invalid', {
+                ...e.details,
+                reservationId: prev.reservationId,
+              });
+            }
+            // Not resumable any more (expired, dates passed…): book again below.
+          }
+        } else if (prev && prev.key !== key) {
+          pendingPayment = null;
+          if (readToken())
             void http
               .patch(`/api/reservations/${prev.reservationId}/abandon-payment`, { auth: 'required' })
               .catch(() => undefined);
-          }
         }
 
         const quote = await vehicleQuote(input.vehicleId, input.search).catch(() => undefined);
+        // One event id per reservation: sent to the server (CAPI) and reused by the Purchase pixel.
+        const ev = newEventId();
         const res = await http.raw('POST', '/api/reservations', {
           form: vehicleBookingForm(input, kind, quote?.total),
-          headers: { 'X-Meta-Event-Id': eventId() },
+          headers: metaHeaders(ev),
         });
         if (res.status === 502 || res.status === 503) {
-          throw paymentFailure(
+          const err = paymentFailure(
             new ApiError('', 'unavailable', { status: res.status, serverCode: (res.body as { code?: string })?.code }),
             res.body,
             key,
           );
+          if (err.details.reservationId) pendingPayment = { key, reservationId: err.details.reservationId, eventId: ev };
+          throw err;
         }
         if (res.status < 200 || res.status >= 300) throw bookingError(res.status, res.body);
         const parsed = CreateReservationSchema.safeParse(res.body);
@@ -928,8 +992,18 @@ export function createHttpApi(options: HttpApiOptions): Api {
           vehicle,
           payment: toBookingPayment(parsed.data.payment),
         });
+        booking.metaEventId = ev;
         created.set(booking.id, booking);
         rowKinds.set(booking.id, 'vehicle');
+        if (booking.payment && !booking.payment.zeroFee) {
+          pendingPayment = {
+            key,
+            reservationId: booking.id,
+            eventId: ev,
+            paymentIntentId: booking.payment.paymentIntentId,
+            booking,
+          };
+        }
         return booking;
       },
 
@@ -1019,12 +1093,9 @@ export function createHttpApi(options: HttpApiOptions): Api {
         return rows.map((r) => toTrip(r, { baseUrl, agencies, ratedVehicleIds: rated }));
       },
 
-      carts: async () => {
-        const today = toISODate(new Date());
-        return (await getReservations())
-          .map((r) => toCart(r, baseUrl))
-          .filter((c): c is NonNullable<typeof c> => !!c && c.start >= today);
-      },
+      carts: async () =>
+        // Past-dated carts are listed too: the trips page shows them as «Dates passées» with only «Retirer» (AV-07).
+        (await getReservations()).map((r) => toCart(r, baseUrl)).filter((c): c is NonNullable<typeof c> => !!c),
 
       cancel: async (tripId, reason = 'other') => {
         if (!rowKinds.has(tripId)) await getReservations();
@@ -1143,7 +1214,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         try {
           const me = await http.get('/api/client/auth/me', { auth: 'required', schema: ClientSchema });
           saveSession(null, me);
-          return toUser(me);
+          return toUser(me, baseUrl);
         } catch (e) {
           if (e instanceof ApiError && e.code === 'unauthorized') {
             clearSession();
@@ -1245,18 +1316,29 @@ export function createHttpApi(options: HttpApiOptions): Api {
         const [rows, ids] = await Promise.all([getReservations(), readToken() ? apiFavIds() : Promise.resolve([])]);
         return { trips: rows.filter((r) => !isCartRow(r) && r.status !== 'expired').length, favourites: ids.length };
       },
-      update: async ({ name, phone }) => {
-        const json: Record<string, string> = {};
-        if (name !== undefined) json.clientname = name.trim();
-        if (phone !== undefined) json.phoneNumber = phone.trim();
+      update: async ({ name, phone, dateOfBirth, bio, picture, removePicture }) => {
+        const fields: Record<string, string> = {};
+        if (name !== undefined) fields.clientname = name.trim();
+        if (phone !== undefined) fields.phoneNumber = phone.trim();
+        if (dateOfBirth !== undefined) fields.dateOfBirth = dateOfBirth;
+        if (bio !== undefined) fields.bio = bio.trim();
+        if (removePicture) fields.removeProfilePicture = 'true';
+        // Multipart only with a photo (API-AUTH-8); the same fields as JSON otherwise.
+        let form: FormData | undefined;
+        if (picture && !removePicture) {
+          form = new FormData();
+          for (const [k, v] of Object.entries(fields)) form.append(k, v);
+          form.append('profilePicture', picture);
+        }
         try {
           const res = await http.post('/api/client/auth/profile/update', {
             auth: 'required',
-            json,
+            ...(form ? { form } : { json: fields }),
             schema: ProfileUpdateSchema,
+            timeoutMs: form ? 60_000 : undefined,
           });
           saveSession(null, res.client);
-          return toUser(res.client);
+          return toUser(res.client, baseUrl);
         } catch (e) {
           if (e instanceof ApiError && authMessage(e.details.serverCode)) {
             throw new ApiError(authMessage(e.details.serverCode) ?? MESSAGES.invalid, 'invalid', e.details);
@@ -1343,6 +1425,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           messages: {
             unauthorized: 'Connectez-vous pour envoyer votre demande.',
             400: 'Vérifiez les numéros de téléphone et les champs obligatoires.',
+            409: 'Une demande existe déjà pour cet e-mail.',
             500: 'La demande n’a pas pu être enregistrée. Réessayez dans un instant.',
           },
         });
@@ -1369,7 +1452,286 @@ export function createHttpApi(options: HttpApiOptions): Api {
         throw new ApiError(MESSAGES.unavailable, 'unavailable', { status: res.status });
       },
     },
+
+    /* ── Payments (P4) ── */
+    payments: {
+      config: async () =>
+        toPaymentConfig(
+          await http.get('/api/payments/config', {
+            auth: 'none',
+            schema: PaymentConfigSchema,
+            messages: { unavailable: 'Le paiement en ligne est momentanément indisponible. Réessayez dans un instant.' },
+          }),
+        ),
+      finalize: async (paymentIntentId) => {
+        // Stripe accepted the card: this tab's reservation is no longer unpaid (never abandon it afterwards).
+        if (pendingPayment?.paymentIntentId === paymentIntentId) pendingPayment = null;
+        const r = await http.post('/api/payments/finalize', {
+          auth: 'optional',
+          json: { paymentIntentId },
+          schema: FinalizeSchema,
+          messages: {
+            unavailable: 'Votre carte est pré-autorisée ; sa prise en compte par Cardnd prend un peu plus de temps.',
+          },
+        });
+        return toFinalizeResult(r);
+      },
+      resume: async (reservationId, currency) => {
+        try {
+          const pay = await http.patch(`/api/reservations/${reservationId}/resume-payment`, {
+            auth: 'required',
+            json: { currency },
+            schema: ResumePaymentSchema,
+            messages: { unauthorized: 'Connectez-vous pour payer cette réservation.', 404: 'Réservation introuvable.' },
+          });
+          const payment = toBookingPayment(pay);
+          if (!payment || (!payment.zeroFee && !payment.clientSecret)) {
+            throw new ApiError(MESSAGES.badResponse, 'unavailable', { serverCode: 'BAD_RESPONSE', reservationId });
+          }
+          return payment;
+        } catch (e) {
+          const code = e instanceof ApiError ? e.details.serverCode : undefined;
+          if (e instanceof ApiError && code && RESUME_MESSAGES[code]) {
+            throw new ApiError(RESUME_MESSAGES[code], code === 'RATE_UNAVAILABLE' ? 'unavailable' : 'invalid', {
+              ...e.details,
+              reservationId,
+            });
+          }
+          if (e instanceof ApiError && e.details.status === 502) {
+            throw new ApiError(
+              'Le paiement en ligne n’a pas pu être initialisé. Votre réservation est conservée : réessayez dans un instant.',
+              'unavailable',
+              { ...e.details, reservationId },
+            );
+          }
+          throw e;
+        }
+      },
+    },
+
+    /* ── Coupons (P3) ── */
+    coupons: {
+      check: async (code) => {
+        const c = code.trim().toUpperCase();
+        if (!c) throw new ApiError(COUPON_MESSAGES.empty, 'invalid');
+        try {
+          return toCouponCheck(
+            await http.get('/api/coupons/check', { auth: 'none', query: { code: c }, schema: CouponCheckSchema }),
+          );
+        } catch (e) {
+          if (e instanceof ApiError && e.details.status === 404)
+            throw new ApiError(COUPON_MESSAGES.notFound, 'invalid', e.details);
+          if (e instanceof ApiError && e.details.status === 400)
+            throw new ApiError(COUPON_MESSAGES.limit, 'invalid', e.details);
+          throw e;
+        }
+      },
+    },
+
+    /* ── Trip actions (P5) ── */
+    trips: {
+      cancelPreview: async (tripId) => {
+        if ((await rowKind(tripId)) === 'experience')
+          throw new ApiError('Les expériences suivent les conditions d’annulation du prestataire.', 'invalid');
+        const body = await http.get(`/api/reservations/${tripId}/cancel-preview`, {
+          auth: 'required',
+          schema: CancelPreviewSchema,
+          messages: { 404: 'Réservation introuvable.' },
+        });
+        return toCancelPreview(body);
+      },
+      cancel: async (tripId, request) => {
+        if ((await rowKind(tripId)) === 'experience') {
+          const res = await http.patch(`/api/client/activity-reservations/${tripId}/cancel`, {
+            auth: 'required',
+            schema: ActivityCancelSchema,
+            messages: { 404: 'Réservation introuvable.', 409: 'Cette réservation ne peut plus être annulée.' },
+          });
+          return toCancelOutcome(res.refund);
+        }
+        const res = await http.patch(`/api/reservations/${tripId}/client-cancel`, {
+          auth: 'required',
+          json: clientCancelBody(request),
+          schema: VehicleCancelSchema,
+          messages: { 404: 'Réservation introuvable.' },
+        });
+        if (res.success === false) throw new ApiError(res.message || MESSAGES.invalid, 'invalid');
+        return toCancelOutcome(res.refund, res.data?.payment?.currency ?? 'MAD');
+      },
+      requestExtension: async (tripId, request) => {
+        const res = await http.post(`/api/reservations/${tripId}/request-extension`, {
+          auth: 'required',
+          // The local day as picked, never through toISOString (D20).
+          json: {
+            newReturnDate: request.returnDate,
+            newReturnTime: request.returnTime,
+            reason: request.reason?.trim() ?? '',
+          },
+          schema: ExtensionResponseSchema,
+          messages: {
+            404: 'Réservation introuvable.',
+            409: 'Le véhicule n’est pas disponible pour les nouvelles dates demandées.',
+          },
+        });
+        return toExtension(res, request);
+      },
+      rate: async (tripId, rating) => {
+        const comment = rating.comment.trim();
+        if (!comment) throw new ApiError('Ajoutez un commentaire à votre avis.', 'invalid');
+        const sc = rating.scores;
+        if ((await rowKind(tripId)) === 'experience') {
+          await http.post(`/api/client/activity-reservations/${tripId}/rating`, {
+            auth: 'required',
+            json: {
+              knowledge: sc.knowledge,
+              fun: sc.fun,
+              value: sc.value,
+              communication: sc.communication,
+              accuracy: sc.accuracy,
+              comment,
+            },
+            messages: { 409: 'Vous avez déjà noté cette expérience, ou elle n’a pas encore eu lieu.' },
+          });
+          return;
+        }
+        const carId = rowVehicle.get(tripId);
+        if (!carId) throw notFound('Réservation introuvable.');
+        await http.post(`/api/cars/${carId}/ratings`, {
+          auth: 'required',
+          json: {
+            service: sc.service,
+            carCondition: sc.carCondition,
+            valueForMoney: sc.valueForMoney,
+            carPerformance: sc.carPerformance,
+            cleanliness: sc.cleanliness,
+            comment,
+          },
+        });
+      },
+      voucherPdf: async (tripId) => {
+        const rows = await getReservations();
+        const row = rows.find((r) => r._id === tripId);
+        if (!row) throw notFound('Réservation introuvable.');
+        const activity = isActivityRow(row);
+        const code = row.voucher?.code || fallbackRef(row._id);
+        const blob = await downloadBlob(
+          activity
+            ? `/api/client/activity-reservations/${tripId}/voucher.pdf`
+            : `/api/reservations/${tripId}/voucher.pdf`,
+        );
+        return { blob, fileName: activity ? `cardnd-voucher-${code}.pdf` : `bon-reservation-${code}.pdf` };
+      },
+      toRate: async () => {
+        if (!readToken()) return null;
+        // Legacy home check (STA-5 → RAT-7): the first completed reservation whose return is past,
+        // offered only when its vehicle is not rated yet.
+        const rows = await getReservations();
+        const now = Date.now();
+        const done = rows.find(
+          (r) => !isActivityRow(r) && r.status === 'completed' && !!r.returnDate && Date.parse(r.returnDate) < now,
+        );
+        const carId = done ? rowVehicle.get(done._id) : undefined;
+        if (!done || !carId) return null;
+        const ratings = await http.get('/api/ratings/client', { auth: 'required', schema: ClientRatingsSchema });
+        if (ratings.some((x) => idOf(x.carId) === carId)) return null;
+        return toTrip(done, { baseUrl, agencies: await agencyNames([done]), ratedVehicleIds: new Set() });
+      },
+    },
+
+    /* ── Account (P13) ── */
+    reviews: {
+      list: async () =>
+        (
+          await http.get('/api/ratings/client', {
+            auth: 'required',
+            schema: ClientReviewListSchema,
+            messages: { unauthorized: 'Connectez-vous pour voir vos avis.', unavailable: 'Impossible de charger vos avis.' },
+          })
+        ).map((r) => toReview(r, baseUrl)),
+      remove: async (reviewId) => {
+        await http.delete(`/api/ratings/${reviewId}`, {
+          auth: 'required',
+          messages: { 403: 'Cet avis ne vous appartient pas.', 404: 'Cet avis n’existe plus.' },
+        });
+      },
+    },
+    account: {
+      partnerStatus: async () =>
+        toPartnerStatus(await http.get('/api/client/auth/partner/status', { auth: 'required', schema: PartnerStatusSchema })),
+    },
+
+    /* ── Results (P15) ── */
+    results: {
+      page: async (search, filters, page) => {
+        if (search.kind === 'moto') {
+          // `bikes/available` has no paging: the whole list is one page.
+          return { items: await searchVehicles(search, filters), page: 1, totalPages: 1 };
+        }
+        const { sortBy, order } = SORT[filters.sort] ?? SORT['price-asc'];
+        const [names, res] = await Promise.all([
+          categoryNames(),
+          http.get('/api/client/available-cars', {
+            auth: 'none',
+            query: {
+              city: search.city,
+              startDate: search.start,
+              returnDate: search.end,
+              pickupTime: search.pickupTime,
+              returnTime: search.returnTime,
+              sortBy,
+              order,
+              page,
+              limit: resultsPageSize,
+              category: filters.category !== 'Toutes' ? filters.category : undefined,
+              transmission: filters.transmission !== 'all' ? TRANSMISSION_PARAM[filters.transmission] : undefined,
+              freeDelivery: filters.freeDelivery ? 'true' : undefined,
+            },
+            schema: AvailableCarsSchema,
+          }),
+        ]);
+        // The server filters, sorts and pages (one card per model); its order is kept across pages.
+        return {
+          items: res.cars.map(remember).map((r) => toVehicleSummary(r, baseUrl, names)),
+          page,
+          totalPages: Math.max(1, Number(res.totalPages) || 1),
+        };
+      },
+      activityCategory: async (id) => {
+        const list = await getCategories().catch(() => [] as CategoryRecord[]);
+        return list.find((c) => c._id === id)?.name ?? null;
+      },
+    },
   };
+
+  /** Kind of a reservation of the client (read once from the list when unknown). */
+  async function rowKind(id: string): Promise<'vehicle' | 'experience'> {
+    if (!rowKinds.has(id)) await getReservations();
+    const kind = rowKinds.get(id);
+    if (!kind) throw notFound('Réservation introuvable.');
+    return kind;
+  }
+
+  /** A file of the API (voucher PDF): the JSON client reads text, so this one fetch reads the bytes. */
+  async function downloadBlob(path: string): Promise<Blob> {
+    const token = readToken();
+    if (!token) throw new ApiError('Connectez-vous pour télécharger le bon.', 'unauthorized', { status: 401 });
+    const fetchImpl = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+    let res: Response;
+    try {
+      res = await fetchImpl(`${baseUrl}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+    } catch {
+      throw new ApiError(MESSAGES.network, 'network');
+    }
+    if (res.status === 409)
+      throw new ApiError('Le bon de réservation n’est pas encore disponible.', 'invalid', { status: 409 });
+    if (!res.ok)
+      throw new ApiError(
+        res.status === 404 ? 'Réservation introuvable.' : 'Impossible de télécharger le bon de réservation.',
+        res.status === 401 || res.status === 403 ? 'unauthorized' : res.status === 404 ? 'not_found' : 'unavailable',
+        { status: res.status },
+      );
+    return res.blob();
+  }
 
   async function apiFavIds(): Promise<string[]> {
     const vehicles = await http.get('/api/wishlist', {

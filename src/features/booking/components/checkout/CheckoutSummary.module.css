@@ -6,3 +6,4 @@
 .name { font-size: 18px; }
 .sk { display: flex; flex-direction: column; gap: 10px; }
 .deposit { margin-top: 16px; }
+.payCar { padding-bottom: 0; border-bottom: 0; margin-bottom: 0; }

@@ -17,6 +17,7 @@ import type {
   PriceLine,
   Quote,
   Trip,
+  TripExtension,
   TripStatus,
 } from '../../domain';
 import { firstImage, VEHICLE_PLACEHOLDER } from './media';
@@ -73,10 +74,23 @@ export const ReservationRowSchema = z
         slotEndTime: s,
         selectedOptionName: s,
         participantCount: z.object({ adults: n, children: n }).passthrough().nullish(),
+        cancellationTerms: z.object({ policy: s, fullRefundHoursBefore: n }).passthrough().nullish(),
       })
       .passthrough()
       .nullish(),
     activityRating: z.object({ createdAt: s }).passthrough().nullish(),
+    /* P5: extension request and the activity's cancellation terms. */
+    extensionRequested: b,
+    extensionRequest: z
+      .object({
+        status: s,
+        requestedReturnDate: s,
+        requestedReturnTime: s,
+        requestedTotalPrice: n,
+        priceDifference: n,
+      })
+      .passthrough()
+      .nullish(),
     startDate: s,
     returnDate: s,
     pickupTime: s,
@@ -197,10 +211,60 @@ export interface TripContext {
   agencies: Map<string, string>;
   /** Vehicle ids the client already rated. */
   ratedVehicleIds: Set<string>;
+  /** Clock of the action rules (tests). */
+  now?: Date;
+}
+
+/* ── Trip actions (P5): the server's own guards, so the card never offers what the server refuses ── */
+
+/** Vehicle statuses the client can no longer cancel (`clientCancelReservation` TERMINAL, plus non-trips). */
+const VEHICLE_NOT_CANCELLABLE = new Set(['cancelled', 'declined', 'completed', 'expired', 'abandoned', 'awaiting_payment']);
+/** Experience statuses `cancelActivityReservation` refuses (409). */
+const ACTIVITY_NOT_CANCELLABLE = new Set(['cancelled', 'abandoned', 'completed', 'no_show', 'awaiting_payment']);
+
+/** Local calendar day. */
+const localDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** The extension request on a reservation, when one was really made (the server stores an empty shell otherwise). */
+export function tripExtension(r: ReservationRow): TripExtension | undefined {
+  const e = r.extensionRequest;
+  const status = e?.status;
+  if (!e || (status !== 'pending' && status !== 'accepted' && status !== 'rejected')) return undefined;
+  return {
+    status,
+    returnDate: utcDay(e.requestedReturnDate),
+    returnTime: e.requestedReturnTime ?? '',
+    newTotal: typeof e.requestedTotalPrice === 'number' ? e.requestedTotalPrice : undefined,
+    difference: typeof e.priceDifference === 'number' ? e.priceDifference : undefined,
+  };
+}
+
+/** Activity cancellation terms in words (`cancellationPolicyService.POLICIES`, custom hours first). */
+export function activityCancellationText(
+  terms: { policy?: string | null; fullRefundHoursBefore?: number | null } | null | undefined,
+): string {
+  const hours = terms?.fullRefundHoursBefore;
+  if (typeof hours === 'number' && Number.isFinite(hours))
+    return `Remboursement intégral jusqu’à ${hours} h avant le départ, aucun remboursement ensuite.`;
+  switch (terms?.policy) {
+    case 'flexible':
+      return 'Remboursement intégral jusqu’à 24 h avant le départ, aucun remboursement ensuite.';
+    case 'moderate':
+      return 'Remboursement intégral jusqu’à 48 h avant le départ, 50 % jusqu’à 24 h avant, aucun remboursement ensuite.';
+    case 'strict':
+      return 'Remboursement intégral jusqu’à 7 jours avant le départ, aucun remboursement ensuite.';
+    default:
+      return 'Le remboursement suit les conditions d’annulation du prestataire.';
+  }
 }
 
 export function toTrip(r: ReservationRow, ctx: TripContext): Trip {
   const status = tripStatus(r);
+  const now = ctx.now ?? new Date();
+  const todayLocal = localDay(now);
+  const withVoucher =
+    !!r.voucher?.code && (r.status === 'confirmed' || r.status === 'completed' || status === 'completed');
   if (isActivityRow(r)) {
     const act = r.activity && typeof r.activity === 'object' ? r.activity : null;
     const slot = r.activitySlot && typeof r.activitySlot === 'object' ? r.activitySlot : null;
@@ -224,6 +288,10 @@ export function toTrip(r: ReservationRow, ctx: TripContext): Trip {
       agency: ctx.agencies.get(r.confirmedAgencyId ?? '') ?? 'Prestataire vérifié',
       pin: r.voucher?.pin ?? undefined,
       canRate: status === 'completed' && !r.activityRating?.createdAt,
+      canCancel: !ACTIVITY_NOT_CANCELLABLE.has(r.status) && status !== 'completed' && !!day && day >= todayLocal,
+      canExtend: false,
+      voucherPdf: withVoucher,
+      cancellationText: activityCancellationText(r.activityDetails?.cancellationTerms),
     };
   }
   const v = vehicleOf(r);
@@ -252,6 +320,16 @@ export function toTrip(r: ReservationRow, ctx: TripContext): Trip {
     pin: r.voucher?.pin ?? undefined,
     canRate: status === 'completed' && !!vehicleId && !ctx.ratedVehicleIds.has(vehicleId),
     vehicleId,
+    // Server: refused once the start day is reached (date level), or for a terminal status.
+    canCancel: !VEHICLE_NOT_CANCELLABLE.has(r.status) && utcDay(r.startDate) > todayLocal,
+    // Server: `pending` or `confirmed`, one request per booking, and the rental not started (stored UTC wall time).
+    canExtend:
+      (r.status === 'pending' || r.status === 'confirmed') &&
+      !r.extensionRequested &&
+      !!r.startDate &&
+      Date.parse(r.startDate) > now.getTime(),
+    extension: tripExtension(r),
+    voucherPdf: withVoucher,
   };
 }
 

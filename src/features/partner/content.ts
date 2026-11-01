@@ -21,10 +21,13 @@ export const PARTNER_CITIES = [
   'Khénifra',
 ] as const;
 
+/**
+ * Agency types the backend accepts (`agencyType` enum `cars|bikes|both`): «Activités» stays hidden until the
+ * server takes it (Decision 23); motos are sent as `bikes` by the http layer.
+ */
 export const PARTNER_TYPES: { value: PartnerLead['type']; label: string }[] = [
   { value: 'cars', label: 'Voitures' },
   { value: 'motos', label: 'Motos' },
-  { value: 'activities', label: 'Activités' },
 ];
 
 export const MAX_PHONES = 3;

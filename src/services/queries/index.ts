@@ -2,9 +2,14 @@
  * Data hooks for pages. Every read is a query (cached, deduplicated), every write a mutation that
  * invalidates what it changes. Pages import from '@/services/queries' and never call `api` directly.
  */
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../index';
 import type {
+  CancelRequest,
+  ExtensionRequest,
+  Review,
+  TripRatingInput,
+  Currency,
   ExperienceFilters,
   ExperienceSelection,
   PartnerLead,
@@ -242,3 +247,98 @@ export function useMarkThreadRead() {
 export const useSubmitPartnerLead = () => useMutation({ mutationFn: (lead: PartnerLead) => api.partner.submit(lead) });
 export const useNewsletterSignup = () =>
   useMutation({ mutationFn: (email: string) => api.newsletter.subscribe(email) });
+
+/* ── Payments and coupons (P3, P4) ── */
+/** Stripe publishable key and readiness; read once, when a card step opens. */
+export const usePaymentConfig = (enabled = true) =>
+  useQuery({ queryKey: qk.paymentConfig, queryFn: api.payments.config, staleTime: Infinity, enabled, retry: 1 });
+/** After the card step: the server re-reads the intent and moves the reservation on. */
+export function useFinalizePayment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (paymentIntentId: string) => api.payments.finalize(paymentIntentId),
+    onSettled: (r) => {
+      if (r?.reservationId) void qc.invalidateQueries({ queryKey: qk.booking(r.reservationId) });
+      void qc.invalidateQueries({ queryKey: qk.trips });
+      void qc.invalidateQueries({ queryKey: qk.carts });
+    },
+  });
+}
+/** Re-opens the payment of an unpaid reservation (cart resume). */
+export function useResumePayment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { reservationId: string; currency: Currency }) => api.payments.resume(v.reservationId, v.currency),
+    onError: () => void qc.invalidateQueries({ queryKey: qk.carts }),
+  });
+}
+/** One read of a reservation, without the confirmation page's polling (cart resume). */
+export const useReservation = (id: string, enabled = true) =>
+  useQuery({ queryKey: qk.booking(id), queryFn: () => api.bookings.get(id), enabled });
+export const useCheckCoupon = () => useMutation({ mutationFn: (code: string) => api.coupons.check(code) });
+
+/* ── Trip actions, reviews, partner status, results paging (P5, P13, P15) ── */
+/** What cancelling now would refund (vehicles; read when the cancel sheet opens, never cached long). */
+export const useCancelPreview = (id: string, enabled = true) =>
+  useQuery({ queryKey: qk.cancelPreview(id), queryFn: () => api.trips.cancelPreview(id), enabled, staleTime: 0 });
+export function useCancelTripRequest() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; request: CancelRequest }) => api.trips.cancel(v.id, v.request),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.trips });
+      void qc.invalidateQueries({ queryKey: qk.stats });
+    },
+  });
+}
+export function useRequestExtension() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; request: ExtensionRequest }) => api.trips.requestExtension(v.id, v.request),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.trips }),
+  });
+}
+export function useRateTripCriteria() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; rating: TripRatingInput }) => api.trips.rate(v.id, v.rating),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.trips });
+      void qc.invalidateQueries({ queryKey: qk.reviews });
+    },
+  });
+}
+export const useVoucherPdf = () => useMutation({ mutationFn: (id: string) => api.trips.voucherPdf(id) });
+/** The trip the home page asks the client to rate (once per tab, see the account feature's RatingPrompt). */
+export const useTripToRate = (enabled = true) =>
+  useQuery({ queryKey: qk.tripToRate, queryFn: api.trips.toRate, enabled, staleTime: Infinity, retry: false });
+export const useReviews = (enabled = true) => useQuery({ queryKey: qk.reviews, queryFn: api.reviews.list, enabled });
+export function useDeleteReview() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.reviews.remove(id),
+    onSuccess: (_r, id) => {
+      qc.setQueryData<Review[]>(qk.reviews, (list) => list?.filter((r) => r.id !== id));
+      void qc.invalidateQueries({ queryKey: qk.reviews });
+      void qc.invalidateQueries({ queryKey: qk.trips });
+    },
+  });
+}
+export const usePartnerStatus = (enabled = true) =>
+  useQuery({ queryKey: qk.partnerStatus, queryFn: api.account.partnerStatus, enabled, staleTime: 5 * 60_000 });
+/** Results page by page («Voir plus»): each page comes from the API. */
+export const useVehicleResultsPages = (search: VehicleSearch, filters: VehicleFilters) =>
+  useInfiniteQuery({
+    queryKey: qk.resultsPages(search, filters),
+    queryFn: ({ pageParam }) => api.results.page(search, filters, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
+    placeholderData: keepPreviousData,
+  });
+export const useActivityCategoryName = (id: string) =>
+  useQuery({
+    queryKey: qk.activityCategory(id),
+    queryFn: () => api.results.activityCategory(id),
+    enabled: !!id,
+    staleTime: Infinity,
+  });

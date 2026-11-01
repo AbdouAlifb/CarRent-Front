@@ -1,4 +1,5 @@
 .card { padding: 28px; border-radius: var(--r-panel); background: #ffffff; border: 1px solid var(--c-line); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; position: sticky; top: 104px; }
+.photo { width: var(--size, 72px); height: var(--size, 72px); border-radius: 50%; object-fit: cover; flex: 0 0 auto; background: var(--c-soft); }
 .name { font-size: 24px; letter-spacing: -0.02em; font-weight: 700; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: 8px; }
 .stats > div { padding: 14px; border-radius: 18px; background: var(--c-soft); display: flex; flex-direction: column; align-items: center; gap: 2px; }

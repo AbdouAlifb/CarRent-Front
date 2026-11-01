@@ -200,6 +200,8 @@ export interface AvailabilityResult {
   available: boolean;
   /** First conflicting day, when not available and the source knows it (the backend does not). */
   conflict?: string;
+  /** Platform blackout on these dates: nothing can be booked (check-availability `blackout: true`). */
+  blackout?: boolean;
 }
 
 /* ── Experiences ── */
@@ -299,12 +301,24 @@ export interface User {
   email: string;
   phone: string;
   memberSince: string;
+  /** Profile photo URL, when the client uploaded one. */
+  avatar?: string;
+  /** `yyyy-MM-dd`, when given. */
+  dateOfBirth?: string;
+  bio?: string;
 }
 
 /** Editable profile fields (the e-mail is the account key: not editable here). */
 export interface ProfileUpdate {
   name?: string;
   phone?: string;
+  /** `yyyy-MM-dd`; an empty string clears it. */
+  dateOfBirth?: string;
+  bio?: string;
+  /** New profile photo (≤ 10 MB). */
+  picture?: File;
+  /** Removes the current photo. */
+  removePicture?: boolean;
 }
 
 export type TripStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
@@ -331,9 +345,29 @@ export interface Trip {
   canRate: boolean;
   /** The vehicle booked (to book it again), for vehicle trips. */
   vehicleId?: string;
+  /* Trip actions (P5): what the server would accept for this booking. */
+  /** Self-cancel allowed (non-terminal and the start day not reached). */
+  canCancel?: boolean;
+  /** Extension request allowed (vehicle, pending or confirmed, not started, none asked yet). */
+  canExtend?: boolean;
+  /** The extension the client asked for, with the agency's answer. */
+  extension?: TripExtension;
+  /** A voucher PDF can be downloaded (confirmed or completed with a voucher code). */
+  voucherPdf?: boolean;
+  /** Experiences: the cancellation terms of the booking, in French. */
+  cancellationText?: string;
 }
 
-/** Why the client cancels (backend enum). The trips page does not ask yet: «other». */
+export interface TripExtension {
+  status: 'pending' | 'accepted' | 'rejected';
+  returnDate: string;
+  returnTime: string;
+  /** New total and the difference, priced by the server. */
+  newTotal?: number;
+  difference?: number;
+}
+
+/** Why the client cancels (backend enum, one of five; the cancel sheet asks for it). */
 export type CancelReason = 'cheaper_offer' | 'plans_changed' | 'support_no_contact' | 'car_mismatch' | 'other';
 
 export interface Cart {
@@ -386,8 +420,11 @@ export interface Driver {
   firstName: string;
   lastName: string;
   email: string;
+  /** International number: dial code + local digits, e.g. «+33612345678». */
   phone: string;
   licenceYears: 'lt2' | '2' | '5' | '10';
+  /** Country of residence as the server stores it (French name); «Maroc» when not given. */
+  country?: string;
 }
 
 export interface VehicleBookingInput {
@@ -395,7 +432,10 @@ export interface VehicleBookingInput {
   search: VehicleSearch;
   delivery: { enabled: boolean; address: string };
   driver: Driver;
+  /** Code validated with `coupons.check` (the server applies the discount). */
   coupon?: string;
+  /** Currency the card is charged in (the server converts at its own rate). Default MAD. */
+  currency?: Currency;
 }
 
 export interface Booking {
@@ -433,6 +473,8 @@ export interface Booking {
    * when `zeroFee`. Absent on bookings read back later.
    */
   payment?: BookingPayment;
+  /** Meta event id sent as `X-Meta-Event-Id` with the reservation (the Purchase pixel reuses it). */
+  metaEventId?: string;
 }
 
 export interface BookingPayment {
@@ -457,4 +499,138 @@ export interface PartnerLead {
   zone?: string;
   /** Manager photo (optional upload). */
   photo?: File | null;
+}
+
+/* ── Payments and coupons (Stripe card step, shared by the vehicle checkout, cart resume and experiences) ── */
+
+/** `GET /api/payments/config`. `provider: 'demo'` is the mock data source: no card form, nothing charged. */
+export interface PaymentConfig {
+  provider: 'stripe' | 'demo';
+  publishableKey: string | null;
+  /** False when the server has no Stripe key: online payment is unavailable. */
+  configured: boolean;
+}
+
+/** `POST /api/payments/finalize`: what the server read from Stripe after the card step. */
+export interface PaymentFinalizeResult {
+  /** Stripe status (`requires_capture` = card authorised, `succeeded` = charged). */
+  status: string;
+  /** Authorised or charged (PAY-04). */
+  paid: boolean;
+  reservationId?: string;
+}
+
+/** `GET /api/coupons/check`: the coupon as the server validated it. */
+export interface CouponCheck {
+  /** Normalised code (upper case), the one to send with the booking. */
+  code: string;
+  label: string;
+  /** Client discount, in percent. */
+  pct: number;
+}
+
+/* ── Trip actions, reviews, partner status, results paging (P5, P13, P15) ── */
+
+/** `GET /api/reservations/:id/cancel-preview`: what cancelling now would give back (the server's figure). */
+export interface CancelPreview {
+  cancellable: boolean;
+  /** Why not, when not cancellable. */
+  blocked?: 'already_terminal' | 'start_date_reached';
+  /** Refund in `currency` (the card's currency), 0 when nothing comes back. */
+  refundAmount: number;
+  currency: string;
+  /** Share of the amount paid online, in percent. */
+  pct: number;
+  /** Paid online, in `currency`. */
+  paidOnline: number;
+  /** The card was only authorised: cancelling releases the hold, nothing was charged. */
+  released: boolean;
+  /** Nothing was paid online (cash booking or unpaid). */
+  noOnlinePayment: boolean;
+  /** End of the free-cancellation window (ISO), when the policy has one. */
+  freeUntil?: string;
+}
+
+/** The questions asked when the pickup is less than 48 h away (`alertAnswers`). */
+export interface CancelAlertAnswers {
+  supportReachedOut: boolean | null;
+  supportReachedOutNote: string;
+  foundCheaperCar: boolean | null;
+  foundCheaperCarNote: string;
+  plansChanged: boolean | null;
+  plansChangedNote: string;
+}
+
+export interface CancelRequest {
+  reason: CancelReason;
+  /** ≤ 500 characters. */
+  note?: string;
+  alertAnswers?: CancelAlertAnswers;
+}
+
+/** What happened to the money once cancelled (`refund` of the cancel response). */
+export interface CancelOutcome {
+  /** Card hold released: nothing was charged. */
+  released: boolean;
+  /** Refund executed now. */
+  refunded: boolean;
+  /** Refund created, settles in a few days. */
+  pending: boolean;
+  amount: number;
+  pct: number;
+  currency: string;
+  /** Nothing was paid online. */
+  noOnlinePayment: boolean;
+}
+
+export interface ExtensionRequest {
+  /** Local `yyyy-MM-dd`, sent as is (no UTC shift). */
+  returnDate: string;
+  returnTime: string;
+  reason?: string;
+}
+
+/** Criteria of a rating: the vehicle set or the experience set, each 1–5. */
+export type VehicleRatingCriterion = 'service' | 'carCondition' | 'valueForMoney' | 'carPerformance' | 'cleanliness';
+export type ExperienceRatingCriterion = 'knowledge' | 'fun' | 'value' | 'communication' | 'accuracy';
+
+export interface TripRatingInput {
+  scores: Partial<Record<VehicleRatingCriterion | ExperienceRatingCriterion, number>>;
+  /** Required by the server. */
+  comment: string;
+}
+
+/** A review the client wrote («Mes avis», `GET /api/ratings/client`). */
+export interface Review {
+  id: string;
+  vehicleId?: string;
+  title: string;
+  image: string;
+  /** «Atlas Cars · Marrakech», when known. */
+  agencyLine: string;
+  /** ISO date-time. */
+  createdAt: string;
+  average: number;
+  scores: Partial<Record<VehicleRatingCriterion, number>>;
+  comment: string;
+}
+
+/** `GET /api/client/auth/partner/status`. */
+export interface PartnerStatus {
+  status: 'none' | 'requested' | 'approved' | 'rejected';
+  /** The agency dashboard (external), for approved partners. */
+  dashboardUrl: string | null;
+}
+
+/** One page of vehicle results (`page` from 1). */
+export interface VehicleResultsPage {
+  items: VehicleSummary[];
+  page: number;
+  totalPages: number;
+}
+
+/** A downloadable file (voucher PDF). */
+export interface DownloadFile {
+  blob: Blob;
+  fileName: string;
 }

@@ -20,6 +20,8 @@ export const ClientSchema = z
     phoneNumber: s,
     createdAt: s,
     profilePicture: s,
+    dateOfBirth: s,
+    bio: s,
     marketingConsent: z.boolean().nullish(),
   })
   .passthrough();
@@ -29,7 +31,19 @@ export const AuthResponseSchema = z.object({ token: z.string(), client: ClientSc
 export const ProfileUpdateSchema = z.object({ client: ClientSchema }).passthrough();
 export const ForgotPasswordSchema = z.object({ message: s, clientId: s }).passthrough();
 
-export function toUser(c: ClientRecord): User {
+/**
+ * Profile photo URL (IMG-4): uploads are served at `/uploads/profile-pictures/<file>` (not under `/api`);
+ * Google photos are absolute URLs.
+ */
+export function avatarUrl(baseUrl: string, stored: string | null | undefined): string | undefined {
+  const v = stored?.trim();
+  if (!v) return undefined;
+  if (/^https?:\/\//i.test(v)) return v;
+  return `${baseUrl.replace(/\/$/, '')}/uploads/profile-pictures/${encodeURIComponent(v.replace(/^.*\//, ''))}`;
+}
+
+/** `baseUrl` (API origin) is needed for the photo URL: without it the user carries no `avatar`. */
+export function toUser(c: ClientRecord, baseUrl?: string): User {
   const id = String(c.clientId ?? c._id ?? '');
   const name =
     (c.clientname ?? c.clientName ?? '').trim() ||
@@ -42,6 +56,13 @@ export function toUser(c: ClientRecord): User {
     email: c.email ?? '',
     phone: c.phoneNumber ?? '',
     memberSince: (c.createdAt ?? new Date().toISOString()).slice(0, 10),
+    ...(baseUrl !== undefined
+      ? {
+          avatar: avatarUrl(baseUrl, c.profilePicture),
+          dateOfBirth: c.dateOfBirth ? c.dateOfBirth.slice(0, 10) : undefined,
+          bio: c.bio?.trim() || undefined,
+        }
+      : {}),
   };
 }
 
@@ -54,6 +75,11 @@ export const AUTH_MESSAGES = {
   DB_INDEX_CONFLICT: 'L’inscription est momentanément indisponible. Réessayez plus tard.',
   INVALID_PHONE_NUMBER: 'Numéro de téléphone invalide. Format attendu : 06 12 34 56 78.',
   INVALID_CLIENT_NAME: 'Le nom doit contenir entre 2 et 80 caractères.',
+  INVALID_DATE_OF_BIRTH: 'Date de naissance invalide.',
+  INVALID_BIO: 'La présentation ne peut pas dépasser 500 caractères.',
+  IMAGE_TOO_LARGE: 'L’image est trop volumineuse (maximum 10 Mo).',
+  UNSUPPORTED_IMAGE_TYPE: 'Format d’image non pris en charge. Utilisez JPG, PNG, WEBP ou HEIC.',
+  UPLOAD_FAILED: 'L’envoi de l’image a échoué. Veuillez réessayer.',
 } as const;
 
 export const authMessage = (code: string | undefined): string | undefined =>

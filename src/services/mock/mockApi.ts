@@ -12,6 +12,8 @@ import { ApiError, type Api } from '../api';
 import type {
   Booking,
   Cart,
+  Review,
+  TripExtension,
   ExperienceQuote,
   ExperienceSelection,
   Message,
@@ -22,6 +24,8 @@ import type {
   Trip,
   User,
   Vehicle,
+  VehicleFilters,
+  VehicleSearch,
   VehicleSummary,
 } from '../domain';
 import {
@@ -79,8 +83,27 @@ const bookings: Booking[] = [];
 const sent: Record<string, Message[]> = {};
 const read = new Set<string>();
 let cartRemoved = false;
+/** The unpaid demo booking of the last «Pré-autoriser» (same inputs → the same reservation, F7/F8). */
+let unpaid: { key: string; booking: Booking } | null = null;
+const paidIntents = new Set<string>();
 const cancelled = new Set<string>();
 const ratings: Record<string, number> = {};
+/* P5 / P13 demo state: extension requests, the client's reviews, partner status (`?partner=approved`). */
+const extensions: Record<string, TripExtension> = {};
+const reviews: Review[] = [
+  {
+    id: 'r-clio',
+    vehicleId: 'clio',
+    title: 'Renault Clio',
+    image: VEHICLES.find((v) => v.id === 'clio')?.image ?? '',
+    agencyLine: 'Agence partenaire vérifiée · Marrakech',
+    createdAt: `${rel(-60)}T18:20:00.000Z`,
+    average: 5,
+    scores: { service: 5, carCondition: 5, valueForMoney: 5, carPerformance: 5, cleanliness: 5 },
+    comment: 'Véhicule impeccable, remis à l’heure à l’aéroport. Je recommande.',
+  },
+];
+const PARTNER = new URLSearchParams(window.location.search).get('partner') === 'approved' ? 'approved' : 'none';
 
 const requireUser = (): User => {
   if (!user) throw new ApiError('Connectez-vous pour continuer.', 'unauthorized');
@@ -203,6 +226,10 @@ const baseTrips = (): Trip[] => [
     agency: 'Agence partenaire vérifiée · Casablanca',
     pin: '4817',
     canRate: false,
+    vehicleId: 'tucson',
+    canCancel: true,
+    canExtend: true,
+    voucherPdf: true,
   },
   {
     id: 't-duster',
@@ -222,6 +249,8 @@ const baseTrips = (): Trip[] => [
     payOnline: 2590,
     agency: 'Agence partenaire vérifiée · Dakhla',
     canRate: true,
+    vehicleId: 'duster',
+    voucherPdf: true,
   },
 ];
 
@@ -244,7 +273,29 @@ const bookingToTrip = (b: Booking): Trip => ({
   agency: b.agency,
   pin: b.pin,
   canRate: false,
+  vehicleId: b.vehicleId,
+  canCancel: b.start > toISODate(today()),
+  canExtend: b.kind === 'vehicle' && b.start > toISODate(today()),
+  voucherPdf: b.status === 'confirmed',
+  cancellationText:
+    b.kind === 'experience' ? 'Annulation gratuite jusqu’à 24 h avant le départ, puis non remboursable.' : undefined,
 });
+
+/** The demo search (also paged by `results.page`, P15). */
+function mockSearch(search: VehicleSearch, filters: VehicleFilters): Promise<VehicleSummary[]> {
+  let list = VEHICLES.filter((v) => v.kind === search.kind)
+    .filter((v) => filters.category === 'Toutes' || v.category === filters.category)
+    .filter((v) => filters.transmission === 'all' || v.transmission.startsWith(filters.transmission))
+    .filter((v) => !filters.freeDelivery || v.freeDelivery);
+  const days = billableDays(search.start, search.end, search.pickupTime, search.returnTime);
+  const ppd = (v: Vehicle) => (v.tierPricePerDay && days >= 2 ? v.tierPricePerDay : v.pricePerDay);
+  if (filters.sort === 'price-asc') list = [...list].sort((a, b) => ppd(a) - ppd(b));
+  if (filters.sort === 'price-desc') list = [...list].sort((a, b) => ppd(b) - ppd(a));
+  if (filters.sort === 'deposit-asc') list = [...list].sort((a, b) => a.deposit - b.deposit);
+  return wait(list.map((v) => ({ ...summary(v), city: search.city })));
+}
+/** Results page size (P15); `VITE_RESULTS_PAGE_SIZE` lets a test page the small demo fleet. */
+const RESULTS_PAGE_SIZE = Number(import.meta.env.VITE_RESULTS_PAGE_SIZE) || 20;
 
 /** A confirmation arrives a few seconds after a vehicle request, like a real agency accepting it. */
 const AUTO_CONFIRM_MS = 6500;
@@ -266,18 +317,7 @@ export function createMockApi(): Api {
       destinations: () => wait(DESTINATIONS),
     },
     vehicles: {
-      search: (search, filters) => {
-        let list = VEHICLES.filter((v) => v.kind === search.kind)
-          .filter((v) => filters.category === 'Toutes' || v.category === filters.category)
-          .filter((v) => filters.transmission === 'all' || v.transmission.startsWith(filters.transmission))
-          .filter((v) => !filters.freeDelivery || v.freeDelivery);
-        const days = billableDays(search.start, search.end, search.pickupTime, search.returnTime);
-        const ppd = (v: Vehicle) => (v.tierPricePerDay && days >= 2 ? v.tierPricePerDay : v.pricePerDay);
-        if (filters.sort === 'price-asc') list = [...list].sort((a, b) => ppd(a) - ppd(b));
-        if (filters.sort === 'price-desc') list = [...list].sort((a, b) => ppd(b) - ppd(a));
-        if (filters.sort === 'deposit-asc') list = [...list].sort((a, b) => a.deposit - b.deposit);
-        return wait(list.map((v) => ({ ...summary(v), city: search.city })));
-      },
+      search: (search, filters) => mockSearch(search, filters),
       categories: (kind) => {
         const cats =
           kind === 'car' ? ['Économique', 'SUV / 4×4', 'Van / MPV', 'Sport', 'Luxe', 'SUV Luxe'] : ['Scooter', 'Trail'];
@@ -397,6 +437,8 @@ export function createMockApi(): Api {
         requireUser();
         const v = VEHICLES.find((x) => x.id === input.vehicleId);
         if (!v) return fail(new ApiError('Ce véhicule n’est plus disponible.', 'not_found'));
+        const key = JSON.stringify([input.vehicleId, input.search, input.delivery, input.coupon ?? '', input.currency]);
+        if (unpaid?.key === key) return wait(unpaid.booking);
         const q = vehicleQuote(
           v,
           input.search.start,
@@ -425,11 +467,20 @@ export function createMockApi(): Api {
           deposit: v.deposit,
           pin: String(1000 + ((n * 389 + q.days * 71) % 8999)),
           agency: `Agence partenaire vérifiée · ${input.search.city.split(' – ')[0]}`,
+          vehicleId: v.id,
+          metaEventId: `ev_demo_${n}`,
+        };
+        // The demo card step (payments.config → provider «demo»): pre-authorised, then confirmed by «an agency».
+        const id = booking.id;
+        booking.payment = {
+          clientSecret: `demo_secret_${id}`,
+          paymentIntentId: `pi_demo_${id}`,
+          zeroFee: false,
+          amount: q.payOnline,
+          currency: 'MAD',
         };
         bookings.unshift(booking);
-        setTimeout(() => {
-          booking.status = 'confirmed';
-        }, AUTO_CONFIRM_MS);
+        unpaid = { key, booking };
         return wait(booking);
       },
       createExperience: (sel) => {
@@ -462,13 +513,15 @@ export function createMockApi(): Api {
       },
       get: (id) => {
         const b = bookings.find((x) => x.id === id);
+        if (!b && id === DEMO_CART_ID && !cartRemoved) return wait(demoCartBooking());
         return b ? wait(b) : fail(new ApiError('Réservation introuvable.', 'not_found'));
       },
       trips: () => {
         if (!user) return fail(new ApiError('Connectez-vous pour voir vos voyages.', 'unauthorized'));
         const list = [...bookings.map(bookingToTrip), ...baseTrips()]
           .filter((t) => !cancelled.has(t.id))
-          .map((t) => (ratings[t.id] ? { ...t, canRate: false } : t));
+          .map((t) => (ratings[t.id] ? { ...t, canRate: false } : t))
+          .map((t) => (extensions[t.id] ? { ...t, extension: extensions[t.id], canExtend: false } : t));
         return wait(list);
       },
       carts: () => {
@@ -549,6 +602,10 @@ export function createMockApi(): Api {
       update: (input) => {
         const u = requireUser();
         user = { ...u, name: input.name?.trim() || u.name, phone: input.phone?.trim() || u.phone };
+        if (input.dateOfBirth !== undefined) user.dateOfBirth = input.dateOfBirth || undefined;
+        if (input.bio !== undefined) user.bio = input.bio.trim() || undefined;
+        if (input.removePicture) user.avatar = undefined;
+        else if (input.picture) user.avatar = URL.createObjectURL(input.picture);
         return wait(user);
       },
     },
@@ -610,5 +667,224 @@ export function createMockApi(): Api {
     newsletter: {
       subscribe: () => wait(undefined),
     },
+
+    /* ── Payments (P4): a demo card step, nothing is charged ── */
+    payments: {
+      config: () => wait({ provider: 'demo' as const, publishableKey: null, configured: true }),
+      finalize: (paymentIntentId) => {
+        const b = bookings.find((x) => x.payment?.paymentIntentId === paymentIntentId);
+        if (b && !paidIntents.has(paymentIntentId)) {
+          paidIntents.add(paymentIntentId);
+          if (unpaid?.booking.id === b.id) unpaid = null;
+          // An agency confirms a few seconds after the card is authorised.
+          setTimeout(() => {
+            b.status = 'confirmed';
+          }, AUTO_CONFIRM_MS);
+        }
+        if (paymentIntentId === `pi_demo_${DEMO_CART_ID}` && !cartRemoved) {
+          // The resumed demo cart becomes a request, then «an agency» confirms it.
+          const paid = demoCartBooking();
+          bookings.unshift(paid);
+          cartRemoved = true;
+          setTimeout(() => {
+            paid.status = 'confirmed';
+          }, AUTO_CONFIRM_MS);
+        }
+        return wait({ status: 'requires_capture', paid: true, reservationId: b?.id ?? DEMO_CART_ID });
+      },
+      resume: (reservationId, currency) => {
+        if (reservationId !== DEMO_CART_ID || cartRemoved)
+          return fail(new ApiError('Cette réservation ne peut plus être payée.', 'invalid'));
+        const c = demoCartBooking();
+        return wait({
+          clientSecret: `demo_secret_${c.id}`,
+          paymentIntentId: `pi_demo_${c.id}`,
+          zeroFee: false,
+          amount: c.payOnline,
+          currency,
+        });
+      },
+    },
+
+    /* ── Coupons (P3): BIENVENUE10 is the demo code ── */
+    coupons: {
+      check: (code) => {
+        const c = code.trim().toUpperCase();
+        if (!c) return fail(new ApiError('Saisissez un code promo.', 'invalid'));
+        return c === 'BIENVENUE10'
+          ? wait({ code: c, label: 'Bienvenue', pct: 10 })
+          : fail(new ApiError('Code promo invalide ou expiré.', 'invalid'));
+      },
+    },
+
+    /* ── Trip actions (P5): the demo refunds by the vehicle policy tiers, extensions stay «pending» ── */
+    trips: {
+      cancelPreview: (id) => {
+        requireUser();
+        const t = [...bookings.map(bookingToTrip), ...baseTrips()].find((x) => x.id === id);
+        if (!t) return fail(new ApiError('Réservation introuvable.', 'not_found'));
+        if (!t.canCancel || cancelled.has(id))
+          return wait({
+            cancellable: false,
+            blocked: 'start_date_reached' as const,
+            refundAmount: 0,
+            currency: 'MAD',
+            pct: 0,
+            paidOnline: t.payOnline,
+            released: false,
+            noOnlinePayment: false,
+          });
+        // The demo policy: full refund more than 4 days ahead, the agency share within 4 days.
+        const hours = differenceInHours(parseISO(`${t.start}T${t.pickupTime || '10:00'}`), new Date());
+        const amount = hours > 96 ? t.payOnline : Math.round(t.payOnline * 0.87);
+        return wait({
+          cancellable: true,
+          refundAmount: amount,
+          currency: 'MAD',
+          pct: t.payOnline ? Math.round((amount / t.payOnline) * 100) : 0,
+          paidOnline: t.payOnline,
+          released: t.status === 'pending',
+          noOnlinePayment: false,
+        });
+      },
+      cancel: (id, request) => {
+        requireUser();
+        const t = [...bookings.map(bookingToTrip), ...baseTrips()].find((x) => x.id === id);
+        if (!t) return fail(new ApiError('Réservation introuvable.', 'not_found'));
+        if (!request.reason) return fail(new ApiError('Raison de l’annulation requise', 'invalid'));
+        cancelled.add(id);
+        const released = t.status === 'pending';
+        return wait({
+          released,
+          refunded: false,
+          pending: !released,
+          amount: released ? 0 : t.payOnline,
+          pct: released ? 0 : 100,
+          currency: 'MAD',
+          noOnlinePayment: false,
+        });
+      },
+      requestExtension: (id, request) => {
+        requireUser();
+        const t = [...bookings.map(bookingToTrip), ...baseTrips()].find((x) => x.id === id);
+        if (!t) return fail(new ApiError('Réservation introuvable.', 'not_found'));
+        if (extensions[id])
+          return fail(
+            new ApiError(
+              'Vous avez déjà demandé une extension pour cette réservation. Une seule extension est autorisée par réservation.',
+              'invalid',
+            ),
+          );
+        if (request.returnDate <= t.end)
+          return fail(new ApiError('La nouvelle date doit être après la date de retour actuelle', 'invalid'));
+        const extra = billableDays(t.end, request.returnDate, t.returnTime, request.returnTime);
+        const perDay = Math.round(t.total / Math.max(1, billableDays(t.start, t.end, t.pickupTime, t.returnTime)));
+        const ext: TripExtension = {
+          status: 'pending',
+          returnDate: request.returnDate,
+          returnTime: request.returnTime,
+          newTotal: t.total + perDay * extra,
+          difference: perDay * extra,
+        };
+        extensions[id] = ext;
+        return wait(ext);
+      },
+      rate: (id, rating) => {
+        requireUser();
+        if (!rating.comment.trim()) return fail(new ApiError('Un commentaire est requis.', 'invalid'));
+        const values = Object.values(rating.scores).filter((n): n is number => typeof n === 'number');
+        const average = values.reduce((s, n) => s + n, 0) / Math.max(1, values.length);
+        ratings[id] = Math.round(average);
+        const t = baseTrips().find((x) => x.id === id) ?? bookings.map(bookingToTrip).find((x) => x.id === id);
+        if (t?.kind === 'vehicle') {
+          reviews.unshift({
+            id: `r-${id}`,
+            vehicleId: t.vehicleId,
+            title: t.title,
+            image: t.image,
+            agencyLine: t.agency,
+            createdAt: new Date().toISOString(),
+            average,
+            scores: rating.scores,
+            comment: rating.comment.trim(),
+          });
+        }
+        return wait(undefined);
+      },
+      voucherPdf: (id) => {
+        requireUser();
+        const t = [...bookings.map(bookingToTrip), ...baseTrips()].find((x) => x.id === id);
+        if (!t?.voucherPdf) return fail(new ApiError('Le bon de réservation n’est pas encore disponible.', 'invalid'));
+        const blob = new Blob([`%PDF-1.4\n% Cardnd demo voucher ${t.ref}\n%%EOF\n`], { type: 'application/pdf' });
+        const fileName = t.kind === 'vehicle' ? `bon-reservation-${t.ref}.pdf` : `cardnd-voucher-${t.ref}.pdf`;
+        return wait({ blob, fileName });
+      },
+      toRate: () => {
+        if (!user) return wait(null);
+        const t = baseTrips().find((x) => x.status === 'completed' && x.kind === 'vehicle' && !ratings[x.id]);
+        return wait(t ?? null);
+      },
+    },
+
+    /* ── Account (P13): the client's reviews and partner status ── */
+    reviews: {
+      list: () => {
+        requireUser();
+        return wait([...reviews]);
+      },
+      remove: (id) => {
+        requireUser();
+        const i = reviews.findIndex((r) => r.id === id);
+        if (i < 0) return fail(new ApiError('Avis introuvable.', 'not_found'));
+        reviews.splice(i, 1);
+        return wait(undefined);
+      },
+    },
+    account: {
+      partnerStatus: () => {
+        requireUser();
+        return wait({
+          status: PARTNER,
+          dashboardUrl: PARTNER === 'approved' ? 'https://dashboard.cardnd.com/sessions/signin' : null,
+        });
+      },
+    },
+
+    /* ── Results (P15): pages over the demo fleet ── */
+    results: {
+      page: async (search, filters, page) => {
+        const all = await mockSearch(search, filters);
+        const size = RESULTS_PAGE_SIZE;
+        const totalPages = Math.max(1, Math.ceil(all.length / size));
+        return { items: all.slice((page - 1) * size, page * size), page, totalPages };
+      },
+      activityCategory: (id) => wait(EXPERIENCE_CATEGORIES.find((c) => c === id) ?? null),
+    },
+  };
+}
+
+/** The demo cart of «Mes voyages › À payer» (resumable from `/pages/booking-detail/208?resume=c-208`). */
+const DEMO_CART_ID = 'c-208';
+function demoCartBooking(): Booking {
+  return {
+    id: DEMO_CART_ID,
+    ref: 'CD-C208',
+    kind: 'vehicle',
+    status: 'pending',
+    title: 'Peugeot 208',
+    image: VEHICLES.find((v) => v.id === '208')?.image ?? '',
+    city: 'Marrakech',
+    start: rel(58),
+    end: rel(60),
+    pickupTime: '10:00',
+    returnTime: '10:00',
+    place: 'Récupération en agence · Marrakech',
+    days: 2,
+    total: 690,
+    payOnline: 690,
+    deposit: VEHICLES.find((v) => v.id === '208')?.deposit ?? 0,
+    pin: '',
+    agency: 'Agence partenaire vérifiée · Marrakech',
+    vehicleId: '208',
   };
 }

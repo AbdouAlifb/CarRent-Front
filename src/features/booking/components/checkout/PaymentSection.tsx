@@ -1,8 +1,7 @@
 import clsx from 'clsx';
-import { useState, type ReactNode } from 'react';
-import type { UseFormRegisterReturn } from 'react-hook-form';
+import type { ReactNode } from 'react';
 import { usePreferences } from '@/app/state/preferences';
-import { Alert, Icon, Pill, Skeleton, TextField } from '@/design-system';
+import { Alert, Icon, Pill, Skeleton } from '@/design-system';
 import type { Quote, RefundTier } from '@/services/domain';
 import { PriceRow } from '@/components/pricing/PriceLines';
 import { CheckoutSection } from '../CheckoutSection';
@@ -23,19 +22,21 @@ const MODE_COPY = {
 interface Props {
   quote: Quote | undefined;
   refund: RefundTier[] | undefined;
-  coupon: UseFormRegisterReturn<'coupon'>;
-  couponError?: string;
+  /** «Ajouter un code promo» / the coupon field with «Appliquer». */
+  couponField: ReactNode;
   /** API error after «Pré-autoriser». */
   error?: ReactNode;
   /** The pay button (desktop; the mobile one is in the sticky bar). */
   payButton: ReactNode;
 }
 
-/** «3 Paiement»: the platform payment mode, how the pre-authorisation works, the Stripe slot, coupon and refund summary. */
-export function PaymentSection({ quote, refund, coupon, couponError, error, payButton }: Props) {
+/**
+ * «3 Paiement»: the platform payment mode, how the pre-authorisation works, where the Stripe card form opens
+ * (the card step sheet, after «Pré-autoriser»), coupon, currency and refund summary.
+ */
+export function PaymentSection({ quote, refund, couponField, error, payButton }: Props) {
   const { currency, money } = usePreferences();
   const copy = MODE_COPY[quote?.paymentMode ?? 'full'];
-  const [couponOpen, setCouponOpen] = useState(!!couponError);
   return (
     <CheckoutSection n={3} title="Paiement">
       <div className={styles.paymode}>
@@ -82,14 +83,14 @@ export function PaymentSection({ quote, refund, coupon, couponError, error, payB
             <Pill tone="ink">Mastercard</Pill>
           </span>
         </div>
-        {/* Placeholder: Stripe Elements (card number, expiry, CVC) mounts here in phase 4. No card field is ever rendered by the app itself. */}
-        <div className={styles.stripe} role="note" aria-label="Emplacement du formulaire de carte Stripe">
+        {/* The card form is Stripe's PaymentElement, in the card step sheet (components/payment): never an app field. */}
+        <div className={styles.stripe} role="note">
           <span className={styles.stripeIc}>
             <Icon name="creditCard" size={20} strokeWidth={1.9} />
           </span>
           <span className={styles.stripeText}>
             <b>Formulaire de carte sécurisé Stripe</b>
-            <span>Emplacement réservé : le formulaire Stripe Elements s’affiche ici.</span>
+            <span>Il s’ouvre après « Pré-autoriser », avec le montant exact bloqué sur votre carte.</span>
           </span>
         </div>
         <p className={clsx('t-small t-muted', styles.mt10)}>
@@ -97,31 +98,13 @@ export function PaymentSection({ quote, refund, coupon, couponError, error, payB
         </p>
       </div>
 
-      {couponOpen || couponError ? (
-        <TextField
-          className={styles.mt12}
-          label="Code promo (vérifié lors de la pré-autorisation)"
-          placeholder="Ex. BIENVENUE"
-          autoComplete="off"
-          autoCapitalize="characters"
-          autoFocus={couponOpen}
-          error={couponError}
-          {...coupon}
-        />
-      ) : (
-        <button
-          type="button"
-          className={clsx('t-small', styles.couponLink)}
-          aria-expanded="false"
-          onClick={() => setCouponOpen(true)}
-        >
-          Ajouter un code promo
-        </button>
-      )}
+      {couponField}
 
       {currency !== 'MAD' && (
         <Alert tone="warn" icon="globe" className={styles.mt12}>
-          Montants en {currency} indicatifs : le débit est effectué en MAD, au taux fixé au moment du paiement.
+          Votre carte est débitée en {currency}, au taux de Cardnd au moment du paiement : le montant exact s’affiche
+          avant la validation de la carte. Les montants en {currency} de cette page sont indicatifs
+          {quote && quote.payAtPickup > 0 ? ' ; le solde à l’agence se règle en MAD' : ''}.
         </Alert>
       )}
       {refund && refund.length > 0 && (

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, type FormEvent } from 'react';
-import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { paths, withRedirect } from '@/app/paths';
@@ -17,6 +17,7 @@ import {
   useToast,
 } from '@/design-system';
 import type { PartnerLead, User } from '@/services/domain';
+import { newEventId, track } from '@/services/analytics';
 import { useSubmitPartnerLead } from '@/services/queries';
 import { MAX_PHONES, PARTNER_CITIES, PARTNER_TYPES } from '../content';
 import styles from './PartnerForm.module.css';
@@ -26,7 +27,7 @@ const nationalDigits = (v: string) => v.replace(/[\s.-]/g, '').replace(/^0/, '')
 const MOROCCAN_NUMBER = /^[5-7]\d{8}$/;
 
 const schema = z.object({
-  type: z.enum(['cars', 'motos', 'activities']),
+  type: z.enum(['cars', 'motos']),
   company: z.string().trim().min(1, 'Indiquez le nom commercial de l’agence.'),
   contactName: z.string().trim().min(1, 'Indiquez le nom du directeur de l’agence.'),
   email: z.string().trim().email('Saisissez une adresse e-mail valide.'),
@@ -133,8 +134,6 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
     formState: { errors },
   } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: DEFAULTS });
   const phones = useFieldArray({ control, name: 'phones' });
-  const type = useWatch({ control, name: 'type' });
-  const activities = type === 'activities';
 
   const onSubmit = (e: FormEvent) => {
     if (!user) {
@@ -143,7 +142,28 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
       navigate(withRedirect(paths.login, paths.partner));
       return;
     }
-    void handleSubmit((values) => submit.mutate({ ...toLead(values), photo }, { onSuccess: onSent }))(e);
+    void handleSubmit((values) =>
+      submit.mutate(
+        { ...toLead(values), photo },
+        {
+          onSuccess: () => {
+            // Meta Pixel Lead, with the legacy parameters (bacamepartner.tsx trackAgencyLead).
+            track(
+              'Lead',
+              {
+                lead_type: 'agency',
+                source: 'become_partner_form',
+                city: values.city,
+                agency_name: values.company.trim(),
+                manager_name: values.contactName.trim(),
+              },
+              newEventId(),
+            );
+            onSent();
+          },
+        },
+      ),
+    )(e);
   };
 
   return (
@@ -206,11 +226,11 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
         )}
         <TextField
           className={styles.stretch}
-          label={activities ? 'Nombre d’activités *' : 'Taille de votre flotte *'}
+          label="Taille de votre flotte *"
           type="number"
           min={1}
           inputMode="numeric"
-          placeholder={activities ? 'Activités proposées' : 'Nombre de véhicules'}
+          placeholder="Nombre de véhicules"
           error={errors.fleetSize?.message}
           {...register('fleetSize')}
         />

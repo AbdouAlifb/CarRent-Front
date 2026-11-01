@@ -9,6 +9,7 @@ import { Button, Calendar, Icon, Segmented, Sheet, StepButton, Toggle, useToast 
 import { today, toISODate } from '@/lib/clock';
 import { formatDays, formatRange } from '@/lib/format';
 import { addMinutes, billableDays, EXTRA_DAY_GRACE_MINUTES, isLateReturn, stepTime } from '@/lib/rental';
+import { track } from '@/services/analytics';
 import type { VehicleKind, VehicleSearch } from '@/services/domain';
 import { useVehicleCities, useVehicleSearchResults } from '@/services/queries';
 import styles from './VehicleSearchSheet.module.css';
@@ -65,6 +66,16 @@ function OpenSheet() {
       return;
     }
     const next = { ...draft, end };
+    // Search pixel (P9), with the real dates and times of the search.
+    track('Search', {
+      search_string: next.city,
+      content_category: next.kind === 'moto' ? 'motos' : 'voitures',
+      city: next.city,
+      startDate: next.start,
+      returnDate: next.end,
+      pickupTime: next.pickupTime,
+      returnTime: next.returnTime,
+    });
     update(next);
     overlays.close();
     // Pages that read the search from their URL stay where they are; elsewhere the search opens the results.

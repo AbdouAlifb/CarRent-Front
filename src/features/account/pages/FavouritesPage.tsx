@@ -1,8 +1,9 @@
 import clsx from 'clsx';
-import { resultsUrl } from '@/app/paths';
+import { paths, resultsUrl } from '@/app/paths';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { ExperienceCard } from '@/components/cards/ExperienceCard';
 import { VehicleCard } from '@/components/cards/VehicleCard';
+import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState, Skeleton } from '@/design-system';
 import { useFavourites, useSession } from '@/services/queries';
 import { FavouritesGate } from '../components/favourites/FavouritesGate';
@@ -85,6 +86,7 @@ export default function FavouritesPage() {
 
   return (
     <div className="l-wrap m-page">
+      <Seo title="Vos favoris" description="Les véhicules et expériences que vous avez enregistrés sur Cardnd." path={paths.favourites} noindex />
       <div className={styles.head}>
         <h1 className="t-display">
           Vos <span className="t-serif">favoris</span>

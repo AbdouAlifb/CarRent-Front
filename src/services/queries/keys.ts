@@ -31,4 +31,12 @@ export const qk = {
   favouriteIds: ['favourites', 'ids'] as const,
   stats: ['profile', 'stats'] as const,
   threads: ['threads'] as const,
+  paymentConfig: ['payments', 'config'] as const,
+  /* P5, P13, P15 */
+  cancelPreview: (id: string) => ['trips', id, 'cancel-preview'] as const,
+  tripToRate: ['trips', 'to-rate'] as const,
+  reviews: ['reviews'] as const,
+  partnerStatus: ['account', 'partner-status'] as const,
+  resultsPages: (s: VehicleSearch, f: VehicleFilters) => ['vehicles', 'results', s, f] as const,
+  activityCategory: (id: string) => ['experiences', 'category-id', id] as const,
 };

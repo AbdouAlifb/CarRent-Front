@@ -4,36 +4,42 @@ import { useCallback, useMemo, useState } from 'react';
 import { useShell } from '@/app/shell/ShellContext';
 import { useOverlays } from '@/app/state/overlays';
 import { VehicleCard } from '@/components/cards/VehicleCard';
+import { Seo } from '@/components/seo/Seo';
 import { Button, Chip, ChipGroup, EmptyState, Icon, IconButton, Segmented, Skeleton, useToast } from '@/design-system';
 import { toISODate } from '@/lib/clock';
 import { formatDays, formatRange } from '@/lib/format';
 import { billableDays } from '@/lib/rental';
 import type { VehicleFilters, VehicleKind } from '@/services/domain';
-import { usePlatformConfig, useVehicleCategories, useVehicleSearchResults } from '@/services/queries';
-import { cityShort, KIND_OPTIONS, kindLabel, modelsLabel } from '../components/labels';
+import { usePlatformConfig, useVehicleResultsPages } from '@/services/queries';
+import { cityShort, KIND_OPTIONS, kindLabel } from '../components/labels';
 import { LongStayHint } from '../components/results/LongStayHint';
 import { ResultsFilters } from '../components/results/ResultsFilters';
-import { activeFilterCount, DEFAULT_FILTERS, RESULT_CATEGORIES } from '../components/results/resultsParams';
+import { resultsCountLabel, resultsSeo } from '../components/results/resultsSeo';
+import { activeFilterCount, DEFAULT_FILTERS } from '../components/results/resultsParams';
 import { useResultsParams } from '../components/results/useResultsParams';
 import styles from './ResultsPage.module.css';
 
 /** Long-stay discount thresholds of the platform (weekly, then monthly rate). */
 const WEEK = 7;
 
-/** Results (screens 03, 04): search summary, category chips, filters panel or sheet, long-stay hint and the vehicle grid. */
+/**
+ * Results (screens 03, 04): search summary, category chips, filters panel or sheet, long-stay hint and the vehicle
+ * grid, loaded page by page from the API («Voir plus», P15).
+ */
 export default function ResultsPage() {
-  const { search, filters, apply } = useResultsParams();
+  const { search, filters, apply, categoryNames, categorySlug, categories } = useResultsParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const overlays = useOverlays();
   const toast = useToast();
-  const results = useVehicleSearchResults(search, filters);
-  const categories = useVehicleCategories(search.kind, search.city);
+  const results = useVehicleResultsPages(search, filters);
   const config = usePlatformConfig();
 
   const days = billableDays(search.start, search.end, search.pickupTime, search.returnTime);
   const city = cityShort(search.city);
-  const list = results.data;
-  const countLabel = list ? modelsLabel(list.length) : null;
+  const list = useMemo(() => results.data?.pages.flatMap((p) => p.items), [results.data]);
+  const countLabel = list ? resultsCountLabel(list.length, !!results.hasNextPage) : null;
+  const seo = resultsSeo({ search, category: filters.category, slug: categorySlug, list, more: !!results.hasNextPage });
+  const chips = categoryNames.includes(filters.category) ? categoryNames : [...categoryNames, filters.category];
   const filterCount = activeFilterCount(filters);
   const filtered = filterCount > 0 || filters.category !== DEFAULT_FILTERS.category;
   const showLongStay = !!list?.length && days < WEEK && (config.data?.longStay.weeklyPct ?? 0) > 0;
@@ -70,6 +76,7 @@ export default function ResultsPage() {
 
   return (
     <div className="l-wrap m-page">
+      <Seo title={seo.title} description={seo.description} path={seo.path} jsonLd={seo.jsonLd} />
       <div className={styles.head}>
         <div>
           <span className="t-eyebrow">
@@ -94,7 +101,7 @@ export default function ResultsPage() {
 
       <div className={styles.bar}>
         <ChipGroup className={styles.chips} role="group" aria-label="Catégories">
-          {RESULT_CATEGORIES[search.kind].map((c) => (
+          {chips.map((c) => (
             <Chip
               key={c}
               selected={filters.category === c}
@@ -128,7 +135,7 @@ export default function ResultsPage() {
         />
         <div className={styles.main}>
           {showLongStay && <LongStayHint onSevenDays={toSevenDays} />}
-          {results.isError ? (
+          {results.isError && !results.isFetchNextPageError ? (
             <EmptyState
               icon="alert"
               title="Impossible de charger les véhicules"
@@ -166,15 +173,33 @@ export default function ResultsPage() {
                 : `Aucun véhicule n'est disponible à ${city} sur ces dates. Essayez d'autres dates ou une autre ville.`}
             </EmptyState>
           ) : (
-            <div className={styles.vgrid} aria-busy={!list}>
-              {list
-                ? list.map((v) => <VehicleCard key={v.id} vehicle={v} />)
-                : Array.from({ length: 6 }, (_, i) => (
-                    <div key={i} className={styles.cardSk}>
-                      <Skeleton height="100%" radius={26} />
-                    </div>
-                  ))}
-            </div>
+            <>
+              <div className={styles.vgrid} aria-busy={!list || results.isFetchingNextPage}>
+                {list
+                  ? list.map((v) => <VehicleCard key={v.id} vehicle={v} />)
+                  : Array.from({ length: 6 }, (_, i) => (
+                      <div key={i} className={styles.cardSk}>
+                        <Skeleton height="100%" radius={26} />
+                      </div>
+                    ))}
+              </div>
+              {results.hasNextPage && (
+                <div className={styles.more}>
+                  <Button
+                    variant="ghost"
+                    loading={results.isFetchingNextPage}
+                    onClick={() => void results.fetchNextPage()}
+                  >
+                    Voir plus de modèles
+                  </Button>
+                </div>
+              )}
+              {results.isFetchNextPageError && (
+                <p className={styles.moreError} role="alert">
+                  Les modèles suivants n’ont pas pu être chargés : réessayez.
+                </p>
+              )}
+            </>
           )}
           <div className={styles.note}>
             <span className={styles.noteIc}>

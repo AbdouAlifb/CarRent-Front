@@ -51,6 +51,18 @@
 .cardSk {
   height: 386px;
 }
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+.moreError {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--c-danger);
+}
 
 .note {
   display: flex;

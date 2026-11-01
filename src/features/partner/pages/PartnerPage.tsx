@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
 import { paths, withRedirect } from '@/app/paths';
+import { Seo } from '@/components/seo/Seo';
 import { useSession } from '@/services/queries';
 import { PartnerFaq } from '../components/PartnerFaq';
 import { PartnerForm } from '../components/PartnerForm';
@@ -24,6 +25,11 @@ export default function PartnerPage() {
 
   return (
     <div className="l-wrap m-page">
+      <Seo
+        title="Devenir partenaire : louez votre flotte sur Cardnd"
+        description="Agence de location de voitures ou de motos au Maroc ? Rejoignez Cardnd : des clients vérifiés, des réservations payées en ligne et un tableau de bord agence."
+        path={paths.partner}
+      />
       <PartnerHero onStart={start} onHow={() => scrollTo(HOW_ID)} />
 
       <section id={HOW_ID} className={`l-section ${styles.anchor}`}>

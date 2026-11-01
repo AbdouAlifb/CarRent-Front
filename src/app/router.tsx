@@ -1,5 +1,8 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { Seo } from '@/components/seo/Seo';
 import { ActivitiesGuard } from './ActivitiesGuard';
+import { LegacyExperienceQuery } from './LegacyExperienceQuery';
+import { redirectTo, redirectToAlias } from './legacyUrls';
 import { RouteError } from './RouteError';
 import { RootLayout } from './RootLayout';
 import { paths } from './paths';
@@ -12,6 +15,23 @@ const page = (load: () => Promise<{ default: React.ComponentType }>) => async ()
   Component: (await load()).default,
 });
 
+/**
+ * Lazy page rendered with extra elements beside it (home rating prompt, legacy query adapters, head tags of a
+ * page this file does not own), without touching the page itself.
+ */
+const pageWith =
+  (load: () => Promise<{ default: React.ComponentType }>, extras: () => Promise<React.ReactNode>) => async () => {
+    const [{ default: Page }, extra] = await Promise.all([load(), extras()]);
+    return {
+      Component: () => (
+        <>
+          {extra}
+          <Page />
+        </>
+      ),
+    };
+  };
+
 const VEH = 'veh' as const;
 const EXP = 'exp' as const;
 
@@ -23,7 +43,14 @@ export const routes: RouteObject[] = [
       /* ── Vehicles ── */
       {
         path: paths.home,
-        lazy: page(() => import('@/features/vehicles/pages/HomePage')),
+        // The legacy home rating prompt (P5): 2 s after load, once per tab per client.
+        lazy: pageWith(
+          () => import('@/features/vehicles/pages/HomePage'),
+          async () => {
+            const { RatingPrompt } = await import('@/features/account/components/trips/RatingPrompt');
+            return <RatingPrompt />;
+          },
+        ),
         handle: shell({
           universe: VEH,
           hero: true,
@@ -96,7 +123,11 @@ export const routes: RouteObject[] = [
       },
       {
         path: paths.messages,
-        lazy: page(() => import('@/features/account/pages/MessagesPage')),
+        // Private page: noindex here, as the chat page itself is built elsewhere (drop this if it renders <Seo>).
+        lazy: pageWith(
+          () => import('@/features/account/pages/MessagesPage'),
+          async () => <Seo title="Messages" path={paths.messages} noindex />,
+        ),
         handle: shell({
           universe: VEH,
           center: 'pill',
@@ -121,6 +152,7 @@ export const routes: RouteObject[] = [
       /* ── Auth ── */
       {
         path: paths.login,
+        loader: redirectToAlias,
         lazy: page(() => import('@/features/auth/pages/LoginPage')),
         handle: shell({
           universe: VEH,
@@ -132,6 +164,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: paths.register,
+        loader: redirectToAlias,
         lazy: page(() => import('@/features/auth/pages/RegisterPage')),
         handle: shell({
           universe: VEH,
@@ -179,7 +212,11 @@ export const routes: RouteObject[] = [
         children: [
           {
             path: paths.experiences,
-            lazy: page(() => import('@/features/experiences/pages/ExperiencesPage')),
+            // Old links `/activities?city=&date=&categoryId=` (P15) fill the experience search.
+            lazy: pageWith(
+              () => import('@/features/experiences/pages/ExperiencesPage'),
+              async () => <LegacyExperienceQuery />,
+            ),
             handle: shell({
               universe: EXP,
               hero: true,
@@ -286,6 +323,9 @@ export const routes: RouteObject[] = [
         lazy: page(() => import('@/features/agency/pages/AgencyPage')),
         handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'Agence' } }),
       },
+      /* ── Old URLs (P15, Decision 26) ── */
+      { path: '/index', loader: redirectTo(paths.home) },
+      { path: '/user/reservations', loader: redirectTo(paths.trips) },
       {
         path: '*',
         lazy: page(() => import('@/features/content/pages/NotFoundPage')),

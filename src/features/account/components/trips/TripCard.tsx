@@ -1,12 +1,9 @@
-import { useState } from 'react';
 import { paths, resultsUrl, vehicleUrl } from '@/app/paths';
 import { useMoney } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
-import { Button, ButtonLink, Icon, Pill, useToast, type PillTone } from '@/design-system';
+import { Button, ButtonLink, Icon, Pill, type PillTone } from '@/design-system';
 import { formatDayShort, formatRange } from '@/lib/format';
 import type { Trip } from '@/services/domain';
-import { useRateTrip } from '@/services/queries';
-import { CancelTripSheet } from './CancelTripSheet';
 import { MiniVoucher } from './MiniVoucher';
 import { TripLayout, TripLine, TripTitle } from './TripLayout';
 import { TripRating } from './TripRating';
@@ -18,36 +15,39 @@ const STATUS: Record<Trip['status'], { label: string; tone: PillTone }> = {
   cancelled: { label: 'Annulée', tone: 'sand' },
 };
 
+const EXTENSION: Record<NonNullable<Trip['extension']>['status'], { label: string; tone: PillTone }> = {
+  pending: { label: 'Prolongation demandée', tone: 'saffron' },
+  accepted: { label: 'Prolongation acceptée', tone: 'mint' },
+  rejected: { label: 'Prolongation refusée', tone: 'sand' },
+};
+
 function statusPill(trip: Trip) {
   if (trip.kind === 'experience' && trip.status === 'confirmed')
     return { label: 'Expérience confirmée', tone: 'saffron' as const };
   return STATUS[trip.status];
 }
 
-/** One booking in «Mes voyages»: status, dates, voucher, rating and the actions its status allows. */
-export function TripCard({ trip }: { trip: Trip }) {
+/** What a card asks the page to open (the sheets live on the page, so they survive the list refresh). */
+export type TripAction = { kind: 'cancel' } | { kind: 'extend' } | { kind: 'rate'; stars: number };
+
+interface TripCardProps {
+  trip: Trip;
+  onAction: (trip: Trip, action: TripAction) => void;
+  /** Stars given in this visit (the server then stops offering the rating). */
+  rated?: number;
+  onDownload: (tripId: string) => void;
+  downloading?: boolean;
+}
+
+/** One booking in «Mes voyages»: status, dates, voucher, rating and the actions the server allows for it. */
+export function TripCard({ trip, onAction, rated = 0, onDownload, downloading }: TripCardProps) {
   const money = useMoney();
-  const toast = useToast();
   const { search } = useVehicleSearch();
-  const rate = useRateTrip();
-  const [cancelOpen, setCancelOpen] = useState(false);
-  // Kept locally: once rated, the server no longer offers the rating (`canRate` false).
-  const [rated, setRated] = useState(0);
 
   const vehicle = trip.kind === 'vehicle';
   const upcoming = trip.status === 'pending' || trip.status === 'confirmed';
   const pill = statusPill(trip);
-
-  const onRate = (stars: number) =>
-    rate.mutate(
-      { id: trip.id, stars },
-      {
-        onSuccess: () => {
-          setRated(stars);
-          toast.show('Merci pour votre avis !');
-        },
-      },
-    );
+  const ext = trip.extension ? EXTENSION[trip.extension.status] : null;
 
   const details = !vehicle
     ? `${formatDayShort(trip.start)} · ${money(trip.total)} payés`
@@ -55,28 +55,55 @@ export function TripCard({ trip }: { trip: Trip }) {
       ? `${trip.place} · ${formatDayShort(trip.start)} · ${trip.pickupTime} → ${formatDayShort(trip.end)} · ${trip.returnTime}`
       : `${trip.city} · ${formatRange(trip.start, trip.end)}`;
 
+  const cancelBtn = trip.canCancel && (
+    <Button variant="ghost" size="sm" onClick={() => onAction(trip, { kind: 'cancel' })}>
+      Annuler
+    </Button>
+  );
+  const extendBtn = trip.canExtend && (
+    <Button variant="ghost" size="sm" onClick={() => onAction(trip, { kind: 'extend' })}>
+      Prolonger
+    </Button>
+  );
+  const messagesLink = (
+    <ButtonLink variant="ghost" size="sm" to={paths.messages}>
+      <Icon name="chat" size={16} strokeWidth={1.9} />
+      Messages
+    </ButtonLink>
+  );
+
   let actions;
   if (!upcoming) {
     actions = (
-      <ButtonLink
-        variant="ghost"
-        size="sm"
-        to={
-          vehicle
-            ? trip.vehicleId
-              ? vehicleUrl(trip.vehicleId, { ...search, city: trip.city || search.city })
-              : resultsUrl({ ...search, city: trip.city })
-            : paths.experiences
-        }
-      >
-        Réserver à nouveau
-      </ButtonLink>
+      <>
+        {trip.voucherPdf && trip.status === 'completed' && (
+          <Button variant="ghost" size="sm" loading={downloading} onClick={() => onDownload(trip.id)}>
+            Bon (PDF)
+          </Button>
+        )}
+        <ButtonLink
+          variant="ghost"
+          size="sm"
+          to={
+            vehicle
+              ? trip.vehicleId
+                ? vehicleUrl(trip.vehicleId, { ...search, city: trip.city || search.city })
+                : resultsUrl({ ...search, city: trip.city })
+              : paths.experiences
+          }
+        >
+          Réserver à nouveau
+        </ButtonLink>
+      </>
     );
   } else if (!vehicle) {
     actions = (
-      <ButtonLink variant="ghost" size="sm" to={paths.experienceBooked(trip.id)}>
-        Voir le bon
-      </ButtonLink>
+      <>
+        <ButtonLink variant="ghost" size="sm" to={paths.experienceBooked(trip.id)}>
+          Voir le bon
+        </ButtonLink>
+        {cancelBtn}
+      </>
     );
   } else if (trip.status === 'pending') {
     actions = (
@@ -84,22 +111,19 @@ export function TripCard({ trip }: { trip: Trip }) {
         <ButtonLink variant="ghost" size="sm" to={paths.confirmation(trip.id)}>
           Voir le bon
         </ButtonLink>
-        <ButtonLink variant="ghost" size="sm" to={paths.messages}>
-          <Icon name="chat" size={16} strokeWidth={1.9} />
-          Messages
-        </ButtonLink>
+        {messagesLink}
+        {extendBtn}
+        {cancelBtn}
       </>
     );
   } else {
-    actions = (
+    actions = extendBtn || cancelBtn ? (
       <>
-        <Button variant="ghost" size="sm" onClick={() => toast.show('Pour prolonger, contactez l’assistance 24/7.')}>
-          Prolonger
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => setCancelOpen(true)}>
-          Annuler
-        </Button>
+        {extendBtn}
+        {cancelBtn}
       </>
+    ) : (
+      messagesLink
     );
   }
 
@@ -108,6 +132,12 @@ export function TripCard({ trip }: { trip: Trip }) {
       <Pill tone={pill.tone} className={trip.status === 'pending' ? 'm-live-s' : undefined}>
         {pill.label}
       </Pill>
+      {ext && upcoming && (
+        <>
+          {' '}
+          <Pill tone={ext.tone}>{ext.label}</Pill>
+        </>
+      )}
       <TripTitle>{trip.title}</TripTitle>
       <TripLine>{details}</TripLine>
       {vehicle && trip.status === 'pending' && (
@@ -115,11 +145,29 @@ export function TripCard({ trip }: { trip: Trip }) {
           {money(trip.payOnline)} pré-autorisés. Débit et bon de réservation dès qu’une agence confirme.
         </TripLine>
       )}
-      {vehicle && trip.status === 'confirmed' && trip.pin && <MiniVoucher reference={trip.ref} pin={trip.pin} />}
-      {(trip.canRate || rated > 0) && (
-        <TripRating value={rated} onRate={onRate} disabled={rated > 0 || rate.isPending} />
+      {trip.extension && upcoming && (
+        <TripLine>
+          Retour demandé le {formatDayShort(trip.extension.returnDate)} · {trip.extension.returnTime}
+          {trip.extension.newTotal !== undefined ? ` · nouveau total ${money(trip.extension.newTotal)}` : ''}
+          {trip.extension.status === 'pending' ? ' · en attente de l’agence' : ''}
+        </TripLine>
       )}
-      {cancelOpen && <CancelTripSheet trip={trip} open onClose={() => setCancelOpen(false)} />}
+      {vehicle && trip.status === 'confirmed' && trip.pin && (
+        <MiniVoucher
+          reference={trip.ref}
+          pin={trip.pin}
+          onDownload={trip.voucherPdf ? () => onDownload(trip.id) : undefined}
+          downloading={downloading}
+        />
+      )}
+      {(trip.canRate || rated > 0) && (
+        <TripRating
+          value={rated}
+          kind={trip.kind}
+          onRate={(stars) => onAction(trip, { kind: 'rate', stars })}
+          disabled={rated > 0}
+        />
+      )}
     </TripLayout>
   );
 }

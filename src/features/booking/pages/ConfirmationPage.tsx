@@ -9,6 +9,7 @@ import { ExperienceCard } from '@/components/cards/ExperienceCard';
 import { Button, ButtonLink, EmptyState, Icon, Pill, Skeleton, useToast } from '@/design-system';
 import { cityShort } from '@/features/vehicles/components/labels';
 import { PriceRow } from '@/components/pricing/PriceLines';
+import { Seo } from '@/components/seo/Seo';
 import { formatDays, formatDayShort } from '@/lib/format';
 import { ApiError } from '@/services';
 import type { Booking, User } from '@/services/domain';
@@ -23,7 +24,12 @@ import styles from './ConfirmationPage.module.css';
 export default function ConfirmationPage() {
   const [params] = useSearchParams();
   const id = params.get('id') ?? '';
-  return id ? <BookingConfirmation id={id} /> : <NoBooking />;
+  return (
+    <>
+      <Seo title="Votre réservation" path="/pages/booking-success" noindex />
+      {id ? <BookingConfirmation id={id} /> : <NoBooking />}
+    </>
+  );
 }
 
 function NoBooking() {
@@ -144,8 +150,10 @@ function ConfirmationView({ booking: b, user }: { booking: Booking; user: User |
               {user && <PriceRow label="Conducteur principal" value={user.name} />}
               <PriceRow label="Total de la location" value={money(b.total)} />
               <PriceRow label={confirmed ? 'Débité à la confirmation' : 'Pré-autorisé sur votre carte'} value={today} />
-              {/* The booking has no «paid at pickup» field yet: total minus the online part. */}
-              <PriceRow label="Restant à la prise en charge" value={money(b.total - b.payOnline)} />
+              <PriceRow
+                label="Restant à la prise en charge"
+                value={money(b.payAtPickup ?? Math.max(0, b.total - b.payOnline))}
+              />
               <PriceRow label="Caution (empreinte ou espèces)" value={money(b.deposit)} />
             </div>
           </Panel>

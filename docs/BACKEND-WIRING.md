@@ -60,7 +60,7 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 | bookings.createExperience | `POST /api/client/activity-reservations` |
 | bookings.get | bookings created in this session + `GET /api/stats/client/reservations` |
 | bookings.trips | `GET /api/stats/client/reservations` + `GET /api/ratings/client` + agencies |
-| bookings.carts | `GET /api/stats/client/reservations` (future unpaid vehicle reservations) |
+| bookings.carts | `GET /api/stats/client/reservations` (unpaid vehicle reservations, past-dated ones included: «Dates passées») |
 | bookings.cancel | `PATCH /api/reservations/:id/client-cancel {reason}` · `PATCH /api/client/activity-reservations/:id/cancel` |
 | bookings.removeCart | `PATCH /api/reservations/:id/hide` |
 | bookings.rate | `POST /api/cars/:carId/ratings` · `POST /api/client/activity-reservations/:id/rating` |
@@ -71,12 +71,26 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 | auth.logout | clears the legacy keys |
 | auth.google | not wired (ApiError `unavailable`): next wave |
 | profile.stats | `GET /api/stats/client/reservations` + wishlist |
-| profile.update | `POST /api/client/auth/profile/update {clientname, phoneNumber}` |
+| profile.update | `POST /api/client/auth/profile/update` (changed fields: `clientname`, `phoneNumber`, `dateOfBirth`, `bio`, `removeProfilePicture`; multipart with `profilePicture`) |
 | messages.threads | `GET /api/conversations/my?channel=all` (+ `POST /api/conversations` to open support) + `GET /:id/messages` |
 | messages.send | `POST /api/conversations/:id/messages`; support bot choices → `POST /:id/bot-response` (free text first hands over to an agent) |
 | messages.markRead | `POST /api/conversations/:id/read` |
 | partner.submit | `POST /api/agencyRequests` (multipart: zone, phones, photo) |
 | newsletter.subscribe | `POST /api/newsletter/add` |
+| payments.config | `GET /api/payments/config` (publishable key; mock: `provider: 'demo'`) |
+| payments.finalize | `POST /api/payments/finalize {paymentIntentId}` |
+| payments.resume | `PATCH /api/reservations/:id/resume-payment {currency}` (codes → `RESUME_MESSAGES`) |
+| coupons.check | `GET /api/coupons/check?code=` |
+| trips.cancelPreview | `GET /api/reservations/:id/cancel-preview` (vehicles; experiences show their own terms) |
+| trips.cancel | `PATCH /api/reservations/:id/client-cancel {reason, note?, alertAnswers?}` · `PATCH /api/client/activity-reservations/:id/cancel` → `refund` mapped (`mappers/tripActions.ts`) |
+| trips.requestExtension | `POST /api/reservations/:id/request-extension {newReturnDate (local day), newReturnTime, reason}` |
+| trips.rate | `POST /api/cars/:carId/ratings` (5 criteria + comment) · `POST /api/client/activity-reservations/:id/rating` |
+| trips.voucherPdf | `GET /api/reservations/:id/voucher.pdf` · `/api/client/activity-reservations/:id/voucher.pdf` (bytes, own fetch) |
+| trips.toRate | `GET /api/stats/client/reservations` + `GET /api/ratings/client` (legacy home prompt) |
+| reviews.list / remove | `GET /api/ratings/client` · `DELETE /api/ratings/:id` |
+| account.partnerStatus | `GET /api/client/auth/partner/status` |
+| results.page | cars `GET /api/client/available-cars?page&limit` (20, `VITE_RESULTS_PAGE_SIZE` in tests); bikes: one page |
+| results.activityCategory | `GET /api/categories` (name of an activity category id) |
 
 ## Decisions
 
@@ -93,8 +107,9 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 4. **Payment failures never duplicate a booking.** A 502/503 at payment time becomes
    «paiement indisponible» (`ApiError('unavailable')` with the reservation id); retrying the same
    booking resumes that reservation, a changed booking abandons it first.
-   When the server returns a Stripe client secret, the checkout shows «paiement à finaliser»
-   instead of the confirmation (Stripe Elements is the next wave).
+   When the server returns a Stripe client secret, the card step (`src/components/payment`, Stripe
+   PaymentElement in a sheet) takes the payment; a successful create with an unpaid intent is tracked the
+   same way (same booking → resume, changed → abandon). See INVENTORY decisions 39–49.
 5. **Lenient parsing.** Schemas only require what the screens use and keep unknown fields; a
    response that does not fit becomes a French «service indisponible», never a crash.
 6. **Errors are French.** Server messages are shown when they are French; English ones are replaced.
@@ -144,7 +159,7 @@ ExperienceCheckoutPage (payment to finalise), AgencyPage (no «Réactivité» wi
 
 ## Next wave
 
-Stripe Elements on the checkout (the client secret is already returned), Google sign-in
+Google sign-in
 (`REACT_APP_GOOGLE_CLIENT_ID`), chat socket (`/socket.io` is proxied; threads poll every 3 s meanwhile),
-Meta Pixel events (the event id header is already sent), SEO tags / JSON-LD / sitemap, currency at
+the remaining Meta Pixel events and SEO tags / JSON-LD / sitemap, currency at
 booking time, participant details for experiences, booked days in the calendar (needs an endpoint).

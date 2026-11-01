@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { useNavigate } from 'react-router';
 import { Avatar, Icon, Popover, useToast, type IconName } from '@/design-system';
 import type { ReactNode } from 'react';
-import { useFavouriteIds, useLogout, useSession, useTrips } from '@/services/queries';
+import { useFavouriteIds, useLogout, usePartnerStatus, useSession, useTrips } from '@/services/queries';
 import { paths } from '../paths';
 import { useOverlays } from '../state/overlays';
 import { usePreferences } from '../state/preferences';
@@ -41,6 +41,8 @@ export function AccountMenu() {
   const { data: user } = useSession();
   const { data: trips } = useTrips(!!user);
   const { data: favIds } = useFavouriteIds();
+  const { data: partner } = usePartnerStatus(!!user);
+  const dashboard = partner?.status === 'approved' ? partner.dashboardUrl : null;
   const unread = useUnreadCount();
   const logout = useLogout();
   const toast = useToast();
@@ -110,13 +112,26 @@ export function AccountMenu() {
       >
         Langue et devise
       </Item>
-      <Item
-        icon="briefcasePlus"
-        onClick={() => go(paths.partner)}
-        aside={<span className={styles.aside}>Agences</span>}
-      >
-        Devenir partenaire
-      </Item>
+      {dashboard ? (
+        <Item
+          icon="briefcase"
+          onClick={() => {
+            overlays.close();
+            window.open(dashboard, '_blank', 'noopener');
+          }}
+          aside={<span className={styles.aside}>Agence</span>}
+        >
+          Mode Agence
+        </Item>
+      ) : (
+        <Item
+          icon="briefcasePlus"
+          onClick={() => go(paths.partner)}
+          aside={<span className={styles.aside}>Agences</span>}
+        >
+          Devenir partenaire
+        </Item>
+      )}
       <Item icon="headset" onClick={() => go(paths.contact)} aside={<span className={styles.aside}>24/7</span>}>
         Assistance
       </Item>

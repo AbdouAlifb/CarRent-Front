@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { useNavigate } from 'react-router';
 import { Avatar, Icon, IconButton, LogoMark } from '@/design-system';
-import { useSession } from '@/services/queries';
+import { usePartnerStatus, useSession } from '@/services/queries';
 import { paths } from '../paths';
 import { usePreferences } from '../state/preferences';
 import { useOverlays } from '../state/overlays';
@@ -16,6 +16,9 @@ import styles from './DesktopHeader.module.css';
 export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll: ScrollState }) {
   const navigate = useNavigate();
   const { data: user } = useSession();
+  // Approved partners get «Mode Agence», the external agency dashboard (API-AUTH-11, P13).
+  const { data: partner } = usePartnerStatus(!!user);
+  const dashboard = partner?.status === 'approved' ? partner.dashboardUrl : null;
   const { language, currency } = usePreferences();
   const overlays = useOverlays();
   const unread = useUnreadCount();
@@ -52,15 +55,25 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
             {isExp ? 'Véhicules' : 'Expériences'}
           </button>
         )}
-        {showSwitch && (
-          <button
-            type="button"
-            className={clsx(styles.link, styles.partnerLink)}
-            onClick={() => navigate(paths.partner)}
-          >
-            Devenir partenaire
-          </button>
-        )}
+        {showSwitch &&
+          (dashboard ? (
+            <a
+              className={clsx(styles.link, styles.partnerLink)}
+              href={dashboard}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Mode Agence
+            </a>
+          ) : (
+            <button
+              type="button"
+              className={clsx(styles.link, styles.partnerLink)}
+              onClick={() => navigate(paths.partner)}
+            >
+              Devenir partenaire
+            </button>
+          ))}
         <button
           type="button"
           className={styles.pref}

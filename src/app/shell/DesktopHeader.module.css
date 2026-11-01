@@ -10,7 +10,7 @@
 [data-universe='exp'] .secure { color: #8f4a04; }
 
 .actions { justify-self: end; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.link { border: 0; background: none; color: inherit; font-size: 14px; font-weight: 700; padding: 10px 12px; border-radius: 999px; white-space: nowrap; transition: background-color 0.2s; }
+.link { border: 0; background: none; color: inherit; font-size: 14px; font-weight: 700; padding: 10px 12px; border-radius: 999px; white-space: nowrap; text-decoration: none; transition: background-color 0.2s; }
 .link:hover { background: rgba(14, 26, 20, 0.06); }
 .over .link:hover { background: rgba(255, 255, 255, 0.12); }
 

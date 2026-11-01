@@ -134,6 +134,8 @@ await flow('sign-in, then vehicle → checkout (signed in) → create (payment s
   await expectText(page, '1 209');
   if (await page.getByText('Estimation').count()) throw new Error('signed-in quote shown as an estimate');
   await page.getByRole('button', { name: /Réserver/ }).first().click();
+  // P1: the time-confirm sheet, then the availability check.
+  await page.getByRole('dialog').getByRole('button', { name: /Continuer/ }).click();
   await page.waitForURL(/booking-detail/);
   await expectText(page, 'Plus que quelques');
   await expectText(page, 'Pré-autoriser 1 209');

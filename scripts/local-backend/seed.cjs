@@ -405,6 +405,21 @@ async function seedBlog() {
   log(`blog posts: ${BLOG_POSTS.length} stored (routes not mounted by the backend)`);
 }
 
+/** Two coupons for the checkout «Appliquer» (P3): one valid for a year, one at its usage limit. */
+async function seedCoupons() {
+  const Coupon = model('Coupon');
+  const until = new Date(Date.now() + 365 * 86_400_000);
+  await upsert(Coupon, { code: 'BIENVENUE10' }, {
+    code: 'BIENVENUE10', label: 'Bienvenue', partnerName: 'Cardnd', clientDiscountPct: 10, partnerCommissionPct: 0,
+    validFrom: null, validUntil: until, isActive: true,
+  });
+  await upsert(Coupon, { code: 'EPUISE5' }, {
+    code: 'EPUISE5', label: 'Offre épuisée', partnerName: 'Cardnd', clientDiscountPct: 5, partnerCommissionPct: 0,
+    maxUses: 1, usedCount: 1, validFrom: null, validUntil: until, isActive: true,
+  });
+  log('coupons: BIENVENUE10 (−10 %), EPUISE5 (usage limit reached)');
+}
+
 async function seedClient() {
   const reg = await http('POST', '/api/client/auth/register', {
     clientname: CLIENT.name,
@@ -529,6 +544,7 @@ async function main() {
   await seedBikes(agencies, categories);
   await seedExperiences();
   await seedBlog();
+  await seedCoupons();
   const client = await seedClient();
   await seedReservations(client.id, cars, agencies);
 

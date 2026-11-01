@@ -34,6 +34,10 @@ export const paths = {
   agency: (slug: string) => `/pages/agency/${encodeURIComponent(slug)}`,
 } as const;
 
+/** «Reprendre» an unpaid cart: the checkout resumes the payment of that reservation (booking feature). */
+export const resumeCartUrl = (vehicleId: string, reservationId: string) =>
+  `${paths.checkout(vehicleId)}?${new URLSearchParams({ resume: reservationId })}`;
+
 /** Adds `?redirect=` so sign-in returns the user where they were. */
 export const withRedirect = (path: string, redirect: string) => `${path}?redirect=${encodeURIComponent(redirect)}`;
 
@@ -63,6 +67,8 @@ export function searchToParams(s: VehicleSearch, extra: Record<string, string> =
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
+/** `type` values of the old site's URLs. */
+const LEGACY_KIND: Record<string, VehicleKind> = { bikes: 'moto', bike: 'moto', motos: 'moto', cars: 'car' };
 const HM = /^\d{2}:\d{2}$/;
 
 /** Reads a search from URL params. Returns only the valid fields. */
@@ -76,8 +82,13 @@ export function paramsToSearch(params: URLSearchParams): Partial<VehicleSearch> 
   const rt = params.get(KEYS.returnTime);
   if (city) out.city = city;
   if (kind === 'car' || kind === 'moto') out.kind = kind as VehicleKind;
-  if (start && ISO.test(start)) out.start = start;
-  if (end && ISO.test(end)) out.end = end;
+  // Old links (P15): `type=bikes` / `type=cars` of the old grid.
+  else if (kind && LEGACY_KIND[kind.toLowerCase()]) out.kind = LEGACY_KIND[kind.toLowerCase()];
+  // The old vehicle page also read `pickup` / `return` (P15).
+  const startDay = start ?? params.get('pickup')?.slice(0, 10);
+  const endDay = end ?? params.get('return')?.slice(0, 10);
+  if (startDay && ISO.test(startDay)) out.start = startDay;
+  if (endDay && ISO.test(endDay)) out.end = endDay;
   if (pt && HM.test(pt)) out.pickupTime = pt;
   if (rt && HM.test(rt)) out.returnTime = rt;
   if (params.get(KEYS.delivery) === '1') out.delivery = true;

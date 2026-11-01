@@ -32,6 +32,8 @@ export const api: Api = useHttp
   ? createHttpApi({
       baseUrl: apiBaseUrl(),
       activitiesEnabled: import.meta.env.REACT_APP_ACTIVITIES_ENABLED !== 'false',
+      // Results page size (P15); only tests set it, to page through a small local fleet.
+      resultsPageSize: Number(import.meta.env.VITE_RESULTS_PAGE_SIZE) || undefined,
     })
   : createMockApi();
 

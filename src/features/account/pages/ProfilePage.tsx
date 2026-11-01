@@ -3,9 +3,18 @@ import { useNavigate } from 'react-router';
 import { paths } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
 import { usePreferences } from '@/app/state/preferences';
+import { Seo } from '@/components/seo/Seo';
 import { Skeleton, useToast } from '@/design-system';
 import type { User } from '@/services/domain';
-import { useFavourites, useLogout, useProfileStats, useSession, useThreads, useTrips } from '@/services/queries';
+import {
+  useFavourites,
+  useLogout,
+  usePartnerStatus,
+  useProfileStats,
+  useSession,
+  useThreads,
+  useTrips,
+} from '@/services/queries';
 import { favouritesLabel } from '../components/favourites/favouritesLabel';
 import { EditProfileSheet } from '../components/profile/EditProfileSheet';
 import { GuestProfileCard, ProfileCard, ProfileCardSkeleton } from '../components/profile/ProfileCard';
@@ -23,6 +32,7 @@ export default function ProfilePage() {
   const session = useSession();
   return (
     <div className="l-wrap m-page">
+      <Seo title="Votre profil" description="Votre compte Cardnd : informations, réservations, favoris." path={paths.profile} noindex />
       <PageHeader lead="Votre" accent="profil" />
       {session.isPending ? (
         <div className={styles.layout}>
@@ -59,16 +69,32 @@ function PreferencesRow() {
   );
 }
 
-function CommonRows({ withPreferences = true }: { withPreferences?: boolean }) {
+/**
+ * «Devenir partenaire», or «Mode Agence» (the external agency dashboard) once the client's partner request is
+ * approved (API-AUTH-12). Signed out or on error: «Devenir partenaire».
+ */
+function PartnerRow({ signedIn }: { signedIn: boolean }) {
+  const status = usePartnerStatus(signedIn);
+  const s = signedIn ? status.data : undefined;
+  if (s?.status === 'approved' && s.dashboardUrl)
+    return (
+      <ProfileRow icon="briefcase" title="Mode Agence" hint="Votre tableau de bord agence" href={s.dashboardUrl} />
+    );
+  return (
+    <ProfileRow
+      icon="briefcasePlus"
+      title="Devenir partenaire"
+      hint={s?.status === 'requested' ? 'Demande envoyée · en cours d’examen' : 'Vous êtes une agence ? Rejoignez Cardnd'}
+      to={paths.partner}
+    />
+  );
+}
+
+function CommonRows({ withPreferences = true, signedIn = false }: { withPreferences?: boolean; signedIn?: boolean }) {
   return (
     <>
       {withPreferences && <PreferencesRow />}
-      <ProfileRow
-        icon="briefcasePlus"
-        title="Devenir partenaire"
-        hint="Vous êtes une agence ? Rejoignez Cardnd"
-        to={paths.partner}
-      />
+      <PartnerRow signedIn={signedIn} />
       <ProfileRow icon="headset" title="Assistance" hint="24/7 · chat et WhatsApp" to={paths.contact} />
     </>
   );
@@ -133,15 +159,9 @@ function SignedIn({ user }: { user: User }) {
             onClick={() => setSheet('security')}
           />
           <PreferencesRow />
-          <ProfileRow
-            icon="bell"
-            title="Notifications"
-            hint="E-mail et SMS"
-            onClick={() => toast.show('Les réglages de notification arrivent bientôt.')}
-          />
         </ProfileGroup>
         <ProfileGroup>
-          <CommonRows withPreferences={false} />
+          <CommonRows withPreferences={false} signedIn />
           <ProfileRow
             icon="logout"
             title="Se déconnecter"

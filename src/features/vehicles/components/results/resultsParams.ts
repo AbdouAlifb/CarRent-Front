@@ -23,35 +23,83 @@ export const SORT_OPTIONS: readonly { value: VehicleFilters['sort']; label: stri
 export const categorySlug = (label: string): string =>
   label
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/×/g, 'x')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-/** The category of the URL (`?category=` first, then the path slug), if it exists for this kind. */
-export function categoryFromUrl(kind: VehicleKind, param: string | null, slug: string | undefined): string {
-  const list = RESULT_CATEGORIES[kind];
-  if (param && list.includes(param)) return param;
-  if (slug) return list.find((c) => categorySlug(c) === categorySlug(slug)) ?? 'Toutes';
+/** The backend's own slug (`slugify`): «SUV / 4×4» → «suv-44» (the × is dropped, not spelled). */
+const serverSlug = (label: string): string =>
+  label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/**
+ * Category slugs of the old sitemap (`generate-sitemap.mjs`: economy, standard, luxury, suv-44) and English names,
+ * mapped to the category names they may carry. A slug that matches nothing lists every vehicle (P15).
+ */
+const SLUG_ALIASES: Record<string, readonly string[]> = {
+  economy: ['Économique', 'Economy', 'Économie', 'Eco'],
+  standard: ['Standard', 'Berline', 'Compacte'],
+  luxury: ['Luxe', 'Luxury', 'Premium'],
+  'suv-44': ['SUV / 4×4', 'SUV 4×4', 'SUV 4x4', 'SUV'],
+  'suv-4x4': ['SUV / 4×4', 'SUV 4×4', 'SUV 4x4', 'SUV'],
+};
+
+/** A category slug from an old URL → a category name of the list (server names first), or «Toutes». */
+export function categoryFromSlug(slug: string, names: readonly string[]): string {
+  const want = categorySlug(decodeURIComponent(slug));
+  const direct = names.find((n) => categorySlug(n) === want || serverSlug(n) === want);
+  if (direct) return direct;
+  for (const alias of SLUG_ALIASES[want] ?? []) {
+    const hit = names.find((n) => n.toLowerCase() === alias.toLowerCase());
+    if (hit) return hit;
+  }
+  return 'Toutes';
+}
+
+/**
+ * The category of the URL: `?category=` first (any name: categories come from the server), then the path slug.
+ * `names` are the categories known for this kind (server list when loaded, else the static chips).
+ */
+export function categoryFromUrl(
+  kind: VehicleKind,
+  param: string | null,
+  slug: string | undefined,
+  names: readonly string[] = RESULT_CATEGORIES[kind],
+): string {
+  const p = param?.trim();
+  if (p) return names.find((n) => n.toLowerCase() === p.toLowerCase()) ?? p;
+  if (slug) return categoryFromSlug(slug, names);
   return 'Toutes';
 }
 
 const TRANSMISSION_PARAM = { Automatique: 'auto', Manuelle: 'manual' } as const;
+
+/** `transmission=` of the new URLs (`auto`, `manual`) and of the old ones (`Automatic`, `Manual`, P15). */
+export function transmissionFromParam(t: string | null): VehicleFilters['transmission'] {
+  const v = t?.trim().toLowerCase();
+  if (v === 'auto' || v === 'automatic' || v === 'automatique') return 'Automatique';
+  if (v === 'manual' || v === 'manuelle') return 'Manuelle';
+  return 'all';
+}
 
 /** Filters as read from the URL query. */
 export function filtersFromParams(
   params: URLSearchParams,
   kind: VehicleKind,
   slug: string | undefined,
+  names?: readonly string[],
 ): VehicleFilters {
-  const t = params.get('transmission');
   const sort = SORT_OPTIONS.find((o) => o.value === params.get('sort'))?.value ?? DEFAULT_FILTERS.sort;
   return {
-    category: categoryFromUrl(kind, params.get('category'), slug),
-    transmission:
-      t === TRANSMISSION_PARAM.Automatique ? 'Automatique' : t === TRANSMISSION_PARAM.Manuelle ? 'Manuelle' : 'all',
-    freeDelivery: params.get('freeDelivery') === '1',
+    category: categoryFromUrl(kind, params.get('category'), slug, names),
+    transmission: transmissionFromParam(params.get('transmission')),
+    freeDelivery: params.get('freeDelivery') === '1' || params.get('freeDelivery') === 'true',
     sort,
   };
 }

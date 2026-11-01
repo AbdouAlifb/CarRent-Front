@@ -51,6 +51,23 @@ export function removeRaw(key: string): void {
   }
 }
 
+/** Per-tab raw keys (sessionStorage, no prefix): legacy flags such as `rating_modal_shown_<clientId>` (S3). */
+export function readRawSession(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeRawSession(key: string, value: string): void {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable: the flag only lasts for this page */
+  }
+}
+
 /** Per-tab values (sessionStorage, prefixed): e.g. the account id between «mot de passe oublié» and the reset. */
 export function readSession<T>(key: string, fallback: T): T {
   try {

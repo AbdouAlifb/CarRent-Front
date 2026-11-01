@@ -1,0 +1,8 @@
+/* Cart resume: the checkout's trip box (`TripSection .when`) and summary lines. */
+.when { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; padding: 14px 16px; border-radius: 18px; background: var(--c-soft); }
+.when b { display: block; }
+.when > span { display: flex; }
+.lbl { font-size: 11px; font-weight: 700; color: var(--c-muted); letter-spacing: 0.06em; }
+.lines { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--c-line); font-size: 14px; }
+.actions { margin-top: 18px; }
+.mt12 { margin-top: 12px; }

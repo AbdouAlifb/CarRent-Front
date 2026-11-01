@@ -1,25 +1,23 @@
-import { useNavigate } from 'react-router';
-import { vehicleUrl } from '@/app/paths';
+import { resumeCartUrl } from '@/app/paths';
 import { useMoney } from '@/app/state/preferences';
-import { useVehicleSearch } from '@/app/state/vehicleSearch';
-import { Button, Pill, useToast } from '@/design-system';
+import { Alert, Button, ButtonLink, Pill, useToast } from '@/design-system';
+import { today, toISODate } from '@/lib/clock';
 import { formatRange } from '@/lib/format';
 import type { Cart } from '@/services/domain';
 import { useRemoveCart } from '@/services/queries';
+import { isExpiredCart } from './tripActions';
 import { TripLayout, TripLine, TripTitle } from './TripLayout';
 
-/** An unpaid booking («Paiement à finaliser»): resume it on the vehicle page, or remove it. */
+/**
+ * An unpaid booking («Paiement à finaliser»). «Reprendre» opens the checkout's payment resume
+ * (`/pages/booking-detail/<vehicle>?resume=<reservation>`, built by the booking feature); «Retirer» hides it from
+ * the history (the platform keeps it). A cart whose start day has passed can only be removed (AV-07).
+ */
 export function CartCard({ cart }: { cart: Cart }) {
   const money = useMoney();
   const toast = useToast();
-  const navigate = useNavigate();
-  const { search } = useVehicleSearch();
   const remove = useRemoveCart();
-
-  const resume = () => {
-    navigate(vehicleUrl(cart.vehicleId, { ...search, start: cart.start, end: cart.end }));
-    toast.show('Reprenez où vous en étiez : vérifiez vos dates.');
-  };
+  const expired = isExpiredCart(cart.start, toISODate(today()));
 
   return (
     <TripLayout
@@ -28,9 +26,11 @@ export function CartCard({ cart }: { cart: Cart }) {
       look="cutout"
       actions={
         <>
-          <Button size="sm" onClick={resume}>
-            Reprendre
-          </Button>
+          {!expired && (
+            <ButtonLink size="sm" to={resumeCartUrl(cart.vehicleId, cart.id)}>
+              Reprendre
+            </ButtonLink>
+          )}
           <Button
             variant="ghost"
             size="sm"
@@ -42,12 +42,17 @@ export function CartCard({ cart }: { cart: Cart }) {
         </>
       }
     >
-      <Pill tone="warn">Paiement à finaliser</Pill>
+      <Pill tone={expired ? 'sand' : 'warn'}>{expired ? 'Dates passées' : 'Paiement à finaliser'}</Pill>
       <TripTitle>{cart.title}</TripTitle>
       <TripLine>
         {formatRange(cart.start, cart.end)} · {money(cart.total)}
       </TripLine>
-      <TripLine>Tant que le paiement n’est pas effectué, la demande n’est pas envoyée aux agences.</TripLine>
+      <TripLine>
+        {expired
+          ? 'Les dates de cette réservation sont passées : elle ne peut plus être payée.'
+          : 'Tant que le paiement n’est pas effectué, la demande n’est pas envoyée aux agences.'}
+      </TripLine>
+      {remove.isError && <Alert tone="error">{remove.error.message || 'La réservation n’a pas pu être retirée.'}</Alert>}
     </TripLayout>
   );
 }
