@@ -2,7 +2,8 @@ import { useNavigate } from 'react-router';
 import { Button, Icon } from '@/design-system';
 import { useGoogleSignIn } from '@/services/queries';
 import { useAuthNavigation } from '../useAuthNavigation';
-import { AuthError, AuthFoot, AuthHeading, GoogleButton, OrDivider } from './AuthParts';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { AuthError, AuthFoot, AuthHeading, OrDivider } from './AuthParts';
 
 interface Props {
   mode: 'login' | 'register';
@@ -43,9 +44,11 @@ export function AuthOptions({ mode, emailTo, switchTo }: Props) {
         {c.sub}
       </AuthHeading>
       {google.error && <AuthError message={google.error.message} />}
-      <GoogleButton
+      <GoogleSignInButton
         loading={google.isPending}
-        onClick={() => google.mutate(undefined, { onSuccess: () => finish('Connexion réussie avec Google !') })}
+        onCredential={(credential) =>
+          google.mutate(credential, { onSuccess: () => finish('Connexion réussie avec Google !') })
+        }
       />
       <OrDivider />
       <Button variant="ghost" block onClick={() => navigate(emailTo)}>

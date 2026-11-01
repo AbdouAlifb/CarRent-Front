@@ -7,6 +7,7 @@ import { FaqAccordion } from '../components/FaqAccordion';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { scrollToSection } from '../components/scrollToSection';
 import { FAQ_GROUPS } from '../data/faq';
+import { Seo } from '@/components/seo/Seo';
 import styles from './FaqPage.module.css';
 
 const FIRST = FAQ_GROUPS[0]?.items[0]?.id ?? null;
@@ -18,6 +19,22 @@ export default function FaqPage() {
 
   return (
     <div className="l-wrap m-page">
+      <Seo
+        title="Questions fréquentes"
+        description="Réservation, paiement, documents, livraison, annulation : les réponses aux questions fréquentes sur la location avec Cardnd au Maroc."
+        path={paths.faq}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: FAQ_GROUPS.flatMap((g) =>
+            g.items.map((it) => ({
+              '@type': 'Question',
+              name: it.q,
+              acceptedAnswer: { '@type': 'Answer', text: it.a },
+            })),
+          ),
+        }}
+      />
       <PageHeader
         eyebrow="Aide"
         title={

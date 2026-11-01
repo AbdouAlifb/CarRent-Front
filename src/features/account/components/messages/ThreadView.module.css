@@ -27,3 +27,22 @@
   .composer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .bubble { max-width: 84%; }
 }
+
+/* Chat (P8): older pages, the bot's rating, resolved and closed threads. */
+.older { align-self: center; border: 1px solid var(--c-line-strong); background: #ffffff; border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; color: var(--c-primary); }
+.older:disabled { opacity: 0.6; cursor: progress; }
+.quick button:disabled { opacity: 0.5; }
+.stars { display: flex; gap: 6px; justify-content: center; }
+.stars button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--c-line-strong); background: #ffffff; color: var(--c-faint); display: flex; align-items: center; justify-content: center; padding: 0; transition: color 0.15s, border-color 0.15s; }
+.stars button.starOn, .stars button:focus-visible { color: var(--c-primary); border-color: var(--c-primary); }
+.stars button.starOn :global(svg) { fill: currentColor; }
+.stars button:disabled { opacity: 0.6; }
+.quickStars { padding: 10px 16px 0; border-top: 1px solid var(--c-line-soft); }
+.resolved { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border-top: 1px solid var(--c-line-soft); text-align: center; font-size: 14px; }
+.thanks { color: var(--c-primary); }
+.linkBtn { border: 0; background: none; padding: 4px; font-size: 13px; font-weight: 700; color: var(--c-muted); text-decoration: underline; }
+.locked { padding: 16px 20px; border-top: 1px solid var(--c-line-soft); font-size: 13.5px; color: var(--c-muted); text-align: center; }
+
+@media (--sm) {
+  .resolved, .locked { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}

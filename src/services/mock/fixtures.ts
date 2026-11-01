@@ -552,10 +552,56 @@ export const EXPERIENCES: Experience[] = EXP_ROWS.map((r) => ({
     price,
     popular,
     groupPrice,
+    // P6: the demo options' bounds (1 … group max) and what they ask at booking (experienceOption).
+    bounds: { min: 1, max: r.max, fixed: r.max === 1 },
+    infants: r.id !== 'agafay' && r.id !== 'toubkal',
+    ...experienceOption(`${r.id}-p${i}`),
   })),
   addons: r.addons.map(([label, price], i) => ({ id: `${r.id}-a${i}`, label, price })),
   languages: ['Français', 'English', 'العربية'],
 }));
+
+/* ── P6 demo options: pickup, free entry, questions, per-participant details, departure times ── */
+/** Hoisted (the EXPERIENCES map above runs first). */
+function experienceOption(packId: string): Partial<Experience['packs'][number]> {
+  const options: Record<string, Partial<Experience['packs'][number]>> = {
+    'ourika-p1': {
+      description: 'Journée complète avec déjeuner au bord de l’oued et prise en charge à votre hôtel.',
+      pickup: {
+        coverage: 'place_list',
+        places: [
+          { id: 'pk-gueliz', name: 'Guéliz · place du 16 Novembre', surcharge: 0 },
+          { id: 'pk-medina', name: 'Médina · place Jemaa el-Fna', surcharge: 0 },
+          { id: 'pk-palmeraie', name: 'Palmeraie · hôtels et riads', surcharge: 50 },
+        ],
+        confirmationTiming: 'L’heure exacte de prise en charge vous est confirmée la veille.',
+      },
+      questions: [
+        {
+          key: 'diet',
+          label: 'Régime alimentaire',
+          type: 'select',
+          required: true,
+          choices: ['Aucun', 'Végétarien', 'Sans gluten'],
+        },
+      ],
+    },
+    'majorelle-p0': {
+      eligibility: {
+        instructions: 'Entrée gratuite pour les résidents marocains de moins de 18 ans, sur justificatif.',
+      },
+      requirements: { adultCompanion: true },
+    },
+    'merzouga-p0': { requirements: { minAge: 6, adultCompanion: false } },
+  };
+  return options[packId] ?? {};
+}
+
+/** Departure times of the demo experiences (one per day unless listed). */
+export const EXPERIENCE_TIMES: Record<string, string[]> = {
+  transfert: ['06:00', '10:00', '14:00', '20:00'],
+  ourika: ['08:30', '10:00'],
+};
 
 export const EXPERIENCE_CITIES: City[] = [
   { id: 'Marrakech', name: 'Marrakech', caption: `${EXPERIENCES.length} expériences · départs et transferts` },

@@ -21,8 +21,21 @@
 
 @media (--lg) {
   .hero { grid-template-columns: minmax(0, 1fr); }
+  .voucherCol .pdf { position: static; transform: none; }
 }
 
 @media (--sm) {
   .hero { padding-top: 18px; gap: 24px; }
 }
+
+/* P6: voucher column (voucher + PDF link), provider tickets. */
+/* The PDF link hangs under the voucher (out of the flow on desktop: the hero stays centred as in the mockup). */
+.voucherCol { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.voucherCol .pdf { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.pdf { align-self: center; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 0; font-size: 14px; font-weight: 800; color: var(--c-link); text-decoration: underline; text-underline-offset: 3px; }
+.pdf:disabled { opacity: 0.6; }
+.tickets { margin-top: 22px; flex-wrap: wrap; }
+.docs { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.docs a { color: inherit; font-weight: 800; }
+.ticketNote { display: block; margin-top: 4px; }
+.resend { margin-top: 8px; }

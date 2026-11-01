@@ -1,0 +1,17 @@
+.details { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; }
+.block { display: flex; flex-direction: column; gap: 10px; }
+.title { font-size: 15px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.people { display: flex; flex-direction: column; gap: 10px; }
+.person { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 14px; border-radius: 18px; background: var(--c-soft); }
+.who { font-weight: 700; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.drivers { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.drivers > span { display: flex; flex-direction: column; }
+.link { color: var(--c-link); font-weight: 800; }
+.err { font-size: 12.5px; font-weight: 600; color: var(--c-danger-fg); padding-left: 36px; }
+
+@media (--sm) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .person { grid-template-columns: minmax(0, 1fr); }
+}

@@ -6,6 +6,7 @@ import { paths } from '@/app/paths';
 import { ContactForm } from '../components/ContactForm';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { mailUrl, SUPPORT, whatsappUrl } from '../data/support';
+import { Seo } from '@/components/seo/Seo';
 import styles from './ContactPage.module.css';
 
 interface Channel {
@@ -76,6 +77,11 @@ export default function ContactPage() {
 
   return (
     <div className="l-wrap m-page">
+      <Seo
+        title="Contact et assistance"
+        description="Une question sur une réservation, un paiement ou votre compte ? Écrivez au support Cardnd, disponible 7 jours sur 7."
+        path={paths.contact}
+      />
       <PageHeader
         eyebrow="Assistance · 24 h/24, 7 j/7"
         title={

@@ -56,6 +56,8 @@ export function toUser(c: ClientRecord, baseUrl?: string): User {
     email: c.email ?? '',
     phone: c.phoneNumber ?? '',
     memberSince: (c.createdAt ?? new Date().toISOString()).slice(0, 10),
+    // Consent modal (P11): asked while not `true` (null = never answered, as after a Google sign-up).
+    ...(c.marketingConsent !== undefined ? { marketingConsent: c.marketingConsent } : {}),
     ...(baseUrl !== undefined
       ? {
           avatar: avatarUrl(baseUrl, c.profilePicture),
@@ -71,6 +73,11 @@ export const AUTH_MESSAGES = {
   INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
   ACCOUNT_NOT_FOUND: 'Aucun compte n’existe avec cet e-mail.',
   GOOGLE_AUTH_ACCOUNT: 'Ce compte utilise la connexion Google : continuez avec Google.',
+  // Google sign-in (P7, `POST /api/client/auth/google`)
+  INVALID_GOOGLE_TOKEN: 'La connexion avec Google a échoué : réessayez, ou utilisez votre e-mail.',
+  ACCOUNT_CONFLICT:
+    'Un compte Cardnd existe déjà avec ces informations : connectez-vous avec votre e-mail et votre mot de passe.',
+  GOOGLE_SIGNIN_ERROR: 'La connexion avec Google n’a pas abouti. Réessayez dans un instant.',
   EMAIL_EXISTS: 'Un compte existe déjà avec cet e-mail.',
   DB_INDEX_CONFLICT: 'L’inscription est momentanément indisponible. Réessayez plus tard.',
   INVALID_PHONE_NUMBER: 'Numéro de téléphone invalide. Format attendu : 06 12 34 56 78.',

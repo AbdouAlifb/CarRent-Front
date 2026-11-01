@@ -16,7 +16,11 @@ interface Preferences {
 const Ctx = createContext<Preferences | null>(null);
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(() => readStored<Language>('lang', 'fr'));
+  // Arabic is not offered (Decision 20): a stored «ar» falls back to French.
+  const [language, setLanguageState] = useState<Language>(() => {
+    const stored = readStored<Language>('lang', 'fr');
+    return stored === 'ar' ? 'fr' : stored;
+  });
   const [currency, setCurrencyState] = useState<Currency>(() => readStored<Currency>('currency', 'MAD'));
   const { data: config } = usePlatformConfig();
   const rates = config?.rates ?? DEFAULT_RATES;

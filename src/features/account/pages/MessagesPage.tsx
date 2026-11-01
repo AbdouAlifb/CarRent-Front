@@ -4,7 +4,9 @@ import { useLocation, useSearchParams } from 'react-router';
 import { useShell } from '@/app/shell/ShellContext';
 import { Button, EmptyState, Skeleton } from '@/design-system';
 import { useMarkThreadRead, useSession, useThreads } from '@/services/queries';
+import { SUPPORT_DRAFT_ID, type Thread } from '@/services/domain';
 import { MessagesLayout, NoThreadSelected } from '../components/messages/MessagesLayout';
+import { SUPPORT_DRAFT } from '../components/messages/supportDraft';
 import { ThreadList } from '../components/messages/ThreadList';
 import { ThreadView } from '../components/messages/ThreadView';
 import { SignInGate } from '@/components/layout/SignInGate';
@@ -21,11 +23,14 @@ export default function MessagesPage() {
   const [params, setParams] = useSearchParams();
   const threadId = params.get('thread');
   const threads = useThreads(!!user);
-  const open = (user && threads.data?.find((t) => t.id === threadId)) || null;
+  // The support draft (after «Nouvelle conversation») is not in the list until its first message.
+  const open =
+    (user && (threads.data?.find((t) => t.id === threadId) ?? (threadId === SUPPORT_DRAFT_ID ? SUPPORT_DRAFT : null))) ||
+    null;
 
   useShell({ title: open?.name, hideBottomNav: !!open });
   useListUnderDeepLink(threadId, setParams);
-  useMarkOpenThreadRead(open?.id, !!open?.unread);
+  useMarkOpenThreadRead(open);
 
   return (
     <div className={clsx('l-wrap m-page', open && styles.threadOpen)}>
@@ -58,7 +63,18 @@ export default function MessagesPage() {
               onOpen={(id) => setParams({ thread: id })}
             />
           }
-          pane={open ? <ThreadView key={open.id} thread={open} /> : <NoThreadSelected />}
+          pane={
+            open ? (
+              <ThreadView
+                key={open.id}
+                thread={open}
+                onCreated={(id) => setParams({ thread: id }, { replace: true })}
+                onNewConversation={() => setParams({ thread: SUPPORT_DRAFT_ID }, { replace: true })}
+              />
+            ) : (
+              <NoThreadSelected />
+            )
+          }
         />
       )}
     </div>
@@ -80,15 +96,24 @@ function useListUnderDeepLink(threadId: string | null, setParams: ReturnType<typ
   }, [key, threadId, setParams]);
 }
 
-/** Marks the open conversation as read, once per conversation. */
-function useMarkOpenThreadRead(id: string | undefined, unread: boolean) {
+/**
+ * Marks the open conversation as read: when it opens with unread messages, and again for each message
+ * from the other side that arrives while it is open (live), as the current site does.
+ */
+function useMarkOpenThreadRead(thread: Thread | null) {
   const { mutate } = useMarkThreadRead();
-  const marked = useRef(new Set<string>());
+  const seen = useRef<{ id?: string; last?: string }>({});
+  const id = thread?.draft ? undefined : thread?.id;
+  const last = thread?.messages[thread.messages.length - 1];
+  const lastId = last?.id;
+  const fromThem = last?.from === 'them';
+  const unread = !!thread?.unread;
   useEffect(() => {
-    if (!id || !unread || marked.current.has(id)) return;
-    marked.current.add(id);
-    mutate(id);
-  }, [id, unread, mutate]);
+    if (!id || !lastId) return;
+    const arrived = seen.current.id === id && seen.current.last !== lastId;
+    seen.current = { id, last: lastId };
+    if (unread || (arrived && fromThem)) mutate(id);
+  }, [id, lastId, fromThem, unread, mutate]);
 }
 
 function ListSkeleton() {

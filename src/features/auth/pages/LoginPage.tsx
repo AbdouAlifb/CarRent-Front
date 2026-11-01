@@ -6,6 +6,7 @@ import { paths } from '@/app/paths';
 import { Alert, Button, Checkbox, TextField } from '@/design-system';
 import { useLogin } from '@/services/queries';
 import { AuthLayout } from '../components/AuthLayout';
+import { Seo } from '@/components/seo/Seo';
 import { AuthOptions } from '../components/AuthOptions';
 import { AuthError, AuthFoot, AuthHeading, BackLink, PasswordField } from '../components/AuthParts';
 import { loginSchema, type LoginValues } from '../schemas';
@@ -19,6 +20,7 @@ export default function LoginPage() {
   const expired = params.get('session') === 'expired';
   return (
     <AuthLayout>
+      <Seo title="Se connecter" description="Connectez-vous à Cardnd pour gérer vos réservations, vos favoris et vos messages." path={paths.login} noindex />
       {expired && <Alert tone="ok">Votre session a expiré. Reconnectez-vous pour continuer.</Alert>}
       {params.get('step') === 'email' ? (
         <LoginForm />

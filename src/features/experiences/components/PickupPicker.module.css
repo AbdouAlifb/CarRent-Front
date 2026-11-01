@@ -1,0 +1,12 @@
+.pick { margin-top: 16px; padding: 16px; border-radius: 20px; border: 1px solid var(--c-line); background: var(--c-tint-2); display: flex; flex-direction: column; gap: 12px; }
+.head { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.head svg { color: var(--c-ochre); }
+.places { display: flex; flex-direction: column; gap: 8px; }
+.placeText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.placeText b { font-size: 14.5px; }
+.fee { font-weight: 800; white-space: nowrap; }
+.locate { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.link { flex: 1 1 240px; min-width: 0; }
+.err { font-size: 12.5px; font-weight: 600; color: var(--c-danger-fg); }
+.verdict { margin: 0; }
+.note { line-height: 1.5; }

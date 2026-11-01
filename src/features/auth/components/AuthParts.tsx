@@ -58,20 +58,6 @@ export function AuthFoot({ text, to, cta }: { text: string; to: string; cta: str
   );
 }
 
-/** «Continuer avec Google» (`.gbtn`). */
-export function GoogleButton({ onClick, loading }: { onClick: () => void; loading?: boolean }) {
-  return (
-    <button type="button" className={styles.gbtn} onClick={onClick} disabled={loading} aria-busy={loading || undefined}>
-      {loading ? (
-        <Icon name="spinner" size={18} strokeWidth={2.4} className={styles.spin} />
-      ) : (
-        <span className={styles.g}>G</span>
-      )}
-      Continuer avec Google
-    </button>
-  );
-}
-
 export function OrDivider() {
   return <div className={styles.or}>ou</div>;
 }

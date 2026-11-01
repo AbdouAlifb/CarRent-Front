@@ -10,6 +10,8 @@ import type {
   Review,
   TripRatingInput,
   Currency,
+  EligibilityRequestInput,
+  ExperienceBookingInput,
   ExperienceFilters,
   ExperienceSelection,
   PartnerLead,
@@ -20,6 +22,7 @@ import type {
   VehicleSearch,
 } from '../domain';
 import { qk } from './keys';
+import { useChatLiveStatus } from '../realtime/useChatLive';
 
 export { qk };
 
@@ -57,9 +60,10 @@ export function useRegister() {
   const done = useAfterAuthChange();
   return useMutation({ mutationFn: api.auth.register, onSuccess: done });
 }
+/** Google sign-in (P7): the mutation takes the Google Identity Services credential (ID token). */
 export function useGoogleSignIn() {
   const done = useAfterAuthChange();
-  return useMutation({ mutationFn: api.auth.google, onSuccess: done });
+  return useMutation({ mutationFn: (credential: string) => api.auth.google(credential), onSuccess: done });
 }
 export function useLogout() {
   const qc = useQueryClient();
@@ -131,8 +135,18 @@ export const useExperiences = (filters: ExperienceFilters, enabled = true) =>
   });
 export const useExperienceCategories = (city: string) =>
   useQuery({ queryKey: qk.experienceCategories(city), queryFn: () => api.experiences.categories(city) });
-export const useExperience = (id: string) =>
-  useQuery({ queryKey: qk.experience(id), queryFn: () => api.experiences.get(id) });
+/** By id or public id; the record is also cached under its other id (the canonical URL costs no second GET, P6). */
+export function useExperience(id: string) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: qk.experience(id),
+    queryFn: async () => {
+      const e = await api.experiences.get(id);
+      for (const alias of [e.id, e.publicId]) if (alias && alias !== id) qc.setQueryData(qk.experience(alias), e);
+      return e;
+    },
+  });
+}
 export const useExperienceDays = (id: string, from: string) =>
   useQuery({ queryKey: qk.experienceDays(id, from), queryFn: () => api.experiences.days(id, from) });
 /** Server quote only: never show a client-computed price for an experience. */
@@ -158,7 +172,7 @@ export function useCreateVehicleBooking() {
 export function useCreateExperienceBooking() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (sel: ExperienceSelection) => api.bookings.createExperience(sel),
+    mutationFn: (input: ExperienceBookingInput) => api.bookings.createExperience(input),
     onSuccess: (b) => {
       qc.setQueryData(qk.booking(b.id), b);
       void qc.invalidateQueries({ queryKey: qk.trips });
@@ -228,8 +242,16 @@ export function useUpdateProfile() {
     onSuccess: (user) => qc.setQueryData(qk.session, user),
   });
 }
-export const useThreads = (enabled = true) =>
-  useQuery({ queryKey: qk.threads, queryFn: api.messages.threads, enabled, refetchInterval: 3000 });
+/** Conversations. Polled every 3 s only while the live connection (P8) is down: the socket updates them. */
+export function useThreads(enabled = true) {
+  const live = useChatLiveStatus();
+  return useQuery({
+    queryKey: qk.threads,
+    queryFn: api.messages.threads,
+    enabled,
+    refetchInterval: live ? false : 3000,
+  });
+}
 export function useSendMessage() {
   const qc = useQueryClient();
   return useMutation({
@@ -247,6 +269,27 @@ export function useMarkThreadRead() {
 export const useSubmitPartnerLead = () => useMutation({ mutationFn: (lead: PartnerLead) => api.partner.submit(lead) });
 export const useNewsletterSignup = () =>
   useMutation({ mutationFn: (email: string) => api.newsletter.subscribe(email) });
+
+/* ── Chat (P8) and marketing consent (P11) ── */
+/** The 50 messages before `beforeId` («Messages précédents»). */
+export const useOlderMessages = () =>
+  useMutation({ mutationFn: (v: { threadId: string; beforeId: string }) => api.chat.older(v.threadId, v.beforeId) });
+/** 1–5 rating of a resolved support conversation. */
+export function useRateThread() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { threadId: string; rating: number }) => api.chat.rate(v.threadId, v.rating),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.threads }),
+  });
+}
+/** «Oui, je veux recevoir les offres»: the session is re-read (`marketingConsent`). */
+export function useAcceptMarketing() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.marketing.accept(),
+    onSettled: () => qc.invalidateQueries({ queryKey: qk.session }),
+  });
+}
 
 /* ── Payments and coupons (P3, P4) ── */
 /** Stripe publishable key and readiness; read once, when a card step opens. */
@@ -342,3 +385,32 @@ export const useActivityCategoryName = (id: string) =>
     enabled: !!id,
     staleTime: Infinity,
   });
+
+/* ── Experience booking (P6): departures, free-entry requests, provider tickets ── */
+/** Open departures between two days (`/:id/slots`); refreshed every minute while shown (seats move). */
+export const useExperienceSlots = (id: string, from: string, to: string, enabled = true) =>
+  useQuery({
+    queryKey: qk.experienceSlots(id, from, to),
+    queryFn: () => api.experiences.slots(id, from, to),
+    enabled: enabled && !!id && !!from && !!to,
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+/** A remembered free-entry request (L10), read again on demand («Actualiser»). */
+export const useEligibilityRequest = (id: string | null, enabled = true) =>
+  useQuery({
+    queryKey: qk.eligibility(id ?? ''),
+    queryFn: () => api.experienceBooking.eligibility(id ?? ''),
+    enabled: enabled && !!id,
+    retry: false,
+    staleTime: 0,
+  });
+export function useRequestEligibility() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: EligibilityRequestInput) => api.experienceBooking.requestEligibility(input),
+    onSuccess: (r) => qc.setQueryData(qk.eligibility(r.id), r),
+  });
+}
+export const useResendTickets = () =>
+  useMutation({ mutationFn: (bookingId: string) => api.experienceBooking.resendTickets(bookingId) });

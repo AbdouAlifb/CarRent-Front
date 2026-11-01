@@ -80,7 +80,7 @@ describe.skipIf(!LOCAL_API_URL)('account (local backend)', () => {
     ).rejects.toMatchObject({ code: 'invalid', message: 'Un compte existe déjà avec cet e-mail.' });
     await other.auth.logout();
     expect(await other.auth.session()).toBeNull();
-    await expect(other.auth.google()).rejects.toMatchObject({ code: 'unavailable' });
+    await expect(other.auth.google('')).rejects.toMatchObject({ code: 'unavailable' });
     await api.auth.login(CLIENT.email, CLIENT.password);
   });
 

@@ -22,14 +22,19 @@ import type {
   CategorySummary,
   City,
   Destination,
+  EligibilityRequest,
+  EligibilityRequestInput,
   Experience,
+  ExperienceBookingInput,
   ExperienceDay,
   ExperienceFilters,
   ExperienceQuote,
   ExperienceSelection,
+  ExperienceSlot,
   ExperienceSummary,
   Favourites,
   Message,
+  MessagePage,
   PartnerLead,
   PaymentConfig,
   PaymentFinalizeResult,
@@ -93,10 +98,16 @@ export interface Api {
     get(id: string): Promise<Experience>;
     days(id: string, from: string): Promise<ExperienceDay[]>;
     quote(selection: ExperienceSelection): Promise<ExperienceQuote>;
+    /** P6: open departures from `from` to `to` included (`GET /api/client/activities/:id/slots`). */
+    slots(id: string, from: string, to: string): Promise<ExperienceSlot[]>;
   };
   bookings: {
     createVehicle(input: VehicleBookingInput): Promise<Booking>;
-    createExperience(selection: ExperienceSelection): Promise<Booking>;
+    /**
+     * P6: `POST /api/client/activity-reservations` with the full checkout. The same input again in this tab
+     * resumes the unpaid reservation (its payment intent) instead of creating another (F8).
+     */
+    createExperience(input: ExperienceBookingInput): Promise<Booking>;
     get(id: string): Promise<Booking>;
     trips(): Promise<Trip[]>;
     carts(): Promise<Cart[]>;
@@ -114,7 +125,8 @@ export interface Api {
     session(): Promise<User | null>;
     login(email: string, password: string): Promise<User>;
     register(input: { name: string; email: string; password: string; marketing: boolean }): Promise<User>;
-    google(): Promise<User>;
+    /** Google Identity Services ID token (`credential`) → `POST /api/client/auth/google` (P7). */
+    google(credential: string): Promise<User>;
     logout(): Promise<void>;
     forgotPassword(email: string): Promise<void>;
     resetPassword(code: string, password: string): Promise<void>;
@@ -188,6 +200,32 @@ export interface Api {
     page(search: VehicleSearch, filters: VehicleFilters, page: number): Promise<VehicleResultsPage>;
     /** Name of an experience category by id (legacy `/activities?categoryId=`), or null. */
     activityCategory(id: string): Promise<string | null>;
+  };
+
+  /*
+   * ── Chat (P8): older pages and the support rating. The support thread is created by its first
+   * `messages.send` (thread id `SUPPORT_DRAFT_ID`); live updates come from services/realtime. ──
+   */
+  chat: {
+    /** The 50 messages before `beforeId` (`GET /api/conversations/:id/messages?before=`). */
+    older(threadId: string, beforeId: string): Promise<MessagePage>;
+    /** Satisfaction 1–5 of a resolved support thread (`PATCH /api/conversations/:id/rate`). */
+    rate(threadId: string, rating: number): Promise<void>;
+  };
+
+  /* ── Marketing consent (P11): `PATCH /api/client/auth/marketing-consent {marketingConsent:true}` ── */
+  marketing: {
+    accept(): Promise<void>;
+  };
+
+  /* ── Experience booking (P6): free-entry requests and provider tickets ── */
+  experienceBooking: {
+    /** `POST /api/client/activity-eligibility` (422 refused, 429 over 10 pending). */
+    requestEligibility(input: EligibilityRequestInput): Promise<EligibilityRequest>;
+    /** `GET /api/client/activity-eligibility/:id` (the client's own request). */
+    eligibility(id: string): Promise<EligibilityRequest>;
+    /** `POST /api/client/activity-reservations/:id/provider-tickets/resend` (409 not issued, 429 under 60 s). */
+    resendTickets(bookingId: string): Promise<void>;
   };
 }
 

@@ -1,7 +1,9 @@
 import clsx from 'clsx';
 import { useEffect } from 'react';
 import { useParams } from 'react-router';
+import { paths } from '@/app/paths';
 import { ExperienceCard } from '@/components/cards/ExperienceCard';
+import { Seo } from '@/components/seo/Seo';
 import { useExperienceSearch } from '@/app/state/experienceSearch';
 import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
 import { useOverlays } from '@/app/state/overlays';
@@ -11,6 +13,7 @@ import { CarsCrossLink } from '../components/CarsCrossLink';
 import { ExperienceCardSkeleton } from '../components/ExperienceCardSkeleton';
 import { ExperiencesHero } from '../components/ExperiencesHero';
 import { experienceSummarySub, experienceSummaryTitle } from '../search/labels';
+import { listSeo } from '../seo';
 import styles from './ExperiencesPage.module.css';
 
 /** «Excursions & Désert» → «excursions-desert». */
@@ -46,9 +49,13 @@ export default function ExperiencesPage() {
     filters.category !== DEFAULT_EXPERIENCE_FILTERS.category ||
     filters.duration !== DEFAULT_EXPERIENCE_FILTERS.duration;
   const showSummary = searched || filtered;
+  // Indexable: one canonical per list (`/activities`, or the category path); the search state is not part of it.
+  const seo = listSeo(filters.city, slugCategory ?? null, list);
+  const canonical = categorySlug ? `${paths.experiences}/${encodeURIComponent(categorySlug)}` : paths.experiences;
 
   return (
     <div className="m-page">
+      <Seo title={seo.title} description={seo.description} path={canonical} jsonLd={seo.jsonLd} />
       <ExperiencesHero />
 
       <section className="l-wrap l-section" id="exp-grid">

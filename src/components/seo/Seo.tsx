@@ -7,7 +7,16 @@
  * - `noindex` for private pages (account, checkout, confirmations, auth).
  * - `jsonLd`: one schema.org object or a list.
  */
+import { useLayoutEffect } from 'react';
+
 const ORIGIN = 'https://cardnd.com';
+
+/*
+ * index.html's static description (the fallback for crawlers without JavaScript) becomes the page's own
+ * while a page is shown, instead of a second <meta name="description"> next to it (P10).
+ */
+const STATIC_DESCRIPTION =
+  typeof document !== 'undefined' ? document.head.querySelector<HTMLMetaElement>('meta[name="description"]') : null;
 
 interface SeoProps {
   title: string;
@@ -22,10 +31,18 @@ interface SeoProps {
 export function Seo({ title, description, path, image, noindex, exactTitle, jsonLd }: SeoProps) {
   const fullTitle = exactTitle ? title : `${title} · Cardnd`;
   const url = path ? `${ORIGIN}${path}` : undefined;
+  useLayoutEffect(() => {
+    if (!STATIC_DESCRIPTION || !description) return;
+    const previous = STATIC_DESCRIPTION.content;
+    STATIC_DESCRIPTION.content = description;
+    return () => {
+      STATIC_DESCRIPTION.content = previous;
+    };
+  }, [description]);
   return (
     <>
       <title>{fullTitle}</title>
-      {description && <meta name="description" content={description} />}
+      {description && !STATIC_DESCRIPTION && <meta name="description" content={description} />}
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       {url && <link rel="canonical" href={url} />}
       <meta property="og:title" content={fullTitle} />

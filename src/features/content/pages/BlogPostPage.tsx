@@ -5,6 +5,8 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { ButtonLink, EmptyState, Icon, Skeleton } from '@/design-system';
 import { formatDayLong } from '@/lib/format';
 import { useBlogPost } from '@/services/queries';
+import { Seo } from '@/components/seo/Seo';
+import { articleJsonLd } from '../seo';
 import styles from './BlogPostPage.module.css';
 
 /** One article (`/blog/blog-details/:blogId`). */
@@ -27,6 +29,7 @@ export default function BlogPostPage() {
   if (isError) {
     return (
       <div className="l-wrap m-page">
+        <Seo title="Article introuvable" path={paths.blogPost(blogId)} noindex />
         <EmptyState
           icon="alert"
           look="card"
@@ -38,6 +41,13 @@ export default function BlogPostPage() {
   }
   return (
     <article className="l-wrap m-page">
+      <Seo
+        title={post.title}
+        description={post.excerpt}
+        path={paths.blogPost(post.id)}
+        image={post.image || undefined}
+        jsonLd={articleJsonLd(post)}
+      />
       <div className={styles.column}>
         <ButtonLink to={paths.blog} variant="ghost" size="sm" className={styles.back}>
           <Icon name="chevronLeft" size={16} strokeWidth={2.2} />

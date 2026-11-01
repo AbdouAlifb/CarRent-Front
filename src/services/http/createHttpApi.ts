@@ -14,6 +14,7 @@ import { ApiError, type Api } from '../api';
 import { z } from 'zod';
 import type {
   Booking,
+  ExperienceBookingInput,
   ExperienceSelection,
   RefundTier,
   User,
@@ -24,7 +25,7 @@ import type {
   VehicleSummary,
 } from '../domain';
 import { readSession, writeSession } from '../storage';
-import { createHttpClient, MESSAGES, type HttpClient } from './client';
+import { createHttpClient, isFrench, MESSAGES, type HttpClient } from './client';
 import { clearSession, readClient, readToken, saveSession } from './session';
 import {
   AUTH_MESSAGES,
@@ -45,6 +46,7 @@ import {
   isCartRow,
   LICENCE_AGE,
   OrphanSchema,
+  ReservationRowSchema,
   ResumePaymentSchema,
   ServerQuoteSchema,
   toBooking,
@@ -86,14 +88,19 @@ import {
 import {
   ActivityListSchema,
   ActivityQuoteSchema,
+  ActivityReservationExtrasSchema,
   ActivitySchema,
+  bookingExtras,
+  EligibilitySchema,
   isObjectId,
   pickSlot,
   quoteBody,
   SlotListSchema,
+  toEligibility,
   toExperience,
   toExperienceDays,
   toExperienceQuote,
+  toExperienceSlots,
   toExperienceSummary,
   type ActivityRecord,
   type SlotRecord,
@@ -103,12 +110,16 @@ import {
   ConversationSchema,
   MessagePageSchema,
   MessageSchema,
+  isLiveSupport,
   pendingBotButtons,
+  supportDraftThread,
   toMessage,
+  toMessages,
   toThread,
   type ConversationRecord,
   type MessageRecord,
 } from './mappers/messages';
+import { SUPPORT_DRAFT_ID } from '../domain';
 import {
   AgencyRulesSchema,
   AvailabilitySchema,
@@ -350,19 +361,51 @@ export function createHttpApi(options: HttpApiOptions): Api {
       }),
     );
 
-  /** The departure a selection books, refused when the day has none left for the party. */
+  /** The departure a selection books (day, time, option), refused when none is left for the party. */
   async function slotFor(a: ActivityRecord, sel: ExperienceSelection): Promise<SlotRecord> {
     const daySlots = await getSlots(a._id, sel.date, 1);
     const seats = sel.adults + sel.children;
-    const slot = pickSlot(daySlots, sel.date, sel.packId, seats);
+    const time = sel.time || undefined;
+    const slot = pickSlot(daySlots, sel.date, sel.packId, seats, time);
     if (slot) return slot;
+    const people = `${seats} ${seats > 1 ? 'personnes' : 'personne'}`;
     throw new ApiError(
-      pickSlot(daySlots, sel.date, sel.packId)
-        ? `Plus assez de places ce jour-là pour ${seats} ${seats > 1 ? 'personnes' : 'personne'} : choisissez une autre date.`
-        : 'Plus de départ ce jour-là : choisissez une autre date.',
+      pickSlot(daySlots, sel.date, sel.packId, 1, time)
+        ? `Plus assez de places${time ? ` à ${time}` : ' ce jour-là'} pour ${people} : choisissez un autre départ.`
+        : time && pickSlot(daySlots, sel.date, sel.packId, seats)
+          ? `Plus de départ à ${time} ce jour-là : choisissez une autre heure.`
+          : 'Plus de départ ce jour-là : choisissez une autre date.',
       'invalid',
     );
   }
+
+  /**
+   * F8 for experiences: the unpaid activity reservation of this tab, by checkout input. The same input again
+   * resumes its payment (`POST /api/payments/activity-reservations/:id/intent`, the server reuses a live intent)
+   * instead of booking twice; another input books anew and leaves the unpaid one to the server's 30-minute sweep
+   * (there is no client abandon endpoint for activities).
+   */
+  let pendingExperience: { key: string; reservationId: string; booking?: Booking } | null = null;
+  const experienceKey = (i: ExperienceBookingInput) =>
+    JSON.stringify([
+      i.selection.experienceId,
+      i.selection.packId,
+      i.selection.date,
+      i.selection.time ?? '',
+      i.selection.adults,
+      i.selection.children,
+      i.selection.infants ?? 0,
+      [...i.selection.addonIds].sort(),
+      i.selection.pickup ?? null,
+      i.selection.grantId ?? '',
+      i.currency,
+      i.contact,
+      i.answers,
+      i.ages ?? [],
+      i.heightsCm ?? [],
+      i.weightsKg ?? [],
+      i.vehicleAllocation ?? null,
+    ]);
 
   const paymentMode = async (): Promise<'full' | 'commission_only'> =>
     (await getConfigRaw()).onlinePaymentMode === 'commission_only' ? 'commission_only' : 'full';
@@ -670,16 +713,94 @@ export function createHttpApi(options: HttpApiOptions): Api {
   const fromBooking = async (row: ReservationRow, extra: Partial<Parameters<typeof toBooking>[1]> = {}) =>
     toBooking(row, { baseUrl, paymentMode: await paymentMode(), ...extra });
 
+  /* ── Experience booking helpers (P6) ── */
+
+  /** `GET /api/client/activity-reservations/:id`: the row plus its voucher QR, tickets and infants. */
+  const getActivityReservation = async (id: string) => {
+    const raw = await http.get(`/api/client/activity-reservations/${id}`, {
+      auth: 'required',
+      messages: { 404: 'Réservation introuvable.', 403: 'Réservation introuvable.' },
+    });
+    const row = ReservationRowSchema.safeParse(raw);
+    const extras = ActivityReservationExtrasSchema.safeParse(raw);
+    if (!row.success || !extras.success)
+      throw new ApiError(MESSAGES.badResponse, 'unavailable', { serverCode: 'BAD_RESPONSE' });
+    return { ...row.data, extras: extras.data };
+  };
+
+  /**
+   * Re-opens the payment of this tab's unpaid activity reservation. Still unpaid → `POST
+   * /api/payments/activity-reservations/:id/intent` (the server reuses a live intent in the same currency);
+   * already authorised or paid → reported as paid (never a second authorisation); gone → null (book again).
+   */
+  async function resumeExperience(
+    id: string,
+    currency: string,
+    asRow: (r: ReservationRow) => ReservationRow,
+  ): Promise<Booking | null> {
+    const r = await getActivityReservation(id);
+    const paid = ['requires_capture', 'succeeded'].includes(r.payment?.status ?? '');
+    if (r.status !== 'awaiting_payment' && !paid) return null;
+    let payment = { zeroFee: true } as Booking['payment'];
+    if (!paid) {
+      try {
+        payment = toBookingPayment(
+          await http.post(`/api/payments/activity-reservations/${id}/intent`, {
+            auth: 'required',
+            json: { currency },
+            schema: ResumePaymentSchema,
+          }),
+        );
+      } catch (e) {
+        if (e instanceof ApiError && (e.details.status === 502 || e.details.status === 503))
+          throw new ApiError(paymentFailure(e, null).message, 'unavailable', { ...e.details, reservationId: id });
+        if (e instanceof ApiError && e.details.status === 409) payment = { zeroFee: true };
+        else throw e;
+      }
+    }
+    const booking = await fromBooking(asRow(r), { agencyName: 'Prestataire vérifié', payment });
+    booking.experienceId = typeof r.activity === 'string' ? r.activity : (r.activity?._id ?? undefined);
+    created.set(booking.id, booking);
+    rowKinds.set(booking.id, 'experience');
+    return booking;
+  }
+
+  const experienceErrorMessages = {
+    400: 'La réservation n’a pas pu être créée. Vérifiez les participants et les informations demandées.',
+    404: 'Ce départ n’est plus disponible : choisissez une autre date.',
+    409: 'Ce départ n’est plus disponible : choisissez une autre heure ou une autre date.',
+    422: 'Certaines informations demandées par le prestataire manquent ou ne conviennent pas.',
+  } as const;
+
+  /** The server's French reason when it gives one (cut-off, pickup, requirements), else a French default. */
+  function experienceBookingError(status: number, body: unknown): ApiError {
+    const b = (body ?? {}) as { message?: unknown; code?: unknown; reason?: unknown };
+    const msg = typeof b.message === 'string' ? b.message : '';
+    const serverCode =
+      typeof b.code === 'string' ? b.code : typeof b.reason === 'string' ? b.reason : undefined;
+    if (status === 401 || status === 403)
+      return new ApiError(MESSAGES.unauthorized, 'unauthorized', { status, serverCode });
+    if (/waiver/i.test(msg))
+      return new ApiError('Acceptez la décharge du prestataire pour réserver.', 'invalid', { status, serverCode });
+    const code = status === 404 ? 'not_found' : status === 429 || status >= 500 ? 'unavailable' : 'invalid';
+    const french = msg && isFrench(msg) ? msg : undefined;
+    return new ApiError(
+      french ?? (experienceErrorMessages as Record<number, string>)[status] ?? MESSAGES[code],
+      code,
+      { status, serverCode },
+    );
+  }
+
   /* ── Messages helpers ───────────────────────────────────────────────── */
 
-  const getMessages = async (id: string): Promise<MessageRecord[]> =>
-    (
-      await http.get(`/api/conversations/${id}/messages`, {
-        auth: 'required',
-        query: { limit: 50 },
-        schema: MessagePageSchema,
-      })
-    ).messages;
+  /** A page of 50 messages (the latest, or those before `before`), oldest first. */
+  const getMessagePage = (id: string, before?: string) =>
+    http.get(`/api/conversations/${id}/messages`, {
+      auth: 'required',
+      query: { limit: 50, before },
+      schema: MessagePageSchema,
+    });
+  const getMessages = async (id: string): Promise<MessageRecord[]> => (await getMessagePage(id)).messages;
 
   const getConversation = (id: string) =>
     http.get(`/api/conversations/${id}`, { auth: 'required', schema: ConversationSchema });
@@ -892,14 +1013,23 @@ export function createHttpApi(options: HttpApiOptions): Api {
         return toExperienceDays(await getSlots(a._id, from, 5), from, 5);
       },
       quote: async (sel) => {
-        const [a, mode] = await Promise.all([getActivity(sel.experienceId), paymentMode()]);
+        const a = await getActivity(sel.experienceId);
         const slot = await slotFor(a, sel);
+        // With a free-entry grant the server reads the client (the grant is checked against the account, AC-01).
         const q = await http.post(`/api/client/activities/${a._id}/quote`, {
-          auth: 'none',
+          auth: sel.grantId ? 'required' : 'none',
           json: quoteBody(a, sel, slot),
           schema: ActivityQuoteSchema,
+          messages: { 404: 'Ce départ n’est plus disponible : choisissez une autre date.' },
         });
-        return toExperienceQuote(q, mode);
+        // Experiences are always paid in full online, whatever the platform mode (backend `paymentMethod`).
+        return { ...toExperienceQuote(q, 'full'), time: slot.startTime ?? undefined };
+      },
+      slots: async (id, from, to) => {
+        const a = await getActivity(id);
+        const days = Math.max(1, Math.round((parseISO(to).getTime() - parseISO(from).getTime()) / 86_400_000) + 1);
+        // The request is padded by a day on each side: keep the asked days only.
+        return toExperienceSlots(await getSlots(a._id, from, days)).filter((x) => x.date >= from && x.date <= to);
       },
     },
 
@@ -1007,55 +1137,100 @@ export function createHttpApi(options: HttpApiOptions): Api {
         return booking;
       },
 
-      createExperience: async (sel: ExperienceSelection) => {
-        const me = user();
-        if (!me)
+      createExperience: async (input: ExperienceBookingInput) => {
+        const sel = input.selection;
+        if (!user())
           throw new ApiError('Un compte est nécessaire pour réserver une expérience.', 'unauthorized', { status: 401 });
         const a = await getActivity(sel.experienceId);
+        const key = experienceKey(input);
+        const activityRow = (r: ReservationRow): ReservationRow => ({
+          ...r,
+          supplyType: 'activity',
+          activity: { _id: a._id, title: a.title, city: a.city, images: a.images ?? [] },
+        });
+
+        // F8: the same checkout again → the unpaid reservation of this tab, never a second one.
+        const prev = pendingExperience;
+        if (prev && prev.key === key) {
+          const resumed = await resumeExperience(prev.reservationId, input.currency, activityRow).catch(
+            (e: unknown) => {
+              if (e instanceof ApiError && e.code === 'unavailable') throw e;
+              return null; // not resumable any more (swept, cancelled): book again below
+            },
+          );
+          if (resumed) {
+            pendingExperience = resumed.payment && !resumed.payment.zeroFee ? { ...prev, booking: resumed } : null;
+            return resumed;
+          }
+          pendingExperience = null;
+        } else if (prev) {
+          // Another checkout: release the unpaid one first (an unpaid booking's cancel only frees its seats).
+          pendingExperience = null;
+          await http
+            .patch(`/api/client/activity-reservations/${prev.reservationId}/cancel`, { auth: 'required' })
+            .catch(() => undefined);
+        }
+
         const slot = await slotFor(a, sel);
         const q = quoteBody(a, sel, slot);
-        const [firstName = '', ...rest] = me.name.trim().split(/\s+/);
+        const c = input.contact;
+        const kids = sel.children;
+        const babies = sel.infants ?? 0;
+        const head = sel.adults + kids + babies;
         const res = await http.raw('POST', '/api/client/activity-reservations', {
           auth: 'required',
           json: {
             activitySlotId: slot._id,
             selectedOptionId: q.optionId,
             participantCount: q.participantCount,
-            // AC-01c: the lead traveller's name, the others unnamed.
-            participants: Array.from({ length: sel.adults + sel.children }, (_, i) => ({
-              name: i === 0 ? me.name : '',
-              age: 30,
+            eligibilityGrantId: sel.grantId || null,
+            bookingAnswers: input.answers,
+            vehicleAllocation: input.vehicleAllocation,
+            physicalDetails: {
+              ...(input.ages ? { ages: input.ages } : {}),
+              ...(input.heightsCm ? { heightsCm: input.heightsCm } : {}),
+              ...(input.weightsKg ? { weightsKg: input.weightsKg } : {}),
+            },
+            // AC-01c: the lead traveller named; real ages when the option asked for them (no invented age).
+            participants: Array.from({ length: head }, (_, i) => ({
+              name: i === 0 ? `${c.firstName} ${c.lastName}`.trim() : '',
+              ...(input.ages?.[i] !== undefined ? { age: input.ages[i] } : {}),
               isChild: i >= sel.adults,
             })),
             selectedAddons: q.selectedAddons,
-            // The checkout's terms box covers the supplier's conditions.
-            waiverAccepted: true,
-            firstName,
-            lastName: rest.join(' '),
-            email: me.email,
-            phoneNumber: me.phone,
+            ...(q.pickup ? { pickup: q.pickup } : {}),
+            waiverAccepted: input.waiverAccepted,
+            firstName: c.firstName.trim(),
+            lastName: c.lastName.trim(),
+            email: c.email.trim(),
+            phoneNumber: c.phone.trim(),
             country: 'Maroc',
             city: a.city ?? '',
-            currency: 'MAD',
+            // CUR-01: the card is charged in the chosen currency, converted by the server (Decision 45).
+            currency: input.currency,
           },
         });
         if (res.status === 502 || res.status === 503) {
-          throw paymentFailure(new ApiError('', 'unavailable', { status: res.status }), res.body);
+          const err = paymentFailure(
+            new ApiError('', 'unavailable', { status: res.status, serverCode: (res.body as { code?: string })?.code }),
+            res.body,
+          );
+          // The reservation exists: a retry resumes it (its intent) instead of booking twice.
+          if (err.details.reservationId) pendingExperience = { key, reservationId: err.details.reservationId };
+          throw err;
         }
-        if (res.status < 200 || res.status >= 300) throw bookingError(res.status, res.body);
+        if (res.status < 200 || res.status >= 300) throw experienceBookingError(res.status, res.body);
         const parsed = CreateActivityReservationSchema.safeParse(res.body);
         if (!parsed.success) throw new ApiError(MESSAGES.badResponse, 'unavailable', { status: res.status });
-        const row: ReservationRow = {
-          ...parsed.data.reservation,
-          supplyType: 'activity',
-          activity: { _id: a._id, title: a.title, city: a.city, images: a.images ?? [] },
-        };
-        const booking = await fromBooking(row, {
+        const booking = await fromBooking(activityRow(parsed.data.reservation), {
           agencyName: 'Prestataire vérifié',
           payment: toBookingPayment(parsed.data.payment),
         });
+        booking.experienceId = a._id;
         created.set(booking.id, booking);
         rowKinds.set(booking.id, 'experience');
+        pendingExperience =
+          booking.payment && !booking.payment.zeroFee ? { key, reservationId: booking.id, booking } : null;
         return booking;
       },
 
@@ -1080,6 +1255,20 @@ export function createHttpApi(options: HttpApiOptions): Api {
               ? { id: local.vehicleId ?? '', name: local.title, image: local.image, city: local.city }
               : undefined,
         });
+        // P6: an experience's success page also needs its voucher QR payload and provider tickets (ACT-10).
+        if (isActivityRow(row)) {
+          const full = await getActivityReservation(id).catch(() => null);
+          if (full) {
+            const x = bookingExtras(full.extras);
+            Object.assign(booking, {
+              qrToken: x.qrToken,
+              voucherPdf: x.voucherPdf,
+              tickets: x.tickets,
+              experienceId: x.experienceId,
+              participants: booking.participants && { ...booking.participants, infants: x.infants },
+            });
+          }
+        }
         return booking;
       },
 
@@ -1260,11 +1449,31 @@ export function createHttpApi(options: HttpApiOptions): Api {
           throw e;
         }
       },
-      google: async () => {
-        throw new ApiError(
-          'La connexion avec Google n’est pas encore disponible sur ce site : utilisez votre e-mail.',
-          'unavailable',
-        );
+      google: async (credential) => {
+        // No credential: Google Identity Services is not configured or did not load (P7).
+        if (!credential) {
+          throw new ApiError(
+            'La connexion avec Google est indisponible pour le moment : utilisez votre e-mail.',
+            'unavailable',
+          );
+        }
+        try {
+          const res = await http.post('/api/client/auth/google', {
+            auth: 'none',
+            json: { credential },
+            schema: AuthResponseSchema,
+          });
+          saveSession(res.token, res.client);
+          return toUser(res.client);
+        } catch (e) {
+          if (!(e instanceof ApiError)) throw e;
+          const known = authMessage(e.details.serverCode);
+          if (known) throw new ApiError(known, e.code, e.details);
+          // 401 without a code is still a refused Google token; 5xx keeps the generic «indisponible».
+          if (e.details.status === 401) throw new ApiError(AUTH_MESSAGES.INVALID_GOOGLE_TOKEN, 'unauthorized', e.details);
+          if (e.details.status === 409) throw new ApiError(AUTH_MESSAGES.ACCOUNT_CONFLICT, 'invalid', e.details);
+          throw e;
+        }
       },
       logout: async () => {
         clearSession();
@@ -1352,61 +1561,145 @@ export function createHttpApi(options: HttpApiOptions): Api {
       threads: async () => {
         const me = user();
         if (!me) throw new ApiError('Connectez-vous pour voir vos messages.', 'unauthorized', { status: 401 });
-        let list = await http.get('/api/conversations/my', {
+        const list = await http.get('/api/conversations/my', {
           auth: 'required',
           query: { channel: 'all' },
           schema: ConversationListSchema,
         });
-        const live = (c: ConversationRecord) => c.status !== 'resolved' && c.status !== 'archived';
-        // The support thread is found or opened, as the old messages page did (CHT-2 → CHT-1).
-        if (!list.some((c) => c.channel !== 'agency' && live(c))) {
-          const support = await http.post('/api/conversations', { auth: 'required', schema: ConversationSchema });
-          list = [support, ...list];
-        }
-        const shown = list.filter((c) => c.channel === 'agency' || live(c));
-        const pages = await Promise.all(shown.map((c) => getMessages(c._id).catch(() => [] as MessageRecord[])));
+        // One support row: the open conversation, else the latest resolved one (rating and «Nouvelle
+        // conversation»), else a draft that its first message creates (CHT-1/2, P8). Listing never creates;
+        // archived conversations are not shown (as on the current site).
+        const supports = list.filter((c) => c.channel !== 'agency');
+        const support = supports.find(isLiveSupport) ?? supports.find((c) => c.status === 'resolved');
+        const shown = [...list.filter((c) => c.channel === 'agency'), ...(support ? [support] : [])];
+        const pages = await Promise.all(
+          shown.map((c) => getMessagePage(c._id).catch(() => ({ messages: [] as MessageRecord[], hasMore: false }))),
+        );
         threadsCache = {
           conversations: new Map(shown.map((c) => [c._id, c])),
-          messages: new Map(shown.map((c, i) => [c._id, pages[i] ?? []])),
+          messages: new Map(shown.map((c, i) => [c._id, pages[i]?.messages ?? []])),
         };
-        return shown
+        const threads = shown
           .map((c, i) => ({
-            thread: toThread(c, pages[i] ?? [], me.id),
-            at: (pages[i] ?? []).at(-1)?.createdAt ?? c.updatedAt ?? '',
+            thread: toThread(c, pages[i]?.messages ?? [], me.id, { hasMore: !!pages[i]?.hasMore }),
+            at: pages[i]?.messages.at(-1)?.createdAt ?? c.updatedAt ?? '',
           }))
           .sort((a, b) => b.at.localeCompare(a.at))
           .map((x) => x.thread);
+        return support ? threads : [...threads, supportDraftThread()];
       },
       send: async (threadId, text) => {
-        const conv = threadsCache.conversations.get(threadId) ?? (await getConversation(threadId));
+        let id = threadId;
+        let created = false;
+        if (id === SUPPORT_DRAFT_ID) {
+          // First message of the support thread: find-or-create it (the server's bot greets on creation).
+          const conv = await http.post('/api/conversations', { auth: 'required', schema: ConversationSchema });
+          id = conv._id;
+          created = true;
+        }
+        const cached = threadsCache.conversations.get(id);
+        // Support state moves on the server (bot steps, agent, resolution): read it fresh before deciding.
+        const conv = cached?.channel === 'agency' ? cached : await getConversation(id);
         if (conv.channel !== 'agency' && conv.status === 'bot_flow') {
-          const msgs = threadsCache.messages.get(threadId) ?? (await getMessages(threadId));
+          const msgs = await getMessages(id);
           const button = pendingBotButtons(conv, msgs).find((x) => x.label === text);
           if (button) {
             // A bot choice: answered with the button, shown as the client's message.
-            await botClick(threadId, button.id);
+            await botClick(id, button.id);
             return {
               id: `choice-${button.id}-${Date.now()}`,
               from: 'me',
               text,
               time: toMessage({ _id: '', content: text, createdAt: new Date().toISOString() }).time,
               date: toISODate(new Date()),
+              ...(created || id !== threadId ? { threadId: id } : {}),
             };
           }
-          await handOffToAgent(threadId);
+          // Free text means «a person, please»: the bot's own path to an agent, then the message.
+          await handOffToAgent(id);
         }
-        const m = await http.post(`/api/conversations/${threadId}/messages`, {
+        const m = await http.post(`/api/conversations/${id}/messages`, {
           auth: 'required',
           json: { content: text },
           schema: MessageSchema,
+          messages: {
+            403: 'Cette conversation est terminée : vous pouvez la consulter, mais plus y répondre.',
+          },
         });
-        return toMessage(m);
+        return { ...toMessage(m), ...(created ? { threadId: id } : {}) };
       },
       markRead: async (threadId) => {
-        const msgs = threadsCache.messages.get(threadId) ?? (await getMessages(threadId));
-        const last = msgs.at(-1);
+        if (threadId === SUPPORT_DRAFT_ID) return;
+        // The read cursor is the latest message (live messages may be newer than the last listing).
+        const last = (await getMessages(threadId)).at(-1);
         if (!last) return;
         await http.post(`/api/conversations/${threadId}/read`, { auth: 'required', json: { messageId: last._id } });
+      },
+    },
+
+    chat: {
+      older: async (threadId, beforeId) => {
+        const page = await getMessagePage(threadId, beforeId);
+        return {
+          messages: toMessages(page.messages),
+          hasMore: !!page.hasMore,
+        };
+      },
+      rate: async (threadId, rating) => {
+        await http.patch(`/api/conversations/${threadId}/rate`, {
+          auth: 'required',
+          json: { rating },
+          messages: { 400: 'Cette conversation a déjà été évaluée.' },
+        });
+      },
+    },
+
+    marketing: {
+      accept: async () => {
+        await http.patch('/api/client/auth/marketing-consent', { auth: 'required', json: { marketingConsent: true } });
+        saveSession(null, { marketingConsent: true });
+      },
+    },
+
+    /* ── Experience booking (P6): free-entry requests (ACT-8/9) and provider tickets (ACT-15) ── */
+    experienceBooking: {
+      requestEligibility: async (input) => {
+        const g = await http.post('/api/client/activity-eligibility', {
+          auth: 'required',
+          json: {
+            activityId: input.experienceId,
+            optionId: input.packId,
+            date: input.date,
+            participantCount: input.participants,
+            freeCount: input.free,
+            proofReference: input.proof.trim(),
+          },
+          schema: EligibilitySchema,
+          messages: {
+            unauthorized: 'Connectez-vous pour demander la gratuité.',
+            429: 'Vous avez déjà trop de demandes en attente : patientez la réponse du prestataire.',
+          },
+        });
+        return toEligibility(g);
+      },
+      eligibility: async (id) =>
+        toEligibility(
+          await http.get(`/api/client/activity-eligibility/${encodeURIComponent(id)}`, {
+            auth: 'required',
+            schema: EligibilitySchema,
+            messages: { 404: 'Demande de gratuité introuvable.' },
+          }),
+        ),
+      resendTickets: async (bookingId) => {
+        await http.post(`/api/client/activity-reservations/${bookingId}/provider-tickets/resend`, {
+          auth: 'required',
+          messages: {
+            404: 'Réservation introuvable.',
+            409: 'Les billets du prestataire ne sont pas encore émis.',
+            429: 'Patientez une minute avant un nouvel envoi.',
+            502: 'Envoi impossible pour le moment, réessayez plus tard.',
+          },
+        });
       },
     },
 
@@ -1466,6 +1759,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
       finalize: async (paymentIntentId) => {
         // Stripe accepted the card: this tab's reservation is no longer unpaid (never abandon it afterwards).
         if (pendingPayment?.paymentIntentId === paymentIntentId) pendingPayment = null;
+        if (pendingExperience?.booking?.payment?.paymentIntentId === paymentIntentId) pendingExperience = null;
         const r = await http.post('/api/payments/finalize', {
           auth: 'optional',
           json: { paymentIntentId },

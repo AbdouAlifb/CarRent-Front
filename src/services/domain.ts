@@ -221,6 +221,8 @@ export interface ExperienceSummary {
   /** Strike-through compare-at price, when the supplier has one. */
   compareAt?: number;
   priceUnit: 'person' | 'vehicle';
+  /** Canonical public path `/activities/:city/:slug/:publicId` (P6/P10), when the activity has a public id. */
+  path?: string;
 }
 
 export interface ExperiencePack {
@@ -230,12 +232,145 @@ export interface ExperiencePack {
   popular?: boolean;
   /** Price per person from 3 participants. */
   groupPrice?: number;
+  /* ── P6: what the option itself asks for (AC-05, pickup, eligibility, questions, requirements) ── */
+  description?: string;
+  /** Participants (adults + children) the option takes; `fixed` when min === max. */
+  bounds?: ParticipantBounds;
+  /** Infants (under 2, free, no seat) can come along. */
+  infants?: boolean;
+  /** Hotel or riad pickup offered by this option. */
+  pickup?: ExperiencePickup;
+  /** Free entry on request (the provider checks a proof): its instructions. */
+  eligibility?: { instructions: string };
+  /** Questions the provider asks at booking. */
+  questions?: ExperienceQuestion[];
+  /** Per-participant details the provider needs (ages, heights, weights). */
+  requirements?: ExperienceRequirements;
+  /** Self-drive activities (quad, buggy): drivers and passengers with their ages. */
+  vehicleAllocation?: ExperienceVehicleAllocation;
+  /** Add-ons offered with this option (ids of `Experience.addons`); all when absent. */
+  addonIds?: string[];
+}
+
+/** Participant bounds of an option (legacy `participantBounds`, AC-05). */
+export interface ParticipantBounds {
+  min: number;
+  max: number;
+  fixed: boolean;
+}
+
+export interface ExperiencePickupPlace {
+  id: string;
+  name: string;
+  /** Extra charge for this place, MAD (0 when none). */
+  surcharge: number;
+  instructions?: string;
+}
+
+/** Pickup at the client's hotel or riad: a list of places, a zone (needs a location) or an address the provider confirms. */
+export interface ExperiencePickup {
+  coverage: 'place_list' | 'radius' | 'area' | 'on_confirmation';
+  places: ExperiencePickupPlace[];
+  instructions?: string;
+  /** When the client learns the exact pickup time («la veille avant 20 h»). */
+  confirmationTiming?: string;
+}
+
+/** The client's pickup choice: a listed place, or an address (with its location when the zone needs one). */
+export interface ExperiencePickupChoice {
+  placeId?: string;
+  address: string;
+  lat?: number;
+  lng?: number;
+}
+
+export interface ExperienceQuestion {
+  key: string;
+  label: string;
+  type: 'text' | 'select' | 'time';
+  required: boolean;
+  choices: string[];
+}
+
+export interface ExperienceRequirements {
+  minAge?: number;
+  minHeightCm?: number;
+  /** Above this weight the provider confirms the booking himself. */
+  approvalAboveWeightKg?: number;
+  /** At least one participant aged 18 or more. */
+  adultCompanion: boolean;
+}
+
+export interface ExperienceVehicleAllocation {
+  peoplePerVehicle: number;
+  maxVehicles?: number;
+  driverMinAge?: number;
+  passengerMinAge?: number;
+  instructions?: string;
 }
 
 export interface ExperienceAddon {
   id: string;
   label: string;
   price: number;
+}
+
+/** One open departure (`GET /api/client/activities/:id/slots`). */
+export interface ExperienceSlot {
+  id: string;
+  /** Calendar day `yyyy-MM-dd` (the backend reads the slot date in UTC). */
+  date: string;
+  /** `HH:mm`. */
+  time: string;
+  endTime?: string;
+  /** The option it belongs to; null = any option. */
+  packId: string | null;
+  /** Seats still sellable, null when uncapped. */
+  seatsLeft: number | null;
+}
+
+/** A free-entry request (legacy `ActivityEligibilityRequest`, AC-04). */
+export interface EligibilityRequest {
+  id: string;
+  status: 'pending' | 'approved' | 'rejected';
+  /** Already used by a booking (an approved request then grants nothing). */
+  used: boolean;
+  /** The provider's note, when it answered. */
+  note?: string;
+}
+
+export interface EligibilityRequestInput {
+  experienceId: string;
+  packId: string;
+  date: string;
+  participants: { adults: number; children: number; infants: number };
+  free: { adults: number; children: number; infants: number };
+  /** Reference of the proof sent to the provider (≤ 500 characters). */
+  proof: string;
+}
+
+/** Everything the experience checkout sends with the selection (API-ACT-7). */
+export interface ExperienceBookingInput {
+  selection: ExperienceSelection;
+  contact: { firstName: string; lastName: string; email: string; phone: string };
+  /** Answers to the option's questions, by key. */
+  answers: Record<string, string>;
+  waiverAccepted: boolean;
+  /** Per participant (adults, then children, then infants), when the option needs them. */
+  ages?: number[];
+  heightsCm?: number[];
+  weightsKg?: number[];
+  vehicleAllocation?: { driverAges: number[]; passengerAges: number[] };
+  /** Currency the card is charged in (the server converts at its own rate). */
+  currency: Currency;
+}
+
+/** Tickets the provider issued for a booking (entry tickets), resent on request. */
+export interface ProviderTickets {
+  status: 'pending' | 'issued';
+  documents: { title: string; url: string }[];
+  confirmedStartTime?: string;
+  instructions?: string;
 }
 
 export interface Experience extends ExperienceSummary {
@@ -259,6 +394,10 @@ export interface Experience extends ExperienceSummary {
   languages: string[];
   /** Reviews, when there are any. */
   rating?: { average: number; count: number };
+  /** Public id of the canonical URL (P6/P10), when the activity has one. */
+  publicId?: string;
+  /** The supplier's waiver to accept at checkout. */
+  waiver?: { required: boolean; text?: string; documentUrl?: string };
 }
 
 export interface ExperienceDay {
@@ -277,6 +416,15 @@ export interface ExperienceSelection {
   adults: number;
   children: number;
   addonIds: string[];
+  /* P6 */
+  /** Departure `HH:mm` chosen among the day's open slots (none: the first departure). */
+  time?: string;
+  /** Under 2: free, no seat. */
+  infants?: number;
+  /** Hotel or riad pickup, when the option offers it. */
+  pickup?: ExperiencePickupChoice;
+  /** Approved free-entry request (eligibility grant). */
+  grantId?: string;
 }
 
 export interface ExperienceQuote {
@@ -284,6 +432,16 @@ export interface ExperienceQuote {
   total: number;
   participants: number;
   paymentMode: PaymentMode;
+  /* P6: the server's verdict on the selection */
+  /** False when the server would refuse it now (cut-off passed, pickup missing). */
+  bookable?: boolean;
+  blockedBy?: 'cutoff' | 'pickup_required' | null;
+  /** The option needs a pickup place or address. */
+  pickupRequired?: boolean;
+  /** What the server made of the pickup choice. */
+  pickup?: { covered: boolean; needsConfirmation: boolean; placeName?: string; surcharge: number; reason?: string };
+  /** Departure the quote priced. */
+  time?: string;
 }
 
 export interface ExperienceFilters {
@@ -306,6 +464,8 @@ export interface User {
   /** `yyyy-MM-dd`, when given. */
   dateOfBirth?: string;
   bio?: string;
+  /** Marketing e-mails accepted (P11 consent modal asks while this is not `true`). */
+  marketingConsent?: boolean | null;
 }
 
 /** Editable profile fields (the e-mail is the account key: not editable here). */
@@ -398,7 +558,26 @@ export interface Thread {
   messages: Message[];
   /** Suggested replies offered by the conversation itself (support bot choices); else the page's defaults. */
   quickReplies?: string[];
+  /* Chat (P8) */
+  /** Unread messages for the client (the badge sums them); `unread` is `unreadCount > 0`. */
+  unreadCount?: number;
+  /**
+   * `bot`: the support assistant is asking (its choices are `quickReplies`); `open`: people write;
+   * `resolved`: support closed it (rating, then «Nouvelle conversation»); `closed`: agency thread, read-only.
+   */
+  state?: 'bot' | 'open' | 'resolved' | 'closed';
+  /** The pending bot question is the 1–5 satisfaction rating (its choices are «1»…«5»). */
+  ratingPrompt?: boolean;
+  /** A resolved support thread already carries the client's rating. */
+  rated?: boolean;
+  /** Older messages exist before the first one loaded (pages of 50). */
+  hasMore?: boolean;
+  /** Support thread not created yet: the first message creates it (`SUPPORT_DRAFT_ID`). */
+  draft?: boolean;
 }
+
+/** Id of the support thread before it exists on the server (created by its first message). */
+export const SUPPORT_DRAFT_ID = 'support-new';
 
 export interface Message {
   id: string;
@@ -407,6 +586,14 @@ export interface Message {
   time: string;
   /** ISO day of the message (day separators). */
   date?: string;
+  /** The conversation it was posted in, when the send created it (first message of a support thread). */
+  threadId?: string;
+}
+
+/** A page of older messages (`before` the oldest loaded one). */
+export interface MessagePage {
+  messages: Message[];
+  hasMore: boolean;
 }
 
 export interface ProfileStats {
@@ -463,8 +650,16 @@ export interface Booking {
   driverName?: string;
   /** Experiences: chosen pack, participants and end time of the slot. */
   packLabel?: string;
-  participants?: { adults: number; children: number };
+  participants?: { adults: number; children: number; infants?: number };
   endTime?: string;
+  /* P6: experience voucher and provider tickets (`GET /api/client/activity-reservations/:id`) */
+  /** Signed QR payload the provider scans (else the QR carries the reference). */
+  qrToken?: string;
+  /** A voucher PDF exists (confirmed or completed with a voucher). */
+  voucherPdf?: boolean;
+  tickets?: ProviderTickets;
+  /** Experience being booked (detail link of the success page). */
+  experienceId?: string;
   /** Vehicle booked, for vehicle bookings. */
   vehicleId?: string;
   /**

@@ -1,6 +1,8 @@
 import type { Api } from './api';
 import { createHttpApi } from './http';
 import { createMockApi } from './mock/mockApi';
+import { createChatLive, type ChatLive } from './realtime/chatSocket';
+import { readToken } from './http/session';
 
 /**
  * The single data source of the app. Pages never import this directly: they use the hooks in
@@ -36,6 +38,14 @@ export const api: Api = useHttp
       resultsPageSize: Number(import.meta.env.VITE_RESULTS_PAGE_SIZE) || undefined,
     })
   : createMockApi();
+
+/**
+ * Live chat (P8): the Socket.IO connection to the same backend (http only; the demo data has none, so
+ * the messages keep polling). Started and stopped by the shell (services/realtime/useChatLive).
+ */
+export const chatLive: ChatLive | null = useHttp ? createChatLive({ url: apiBaseUrl() }) : null;
+/** The JWT the live connection authenticates with (null in the demo). */
+export const chatToken = (): string | null => (useHttp ? readToken() : null);
 
 export { ApiError } from './api';
 export type { Api } from './api';

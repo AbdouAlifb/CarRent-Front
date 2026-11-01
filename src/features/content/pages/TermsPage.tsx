@@ -1,10 +1,17 @@
 import { paths } from '@/app/paths';
+import { Seo } from '@/components/seo/Seo';
 import { LegalPage } from '../components/LegalPage';
 import { TERMS_SECTIONS } from '../data/legal';
 
 export default function TermsPage() {
   return (
-    <LegalPage
+    <>
+      <Seo
+        title="Conditions générales"
+        description="Conditions générales de Cardnd : réservation, paiement, annulation et remboursement des locations de voitures, motos et expériences au Maroc."
+        path={paths.terms}
+      />
+      <LegalPage
       eyebrow="Informations légales"
       title={
         <>
@@ -19,5 +26,6 @@ export default function TermsPage() {
         to: paths.privacy,
       }}
     />
+    </>
   );
 }

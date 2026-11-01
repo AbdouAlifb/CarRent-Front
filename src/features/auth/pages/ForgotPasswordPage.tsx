@@ -5,6 +5,7 @@ import { paths } from '@/app/paths';
 import { Button, ButtonLink, TextField } from '@/design-system';
 import { useForgotPassword } from '@/services/queries';
 import { AuthLayout } from '../components/AuthLayout';
+import { Seo } from '@/components/seo/Seo';
 import { AuthError, AuthHeading, BackLink, MailArt } from '../components/AuthParts';
 import { forgotSchema, type ForgotValues } from '../schemas';
 import { useAuthNavigation } from '../useAuthNavigation';
@@ -25,6 +26,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout>
+      <Seo title="Mot de passe oublié" description="Recevez un code par e-mail pour choisir un nouveau mot de passe Cardnd." path={paths.forgotPassword} noindex />
       {sentTo ? (
         <>
           <MailArt />

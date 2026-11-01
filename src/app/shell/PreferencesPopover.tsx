@@ -5,10 +5,10 @@ import { useOverlays } from '../state/overlays';
 import { usePreferences } from '../state/preferences';
 import styles from './PreferencesPopover.module.css';
 
+// Arabic is hidden until the site is translated (Decision 20); English stays (P12 translations).
 const LANGS: [Language, string, string][] = [
   ['fr', 'Français', 'FR'],
   ['en', 'English', 'EN'],
-  ['ar', 'العربية', 'AR'],
 ];
 const CURRENCIES: [Currency, string][] = [
   ['MAD', 'Dirham'],

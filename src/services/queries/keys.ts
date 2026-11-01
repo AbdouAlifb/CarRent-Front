@@ -39,4 +39,7 @@ export const qk = {
   partnerStatus: ['account', 'partner-status'] as const,
   resultsPages: (s: VehicleSearch, f: VehicleFilters) => ['vehicles', 'results', s, f] as const,
   activityCategory: (id: string) => ['experiences', 'category-id', id] as const,
+  /* P6 */
+  experienceSlots: (id: string, from: string, to: string) => ['experiences', 'one', id, 'slots', from, to] as const,
+  eligibility: (id: string) => ['experiences', 'eligibility', id] as const,
 };

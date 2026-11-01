@@ -55,10 +55,13 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 | experiences.list / categories | `GET /api/client/activities?city=` |
 | experiences.get | `GET /api/client/activities/:id` (ObjectId) or `/public/:publicId` |
 | experiences.days | `GET /api/client/activities/:id/slots?from&to` (days in Africa/Casablanca) |
-| experiences.quote | `POST /api/client/activities/:id/quote` |
+| experiences.quote | `POST /api/client/activities/:id/quote` (option, slot, time, adults/children/infants, add-ons, pickup; with a free-entry grant: authenticated) |
+| experiences.slots | `GET /api/client/activities/:id/slots?from&to` (days = UTC date part, as the backend reads them) |
+| experienceBooking.requestEligibility / eligibility | `POST /api/client/activity-eligibility` · `GET /api/client/activity-eligibility/:id` |
+| experienceBooking.resendTickets | `POST /api/client/activity-reservations/:id/provider-tickets/resend` |
 | bookings.createVehicle | `POST /api/reservations` (multipart, legacy field order, `X-Meta-Event-Id`); retry of the same booking → `PATCH /:id/resume-payment`; changed booking → `PATCH /:id/abandon-payment` then create |
-| bookings.createExperience | `POST /api/client/activity-reservations` |
-| bookings.get | bookings created in this session + `GET /api/stats/client/reservations` |
+| bookings.createExperience | `POST /api/client/activity-reservations` (full checkout: answers, ages, allocation, pickup, waiver, grant, currency); same checkout again → `POST /api/payments/activity-reservations/:id/intent`; another → `PATCH /api/client/activity-reservations/:id/cancel` of the unpaid one, then create |
+| bookings.get | bookings created in this session + `GET /api/stats/client/reservations` (+ `GET /api/client/activity-reservations/:id` for an experience: QR token, tickets) |
 | bookings.trips | `GET /api/stats/client/reservations` + `GET /api/ratings/client` + agencies |
 | bookings.carts | `GET /api/stats/client/reservations` (unpaid vehicle reservations, past-dated ones included: «Dates passées») |
 | bookings.cancel | `PATCH /api/reservations/:id/client-cancel {reason}` · `PATCH /api/client/activity-reservations/:id/cancel` |
@@ -69,11 +72,14 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 | auth.login / register | `POST /api/client/auth/login` · `/register` |
 | auth.forgotPassword / resetPassword | `POST /api/client/auth/forgot-password` · `/reset-password {clientId, code, password}` |
 | auth.logout | clears the legacy keys |
-| auth.google | not wired (ApiError `unavailable`): next wave |
+| auth.google | `POST /api/client/auth/google {credential}` (Google Identity Services ID token; no credential → `unavailable`) |
 | profile.stats | `GET /api/stats/client/reservations` + wishlist |
 | profile.update | `POST /api/client/auth/profile/update` (changed fields: `clientname`, `phoneNumber`, `dateOfBirth`, `bio`, `removeProfilePicture`; multipart with `profilePicture`) |
-| messages.threads | `GET /api/conversations/my?channel=all` (+ `POST /api/conversations` to open support) + `GET /:id/messages` |
-| messages.send | `POST /api/conversations/:id/messages`; support bot choices → `POST /:id/bot-response` (free text first hands over to an agent) |
+| messages.threads | `GET /api/conversations/my?channel=all` + `GET /:id/messages` (never creates: a draft support thread until its first message) |
+| messages.send | `POST /api/conversations/:id/messages`; draft support thread → `POST /api/conversations` first; support bot choices → `POST /:id/bot-response` (free text first hands over to an agent) |
+| chat.older / chat.rate | `GET /api/conversations/:id/messages?before=&limit=50` · `PATCH /api/conversations/:id/rate` |
+| marketing.accept | `PATCH /api/client/auth/marketing-consent {marketingConsent:true}` |
+| live chat (services/realtime) | Socket.IO at `/socket.io` (`auth.token`): `register`, `chat:join`, `chat:typing_start/stop`; listens to `chat:new_message`, `chat:message_updated`, `chat:conversation_updated`, `chat:new_conversation`, `chat:typing`, `chat:unread_count`, `chat:join_denied` |
 | messages.markRead | `POST /api/conversations/:id/read` |
 | partner.submit | `POST /api/agencyRequests` (multipart: zone, phones, photo) |
 | newsletter.subscribe | `POST /api/newsletter/add` |
@@ -113,8 +119,9 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 5. **Lenient parsing.** Schemas only require what the screens use and keep unknown fields; a
    response that does not fit becomes a French «service indisponible», never a crash.
 6. **Errors are French.** Server messages are shown when they are French; English ones are replaced.
-7. **Experience party.** Seats left follow the backend's capacity policy; the slot is chosen for the
-   party size. Participant ages are not asked (age 30 is sent, children flagged), only the lead's name.
+7. **Experience party.** Seats left follow the backend's capacity policy; the slot is the chosen departure
+   (day + time + option) with room for the party. Ages, heights and weights are asked only where the option
+   requires them, and sent then (no invented age); the lead traveller is named (INVENTORY Decisions 76–86).
 8. **Ratings.** The vehicle rating endpoint wants 5 scores and a comment: the stars are sent for each
    score, the comment defaults to «Note globale : N/5».
 
@@ -133,7 +140,9 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 - No agency response time data (the agency card hides «Réactivité»).
 - Guest booking retries cannot resume or abandon (those endpoints need a session).
 - Unpaid experience reservations are not shown as carts (only vehicle reservations are).
-- Currency is always MAD at booking time; display conversion stays client-side.
+- Currency: the chosen currency is posted with vehicle and experience bookings (the server converts); display conversion stays client-side.
+- Activities have no client abandon endpoint (an unpaid one is cancelled to free its seats), and
+  `POST /api/payments/activity-reservations/:id/intent` does not refuse an already authorised reservation.
 
 ## Domain changes (services/domain.ts)
 
@@ -156,10 +165,12 @@ ExperienceCheckoutPage (payment to finalise), AgencyPage (no «Réactivité» wi
 | `npm test` | unit tests, incl. mappers, client, session, pricing and the parity table (skipped without CarRent-back next door) |
 | `LOCAL_API_URL=http://127.0.0.1:5055 npm run test:api` | every Api method against the seeded local backend |
 | `node scripts/local-backend/flows.mjs` | browser flows in http mode (search, vehicle, sign-in, checkout, experiences, trips, rating, favourites, profile, messages, sign-up, agency, password reset, mobile) |
+| `APP_URL=… MOCK_URL=… node e2e/platform-flows.mjs` | live chat, Google (stubbed), newsletter, banner / consent / announcement, head tags (http and mock) |
+| `node e2e/experience-flows.mjs` | experience booking (http on `e2e/experience-fixtures.cjs` data, and mock): departures, free entry, pickup, card step, voucher, favourites, head tags |
 
 ## Next wave
 
-Google sign-in
-(`REACT_APP_GOOGLE_CLIENT_ID`), chat socket (`/socket.io` is proxied; threads poll every 3 s meanwhile),
-the remaining Meta Pixel events and SEO tags / JSON-LD / sitemap, currency at
-booking time, participant details for experiences, booked days in the calendar (needs an endpoint).
+Google sign-in, the chat socket, SEO tags / JSON-LD / sitemap script and the newsletter / banner / consent
+layers are done (INVENTORY Decisions 64–75; browser flows `e2e/platform-flows.mjs`). Remaining: the
+remaining Meta Pixel events, booked days in the calendar (needs an endpoint). Experience booking (P6) is done
+(INVENTORY Decisions 76–86).

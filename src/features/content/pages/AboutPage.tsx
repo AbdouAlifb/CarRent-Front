@@ -6,6 +6,8 @@ import { useOverlays } from '@/app/state/overlays';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { usePlatformConfig } from '@/services/queries';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { Seo } from '@/components/seo/Seo';
+import { breadcrumbJsonLd } from '../seo';
 import styles from './AboutPage.module.css';
 
 const PROMISES: { icon: IconName; title: string; text: string }[] = [
@@ -75,6 +77,15 @@ export default function AboutPage() {
 
   return (
     <div className="l-wrap m-page">
+      <Seo
+        title="À propos de Cardnd"
+        description="Cardnd réunit des agences de location vérifiées au Maroc : voitures, motos et expériences, prix total affiché et paiement sécurisé."
+        path={paths.about}
+        jsonLd={breadcrumbJsonLd([
+          { name: 'Accueil', path: '/' },
+          { name: 'À propos', path: paths.about },
+        ])}
+      />
       <PageHeader
         eyebrow="Qui sommes-nous"
         title={

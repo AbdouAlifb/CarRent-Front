@@ -4,6 +4,8 @@ import { paths } from '@/app/paths';
 import { useShell } from '@/app/shell/ShellContext';
 import { VehicleCard } from '@/components/cards/VehicleCard';
 import { ButtonLink, EmptyState, Icon, Pill, Skeleton } from '@/design-system';
+import { Seo } from '@/components/seo/Seo';
+import { agencyJsonLd } from '@/features/content/seo';
 import { useAgency } from '@/services/queries';
 import styles from './AgencyPage.module.css';
 
@@ -33,6 +35,7 @@ export default function AgencyPage() {
   if (isError) {
     return (
       <div className="l-wrap m-page">
+        <Seo title="Agence introuvable" path={paths.agency(agencyName)} noindex />
         <EmptyState
           icon="alert"
           look="card"
@@ -50,8 +53,15 @@ export default function AgencyPage() {
     .map((w) => w[0])
     .join('');
 
+  const path = paths.agency(agencyName);
   return (
     <div className="l-wrap m-page">
+      <Seo
+        title={`${agency.name} · location à ${agency.city}`}
+        description={`${agency.name}, agence de location vérifiée à ${agency.city} : ses véhicules disponibles sur Cardnd, prix total affiché et paiement sécurisé.`}
+        path={path}
+        jsonLd={agencyJsonLd(agency, path)}
+      />
       <header className={styles.hero}>
         <span className={styles.logo} aria-hidden="true">
           {initials}

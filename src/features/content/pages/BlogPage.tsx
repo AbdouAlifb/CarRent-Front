@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button, EmptyState, Pill, Skeleton } from '@/design-system';
 import { formatDayLong } from '@/lib/format';
 import { useBlogPosts } from '@/services/queries';
+import { Seo } from '@/components/seo/Seo';
 import styles from './BlogPage.module.css';
 
 /** Blog list (`/blog`). Posts come from the CMS (`GET /api/blogs` in phase 4). */
@@ -12,6 +13,11 @@ export default function BlogPage() {
   const { data: posts, isPending, isError, refetch } = useBlogPosts();
   return (
     <div className="l-wrap m-page">
+      <Seo
+        title="Le journal Cardnd"
+        description="Conseils de location, itinéraires et idées de sorties au Maroc : le blog de Cardnd."
+        path={paths.blog}
+      />
       <PageHeader
         eyebrow="Le journal Cardnd"
         title={

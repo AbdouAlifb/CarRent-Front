@@ -3,6 +3,7 @@ import { Button, ButtonLink, EmptyState, Icon } from '@/design-system';
 import { paths } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { Seo } from '@/components/seo/Seo';
 import styles from './NotFoundPage.module.css';
 
 export default function NotFoundPage() {
@@ -10,6 +11,7 @@ export default function NotFoundPage() {
 
   return (
     <div className="l-wrap m-page">
+      <Seo title="Page introuvable" description="Cette page n’existe pas ou plus sur Cardnd." noindex />
       <PageHeader
         centered
         eyebrow="Erreur 404"

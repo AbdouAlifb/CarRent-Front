@@ -14,6 +14,8 @@ async function bookAgafay(page) {
   const terms = page.getByRole('checkbox', { name: /Conditions générales/ });
   await terms.check({ force: true });
   await clickVisible(page, /^Payer/);
+  // P6: the shared card step (demo mode in the mock data source), then the booked page.
+  await clickVisible(page, /^Pré-autoriser/);
   await page.waitForURL(/\/activities\/booking-success\//);
   await page.getByText('Paiement effectué').waitFor();
 }

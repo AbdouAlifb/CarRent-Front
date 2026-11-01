@@ -14,6 +14,8 @@ import { useShellOverrides } from './ShellContext';
 import { useScrollState } from './useScrollState';
 import { useShellHandle } from './useShellHandle';
 import { usePageViews } from './usePageViews';
+import { useLiveChat } from './useLiveChat';
+import { Promos } from './promos/Promos';
 import styles from './AppShell.module.css';
 
 /** Root layout: header, bars, footer and the shell overlays around the current page. */
@@ -21,6 +23,7 @@ export function AppShell() {
   const handle = useShellHandle();
   const scroll = useScrollState();
   usePageViews();
+  useLiveChat();
   const overrides = useShellOverrides();
   const bottomNav = (handle.bottomNav ?? true) && !overrides.hideBottomNav;
   const footer = handle.footer ?? true;
@@ -47,6 +50,7 @@ export function AppShell() {
       <ExperienceSearchSheet />
       <AccountMenu />
       <PreferencesPopover />
+      <Promos banner={bottomNav} />
       <ScrollRestoration />
     </div>
   );

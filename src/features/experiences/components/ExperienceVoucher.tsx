@@ -6,7 +6,10 @@ import { formatDayShort } from '@/lib/format';
 import type { Booking } from '@/services/domain';
 import styles from './ExperienceVoucher.module.css';
 
-/** Experience voucher (`.vou`): ticket with a cut-out, QR of the reference, mono reference and PIN. */
+/**
+ * Experience voucher (`.vou`): ticket with a cut-out, QR, mono reference and PIN. The QR carries the signed
+ * token the provider scans once the voucher is issued (at confirmation), else the reference.
+ */
 export function ExperienceVoucher({ booking: b }: { booking: Booking }) {
   const money = useMoney();
   const confirmed = b.status === 'confirmed';
@@ -35,7 +38,7 @@ export function ExperienceVoucher({ booking: b }: { booking: Booking }) {
           </div>
           <div>
             <span>Code PIN</span>
-            <b className="t-mono">{b.pin}</b>
+            <b className="t-mono">{b.pin || '—'}</b>
           </div>
         </div>
       </div>
@@ -44,12 +47,18 @@ export function ExperienceVoucher({ booking: b }: { booking: Booking }) {
       </div>
       <div className={styles.bottom}>
         <div className={styles.qr}>
-          <QRCodeSVG value={b.ref} size={112} level="M" marginSize={0} title={`QR code de la réservation ${b.ref}`} />
+          <QRCodeSVG
+            value={b.qrToken ?? b.ref}
+            size={112}
+            level="M"
+            marginSize={0}
+            title={`QR code de la réservation ${b.ref}`}
+          />
         </div>
         <div className={styles.refs}>
           <span>N° de réservation</span>
           <b className={clsx('t-mono', styles.ref)}>{b.ref}</b>
-          <span className={styles.paidLabel}>Total payé</span>
+          <span className={styles.paidLabel}>{confirmed ? 'Total payé' : 'Total pré-autorisé'}</span>
           <b className={styles.paid}>{money(b.payOnline)}</b>
         </div>
       </div>

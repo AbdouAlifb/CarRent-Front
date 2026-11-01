@@ -1,9 +1,14 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import clsx from 'clsx';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Controller, useForm, type FieldErrors } from 'react-hook-form';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { paths, withRedirect } from '@/app/paths';
 import { StickyActionBar } from '@/app/shell/StickyActionBar';
 import { useMoney, usePreferences } from '@/app/state/preferences';
+import { PaymentSheet, toPayError, usePaymentFlow } from '@/components/payment';
+import { PriceLines } from '@/components/pricing/PriceLines';
+import { Seo } from '@/components/seo/Seo';
 import {
   Alert,
   Avatar,
@@ -14,80 +19,79 @@ import {
   Icon,
   Pill,
   Skeleton,
+  TextField,
   useToast,
 } from '@/design-system';
 import { formatDayShort } from '@/lib/format';
-import type { Experience, ExperienceSelection, PaymentMode } from '@/services/domain';
+import type { Experience, ExperiencePickupChoice, ExperienceSelection, User } from '@/services/domain';
 import {
   useCreateExperienceBooking,
   useExperience,
-  useExperienceDays,
   useExperienceQuote,
+  useExperienceSlots,
   useSession,
 } from '@/services/queries';
-import { PriceLines } from '@/components/pricing/PriceLines';
-import { childrenAllowed, detailUrl, readSelection, resolveSelection } from '../selection';
+import {
+  BLOCKER_TEXT,
+  checkoutDefaults,
+  checkoutSchema,
+  detailNeeds,
+  driverRange,
+  payBlockers,
+  pickupChosen,
+  toBookingInput,
+  type CheckoutValues,
+} from '../checkout';
+import { FreeEntryBlock } from '../components/FreeEntryBlock';
+import { PickupPicker } from '../components/PickupPicker';
+import { ProviderDetails } from '../components/ProviderDetails';
+import {
+  clampParty,
+  daysFromSlots,
+  defaultPack,
+  detailUrl,
+  partyLabel,
+  readSelection,
+  resolveSelection,
+  resolveTime,
+  type SelectionDraft,
+} from '../selection';
+import { useFreeEntry } from '../useFreeEntry';
 import styles from './ExperienceCheckoutPage.module.css';
 
-const NO_SELECTION: ExperienceSelection = {
-  experienceId: '',
-  date: '',
-  packId: '',
-  adults: 1,
-  children: 0,
-  addonIds: [],
-};
+const FORM_ID = 'experience-checkout';
+const CONTACT_FIELDS = ['firstName', 'lastName', 'email', 'phone'] as const;
 
-const PAYMENT_COPY: Record<PaymentMode, { title: string; text: string }> = {
-  full: {
-    title: 'Vous payez la totalité en ligne',
-    text: 'Le montant est débité à la réservation et votre bon est envoyé aussitôt par e-mail. Rien à régler sur place.',
-  },
-  commission_only: {
-    title: 'Une partie en ligne, le solde le jour J',
-    text: 'Vous réglez en ligne la part de réservation ; le solde est payé au prestataire le jour de l’expérience.',
-  },
-};
-
-function participantsLabel(e: Experience, sel: ExperienceSelection): string {
-  if (e.pricing === 'per_group') return `${sel.adults} ${sel.adults > 1 ? 'passagers' : 'passager'}`;
-  const a = `${sel.adults} ${sel.adults > 1 ? 'adultes' : 'adulte'}`;
-  return childrenAllowed(e) && sel.children > 0
-    ? `${a} · ${sel.children} ${sel.children > 1 ? 'enfants' : 'enfant'}`
-    : a;
-}
-
-/** Experience checkout: recap from the URL selection, contact, payment-mode copy, Stripe placeholder, pay. */
+/**
+ * Experience checkout: recap of the URL selection (date, departure, option, party, add-ons), pickup and
+ * free-entry request when the option has them, contact and the provider's questions, payment copy, terms,
+ * then the shared card step (`components/payment`) on the reservation's intent.
+ */
 export default function ExperienceCheckoutPage() {
   const { id = '' } = useParams();
   const [params] = useSearchParams();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const money = useMoney();
-  const { currency } = usePreferences();
-  const toast = useToast();
-  const { data: user } = useSession();
   const experience = useExperience(id);
+  const session = useSession();
   const draft = useMemo(() => readSelection(params), [params]);
-  const days = useExperienceDays(id, draft.date ?? '');
-  const e = experience.data;
-  const sel = e && draft.date ? resolveSelection(e, draft, draft.date) : null;
-  const quote = useExperienceQuote(sel ?? NO_SELECTION, !!sel);
-  const create = useCreateExperienceBooking();
-  const [terms, setTerms] = useState(false);
-  const [termsError, setTermsError] = useState(false);
-  // A booking whose card payment must still be taken (Stripe Elements mounts in the next step).
-  const [awaitingPayment, setAwaitingPayment] = useState(false);
+  const seo = <Seo title="Réservation de l’expérience" path={paths.experienceCheckout(id)} noindex />;
 
-  if (experience.isPending) return <CheckoutSkeleton />;
-  if (!e || !sel) {
+  if (experience.isPending || session.isPending)
+    return (
+      <>
+        {seo}
+        <CheckoutSkeleton />
+      </>
+    );
+  const e = experience.data;
+  if (!e || !draft.date) {
     return (
       <div className={clsx('l-wrap m-page', styles.state)}>
+        {seo}
         <EmptyState
           icon="alert"
           title={e ? 'Sélection incomplète' : 'Cette expérience n’est plus disponible'}
           actions={
-            <ButtonLink size="sm" to={e ? paths.experience(e.id) : paths.experiences}>
+            <ButtonLink size="sm" to={e ? (e.path ?? paths.experience(e.id)) : paths.experiences}>
               {e ? 'Choisir une date' : 'Voir les expériences'}
             </ButtonLink>
           }
@@ -99,38 +103,117 @@ export default function ExperienceCheckoutPage() {
       </div>
     );
   }
+  return (
+    <>
+      {seo}
+      <CheckoutView key={e.id} experience={e} draft={draft} date={draft.date} user={session.data ?? null} />
+    </>
+  );
+}
 
-  const q = quote.data;
+interface ViewProps {
+  experience: Experience;
+  draft: SelectionDraft;
+  date: string;
+  user: User | null;
+}
+
+function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const money = useMoney();
+  const { currency } = usePreferences();
   const here = location.pathname + location.search;
-  const day = days.data?.find((d) => d.date === sel.date);
-  const dayFull = !!days.data && !day?.available;
-  const payment = PAYMENT_COPY[q?.paymentMode ?? 'full'];
-  const participants = q?.participants ?? sel.adults + sel.children;
-  const pack = e.packs.find((p) => p.id === sel.packId);
-  const addons = e.addons.filter((a) => sel.addonIds.includes(a.id));
-  const canPay = !!q && !dayFull && !create.isPending;
 
-  const pay = () => {
-    if (!user) {
-      navigate(withRedirect(paths.login, here));
-      return;
-    }
-    if (!terms) {
-      setTermsError(true);
-      return;
-    }
-    create.mutate(sel, {
-      onSuccess: (booking) => {
-        if (booking.payment?.clientSecret && !booking.payment.zeroFee) {
-          setAwaitingPayment(true);
-          return;
-        }
-        toast.show('Réservation confirmée');
-        navigate(paths.experienceBooked(booking.id));
-      },
-    });
+  const pack = e.packs.find((p) => p.id === draft.packId) ?? defaultPack(e);
+  const party = clampParty(e, pack, {
+    adults: draft.adults ?? undefined,
+    children: draft.children ?? undefined,
+    infants: draft.infants ?? undefined,
+  });
+  // The day's departures, read again here: seats move while the client fills the form.
+  const slots = useExperienceSlots(e.id, date, date);
+  const day = slots.data ? daysFromSlots(slots.data, date, 1, pack?.id ?? '', party.adults + party.children)[0] : undefined;
+  const time = resolveTime(day, draft.time);
+  const dayOpen = !slots.data || !!day?.available;
+  const base = resolveSelection(e, draft, date, time);
+
+  const [pickup, setPickup] = useState<ExperiencePickupChoice | undefined>();
+  const free = useFreeEntry(base, pack, !!user);
+  const sel: ExperienceSelection = {
+    ...base,
+    pickup: pack?.pickup ? pickup : undefined,
+    grantId: free.grantId ?? undefined,
   };
-  const payLabel = q ? `Payer ${money(q.total)}` : 'Payer';
+  const quote = useExperienceQuote(sel, dayOpen && !!sel.packId);
+  const q = quote.data;
+  const create = useCreateExperienceBooking();
+  const [editing, setEditing] = useState(false);
+  const [tried, setTried] = useState(false);
+
+  const toast = useToast();
+  const flow = usePaymentFlow({
+    onPaid: (b) => {
+      toast.show('Réservation enregistrée');
+      navigate(paths.experienceBooked(b.id), { replace: true });
+    },
+  });
+
+  const needs = detailNeeds(pack, party);
+  const drivers = driverRange(pack, needs.headcount);
+  // RHF reads its options on every render: the schema follows the option and the party.
+  const resolver = zodResolver(checkoutSchema(e, pack, party));
+  const form = useForm<CheckoutValues>({ resolver, defaultValues: checkoutDefaults(user, needs, drivers.min) });
+  const { register, control, handleSubmit, formState, reset } = form;
+
+  // Signed in meanwhile: the account fills what was not typed yet (typed values stay).
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId && user) reset(checkoutDefaults(user, needs, drivers.min), { keepDirtyValues: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per account
+  }, [userId]);
+
+  const blockers = payBlockers({
+    quote: q,
+    quoteLoading: quote.isFetching && quote.isPlaceholderData,
+    dayOpen,
+    pickupNeeded: !!pack?.pickup,
+    pickupChosen: pickupChosen(pack?.pickup, pickup) && (!q?.pickup || q.pickup.covered || q.pickup.needsConfirmation),
+    eligibilityBlocked: free.blocked,
+  });
+  const busy = create.isPending || flow.state.phase === 'creating' || flow.state.phase === 'confirming';
+
+  const submit = handleSubmit(
+    (v) => {
+      setTried(true);
+      if (!user) {
+        navigate(withRedirect(paths.login, here));
+        return;
+      }
+      if (blockers.length) return;
+      const input = toBookingInput(sel, pack, v, currency);
+      const key = JSON.stringify(input);
+      const action = flow.submit(key);
+      if (action !== 'create') return;
+      create.mutate(input, {
+        onSuccess: (b) => flow.created(key, b),
+        onError: (err) => flow.failed(toPayError(err)),
+      });
+    },
+    (errors: FieldErrors<CheckoutValues>) => {
+      setTried(true);
+      // The account summary hides the contact fields: open them so the errors are visible.
+      if (CONTACT_FIELDS.some((f) => errors[f])) setEditing(true);
+    },
+  );
+
+  const pageError = !flow.state.sheetOpen ? flow.state.error : null;
+  const total = q ? money(q.total) : null;
+  const addons = e.addons.filter((a) => sel.addonIds.includes(a.id));
+  const blocking = tried ? blockers.filter((b) => b !== 'quote') : blockers.filter((b) => b === 'eligibility' || b === 'day' || b === 'cutoff');
+  const reservationId = flow.state.booking?.id;
+  const returnUrl = reservationId ? `${window.location.origin}${paths.experienceBooked(reservationId)}` : undefined;
+  const timeLabel = time ? ` · ${time}` : e.startTime ? ` · ${e.startTime}` : '';
 
   return (
     <div className="l-wrap m-page">
@@ -154,11 +237,11 @@ export default function ExperienceCheckoutPage() {
         <h1 className="t-display">
           Plus que quelques <span className="t-serif">détails.</span>
         </h1>
-        <p className="t-lead">Paiement sécurisé en ligne, bon envoyé par e-mail dès la réservation.</p>
+        <p className="t-lead">Paiement sécurisé en ligne, bon envoyé par e-mail dès la confirmation.</p>
       </div>
 
       <div className={styles.co}>
-        <div className={styles.main}>
+        <form id={FORM_ID} className={styles.main} noValidate onSubmit={(ev) => void submit(ev)}>
           <section className={styles.cs} aria-labelledby="co-exp">
             <div className={styles.csH}>
               <span className={styles.n}>1</span>
@@ -171,8 +254,8 @@ export default function ExperienceCheckoutPage() {
                 <div>
                   <dt className="t-mono">DATE</dt>
                   <dd>
-                    {formatDayShort(sel.date)}
-                    {e.startTime ? ` · ${e.startTime}` : ''}
+                    {formatDayShort(date)}
+                    {timeLabel}
                   </dd>
                 </div>
                 <div>
@@ -181,21 +264,39 @@ export default function ExperienceCheckoutPage() {
                 </div>
                 <div>
                   <dt className="t-mono">PARTICIPANTS</dt>
-                  <dd>{participantsLabel(e, sel)}</dd>
+                  <dd>{partyLabel(e, party)}</dd>
                 </div>
                 <div>
                   <dt className="t-mono">OPTIONS</dt>
                   <dd>{addons.length ? addons.map((a) => a.label).join(', ') : 'Aucune'}</dd>
                 </div>
               </dl>
-              <Link className={styles.link} to={detailUrl(sel)}>
+              <Link className={styles.link} to={detailUrl(e, base)}>
                 Modifier
               </Link>
             </div>
-            {dayFull && (
+            {!dayOpen && (
               <Alert tone="error" className={styles.mt}>
-                <b>Ce jour est complet.</b> Choisissez une autre date sur la fiche de l’expérience.
+                <b>Ce départ n’est plus disponible.</b> Choisissez une autre date sur la fiche de l’expérience.
               </Alert>
+            )}
+            {pack?.pickup && (
+              <PickupPicker
+                pickup={pack.pickup}
+                value={pickup}
+                onChange={setPickup}
+                verdict={q?.pickup}
+                missing={tried && blockers.includes('pickup')}
+              />
+            )}
+            {pack?.eligibility && (
+              <FreeEntryBlock
+                pack={pack}
+                party={party}
+                free={free}
+                signedIn={!!user}
+                signInHref={withRedirect(paths.login, here)}
+              />
             )}
           </section>
 
@@ -208,22 +309,44 @@ export default function ExperienceCheckoutPage() {
             </div>
             {user ? (
               <>
-                <div className={styles.drv}>
-                  <Avatar name={user.name} size={46} />
-                  <div className={styles.drvText}>
-                    <b>{user.name}</b>
-                    <span className="t-small t-muted">
-                      {user.email}
-                      {user.phone ? ` · ${user.phone}` : ''}
-                    </span>
+                {!editing ? (
+                  <div className={styles.drv}>
+                    <Avatar name={user.name} size={46} />
+                    <div className={styles.drvText}>
+                      <b>{[form.getValues('firstName'), form.getValues('lastName')].join(' ').trim() || user.name}</b>
+                      <span className="t-small t-muted">
+                        {form.getValues('email') || user.email}
+                        {(form.getValues('phone') || user.phone) ? ` · ${form.getValues('phone') || user.phone}` : ''}
+                      </span>
+                    </div>
+                    <button type="button" className={styles.link} onClick={() => setEditing(true)}>
+                      Modifier
+                    </button>
                   </div>
-                  <Link className={styles.link} to={paths.profile}>
-                    Modifier
-                  </Link>
+                ) : null}
+                <div className={clsx(styles.contact, !editing && styles.hidden)}>
+                  <TextField
+                    label="Prénom *"
+                    autoComplete="given-name"
+                    error={formState.errors.firstName?.message}
+                    {...register('firstName')}
+                  />
+                  <TextField
+                    label="Nom *"
+                    autoComplete="family-name"
+                    error={formState.errors.lastName?.message}
+                    {...register('lastName')}
+                  />
+                  <TextField
+                    label="E-mail *"
+                    type="email"
+                    autoComplete="email"
+                    error={formState.errors.email?.message}
+                    {...register('email')}
+                  />
+                  <TextField label="Téléphone" type="tel" autoComplete="tel" {...register('phone')} />
                 </div>
-                <p className={clsx('t-small t-muted', styles.note)}>
-                  Votre bon de réservation est envoyé à cette adresse.
-                </p>
+                <p className={clsx('t-small t-muted', styles.note)}>Votre bon de réservation est envoyé à cette adresse.</p>
               </>
             ) : (
               <div className={styles.guest}>
@@ -243,27 +366,28 @@ export default function ExperienceCheckoutPage() {
                 </div>
               </div>
             )}
+            <ProviderDetails experience={e} pack={pack} party={party} form={form} />
             <div className={styles.terms}>
-              <Checkbox
-                checked={terms}
-                onChange={(v) => {
-                  setTerms(v);
-                  if (v) setTermsError(false);
-                }}
-              >
-                J’ai lu et j’accepte les{' '}
-                <Link to={paths.terms} className={styles.strong}>
-                  Conditions générales
-                </Link>{' '}
-                et la{' '}
-                <Link to={paths.privacy} className={styles.strong}>
-                  Politique de confidentialité
-                </Link>
-                .
-              </Checkbox>
-              {termsError && (
+              <Controller
+                control={control}
+                name="terms"
+                render={({ field }) => (
+                  <Checkbox checked={field.value} onChange={field.onChange}>
+                    J’ai lu et j’accepte les{' '}
+                    <Link to={paths.terms} className={styles.strong}>
+                      Conditions générales
+                    </Link>{' '}
+                    et la{' '}
+                    <Link to={paths.privacy} className={styles.strong}>
+                      Politique de confidentialité
+                    </Link>
+                    .
+                  </Checkbox>
+                )}
+              />
+              {formState.errors.terms && (
                 <p className={styles.error} role="alert">
-                  Acceptez les conditions générales pour continuer.
+                  {formState.errors.terms.message}
                 </p>
               )}
             </div>
@@ -279,17 +403,18 @@ export default function ExperienceCheckoutPage() {
             <div className={styles.paymode}>
               <div className={styles.paymodeHead}>
                 <div>
-                  <b>{payment.title}</b>
-                  <span className="t-small t-muted">{payment.text}</span>
+                  <b>Vous payez la totalité en ligne</b>
+                  <span className="t-small t-muted">
+                    Le total est pré-autorisé sur votre carte à la réservation, puis débité quand le prestataire
+                    confirme ; votre bon est alors envoyé par e-mail. Rien à régler sur place.
+                  </span>
                 </div>
                 <Pill tone="sand">Défini par Cardnd</Pill>
               </div>
-              {q?.paymentMode !== 'commission_only' && (
-                <div className={styles.today}>
-                  <span>Aujourd’hui, en ligne</span>
-                  {q ? <b className="t-display">{money(q.total)}</b> : <Skeleton width={110} height={22} radius={6} />}
-                </div>
-              )}
+              <div className={styles.today}>
+                <span>Aujourd’hui, pré-autorisé</span>
+                {total ? <b className="t-display">{total}</b> : <Skeleton width={110} height={22} radius={6} />}
+              </div>
             </div>
 
             <div className={styles.card}>
@@ -300,11 +425,12 @@ export default function ExperienceCheckoutPage() {
                   <Pill tone="ink">Mastercard</Pill>
                 </span>
               </div>
+              {/* The card form is Stripe's PaymentElement, in the shared card step sheet: never an app field. */}
               <div className={styles.stripe} role="note">
                 <Icon name="creditCard" size={22} strokeWidth={1.9} />
                 <span>
-                  <b>Formulaire Stripe sécurisé</b>
-                  Emplacement réservé : le formulaire de carte Stripe Elements s’affiche ici (phase 4).
+                  <b>Formulaire de carte sécurisé Stripe</b>
+                  Il s’ouvre après « Payer », avec le montant exact pré-autorisé sur votre carte.
                 </span>
               </div>
               <p className={clsx('t-small t-muted', styles.note)}>
@@ -314,32 +440,41 @@ export default function ExperienceCheckoutPage() {
 
             {currency !== 'MAD' && (
               <Alert tone="warn" icon="globe" className={styles.mt}>
-                Montants en {currency} indicatifs : le débit est effectué en MAD, au taux fixé au moment du paiement.
+                Votre carte est débitée en {currency}, au taux de Cardnd au moment du paiement : le montant exact
+                s’affiche avant la validation de la carte. Les montants en {currency} de cette page sont indicatifs.
               </Alert>
             )}
-            {awaitingPayment && (
-              <Alert tone="warn" className={styles.mt}>
-                Réservation enregistrée, en attente de paiement : retrouvez-la dans Mes voyages.
+            {blocking.map((b) => (
+              <Alert key={b} tone={b === 'eligibility' ? 'warn' : 'error'} className={styles.mt}>
+                {BLOCKER_TEXT[b]}
               </Alert>
-            )}
-            {create.error && (
+            ))}
+            {quote.isError && !quote.isFetching && (
               <Alert tone="error" className={styles.mt}>
-                {create.error.message}
+                {quote.error.message}{' '}
+                <button type="button" className={styles.link} onClick={() => void quote.refetch()}>
+                  Réessayer
+                </button>
+              </Alert>
+            )}
+            {pageError && (
+              <Alert tone="error" className={styles.mt}>
+                {pageError.message}
               </Alert>
             )}
             <Button
+              type="submit"
               variant="saffron"
               block
               className={styles.payGo}
-              loading={create.isPending}
-              disabled={!canPay}
-              onClick={pay}
+              loading={busy}
+              disabled={blockers.some((b) => b === 'day' || b === 'eligibility' || b === 'cutoff') || !q}
             >
-              <Icon name="lock" size={18} strokeWidth={2} />
-              {payLabel}
+              {!busy && <Icon name="lock" size={18} strokeWidth={2} />}
+              {total ? `Payer ${total}` : 'Payer'}
             </Button>
           </section>
-        </div>
+        </form>
 
         <aside className={styles.sum} aria-label="Récapitulatif">
           <div className={styles.cs}>
@@ -366,12 +501,37 @@ export default function ExperienceCheckoutPage() {
       </div>
 
       <StickyActionBar
-        amount={q ? money(q.total) : <Skeleton width={110} height={22} radius={6} />}
-        caption={`${participants} pers. · ${formatDayShort(sel.date)}`}
+        amount={total ?? <Skeleton width={110} height={22} radius={6} />}
+        caption={`${party.adults + party.children + party.infants} pers. · ${formatDayShort(date)}${time ? ` · ${time}` : ''}`}
         action={
-          <Button variant="saffron" loading={create.isPending} disabled={!canPay} onClick={pay}>
+          <Button
+            type="submit"
+            form={FORM_ID}
+            variant="saffron"
+            loading={busy}
+            disabled={blockers.some((b) => b === 'day' || b === 'eligibility' || b === 'cutoff') || !q}
+          >
             Payer
           </Button>
+        }
+      />
+
+      <PaymentSheet
+        flow={flow}
+        returnUrl={returnUrl}
+        summary={
+          <div className={styles.paySum}>
+            <span className={styles.thumb}>
+              <img src={e.image} alt="" />
+            </span>
+            <div className={styles.sumText}>
+              <b className="t-display">{e.title}</b>
+              <span className="t-small t-muted">
+                {formatDayShort(date)}
+                {timeLabel} · {partyLabel(e, party)}
+              </span>
+            </div>
+          </div>
         }
       />
     </div>

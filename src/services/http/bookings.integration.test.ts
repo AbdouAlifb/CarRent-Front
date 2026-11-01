@@ -235,17 +235,24 @@ describe.skipIf(!LOCAL_API_URL)('bookings (local backend)', () => {
     const q = await api.experiences.quote(sel);
     expect(q.total).toBe(1400);
 
-    const err = await failedPayment(api.bookings.createExperience(sel));
+    const input = {
+      selection: sel,
+      contact: { firstName: 'Client', lastName: 'Démo', email: CLIENT.email, phone: '+212612345678' },
+      answers: {},
+      waiverAccepted: true,
+      currency: 'MAD' as const,
+    };
+    const err = await failedPayment(api.bookings.createExperience(input));
     expect(err.message).toMatch(/paiement/i);
     expect(err.code).toBe('unavailable');
     const id = must(err.details.reservationId);
     expect(id).toBeTruthy();
     const b = await api.bookings.get(id);
     expect(b).toMatchObject({ kind: 'experience', status: 'pending', start: date, total: 1400, pickupTime: '14:00' });
-    expect(b.participants).toEqual({ adults: 2, children: 0 });
+    expect(b.participants).toEqual({ adults: 2, children: 0, infants: 0 });
     expect(b.packLabel).toBe(must(agafay.packs[1]).label);
     await api.bookings.cancel(id);
 
-    await asGuest(() => expect(api.bookings.createExperience(sel)).rejects.toMatchObject({ code: 'unauthorized' }));
+    await asGuest(() => expect(api.bookings.createExperience(input)).rejects.toMatchObject({ code: 'unauthorized' }));
   });
 });

@@ -148,7 +148,8 @@ await flow('experiences → detail → checkout (payment stub)', async (page) =>
   await page.goto(`${APP}/activities`);
   await expectText(page, 'Agafay');
   await page.getByText(/Agafay/).first().click();
-  await page.waitForURL(/activities\/details/);
+  // P6: the detail moves to its canonical public URL (/activities/:city/:slug/:publicId).
+  await page.waitForURL(/activities\/(details|marrakech)\//);
   await expectText(page, 'Choisissez votre formule');
   await expectText(page, 'Réserver ·');
   await page.getByRole('button', { name: /Réserver ·/ }).first().click();
@@ -223,14 +224,14 @@ await flow('sign-up of a new client, then sign-out state', async (page) => {
   if (!stored) throw new Error('no session after sign-up');
   await page.goto(`${APP}/user/user-profile/profile`);
   await expectText(page, 'Nouveau Testeur');
-  // A new client's support thread starts with the bot: its choices are the quick replies.
+  // A new client has no support conversation yet: the first message creates it (INVENTORY Decision 65),
+  // the bot greets and hands over to an agent.
   await page.goto(`${APP}/user/user-messages`);
-  await page.getByText('Support Cardnd').first().click();
-  await page.getByRole('button', { name: 'Parler à un agent' }).click();
-  await expectText(page, 'agent');
+  await page.getByText('Démarrer une conversation').first().click();
   await page.getByLabel('Votre message').fill('Bonjour, une question sur ma réservation.');
   await page.getByRole('button', { name: 'Envoyer' }).click();
   await expectText(page, 'Bonjour, une question sur ma réservation.');
+  await expectText(page, 'Un agent va prendre en charge');
 });
 
 await flow('agency page by name', async (page) => {

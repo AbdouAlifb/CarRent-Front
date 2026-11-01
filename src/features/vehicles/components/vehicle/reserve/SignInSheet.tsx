@@ -4,7 +4,8 @@ import { Link } from 'react-router';
 import { z } from 'zod';
 import { paths, withRedirect } from '@/app/paths';
 import { Button, Sheet, TextField } from '@/design-system';
-import { AuthError, GoogleButton, OrDivider, PasswordField } from '@/features/auth/components/AuthParts';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { AuthError, OrDivider, PasswordField } from '@/features/auth/components/AuthParts';
 import type { User } from '@/services/domain';
 import { useGoogleSignIn, useLogin } from '@/services/queries';
 import styles from './ReserveSheets.module.css';
@@ -53,7 +54,10 @@ export function SignInSheet({ onClose, onSignedIn, redirectTo }: Props) {
           conservés.
         </p>
         {error && <AuthError message={error.message} />}
-        <GoogleButton loading={google.isPending} onClick={() => google.mutate(undefined, { onSuccess: onSignedIn })} />
+        <GoogleSignInButton
+          loading={google.isPending}
+          onCredential={(credential) => google.mutate(credential, { onSuccess: onSignedIn })}
+        />
         <OrDivider />
         <TextField
           label="E-mail"

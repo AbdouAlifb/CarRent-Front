@@ -3,8 +3,8 @@
 .brand { display: flex; flex-direction: column; gap: 12px; }
 .brand p { max-width: 320px; }
 .foot h4 { font-size: 13px; font-weight: 800; margin-bottom: 12px; }
-.foot button { display: block; border: 0; background: none; padding: 5px 0; font-size: 14px; color: var(--c-body); text-align: left; }
-.foot button:hover { color: var(--c-ink); }
+.grid > div:not(.brand) > button { display: block; border: 0; background: none; padding: 5px 0; font-size: 14px; color: var(--c-body); text-align: left; }
+.grid > div:not(.brand) > button:hover { color: var(--c-ink); }
 .bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--c-line); font-size: 13px; color: var(--c-muted); }
 @media (--xl-nav) {
   .grid { grid-template-columns: 1fr 1fr; }
@@ -18,3 +18,17 @@
   .grid { grid-template-columns: 1fr 1fr; }
   .grid > div:first-child { grid-column: 1 / -1; }
 }
+
+/* Newsletter (P11) in the brand column. */
+.news { display: flex; flex-direction: column; gap: 10px; max-width: 360px; margin-top: 6px; }
+.newsTitle { font-size: 13px; font-weight: 800; }
+.newsRow { display: flex; align-items: flex-start; gap: 8px; }
+.newsField { flex: 1; min-width: 0; }
+.newsBtn { flex: 0 0 auto; margin-top: 10px; }
+.newsNote { min-height: 1.4em; font-size: 12.5px; line-height: 1.4; color: var(--c-muted); }
+.newsNote:empty { min-height: 0; }
+
+/* Legal links beside the copyright. */
+.legal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.legal button { border: 0; background: none; padding: 0; font-size: 13px; color: var(--c-muted); text-decoration: underline; text-underline-offset: 2px; }
+.legal button:hover { color: var(--c-ink); }

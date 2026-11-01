@@ -5,6 +5,7 @@ import { paths } from '@/app/paths';
 import { Button, TextField, useToast } from '@/design-system';
 import { useResetPassword } from '@/services/queries';
 import { AuthLayout } from '../components/AuthLayout';
+import { Seo } from '@/components/seo/Seo';
 import { AuthError, AuthHeading, BackLink, PasswordField, PasswordRules } from '../components/AuthParts';
 import { resetSchema, type ResetValues } from '../schemas';
 import { useAuthNavigation } from '../useAuthNavigation';
@@ -43,6 +44,7 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthLayout>
+      <Seo title="Nouveau mot de passe" description="Choisissez un nouveau mot de passe pour votre compte Cardnd." path={paths.resetPassword} noindex />
       <form className={styles.form} onSubmit={onSubmit} noValidate>
         <AuthHeading lead="Nouveau" accent="mot de passe.">
           Il doit être différent de vos mots de passe précédents.

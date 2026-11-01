@@ -16,6 +16,7 @@ import type {
   TripExtension,
   ExperienceQuote,
   ExperienceSelection,
+  ExperienceSlot,
   Message,
   PriceLine,
   Quote,
@@ -36,6 +37,7 @@ import {
   DESTINATIONS,
   EXPERIENCE_CATEGORIES,
   EXPERIENCE_CITIES,
+  EXPERIENCE_TIMES,
   EXPERIENCES,
   OFF_DAYS,
   SUPPORT_THREAD,
@@ -86,6 +88,10 @@ let cartRemoved = false;
 /** The unpaid demo booking of the last «Pré-autoriser» (same inputs → the same reservation, F7/F8). */
 let unpaid: { key: string; booking: Booking } | null = null;
 const paidIntents = new Set<string>();
+/** P6 demo free-entry requests (approved by «the provider» after ELIGIBILITY_ANSWER_MS). */
+const eligibility = new Map<string, { status: 'pending' | 'approved' | 'rejected'; at: number }>();
+const ELIGIBILITY_ANSWER_MS = 3000;
+const EXP_CONFIRM_MS = 1500;
 const cancelled = new Set<string>();
 const ratings: Record<string, number> = {};
 /* P5 / P13 demo state: extension requests, the client's reviews, partner status (`?partner=approved`). */
@@ -160,6 +166,9 @@ function experienceQuote(sel: ExperienceSelection): ExperienceQuote {
   if (!e) throw new ApiError('Expérience introuvable.', 'not_found');
   const pack = e.packs.find((p) => p.id === sel.packId) ?? e.packs[0];
   const people = sel.adults + sel.children;
+  const bounds = pack?.bounds;
+  if (bounds && (people < bounds.min || people > bounds.max))
+    throw new ApiError(`Cette formule accepte de ${bounds.min} à ${bounds.max} participants.`, 'invalid');
   const unit =
     e.pricing === 'tiered' && e.tiers
       ? (e.tiers[Math.min(sel.adults, 4) - 1] ?? 0)
@@ -168,9 +177,12 @@ function experienceQuote(sel: ExperienceSelection): ExperienceQuote {
         : (pack?.price ?? 0);
   const kidsOn = e.childPrice !== null && e.pricing !== 'per_group';
   const childUnit = kidsOn ? (e.pricing === 'per_person' ? Math.min(e.childPrice ?? 0, unit) : (e.childPrice ?? 0)) : 0;
+  // P6 demo free entry: an approved request makes its children free.
+  const freeKids = sel.grantId && eligibility.get(sel.grantId)?.status === 'approved' ? sel.children : 0;
   const base = e.pricing === 'per_group' ? unit : sel.adults * unit;
-  const kids = kidsOn ? sel.children * childUnit : 0;
+  const kids = kidsOn ? (sel.children - freeKids) * childUnit : 0;
   const addons = sel.addonIds.reduce((sum, id) => sum + (e.addons.find((a) => a.id === id)?.price ?? 0), 0);
+  const place = pack?.pickup?.places.find((p) => p.id === sel.pickup?.placeId);
   const lines: PriceLine[] = [
     e.pricing === 'per_group'
       ? { kind: 'base', label: `Transfert · ${people} ${people > 1 ? 'passagers' : 'passager'}`, amount: base }
@@ -179,13 +191,53 @@ function experienceQuote(sel: ExperienceSelection): ExperienceQuote {
   if (kidsOn && sel.children > 0)
     lines.push({
       kind: 'base',
-      label: `${sel.children} ${sel.children > 1 ? 'enfants' : 'enfant'}`,
+      label: freeKids ? `Enfants · ${freeKids} gratuit${freeKids > 1 ? 's' : ''}` : `${sel.children} ${sel.children > 1 ? 'enfants' : 'enfant'}`,
       amount: kids,
       unitPrice: childUnit,
       quantityLabel: `${sel.children} ${sel.children > 1 ? 'enfants' : 'enfant'}`,
     });
   if (addons > 0) lines.push({ kind: 'fee', label: 'Options', amount: addons });
-  return { lines, total: base + kids + addons, participants: people, paymentMode: PAYMENT_MODE };
+  if (place?.surcharge) lines.push({ kind: 'fee', label: 'Prise en charge', amount: place.surcharge });
+  const pickupRequired = !!pack?.pickup;
+  const covered = !!place || (pack?.pickup?.coverage === 'on_confirmation' && !!sel.pickup?.address.trim());
+  return {
+    lines,
+    total: base + kids + addons + (place?.surcharge ?? 0),
+    participants: people,
+    // Experiences are paid in full online, whatever the platform mode.
+    paymentMode: 'full',
+    bookable: !pickupRequired || covered,
+    blockedBy: pickupRequired && !covered ? 'pickup_required' : null,
+    pickupRequired,
+    pickup: sel.pickup
+      ? { covered: !!place, needsConfirmation: !place && covered, placeName: place?.name, surcharge: place?.surcharge ?? 0 }
+      : undefined,
+    time: sel.time || experienceTimes(e.id, e.startTime)[0],
+  };
+}
+
+/** Departure times of a demo experience. */
+const experienceTimes = (id: string, start?: string) => EXPERIENCE_TIMES[id] ?? [start ?? '09:00'];
+
+/** Demo departures: shared tours are closed on Sundays and nearly full on Saturdays. */
+function experienceSlots(id: string, from: string, to: string): ExperienceSlot[] {
+  const e = EXPERIENCES.find((x) => x.id === id);
+  if (!e) return [];
+  const shared = e.pricing === 'per_person';
+  const out: ExperienceSlot[] = [];
+  for (let d = parseISO(from); toISODate(d) <= to; d = addDays(d, 1)) {
+    const dow = d.getDay();
+    if (shared && dow === 0) continue;
+    for (const time of experienceTimes(e.id, e.startTime))
+      out.push({
+        id: `${id}-${toISODate(d)}-${time}`,
+        date: toISODate(d),
+        time,
+        packId: null,
+        seatsLeft: shared && dow === 6 ? 3 : e.maxGroup,
+      });
+  }
+  return out;
 }
 
 function refundTiers(start: string, pickupTime: string): RefundTier[] {
@@ -431,6 +483,7 @@ export function createMockApi(): Api {
           return fail(e as ApiError);
         }
       },
+      slots: (id, from, to) => wait(experienceSlots(id, from, to)),
     },
     bookings: {
       createVehicle: (input) => {
@@ -483,31 +536,62 @@ export function createMockApi(): Api {
         unpaid = { key, booking };
         return wait(booking);
       },
-      createExperience: (sel) => {
+      createExperience: (input) => {
         requireUser();
+        const sel = input.selection;
         const e = EXPERIENCES.find((x) => x.id === sel.experienceId);
         if (!e) return fail(new ApiError('Cette expérience n’est plus disponible.', 'not_found'));
-        const q = experienceQuote(sel);
+        // F8: the same checkout again → the same unpaid demo reservation.
+        const key = JSON.stringify(['exp', input]);
+        if (unpaid?.key === key) return wait(unpaid.booking);
+        let q: ExperienceQuote;
+        try {
+          q = experienceQuote(sel);
+        } catch (err) {
+          return fail(err as ApiError);
+        }
+        if (q.bookable === false)
+          return fail(new ApiError('Cette expérience inclut la prise en charge : choisissez un point de ramassage.', 'invalid'));
+        const pack = e.packs.find((p) => p.id === sel.packId);
+        const time = q.time ?? e.startTime ?? '09:00';
+        const n = bookings.length + 1;
         const booking: Booking = {
           id: `e-${Date.now()}`,
-          ref: `CDX-${30410 + bookings.length * 41}`,
+          ref: `CDX-${30410 + n * 41}`,
           kind: 'experience',
-          status: 'confirmed',
+          status: 'pending',
           title: e.title,
           image: e.image,
           city: e.city,
           start: sel.date,
           end: sel.date,
-          pickupTime: e.startTime ?? '09:00',
-          returnTime: e.startTime ?? '09:00',
+          pickupTime: time,
+          returnTime: time,
           place: e.place,
           days: 1,
           total: q.total,
           payOnline: q.total,
           deposit: 0,
-          pin: String(2000 + ((bookings.length * 263) % 7999)),
+          pin: String(200000 + ((n * 26387) % 799999)),
           agency: 'Prestataire vérifié',
+          driverName: `${input.contact.firstName} ${input.contact.lastName}`.trim(),
+          packLabel: pack?.label,
+          participants: { adults: sel.adults, children: sel.children, infants: sel.infants ?? 0 },
+          experienceId: e.id,
+          metaEventId: `ev_demo_${n}`,
         };
+        if (q.total > 0) {
+          booking.payment = {
+            clientSecret: `demo_secret_${booking.id}`,
+            paymentIntentId: `pi_demo_${booking.id}`,
+            zeroFee: false,
+            amount: q.total,
+            currency: 'MAD',
+          };
+          unpaid = { key, booking };
+        } else {
+          booking.payment = { zeroFee: true };
+        }
         bookings.unshift(booking);
         return wait(booking);
       },
@@ -585,7 +669,8 @@ export function createMockApi(): Api {
         user = { ...DEMO_USER, name: input.name, email: input.email, memberSince: toISODate(today()) };
         return wait(user);
       },
-      google: () => {
+      // No Google in the demo: any credential (or none, without a client id) signs in the demo user.
+      google: (_credential) => {
         user = DEMO_USER;
         return wait(user);
       },
@@ -668,6 +753,40 @@ export function createMockApi(): Api {
       subscribe: () => wait(undefined),
     },
 
+    /* ── Chat (P8): the demo threads are short, nothing older; no live connection in the demo ── */
+    chat: {
+      older: () => wait({ messages: [], hasMore: false }),
+      rate: () => wait(undefined),
+    },
+
+    /* ── Marketing consent (P11) ── */
+    marketing: {
+      accept: () => {
+        const u = requireUser();
+        user = { ...u, marketingConsent: true };
+        return wait(undefined);
+      },
+    },
+
+    /* ── Experience booking (P6): the demo provider answers a free-entry request after a few seconds ── */
+    experienceBooking: {
+      requestEligibility: (input) => {
+        requireUser();
+        if (!input.proof.trim())
+          return fail(new ApiError('Indiquez la référence du justificatif transmis au prestataire.', 'invalid'));
+        const id = `elig-${Date.now()}`;
+        eligibility.set(id, { status: 'pending', at: Date.now() });
+        return wait({ id, status: 'pending' as const, used: false });
+      },
+      eligibility: (id) => {
+        const r = eligibility.get(id);
+        if (!r) return fail(new ApiError('Demande de gratuité introuvable.', 'not_found'));
+        if (r.status === 'pending' && Date.now() - r.at > ELIGIBILITY_ANSWER_MS) r.status = 'approved';
+        return wait({ id, status: r.status, used: false });
+      },
+      resendTickets: () => fail(new ApiError('Les billets du prestataire ne sont pas encore émis.', 'invalid')),
+    },
+
     /* ── Payments (P4): a demo card step, nothing is charged ── */
     payments: {
       config: () => wait({ provider: 'demo' as const, publishableKey: null, configured: true }),
@@ -676,10 +795,14 @@ export function createMockApi(): Api {
         if (b && !paidIntents.has(paymentIntentId)) {
           paidIntents.add(paymentIntentId);
           if (unpaid?.booking.id === b.id) unpaid = null;
-          // An agency confirms a few seconds after the card is authorised.
-          setTimeout(() => {
-            b.status = 'confirmed';
-          }, AUTO_CONFIRM_MS);
+          // An agency (or the experience's provider, sooner) confirms a few seconds after the card is authorised.
+          setTimeout(
+            () => {
+              b.status = 'confirmed';
+              if (b.kind === 'experience') b.voucherPdf = true;
+            },
+            b.kind === 'experience' ? EXP_CONFIRM_MS : AUTO_CONFIRM_MS,
+          );
         }
         if (paymentIntentId === `pi_demo_${DEMO_CART_ID}` && !cartRemoved) {
           // The resumed demo cart becomes a request, then «an agency» confirms it.

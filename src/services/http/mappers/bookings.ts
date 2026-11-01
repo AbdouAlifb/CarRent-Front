@@ -21,7 +21,7 @@ import type {
   TripStatus,
 } from '../../domain';
 import { firstImage, VEHICLE_PLACEHOLDER } from './media';
-import { moroccoDay } from './experiences';
+import { slotDay } from './experiences';
 
 /* ── Schemas ────────────────────────────────────────────────────────────── */
 
@@ -73,7 +73,7 @@ export const ReservationRowSchema = z
         slotStartTime: s,
         slotEndTime: s,
         selectedOptionName: s,
-        participantCount: z.object({ adults: n, children: n }).passthrough().nullish(),
+        participantCount: z.object({ adults: n, children: n, infants: n }).passthrough().nullish(),
         cancellationTerms: z.object({ policy: s, fullRefundHoursBefore: n }).passthrough().nullish(),
       })
       .passthrough()
@@ -194,7 +194,7 @@ export function tripStatus(r: ReservationRow): TripStatus {
 function activityDay(r: ReservationRow): string {
   const slot = r.activitySlot && typeof r.activitySlot === 'object' ? r.activitySlot.date : null;
   const d = r.activityDetails?.slotDate ?? slot;
-  return d ? moroccoDay(d) : utcDay(r.startDate);
+  return d ? slotDay(d) : utcDay(r.startDate);
 }
 
 const paidOnline = (r: ReservationRow): number => {
@@ -405,6 +405,7 @@ export function toBooking(r: ReservationRow, ctx: BookingContext): Booking {
       ? {
           adults: Number(r.activityDetails?.participantCount?.adults) || 0,
           children: Number(r.activityDetails?.participantCount?.children) || 0,
+          infants: Number(r.activityDetails?.participantCount?.infants) || 0,
         }
       : undefined,
     endTime: activity ? trip.returnTime || undefined : undefined,

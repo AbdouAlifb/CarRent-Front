@@ -3,7 +3,7 @@ import { ApiError } from '../../api';
 import { createHttpClient, isFrench } from '../client';
 import { isExpired } from '../session';
 import { toQuote, toTrip, tripStatus, type ReservationRow } from './bookings';
-import { durationLabel, expandTiers, moroccoDay, pickSlot, seatsRemaining } from './experiences';
+import { durationLabel, expandTiers, pickSlot, seatsRemaining, slotDay } from './experiences';
 import { assetUrl, VEHICLE_PLACEHOLDER } from './media';
 import { refundTiers } from './refund';
 import { ruleStatements, toVehicleSummary, vehicleKindOf, type VehicleRecord } from './vehicles';
@@ -171,14 +171,17 @@ describe('experiences', () => {
       ]),
     ).toEqual([2040, 1070, 1070, 590]);
   });
-  it('reads slot days in Morocco and their seats (capacityPolicy)', () => {
-    expect(moroccoDay('2026-11-20T23:00:00.000Z')).toBe('2026-11-21');
-    expect(moroccoDay('2026-11-21T00:00:00.000Z')).toBe('2026-11-21');
+  it('reads slot days as the backend does (UTC date part) and their seats (capacityPolicy)', () => {
+    // P6: `toDateKey` reads the stored date in UTC; a 23:00Z date is still that day for the server.
+    expect(slotDay('2026-11-20T23:00:00.000Z')).toBe('2026-11-20');
+    expect(slotDay('2026-11-21T00:00:00.000Z')).toBe('2026-11-21');
     const legacy = { _id: 's', date: '2026-11-20T23:00:00.000Z', startTime: '06:00', capacity: 1, participantsBooked: 0 };
     expect(seatsRemaining(legacy)).toBe(1);
     expect(seatsRemaining({ ...legacy, scheduleId: 'x' })).toBeNull();
-    expect(pickSlot([legacy], '2026-11-21', undefined, 2)).toBeUndefined();
-    expect(pickSlot([legacy], '2026-11-21', undefined, 1)?._id).toBe('s');
+    expect(pickSlot([legacy], '2026-11-20', undefined, 2)).toBeUndefined();
+    expect(pickSlot([legacy], '2026-11-20', undefined, 1)?._id).toBe('s');
+    expect(pickSlot([legacy], '2026-11-20', undefined, 1, '06:00')?._id).toBe('s');
+    expect(pickSlot([legacy], '2026-11-20', undefined, 1, '10:00')).toBeUndefined();
   });
 });
 

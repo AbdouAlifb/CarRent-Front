@@ -54,5 +54,10 @@ export function Badge({
   tone?: 'danger' | 'primary';
   className?: string;
 }) {
-  return <span className={clsx(styles.badge, tone === 'primary' && styles.badgePrimary, className)}>{count}</span>;
+  // Capped like the current site's unread badge (CH-01): «99+».
+  return (
+    <span className={clsx(styles.badge, tone === 'primary' && styles.badgePrimary, className)}>
+      {count > 99 ? '99+' : count}
+    </span>
+  );
 }

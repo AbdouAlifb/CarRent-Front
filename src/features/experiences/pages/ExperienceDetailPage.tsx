@@ -1,32 +1,39 @@
 import clsx from 'clsx';
-import { useMemo } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { paths, withRedirect } from '@/app/paths';
 import { useShell } from '@/app/shell/ShellContext';
 import { StickyActionBar } from '@/app/shell/StickyActionBar';
 import { useExperienceSearch } from '@/app/state/experienceSearch';
 import { useMoney } from '@/app/state/preferences';
+import { FavouriteButton } from '@/components/favourites/FavouriteButton';
+import { PriceLines } from '@/components/pricing/PriceLines';
+import { Seo } from '@/components/seo/Seo';
 import { Button, EmptyState, Icon, NumberStepper, OptionCard, Pill, Skeleton, useToast } from '@/design-system';
 import { formatDayShort } from '@/lib/format';
 import type { Experience, ExperiencePack, ExperienceSelection } from '@/services/domain';
-import {
-  useExperience,
-  useExperienceDays,
-  useExperienceQuote,
-  usePlatformConfig,
-  useSession,
-} from '@/services/queries';
+import { useExperience, useExperienceQuote, useExperienceSlots, useSession } from '@/services/queries';
 import { DayStrip } from '../components/DayStrip';
-import { PriceLines } from '@/components/pricing/PriceLines';
+import { TimeChips } from '../components/TimeChips';
 import {
+  boundsLabel,
   checkoutUrl,
   childrenAllowed,
+  clampParty,
+  daysFromSlots,
+  defaultPack,
   readSelection,
   resolveDate,
   resolveSelection,
+  resolveTime,
   selectionParams,
+  stepperLimits,
+  STRIP_DAYS,
+  stripEnd,
   stripStart,
+  switchPack,
 } from '../selection';
+import { detailSeo } from '../seo';
 import styles from './ExperienceDetailPage.module.css';
 
 const NO_SELECTION: ExperienceSelection = {
@@ -52,30 +59,53 @@ function packUnit(
   return `${money(p.groupPrice && participants >= 3 ? p.groupPrice : p.price)} / pers.`;
 }
 
-/** Experience detail (screen 16): gallery, facts, packs, options, programme; booking card with the server quote. */
+/**
+ * Experience detail (screen 16): gallery, facts, options with their bounds, programme; booking card with the
+ * server's departures (date strip, start time), participants within the option's bounds, add-ons and the
+ * server quote. `/activities/details/:id` moves to the canonical public URL (one GET, P6/P10).
+ */
 export default function ExperienceDetailPage() {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const money = useMoney();
   const toast = useToast();
   const { filters } = useExperienceSearch();
   const { data: user } = useSession();
-  const { data: config } = usePlatformConfig();
-  useShell({ title: 'Expérience' });
 
   const experience = useExperience(id);
-  const draft = useMemo(() => readSelection(params), [params]);
-  const days = useExperienceDays(id, stripStart(filters.date, draft.date));
   const e = experience.data;
-  const date = days.data ? resolveDate(days.data, draft.date) : null;
-  const sel = e && date ? resolveSelection(e, draft, date) : null;
+  const draft = useMemo(() => readSelection(params), [params]);
+  const pack = e ? (e.packs.find((p) => p.id === draft.packId) ?? defaultPack(e)) : undefined;
+  const party = e ? clampParty(e, pack, { adults: draft.adults ?? undefined, children: draft.children ?? undefined, infants: draft.infants ?? undefined }) : null;
+  const from = stripStart(filters.date, draft.date);
+  const slots = useExperienceSlots(e?.id ?? '', from, stripEnd(from), !!e);
+  const days =
+    slots.data && pack && party
+      ? daysFromSlots(slots.data, from, STRIP_DAYS, pack.id, party.adults + party.children)
+      : undefined;
+  const date = days ? resolveDate(days, draft.date) : null;
+  const day = days?.find((d) => d.date === date);
+  const time = resolveTime(day, draft.time);
+  const sel = e && date ? resolveSelection(e, draft, date, time) : null;
   const quote = useExperienceQuote(sel ?? NO_SELECTION, !!sel);
+
+  const actions = useMemo(() => (e ? <FavouriteButton id={e.id} name={e.title} look="icon" /> : undefined), [e]);
+  useShell({ title: 'Expérience', actions });
+
+  // Canonical public URL (old `/activities/details/:id` links): replace, keep the selection.
+  const canonical = e?.path;
+  useEffect(() => {
+    if (canonical && location.pathname !== canonical)
+      navigate(`${canonical}${location.search}`, { replace: true, preventScrollReset: true });
+  }, [canonical, location.pathname, location.search, navigate]);
 
   if (experience.isPending) return <DetailSkeleton />;
   if (!e) {
     return (
       <div className={clsx('l-wrap m-page', styles.state)}>
+        <Seo title="Expérience introuvable" noindex />
         <EmptyState
           icon="alert"
           title="Cette expérience n’est plus disponible"
@@ -100,8 +130,19 @@ export default function ExperienceDetailPage() {
     if (!sel) return;
     setParams(selectionParams({ ...sel, ...patch }), { replace: true, preventScrollReset: true });
   };
+  const choosePack = (packId: string) => {
+    if (!sel || packId === sel.packId) return;
+    const next = e.packs.find((p) => p.id === packId);
+    // Switching option resets its add-ons and re-fits the party to the new bounds (AC-05).
+    const fitted = clampParty(e, next, sel);
+    setParams(selectionParams({ ...switchPack(sel, packId), ...fitted }), { replace: true, preventScrollReset: true });
+  };
+
+  const q = quote.data;
+  const quoteError = quote.isError && !quote.isFetching ? quote.error.message : null;
+  const bookable = !!sel && !!q && !quoteError && q.blockedBy !== 'cutoff';
   const book = () => {
-    if (!sel) return;
+    if (!sel || !bookable) return;
     const target = checkoutUrl(sel);
     if (user === null) {
       toast.show('Un compte est nécessaire pour réserver une expérience.');
@@ -111,28 +152,28 @@ export default function ExperienceDetailPage() {
     navigate(target);
   };
 
-  const q = quote.data;
+  const seo = detailSeo(e);
   const unitPrice = q?.lines.find((l) => l.kind === 'base' && l.unitPrice !== undefined)?.unitPrice;
   const kidsLine = q?.lines.filter((l) => l.kind === 'base' && l.unitPrice !== undefined)[1];
-  const adults = sel?.adults ?? 1;
+  const adults = sel?.adults ?? party?.adults ?? 1;
   const children = sel?.children ?? 0;
+  const infants = sel?.infants ?? 0;
+  const limits = stepperLimits(e, pack, { adults, children, infants });
   const participants = q?.participants ?? adults + children;
   const perGroup = e.pricing === 'per_group';
   const unit = perGroup ? '/ véhicule' : '/ pers.';
-  const paymentMode = q?.paymentMode ?? config?.paymentMode ?? 'full';
-  const payNote =
-    paymentMode === 'full'
-      ? 'Paiement intégral en ligne · bon envoyé par e-mail'
-      : 'Acompte en ligne, solde le jour J · bon envoyé par e-mail';
   const adultSub = perGroup
-    ? `Prix fixe par véhicule · max. ${e.maxGroup}`
+    ? `Prix fixe par véhicule · max. ${limits.adults.max + children}`
     : unitPrice !== undefined
       ? `${money(unitPrice)} / pers.${e.pricing === 'tiered' ? ` à ${adults}` : ''}`
       : null;
   const gallery = [e.image, ...e.gallery].slice(0, 3);
+  const addons = e.addons.filter((a) => !pack?.addonIds || pack.addonIds.includes(a.id));
+  const fullNote = days && !date;
 
   return (
     <div className="l-wrap m-page">
+      <Seo title={seo.title} description={seo.description} path={seo.path} image={seo.image} jsonLd={seo.jsonLd} />
       <nav className={styles.crumb} aria-label="Fil d’Ariane">
         <Link to={paths.experiences}>Expériences</Link>
         <span aria-hidden="true">/</span>
@@ -144,6 +185,7 @@ export default function ExperienceDetailPage() {
           <div className={styles.gal}>
             <div className={styles.galMain}>
               <img src={gallery[0]} alt={e.imageAlt} />
+              <FavouriteButton id={e.id} name={e.title} className={styles.fav} />
             </div>
             <div className={styles.galSide}>
               {gallery.slice(1).map((src) => (
@@ -207,12 +249,25 @@ export default function ExperienceDetailPage() {
 
             <div>
               <span className="t-label">Date</span>
-              <DayStrip days={days.data} selected={date} onSelect={(d) => change({ date: d })} />
-              {days.data && !date && (
+              <DayStrip
+                days={days}
+                selected={date}
+                onSelect={(d) => change({ date: d, time: undefined })}
+              />
+              {slots.isError && !days && (
+                <p className={clsx('t-small', styles.noDay)}>
+                  Les départs n’ont pas pu être chargés.{' '}
+                  <button type="button" className={styles.retry} onClick={() => void slots.refetch()}>
+                    Réessayer
+                  </button>
+                </p>
+              )}
+              {fullNote && (
                 <p className={clsx('t-small', styles.noDay)}>
                   Complet sur ces dates : choisissez une autre date dans la recherche.
                 </p>
               )}
+              <TimeChips times={day?.times ?? []} selected={time} onSelect={(t) => change({ time: t })} />
             </div>
 
             <div>
@@ -229,8 +284,8 @@ export default function ExperienceDetailPage() {
                 <NumberStepper
                   label={perGroup ? 'Passagers' : 'Adultes'}
                   value={adults}
-                  min={1}
-                  max={Math.max(1, e.maxGroup - children)}
+                  min={limits.adults.min}
+                  max={limits.adults.max}
                   onChange={(v) => change({ adults: v })}
                 />
               </div>
@@ -245,20 +300,45 @@ export default function ExperienceDetailPage() {
                   <NumberStepper
                     label="Enfants"
                     value={children}
-                    min={0}
-                    max={Math.max(0, e.maxGroup - adults)}
+                    min={limits.children.min}
+                    max={limits.children.max}
                     onChange={(v) => change({ children: v })}
+                  />
+                </div>
+              )}
+              {pack?.infants && (
+                <div className={styles.ppl}>
+                  <div>
+                    <b>Bébés</b>
+                    <span className="t-small t-muted">Moins de 2 ans · sans place</span>
+                  </div>
+                  <NumberStepper
+                    label="Bébés"
+                    value={infants}
+                    min={0}
+                    max={limits.infants.max}
+                    onChange={(v) => change({ infants: v })}
                   />
                 </div>
               )}
             </div>
 
             <PriceLines lines={q?.lines} total={q?.total} stale={quote.isPlaceholderData} unitOrder="quantity-first" />
+            {quoteError && (
+              <p className={clsx('t-small', styles.noDay)} role="alert">
+                {quoteError}
+              </p>
+            )}
+            {q?.blockedBy === 'cutoff' && (
+              <p className={clsx('t-small', styles.noDay)} role="alert">
+                Les réservations pour ce départ sont closes : choisissez un autre départ.
+              </p>
+            )}
 
-            <Button variant="saffron" block className={styles.book} disabled={!sel} onClick={book}>
-              {q ? `Réserver · ${money(q.total)}` : 'Réserver'}
+            <Button variant="saffron" block className={styles.book} disabled={!bookable} onClick={book}>
+              {q && bookable ? `Réserver · ${money(q.total)}` : 'Réserver'}
             </Button>
-            <p className={clsx('t-small t-muted', styles.payNote)}>{payNote}</p>
+            <p className={clsx('t-small t-muted', styles.payNote)}>Paiement intégral en ligne · bon envoyé par e-mail</p>
           </div>
         </aside>
 
@@ -266,27 +346,46 @@ export default function ExperienceDetailPage() {
           <section className={styles.esec}>
             <h2 className="t-display">Choisissez votre formule</h2>
             <div className={styles.packs} role="radiogroup" aria-label="Formule">
-              {e.packs.map((p) => (
-                <OptionCard key={p.id} selected={sel?.packId === p.id} onClick={() => change({ packId: p.id })}>
-                  <span className={styles.packText}>
-                    <b className={styles.packName}>{p.label}</b>
-                    {p.popular && e.packs.length > 1 && (
-                      <Pill tone="saffron" className={styles.popular}>
-                        Le plus populaire
-                      </Pill>
-                    )}
-                  </span>
-                  <b className={clsx('t-display', styles.packPrice)}>{packUnit(e, p, adults, participants, money)}</b>
-                </OptionCard>
-              ))}
+              {e.packs.map((p) => {
+                const bounds = boundsLabel(e, p);
+                return (
+                  <OptionCard key={p.id} selected={sel?.packId === p.id} onClick={() => choosePack(p.id)}>
+                    <span className={styles.packText}>
+                      <b className={styles.packName}>{p.label}</b>
+                      {(bounds || p.pickup || p.eligibility) && (
+                        <span className={clsx('t-small t-muted', styles.packFacts)}>
+                          {[
+                            bounds,
+                            p.pickup ? 'Prise en charge à l’hôtel' : null,
+                            p.eligibility ? 'Gratuité sur justificatif' : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      )}
+                      {p.popular && e.packs.length > 1 && (
+                        <Pill tone="saffron" className={styles.popular}>
+                          Le plus populaire
+                        </Pill>
+                      )}
+                    </span>
+                    <b className={clsx('t-display', styles.packPrice)}>
+                      {packUnit(e, p, adults, participants, money)}
+                    </b>
+                  </OptionCard>
+                );
+              })}
             </div>
+            {pack?.description && e.packs.length > 1 && (
+              <p className={clsx('t-small t-muted', styles.packDesc)}>{pack.description}</p>
+            )}
           </section>
 
-          {e.addons.length > 0 && (
+          {addons.length > 0 && (
             <section className={styles.esec}>
               <h2 className="t-display">Options</h2>
               <div className={styles.adds}>
-                {e.addons.map((a) => {
+                {addons.map((a) => {
                   const on = !!sel?.addonIds.includes(a.id);
                   return (
                     <button
@@ -347,9 +446,13 @@ export default function ExperienceDetailPage() {
 
       <StickyActionBar
         amount={q ? money(q.total) : <Skeleton width={110} height={22} radius={6} />}
-        caption={sel ? `${participants} pers. · ${formatDayShort(sel.date)}` : 'Choisissez une date'}
+        caption={
+          sel
+            ? `${participants} pers. · ${formatDayShort(sel.date)}${sel.time && (day?.times?.length ?? 0) > 1 ? ` · ${sel.time}` : ''}`
+            : 'Choisissez une date'
+        }
         action={
-          <Button variant="saffron" disabled={!sel} onClick={book}>
+          <Button variant="saffron" disabled={!bookable} onClick={book}>
             Réserver
           </Button>
         }

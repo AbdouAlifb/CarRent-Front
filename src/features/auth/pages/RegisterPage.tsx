@@ -6,6 +6,7 @@ import { paths } from '@/app/paths';
 import { Button, Checkbox, TextField } from '@/design-system';
 import { useRegister } from '@/services/queries';
 import { AuthLayout } from '../components/AuthLayout';
+import { Seo } from '@/components/seo/Seo';
 import { AuthOptions } from '../components/AuthOptions';
 import { AuthError, AuthFoot, AuthHeading, BackLink, PasswordField, PasswordRules } from '../components/AuthParts';
 import { registerSchema, type RegisterValues } from '../schemas';
@@ -18,6 +19,7 @@ export default function RegisterPage() {
   const { link } = useAuthNavigation();
   return (
     <AuthLayout>
+      <Seo title="Créer un compte" description="Créez votre compte Cardnd pour réserver plus vite, retrouver vos bons et échanger avec votre agence." path={paths.register} noindex />
       {params.get('step') === 'options' ? (
         <AuthOptions mode="register" emailTo={link(paths.register)} switchTo={link(paths.login)} />
       ) : (
