@@ -13,12 +13,14 @@ import { PreferencesPopover } from './PreferencesPopover';
 import { useShellOverrides } from './ShellContext';
 import { useScrollState } from './useScrollState';
 import { useShellHandle } from './useShellHandle';
+import { usePageViews } from './usePageViews';
 import styles from './AppShell.module.css';
 
 /** Root layout: header, bars, footer and the shell overlays around the current page. */
 export function AppShell() {
   const handle = useShellHandle();
   const scroll = useScrollState();
+  usePageViews();
   const overrides = useShellOverrides();
   const bottomNav = (handle.bottomNav ?? true) && !overrides.hideBottomNav;
   const footer = handle.footer ?? true;

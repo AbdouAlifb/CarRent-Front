@@ -123,3 +123,22 @@ The visual tool writes `e2e/.out/visual/<id>-<desktop|mobile>.png` (mockup left,
 `.diff.png`. Open the PNGs and compare region by region; iterate until they match. Add states for your
 pages in `scripts/states/<feature>.mjs` (`export const STATES = [...]`, same shape as `scripts/visual-states.mjs`).
 Mockup states are reached with `window.__dc` (see `design/README.md`).
+
+## 10. SEO and analytics
+
+- Every page renders `<Seo title description path … />` (`@/components/seo/Seo`) once: French title and
+  description, canonical path, `noindex` on private pages (account, checkout, confirmations, auth),
+  `jsonLd` where useful (vehicle `Product`/`Offer`, experience `TouristTrip`/`Product`, agency `AutoRental`,
+  breadcrumbs). React 19 hoists the tags into `<head>`.
+- Meta Pixel: `track(event, params, eventId?)` from `@/services/analytics` (no-op outside cardnd.com).
+  PageView is automatic. Events: Search (vehicle search submit), ViewContent (vehicle loaded),
+  InitiateCheckout (valid «Pré-autoriser»), Purchase (card authorised or zero-fee booking; value = server
+  total × 0.10 MAD; `eventId` = the `X-Meta-Event-Id` sent with the reservation), Lead (partner request sent).
+
+## 11. Working in parallel on shared files
+
+Several engineers may work at the same time. In shared files (`src/services/**`, `src/app/**`,
+`src/components/**`, `src/design-system/**`), change only with small, targeted edits (the Edit tool),
+never by rewriting a whole file; re-read the file if an edit is refused because it changed. Add new
+Api methods in their own clearly commented block, implement them in both `services/http` and
+`services/mock` (mock mode must keep working), and add their query hooks in `services/queries`.
