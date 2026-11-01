@@ -5,7 +5,7 @@
  * mock mode. Never targets api.cardnd.com; Google's script and the Google endpoint are stubbed.
  *
  *   # http app with a (fake) Google client id, and the demo app:
- *   VITE_DATA_SOURCE=http REACT_APP_GOOGLE_CLIENT_ID=e2e.apps.googleusercontent.com npx vite --port 5183
+ *   VITE_DATA_SOURCE=http REACT_APP_GOOGLE_CLIENT_ID=e2e-client-id.apps.googleusercontent.com npx vite --port 5183
  *   VITE_DATA_SOURCE=mock npx vite --port 5184
  *   APP_URL=http://localhost:5183 MOCK_URL=http://localhost:5184 CHROMIUM_PATH=/opt/pw-browsers/chromium \
  *     node e2e/platform-flows.mjs

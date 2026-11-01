@@ -128,7 +128,8 @@ await flow('vehicle page (guest): estimate, agency, rules', async (page) => {
 
 await flow('sign-in, then vehicle → checkout (signed in) → create (payment stub)', async (page) => {
   await signIn(page);
-  await page.goto(`${APP}/listings/listing-grid?${searchQs({ startDate: day(60), returnDate: day(63) })}`);
+  // Days 120–123: clear of the e2e fixtures (account 50–72, payment 70 and 92, platform 90–93 from today).
+  await page.goto(`${APP}/listings/listing-grid?${searchQs({ startDate: day(120), returnDate: day(123) })}`);
   await page.getByRole('button', { name: /^Voir Dacia Jogger/ }).click();
   await page.waitForURL(/listing-details/);
   await expectText(page, '1 209');
