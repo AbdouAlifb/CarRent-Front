@@ -21,13 +21,7 @@ export const STATES = [
         .click(),
   },
   { id: 'results', mockup: "c.go('results',{cat:'Toutes'})", app: `/listings/listing-grid?${Q}` },
-  {
-    mockup: "c.go('results',{cat:'Toutes'}); c.setState({open:'filters'})",
-    app: `/listings/listing-grid?${Q}`,
-    full: false,
-    only: 'mobile',
-    appSetup: async (p) => p.getByRole('button', { name: 'Filtres' }).first().click(),
-  },
+  // No mobile filters state: the mockup's own filters sheet is broken on mobile (commit b07b3c2).
   { id: 'vehicle', mockup: "c.openV('clio')", app: `/listings/listing-details/clio?${Q}` },
   { id: 'checkout', mockup: "c.openV('clio'); c.go('checkout')", app: `/pages/booking-detail/clio?${Q}` },
   {

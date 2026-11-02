@@ -79,6 +79,7 @@ const preview = spawn('npx', ['vite', 'preview', '--outDir', DIST, '--port', Str
   cwd: ROOT,
   env,
   stdio: 'ignore',
+  detached: true, // own process group, so the vite child under `npx` is stopped with it
 });
 await new Promise((r) => setTimeout(r, 2500));
 
@@ -111,6 +112,14 @@ try {
           await page.waitForTimeout(300);
           if (state.mockup) await page.evaluate(`(() => { const c = window.__dc; ${state.mockup}; })()`);
         } else {
+          // The mockup has no home rating prompt (P5): mark it as shown for the demo client (mock user `u-1`).
+          await page.addInitScript(() => {
+            try {
+              sessionStorage.setItem('rating_modal_shown_u-1', 'true');
+            } catch {
+              /* storage unavailable: the prompt may show */
+            }
+          });
           await page.goto(`http://localhost:${APP_PORT}${state.app}`, { waitUntil: 'networkidle' });
           if (state.appSetup) await state.appSetup(page, vp.name);
         }
@@ -168,6 +177,10 @@ try {
 } finally {
   writeFileSync(join(OUT, 'summary.json'), JSON.stringify(summary, null, 2));
   await browser.close();
-  preview.kill();
+  try {
+    process.kill(-preview.pid, 'SIGTERM');
+  } catch {
+    preview.kill();
+  }
   mockServer.close();
 }
