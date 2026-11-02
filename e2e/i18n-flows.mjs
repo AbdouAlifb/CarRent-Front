@@ -307,8 +307,8 @@ await flow(
     const card = page.locator('article').filter({ hasText: '/ day' }).first();
     await card.waitFor();
     const cardText = (await card.innerText()).replace(/\s+/g, ' ');
-    assert(/MAD ?\s?\d{1,3}(,\d{3})*/.test(cardText), `English price: ${cardText}`);
-    assert(/Deposit MAD/.test(cardText) && /\d+ days?/.test(cardText), `card in English: ${cardText}`);
+    assert(/\d{1,3}(,\d{3})*\s?MAD/.test(cardText), `English price: ${cardText}`);
+    assert(/Deposit \d[\d,]*\s?MAD/.test(cardText) && /\d+ days?/.test(cardText), `card in English: ${cardText}`);
     // The search pill: «Marrakech · 13 → 17 Nov · 4 days»
     const pill = await page.getByRole('button', { name: 'Edit search' }).first().innerText();
     assert(/\d{1,2} (→ \d{1,2} )?[A-Z][a-z]{2}/.test(pill) && /\d+ days?/.test(pill), `pill: ${pill}`);

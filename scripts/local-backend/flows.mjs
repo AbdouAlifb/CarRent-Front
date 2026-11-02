@@ -253,7 +253,7 @@ await flow('sign-in error, forgot password', async (page) => {
   await expectText(page, 'E-mail ou mot de passe incorrect.');
   await page.goto(`${APP}/authentication/forgot-password`);
   await page.getByLabel('E-mail *').fill(CLIENT.email);
-  await page.getByRole('button', { name: 'Envoyer le lien' }).click();
+  await page.getByRole('button', { name: 'Envoyer le code' }).click();
   await expectText(page, 'boîte mail');
 }, { expectHttp: [{ method: 'POST', path: '/api/client/auth/login', status: 401 }] });
 

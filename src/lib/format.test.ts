@@ -42,14 +42,14 @@ describe('dates', () => {
 });
 
 describe('English formats (P12)', () => {
-  it('formats money with the unit first and comma thousands', () => {
-    expect(formatMoney(1196, 'MAD', undefined, 'en')).toBe('MAD\u00A01,196');
+  it('formats money with comma thousands (€ and $ first, MAD after)', () => {
+    expect(formatMoney(1196, 'MAD', undefined, 'en')).toBe('1,196\u00A0MAD');
     expect(formatMoney(1000, 'EUR', undefined, 'en')).toBe('€92');
     expect(formatMoney(1000, 'USD', undefined, 'en')).toBe('$100');
-    expect(formatMoney(1234567, 'MAD', undefined, 'en')).toBe('MAD\u00A01,234,567');
+    expect(formatMoney(1234567, 'MAD', undefined, 'en')).toBe('1,234,567\u00A0MAD');
   });
   it('formats charged amounts with a decimal point', () => {
-    expect(formatCharge(1076.35, 'mad', 'en')).toBe('MAD\u00A01,076.35');
+    expect(formatCharge(1076.35, 'mad', 'en')).toBe('1,076.35\u00A0MAD');
     expect(formatCharge(102.4, 'EUR', 'en')).toBe('€102.40');
     expect(formatCharge(1196, 'MAD', 'fr')).toBe('1\u202F196\u00A0MAD');
   });

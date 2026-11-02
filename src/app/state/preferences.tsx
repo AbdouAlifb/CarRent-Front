@@ -76,7 +76,7 @@ export function usePreferences(): Preferences {
   return ctx;
 }
 
-/** Shortcut: `const money = useMoney(); money(1196)` → «1 196 MAD» (en «MAD 1,196»). */
+/** Shortcut: `const money = useMoney(); money(1196)` → «1 196 MAD» (en «1,196 MAD»). */
 // eslint-disable-next-line react-refresh/only-export-components
 export const useMoney = () => usePreferences().money;
 
@@ -90,7 +90,7 @@ export function useFormat() {
   return useMemo(
     () => ({
       locale,
-      /** MAD amount in the chosen currency: «1 196 MAD» / «MAD 1,196». */
+      /** MAD amount in the chosen currency: «1 196 MAD» / «1,196 MAD». */
       money,
       /** Amount already in `currency`, 2 decimals for EUR/USD (what the card is charged). */
       charge: (amount: number, currency?: string) => formatCharge(amount, currency, locale),

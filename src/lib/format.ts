@@ -5,7 +5,7 @@ import type { Currency } from '@/services/domain';
 
 /*
  * Display formats per language (P12, Decision 94). French is the reference and unchanged: «1 196 MAD»,
- * «ven. 13 nov.», «13 → 17 nov.», «4 jours». English is British: «MAD 1,196», «€110», «$120», «Fri 13 Nov»,
+ * «ven. 13 nov.», «13 → 17 nov.», «4 jours». English is British: «1,196 MAD», «€110», «$120», «Fri 13 Nov»,
  * «13 → 17 Nov», «4 days».
  *
  * Every function takes the language last and defaults to the current one (`getLocale()`), so non-React code
@@ -29,7 +29,7 @@ const groupThousands = (n: number, locale: Locale) => {
   return `${r < 0 ? '-' : ''}${group(String(Math.abs(r)), locale)}`;
 };
 
-/** fr «1 196 MAD», «110 €», «120 $»; en «MAD 1,196», «€110», «$120». Amounts are stored in MAD. */
+/** fr «1 196 MAD», «110 €», «120 $»; en «1,196 MAD», «€110», «$120» (MAD after the number, as the legacy site and local usage write it). Amounts are stored in MAD. */
 export function formatMoney(
   amountMad: number,
   currency: Currency = 'MAD',
@@ -40,7 +40,7 @@ export function formatMoney(
   if (locale === 'en') {
     if (currency === 'EUR') return `€${v}`;
     if (currency === 'USD') return `$${v}`;
-    return `MAD${NBSP}${v}`;
+    return `${v}${NBSP}MAD`;
   }
   if (currency === 'EUR') return `${v}${NBSP}€`;
   if (currency === 'USD') return `${v}${NBSP}$`;
@@ -50,7 +50,7 @@ export function formatMoney(
 /**
  * The amount Stripe pre-authorises, in the currency of the intent (Decision 9): EUR and USD with 2 decimals,
  * MAD whole unless the server amount has cents (a coupon discount can give some).
- * fr «1 196,50 MAD», «110,40 €»; en «MAD 1,196.50», «€110.40».
+ * fr «1 196,50 MAD», «110,40 €»; en «1,196.50 MAD», «€110.40».
  */
 export function formatCharge(amount: number, currency: string = 'MAD', locale: Locale = getLocale()): string {
   const cur = currency.toUpperCase();
@@ -62,7 +62,7 @@ export function formatCharge(amount: number, currency: string = 'MAD', locale: L
   if (locale === 'en') {
     if (cur === 'EUR') return `€${value}`;
     if (cur === 'USD') return `$${value}`;
-    return `${cur}${NBSP}${value}`;
+    return `${value}${NBSP}${cur}`;
   }
   if (cur === 'EUR') return `${value}${NBSP}€`;
   if (cur === 'USD') return `${value}${NBSP}$`;

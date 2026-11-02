@@ -87,12 +87,12 @@ export const fr = {
   'forgot.seoDescription': 'Recevez un code par e-mail pour choisir un nouveau mot de passe Cardnd.',
   'forgot.lead': 'Mot de passe',
   'forgot.accent': 'oublié ?',
-  'forgot.sub': 'Entrez votre e-mail : nous vous envoyons un lien pour le réinitialiser.',
-  'forgot.submit': 'Envoyer le lien',
+  'forgot.sub': 'Entrez votre e-mail : nous vous envoyons un code pour le réinitialiser.',
+  'forgot.submit': 'Envoyer le code',
   'forgot.sentLead': 'Vérifiez votre',
   'forgot.sentAccent': 'boîte mail.',
   'forgot.sentText':
-    'Si un compte existe pour {email}, vous recevrez un lien de réinitialisation dans quelques minutes.',
+    'Si un compte existe pour {email}, vous recevrez un code de réinitialisation dans quelques minutes.',
   'forgot.enterCode': 'Saisir le code reçu',
 
   /* Reset password */

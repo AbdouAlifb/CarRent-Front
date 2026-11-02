@@ -42,7 +42,7 @@ export const STATES = [
     app: '/authentication/forgot-password?as=guest',
     appSetup: async (page) => {
       await page.getByLabel('E-mail *').fill('ali@exemple.com');
-      await page.getByRole('button', { name: 'Envoyer le lien' }).click();
+      await page.getByRole('button', { name: 'Envoyer le code' }).click();
       await page.getByText('boîte mail.').waitFor();
     },
   },

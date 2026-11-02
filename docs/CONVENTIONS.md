@@ -46,7 +46,7 @@ build it inside your feature and list it in your report as a promotion candidate
   **empty** (`EmptyState`) and **error** (`EmptyState` with `icon="alert"` and a retry) states.
 - Text: every visible string comes from a catalogue (§12): `const t = useT(messages)`, then `t('key')`.
 - Money and dates: `const f = useFormat()` (`@/app/state/preferences`), then `f.money(1196)` → «1 196 MAD»
-  (en «MAD 1,196») in the chosen currency, `f.dayShort(iso)`, `f.range(start, end)`, `f.days(4)`… The component
+  (en «1,196 MAD») in the chosen currency, `f.dayShort(iso)`, `f.range(start, end)`, `f.days(4)`… The component
   re-renders when the language or the currency changes. Amounts are MAD numbers, dates ISO strings in data.
   (`useMoney()` still works; the plain `lib/format` functions are for non-React code, §12.)
 - Navigation: `paths.*` and `resultsUrl(search)` / `vehicleUrl(id, search)`. Never hand-write URLs.
@@ -235,7 +235,7 @@ t(`status.${trip.status}`);                         // computed keys are checked
   `f.dayShort`, `f.dayMonth`, `f.dayLong`, `f.date` («13 novembre 2026»), `f.monthYear`, `f.weekdayShort`,
   `f.weekdayDay`, `f.dayTime(iso, '10:00')` («ven. 13 nov. à 10:00»), `f.range(start, end)`, `f.days(n)`,
   `f.number(n, decimals)`, `f.fixed(n, decimals)`, `f.percent(n)`, `f.locale`. French is unchanged; English:
-  «MAD 1,196», «€110», «$120», «Fri 13 Nov», «13 → 17 Nov», «4 days», «4.8», «10%». Never use `date-fns/locale`,
+  «1,196 MAD», «€110», «$120», «Fri 13 Nov», «13 → 17 Nov», «4 days», «4.8», «10%». Never use `date-fns/locale`,
   `toLocaleString('fr-FR')` or `Intl` with a fixed locale in a component.
 - **Non-React code** (services, `lib`): `translate(ns.errors, 'key', params)` (current language at the call);
   `const tx = liveT(messages)` for module-level helpers; `messageMap(ns.errors, { CODE: 'key' })` for a table of
