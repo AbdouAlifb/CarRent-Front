@@ -2,14 +2,13 @@ import clsx from 'clsx';
 import { useNavigate } from 'react-router';
 import { Avatar, Icon, Popover, useToast, type IconName } from '@/design-system';
 import type { ReactNode } from 'react';
+import { LANGUAGE_NAMES, ns, useT } from '@/i18n';
 import { useFavouriteIds, useLogout, usePartnerStatus, useSession, useTrips } from '@/services/queries';
 import { paths } from '../paths';
 import { useOverlays } from '../state/overlays';
 import { usePreferences } from '../state/preferences';
 import { useUnreadCount } from './useUnread';
 import styles from './AccountMenu.module.css';
-
-const LANG_NAMES = { fr: 'Français', en: 'English', ar: 'العربية' } as const;
 
 function Item({
   icon,
@@ -36,6 +35,8 @@ function Item({
 /** Account menu (`.pop`, screen 24): top-right on desktop, a bottom sheet on mobile. */
 export function AccountMenu() {
   const navigate = useNavigate();
+  const t = useT(ns.shell);
+  const tc = useT(ns.common);
   const overlays = useOverlays();
   const { language, currency } = usePreferences();
   const { data: user } = useSession();
@@ -53,7 +54,7 @@ export function AccountMenu() {
   const upcoming = (trips ?? []).filter((t) => t.status === 'pending' || t.status === 'confirmed').length;
 
   return (
-    <Popover open={overlays.current === 'account'} onClose={overlays.close} label="Compte" role="menu">
+    <Popover open={overlays.current === 'account'} onClose={overlays.close} label={t('menu.label')} role="menu">
       {user ? (
         <>
           <div className={styles.head}>
@@ -68,26 +69,26 @@ export function AccountMenu() {
             <Item
               icon="briefcase"
               onClick={() => go(paths.trips)}
-              aside={<span className={styles.aside}>{upcoming} à venir</span>}
+              aside={<span className={styles.aside}>{t.rich('menu.upcoming', { count: upcoming })}</span>}
             >
-              Mes réservations
+              {t('menu.bookings')}
             </Item>
             <Item
               icon="heart"
               onClick={() => go(paths.favourites)}
               aside={<span className={styles.aside}>{favIds?.length ?? 0}</span>}
             >
-              Favoris
+              {tc('favourites')}
             </Item>
             <Item
               icon="chat"
               onClick={() => go(paths.messages)}
               aside={unread ? <span className={styles.count}>{unread}</span> : undefined}
             >
-              Messages
+              {tc('messages')}
             </Item>
             <Item icon="user" onClick={() => go(paths.profile)}>
-              Profil
+              {tc('profile')}
             </Item>
           </div>
           <div className={clsx('l-rule', styles.rule)} />
@@ -96,10 +97,10 @@ export function AccountMenu() {
         <>
           <div className={styles.guestGroup}>
             <Item icon="user" strong onClick={() => go(paths.login)}>
-              Se connecter
+              {tc('signIn')}
             </Item>
             <Item icon="plus" onClick={() => go(paths.register)}>
-              Créer un compte
+              {tc('signUp')}
             </Item>
           </div>
           <div className={clsx('l-rule', styles.ruleTop)} />
@@ -108,9 +109,9 @@ export function AccountMenu() {
       <Item
         icon="globe"
         onClick={() => overlays.open('preferences')}
-        aside={<span className={styles.aside}>{`${LANG_NAMES[language]} · ${currency}`}</span>}
+        aside={<span className={styles.aside}>{`${LANGUAGE_NAMES[language]} · ${currency}`}</span>}
       >
-        Langue et devise
+        {t('preferences')}
       </Item>
       {dashboard ? (
         <Item
@@ -119,21 +120,21 @@ export function AccountMenu() {
             overlays.close();
             window.open(dashboard, '_blank', 'noopener');
           }}
-          aside={<span className={styles.aside}>Agence</span>}
+          aside={<span className={styles.aside}>{t('menu.agency')}</span>}
         >
-          Mode Agence
+          {t('agencyMode')}
         </Item>
       ) : (
         <Item
           icon="briefcasePlus"
           onClick={() => go(paths.partner)}
-          aside={<span className={styles.aside}>Agences</span>}
+          aside={<span className={styles.aside}>{t('menu.agencies')}</span>}
         >
-          Devenir partenaire
+          {t('becomePartner')}
         </Item>
       )}
       <Item icon="headset" onClick={() => go(paths.contact)} aside={<span className={styles.aside}>24/7</span>}>
-        Assistance
+        {t('menu.support')}
       </Item>
       {user && (
         <>
@@ -142,10 +143,10 @@ export function AccountMenu() {
             icon="logout"
             onClick={() => {
               overlays.close();
-              logout.mutate(undefined, { onSuccess: () => toast.show('Vous êtes déconnecté.') });
+              logout.mutate(undefined, { onSuccess: () => toast.show(t('menu.signedOut')) });
             }}
           >
-            Se déconnecter
+            {t('menu.signOut')}
           </Item>
         </>
       )}

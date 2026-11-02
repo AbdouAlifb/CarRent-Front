@@ -9,7 +9,7 @@ import { anchorsOf, spiedIds, tocOf } from '../components/legalToc';
 import { tokenizeRich } from '../components/richTextTokens';
 import { CONTENT_EN } from './en';
 import { CONTENT_FR } from './fr';
-import { getContent, MISSING_EN } from './index';
+import { contentLanguage, getContent, MISSING_EN } from './index';
 import type { LegalBlock, LegalDocument } from './types';
 
 const richStrings = (doc: LegalDocument): string[] => {
@@ -46,6 +46,13 @@ describe('getContent', () => {
     expect(MISSING_EN).toEqual(['terms']);
     // Arabic is not offered: French.
     expect(getContent('ar')).toBe(CONTENT_FR);
+  });
+
+  it('says which language each text is shown in (P12: the terms stay French in English)', () => {
+    expect(contentLanguage('terms', 'en')).toBe('fr');
+    expect(contentLanguage('privacy', 'en')).toBe('en');
+    expect(contentLanguage('about', 'en')).toBe('en');
+    expect(contentLanguage('terms', 'fr')).toBe('fr');
   });
 });
 

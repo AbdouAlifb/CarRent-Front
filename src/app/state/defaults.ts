@@ -1,6 +1,6 @@
 import { addDays } from 'date-fns';
 import { today, toISODate } from '@/lib/clock';
-import type { ExperienceFilters, VehicleSearch } from '@/services/domain';
+import { ALL_CATEGORIES, type ExperienceFilters, type VehicleSearch } from '@/services/domain';
 
 /** Default vehicle search: three weeks from today, four days, 10:00 → 10:00, Marrakech. */
 export function defaultVehicleSearch(): VehicleSearch {
@@ -19,6 +19,6 @@ export function defaultVehicleSearch(): VehicleSearch {
 export const DEFAULT_EXPERIENCE_FILTERS: ExperienceFilters = {
   city: 'Marrakech',
   date: null,
-  category: 'Toutes',
+  category: ALL_CATEGORIES,
   duration: '',
 };

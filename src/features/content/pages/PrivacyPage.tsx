@@ -1,23 +1,24 @@
 import { paths } from '@/app/paths';
 import { Seo } from '@/components/seo/Seo';
+import { useLocale, useT } from '@/i18n';
 import { LegalPage } from '../components/LegalPage';
-import { useContent } from '../data';
+import { contentLanguage, useContent } from '../data';
+import { messages } from '../i18n';
 
 /** «Politique de Confidentialité» (the legacy privacy page): text from the content module. */
 export default function PrivacyPage() {
+  const t = useT(messages);
+  const locale = useLocale();
   const { privacy } = useContent();
   return (
     <>
-      <Seo
-        title="Politique de confidentialité"
-        description="Les données que Cardnd collecte quand vous réservez une voiture, une moto ou une expérience, pourquoi, et comment exercer vos droits."
-        path={paths.privacy}
-      />
+      <Seo title={t('privacy.seoTitle')} description={t('privacy.seoDescription')} path={paths.privacy} />
       <LegalPage
         doc={privacy}
+        lang={contentLanguage('privacy', locale)}
         related={{
-          label: 'Conditions générales',
-          text: 'Les règles de réservation, de paiement et d’annulation.',
+          label: t('terms.seoTitle'),
+          text: t('related.terms'),
           to: paths.terms,
         }}
       />

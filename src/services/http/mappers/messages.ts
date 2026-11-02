@@ -5,10 +5,10 @@
  * services/realtime (Socket.IO); the same mappers turn its payloads into domain messages.
  */
 import { format, isToday } from 'date-fns';
-import { fr } from 'date-fns/locale';
 import { z } from 'zod';
+import { ns, translate } from '@/i18n';
 import { toISODate } from '@/lib/clock';
-import { formatDayShort } from '@/lib/format';
+import { formatDayMonth, formatDayShort } from '@/lib/format';
 import { SUPPORT_DRAFT_ID, type Message, type Thread } from '../../domain';
 import { utcDay } from './bookings';
 
@@ -72,12 +72,12 @@ export const ConversationListSchema = z.array(ConversationSchema);
 
 const refId = (v: z.infer<typeof ParticipantRef>) => (typeof v === 'string' ? v : v._id);
 
-/** «09:12» today, «12 nov.» before. */
+/** «09:12» today, «12 nov.» (en «12 Nov») before. */
 export function threadTime(iso: string | null | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return isToday(d) ? format(d, 'HH:mm') : format(d, 'd MMM', { locale: fr });
+  return isToday(d) ? format(d, 'HH:mm') : formatDayMonth(d);
 }
 
 export function toMessage(m: MessageRecord): Message {
@@ -176,7 +176,7 @@ export function toThread(
   const resv = c.reservation && typeof c.reservation === 'object' ? c.reservation : null;
   const car = resv?.car && typeof resv.car === 'object' ? resv.car : null;
   const carName = [car?.brand, car?.subBrand].filter(Boolean).join(' ');
-  const name = agency ? agencyName || 'Agence partenaire' : 'Support Cardnd';
+  const name = agency ? agencyName || translate(ns.labels, 'partnerAgency') : translate(ns.labels, 'thread.support');
   const unreadCount = unreadFor(c, clientId);
   const last = messages[messages.length - 1];
   const prompt = pendingBotPrompt(c, messages);
@@ -202,8 +202,8 @@ export function toThread(
             : '',
         ]
           .filter(Boolean)
-          .join(' · ') || 'Votre réservation'
-      : 'Assistance 24/7',
+          .join(' · ') || translate(ns.labels, 'thread.yourBooking')
+      : translate(ns.labels, 'thread.supportSubtitle'),
     initials: agency ? initialsOf(name) || 'AP' : 'C',
     unread: unreadCount > 0,
     unreadCount,

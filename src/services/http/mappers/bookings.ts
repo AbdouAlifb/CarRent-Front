@@ -5,6 +5,7 @@
  * /api/ratings/client.
  */
 import { z } from 'zod';
+import { getT, ns, translate } from '@/i18n';
 import { formatDays } from '@/lib/format';
 import { isLateReturn } from '@/lib/rental';
 import { pickLongStayDiscount, rentalDaysForPricing } from '@/lib/pricing';
@@ -171,9 +172,10 @@ function vehicleOf(r: ReservationRow) {
 }
 
 export function reservationTitle(r: ReservationRow): string {
-  if (isActivityRow(r)) return (r.activity && typeof r.activity === 'object' ? r.activity.title : '') || 'Expérience';
+  if (isActivityRow(r))
+    return (r.activity && typeof r.activity === 'object' ? r.activity.title : '') || translate(ns.labels, 'experience');
   const v = vehicleOf(r);
-  return [refName(v?.brand), refName(v?.subBrand)].filter(Boolean).join(' ') || 'Véhicule';
+  return [refName(v?.brand), refName(v?.subBrand)].filter(Boolean).join(' ') || translate(ns.labels, 'vehicle');
 }
 
 /** «CD-1A2B3C», the old site's reference when no voucher is issued yet (BS-01). */
@@ -244,22 +246,23 @@ export function tripExtension(r: ReservationRow): TripExtension | undefined {
 export function activityCancellationText(
   terms: { policy?: string | null; fullRefundHoursBefore?: number | null } | null | undefined,
 ): string {
+  const t = getT(ns.labels);
   const hours = terms?.fullRefundHoursBefore;
-  if (typeof hours === 'number' && Number.isFinite(hours))
-    return `Remboursement intégral jusqu’à ${hours} h avant le départ, aucun remboursement ensuite.`;
+  if (typeof hours === 'number' && Number.isFinite(hours)) return t('refundTerms.hours', { hours });
   switch (terms?.policy) {
     case 'flexible':
-      return 'Remboursement intégral jusqu’à 24 h avant le départ, aucun remboursement ensuite.';
+      return t('refundTerms.flexible');
     case 'moderate':
-      return 'Remboursement intégral jusqu’à 48 h avant le départ, 50 % jusqu’à 24 h avant, aucun remboursement ensuite.';
+      return t('refundTerms.moderate');
     case 'strict':
-      return 'Remboursement intégral jusqu’à 7 jours avant le départ, aucun remboursement ensuite.';
+      return t('refundTerms.strict');
     default:
-      return 'Le remboursement suit les conditions d’annulation du prestataire.';
+      return t('refundTerms.provider');
   }
 }
 
 export function toTrip(r: ReservationRow, ctx: TripContext): Trip {
+  const t = getT(ns.labels);
   const status = tripStatus(r);
   const now = ctx.now ?? new Date();
   const todayLocal = localDay(now);
@@ -282,10 +285,10 @@ export function toTrip(r: ReservationRow, ctx: TripContext): Trip {
       end: day,
       pickupTime: r.activityDetails?.slotStartTime ?? slot?.startTime ?? '',
       returnTime: r.activityDetails?.slotEndTime ?? slot?.endTime ?? '',
-      place: act?.city ? `Au départ de ${act.city}` : '',
+      place: act?.city ? t('place.departure', { city: act.city }) : '',
       total: Number(r.totalPrice) || 0,
       payOnline: paidOnline(r),
-      agency: ctx.agencies.get(r.confirmedAgencyId ?? '') ?? 'Prestataire vérifié',
+      agency: ctx.agencies.get(r.confirmedAgencyId ?? '') ?? t('verifiedProvider'),
       pin: r.voucher?.pin ?? undefined,
       canRate: status === 'completed' && !r.activityRating?.createdAt,
       canCancel: !ACTIVITY_NOT_CANCELLABLE.has(r.status) && status !== 'completed' && !!day && day >= todayLocal,
@@ -312,11 +315,13 @@ export function toTrip(r: ReservationRow, ctx: TripContext): Trip {
     returnTime: r.returnTime ?? '',
     place:
       r.rentalType === 'delivery'
-        ? `Livraison${r.deliveryLocation ? ` · ${r.deliveryLocation}` : ''}`
-        : `Récupération en agence · ${city}`,
+        ? r.deliveryLocation
+          ? t('place.deliveryTo', { address: r.deliveryLocation })
+          : t('place.delivery')
+        : t('place.agencyPickup', { city }),
     total: Number(r.totalPrice) || 0,
     payOnline: paidOnline(r),
-    agency: ctx.agencies.get(r.confirmedAgencyId ?? '') ?? `Agence partenaire vérifiée${city ? ` · ${city}` : ''}`,
+    agency: ctx.agencies.get(r.confirmedAgencyId ?? '') ?? (city ? t('verifiedAgencyIn', { city }) : t('verifiedAgency')),
     pin: r.voucher?.pin ?? undefined,
     canRate: status === 'completed' && !!vehicleId && !ctx.ratedVehicleIds.has(vehicleId),
     vehicleId,
@@ -384,7 +389,7 @@ export function toBooking(r: ReservationRow, ctx: BookingContext): Booking {
     ref: trip.ref,
     kind: activity ? 'experience' : 'vehicle',
     status: trip.status === 'confirmed' || trip.status === 'completed' ? 'confirmed' : 'pending',
-    title: v && trip.title === 'Véhicule' ? v.name : trip.title,
+    title: v && trip.title === translate(ns.labels, 'vehicle') ? v.name : trip.title,
     image: trip.image === VEHICLE_PLACEHOLDER && v?.image ? v.image : trip.image,
     city: trip.city || v?.city || '',
     start: trip.start,
@@ -398,7 +403,7 @@ export function toBooking(r: ReservationRow, ctx: BookingContext): Booking {
     payAtPickup: Math.max(0, total - payOnline),
     deposit: Number(r.deposit) || 0,
     pin: r.voucher?.pin ?? '',
-    agency: ctx.agencyName ?? (activity ? 'Prestataire vérifié' : 'Agence partenaire vérifiée'),
+    agency: ctx.agencyName ?? translate(ns.labels, activity ? 'verifiedProvider' : 'verifiedAgency'),
     driverName: [r.firstName, r.lastName].filter(Boolean).join(' ') || undefined,
     packLabel: r.activityDetails?.selectedOptionName ?? undefined,
     participants: activity
@@ -449,25 +454,26 @@ export function toQuote(
   const before = pct ? Math.round(rental / (1 - pct / 100)) : rental;
   const discount = Math.max(0, before - rental);
   const perDay = before / days;
+  const t = getT(ns.labels);
   const lines: PriceLine[] = [
     Number.isInteger(perDay)
-      ? { kind: 'base', label: 'Location', amount: before, unitPrice: perDay, quantityLabel: formatDays(days) }
-      : { kind: 'base', label: `Location · ${formatDays(days)}`, amount: before },
+      ? { kind: 'base', label: t('line.rental'), amount: before, unitPrice: perDay, quantityLabel: formatDays(days) }
+      : { kind: 'base', label: t('line.rentalDays', { days: formatDays(days) }), amount: before },
   ];
-  if (discount > 0) lines.push({ kind: 'discount', label: `Remise longue durée (${pct} %)`, amount: discount });
+  if (discount > 0) lines.push({ kind: 'discount', label: t('line.longStay', { pct }), amount: discount });
   if (o.delivery) {
     lines.push(
       fee > 0
-        ? { kind: 'fee', label: 'Livraison à l’adresse', amount: fee }
+        ? { kind: 'fee', label: t('line.delivery'), amount: fee }
         : {
             kind: 'info',
-            label: 'Livraison à l’adresse',
+            label: t('line.delivery'),
             amount: 0,
-            valueText: o.freeDelivery ? 'Gratuite' : 'Incluse',
+            valueText: o.freeDelivery ? t('line.free') : t('line.included'),
           },
     );
   } else {
-    lines.push({ kind: 'info', label: 'Récupération en agence', amount: 0, valueText: 'Incluse' });
+    lines.push({ kind: 'info', label: t('line.agencyPickup'), amount: 0, valueText: t('line.included') });
   }
   const payOnline = o.paymentMode === 'commission_only' ? f.platformFee : f.totalPrice;
   return {

@@ -5,6 +5,7 @@
  */
 import { addDays, parseISO } from 'date-fns';
 import { z } from 'zod';
+import { getT, ns, translate, type PlainKeyOf } from '@/i18n';
 import { toISODate } from '@/lib/clock';
 import { formatDays } from '@/lib/format';
 import type {
@@ -246,19 +247,21 @@ export const slotDay = (iso: string): string => (/^\d{4}-\d{2}-\d{2}/.test(iso) 
 
 export const isObjectId = (v: string) => /^[a-f\d]{24}$/i.test(v);
 
-const DIFFICULTY: Record<string, string> = {
-  easy: 'Facile',
-  moderate: 'Modérée',
-  medium: 'Modérée',
-  challenging: 'Exigeante',
-  hard: 'Difficile',
-  difficult: 'Difficile',
+type LabelKey = PlainKeyOf<typeof ns.labels>;
+const DIFFICULTY: Record<string, LabelKey> = {
+  easy: 'difficulty.easy',
+  moderate: 'difficulty.moderate',
+  medium: 'difficulty.moderate',
+  challenging: 'difficulty.challenging',
+  hard: 'difficulty.hard',
+  difficult: 'difficulty.hard',
 };
-const CANCELLATION: Record<string, string> = {
-  flexible: 'Annulation flexible',
-  moderate: 'Annulation modérée',
-  strict: 'Annulation stricte',
+const CANCELLATION: Record<string, LabelKey> = {
+  flexible: 'cancellation.flexible',
+  moderate: 'cancellation.moderate',
+  strict: 'cancellation.strict',
 };
+const label = (key: LabelKey) => translate(ns.labels, key);
 
 export function durationLabel(minutes: number | null | undefined, multiDay?: boolean | null): string {
   const m = Math.max(0, Number(minutes) || 0);
@@ -267,10 +270,13 @@ export function durationLabel(minutes: number | null | undefined, multiDay?: boo
     const d = Math.max(1, Math.round(m / (24 * 60)));
     return formatDays(d);
   }
-  if (m < 60) return `${m} min`;
+  const t = getT(ns.labels);
+  if (m < 60) return t('duration.minutes', { minutes: m });
   const h = Math.floor(m / 60);
   const rest = m % 60;
-  return rest ? `${h} h ${String(rest).padStart(2, '0')}` : `${h} h`;
+  return rest
+    ? t('duration.hoursMinutes', { hours: h, minutes: String(rest).padStart(2, '0') })
+    : t('duration.hours', { hours: h });
 }
 
 const optionLabel = (o: z.infer<typeof OptionSchema>) => (o.title || o.name || '').trim();
@@ -363,8 +369,13 @@ export function toExperienceSummary(a: ActivityRecord, baseUrl: string): Experie
     imageAlt: imgs[0]?.alt || a.title,
     duration: durationLabel(a.durationMinutes, a.isMultiDay),
     durationMinutes: Number(a.durationMinutes) || 0,
-    groupLabel: a.bookingType === 'private' ? 'Groupe privé' : `Jusqu’à ${Number(a.groupSizeMax) || 1} pers.`,
-    difficulty: a.difficulty ? (DIFFICULTY[a.difficulty] ?? a.difficulty) : undefined,
+    groupLabel:
+      a.bookingType === 'private'
+        ? label('group.private')
+        : translate(ns.labels, 'group.upTo', { count: Number(a.groupSizeMax) || 1 }),
+    difficulty: a.difficulty
+      ? (DIFFICULTY[a.difficulty] ? label(DIFFICULTY[a.difficulty] as LabelKey) : a.difficulty)
+      : undefined,
     fromPrice,
     compareAt: compareAt && compareAt > fromPrice ? compareAt : undefined,
     priceUnit: perGroup ? 'vehicle' : 'person',
@@ -538,15 +549,19 @@ function toPack(a: ActivityRecord, o: OptionRecord, addons: { name: string; pric
 
 function modeLabel(a: ActivityRecord, category: string): string {
   const priv = a.bookingType === 'private';
-  if (a.isMultiDay || (Number(a.durationMinutes) || 0) >= 24 * 60) return priv ? 'Circuit privé' : 'Circuit partagé';
-  if (/transfert/i.test(category)) return priv ? 'Transfert privé' : 'Transfert partagé';
-  return priv ? 'Excursion privée' : 'Excursion partagée';
+  const kind =
+    a.isMultiDay || (Number(a.durationMinutes) || 0) >= 24 * 60
+      ? 'circuit'
+      : /transfert/i.test(category)
+        ? 'transfer'
+        : 'excursion';
+  return label(`mode.${kind}.${priv ? 'private' : 'shared'}`);
 }
 
 function cancellationLabel(a: ActivityRecord): string {
   const hours = a.cancellationTerms?.fullRefundHoursBefore;
-  if (hours != null) return `Remboursement intégral jusqu’à ${hours} h avant`;
-  return CANCELLATION[a.cancellationPolicy ?? ''] ?? 'Conditions d’annulation du prestataire';
+  if (hours != null) return translate(ns.labels, 'cancellation.hours', { hours });
+  return label(CANCELLATION[a.cancellationPolicy ?? ''] ?? 'cancellation.provider');
 }
 
 function startTimeOf(a: ActivityRecord): string | undefined {
@@ -596,7 +611,7 @@ export function toExperience(a: ActivityRecord, baseUrl: string): Experience {
     startTime: startTimeOf(a),
     cancellation: cancellationLabel(a),
     mode: modeLabel(a, summary.category),
-    place: a.city ? `Au départ de ${a.city}` : '',
+    place: a.city ? translate(ns.labels, 'place.departure', { city: a.city }) : '',
     description: (a.descriptionLong || a.descriptionShort || '').trim(),
     included: sentenceList(a.includes),
     excluded: sentenceList(a.excludes),
@@ -726,46 +741,42 @@ export function quoteBody(a: ActivityRecord, sel: ExperienceSelection, slot: Slo
   };
 }
 
-const PARTICIPANT_LABEL: Record<string, [string, string, string]> = {
-  adult: ['Adultes', 'adulte', 'adultes'],
-  child: ['Enfants', 'enfant', 'enfants'],
-  infant: ['Bébés', 'bébé', 'bébés'],
-};
-
 export function toExperienceQuote(q: ActivityQuoteRecord, paymentMode: PaymentMode): ExperienceQuote {
+  const t = getT(ns.labels);
   const lines: PriceLine[] = q.breakdown.map((l) => {
     const amount = l.amountMinor / 100;
     const qty = Number(l.quantity) || 0;
     const unit = l.unitMinor != null ? l.unitMinor / 100 : undefined;
     if (l.kind === 'participant') {
       const key = l.categoryKey === 'child' || l.categoryKey === 'infant' ? l.categoryKey : 'adult';
-      const [label, one, many] = PARTICIPANT_LABEL[key] ?? ['Adultes', 'adulte', 'adultes'];
+      const name = t(`participants.${key}`);
       const free = Number(l.freeCount) || 0;
       // A verified free entry (eligibility grant): the line says how many are free.
       if (free > 0)
         return {
           kind: 'base' as const,
-          label: `${label} · ${free} gratuit${free > 1 ? 's' : ''}`,
+          label: t('participants.free', { label: name, count: free }),
           amount,
           unitPrice: unit,
-          quantityLabel: `${qty - free} ${qty - free > 1 ? many : one} payant${qty - free > 1 ? 's' : ''}`,
+          quantityLabel: t(`participants.paying.${key}`, { count: qty - free }),
         };
       return {
         kind: 'base' as const,
-        label,
+        label: name,
         amount,
         unitPrice: unit,
-        quantityLabel: key === 'adult' ? String(qty) : `${qty} ${qty > 1 ? many : one}`,
+        quantityLabel: key === 'adult' ? String(qty) : t(`participants.count.${key}`, { count: qty }),
       };
     }
-    if (l.kind === 'tier')
-      return { kind: 'base' as const, label: `Groupe · ${qty} ${qty > 1 ? 'personnes' : 'personne'}`, amount };
-    if (l.kind === 'addon') return { kind: 'fee' as const, label: l.label ?? 'Option', amount };
-    if (l.kind === 'pickup') return { kind: 'fee' as const, label: 'Prise en charge', amount };
-    if (amount < 0) return { kind: 'discount' as const, label: l.label ?? 'Ajustement', amount: -amount };
+    if (l.kind === 'tier') return { kind: 'base' as const, label: t('line.group', { count: qty }), amount };
+    // Labels the server sends (add-on names) are shown as they are; ours fill the gaps.
+    if (l.kind === 'addon') return { kind: 'fee' as const, label: l.label ?? t('line.option'), amount };
+    if (l.kind === 'pickup') return { kind: 'fee' as const, label: t('line.pickup'), amount };
+    if (amount < 0) return { kind: 'discount' as const, label: l.label ?? t('line.adjustment'), amount: -amount };
     return {
       kind: 'fee' as const,
-      label: l.label === 'Ajustement saisonnier' || !l.label ? 'Tarif saisonnier' : l.label,
+      // i18n-ignore-next-line: the server's own label for a seasonal adjustment, compared, not shown
+      label: l.label === 'Ajustement saisonnier' || !l.label ? t('line.seasonal') : l.label,
       amount,
     };
   });
@@ -806,7 +817,7 @@ export function bookingExtras(r: z.infer<typeof ActivityReservationExtrasSchema>
           status: t.status,
           documents: (t.documents ?? [])
             .filter((d) => d.url && /^https:\/\//i.test(d.url))
-            .map((d) => ({ title: d.title || 'Billet', url: d.url ?? '' })),
+            .map((d) => ({ title: d.title || translate(ns.labels, 'ticket'), url: d.url ?? '' })),
           confirmedStartTime: t.confirmedStartTime || undefined,
           instructions: t.instructions || undefined,
         }

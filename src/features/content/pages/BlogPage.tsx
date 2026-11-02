@@ -2,33 +2,30 @@ import clsx from 'clsx';
 import { Link } from 'react-router';
 import { paths } from '@/app/paths';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useFormat } from '@/app/state/preferences';
 import { Button, EmptyState, Pill, Skeleton } from '@/design-system';
-import { formatDayLong } from '@/lib/format';
+import { ns, useT } from '@/i18n';
 import { useBlogPosts } from '@/services/queries';
 import { Seo } from '@/components/seo/Seo';
+import { messages } from '../i18n';
 import styles from './BlogPage.module.css';
 
 /** Blog list (`/blog`). Posts come from the CMS (`GET /api/blogs` in phase 4). */
 export default function BlogPage() {
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const f = useFormat();
   const { data: posts, isPending, isError, refetch } = useBlogPosts();
   return (
     <div className="l-wrap m-page">
-      <Seo
-        title="Le journal Cardnd"
-        description="Conseils de location, itinéraires et idées de sorties au Maroc : le blog de Cardnd."
-        path={paths.blog}
-      />
+      <Seo title={t('blog.seoTitle')} description={t('blog.seoDescription')} path={paths.blog} />
       <PageHeader
-        eyebrow="Le journal Cardnd"
-        title={
-          <>
-            Idées de <span className="t-serif">route</span>
-          </>
-        }
-        lead="Conseils de conduite, itinéraires et destinations pour préparer votre voyage au Maroc."
+        eyebrow={t('blog.seoTitle')}
+        title={t.rich('blog.title', { serif: (chunks) => <span className="t-serif">{chunks}</span> })}
+        lead={t('blog.lead')}
       />
       {isPending ? (
-        <div className={styles.grid} aria-busy="true" aria-label="Chargement des articles">
+        <div className={styles.grid} aria-busy="true" aria-label={t('blog.loading')}>
           {[0, 1, 2].map((i) => (
             <div key={i} className={styles.card}>
               <Skeleton height={220} radius={20} />
@@ -43,12 +40,12 @@ export default function BlogPage() {
       ) : isError ? (
         <EmptyState
           icon="alert"
-          title="Les articles n'ont pas pu être chargés"
-          actions={<Button onClick={() => void refetch()}>Réessayer</Button>}
+          title={t('blog.error')}
+          actions={<Button onClick={() => void refetch()}>{tc('retry')}</Button>}
         />
       ) : posts.length === 0 ? (
-        <EmptyState icon="sparkle" title="Aucun article pour le moment">
-          Revenez bientôt : de nouveaux itinéraires arrivent.
+        <EmptyState icon="sparkle" title={t('blog.empty')}>
+          {t('blog.emptyText')}
         </EmptyState>
       ) : (
         <div className={styles.grid}>
@@ -62,7 +59,7 @@ export default function BlogPage() {
               </span>
               <span className={styles.body}>
                 <span className="t-small t-muted">
-                  {formatDayLong(p.date)} · {p.readingMinutes} min de lecture
+                  {f.dayLong(p.date)} · {t('blog.reading', { minutes: p.readingMinutes })}
                 </span>
                 <span className={clsx('t-display', styles.title)}>{p.title}</span>
                 <span className={styles.excerpt}>{p.excerpt}</span>

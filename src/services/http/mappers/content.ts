@@ -4,6 +4,7 @@
  * /api/client/agencies/:id, /api/agencyRequests, /api/newsletter/add, /api/send-email (contact form).
  */
 import { z } from 'zod';
+import { ns, translate } from '@/i18n';
 import { DEFAULT_RATES } from '@/lib/format';
 import type { Agency, BlogPost, ContactMessage, Currency, PartnerLead, PlatformConfig, VehicleSummary } from '../../domain';
 import { assetUrl } from './media';
@@ -74,7 +75,13 @@ export function toAgency(slug: string, agency: PublicAgency, vehicles: VehicleSu
   return {
     ...summary,
     slug,
-    description: `Agence partenaire Cardnd à ${summary.city}. Réservez en ligne, l’agence confirme et vous remet le véhicule${agency.deliveryEnabled === true || agency.deliveryEnabled === 'true' ? ' en agence ou à votre adresse' : ' en agence'}.`,
+    description: translate(
+      ns.labels,
+      agency.deliveryEnabled === true || agency.deliveryEnabled === 'true'
+        ? 'agency.description.delivery'
+        : 'agency.description.agency',
+      { city: summary.city },
+    ),
     address: `${zone}${summary.city}`,
     memberSince: (agency.createdAt ?? new Date().toISOString()).slice(0, 10),
     vehicles,
@@ -148,7 +155,7 @@ export function toBlogPost(p: z.infer<typeof BlogRecordSchema>, baseUrl: string)
     image: assetUrl(baseUrl, p.mainImage, ''),
     imageAlt: p.title,
     date: (p.customUpdatedAt ?? p.createdAt ?? new Date().toISOString()).slice(0, 10),
-    category: p.category ?? 'Conseils',
+    category: p.category ?? translate(ns.labels, 'blogCategory'),
     readingMinutes: Math.max(1, Math.round(words / 200)),
     paragraphs,
   };
@@ -175,6 +182,7 @@ export function contactBody(m: ContactMessage): ContactBody {
     name: m.name,
     email: m.email,
     subject: `${m.urgent ? '[URGENT] ' : ''}${m.subject || 'Message'}`,
+    // i18n-ignore-next-line: the legacy request body, read by the support team (Decision 90), not shown
     message: (phone ? `Téléphone: ${phone}\n\n` : '') + m.message,
   };
 }

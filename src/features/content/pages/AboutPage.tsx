@@ -5,7 +5,9 @@ import { paths } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Seo } from '@/components/seo/Seo';
+import { ns, useT } from '@/i18n';
 import { useContent } from '../data';
+import { messages } from '../i18n';
 import { breadcrumbJsonLd } from '../seo';
 import styles from './AboutPage.module.css';
 
@@ -17,18 +19,20 @@ const REASON_ICONS: IconName[] = ['eye', 'pin', 'shieldCheck'];
  * how it works, then a link to the FAQ (the legacy page carried the FAQ itself) and the search / partner panel.
  */
 export default function AboutPage() {
+  const t = useT(messages);
+  const ts = useT(ns.shell);
   const { open } = useOverlays();
   const { about } = useContent();
 
   return (
     <div className="l-wrap m-page">
       <Seo
-        title="À propos de Cardnd"
-        description="Cardnd réunit des agences de location vérifiées au Maroc : voitures, motos et expériences, prix total affiché et paiement sécurisé."
+        title={t('about.seoTitle')}
+        description={t('about.seoDescription')}
         path={paths.about}
         jsonLd={breadcrumbJsonLd([
-          { name: 'Accueil', path: '/' },
-          { name: 'À propos', path: paths.about },
+          { name: t('breadcrumb.home'), path: '/' },
+          { name: ts('title.about'), path: paths.about },
         ])}
       />
       <PageHeader eyebrow={about.eyebrow} title={about.title} lead={about.lead} />
@@ -113,17 +117,15 @@ export default function AboutPage() {
       <section className="l-section" aria-labelledby="about-cta">
         <div className={styles.cta}>
           <div className={styles.ctaMain}>
-            <span className={clsx('t-eyebrow', styles.ctaEyebrow)}>{'Prêt à partir ?'}</span>
+            <span className={clsx('t-eyebrow', styles.ctaEyebrow)}>{t('about.cta.eyebrow')}</span>
             <h2 id="about-cta" className={clsx('t-display t-h2', styles.ctaTitle)}>
-              Trouvez votre véhicule, <span className="t-serif">au prix affiché.</span>
+              {t.rich('about.cta.title', { serif: (chunks) => <span className="t-serif">{chunks}</span> })}
             </h2>
-            <p className={styles.ctaText}>
-              {'Choisissez une ville et vos dates : les véhicules disponibles s’affichent avec leur prix total.'}
-            </p>
+            <p className={styles.ctaText}>{t('about.cta.text')}</p>
             <div>
               <Button variant="lime" onClick={() => open('vehicleSearch')}>
                 <Icon name="search" size={18} strokeWidth={2.2} />
-                Rechercher un véhicule
+                {ts('nav.searchVehicle')}
               </Button>
             </div>
           </div>
@@ -131,10 +133,10 @@ export default function AboutPage() {
             <span className={styles.ctaSideIcon}>
               <Icon name="briefcase" size={22} />
             </span>
-            <b className="t-display">{'Vous êtes une agence de location ?'}</b>
-            <p>Recevez des demandes déjà pré-autorisées et acceptez celles qui vous conviennent.</p>
+            <b className="t-display">{t('about.partner.title')}</b>
+            <p>{t('about.partner.text')}</p>
             <ButtonLink to={paths.partner} variant="white" size="sm">
-              Devenir partenaire
+              {ts('becomePartner')}
               <Icon name="arrowRight" size={16} strokeWidth={2.2} />
             </ButtonLink>
           </div>

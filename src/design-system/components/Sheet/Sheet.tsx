@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useBodyScrollLock } from '@/lib/hooks/useBodyScrollLock';
 import { useEscape } from '@/lib/hooks/useEscape';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
+import { ns, useT } from '@/i18n';
 import { IconButton } from '../IconButton/IconButton';
 import styles from './Sheet.module.css';
 
@@ -40,13 +41,14 @@ export function Sheet({
 }: SheetProps) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const t = useT(ns.common);
   useFocusTrap(ref, open);
   useBodyScrollLock(open);
   useEscape(open, onClose);
   if (!open) return null;
   return createPortal(
     <div data-universe={tone}>
-      <button type="button" className={styles.scrim} aria-label="Fermer" tabIndex={-1} onClick={onClose} />
+      <button type="button" className={styles.scrim} aria-label={t('close')} tabIndex={-1} onClick={onClose} />
       <div
         ref={ref}
         role="dialog"
@@ -62,7 +64,7 @@ export function Sheet({
               {title}
             </h2>
           </div>
-          <IconButton icon="close" label="Fermer" iconSize={18} strokeWidth={2.2} onClick={onClose} />
+          <IconButton icon="close" label={t('close')} iconSize={18} strokeWidth={2.2} onClick={onClose} />
         </div>
         <div className={clsx(styles.body, bodyClassName)}>{children}</div>
         {footer && <div className={styles.foot}>{footer}</div>}

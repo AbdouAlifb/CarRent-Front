@@ -3,10 +3,12 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ButtonLink, Icon, Pill, type IconName } from '@/design-system';
 import { paths } from '@/app/paths';
+import { ns, useT } from '@/i18n';
 import { mailUrl, SUPPORT, telUrl, whatsappUrl } from '@/lib/support';
 import { ContactForm } from '../components/ContactForm';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Seo } from '@/components/seo/Seo';
+import { messages } from '../i18n';
 import styles from './ContactPage.module.css';
 
 interface Channel {
@@ -22,47 +24,54 @@ interface Channel {
  * (`POST /api/send-email`). The phone and e-mail cards carry the legacy contact page's wording.
  */
 export default function ContactPage() {
+  const t = useT(messages);
+  const tcomp = useT(ns.components);
   const channels: Channel[] = [
     {
       icon: 'chat',
-      title: 'Chat dans l’application',
-      text: 'Écrivez-nous depuis Messages : vos échanges restent liés à votre compte et à vos réservations.',
-      badge: '24 h/24',
+      title: t('contact.chat.title'),
+      text: t('contact.chat.text'),
+      badge: t('contact.allDay'),
       action: (
         <ButtonLink to={paths.messages} size="sm">
-          Ouvrir le chat
+          {t('contact.chat.action')}
           <Icon name="arrowRight" size={16} strokeWidth={2.2} />
         </ButtonLink>
       ),
     },
     {
       icon: 'headset',
-      title: 'Assistance téléphonique',
-      text: 'Appelez-nous pour une assistance urgente.',
-      badge: 'Réponse rapide',
+      title: t('contact.phone.title'),
+      text: t('contact.phone.text'),
+      badge: t('contact.phone.badge'),
       action: (
-        <ButtonLink to={telUrl()} variant="ghost" size="sm" aria-label={`Appeler le ${SUPPORT.phoneDisplay}`}>
+        <ButtonLink
+          to={telUrl()}
+          variant="ghost"
+          size="sm"
+          aria-label={tcomp('support.call', { phone: SUPPORT.phoneDisplay })}
+        >
           {SUPPORT.phoneDisplay}
         </ButtonLink>
       ),
     },
     {
       icon: 'chat',
-      title: 'WhatsApp',
-      text: 'Pratique en déplacement : écrivez-nous directement depuis votre téléphone.',
-      badge: '24 h/24',
+      title: t('contact.whatsapp.title'),
+      text: t('contact.whatsapp.text'),
+      badge: t('contact.allDay'),
       action: (
         <ButtonLink to={whatsappUrl()} target="_blank" rel="noopener noreferrer" variant="ghost" size="sm">
-          Ouvrir WhatsApp
+          {t('contact.whatsapp.action')}
           <Icon name="arrowRight" size={16} strokeWidth={2.2} />
         </ButtonLink>
       ),
     },
     {
       icon: 'mail',
-      title: 'Assistance e-mail',
-      text: 'Pour toute question ou suivi de dossier. Vous pouvez aussi utiliser le formulaire ci-dessous.',
-      badge: 'Réponse sous 24h',
+      title: t('contact.email.title'),
+      text: t('contact.email.text'),
+      badge: t('contact.email.badge'),
       action: (
         <ButtonLink to={mailUrl()} variant="ghost" size="sm">
           {SUPPORT.email}
@@ -73,24 +82,16 @@ export default function ContactPage() {
 
   return (
     <div className="l-wrap m-page">
-      <Seo
-        title="Contact et assistance"
-        description="Une question sur une réservation, un paiement ou votre compte ? Écrivez au support Cardnd, disponible 7 jours sur 7."
-        path={paths.contact}
-      />
+      <Seo title={t('contact.seoTitle')} description={t('contact.seoDescription')} path={paths.contact} />
       <PageHeader
-        eyebrow="Assistance · 24 h/24, 7 j/7"
-        title={
-          <>
-            Contactez <span className="t-serif">l’assistance.</span>
-          </>
-        }
-        lead="Une question sur une réservation, une livraison ou un changement d’horaire ? Notre équipe vous répond à toute heure, tous les jours."
+        eyebrow={t('contact.eyebrow')}
+        title={t.rich('contact.title', { serif: (chunks) => <span className="t-serif">{chunks}</span> })}
+        lead={t('contact.lead')}
       />
 
       <section aria-labelledby="contact-channels">
         <h2 id="contact-channels" className="u-visually-hidden">
-          Nos canaux de contact
+          {t('contact.channels')}
         </h2>
         <ul className={styles.channels}>
           {channels.map((c, i) => (
@@ -117,28 +118,26 @@ export default function ContactPage() {
       <section className="l-section" aria-labelledby="contact-form">
         <div className={styles.panel}>
           <div className={styles.panelIntro}>
-            <span className="t-eyebrow">Formulaire</span>
+            <span className="t-eyebrow">{t('contact.form.eyebrow')}</span>
             <h2 id="contact-form" className="t-display t-h2">
-              Écrivez-<span className="t-serif">nous.</span>
+              {t.rich('contact.form.title', { serif: (chunks) => <span className="t-serif">{chunks}</span> })}
             </h2>
-            <p className={clsx('t-lead', styles.panelLead)}>
-              {'Décrivez votre demande : nous vous répondons par e-mail.'}
-            </p>
+            <p className={clsx('t-lead', styles.panelLead)}>{t('contact.form.lead')}</p>
 
             <div className={styles.hours}>
               <span className={styles.hoursIcon}>
                 <Icon name="clock" size={20} />
               </span>
               <div>
-                <b>Horaires de l’assistance</b>
+                <b>{t('contact.hours.title')}</b>
                 <dl className={styles.hoursList}>
                   <div>
-                    <dt>Lundi – dimanche</dt>
-                    <dd>{'24 h/24'}</dd>
+                    <dt>{t('contact.hours.week')}</dt>
+                    <dd>{t('contact.hours.allDay')}</dd>
                   </div>
                   <div>
-                    <dt>Jours fériés</dt>
-                    <dd>{'24 h/24'}</dd>
+                    <dt>{t('contact.hours.holidays')}</dt>
+                    <dd>{t('contact.hours.allDay')}</dd>
                   </div>
                 </dl>
               </div>
@@ -146,9 +145,7 @@ export default function ContactPage() {
 
             <Link to={paths.faq} className={styles.faqLink}>
               <Icon name="info" size={18} />
-              <span>
-                Votre question est peut-être déjà dans les <b>questions fréquentes</b>.
-              </span>
+              <span>{t.rich('contact.faqLink', { b: (chunks) => <b>{chunks}</b> })}</span>
               <Icon name="chevronRight" size={16} strokeWidth={2.2} className={styles.faqChev} />
             </Link>
           </div>

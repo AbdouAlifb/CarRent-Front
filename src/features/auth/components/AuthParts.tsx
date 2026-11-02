@@ -2,6 +2,8 @@ import clsx from 'clsx';
 import { forwardRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon, TextField, type IconName } from '@/design-system';
+import { useT } from '@/i18n';
+import { messages } from '../i18n';
 import { PASSWORD_RULES } from '../schemas';
 import styles from './AuthParts.module.css';
 
@@ -59,7 +61,8 @@ export function AuthFoot({ text, to, cta }: { text: string; to: string; cta: str
 }
 
 export function OrDivider() {
-  return <div className={styles.or}>ou</div>;
+  const t = useT(messages);
+  return <div className={styles.or}>{t('or')}</div>;
 }
 
 /** Password input with the show/hide toggle (`.pw`). */
@@ -67,6 +70,7 @@ export const PasswordField = forwardRef<
   HTMLInputElement,
   Omit<ComponentProps<typeof TextField>, 'type' | 'suffix' | 'ref'>
 >(function PasswordField(props, ref) {
+  const t = useT(messages);
   const [shown, setShown] = useState(false);
   return (
     <TextField
@@ -77,7 +81,7 @@ export const PasswordField = forwardRef<
         <button
           type="button"
           className={styles.eye}
-          aria-label={shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+          aria-label={shown ? t('password.hide') : t('password.show')}
           aria-pressed={shown}
           onClick={() => setShown((s) => !s)}
         >
@@ -90,8 +94,9 @@ export const PasswordField = forwardRef<
 
 /** Live checklist of the password rules (D5). */
 export function PasswordRules({ value }: { value: string }) {
+  const t = useT(messages);
   return (
-    <ul className={styles.rules} aria-label="Règles du mot de passe">
+    <ul className={styles.rules} aria-label={t('password.rules')}>
       {PASSWORD_RULES.map((r) => {
         const ok = r.test(value);
         return (
@@ -99,8 +104,8 @@ export function PasswordRules({ value }: { value: string }) {
             <span className={styles.ruleDot} aria-hidden="true">
               <Icon name="check" size={10} strokeWidth={3.4} />
             </span>
-            {r.label}
-            <span className="u-visually-hidden">{ok ? ' : respecté' : ' : à respecter'}</span>
+            {t(r.label)}
+            <span className="u-visually-hidden">{ok ? t('password.ruleMet') : t('password.ruleToDo')}</span>
           </li>
         );
       })}

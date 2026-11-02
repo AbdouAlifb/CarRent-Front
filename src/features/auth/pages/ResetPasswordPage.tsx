@@ -3,16 +3,20 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router';
 import { paths } from '@/app/paths';
 import { Button, TextField, useToast } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { useResetPassword } from '@/services/queries';
 import { AuthLayout } from '../components/AuthLayout';
 import { Seo } from '@/components/seo/Seo';
 import { AuthError, AuthHeading, BackLink, PasswordField, PasswordRules } from '../components/AuthParts';
+import { messages } from '../i18n';
 import { resetSchema, type ResetValues } from '../schemas';
 import { useAuthNavigation } from '../useAuthNavigation';
 import styles from '../components/AuthParts.module.css';
 
 /** Reset password: the code from the e-mail (pre-filled from `?code=`) and a new password. */
 export default function ResetPasswordPage() {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const toast = useToast();
@@ -35,7 +39,7 @@ export default function ResetPasswordPage() {
       { code: v.code, password: v.password },
       {
         onSuccess: () => {
-          toast.show('Mot de passe réinitialisé : vous pouvez vous connecter.');
+          toast.show(t('reset.done'));
           navigate(loginEmail, { replace: true });
         },
       },
@@ -44,39 +48,39 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthLayout>
-      <Seo title="Nouveau mot de passe" description="Choisissez un nouveau mot de passe pour votre compte Cardnd." path={paths.resetPassword} noindex />
+      <Seo title={t('reset.seoTitle')} description={t('reset.seoDescription')} path={paths.resetPassword} noindex />
       <form className={styles.form} onSubmit={onSubmit} noValidate>
-        <AuthHeading lead="Nouveau" accent="mot de passe.">
-          Il doit être différent de vos mots de passe précédents.
+        <AuthHeading lead={t('reset.lead')} accent={t('reset.accent')}>
+          {t('reset.sub')}
         </AuthHeading>
         {reset.error && <AuthError message={reset.error.message} />}
         <TextField
-          label="Code reçu par e-mail *"
-          placeholder="Entrez le code"
+          label={t('field.code')}
+          placeholder={t('field.codePlaceholder')}
           autoComplete="one-time-code"
           error={errors.code?.message}
           {...register('code')}
         />
         <PasswordField
-          label="Nouveau mot de passe *"
-          placeholder="Entrez le nouveau mot de passe"
+          label={t('field.newPassword')}
+          placeholder={t('field.newPasswordPlaceholder')}
           autoComplete="new-password"
           error={errors.password?.message}
           {...register('password')}
         />
         <TextField
-          label="Confirmez le mot de passe *"
+          label={t('field.confirm')}
           type="password"
-          placeholder="Confirmez le mot de passe"
+          placeholder={t('field.confirmPlaceholder')}
           autoComplete="new-password"
           error={errors.confirm?.message}
           {...register('confirm')}
         />
         <PasswordRules value={password} />
         <Button type="submit" block loading={reset.isPending}>
-          Enregistrer
+          {tc('save')}
         </Button>
-        <BackLink to={loginEmail}>Retour à la connexion</BackLink>
+        <BackLink to={loginEmail}>{t('backToLogin')}</BackLink>
       </form>
     </AuthLayout>
   );

@@ -4,6 +4,7 @@
  * PATCH /api/reservations/:id/resume-payment (codes of PAY-11), GET /api/coupons/check.
  */
 import { z } from 'zod';
+import { messageMap, ns } from '@/i18n';
 import type { CouponCheck, PaymentConfig, PaymentFinalizeResult } from '../../domain';
 
 const s = z.string().nullish();
@@ -45,22 +46,20 @@ export function toCouponCheck(r: z.infer<typeof CouponCheckSchema>): CouponCheck
   };
 }
 
-/** French messages of the coupon check (the server answers in English). */
-export const COUPON_MESSAGES = {
-  empty: 'Saisissez un code promo.',
-  notFound: 'Code promo invalide ou expiré.',
-  limit: 'Ce code promo a atteint sa limite d’utilisation.',
-} as const;
+/** Messages of the coupon check (the server answers in English), current language. */
+export const COUPON_MESSAGES = messageMap(ns.errors, {
+  empty: 'coupon.empty',
+  notFound: 'coupon.notFound',
+  limit: 'coupon.limit',
+});
 
-/** Codes of `PATCH /api/reservations/:id/resume-payment` (PaymentResumeError, RATE_UNAVAILABLE) → French text. */
-export const RESUME_MESSAGES: Record<string, string> = {
-  ALREADY_PAID: 'Cette réservation est déjà payée : retrouvez-la dans Mes voyages.',
-  VEHICLE_UNAVAILABLE:
-    'Ce véhicule n’est plus disponible sur ces dates : choisissez d’autres dates ou un autre modèle.',
-  EXPIRED_CART: 'Cette réservation a expiré : refaites une réservation pour ces dates.',
-  EXPIRED_DATES: 'Les dates de cette réservation sont passées : refaites une réservation.',
-  NOT_RESUMABLE: 'Cette réservation ne peut plus être payée.',
-  NOT_ONLINE: 'Cette réservation ne se paie pas en ligne.',
-  RATE_UNAVAILABLE:
-    'Le paiement dans cette devise est momentanément indisponible. Réessayez dans un instant ou payez en MAD.',
-};
+/** Codes of `PATCH /api/reservations/:id/resume-payment` (PaymentResumeError, RATE_UNAVAILABLE) → our text. */
+export const RESUME_MESSAGES: Readonly<Record<string, string>> = messageMap(ns.errors, {
+  ALREADY_PAID: 'resume.ALREADY_PAID',
+  VEHICLE_UNAVAILABLE: 'resume.VEHICLE_UNAVAILABLE',
+  EXPIRED_CART: 'resume.EXPIRED_CART',
+  EXPIRED_DATES: 'resume.EXPIRED_DATES',
+  NOT_RESUMABLE: 'resume.NOT_RESUMABLE',
+  NOT_ONLINE: 'resume.NOT_ONLINE',
+  RATE_UNAVAILABLE: 'resume.RATE_UNAVAILABLE',
+});

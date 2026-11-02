@@ -1,6 +1,6 @@
 import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
 import { Seo } from '@/components/seo/Seo';
-import { HOME_DESCRIPTION, HOME_TITLE, homeJsonLd } from '@/features/content/seo';
+import { homeDescription, homeJsonLd, homeTitle } from '@/features/content/seo';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { useExperiences, useFeaturedVehicles, usePlatformConfig } from '@/services/queries';
 import { AvailableRail } from '../components/home/AvailableRail';
@@ -22,7 +22,7 @@ export default function HomePage() {
 
   return (
     <div className="m-page">
-      <Seo title={HOME_TITLE} exactTitle description={HOME_DESCRIPTION} path="/" jsonLd={homeJsonLd()} />
+      <Seo title={homeTitle()} exactTitle description={homeDescription()} path="/" jsonLd={homeJsonLd()} />
       <HomeHero featured={featured.data} />
       <CategoryTiles headingClassName={styles.h2} />
       <AvailableRail

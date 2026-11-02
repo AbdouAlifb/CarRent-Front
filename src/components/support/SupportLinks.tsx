@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { ButtonLink, Icon } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { mailUrl, SUPPORT, telUrl, whatsappUrl } from '@/lib/support';
 import styles from './SupportLinks.module.css';
 
@@ -19,12 +20,18 @@ const ALL: readonly SupportChannel[] = ['phone', 'whatsapp', 'email'];
  * the vehicle confirmation and the experience success page.
  */
 export function SupportLinks({ whatsappText, channels = ALL, className }: SupportLinksProps) {
+  const t = useT(ns.components);
   return (
-    <ul className={clsx(styles.links, className)} aria-label="Contacter l’assistance">
+    <ul className={clsx(styles.links, className)} aria-label={t('support.label')}>
       {channels.map((c) => (
         <li key={c}>
           {c === 'phone' && (
-            <ButtonLink to={telUrl()} variant="ghost" size="sm" aria-label={`Appeler le ${SUPPORT.phoneDisplay}`}>
+            <ButtonLink
+              to={telUrl()}
+              variant="ghost"
+              size="sm"
+              aria-label={t('support.call', { phone: SUPPORT.phoneDisplay })}
+            >
               <Icon name="headset" size={17} strokeWidth={1.9} />
               {SUPPORT.phoneDisplay}
             </ButtonLink>
@@ -42,9 +49,14 @@ export function SupportLinks({ whatsappText, channels = ALL, className }: Suppor
             </ButtonLink>
           )}
           {c === 'email' && (
-            <ButtonLink to={mailUrl()} variant="ghost" size="sm" aria-label={`E-mail : ${SUPPORT.email}`}>
+            <ButtonLink
+              to={mailUrl()}
+              variant="ghost"
+              size="sm"
+              aria-label={t('support.emailTo', { email: SUPPORT.email })}
+            >
               <Icon name="mail" size={17} strokeWidth={1.9} />
-              E-mail
+              {t('support.email')}
             </ButtonLink>
           )}
         </li>

@@ -7,6 +7,7 @@
  *     └── createFailed ─┘        card ──close──▶ idle (the reservation and its payment are kept)
  *                                idle ──submit (same key)──▶ card (the same payment reopens: no second reservation, F7/F8)
  */
+import { ns, translate } from '@/i18n';
 import { ApiError } from '@/services/api';
 import type { Booking } from '@/services/domain';
 
@@ -56,10 +57,9 @@ export const canReopen = (s: PayState, key: string): boolean =>
 export const hasUnpaidPayment = (s: PayState): boolean =>
   s.phase !== 'paid' && !!s.booking?.payment && !s.booking.payment.zeroFee;
 
-export const NO_SECRET_MESSAGE =
-  'Le paiement en ligne n’a pas pu démarrer. Votre réservation est conservée : réessayez dans un instant.';
-export const EXPIRED_MESSAGE =
-  'Ce paiement n’est plus valable. Relancez la pré-autorisation : votre réservation est conservée.';
+/** Messages of the flow, in the current language when the event happens. */
+export const noSecretMessage = () => translate(ns.payment, 'noSecret');
+export const expiredMessage = () => translate(ns.payment, 'expired');
 
 export function paymentReducer(s: PayState, e: PayEvent): PayState {
   switch (e.type) {
@@ -77,7 +77,7 @@ export function paymentReducer(s: PayState, e: PayEvent): PayState {
           key: e.key,
           booking: e.booking,
           sheetOpen: false,
-          error: { kind: 'unavailable', message: NO_SECRET_MESSAGE },
+          error: { kind: 'unavailable', message: noSecretMessage() },
         };
       return { phase: 'card', key: e.key, booking: e.booking, sheetOpen: true, error: null };
     }
@@ -107,8 +107,8 @@ export function paymentReducer(s: PayState, e: PayEvent): PayState {
   }
 }
 
-/** A failed create or resume (ApiError, French message) as the error the page shows. */
+/** A failed create or resume (ApiError, message in the current language) as the error the page shows. */
 export const toPayError = (e: unknown): PayError =>
   e instanceof ApiError
     ? { kind: e.code === 'unavailable' || e.code === 'network' ? 'unavailable' : 'failed', message: e.message }
-    : { kind: 'failed', message: 'La réservation n’a pas pu être créée. Réessayez dans un instant.' };
+    : { kind: 'failed', message: translate(ns.payment, 'createFailed') };

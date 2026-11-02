@@ -1,19 +1,22 @@
 import clsx from 'clsx';
 import { useNavigate } from 'react-router';
 import { IconButton, LogoMark } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { paths } from '../paths';
 import { SearchPill } from './SearchPill';
 import type { ShellHandle } from './shellConfig';
 import { useShellOverrides } from './ShellContext';
 import { UniverseSwitch } from './UniverseSwitch';
 import { useBack } from './useBack';
-import { messagesLabel, useUnreadCount } from './useUnread';
+import { useUnreadCount } from './useUnread';
 import type { ScrollState } from './useScrollState';
 import styles from './MobileTopBar.module.css';
 
 /** Fixed 64 px glass top bar (`.hm`), ≤ 767 px. */
 export function MobileTopBar({ handle, scroll }: { handle: ShellHandle; scroll: ScrollState }) {
   const navigate = useNavigate();
+  const t = useT(ns.shell);
+  const tc = useT(ns.common);
   const back = useBack(handle.parent);
   const overrides = useShellOverrides();
   const unread = useUnreadCount();
@@ -23,7 +26,12 @@ export function MobileTopBar({ handle, scroll }: { handle: ShellHandle; scroll: 
   if (top.kind === 'root') {
     return (
       <header className={clsx(styles.hm, over && styles.over)}>
-        <button type="button" className={styles.logo} onClick={() => navigate(paths.home)} aria-label="Cardnd, accueil">
+        <button
+          type="button"
+          className={styles.logo}
+          onClick={() => navigate(paths.home)}
+          aria-label={tc('brand.home')}
+        >
           <LogoMark size={36} inverted={over} />
         </button>
         {top.switch ? (
@@ -31,13 +39,13 @@ export function MobileTopBar({ handle, scroll }: { handle: ShellHandle; scroll: 
             <UniverseSwitch universe={handle.universe} compact overHero={over} />
           </div>
         ) : (
-          <span className={styles.title}>{overrides.title ?? top.title ?? ''}</span>
+          <span className={styles.title}>{overrides.title ?? (top.title ? t(top.title) : '')}</span>
         )}
         {overrides.actions ?? (
           <IconButton
             icon="chat"
             size={42}
-            label={messagesLabel(unread)}
+            label={t('messages.unread', { count: unread })}
             badge={unread}
             overHero={over}
             onClick={() => navigate(paths.messages)}
@@ -47,10 +55,10 @@ export function MobileTopBar({ handle, scroll }: { handle: ShellHandle; scroll: 
     );
   }
 
-  const title = overrides.title ?? top.title ?? '';
+  const title = overrides.title ?? (top.title ? t(top.title) : '');
   return (
     <header className={clsx(styles.hm, over && styles.over)}>
-      <IconButton icon="chevronLeft" size={42} label="Retour" iconSize={20} strokeWidth={2.2} onClick={back} />
+      <IconButton icon="chevronLeft" size={42} label={tc('back')} iconSize={20} strokeWidth={2.2} onClick={back} />
       {top.pill ? <SearchPill mobile /> : <span className={clsx(styles.title, styles.centered)}>{title}</span>}
       {overrides.actions ?? <span className={styles.spacer} aria-hidden="true" />}
     </header>

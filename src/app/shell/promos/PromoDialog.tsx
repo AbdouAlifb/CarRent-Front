@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { IconButton } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { useBodyScrollLock } from '@/lib/hooks/useBodyScrollLock';
 import { useEscape } from '@/lib/hooks/useEscape';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
@@ -18,6 +19,7 @@ interface Props {
  */
 export function PromoDialog({ label, onClose, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const t = useT(ns.common);
   const yielding = useOtherDialogOpen(ref);
   useEscape(!yielding, onClose);
   useFocusTrap(ref, !yielding);
@@ -27,7 +29,7 @@ export function PromoDialog({ label, onClose, children }: Props) {
       <button
         type="button"
         className={styles.scrim}
-        aria-label="Fermer"
+        aria-label={t('close')}
         tabIndex={-1}
         hidden={yielding}
         onClick={onClose}
@@ -42,7 +44,7 @@ export function PromoDialog({ label, onClose, children }: Props) {
         hidden={yielding}
       >
         {children}
-        <IconButton icon="close" label="Fermer" size={42} className={styles.close} onClick={onClose} />
+        <IconButton icon="close" label={t('close')} size={42} className={styles.close} onClick={onClose} />
       </div>
     </>
   );

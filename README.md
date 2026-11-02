@@ -69,6 +69,7 @@ Useful demo switches (demo data only):
 ```bash
 npm run typecheck      # TypeScript
 npm run lint           # ESLint (also blocks fetch/localStorage outside src/services)
+npm run i18n:check     # no hard-coded French outside the message catalogues (CONVENTIONS §12); `-- <path>` checks one area
 npm test               # unit tests; the pricing parity table runs when CarRent-back is found (BACKEND_DIR, else ../CarRent-back)
 LOCAL_API_URL=http://127.0.0.1:5055 npm run test:api   # every Api method against the seeded LOCAL backend (skipped without LOCAL_API_URL)
 npm run build          # production build in dist/
@@ -101,6 +102,11 @@ node e2e/experience-flows.mjs    # experience booking (data: e2e/experience-fixt
 VITE_DATA_SOURCE=http REACT_APP_GOOGLE_CLIENT_ID=e2e-client-id.apps.googleusercontent.com npx vite --port 5183
 VITE_DATA_SOURCE=mock npx vite --port 5184
 APP_URL=http://localhost:5183 MOCK_URL=http://localhost:5184 node e2e/platform-flows.mjs
+
+# English (P12): language switch, persistence, <html lang>, shell, content, auth, formats; same two kinds of servers
+VITE_DATA_SOURCE=http npx vite --port 5300
+VITE_DATA_SOURCE=mock npx vite --port 5301
+APP_URL=http://localhost:5300 MOCK_URL=http://localhost:5301 node e2e/i18n-flows.mjs
 ```
 
 Common variables: `CHROMIUM_PATH` (when Playwright's own Chromium is not installed), `LOCAL_API_URL`

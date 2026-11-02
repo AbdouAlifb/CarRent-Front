@@ -21,7 +21,7 @@ a mock build no http layer. Run the local backend: [scripts/local-backend/README
 ```
 services/http/
   client.ts           fetch wrapper: JSON / multipart, Bearer token, 15 s timeout, zod check,
-                      errors → ApiError with French messages and codes
+                      errors → ApiError with messages in the current language (src/i18n/errors) and codes
                       unauthorized (401/403) · not_found (404) · unavailable (429/5xx, bad response) · invalid (other 4xx) · network
   session.ts          the legacy keys: localStorage `jwt_token` and `auth_client` (shared with the current
                       site, so a signed-in client stays signed in); an expired JWT is cleared = signed out
@@ -118,8 +118,9 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
    PaymentElement in a sheet) takes the payment; a successful create with an unpaid intent is tracked the
    same way (same booking → resume, changed → abandon). See INVENTORY decisions 39–49.
 5. **Lenient parsing.** Schemas only require what the screens use and keep unknown fields; a
-   response that does not fit becomes a French «service indisponible», never a crash.
-6. **Errors are French.** Server messages are shown when they are French; English ones are replaced.
+   response that does not fit becomes «service indisponible» (in the current language), never a crash.
+6. **Errors in the interface language.** In French, server messages are shown when they are French and English
+   ones are replaced; in English the server's text is never shown, our English message is (P12, INVENTORY Decision 96).
 7. **Experience party.** Seats left follow the backend's capacity policy; the slot is the chosen departure
    (day + time + option) with room for the party. Ages, heights and weights are asked only where the option
    requires them, and sent then (no invented age); the lead traveller is named (INVENTORY Decisions 76–86).

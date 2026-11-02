@@ -1,26 +1,30 @@
 import clsx from 'clsx';
 import { useParams } from 'react-router';
 import { paths } from '@/app/paths';
+import { useFormat } from '@/app/state/preferences';
 import { useShell } from '@/app/shell/ShellContext';
 import { VehicleCard } from '@/components/cards/VehicleCard';
 import { ButtonLink, EmptyState, Icon, Pill, Skeleton } from '@/design-system';
 import { Seo } from '@/components/seo/Seo';
+import { ns, useT } from '@/i18n';
 import { agencyJsonLd } from '@/features/content/seo';
 import { useAgency } from '@/services/queries';
+import { messages } from '../i18n';
 import styles from './AgencyPage.module.css';
-
-const since = (iso: string) =>
-  new Intl.DateTimeFormat('fr-MA', { month: 'long', year: 'numeric' }).format(new Date(iso));
 
 /** Public page of a partner agency (`/pages/agency/:agencyName`): who they are and their vehicles. */
 export default function AgencyPage() {
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const ts = useT(ns.shell);
+  const f = useFormat();
   const { agencyName = '' } = useParams();
   const { data: agency, isPending, isError } = useAgency(agencyName);
-  useShell({ title: agency?.name ?? 'Agence' });
+  useShell({ title: agency?.name ?? ts('title.agency') });
 
   if (isPending) {
     return (
-      <div className="l-wrap m-page" aria-busy="true" aria-label="Chargement de l'agence">
+      <div className="l-wrap m-page" aria-busy="true" aria-label={t('loading')}>
         <div className={styles.hero}>
           <Skeleton width={72} height={72} radius={24} />
           <div className={styles.heroText}>
@@ -35,14 +39,14 @@ export default function AgencyPage() {
   if (isError) {
     return (
       <div className="l-wrap m-page">
-        <Seo title="Agence introuvable" path={paths.agency(agencyName)} noindex />
+        <Seo title={t('notFound.seoTitle')} path={paths.agency(agencyName)} noindex />
         <EmptyState
           icon="alert"
           look="card"
-          title="Cette agence est introuvable"
-          actions={<ButtonLink to={paths.home}>Retour à l'accueil</ButtonLink>}
+          title={t('notFound.title')}
+          actions={<ButtonLink to={paths.home}>{tc('backHome')}</ButtonLink>}
         >
-          Le lien est peut-être ancien. Cherchez un véhicule dans la ville de votre choix.
+          {t('notFound.text')}
         </EmptyState>
       </div>
     );
@@ -57,8 +61,8 @@ export default function AgencyPage() {
   return (
     <div className="l-wrap m-page">
       <Seo
-        title={`${agency.name} · location à ${agency.city}`}
-        description={`${agency.name}, agence de location vérifiée à ${agency.city} : ses véhicules disponibles sur Cardnd, prix total affiché et paiement sécurisé.`}
+        title={t('seoTitle', { name: agency.name, city: agency.city })}
+        description={t('seoDescription', { name: agency.name, city: agency.city })}
         path={path}
         jsonLd={agencyJsonLd(agency, path)}
       />
@@ -71,10 +75,10 @@ export default function AgencyPage() {
             {agency.verified && (
               <Pill tone="mint">
                 <Icon name="shieldCheck" size={14} strokeWidth={2} />
-                Agence vérifiée
+                {t('verified')}
               </Pill>
             )}
-            <span className="t-small t-muted">Partenaire depuis {since(agency.memberSince)}</span>
+            <span className="t-small t-muted">{t.rich('since', { date: f.monthYear(agency.memberSince) })}</span>
           </div>
           <h1 className={clsx('t-display', styles.title)}>{agency.name}</h1>
           <p className="t-lead">{agency.description}</p>
@@ -93,7 +97,7 @@ export default function AgencyPage() {
           <div>
             <Icon name="clock" size={18} />
             <span>
-              <b>Réactivité</b>
+              <b>{t('responsiveness')}</b>
               <span className="t-small t-muted">{agency.responseTime}</span>
             </span>
           </div>
@@ -102,8 +106,8 @@ export default function AgencyPage() {
           <div>
             <Icon name="star" size={18} />
             <span>
-              <b>{agency.rating.average.toFixed(1).replace('.', ',')} / 5</b>
-              <span className="t-small t-muted">{agency.rating.count} avis de clients</span>
+              <b>{t.rich('rating', { value: f.fixed(agency.rating.average, 1) })}</b>
+              <span className="t-small t-muted">{t.rich('reviews', { count: agency.rating.count })}</span>
             </span>
           </div>
         )}
@@ -112,9 +116,9 @@ export default function AgencyPage() {
       <section className="l-section" aria-labelledby="agency-fleet">
         <div className="l-section-head">
           <h2 id="agency-fleet" className="t-display t-h2">
-            Sa <span className="t-serif">flotte</span>
+            {t.rich('fleet', { serif: (chunks) => <span className="t-serif">{chunks}</span> })}
           </h2>
-          <span className="t-muted">{agency.vehicles.length} véhicules</span>
+          <span className="t-muted">{t.rich('vehicles', { count: agency.vehicles.length })}</span>
         </div>
         {agency.vehicles.length ? (
           <div className={styles.grid}>
@@ -123,7 +127,7 @@ export default function AgencyPage() {
             ))}
           </div>
         ) : (
-          <EmptyState icon="car" title="Aucun véhicule en ligne pour le moment" />
+          <EmptyState icon="car" title={t('empty')} />
         )}
       </section>
     </div>

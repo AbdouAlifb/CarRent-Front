@@ -1,10 +1,10 @@
 import clsx from 'clsx';
 import { useNavigate } from 'react-router';
 import { vehicleUrl } from '@/app/paths';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { Icon, Pill } from '@/design-system';
-import { formatDays } from '@/lib/format';
+import { ns, useT } from '@/i18n';
 import type { VehicleSummary } from '@/services/domain';
 import { FavouriteButton } from '../favourites/FavouriteButton';
 import { dailyPrice } from './dailyPrice';
@@ -20,7 +20,10 @@ interface Props {
 /** Vehicle card (`.vc`): cut-out on a soft stage, tag, favourite, specs, deposit and price for the search period. */
 export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
   const navigate = useNavigate();
-  const money = useMoney();
+  const t = useT(ns.components);
+  const tc = useT(ns.common);
+  const f = useFormat();
+  const money = f.money;
   const { search, days } = useVehicleSearch();
   const ppd = dailyPrice(v, days);
   const total = money(ppd * days);
@@ -29,7 +32,7 @@ export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
       <button
         type="button"
         className={styles.hit}
-        aria-label={`Voir ${v.name}, ${total} pour ${formatDays(days)}`}
+        aria-label={t('vehicle.open', { name: v.name, total, days: f.days(days) })}
         onClick={() => navigate(vehicleUrl(v.id, search))}
       />
       {v.tag && (
@@ -49,18 +52,16 @@ export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
           </div>
         </div>
         <div className={styles.pills}>
-          <Pill tone="mint">Caution {money(v.deposit)}</Pill>
-          {v.freeDelivery && <Pill tone="lime">Livraison gratuite</Pill>}
+          <Pill tone="mint">{t.rich('vehicle.deposit', { amount: money(v.deposit) })}</Pill>
+          {v.freeDelivery && <Pill tone="lime">{t('vehicle.freeDelivery')}</Pill>}
         </div>
         <div className={styles.price}>
           <div>
             <b className="t-display">{total}</b>
-            <small>
-              {money(ppd)} / jour · {formatDays(days)}
-            </small>
+            <small>{t.rich('vehicle.perDay', { price: money(ppd), days: f.days(days) })}</small>
           </div>
           <span className={styles.see}>
-            Voir
+            {tc('see')}
             <Icon name="arrowRight" size={16} strokeWidth={2.2} />
           </span>
         </div>

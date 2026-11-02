@@ -1,4 +1,7 @@
 /* ── Hero meta: update, audience, shortcut chip, PDF ── */
+/* P12: the French-only note in English, and the wrapper that carries `lang` without a box of its own. */
+.langNote { margin: 26px 0 -8px; }
+.docs { display: contents; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: -6px 0 26px; font-size: 13.5px; color: var(--c-muted); }
 .metaItem { display: inline-flex; align-items: center; gap: 7px; }
 .metaItem svg { color: var(--c-primary); }

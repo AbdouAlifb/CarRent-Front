@@ -15,6 +15,12 @@ export type Language = 'fr' | 'en' | 'ar';
 export type PaymentMode = 'full' | 'commission_only';
 export type Tone = 'lime' | 'mint' | 'ink' | 'white' | 'warn' | 'saffron' | 'sand';
 
+/**
+ * The «all categories» value of a category filter (search state, URL). A value, not a label: the UI shows
+ * `common:allCategories` («Toutes» / «All»).
+ */
+export const ALL_CATEGORIES = 'Toutes'; // i18n-ignore: filter value kept from phase 1 (state and URLs), not a label
+
 export interface PlatformConfig {
   paymentMode: PaymentMode;
   activitiesEnabled: boolean;

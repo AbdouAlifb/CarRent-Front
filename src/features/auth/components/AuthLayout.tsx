@@ -2,11 +2,15 @@ import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import heroRoute from '@/assets/images/hero-route.jpg';
 import { Icon, Pill } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { today } from '@/lib/clock';
+import { messages } from '../i18n';
 import styles from './AuthLayout.module.css';
 
 /** Split auth layout (`.auth`): brand visual on the left (hidden ≤ 899 px), the card on the right. */
 export function AuthLayout({ children }: { children: ReactNode }) {
+  const t = useT(messages);
+  const ts = useT(ns.shell);
   return (
     <div className={clsx('m-page', styles.auth)}>
       <div className={styles.vis}>
@@ -17,20 +21,20 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             Cardnd
           </Pill>
           <p className={clsx('t-display', styles.claim)}>
-            Votre Maroc, <span className="t-serif">clés en main.</span>
+            {t.rich('layout.claim', { serif: (chunks) => <span className="t-serif">{chunks}</span> })}
           </p>
           <ul className={styles.ticks}>
             <li>
               <Icon name="shieldCheck" size={18} strokeWidth={1.9} />
-              Agences vérifiées dans 20 villes
+              {t('layout.agencies')}
             </li>
             <li>
               <Icon name="lock" size={18} strokeWidth={1.9} />
-              Carte débitée seulement à la confirmation
+              {t('layout.card')}
             </li>
             <li>
               <Icon name="qr" size={18} strokeWidth={1.9} />
-              Bon QR + code PIN à l’agence
+              {t('layout.voucher')}
             </li>
           </ul>
         </div>
@@ -39,7 +43,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <div className={styles.card}>
           {children}
           <p className={clsx('t-small t-muted', styles.copy)}>
-            © {today().getFullYear()} Cardnd · Agences vérifiées au Maroc
+            {ts.rich('footer.copyright', { year: today().getFullYear() })}
           </p>
         </div>
       </div>

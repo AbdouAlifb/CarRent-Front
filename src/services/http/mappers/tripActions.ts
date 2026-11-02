@@ -5,6 +5,7 @@
  * GET /api/ratings/client, GET /api/client/auth/partner/status.
  */
 import { z } from 'zod';
+import { ns, translate } from '@/i18n';
 import type {
   CancelOutcome,
   CancelPreview,
@@ -206,7 +207,7 @@ const CRITERIA: VehicleRatingCriterion[] = ['service', 'carCondition', 'valueFor
 export function toReview(r: z.infer<typeof ClientReviewSchema>, baseUrl: string): Review {
   const car = r.carId && typeof r.carId === 'object' ? r.carId : null;
   // `brand subBrand`, never `car.name` (the registration plate field) unless nothing else exists.
-  const title = [nameOf(car?.brand), nameOf(car?.subBrand)].filter(Boolean).join(' ') || car?.name || 'Véhicule';
+  const title = [nameOf(car?.brand), nameOf(car?.subBrand)].filter(Boolean).join(' ') || car?.name || translate(ns.labels, 'vehicle');
   const agency =
     car?.agencyId && typeof car.agencyId === 'object' ? (car.agencyId.agencyName ?? car.agencyId.name ?? '') : '';
   const scores: Review['scores'] = {};

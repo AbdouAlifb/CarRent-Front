@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { Icon } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { useFavouriteToggle } from './useFavouriteToggle';
 import styles from './FavouriteButton.module.css';
 
@@ -14,12 +15,13 @@ interface Props {
 
 /** Heart toggle with the pop animation. */
 export function FavouriteButton({ id, name, look = 'card', className }: Props) {
+  const t = useT(ns.components);
   const { on, flip } = useFavouriteToggle(id);
   return (
     <button
       type="button"
       aria-pressed={on}
-      aria-label={on ? `Retirer ${name} des favoris` : `Ajouter ${name} aux favoris`}
+      aria-label={on ? t('favourite.remove', { name }) : t('favourite.add', { name })}
       className={clsx(look === 'card' ? styles.fav : styles.ib, on && styles.on, className)}
       onClick={flip}
     >

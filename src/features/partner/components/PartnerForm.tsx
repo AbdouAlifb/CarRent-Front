@@ -16,21 +16,27 @@ import {
   TextField,
   useToast,
 } from '@/design-system';
+import { ns, useT, zodMessage, type PlainKeyOf } from '@/i18n';
 import type { PartnerLead, User } from '@/services/domain';
 import { newEventId, track } from '@/services/analytics';
 import { useSubmitPartnerLead } from '@/services/queries';
 import { MAX_PHONES, PARTNER_CITIES, PARTNER_TYPES } from '../content';
+import { messages } from '../i18n';
 import styles from './PartnerForm.module.css';
 
 /** National number without spaces or the leading 0: «612345678». */
 const nationalDigits = (v: string) => v.replace(/[\s.-]/g, '').replace(/^0/, '');
 const MOROCCAN_NUMBER = /^[5-7]\d{8}$/;
 
+/** Validation messages, read in the current language when the form validates. */
+const m = (key: PlainKeyOf<typeof messages>) => zodMessage(messages, key);
+const tm = (key: PlainKeyOf<typeof messages>) => m(key).error();
+
 const schema = z.object({
   type: z.enum(['cars', 'motos']),
-  company: z.string().trim().min(1, 'Indiquez le nom commercial de l’agence.'),
-  contactName: z.string().trim().min(1, 'Indiquez le nom du directeur de l’agence.'),
-  email: z.string().trim().email('Saisissez une adresse e-mail valide.'),
+  company: z.string().trim().min(1, m('error.company')),
+  contactName: z.string().trim().min(1, m('error.manager')),
+  email: z.string().trim().email(m('error.email')),
   phones: z
     .array(z.object({ value: z.string() }))
     .min(1)
@@ -39,21 +45,21 @@ const schema = z.object({
       list.forEach((p, i) => {
         const digits = nationalDigits(p.value);
         if (i === 0 && !digits)
-          ctx.addIssue({ code: 'custom', path: [i, 'value'], message: 'Indiquez un numéro de téléphone.' });
+          ctx.addIssue({ code: 'custom', path: [i, 'value'], message: tm('error.phoneRequired') });
         else if (digits && !MOROCCAN_NUMBER.test(digits))
           ctx.addIssue({
             code: 'custom',
             path: [i, 'value'],
-            message: 'Numéro à 9 chiffres, par exemple 6 12 34 56 78.',
+            message: tm('error.phoneFormat'),
           });
       }),
     ),
   fleetSize: z
     .string()
     .trim()
-    .regex(/^[1-9]\d{0,4}$/, 'Indiquez un nombre (1 ou plus).'),
+    .regex(/^[1-9]\d{0,4}$/, m('error.fleet')),
   city: z.enum(PARTNER_CITIES),
-  address: z.string().trim().min(1, 'Indiquez l’adresse complète.'),
+  address: z.string().trim().min(1, m('error.address')),
 });
 type Values = z.infer<typeof schema>;
 
@@ -85,31 +91,31 @@ const toLead = (v: Values): PartnerLead => ({
 /** «Parlez-nous de votre agence» (`.pt-form`): the application, sent from the signed-in account. */
 /** `user` is undefined while the session loads, null when signed out. */
 export function PartnerForm({ user, id }: { user: User | null | undefined; id: string }) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const [sent, setSent] = useState(false);
   return (
     <section id={id} className={`l-section ${styles.anchor}`} aria-labelledby={`${id}-title`}>
       <div className={styles.card}>
         <div className={styles.intro}>
-          <span className="t-eyebrow">Rejoignez notre réseau</span>
+          <span className="t-eyebrow">{t('form.eyebrow')}</span>
           <h2 id={`${id}-title`} className="t-display t-h2">
-            Parlez-nous de <span className="t-serif">votre agence.</span>
+            {t.rich('form.title', { accent: (chunks) => <span className="t-serif">{chunks}</span> })}
           </h2>
-          <p className={`t-lead ${styles.lead}`}>
-            Un chargé de partenariat examine votre dossier et vous contacte sous 2 jours ouvrés.
-          </p>
+          <p className={`t-lead ${styles.lead}`}>{t('form.lead')}</p>
           {user === undefined ? null : user ? (
             <div className={styles.account}>
               <Avatar name={user.name} size={46} />
               <div className={styles.accountText}>
                 <b>{user.name}</b>
-                <span className="t-small t-muted">{user.email} · demande envoyée depuis votre compte</span>
+                <span className="t-small t-muted">{t.rich('form.fromAccount', { email: user.email })}</span>
               </div>
             </div>
           ) : (
             <Alert tone="warn" icon="lock">
-              Connectez-vous pour envoyer votre demande.{' '}
+              {t('form.signIn')}{' '}
               <Link className={styles.link} to={withRedirect(paths.login, paths.partner)}>
-                Se connecter
+                {tc('signIn')}
               </Link>
             </Alert>
           )}
@@ -123,6 +129,8 @@ export function PartnerForm({ user, id }: { user: User | null | undefined; id: s
 }
 
 function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const navigate = useNavigate();
   const toast = useToast();
   const submit = useSubmitPartnerLead();
@@ -138,7 +146,7 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
   const onSubmit = (e: FormEvent) => {
     if (!user) {
       e.preventDefault();
-      toast.show('Connectez-vous pour envoyer votre demande.');
+      toast.show(t('form.signIn'));
       navigate(withRedirect(paths.login, paths.partner));
       return;
     }
@@ -171,23 +179,23 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
       <div className={styles.fields}>
         <TextField
           className={styles.full}
-          label="Nom commercial de l’agence *"
-          placeholder="Nom de votre agence"
+          label={t('form.company')}
+          placeholder={t('form.companyPlaceholder')}
           autoComplete="organization"
           error={errors.company?.message}
           {...register('company')}
         />
         <TextField
-          label="Nom du directeur de l’agence *"
-          placeholder="Prénom et nom"
+          label={t('form.manager')}
+          placeholder={t('form.managerPlaceholder')}
           autoComplete="name"
           error={errors.contactName?.message}
           {...register('contactName')}
         />
         <TextField
-          label="E-mail *"
+          label={t('form.email')}
           type="email"
-          placeholder="vous@agence.ma"
+          placeholder={t('form.emailPlaceholder')}
           autoComplete="email"
           error={errors.email?.message}
           {...register('email')}
@@ -196,7 +204,7 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
           <TextField
             key={f.id}
             className={styles.full}
-            label={i === 0 ? 'Téléphone (principal) *' : 'Téléphone supplémentaire'}
+            label={i === 0 ? t('form.phoneMain') : t('form.phoneExtra')}
             prefix="+212"
             placeholder="6 12 34 56 78"
             type="tel"
@@ -209,7 +217,7 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
                   direction="down"
                   size={34}
                   className={styles.remove}
-                  label="Retirer ce numéro"
+                  label={t('form.phoneRemove')}
                   onClick={() => phones.remove(i)}
                 />
               ) : undefined
@@ -220,23 +228,23 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
         {phones.fields.length < MAX_PHONES && (
           <div className={styles.full}>
             <button type="button" className={styles.link} onClick={() => phones.append({ value: '' })}>
-              + Ajouter un numéro
+              {t('form.phoneAdd')}
             </button>
           </div>
         )}
         <TextField
           className={styles.stretch}
-          label="Taille de votre flotte *"
+          label={t('form.fleet')}
           type="number"
           min={1}
           inputMode="numeric"
-          placeholder="Nombre de véhicules"
+          placeholder={t('form.fleetPlaceholder')}
           error={errors.fleetSize?.message}
           {...register('fleetSize')}
         />
         <div className={styles.typeBox}>
           <span className={styles.typeLabel} aria-hidden="true">
-            Type d’agence *
+            {t('form.type')}
           </span>
           <Controller
             control={control}
@@ -244,15 +252,15 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
             render={({ field }) => (
               <Segmented
                 className={styles.seg}
-                label="Type d’agence"
-                options={PARTNER_TYPES}
+                label={t('form.typeLabel')}
+                options={PARTNER_TYPES.map((value) => ({ value, label: tc(value) }))}
                 value={field.value}
                 onChange={field.onChange}
               />
             )}
           />
         </div>
-        <SelectField className={styles.full} label="Ville *" error={errors.city?.message} {...register('city')}>
+        <SelectField className={styles.full} label={t('form.city')} error={errors.city?.message} {...register('city')}>
           {PARTNER_CITIES.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -261,8 +269,8 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
         </SelectField>
         <TextField
           className={styles.full}
-          label="Adresse complète *"
-          placeholder="Entrez l’adresse"
+          label={t('form.address')}
+          placeholder={t('form.addressPlaceholder')}
           autoComplete="street-address"
           error={errors.address?.message}
           {...register('address')}
@@ -270,7 +278,7 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
         <label className={`${styles.full} ${styles.upload}`}>
           <Icon name="camera" size={20} strokeWidth={1.9} />
           <span>
-            {photo ? photo.name : 'Photo du responsable'} <span className={styles.optional}>(facultatif)</span>
+            {photo ? photo.name : t('form.photo')} <span className={styles.optional}>{t('form.optional')}</span>
           </span>
           <input
             className="u-visually-hidden"
@@ -286,7 +294,7 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
         </Alert>
       )}
       <Button type="submit" block className={styles.submit} loading={submit.isPending}>
-        Envoyer ma demande
+        {t('form.submit')}
         <Icon name="arrowRight" size={18} strokeWidth={2.2} />
       </Button>
     </form>
@@ -295,20 +303,19 @@ function Fields({ user, onSent }: { user: User | null; onSent: () => void }) {
 
 /** Sent state (`.pt-ok`). */
 function Sent({ onClose }: { onClose: () => void }) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   return (
     <div className={styles.sent} role="status">
       <span className={styles.sentIcon}>
         <Icon name="check" size={34} strokeWidth={3} />
       </span>
-      <b className={styles.sentTitle}>Merci ! Nous avons bien reçu vos informations.</b>
-      <p className={styles.sentText}>
-        Votre demande a été envoyée avec succès. Un chargé de partenariat examinera votre dossier et vous contactera
-        sous 2 jours ouvrés.
-      </p>
+      <b className={styles.sentTitle}>{t('sent.title')}</b>
+      <p className={styles.sentText}>{t('sent.text')}</p>
       <div className={styles.sentActions}>
-        <Button onClick={onClose}>Fermer</Button>
+        <Button onClick={onClose}>{tc('close')}</Button>
         <ButtonLink variant="ghost" to={paths.home}>
-          Retour à l’accueil
+          {tc('backHome')}
         </ButtonLink>
       </div>
     </div>

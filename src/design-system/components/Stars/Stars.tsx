@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { ns, useT } from '@/i18n';
 import { Icon } from '../Icon/Icon';
 import styles from './Stars.module.css';
 
@@ -11,13 +12,15 @@ export interface StarsProps {
 }
 
 /** Five stars, display or input (`.stars`). */
-export function Stars({ value, onChange, label = 'Note', className }: StarsProps) {
+export function Stars({ value, onChange, label: labelProp, className }: StarsProps) {
+  const t = useT(ns.common);
+  const label = labelProp ?? t('stars.label');
   if (!onChange) {
     return (
       <span
         className={clsx(styles.stars, styles.display, className)}
         role="img"
-        aria-label={`${label} : ${value} sur 5`}
+        aria-label={t('stars.value', { label, value })}
       >
         {[1, 2, 3, 4, 5].map((n) => (
           <span key={n} className={clsx(styles.star, n <= Math.round(value) && styles.on)}>
@@ -35,7 +38,7 @@ export function Stars({ value, onChange, label = 'Note', className }: StarsProps
           type="button"
           role="radio"
           aria-checked={value === n}
-          aria-label={`${n} sur 5`}
+          aria-label={t('stars.option', { value: n })}
           className={clsx(styles.btn, n <= value && styles.on)}
           onClick={() => onChange(n)}
         >

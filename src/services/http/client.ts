@@ -1,8 +1,9 @@
 /**
  * Small fetch client for the Cardnd backend: JSON (or multipart) bodies, Bearer token, timeouts,
- * zod-checked responses, and every failure turned into an `ApiError` with a French message.
+ * zod-checked responses, and every failure turned into an `ApiError` with a message in the current language.
  */
 import type { z } from 'zod';
+import { getLocale, messageMap, ns } from '@/i18n';
 import { ApiError, type ApiErrorCode } from '../api';
 
 export type Auth = 'none' | 'optional' | 'required';
@@ -15,7 +16,7 @@ export interface RequestOptions<T> {
   /** `required`: refuse without a session (no request); `optional`: send the token when there is one. */
   auth?: Auth;
   schema?: z.ZodType<T>;
-  /** Per-call French messages by error code or HTTP status (they win over the server's message). */
+  /** Per-call messages by error code or HTTP status (they win over the server's message), current language. */
   messages?: Partial<Record<ApiErrorCode | number, string>>;
   timeoutMs?: number;
   /** Extra headers (e.g. the Meta event id of a booking). */
@@ -48,29 +49,35 @@ export interface HttpClient {
   delete<T = unknown>(path: string, options?: RequestOptions<T>): Promise<T>;
 }
 
-export const MESSAGES = {
-  network: 'Connexion impossible. Vérifiez votre réseau, puis réessayez.',
-  timeout: 'Le serveur met trop de temps à répondre. Réessayez dans un instant.',
-  unauthorized: 'Connectez-vous pour continuer.',
-  forbidden: 'Vous n’avez pas accès à cet élément.',
-  not_found: 'Élément introuvable.',
-  unavailable: 'Le service est momentanément indisponible. Réessayez dans un instant.',
-  invalid: 'La demande n’a pas pu être traitée. Vérifiez les informations saisies.',
-  tooMany: 'Trop de demandes en peu de temps. Patientez un instant, puis réessayez.',
-  badResponse: 'Réponse inattendue du serveur. Réessayez dans un instant.',
-} as const;
+/** Default messages by error code, read in the current language at each access (`MESSAGES.network`). */
+export const MESSAGES = messageMap(ns.errors, {
+  network: 'http.network',
+  timeout: 'http.timeout',
+  unauthorized: 'http.unauthorized',
+  forbidden: 'http.forbidden',
+  not_found: 'http.not_found',
+  unavailable: 'http.unavailable',
+  invalid: 'http.invalid',
+  tooMany: 'http.tooMany',
+  badResponse: 'http.badResponse',
+});
 
 /**
- * Backend messages are a mix of French and English. French ones are shown as they are;
- * English ones are replaced by the per-call or default French message.
+ * Backend messages are a mix of French and English. In French, French ones are shown as they are and
+ * English ones are replaced by the per-call or default message. In English, the server's text is never
+ * shown (it is French or technical): the per-call or default English message is (Decision 96).
  */
 const FRENCH =
   /[àâçéèêëîïôûùüœ’«»]|\b(?:le|la|les|des|du|une|un|pour|est|pas|vous|votre|cette|ce|réservation|merci|déjà|aucun|aucune|ne|n')\b/i;
 export const isFrench = (s: string) => FRENCH.test(s);
 
-/** The backend's message, when it is French. */
+/** A server text to show as is: French text while the interface is French; never in English. */
+export const showableServerText = (s: string | undefined | null): string | undefined =>
+  s && getLocale() === 'fr' && isFrench(s) ? s.trim() : undefined;
+
+/** The backend's message, when it can be shown in the current language (see above). */
 export function serverMessage(body: unknown): string | undefined {
-  if (!body || typeof body !== 'object') return undefined;
+  if (!body || typeof body !== 'object' || getLocale() !== 'fr') return undefined;
   const b = body as Record<string, unknown>;
   const m = [b.message, b.error, b.msg].find((x): x is string => typeof x === 'string' && x.trim().length > 0);
   return m && isFrench(m) ? m.trim() : undefined;

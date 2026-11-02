@@ -1,5 +1,7 @@
 import { Icon } from '@/design-system';
+import { useT } from '@/i18n';
 import { REASONS, STEPS } from '../content';
+import { messages } from '../i18n';
 import styles from './PartnerSections.module.css';
 
 /** Section title (`.sec-hd`): eyebrow, then «Lead *accent*». */
@@ -28,16 +30,17 @@ export function SectionHead({
 
 /** «En 3 étapes» (`.pt-steps`). */
 export function PartnerSteps() {
+  const t = useT(messages);
   return (
     <ol className={styles.steps}>
       {STEPS.map((s, i) => (
-        <li key={s.title} className={styles.step}>
+        <li key={s.id} className={styles.step}>
           <span className={styles.stepIcon}>
             <Icon name={s.icon} size={22} strokeWidth={s.stroke} />
           </span>
-          <span className={styles.stepNo}>Étape {i + 1}</span>
-          <b className="t-display t-h3">{s.title}</b>
-          <p className="t-small t-muted">{s.text}</p>
+          <span className={styles.stepNo}>{t.rich('step', { number: i + 1 })}</span>
+          <b className="t-display t-h3">{t(`steps.${s.id}.title`)}</b>
+          <p className="t-small t-muted">{t(`steps.${s.id}.text`)}</p>
         </li>
       ))}
     </ol>
@@ -46,15 +49,16 @@ export function PartnerSteps() {
 
 /** «Pourquoi Cardnd» (`.pt-why`). */
 export function PartnerReasons() {
+  const t = useT(messages);
   return (
     <ul className={styles.reasons}>
       {REASONS.map((r) => (
-        <li key={r.title}>
+        <li key={r.id}>
           <span className={styles.reasonIcon}>
             <Icon name={r.icon} size={24} strokeWidth={1.9} />
           </span>
-          <b>{r.title}</b>
-          <p>{r.text}</p>
+          <b>{t(`reasons.${r.id}.title`)}</b>
+          <p>{t(`reasons.${r.id}.text`)}</p>
         </li>
       ))}
     </ul>

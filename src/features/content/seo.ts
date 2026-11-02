@@ -4,7 +4,9 @@
  * production site, like `<Seo>`.
  */
 import { paths } from '@/app/paths';
+import { getLocale, getT } from '@/i18n';
 import type { Agency, BlogPost } from '@/services/domain';
+import { messages } from './i18n';
 
 export const SITE = 'https://cardnd.com';
 const abs = (src: string) => (/^https?:\/\//.test(src) ? src : `${SITE}${src.startsWith('/') ? '' : '/'}${src}`);
@@ -13,9 +15,13 @@ const abs = (src: string) => (/^https?:\/\//.test(src) ? src : `${SITE}${src.sta
 const PHONE = '+212708282195';
 const EMAIL = 'contact@cardnd.com';
 
-export const HOME_TITLE = 'Cardnd · Location de voitures, motos et expériences au Maroc';
-export const HOME_DESCRIPTION =
-  'Louez une voiture, une moto ou réservez une expérience auprès d’agences vérifiées au Maroc. Prix total affiché, paiement sécurisé.';
+/** `inLanguage` of the schema.org data: the page's language (crawlers get French, Decision 95). */
+const inLanguage = () => (getLocale() === 'en' ? 'en' : 'fr-MA');
+const t = (key: 'seo.home.title' | 'seo.home.description' | 'breadcrumb.home') => getT(messages)(key);
+
+/** Home page title and description, in the current language. */
+export const homeTitle = () => t('seo.home.title');
+export const homeDescription = () => t('seo.home.description');
 
 export function homeJsonLd(): object[] {
   return [
@@ -40,7 +46,7 @@ export function homeJsonLd(): object[] {
       '@type': 'WebSite',
       name: 'Cardnd',
       url: `${SITE}/`,
-      inLanguage: 'fr-MA',
+      inLanguage: inLanguage(),
       potentialAction: {
         '@type': 'SearchAction',
         target: { '@type': 'EntryPoint', urlTemplate: `${SITE}${paths.results}?city={search_term_string}` },
@@ -74,13 +80,13 @@ export function articleJsonLd(post: BlogPost): object[] {
       ...(post.image ? { image: [abs(post.image)] } : {}),
       datePublished: post.date,
       articleSection: post.category,
-      inLanguage: 'fr-MA',
+      inLanguage: inLanguage(),
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
       author: { '@type': 'Organization', name: 'Cardnd', url: `${SITE}/` },
       publisher: { '@type': 'Organization', name: 'Cardnd', logo: { '@type': 'ImageObject', url: `${SITE}/favicon.png` } },
     },
     breadcrumbJsonLd([
-      { name: 'Accueil', path: '/' },
+      { name: t('breadcrumb.home'), path: '/' },
       { name: 'Blog', path: paths.blog },
       { name: post.title, path: paths.blogPost(post.id) },
     ]),
@@ -113,7 +119,7 @@ export function agencyJsonLd(agency: Agency, path: string): object[] {
   return [
     business,
     breadcrumbJsonLd([
-      { name: 'Accueil', path: '/' },
+      { name: t('breadcrumb.home'), path: '/' },
       { name: agency.name, path },
     ]),
   ];

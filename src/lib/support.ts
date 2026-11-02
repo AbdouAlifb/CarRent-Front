@@ -3,6 +3,8 @@
  * the experience success page and the profile. Phone and WhatsApp are the legacy footer / success-page
  * number; the e-mail is contact@cardnd.com. Owner to confirm both at sign-off.
  */
+import { ns, translate } from '@/i18n';
+
 export const SUPPORT = {
   /** E.164, for `tel:`. */
   phone: '+212708282195',
@@ -21,6 +23,6 @@ export function whatsappUrl(text?: string, digits: string = SUPPORT.whatsapp): s
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 }
 
-/** Pre-filled WhatsApp message of the legacy booking success page (`bookingSuccess.help.whatsappMessage`). */
+/** Pre-filled WhatsApp message of the legacy booking success page (`bookingSuccess.help.whatsappMessage`), current language. */
 export const bookingHelpMessage = (reference: string) =>
-  `Bonjour CARDND, j'ai besoin d'aide avec ma demande de réservation ${reference || '—'}.`;
+  translate(ns.labels, 'support.whatsapp', { reference: reference || '—' });

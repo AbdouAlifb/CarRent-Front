@@ -1,4 +1,8 @@
+import type { ns } from '@/i18n';
 import type { Universe } from '@/services/domain';
+
+/** A route title: a `title.*` key of the shell catalogue (src/i18n/shell), translated by the top bar. */
+export type ShellTitle = Extract<keyof (typeof ns.shell)['catalogues']['fr'], `title.${string}`>;
 
 /**
  * Per-route shell configuration, declared as the route `handle` in app/router.tsx.
@@ -18,7 +22,7 @@ export interface ShellHandle {
    */
   center: 'switch' | 'switch-until-deep' | 'pill' | 'secure' | 'none';
   /** Mobile top bar: root pages show the logo; inner pages a back button and a title (or the search pill). */
-  top: { kind: 'root'; switch?: boolean; title?: string } | { kind: 'inner'; title?: string; pill?: boolean };
+  top: { kind: 'root'; switch?: boolean; title?: ShellTitle } | { kind: 'inner'; title?: ShellTitle; pill?: boolean };
   /** Active bottom-bar item. */
   tab?: 'explore' | 'favourites' | 'trips' | 'profile';
   /** The mobile bottom bar (default true). Pages with a sticky action bar hide it. */

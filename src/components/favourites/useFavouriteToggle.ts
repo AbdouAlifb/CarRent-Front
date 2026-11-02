@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router';
 import { paths, withRedirect } from '@/app/paths';
 import { useToast } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { useFavouriteIds, useSession, useToggleFavourite } from '@/services/queries';
 
 /**
@@ -8,6 +9,7 @@ import { useFavouriteIds, useSession, useToggleFavourite } from '@/services/quer
  * Guests are sent to sign-in (the current page is the redirect target).
  */
 export function useFavouriteToggle(id: string) {
+  const t = useT(ns.components);
   const { data: ids } = useFavouriteIds();
   const { data: user } = useSession();
   const toggle = useToggleFavourite();
@@ -17,11 +19,11 @@ export function useFavouriteToggle(id: string) {
   const on = !!ids?.includes(id);
   const flip = () => {
     if (!user) {
-      toast.show('Connectez-vous pour enregistrer vos favoris.');
+      toast.show(t('favourite.signIn'));
       navigate(withRedirect(paths.login, location.pathname + location.search));
       return;
     }
-    toggle.mutate(id, { onSuccess: (nowOn) => toast.show(nowOn ? 'Ajouté aux favoris' : 'Retiré des favoris') });
+    toggle.mutate(id, { onSuccess: (nowOn) => toast.show(nowOn ? t('favourite.added') : t('favourite.removed')) });
   };
   return { on, flip };
 }

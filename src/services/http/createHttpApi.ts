@@ -24,8 +24,9 @@ import type {
   VehicleSearch,
   VehicleSummary,
 } from '../domain';
+import { getLocale, liveT, ns, translate } from '@/i18n';
 import { readSession, writeSession } from '../storage';
-import { createHttpClient, isFrench, MESSAGES, type HttpClient } from './client';
+import { createHttpClient, MESSAGES, showableServerText, type HttpClient } from './client';
 import { clearSession, readClient, readToken, saveSession } from './session';
 import {
   AUTH_MESSAGES,
@@ -120,7 +121,7 @@ import {
   type ConversationRecord,
   type MessageRecord,
 } from './mappers/messages';
-import { SUPPORT_DRAFT_ID } from '../domain';
+import { ALL_CATEGORIES, SUPPORT_DRAFT_ID } from '../domain';
 import {
   AgencyRulesSchema,
   AvailabilitySchema,
@@ -139,6 +140,7 @@ import {
   toVehicle,
   toVehicleSummary,
   TRANSMISSION_PARAM,
+  transmissionLabel,
   VehicleRecordSchema,
   vehicleKindOf,
   type CategoryRecord,
@@ -207,6 +209,9 @@ const SORT: Record<VehicleFilters['sort'], { sortBy: string; order: 'asc' | 'des
 
 const notFound = (message: string) => new ApiError(message, 'not_found', { status: 404 });
 
+/** User-facing messages of this file (src/i18n/errors), read in the current language when the error is raised. */
+const tx = liveT(ns.errors);
+
 export function createHttpApi(options: HttpApiOptions): Api {
   const baseUrl = options.baseUrl.replace(/\/$/, '');
   const activitiesBuildFlag = options.activitiesEnabled ?? true;
@@ -269,7 +274,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
 
   /** A vehicle document: the endpoint is chosen from the kind already seen for this id (cars first otherwise). */
   const getVehicleRaw = (id: string): Promise<VehicleRecord> => {
-    if (!isObjectId(id)) return Promise.reject(notFound('Ce véhicule n’est plus disponible.'));
+    if (!isObjectId(id)) return Promise.reject(notFound(tx('vehicleGone')));
     return vehicleRaw.get(id, async () => {
       const known = kinds.get(id);
       const order: VehicleKind[] = known ? [known] : ['car', 'moto'];
@@ -284,7 +289,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           if (!(e instanceof ApiError && e.code === 'not_found')) throw e;
         }
       }
-      throw notFound('Ce véhicule n’est plus disponible.');
+      throw notFound(tx('vehicleGone'));
     });
   };
 
@@ -328,7 +333,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
       const a = await http.get(path, {
         auth: 'none',
         schema: ActivitySchema,
-        messages: { not_found: 'Cette expérience n’est plus disponible.' },
+        messages: { not_found: tx('experienceGone') },
       });
       activityIds.add(a._id);
       activities.set(a._id, a);
@@ -369,13 +374,14 @@ export function createHttpApi(options: HttpApiOptions): Api {
     const time = sel.time || undefined;
     const slot = pickSlot(daySlots, sel.date, sel.packId, seats, time);
     if (slot) return slot;
-    const people = `${seats} ${seats > 1 ? 'personnes' : 'personne'}`;
     throw new ApiError(
       pickSlot(daySlots, sel.date, sel.packId, 1, time)
-        ? `Plus assez de places${time ? ` à ${time}` : ' ce jour-là'} pour ${people} : choisissez un autre départ.`
+        ? time
+          ? tx('slot.noSeatsAt', { time, count: seats })
+          : tx('slot.noSeatsDay', { count: seats })
         : time && pickSlot(daySlots, sel.date, sel.packId, seats)
-          ? `Plus de départ à ${time} ce jour-là : choisissez une autre heure.`
-          : 'Plus de départ ce jour-là : choisissez une autre date.',
+          ? tx('slot.noDepartureAt', { time })
+          : tx('slot.noDeparture'),
       'invalid',
     );
   }
@@ -416,7 +422,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
     const res = await http.get('/api/stats/client/reservations', {
       auth: 'required',
       schema: ClientReservationsSchema,
-      messages: { unauthorized: 'Connectez-vous pour voir vos voyages.' },
+      messages: { unauthorized: tx('tripsSignIn') },
     });
     for (const r of res.data) {
       rowKinds.set(r._id, isActivityRow(r) ? 'experience' : 'vehicle');
@@ -472,7 +478,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
             sortBy,
             order,
             limit: LIST_LIMIT,
-            category: filters.category !== 'Toutes' ? filters.category : undefined,
+            category: filters.category !== ALL_CATEGORIES ? filters.category : undefined,
             transmission: filters.transmission !== 'all' ? TRANSMISSION_PARAM[filters.transmission] : undefined,
             // The backend reads `freeDelivery` (the old grid sent `delivery`: F-06).
             freeDelivery: filters.freeDelivery ? 'true' : undefined,
@@ -488,8 +494,12 @@ export function createHttpApi(options: HttpApiOptions): Api {
     let list = records
       .map(remember)
       .map((r) => toVehicleSummary(r, baseUrl, names))
-      .filter((v) => filters.category === 'Toutes' || v.category === filters.category)
-      .filter((v) => filters.transmission === 'all' || v.transmission.startsWith(filters.transmission))
+      .filter((v) => filters.category === ALL_CATEGORIES || v.category === filters.category)
+      .filter(
+        (v) =>
+          filters.transmission === 'all' ||
+          v.transmission.startsWith(transmissionLabel(TRANSMISSION_PARAM[filters.transmission])),
+      )
       .filter((v) => !filters.freeDelivery || v.freeDelivery);
     if (filters.sort === 'price-asc')
       list = [...list].sort((a, b) => effectivePrice(a, days) - effectivePrice(b, days));
@@ -545,7 +555,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           auth: 'required',
           json: body,
           schema: ServerQuoteSchema,
-          messages: { 404: 'Ce véhicule n’est plus disponible.' },
+          messages: { 404: tx('vehicleGone') },
         });
         return toQuote(
           {
@@ -596,15 +606,13 @@ export function createHttpApi(options: HttpApiOptions): Api {
     }
   }
 
-  const minDaysMessage = (n: number) =>
-    `Ce véhicule se loue pour ${n} ${n > 1 ? 'jours' : 'jour'} minimum : allongez la location.`;
-  const DATES_MESSAGE = 'La date de retour doit être après la date de départ.';
+  const minDaysMessage = (n: number) => tx('minDays', { count: n });
   const pricingRefusal = (e: PricingError) =>
     new ApiError(
       e.code === 'min_days' && e.minRentalDays
         ? minDaysMessage(e.minRentalDays)
         : e.code === 'invalid_dates'
-          ? DATES_MESSAGE
+          ? tx('returnBeforeStart')
           : MESSAGES.invalid,
       'invalid',
       { status: 400, serverCode: e.code },
@@ -681,15 +689,15 @@ export function createHttpApi(options: HttpApiOptions): Api {
     if (reservationId && key) pendingPayment = { key, reservationId };
     const message =
       e.details.status === 503 || e.details.serverCode === 'RATE_UNAVAILABLE'
-        ? 'Le paiement dans cette devise est momentanément indisponible. Réessayez dans un instant ou payez en MAD.'
-        : 'Le paiement en ligne n’a pas pu être initialisé. Votre demande est conservée : réessayez dans un instant.';
+        ? tx('resume.RATE_UNAVAILABLE')
+        : tx('booking.paymentInit');
     return new ApiError(message, 'unavailable', { ...e.details, reservationId });
   }
 
   const bookingErrorMessages = {
-    400: 'La réservation n’a pas pu être créée. Vérifiez les dates et les informations du conducteur.',
-    404: 'Ce véhicule n’est plus disponible.',
-    409: 'Ce modèle n’est plus disponible sur ces dates : choisissez d’autres dates.',
+    400: tx('booking.invalid'),
+    404: tx('vehicleGone'),
+    409: tx('booking.taken'),
   } as const;
 
   function bookingError(status: number, body: unknown): ApiError {
@@ -701,9 +709,10 @@ export function createHttpApi(options: HttpApiOptions): Api {
     if (typeof b.minRentalDays === 'number')
       return new ApiError(minDaysMessage(b.minRentalDays), 'invalid', { status, serverCode });
     if (/licen[cs]e/i.test(msg))
-      return new ApiError('Votre permis doit avoir au moins 2 ans pour réserver.', 'invalid', { status });
-    if (/returnDate must be after/i.test(msg)) return new ApiError(DATES_MESSAGE, 'invalid', { status });
-    const french = msg && /[éèàùçêô’']|\b(la|le|les|ce|cette|merci)\b/i.test(msg) ? msg : undefined;
+      return new ApiError(tx('booking.licence'), 'invalid', { status });
+    if (/returnDate must be after/i.test(msg)) return new ApiError(tx('returnBeforeStart'), 'invalid', { status });
+    // i18n-ignore-next-line: detection of a French server message (shown as is in French only)
+    const french = getLocale() === 'fr' && msg && /[éèàùçêô’']|\b(la|le|les|ce|cette|merci)\b/i.test(msg) ? msg : undefined;
     const code = status === 404 ? 'not_found' : status === 429 || status >= 500 ? 'unavailable' : 'invalid';
     return new ApiError(french ?? (bookingErrorMessages as Record<number, string>)[status] ?? MESSAGES[code], code, {
       status,
@@ -720,7 +729,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
   const getActivityReservation = async (id: string) => {
     const raw = await http.get(`/api/client/activity-reservations/${id}`, {
       auth: 'required',
-      messages: { 404: 'Réservation introuvable.', 403: 'Réservation introuvable.' },
+      messages: { 404: tx('bookingNotFound'), 403: tx('bookingNotFound') },
     });
     const row = ReservationRowSchema.safeParse(raw);
     const extras = ActivityReservationExtrasSchema.safeParse(raw);
@@ -759,7 +768,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         else throw e;
       }
     }
-    const booking = await fromBooking(asRow(r), { agencyName: 'Prestataire vérifié', payment });
+    const booking = await fromBooking(asRow(r), { agencyName: translate(ns.labels, 'verifiedProvider'), payment });
     booking.experienceId = typeof r.activity === 'string' ? r.activity : (r.activity?._id ?? undefined);
     created.set(booking.id, booking);
     rowKinds.set(booking.id, 'experience');
@@ -767,13 +776,13 @@ export function createHttpApi(options: HttpApiOptions): Api {
   }
 
   const experienceErrorMessages = {
-    400: 'La réservation n’a pas pu être créée. Vérifiez les participants et les informations demandées.',
-    404: 'Ce départ n’est plus disponible : choisissez une autre date.',
-    409: 'Ce départ n’est plus disponible : choisissez une autre heure ou une autre date.',
-    422: 'Certaines informations demandées par le prestataire manquent ou ne conviennent pas.',
+    400: tx('experienceBooking.invalid'),
+    404: tx('experienceBooking.slotGone'),
+    409: tx('experienceBooking.slotTaken'),
+    422: tx('experienceBooking.details'),
   } as const;
 
-  /** The server's French reason when it gives one (cut-off, pickup, requirements), else a French default. */
+  /** The server's French reason when it gives one and the interface is French (cut-off, pickup, requirements), else ours. */
   function experienceBookingError(status: number, body: unknown): ApiError {
     const b = (body ?? {}) as { message?: unknown; code?: unknown; reason?: unknown };
     const msg = typeof b.message === 'string' ? b.message : '';
@@ -782,9 +791,9 @@ export function createHttpApi(options: HttpApiOptions): Api {
     if (status === 401 || status === 403)
       return new ApiError(MESSAGES.unauthorized, 'unauthorized', { status, serverCode });
     if (/waiver/i.test(msg))
-      return new ApiError('Acceptez la décharge du prestataire pour réserver.', 'invalid', { status, serverCode });
+      return new ApiError(tx('experienceBooking.waiver'), 'invalid', { status, serverCode });
     const code = status === 404 ? 'not_found' : status === 429 || status >= 500 ? 'unavailable' : 'invalid';
-    const french = msg && isFrench(msg) ? msg : undefined;
+    const french = showableServerText(msg);
     return new ApiError(
       french ?? (experienceErrorMessages as Record<number, string>)[status] ?? MESSAGES[code],
       code,
@@ -825,7 +834,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
     }
     const conv = await getConversation(id);
     if (conv.status === 'bot_flow') {
-      throw new ApiError('Choisissez une des réponses proposées pour continuer.', 'invalid');
+      throw new ApiError(tx('messages.botChoice'), 'invalid');
     }
   }
 
@@ -863,7 +872,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           .map(([city, count]) => ({
             id: city,
             name: city,
-            caption: `${count} ${count > 1 ? 'expériences' : 'expérience'}`,
+            caption: translate(ns.labels, 'city.experiences', { count }),
           }));
       },
       destinations: async () => {
@@ -923,7 +932,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
             // Local calendar dates and wall times, exactly as typed (AV-01; no toISOString shift: F3).
             query: { startDate: start, returnDate: end, pickupTime, returnTime },
             schema: AvailabilitySchema,
-            messages: { 400: DATES_MESSAGE },
+            messages: { 400: tx('returnBeforeStart') },
           },
         );
         // Only `available === true` counts (H20).
@@ -939,11 +948,11 @@ export function createHttpApi(options: HttpApiOptions): Api {
         const cars = await http.get(`/api/agency/${encodeURIComponent(slug)}`, {
           auth: 'none',
           schema: z.array(VehicleRecordSchema),
-          messages: { not_found: 'Cette agence est introuvable.' },
+          messages: { not_found: tx('agencyNotFound') },
         });
         const agencyId = idOf(cars[0]?.agencyId);
         const agency = await getAgency(agencyId);
-        if (!agency) throw notFound('Cette agence est introuvable.');
+        if (!agency) throw notFound(tx('agencyNotFound'));
         const names = await categoryNames();
         const seen = new Set<string>();
         const models = cars
@@ -976,7 +985,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         const res = await http.get(`/api/blogs/${encodeURIComponent(id)}`, {
           auth: 'none',
           schema: BlogPostSchema,
-          messages: { not_found: 'Cet article est introuvable.' },
+          messages: { not_found: tx('articleNotFound') },
         });
         const post = 'post' in res && res.post && typeof res.post === 'object' ? (res.post as typeof res) : res;
         return toBlogPost(post as Parameters<typeof toBlogPost>[0], baseUrl);
@@ -998,7 +1007,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
                   : m > 360;
         return list
           .map((a) => toExperienceSummary(a, baseUrl))
-          .filter((e) => (f.category === 'Toutes' || e.category === f.category) && mins(e.durationMinutes));
+          .filter((e) => (f.category === ALL_CATEGORIES || e.category === f.category) && mins(e.durationMinutes));
       },
       categories: async (city) => {
         const counts = new Map<string, number>();
@@ -1021,7 +1030,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           auth: sel.grantId ? 'required' : 'none',
           json: quoteBody(a, sel, slot),
           schema: ActivityQuoteSchema,
-          messages: { 404: 'Ce départ n’est plus disponible : choisissez une autre date.' },
+          messages: { 404: tx('experienceBooking.slotGone') },
         });
         // Experiences are always paid in full online, whatever the platform mode (backend `paymentMethod`).
         return { ...toExperienceQuote(q, 'full'), time: slot.startTime ?? undefined };
@@ -1141,7 +1150,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
       createExperience: async (input: ExperienceBookingInput) => {
         const sel = input.selection;
         if (!user())
-          throw new ApiError('Un compte est nécessaire pour réserver une expérience.', 'unauthorized', { status: 401 });
+          throw new ApiError(tx('experienceBooking.account'), 'unauthorized', { status: 401 });
         const a = await getActivity(sel.experienceId);
         const key = experienceKey(input);
         const activityRow = (r: ReservationRow): ReservationRow => ({
@@ -1224,7 +1233,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         const parsed = CreateActivityReservationSchema.safeParse(res.body);
         if (!parsed.success) throw new ApiError(MESSAGES.badResponse, 'unavailable', { status: res.status });
         const booking = await fromBooking(activityRow(parsed.data.reservation), {
-          agencyName: 'Prestataire vérifié',
+          agencyName: translate(ns.labels, 'verifiedProvider'),
           payment: toBookingPayment(parsed.data.payment),
         });
         booking.experienceId = a._id;
@@ -1239,13 +1248,13 @@ export function createHttpApi(options: HttpApiOptions): Api {
         const local = created.get(id);
         if (!readToken()) {
           if (local) return local;
-          throw new ApiError('Connectez-vous pour voir cette réservation.', 'unauthorized', { status: 401 });
+          throw new ApiError(tx('bookingSignIn'), 'unauthorized', { status: 401 });
         }
         const rows = await getReservations();
         const row = rows.find((r) => r._id === id);
         if (!row) {
           if (local) return local;
-          throw notFound('Réservation introuvable.');
+          throw notFound(tx('bookingNotFound'));
         }
         const names = await agencyNames([row]);
         const booking = await fromBooking(row, {
@@ -1292,14 +1301,14 @@ export function createHttpApi(options: HttpApiOptions): Api {
         if (rowKinds.get(tripId) === 'experience') {
           await http.patch(`/api/client/activity-reservations/${tripId}/cancel`, {
             auth: 'required',
-            messages: { 409: 'Cette réservation ne peut plus être annulée.' },
+            messages: { 409: tx('cancelClosed') },
           });
           return;
         }
         await http.patch(`/api/reservations/${tripId}/client-cancel`, {
           auth: 'required',
           json: { reason },
-          messages: { 404: 'Réservation introuvable.' },
+          messages: { 404: tx('bookingNotFound') },
         });
       },
 
@@ -1309,17 +1318,18 @@ export function createHttpApi(options: HttpApiOptions): Api {
 
       rate: async (tripId, stars, comment) => {
         if (!rowKinds.has(tripId)) await getReservations();
+        // i18n-ignore-next-line: review text stored by the server and read by the agency (a value, Decision 98)
         const text = comment?.trim() || `Note globale : ${stars}/5`;
         if (rowKinds.get(tripId) === 'experience') {
           await http.post(`/api/client/activity-reservations/${tripId}/rating`, {
             auth: 'required',
             json: { knowledge: stars, fun: stars, value: stars, communication: stars, accuracy: stars, comment: text },
-            messages: { 409: 'Vous avez déjà noté cette expérience.' },
+            messages: { 409: tx('rating.alreadyRated') },
           });
           return;
         }
         const carId = rowVehicle.get(tripId);
-        if (!carId) throw notFound('Réservation introuvable.');
+        if (!carId) throw notFound(tx('bookingNotFound'));
         // One score for the five criteria the vehicle form shows; the backend requires a comment.
         await http.post(`/api/cars/${carId}/ratings`, {
           auth: 'required',
@@ -1342,7 +1352,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           http.get('/api/wishlist', {
             auth: 'required',
             schema: z.array(VehicleRecordSchema),
-            messages: { unauthorized: 'Connectez-vous pour voir vos favoris.' },
+            messages: { unauthorized: tx('favourites.signIn') },
           }),
           activitiesBuildFlag && cfg?.activitiesEnabled !== false
             ? http.get('/api/activity-wishlist', { auth: 'required', schema: ActivityListSchema }).catch(() => [])
@@ -1378,7 +1388,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
       },
       toggle: async (id) => {
         if (!readToken())
-          throw new ApiError('Connectez-vous pour enregistrer vos favoris.', 'unauthorized', { status: 401 });
+          throw new ApiError(tx('favourites.save'), 'unauthorized', { status: 401 });
         const activity = activityIds.has(id);
         const base = activity ? '/api/activity-wishlist' : '/api/wishlist';
         const current = await http.get(base, {
@@ -1388,7 +1398,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         const on = current.some((x) => x._id === id);
         await http.request(on ? 'DELETE' : 'POST', `${base}/${id}`, {
           auth: 'required',
-          messages: { not_found: 'Cet élément n’est plus disponible.' },
+          messages: { not_found: tx('itemGone') },
         });
         return !on;
       },
@@ -1454,7 +1464,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         // No credential: Google Identity Services is not configured or did not load (P7).
         if (!credential) {
           throw new ApiError(
-            'La connexion avec Google est indisponible pour le moment : utilisez votre e-mail.',
+            tx('auth.googleUnavailable'),
             'unavailable',
           );
         }
@@ -1503,7 +1513,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
       resetPassword: async (code, password) => {
         const pending = readSession<{ clientId?: string } | null>('reset', null);
         if (!pending?.clientId) {
-          throw new ApiError('Demandez d’abord un code depuis « Mot de passe oublié », sur cet appareil.', 'invalid');
+          throw new ApiError(tx('auth.resetNoCode'), 'invalid');
         }
         try {
           await http.post('/api/client/auth/reset-password', {
@@ -1513,7 +1523,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         } catch (e) {
           // The backend answers 404 for a wrong or expired code.
           if (e instanceof ApiError && e.details.status === 404) {
-            throw new ApiError('Code invalide ou expiré : demandez-en un nouveau.', 'invalid', e.details);
+            throw new ApiError(tx('auth.resetBadCode'), 'invalid', e.details);
           }
           throw e;
         }
@@ -1561,7 +1571,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
     messages: {
       threads: async () => {
         const me = user();
-        if (!me) throw new ApiError('Connectez-vous pour voir vos messages.', 'unauthorized', { status: 401 });
+        if (!me) throw new ApiError(tx('messages.signIn'), 'unauthorized', { status: 401 });
         const list = await http.get('/api/conversations/my', {
           auth: 'required',
           query: { channel: 'all' },
@@ -1624,7 +1634,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           json: { content: text },
           schema: MessageSchema,
           messages: {
-            403: 'Cette conversation est terminée : vous pouvez la consulter, mais plus y répondre.',
+            403: tx('messages.closed'),
           },
         });
         return { ...toMessage(m), ...(created ? { threadId: id } : {}) };
@@ -1650,7 +1660,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         await http.patch(`/api/conversations/${threadId}/rate`, {
           auth: 'required',
           json: { rating },
-          messages: { 400: 'Cette conversation a déjà été évaluée.' },
+          messages: { 400: tx('messages.rated') },
         });
       },
     },
@@ -1677,8 +1687,8 @@ export function createHttpApi(options: HttpApiOptions): Api {
           },
           schema: EligibilitySchema,
           messages: {
-            unauthorized: 'Connectez-vous pour demander la gratuité.',
-            429: 'Vous avez déjà trop de demandes en attente : patientez la réponse du prestataire.',
+            unauthorized: tx('eligibility.signIn'),
+            429: tx('eligibility.tooMany'),
           },
         });
         return toEligibility(g);
@@ -1688,17 +1698,17 @@ export function createHttpApi(options: HttpApiOptions): Api {
           await http.get(`/api/client/activity-eligibility/${encodeURIComponent(id)}`, {
             auth: 'required',
             schema: EligibilitySchema,
-            messages: { 404: 'Demande de gratuité introuvable.' },
+            messages: { 404: tx('eligibility.notFound') },
           }),
         ),
       resendTickets: async (bookingId) => {
         await http.post(`/api/client/activity-reservations/${bookingId}/provider-tickets/resend`, {
           auth: 'required',
           messages: {
-            404: 'Réservation introuvable.',
-            409: 'Les billets du prestataire ne sont pas encore émis.',
-            429: 'Patientez une minute avant un nouvel envoi.',
-            502: 'Envoi impossible pour le moment, réessayez plus tard.',
+            404: tx('bookingNotFound'),
+            409: tx('tickets.notIssued'),
+            429: tx('tickets.wait'),
+            502: tx('tickets.failed'),
           },
         });
       },
@@ -1709,7 +1719,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         const type = AGENCY_TYPE[lead.type];
         if (!type) {
           throw new ApiError(
-            'Les demandes de partenariat pour les expériences ne se font pas encore en ligne : écrivez-nous depuis la page Contact.',
+            tx('partner.experiences'),
             'invalid',
           );
         }
@@ -1717,10 +1727,10 @@ export function createHttpApi(options: HttpApiOptions): Api {
           auth: 'required',
           form: partnerLeadForm(lead, type),
           messages: {
-            unauthorized: 'Connectez-vous pour envoyer votre demande.',
-            400: 'Vérifiez les numéros de téléphone et les champs obligatoires.',
-            409: 'Une demande existe déjà pour cet e-mail.',
-            500: 'La demande n’a pas pu être enregistrée. Réessayez dans un instant.',
+            unauthorized: tx('partner.signIn'),
+            400: tx('partner.invalid'),
+            409: tx('partner.exists'),
+            500: tx('partner.failed'),
           },
         });
       },
@@ -1740,7 +1750,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         // Already subscribed: the visitor's wish is fulfilled.
         if (/duplicate|already/i.test(msg)) return;
         if (/valid email/i.test(msg))
-          throw new ApiError('Cette adresse e-mail n’est pas acceptée : vérifiez-la.', 'invalid', {
+          throw new ApiError(tx('newsletter.email'), 'invalid', {
             status: res.status,
           });
         throw new ApiError(MESSAGES.unavailable, 'unavailable', { status: res.status });
@@ -1758,10 +1768,10 @@ export function createHttpApi(options: HttpApiOptions): Api {
           auth: 'none',
           json: contactBody(message),
           messages: {
-            400: 'Remplissez le nom, l’e-mail, le sujet et le message, puis réessayez.',
-            unavailable: 'Échec de l’envoi du message. Réessayez dans un instant.',
-            not_found: 'Échec de l’envoi du message. Réessayez dans un instant.',
-            network: 'Échec de l’envoi du message : vérifiez votre connexion, puis réessayez.',
+            400: tx('contact.missing'),
+            unavailable: tx('contact.failed'),
+            not_found: tx('contact.failed'),
+            network: tx('contact.network'),
           },
         });
       },
@@ -1774,7 +1784,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           await http.get('/api/payments/config', {
             auth: 'none',
             schema: PaymentConfigSchema,
-            messages: { unavailable: 'Le paiement en ligne est momentanément indisponible. Réessayez dans un instant.' },
+            messages: { unavailable: tx('payments.unavailable') },
           }),
         ),
       finalize: async (paymentIntentId) => {
@@ -1786,7 +1796,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           json: { paymentIntentId },
           schema: FinalizeSchema,
           messages: {
-            unavailable: 'Votre carte est pré-autorisée ; sa prise en compte par Cardnd prend un peu plus de temps.',
+            unavailable: tx('payments.finalizing'),
           },
         });
         return toFinalizeResult(r);
@@ -1797,7 +1807,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
             auth: 'required',
             json: { currency },
             schema: ResumePaymentSchema,
-            messages: { unauthorized: 'Connectez-vous pour payer cette réservation.', 404: 'Réservation introuvable.' },
+            messages: { unauthorized: tx('payments.signIn'), 404: tx('bookingNotFound') },
           });
           const payment = toBookingPayment(pay);
           if (!payment || (!payment.zeroFee && !payment.clientSecret)) {
@@ -1814,7 +1824,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           }
           if (e instanceof ApiError && e.details.status === 502) {
             throw new ApiError(
-              'Le paiement en ligne n’a pas pu être initialisé. Votre réservation est conservée : réessayez dans un instant.',
+              tx('payments.init'),
               'unavailable',
               { ...e.details, reservationId },
             );
@@ -1847,11 +1857,11 @@ export function createHttpApi(options: HttpApiOptions): Api {
     trips: {
       cancelPreview: async (tripId) => {
         if ((await rowKind(tripId)) === 'experience')
-          throw new ApiError('Les expériences suivent les conditions d’annulation du prestataire.', 'invalid');
+          throw new ApiError(tx('cancel.experienceTerms'), 'invalid');
         const body = await http.get(`/api/reservations/${tripId}/cancel-preview`, {
           auth: 'required',
           schema: CancelPreviewSchema,
-          messages: { 404: 'Réservation introuvable.' },
+          messages: { 404: tx('bookingNotFound') },
         });
         return toCancelPreview(body);
       },
@@ -1860,7 +1870,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           const res = await http.patch(`/api/client/activity-reservations/${tripId}/cancel`, {
             auth: 'required',
             schema: ActivityCancelSchema,
-            messages: { 404: 'Réservation introuvable.', 409: 'Cette réservation ne peut plus être annulée.' },
+            messages: { 404: tx('bookingNotFound'), 409: tx('cancelClosed') },
           });
           return toCancelOutcome(res.refund);
         }
@@ -1868,9 +1878,9 @@ export function createHttpApi(options: HttpApiOptions): Api {
           auth: 'required',
           json: clientCancelBody(request),
           schema: VehicleCancelSchema,
-          messages: { 404: 'Réservation introuvable.' },
+          messages: { 404: tx('bookingNotFound') },
         });
-        if (res.success === false) throw new ApiError(res.message || MESSAGES.invalid, 'invalid');
+        if (res.success === false) throw new ApiError(showableServerText(res.message) ?? MESSAGES.invalid, 'invalid');
         return toCancelOutcome(res.refund, res.data?.payment?.currency ?? 'MAD');
       },
       requestExtension: async (tripId, request) => {
@@ -1884,15 +1894,15 @@ export function createHttpApi(options: HttpApiOptions): Api {
           },
           schema: ExtensionResponseSchema,
           messages: {
-            404: 'Réservation introuvable.',
-            409: 'Le véhicule n’est pas disponible pour les nouvelles dates demandées.',
+            404: tx('bookingNotFound'),
+            409: tx('extension.unavailable'),
           },
         });
         return toExtension(res, request);
       },
       rate: async (tripId, rating) => {
         const comment = rating.comment.trim();
-        if (!comment) throw new ApiError('Ajoutez un commentaire à votre avis.', 'invalid');
+        if (!comment) throw new ApiError(tx('rating.comment'), 'invalid');
         const sc = rating.scores;
         if ((await rowKind(tripId)) === 'experience') {
           await http.post(`/api/client/activity-reservations/${tripId}/rating`, {
@@ -1905,12 +1915,12 @@ export function createHttpApi(options: HttpApiOptions): Api {
               accuracy: sc.accuracy,
               comment,
             },
-            messages: { 409: 'Vous avez déjà noté cette expérience, ou elle n’a pas encore eu lieu.' },
+            messages: { 409: tx('rating.notYet') },
           });
           return;
         }
         const carId = rowVehicle.get(tripId);
-        if (!carId) throw notFound('Réservation introuvable.');
+        if (!carId) throw notFound(tx('bookingNotFound'));
         await http.post(`/api/cars/${carId}/ratings`, {
           auth: 'required',
           json: {
@@ -1926,7 +1936,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
       voucherPdf: async (tripId) => {
         const rows = await getReservations();
         const row = rows.find((r) => r._id === tripId);
-        if (!row) throw notFound('Réservation introuvable.');
+        if (!row) throw notFound(tx('bookingNotFound'));
         const activity = isActivityRow(row);
         const code = row.voucher?.code || fallbackRef(row._id);
         const blob = await downloadBlob(
@@ -1960,13 +1970,13 @@ export function createHttpApi(options: HttpApiOptions): Api {
           await http.get('/api/ratings/client', {
             auth: 'required',
             schema: ClientReviewListSchema,
-            messages: { unauthorized: 'Connectez-vous pour voir vos avis.', unavailable: 'Impossible de charger vos avis.' },
+            messages: { unauthorized: tx('reviews.signIn'), unavailable: tx('reviews.load') },
           })
         ).map((r) => toReview(r, baseUrl)),
       remove: async (reviewId) => {
         await http.delete(`/api/ratings/${reviewId}`, {
           auth: 'required',
-          messages: { 403: 'Cet avis ne vous appartient pas.', 404: 'Cet avis n’existe plus.' },
+          messages: { 403: tx('reviews.notYours'), 404: tx('reviews.gone') },
         });
       },
     },
@@ -1997,7 +2007,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
               order,
               page,
               limit: resultsPageSize,
-              category: filters.category !== 'Toutes' ? filters.category : undefined,
+              category: filters.category !== ALL_CATEGORIES ? filters.category : undefined,
               transmission: filters.transmission !== 'all' ? TRANSMISSION_PARAM[filters.transmission] : undefined,
               freeDelivery: filters.freeDelivery ? 'true' : undefined,
             },
@@ -2022,14 +2032,14 @@ export function createHttpApi(options: HttpApiOptions): Api {
   async function rowKind(id: string): Promise<'vehicle' | 'experience'> {
     if (!rowKinds.has(id)) await getReservations();
     const kind = rowKinds.get(id);
-    if (!kind) throw notFound('Réservation introuvable.');
+    if (!kind) throw notFound(tx('bookingNotFound'));
     return kind;
   }
 
   /** A file of the API (voucher PDF): the JSON client reads text, so this one fetch reads the bytes. */
   async function downloadBlob(path: string): Promise<Blob> {
     const token = readToken();
-    if (!token) throw new ApiError('Connectez-vous pour télécharger le bon.', 'unauthorized', { status: 401 });
+    if (!token) throw new ApiError(tx('voucher.signIn'), 'unauthorized', { status: 401 });
     const fetchImpl = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
     let res: Response;
     try {
@@ -2038,10 +2048,10 @@ export function createHttpApi(options: HttpApiOptions): Api {
       throw new ApiError(MESSAGES.network, 'network');
     }
     if (res.status === 409)
-      throw new ApiError('Le bon de réservation n’est pas encore disponible.', 'invalid', { status: 409 });
+      throw new ApiError(tx('voucher.notReady'), 'invalid', { status: 409 });
     if (!res.ok)
       throw new ApiError(
-        res.status === 404 ? 'Réservation introuvable.' : 'Impossible de télécharger le bon de réservation.',
+        res.status === 404 ? tx('bookingNotFound') : tx('voucher.failed'),
         res.status === 401 || res.status === 403 ? 'unauthorized' : res.status === 404 ? 'not_found' : 'unavailable',
         { status: res.status },
       );

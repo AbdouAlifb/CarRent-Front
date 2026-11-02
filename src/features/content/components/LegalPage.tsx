@@ -1,10 +1,12 @@
 import clsx from 'clsx';
 import { useEffect, type MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router';
-import { ButtonLink, Icon } from '@/design-system';
+import { Alert, ButtonLink, Icon } from '@/design-system';
+import { useLocale, useT } from '@/i18n';
 import { paths } from '@/app/paths';
 import { PageHeader } from '@/components/layout/PageHeader';
 import type { LegalDocument, LegalPart, LegalSection } from '../data/types';
+import { messages } from '../i18n';
 import { LegalBlocks } from './LegalBlocks';
 import { spiedIds, tocOf } from './legalToc';
 import { RichText } from './RichText';
@@ -16,6 +18,8 @@ interface LegalPageProps {
   doc: LegalDocument;
   /** The other legal document, linked at the end. */
   related: { label: string; text: string; to: string };
+  /** Language of `doc`, when it can differ from the interface's (a text missing in English is French). */
+  lang?: 'fr' | 'en';
 }
 
 /**
@@ -23,7 +27,11 @@ interface LegalPageProps {
  * row on mobile; the section being read is highlighted) and the document, one card per part (terms: documents
  * A, B, C and the annex; privacy: one card). The anchors are the legacy page's, so old links still land.
  */
-export function LegalPage({ doc, related }: LegalPageProps) {
+export function LegalPage({ doc, related, lang }: LegalPageProps) {
+  const t = useT(messages);
+  const locale = useLocale();
+  // A French text in the English interface: `lang="fr"` on the document, and a note that the French text binds.
+  const foreign = lang && lang !== locale ? lang : undefined;
   const toc = tocOf(doc);
   const { active, select } = useActiveSection(spiedIds(toc));
 
@@ -44,8 +52,13 @@ export function LegalPage({ doc, related }: LegalPageProps) {
 
   return (
     <div className="l-wrap m-page">
-      <PageHeader eyebrow={doc.badge} title={doc.title} lead={doc.subtitle} />
-      <div className={styles.meta}>
+      {foreign && (
+        <Alert tone="warn" icon="info" className={styles.langNote}>
+          {t('legal.frenchOnly')}
+        </Alert>
+      )}
+      <PageHeader eyebrow={doc.badge} title={doc.title} lead={doc.subtitle} lang={foreign} />
+      <div className={styles.meta} lang={foreign}>
         <span className={styles.metaItem}>
           <Icon name="calendar" size={16} strokeWidth={2} />
           {doc.updated}
@@ -70,7 +83,7 @@ export function LegalPage({ doc, related }: LegalPageProps) {
       </div>
 
       <div className={styles.layout}>
-        <nav className={styles.toc} aria-label={doc.tocTitle}>
+        <nav className={styles.toc} aria-label={doc.tocTitle} lang={foreign}>
           <span className={clsx('t-label', styles.tocLabel)}>{doc.tocTitle}</span>
           <ol className={styles.tocList}>
             {toc.map((entry) => {
@@ -93,12 +106,14 @@ export function LegalPage({ doc, related }: LegalPageProps) {
         </nav>
 
         <div className={styles.main}>
-          {doc.parts.map((part, i) => (
-            <Part key={part.id ?? i} part={part} index={i} />
-          ))}
+          <div lang={foreign} className={styles.docs}>
+            {doc.parts.map((part, i) => (
+              <Part key={part.id ?? i} part={part} index={i} />
+            ))}
+          </div>
 
           {doc.footnote && (
-            <div className={styles.footnote}>
+            <div className={styles.footnote} lang={foreign}>
               <p>
                 <RichText text={doc.footnote} />
               </p>
@@ -122,8 +137,8 @@ export function LegalPage({ doc, related }: LegalPageProps) {
                 <Icon name="headset" size={20} />
               </span>
               <span className={styles.moreText}>
-                <b>{'Une question sur ce texte ?'}</b>
-                <span>{'Notre assistance vous répond 24 h/24, 7 j/7.'}</span>
+                <b>{t('legal.question')}</b>
+                <span>{t('legal.support')}</span>
               </span>
               <Icon name="chevronRight" size={18} strokeWidth={2.2} className={styles.moreChev} />
             </Link>

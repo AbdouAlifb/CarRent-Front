@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { useNavigate } from 'react-router';
 import { Avatar, Icon, IconButton, LogoMark } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { usePartnerStatus, useSession } from '@/services/queries';
 import { paths } from '../paths';
 import { usePreferences } from '../state/preferences';
@@ -8,13 +9,15 @@ import { useOverlays } from '../state/overlays';
 import { SearchPill } from './SearchPill';
 import type { ShellHandle } from './shellConfig';
 import { UniverseSwitch } from './UniverseSwitch';
-import { messagesLabel, useUnreadCount } from './useUnread';
+import { useUnreadCount } from './useUnread';
 import type { ScrollState } from './useScrollState';
 import styles from './DesktopHeader.module.css';
 
 /** Fixed 84 px glass header (`.hd`), ≥ 768 px. */
 export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll: ScrollState }) {
   const navigate = useNavigate();
+  const t = useT(ns.shell);
+  const tc = useT(ns.common);
   const { data: user } = useSession();
   // Approved partners get «Mode Agence», the external agency dashboard (API-AUTH-11, P13).
   const { data: partner } = usePartnerStatus(!!user);
@@ -29,7 +32,7 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
 
   return (
     <header className={clsx(styles.hd, over && styles.over, scroll.scrolled && styles.lifted)}>
-      <button type="button" className={styles.logo} onClick={() => navigate(paths.home)} aria-label="Cardnd, accueil">
+      <button type="button" className={styles.logo} onClick={() => navigate(paths.home)} aria-label={tc('brand.home')}>
         <LogoMark size={40} inverted={over} />
         <span className={clsx('t-display', styles.word)}>Cardnd</span>
       </button>
@@ -40,7 +43,7 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
         {handle.center === 'secure' && (
           <span className={styles.secure}>
             <Icon name="lock" size={16} strokeWidth={2} />
-            Paiement sécurisé · Stripe
+            {t('securePayment')}
           </span>
         )}
       </div>
@@ -52,7 +55,7 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
             className={clsx(styles.link, styles.uniLink)}
             onClick={() => navigate(isExp ? paths.home : paths.experiences)}
           >
-            {isExp ? 'Véhicules' : 'Expériences'}
+            {isExp ? tc('vehicles') : tc('experiences')}
           </button>
         )}
         {showSwitch &&
@@ -63,7 +66,7 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
               target="_blank"
               rel="noopener noreferrer"
             >
-              Mode Agence
+              {t('agencyMode')}
             </a>
           ) : (
             <button
@@ -71,7 +74,7 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
               className={clsx(styles.link, styles.partnerLink)}
               onClick={() => navigate(paths.partner)}
             >
-              Devenir partenaire
+              {t('becomePartner')}
             </button>
           ))}
         <button
@@ -79,7 +82,7 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
           className={styles.pref}
           aria-haspopup="dialog"
           aria-expanded={overlays.current === 'preferences'}
-          aria-label="Langue et devise"
+          aria-label={t('preferences')}
           onClick={() => overlays.toggle('preferences')}
         >
           <Icon name="globe" size={16} strokeWidth={1.8} />
@@ -89,7 +92,7 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
         </button>
         <IconButton
           icon="chat"
-          label={messagesLabel(unread)}
+          label={t('messages.unread', { count: unread })}
           badge={unread}
           overHero={over}
           onClick={() => navigate(paths.messages)}
@@ -99,7 +102,7 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
           className={styles.acc}
           aria-haspopup="menu"
           aria-expanded={overlays.current === 'account'}
-          aria-label="Menu du compte"
+          aria-label={t('accountMenu')}
           onClick={() => overlays.toggle('account')}
         >
           <Icon name="menu" size={18} strokeWidth={2} />

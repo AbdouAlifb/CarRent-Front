@@ -2,22 +2,27 @@ import { useParams } from 'react-router';
 import { paths } from '@/app/paths';
 import { useShell } from '@/app/shell/ShellContext';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useFormat } from '@/app/state/preferences';
 import { ButtonLink, EmptyState, Icon, Skeleton } from '@/design-system';
-import { formatDayLong } from '@/lib/format';
+import { ns, useT } from '@/i18n';
 import { useBlogPost } from '@/services/queries';
 import { Seo } from '@/components/seo/Seo';
 import { articleJsonLd } from '../seo';
+import { messages } from '../i18n';
 import styles from './BlogPostPage.module.css';
 
 /** One article (`/blog/blog-details/:blogId`). */
 export default function BlogPostPage() {
+  const t = useT(messages);
+  const ts = useT(ns.shell);
+  const f = useFormat();
   const { blogId = '' } = useParams();
   const { data: post, isPending, isError } = useBlogPost(blogId);
-  useShell({ title: post?.category ?? 'Article' });
+  useShell({ title: post?.category ?? ts('title.article') });
 
   if (isPending) {
     return (
-      <div className="l-wrap m-page" aria-busy="true" aria-label="Chargement de l'article">
+      <div className="l-wrap m-page" aria-busy="true" aria-label={t('post.loading')}>
         <div className={styles.column}>
           <Skeleton width={160} height={14} />
           <Skeleton height={56} radius={14} />
@@ -29,12 +34,12 @@ export default function BlogPostPage() {
   if (isError) {
     return (
       <div className="l-wrap m-page">
-        <Seo title="Article introuvable" path={paths.blogPost(blogId)} noindex />
+        <Seo title={t('post.notFoundSeo')} path={paths.blogPost(blogId)} noindex />
         <EmptyState
           icon="alert"
           look="card"
-          title="Cet article est introuvable"
-          actions={<ButtonLink to={paths.blog}>Tous les articles</ButtonLink>}
+          title={t('post.notFound')}
+          actions={<ButtonLink to={paths.blog}>{t('post.all')}</ButtonLink>}
         />
       </div>
     );
@@ -51,10 +56,14 @@ export default function BlogPostPage() {
       <div className={styles.column}>
         <ButtonLink to={paths.blog} variant="ghost" size="sm" className={styles.back}>
           <Icon name="chevronLeft" size={16} strokeWidth={2.2} />
-          Tous les articles
+          {t('post.all')}
         </ButtonLink>
         <PageHeader
-          eyebrow={`${post.category} · ${formatDayLong(post.date)} · ${post.readingMinutes} min`}
+          eyebrow={t('blog.meta', {
+            category: post.category,
+            date: f.dayLong(post.date),
+            minutes: post.readingMinutes,
+          })}
           title={post.title}
           lead={post.excerpt}
         />

@@ -6,8 +6,8 @@
  *   more than 4 days          → full until 48 h, minus the service fee until 24 h, then 50 %
  * The pickup time is read as a UTC wall time, as the backend does (H16: do not «fix»).
  */
-import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { getT, ns } from '@/i18n';
+import { formatDayTime } from '@/lib/format';
 import type { RefundTier } from '../../domain';
 
 const DAY = 86_400_000;
@@ -17,21 +17,22 @@ export function refundTiers(start: string, pickupTime: string, now: Date): Refun
   const [h, mi] = pickupTime.split(':').map(Number);
   const pickup = Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0);
   const lead = (pickup - now.getTime()) / DAY;
+  const t = getT(ns.labels);
   // Shown as the wall-clock day and time of the pickup.
   const at = (offsetDays: number) => {
     const wall = new Date(pickup - offsetDays * DAY);
     const local = new Date(wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate());
-    return `${format(local, 'EEE d MMM', { locale: fr })} à ${pickupTime}`;
+    return formatDayTime(local, pickupTime, t.locale);
   };
-  if (lead <= 2) return [{ when: 'Jusqu’au départ', outcome: 'Remboursement intégral', tone: 'lime' }];
+  if (lead <= 2) return [{ when: t('refund.untilStart'), outcome: t('refund.full'), tone: 'lime' }];
   if (lead <= 4)
     return [
-      { when: `Jusqu’au ${at(2)}`, outcome: 'Remboursement intégral', tone: 'lime' },
-      { when: 'Ensuite', outcome: 'Remboursé hors frais de service', tone: 'warn' },
+      { when: t('refund.until', { when: at(2) }), outcome: t('refund.full'), tone: 'lime' },
+      { when: t('refund.after'), outcome: t('refund.minusFee'), tone: 'warn' },
     ];
   return [
-    { when: `Jusqu’au ${at(2)}`, outcome: 'Remboursement intégral', tone: 'lime' },
-    { when: `Jusqu’au ${at(1)}`, outcome: 'Remboursé hors frais de service', tone: 'mint' },
-    { when: 'Moins de 24 h avant', outcome: '50 % remboursé', tone: 'warn' },
+    { when: t('refund.until', { when: at(2) }), outcome: t('refund.full'), tone: 'lime' },
+    { when: t('refund.until', { when: at(1) }), outcome: t('refund.minusFee'), tone: 'mint' },
+    { when: t('refund.lastDay'), outcome: t('refund.half'), tone: 'warn' },
   ];
 }

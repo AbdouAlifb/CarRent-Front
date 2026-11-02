@@ -1,5 +1,4 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
-import { Seo } from '@/components/seo/Seo';
 import { ActivitiesGuard } from './ActivitiesGuard';
 import { LegacyExperienceQuery } from './LegacyExperienceQuery';
 import { redirectTo, redirectToAlias } from './legacyUrls';
@@ -7,6 +6,7 @@ import { RouteError } from './RouteError';
 import { RootLayout } from './RootLayout';
 import { paths } from './paths';
 import type { ShellHandle } from './shell/shellConfig';
+import { PrivateSeo } from './PrivateSeo';
 
 const shell = (s: ShellHandle) => ({ shell: s });
 
@@ -89,7 +89,7 @@ export const routes: RouteObject[] = [
         handle: shell({
           universe: VEH,
           center: 'secure',
-          top: { kind: 'inner', title: 'Paiement sécurisé' },
+          top: { kind: 'inner', title: 'title.securePayment' },
           bottomNav: false,
           footer: false,
         }),
@@ -100,7 +100,7 @@ export const routes: RouteObject[] = [
         handle: shell({
           universe: VEH,
           center: 'secure',
-          top: { kind: 'inner', title: 'Demande envoyée' },
+          top: { kind: 'inner', title: 'title.requestSent' },
           parent: paths.home,
         }),
       },
@@ -109,29 +109,34 @@ export const routes: RouteObject[] = [
       {
         path: paths.trips,
         lazy: page(() => import('@/features/account/pages/TripsPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'root', title: 'Mes voyages' }, tab: 'trips' }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'root', title: 'title.trips' }, tab: 'trips' }),
       },
       {
         path: paths.favourites,
         lazy: page(() => import('@/features/account/pages/FavouritesPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'root', title: 'Favoris' }, tab: 'favourites' }),
+        handle: shell({
+          universe: VEH,
+          center: 'pill',
+          top: { kind: 'root', title: 'title.favourites' },
+          tab: 'favourites',
+        }),
       },
       {
         path: paths.profile,
         lazy: page(() => import('@/features/account/pages/ProfilePage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'root', title: 'Profil' }, tab: 'profile' }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'root', title: 'title.profile' }, tab: 'profile' }),
       },
       {
         path: paths.messages,
         // Private page: noindex here, as the chat page itself is built elsewhere (drop this if it renders <Seo>).
         lazy: pageWith(
           () => import('@/features/account/pages/MessagesPage'),
-          async () => <Seo title="Messages" path={paths.messages} noindex />,
+          async () => <PrivateSeo title="title.messages" path={paths.messages} />,
         ),
         handle: shell({
           universe: VEH,
           center: 'pill',
-          top: { kind: 'inner', title: 'Messages' },
+          top: { kind: 'inner', title: 'title.messages' },
           tab: 'profile',
           footer: false,
           parent: paths.profile,
@@ -143,7 +148,7 @@ export const routes: RouteObject[] = [
         handle: shell({
           universe: VEH,
           center: 'pill',
-          top: { kind: 'inner', title: 'Mes avis' },
+          top: { kind: 'inner', title: 'title.reviews' },
           tab: 'profile',
           parent: paths.profile,
         }),
@@ -157,7 +162,7 @@ export const routes: RouteObject[] = [
         handle: shell({
           universe: VEH,
           center: 'none',
-          top: { kind: 'inner', title: 'Connexion' },
+          top: { kind: 'inner', title: 'title.login' },
           bottomNav: false,
           footer: false,
         }),
@@ -169,7 +174,7 @@ export const routes: RouteObject[] = [
         handle: shell({
           universe: VEH,
           center: 'none',
-          top: { kind: 'inner', title: 'Inscription' },
+          top: { kind: 'inner', title: 'title.register' },
           bottomNav: false,
           footer: false,
         }),
@@ -180,7 +185,7 @@ export const routes: RouteObject[] = [
         handle: shell({
           universe: VEH,
           center: 'none',
-          top: { kind: 'inner', title: 'Mot de passe' },
+          top: { kind: 'inner', title: 'title.password' },
           bottomNav: false,
           footer: false,
           parent: paths.login,
@@ -192,7 +197,7 @@ export const routes: RouteObject[] = [
         handle: shell({
           universe: VEH,
           center: 'none',
-          top: { kind: 'inner', title: 'Mot de passe' },
+          top: { kind: 'inner', title: 'title.password' },
           bottomNav: false,
           footer: false,
           parent: paths.login,
@@ -203,7 +208,7 @@ export const routes: RouteObject[] = [
       {
         path: paths.partner,
         lazy: page(() => import('@/features/partner/pages/PartnerPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'Devenir partenaire' } }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.partner' } }),
       },
 
       /* ── Experiences (behind the platform kill switch) ── */
@@ -253,7 +258,7 @@ export const routes: RouteObject[] = [
             handle: shell({
               universe: EXP,
               center: 'secure',
-              top: { kind: 'inner', title: 'Paiement sécurisé' },
+              top: { kind: 'inner', title: 'title.securePayment' },
               bottomNav: false,
               footer: false,
             }),
@@ -264,7 +269,7 @@ export const routes: RouteObject[] = [
             handle: shell({
               universe: EXP,
               center: 'secure',
-              top: { kind: 'inner', title: 'Expérience réservée' },
+              top: { kind: 'inner', title: 'title.experienceBooked' },
               parent: paths.experiences,
             }),
           },
@@ -286,42 +291,47 @@ export const routes: RouteObject[] = [
       {
         path: paths.about,
         lazy: page(() => import('@/features/content/pages/AboutPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'À propos' } }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.about' } }),
       },
       {
         path: paths.faq,
         lazy: page(() => import('@/features/content/pages/FaqPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'Questions fréquentes' } }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.faq' } }),
       },
       {
         path: paths.terms,
         lazy: page(() => import('@/features/content/pages/TermsPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'Conditions générales' } }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.terms' } }),
       },
       {
         path: paths.privacy,
         lazy: page(() => import('@/features/content/pages/PrivacyPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'Confidentialité' } }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.privacy' } }),
       },
       {
         path: paths.contact,
         lazy: page(() => import('@/features/content/pages/ContactPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'Assistance' } }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.contact' } }),
       },
       {
         path: paths.blog,
         lazy: page(() => import('@/features/content/pages/BlogPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'Journal' } }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.blog' } }),
       },
       {
         path: '/blog/blog-details/:blogId',
         lazy: page(() => import('@/features/content/pages/BlogPostPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'Article' }, parent: paths.blog }),
+        handle: shell({
+          universe: VEH,
+          center: 'pill',
+          top: { kind: 'inner', title: 'title.article' },
+          parent: paths.blog,
+        }),
       },
       {
         path: '/pages/agency/:agencyName',
         lazy: page(() => import('@/features/agency/pages/AgencyPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'Agence' } }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.agency' } }),
       },
       /* ── Old URLs (P15, Decision 26) ── */
       { path: '/index', loader: redirectTo(paths.home) },
@@ -329,7 +339,7 @@ export const routes: RouteObject[] = [
       {
         path: '*',
         lazy: page(() => import('@/features/content/pages/NotFoundPage')),
-        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'Page introuvable' } }),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.notFound' } }),
       },
     ],
   },

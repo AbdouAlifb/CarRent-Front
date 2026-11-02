@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { googleClientId, loadGoogleIdentity, routeCredential } from '@/services/googleIdentity';
 import styles from './GoogleSignInButton.module.css';
 
@@ -24,6 +25,8 @@ type GisState = 'off' | 'loading' | 'ready' | 'failed';
  * Used by the sign-in and sign-up pages and the vehicle page's sign-in sheet.
  */
 export function GoogleSignInButton({ onCredential, loading, clientId = googleClientId() }: Props) {
+  const t = useT(ns.components);
+  const locale = t.locale;
   const slot = useRef<HTMLDivElement>(null);
   const latest = useRef(onCredential);
   const [state, setState] = useState<GisState>(clientId ? 'loading' : 'off');
@@ -49,7 +52,7 @@ export function GoogleSignInButton({ onCredential, loading, clientId = googleCli
           text: 'continue_with',
           shape: 'pill',
           logo_alignment: 'center',
-          locale: 'fr',
+          locale,
           width,
         });
         setState('ready');
@@ -59,7 +62,7 @@ export function GoogleSignInButton({ onCredential, loading, clientId = googleCli
       alive = false;
       release?.();
     };
-  }, [clientId]);
+  }, [clientId, locale]);
 
   const ready = state === 'ready';
   return (
@@ -79,13 +82,13 @@ export function GoogleSignInButton({ onCredential, loading, clientId = googleCli
           ) : (
             <span className={styles.g}>G</span>
           )}
-          Continuer avec Google
+          {t('google.continue')}
         </button>
       )}
       {ready && loading && (
         <span className={styles.busy} role="status">
           <Icon name="spinner" size={18} strokeWidth={2.4} className={styles.spin} />
-          Connexion avec Google…
+          {t('google.busy')}
         </span>
       )}
     </div>

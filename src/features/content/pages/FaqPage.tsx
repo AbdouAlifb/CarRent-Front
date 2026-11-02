@@ -2,12 +2,14 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Alert, ButtonLink, Icon, type IconName } from '@/design-system';
+import { useT } from '@/i18n';
 import { paths } from '@/app/paths';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { scrollToSection } from '../components/scrollToSection';
 import { useContent } from '../data';
 import { Seo } from '@/components/seo/Seo';
+import { messages } from '../i18n';
 import styles from './FaqPage.module.css';
 
 /** Icon of each FAQ group (the content modules carry text only). */
@@ -15,6 +17,7 @@ const GROUP_ICON: Record<string, IconName> = { reservation: 'calendar', conditio
 const iconOf = (id: string): IconName => GROUP_ICON[id] ?? 'info';
 
 export default function FaqPage() {
+  const t = useT(messages);
   const { faq } = useContent();
   const groups = faq.groups;
   // One answer open at a time across the whole page.
@@ -24,8 +27,8 @@ export default function FaqPage() {
   return (
     <div className="l-wrap m-page">
       <Seo
-        title="Questions fréquentes"
-        description="Réservation, paiement, documents, livraison, annulation : les réponses aux questions fréquentes sur la location avec Cardnd au Maroc."
+        title={t('faq.seoTitle')}
+        description={t('faq.seoDescription')}
         path={paths.faq}
         jsonLd={{
           '@context': 'https://schema.org',
@@ -40,17 +43,13 @@ export default function FaqPage() {
         }}
       />
       <PageHeader
-        eyebrow="Aide"
-        title={
-          <>
-            Questions <span className="t-serif">fréquentes.</span>
-          </>
-        }
+        eyebrow={t('faq.eyebrow')}
+        title={t.rich('faq.title', { serif: (chunks) => <span className="t-serif">{chunks}</span> })}
         lead={faq.lead}
       />
 
       {/* Mobile: the topics as a chip row above the questions. */}
-      <nav aria-label="Rubriques" className={styles.jump}>
+      <nav aria-label={t('faq.topics')} className={styles.jump}>
         {groups.map((g) => (
           <a key={g.id} href={`#${g.id}`} className={styles.jumpLink} onClick={(e) => scrollToSection(e, g.id)}>
             <Icon name={iconOf(g.id)} size={16} />
@@ -74,18 +73,19 @@ export default function FaqPage() {
           ))}
 
           <Alert tone="ok" icon="info" className={styles.note}>
-            Ces réponses sont données à titre général. Les conditions précises d’une location (remboursement, caution,
-            kilométrage, livraison…) sont celles affichées sur la page du véhicule et dans nos{' '}
-            <Link to={paths.terms} className={styles.noteLink}>
-              conditions générales
-            </Link>
-            .
+            {t.rich('faq.note', {
+              terms: (chunks) => (
+                <Link to={paths.terms} className={styles.noteLink}>
+                  {chunks}
+                </Link>
+              ),
+            })}
           </Alert>
         </div>
 
         <aside className={styles.aside}>
-          <nav aria-label="Rubriques" className={styles.topics}>
-            <span className={clsx('t-label', styles.topicsLabel)}>Rubriques</span>
+          <nav aria-label={t('faq.topics')} className={styles.topics}>
+            <span className={clsx('t-label', styles.topicsLabel)}>{t('faq.topics')}</span>
             {groups.map((g) => (
               <a key={g.id} href={`#${g.id}`} className={styles.topic} onClick={(e) => scrollToSection(e, g.id)}>
                 <span className={styles.topicIcon}>
@@ -93,7 +93,7 @@ export default function FaqPage() {
                 </span>
                 <span className={styles.topicText}>
                   <b>{g.title}</b>
-                  <small>{g.items.length} questions</small>
+                  <small>{t.rich('faq.count', { count: g.items.length })}</small>
                 </span>
                 <Icon name="chevronRight" size={16} strokeWidth={2.2} className={styles.topicChev} />
               </a>
@@ -104,18 +104,16 @@ export default function FaqPage() {
             <span className={styles.helpIcon}>
               <Icon name="headset" size={22} />
             </span>
-            <span className={clsx('t-eyebrow', styles.helpEyebrow)}>Assistance 24/7</span>
-            <h2 className={clsx('t-display', styles.helpTitle)}>{'Vous ne trouvez pas votre réponse ?'}</h2>
-            <p className={styles.helpText}>
-              Notre équipe répond à toute heure, par le chat de l’application et sur WhatsApp.
-            </p>
+            <span className={clsx('t-eyebrow', styles.helpEyebrow)}>{t('faq.help.eyebrow')}</span>
+            <h2 className={clsx('t-display', styles.helpTitle)}>{t('faq.help.title')}</h2>
+            <p className={styles.helpText}>{t('faq.help.text')}</p>
             <div className={styles.helpActions}>
               <ButtonLink to={paths.messages} variant="lime" block>
                 <Icon name="chat" size={18} strokeWidth={2} />
-                Écrire à l’assistance
+                {t('form.label')}
               </ButtonLink>
               <ButtonLink to={paths.contact} block className={styles.helpGhost}>
-                Autres moyens de contact
+                {t('faq.help.other')}
               </ButtonLink>
             </div>
           </div>

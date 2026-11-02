@@ -3,24 +3,29 @@ import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Alert, Button, Checkbox, Icon, SelectField, TextAreaField, TextField } from '@/design-system';
+import { ns, translate, useT, zodMessage, type PlainKeyOf } from '@/i18n';
 import { ApiError } from '@/services';
 import { useSendContactMessage, useSession } from '@/services/queries';
 import { CONTACT_SUBJECTS } from '../data/contact';
+import { messages } from '../i18n';
 import styles from './ContactForm.module.css';
 
+/** Validation messages, read in the current language when the form validates. */
+const m = (key: PlainKeyOf<typeof messages>) => zodMessage(messages, key);
+
 const schema = z.object({
-  name: z.string().trim().min(2, 'Indiquez votre nom.'),
-  email: z.string().trim().min(1, 'Indiquez votre adresse e-mail.').pipe(z.email('Adresse e-mail invalide.')),
+  name: z.string().trim().min(2, m('form.error.name')),
+  email: z.string().trim().min(1, m('form.error.emailRequired')).pipe(z.email(m('form.error.email'))),
   phone: z
     .string()
     .trim()
-    .refine((v) => v === '' || /^\+?[\d\s().-]{6,24}$/.test(v), 'Numéro de téléphone invalide.'),
-  subject: z.string().min(1, 'Choisissez un sujet.'),
+    .refine((v) => v === '' || /^\+?[\d\s().-]{6,24}$/.test(v), m('form.error.phone')),
+  subject: z.string().min(1, m('form.error.subject')),
   message: z
     .string()
     .trim()
-    .min(10, 'Décrivez votre demande en quelques mots (10 caractères minimum).')
-    .max(2000, 'Votre message ne doit pas dépasser 2 000 caractères.'),
+    .min(10, m('form.error.messageShort'))
+    .max(2000, m('form.error.messageLong')),
   urgent: z.boolean(),
 });
 
@@ -36,6 +41,7 @@ const EMPTY: FormInput = { name: '', email: '', phone: '', subject: '', message:
  * message».
  */
 export function ContactForm() {
+  const t = useT(messages);
   const { data: user } = useSession();
   const send = useSendContactMessage();
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -76,12 +82,10 @@ export function ContactForm() {
           <Icon name="check" size={26} strokeWidth={2.6} />
         </span>
         <h3 ref={doneRef} tabIndex={-1} className={`t-display ${styles.doneTitle}`}>
-          Message reçu
+          {t('form.done.title')}
         </h3>
-        <p>Votre message a été envoyé avec succès. Notre équipe vous répondra très rapidement.</p>
-        <p className={styles.doneTo}>
-          Réponse par e-mail à <b>{sentTo}</b>.
-        </p>
+        <p>{t('form.done.text')}</p>
+        <p className={styles.doneTo}>{t.rich('form.done.to', { email: sentTo, b: (chunks) => <b>{chunks}</b> })}</p>
         <Button
           variant="ghost"
           onClick={() => {
@@ -89,33 +93,33 @@ export function ContactForm() {
             setSentTo(null);
           }}
         >
-          Écrire un autre message
+          {t('form.done.again')}
         </Button>
       </div>
     );
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Écrire à l’assistance">
+    <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate aria-label={t('form.label')}>
       <div className={styles.fields}>
         <TextField
-          label="Nom *"
-          placeholder="Prénom et nom"
+          label={t('form.name')}
+          placeholder={t('form.namePlaceholder')}
           autoComplete="name"
           error={errors.name?.message}
           {...register('name')}
         />
         <TextField
-          label="E-mail *"
+          label={t('form.email')}
           type="email"
           inputMode="email"
-          placeholder="vous@exemple.com"
+          placeholder={t('form.emailPlaceholder')}
           autoComplete="email"
           error={errors.email?.message}
           {...register('email')}
         />
         <TextField
-          label="Téléphone"
+          label={t('form.phone')}
           type="tel"
           inputMode="tel"
           placeholder="+212 6XX XX XX XX"
@@ -124,26 +128,26 @@ export function ContactForm() {
           {...register('phone')}
         />
         <SelectField
-          label="Sujet *"
+          label={t('form.subject')}
           className={styles.subject}
           required
           error={errors.subject?.message}
           {...register('subject')}
         >
           <option value="" disabled>
-            Choisissez un sujet
+            {t('form.subjectPlaceholder')}
           </option>
           {CONTACT_SUBJECTS.map((s) => (
-            <option key={s} value={s}>
-              {s}
+            <option key={s.id} value={s.value}>
+              {t(`subject.${s.id}`)}
             </option>
           ))}
         </SelectField>
         <TextAreaField
-          label="Message *"
+          label={t('form.message')}
           className={styles.full}
           rows={5}
-          placeholder="Votre question, avec votre numéro de réservation si vous en avez un."
+          placeholder={t('form.messagePlaceholder')}
           error={errors.message?.message}
           {...register('message')}
         />
@@ -152,23 +156,21 @@ export function ContactForm() {
           name="urgent"
           render={({ field }) => (
             <Checkbox className={styles.full} checked={field.value} onChange={field.onChange}>
-              Ceci est un sujet urgent nécessitant une attention immédiate
+              {t('form.urgent')}
             </Checkbox>
           )}
         />
       </div>
       {send.isError && (
         <Alert tone="error" className={styles.error}>
-          {send.error instanceof ApiError ? send.error.message : 'Échec de l’envoi du message. Réessayez dans un instant.'}
+          {send.error instanceof ApiError ? send.error.message : translate(ns.errors, 'contact.failed')}
         </Alert>
       )}
       <Button type="submit" block loading={send.isPending} className={styles.submit}>
-        Envoyer le message
+        {t('form.submit')}
         <Icon name="arrowRight" size={18} strokeWidth={2.2} />
       </Button>
-      <p className={styles.note}>
-        Pour une demande urgente sur une réservation en cours, privilégiez le chat ou WhatsApp.
-      </p>
+      <p className={styles.note}>{t('form.note')}</p>
     </form>
   );
 }

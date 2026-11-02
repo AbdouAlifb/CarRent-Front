@@ -1,9 +1,12 @@
 import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { ButtonLink, EmptyState } from '@/design-system';
+import { ns, useT } from '@/i18n';
 
 /** Last-resort error screen (a page crashed or its code failed to load). */
 export function RouteError() {
   const error = useRouteError();
+  const t = useT(ns.shell);
+  const tc = useT(ns.common);
   const message = isRouteErrorResponse(error)
     ? `${error.status} ${error.statusText}`
     : error instanceof Error
@@ -15,16 +18,16 @@ export function RouteError() {
       <EmptyState
         icon="alert"
         look="card"
-        title="Un problème est survenu"
+        title={t('error.title')}
         actions={
           <>
             <ButtonLink to="/" reloadDocument>
-              Retour à l'accueil
+              {tc('backHome')}
             </ButtonLink>
           </>
         }
       >
-        Rechargez la page. Si le problème continue, contactez l'assistance.
+        {t('error.text')}
       </EmptyState>
     </div>
   );

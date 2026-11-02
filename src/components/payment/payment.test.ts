@@ -4,11 +4,11 @@ import type { Booking, BookingPayment } from '@/services/domain';
 import { formatCharge } from './charge';
 import {
   canReopen,
-  EXPIRED_MESSAGE,
+  expiredMessage,
   hasUnpaidPayment,
   INITIAL_PAY_STATE,
   isAuthorisedStatus,
-  NO_SECRET_MESSAGE,
+  noSecretMessage,
   paymentReducer,
   toPayError,
   type PayEvent,
@@ -82,7 +82,7 @@ describe('payment state machine', () => {
       { type: 'submit', key: 'k' },
       { type: 'created', key: 'k', booking: booking({ zeroFee: false }) },
     ]);
-    expect(s).toMatchObject({ phase: 'idle', sheetOpen: false, error: { message: NO_SECRET_MESSAGE } });
+    expect(s).toMatchObject({ phase: 'idle', sheetOpen: false, error: { message: noSecretMessage() } });
     expect(canReopen(s, 'k')).toBe(false);
   });
 
@@ -122,7 +122,7 @@ describe('payment state machine', () => {
       { type: 'submit', key: 'k' },
       { type: 'created', key: 'k', booking: booking(card) },
       { type: 'confirm' },
-      { type: 'confirmFailed', error: { kind: 'expired', message: EXPIRED_MESSAGE } },
+      { type: 'confirmFailed', error: { kind: 'expired', message: expiredMessage() } },
     ]);
     expect(s).toMatchObject({ phase: 'idle', sheetOpen: false, booking: null, key: null });
     expect(run([{ type: 'submit', key: 'k' }], s).phase).toBe('creating');

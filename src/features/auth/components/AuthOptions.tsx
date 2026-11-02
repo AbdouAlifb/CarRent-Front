@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router';
 import { Button, Icon } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { useGoogleSignIn } from '@/services/queries';
 import { useAuthNavigation } from '../useAuthNavigation';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { messages } from '../i18n';
 import { AuthError, AuthFoot, AuthHeading, OrDivider } from './AuthParts';
 
 interface Props {
@@ -13,28 +15,18 @@ interface Props {
   switchTo: string;
 }
 
-const COPY = {
-  login: {
-    lead: 'Bon retour',
-    accent: 'parmi nous.',
-    sub: 'Connectez-vous pour gérer vos réservations, vos favoris et vos messages.',
-    email: 'Se connecter avec e-mail et mot de passe',
-    switchText: 'Vous n’avez pas de compte ?',
-    switchCta: 'Créer un compte',
-  },
-  register: {
-    lead: 'Créer un',
-    accent: 'compte.',
-    sub: 'Réservez plus vite, retrouvez vos bons et échangez avec votre agence.',
-    email: 'S’inscrire avec e-mail et mot de passe',
-    switchText: 'Vous avez déjà un compte ?',
-    switchCta: 'Se connecter',
-  },
-} as const;
-
 /** Options step (screen 18): Google, or e-mail and password. */
 export function AuthOptions({ mode, emailTo, switchTo }: Props) {
-  const c = COPY[mode];
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const c = {
+    lead: t(`options.${mode}.lead`),
+    accent: t(`options.${mode}.accent`),
+    sub: t(`options.${mode}.sub`),
+    email: t(`options.${mode}.email`),
+    switchText: mode === 'login' ? t('noAccount') : t('haveAccount'),
+    switchCta: mode === 'login' ? tc('signUp') : tc('signIn'),
+  };
   const navigate = useNavigate();
   const google = useGoogleSignIn();
   const { finish } = useAuthNavigation();
@@ -46,9 +38,7 @@ export function AuthOptions({ mode, emailTo, switchTo }: Props) {
       {google.error && <AuthError message={google.error.message} />}
       <GoogleSignInButton
         loading={google.isPending}
-        onCredential={(credential) =>
-          google.mutate(credential, { onSuccess: () => finish('Connexion réussie avec Google !') })
-        }
+        onCredential={(credential) => google.mutate(credential, { onSuccess: () => finish(t('googleSuccess')) })}
       />
       <OrDivider />
       <Button variant="ghost" block onClick={() => navigate(emailTo)}>

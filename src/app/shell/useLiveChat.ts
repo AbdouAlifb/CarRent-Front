@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import { useToast } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import type { Message, Thread } from '@/services/domain';
 import { useSession, useThreads } from '@/services/queries';
 import { useChatLiveConnection } from '@/services/realtime/useChatLive';
@@ -16,6 +17,7 @@ export function useLiveChat() {
   const { data: user } = useSession();
   const { data: threads } = useThreads(!!user);
   const toast = useToast();
+  const t = useT(ns.shell);
   const location = useLocation();
   const where = useRef(location);
   useEffect(() => {
@@ -33,8 +35,9 @@ export function useLiveChat() {
   }, []);
 
   const onIncoming = useCallback(
-    (thread: Thread, message: Message) => toast.show(`${thread.name} : ${preview(message.text)}`),
-    [toast],
+    (thread: Thread, message: Message) =>
+      toast.show(t('chat.toast', { name: thread.name, text: preview(message.text) })),
+    [toast, t],
   );
 
   useChatLiveConnection({

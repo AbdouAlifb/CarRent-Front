@@ -25,7 +25,7 @@ The scope and acceptance criteria of each package are in [INVENTORY.md](INVENTOR
 | P9 | Meta Pixel | done | `5eb8788` (module, PageView), `ad59284` (events) |
 | P10 | SEO: head tags, JSON-LD, robots.txt, sitemap script | done | `5eb8788`, `ad59284`, `05d9569` |
 | P11 | Newsletter, app banner, marketing consent, payment announcement, footer | done | `05d9569` |
-| P12 | English translations | **in progress** | |
+| P12 | English translations | **in progress** | phase A done (foundation, shell, shared components, services, content, auth, partner, agency, 404); phase B pending (vehicles + booking, experiences, account) |
 | P13 | Account: profile edit, «Mes avis», partner status | done | `ad59284` |
 | P14 | Content port (legal text, about, FAQ) and contact form | **done** | legal text awaits owner sign-off (Decisions 87–88) |
 | P15 | Results paging and old URLs | done | `ad59284` |
@@ -37,7 +37,8 @@ for radius / area pickups (Decision 79).
 
 ## What is left
 
-1. **P12** (English), in progress. P14 is done: the placeholders of INVENTORY Appendix C (contact form, legal text,
+1. **P12** (English), in progress: phase A (foundation and shared areas, CONVENTIONS §12) is done; phase B converts
+   vehicles + booking, experiences and account (`npm run i18n:check` lists what is left). P14 is done: the placeholders of INVENTORY Appendix C (contact form, legal text,
    support contacts) are gone; the legal text still needs the owner's sign-off.
 2. **Launch:** [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) (GitHub, Stripe test run, backend CORS and Google origins,
    DigitalOcean staging, CSP, checks, sitemap, cutover, rollback).

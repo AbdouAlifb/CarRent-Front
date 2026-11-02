@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { useMoney } from '@/app/state/preferences';
 import { Skeleton } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import type { PriceLine } from '@/services/domain';
 import styles from './PriceLines.module.css';
 
@@ -25,10 +26,12 @@ interface Props {
 
 /** Quote breakdown (`.lines`): one row per server price line, then the total. */
 export function PriceLines({ lines, total, stale, estimate, unitOrder = 'price-first', children, className }: Props) {
+  const t = useT(ns.components);
+  const tc = useT(ns.common);
   const money = useMoney();
   if (!lines || total === undefined) {
     return (
-      <div className={clsx(styles.lines, className)} aria-busy="true" aria-label="Calcul du prix">
+      <div className={clsx(styles.lines, className)} aria-busy="true" aria-label={t('price.loading')}>
         <div className={styles.row}>
           <Skeleton width="42%" height={17} radius={6} />
           <Skeleton width="22%" height={17} radius={6} />
@@ -64,13 +67,10 @@ export function PriceLines({ lines, total, stale, estimate, unitOrder = 'price-f
       )}
       <div className={clsx(styles.row, styles.total)}>
         <span>
-          Total
+          {tc('total')}
           {estimate && (
-            <small
-              className={styles.estimate}
-              title="Prix calculé avant connexion : le montant exact est confirmé à l’étape suivante."
-            >
-              Estimation
+            <small className={styles.estimate} title={t('price.estimateHint')}>
+              {t('price.estimate')}
             </small>
           )}
         </span>

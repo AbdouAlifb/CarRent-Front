@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
+    "i18n:check": "node scripts/i18n-check.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\"",
     "test": "vitest run",
     "test:api": "vitest run --config vitest.api.config.ts",

@@ -1,30 +1,24 @@
 import clsx from 'clsx';
 import { Popover, PopoverGroup } from '@/design-system';
-import type { Currency, Language } from '@/services/domain';
+import { LANGUAGE_NAMES, LOCALES, ns, useT } from '@/i18n';
+import type { Currency } from '@/services/domain';
 import { useOverlays } from '../state/overlays';
 import { usePreferences } from '../state/preferences';
 import styles from './PreferencesPopover.module.css';
 
-// Arabic is hidden until the site is translated (Decision 20); English stays (P12 translations).
-const LANGS: [Language, string, string][] = [
-  ['fr', 'Français', 'FR'],
-  ['en', 'English', 'EN'],
-];
-const CURRENCIES: [Currency, string][] = [
-  ['MAD', 'Dirham'],
-  ['EUR', 'Euro'],
-  ['USD', 'Dollar US'],
-];
+// Arabic is hidden until the site is translated (Decisions 20, 75): only the locales of src/i18n are offered.
+const CURRENCIES: Currency[] = ['MAD', 'EUR', 'USD'];
 
 /** Language and currency picker. */
 export function PreferencesPopover() {
+  const t = useT(ns.shell);
   const overlays = useOverlays();
   const { language, currency, setLanguage, setCurrency } = usePreferences();
   return (
-    <Popover open={overlays.current === 'preferences'} onClose={overlays.close} label="Langue et devise">
-      <PopoverGroup>Langue</PopoverGroup>
-      <div className={styles.opts} role="radiogroup" aria-label="Langue">
-        {LANGS.map(([code, label, sub]) => (
+    <Popover open={overlays.current === 'preferences'} onClose={overlays.close} label={t('preferences')}>
+      <PopoverGroup>{t('prefs.language')}</PopoverGroup>
+      <div className={styles.opts} role="radiogroup" aria-label={t('prefs.language')}>
+        {LOCALES.map((code) => (
           <button
             key={code}
             type="button"
@@ -33,14 +27,14 @@ export function PreferencesPopover() {
             className={clsx(language === code && styles.on)}
             onClick={() => setLanguage(code)}
           >
-            {label}
-            <small>{sub}</small>
+            {LANGUAGE_NAMES[code]}
+            <small>{code.toUpperCase()}</small>
           </button>
         ))}
       </div>
-      <PopoverGroup>Devise</PopoverGroup>
-      <div className={styles.opts} role="radiogroup" aria-label="Devise">
-        {CURRENCIES.map(([code, sub]) => (
+      <PopoverGroup>{t('prefs.currency')}</PopoverGroup>
+      <div className={styles.opts} role="radiogroup" aria-label={t('prefs.currency')}>
+        {CURRENCIES.map((code) => (
           <button
             key={code}
             type="button"
@@ -50,13 +44,11 @@ export function PreferencesPopover() {
             onClick={() => setCurrency(code)}
           >
             {code}
-            <small>{sub}</small>
+            <small>{t(`prefs.${code}`)}</small>
           </button>
         ))}
       </div>
-      <p className={clsx('t-small t-muted', styles.note)}>
-        Les prix sont établis en MAD. En EUR ou USD, le montant est indicatif et le taux est fixé au moment du paiement.
-      </p>
+      <p className={clsx('t-small t-muted', styles.note)}>{t('prefs.note')}</p>
     </Popover>
   );
 }

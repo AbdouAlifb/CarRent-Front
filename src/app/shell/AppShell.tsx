@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Suspense, useEffect } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
+import { ns, useT } from '@/i18n';
 import { ExperienceSearchSheet } from '@/features/experiences/search/ExperienceSearchSheet';
 import { VehicleSearchSheet } from '@/features/vehicles/search/VehicleSearchSheet';
 import { AccountMenu } from './AccountMenu';
@@ -21,6 +22,7 @@ import styles from './AppShell.module.css';
 /** Root layout: header, bars, footer and the shell overlays around the current page. */
 export function AppShell() {
   const handle = useShellHandle();
+  const t = useT(ns.shell);
   const scroll = useScrollState();
   usePageViews();
   useLiveChat();
@@ -35,7 +37,7 @@ export function AppShell() {
   return (
     <div className={clsx(styles.app, handle.hero && styles.hero, !bottomNav && styles.noBottomNav)}>
       <a className={styles.skip} href="#main">
-        Aller au contenu
+        {t('skipToContent')}
       </a>
       <DesktopHeader handle={handle} scroll={scroll} />
       <MobileTopBar handle={handle} scroll={scroll} />

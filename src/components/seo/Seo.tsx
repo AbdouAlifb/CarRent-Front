@@ -6,8 +6,12 @@
  * - `path` is the canonical path (no query string); the origin is the production site.
  * - `noindex` for private pages (account, checkout, confirmations, auth).
  * - `jsonLd`: one schema.org object or a list.
+ * - Language (P12, Decision 95): titles and descriptions are whatever the page passes, in the current language;
+ *   the canonical URL is the same in every language (one URL per page, no hreflang); `og:locale` follows.
+ *   Crawlers have no stored choice, so they get French.
  */
 import { useLayoutEffect } from 'react';
+import { useLocale } from '@/i18n';
 
 const ORIGIN = 'https://cardnd.com';
 
@@ -29,6 +33,7 @@ interface SeoProps {
 }
 
 export function Seo({ title, description, path, image, noindex, exactTitle, jsonLd }: SeoProps) {
+  const locale = useLocale();
   const fullTitle = exactTitle ? title : `${title} · Cardnd`;
   const url = path ? `${ORIGIN}${path}` : undefined;
   useLayoutEffect(() => {
@@ -50,7 +55,7 @@ export function Seo({ title, description, path, image, noindex, exactTitle, json
       {url && <meta property="og:url" content={url} />}
       {image && <meta property="og:image" content={image} />}
       <meta property="og:site_name" content="Cardnd" />
-      <meta property="og:locale" content="fr_MA" />
+      <meta property="og:locale" content={locale === 'en' ? 'en_GB' : 'fr_MA'} />
       {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
     </>
   );

@@ -4,24 +4,27 @@ import { Controller, useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router';
 import { paths } from '@/app/paths';
 import { Alert, Button, Checkbox, TextField } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { useLogin } from '@/services/queries';
 import { AuthLayout } from '../components/AuthLayout';
 import { Seo } from '@/components/seo/Seo';
 import { AuthOptions } from '../components/AuthOptions';
 import { AuthError, AuthFoot, AuthHeading, BackLink, PasswordField } from '../components/AuthParts';
+import { messages } from '../i18n';
 import { loginSchema, type LoginValues } from '../schemas';
 import { useAuthNavigation } from '../useAuthNavigation';
 import styles from '../components/AuthParts.module.css';
 
 /** Sign-in (screens 18 and 19): options step, then e-mail and password (`?step=email`). */
 export default function LoginPage() {
+  const t = useT(messages);
   const [params] = useSearchParams();
   const { link } = useAuthNavigation();
   const expired = params.get('session') === 'expired';
   return (
     <AuthLayout>
-      <Seo title="Se connecter" description="Connectez-vous à Cardnd pour gérer vos réservations, vos favoris et vos messages." path={paths.login} noindex />
-      {expired && <Alert tone="ok">Votre session a expiré. Reconnectez-vous pour continuer.</Alert>}
+      <Seo title={t('login.seoTitle')} description={t('login.seoDescription')} path={paths.login} noindex />
+      {expired && <Alert tone="ok">{t('login.expired')}</Alert>}
       {params.get('step') === 'email' ? (
         <LoginForm />
       ) : (
@@ -36,6 +39,8 @@ export default function LoginPage() {
 }
 
 function LoginForm() {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const { link, finish } = useAuthNavigation();
   const login = useLogin();
   const {
@@ -49,28 +54,28 @@ function LoginForm() {
   });
 
   const onSubmit = handleSubmit((v) =>
-    login.mutate({ email: v.email, password: v.password }, { onSuccess: () => finish('Connexion réussie') }),
+    login.mutate({ email: v.email, password: v.password }, { onSuccess: () => finish(t('login.success')) }),
   );
 
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
-      <BackLink to={link(paths.login)}>Retour aux options</BackLink>
-      <AuthHeading lead="Se" accent="connecter.">
-        Avec votre e-mail et votre mot de passe.
+      <BackLink to={link(paths.login)}>{t('backToOptions')}</BackLink>
+      <AuthHeading lead={t('login.lead')} accent={t('login.accent')}>
+        {t('login.sub')}
       </AuthHeading>
       {login.error && <AuthError message={login.error.message} />}
       <TextField
-        label="E-mail *"
+        label={t('field.email')}
         type="email"
-        placeholder="Entrez votre e-mail"
+        placeholder={t('field.emailPlaceholder')}
         autoComplete="email"
         inputMode="email"
         error={errors.email?.message}
         {...register('email')}
       />
       <PasswordField
-        label="Mot de passe *"
-        placeholder="Entrez votre mot de passe"
+        label={t('field.password')}
+        placeholder={t('field.passwordPlaceholder')}
         autoComplete="current-password"
         error={errors.password?.message}
         {...register('password')}
@@ -81,18 +86,18 @@ function LoginForm() {
           control={control}
           render={({ field }) => (
             <Checkbox checked={field.value} onChange={field.onChange} className={styles.remember}>
-              Se souvenir de moi
+              {t('login.remember')}
             </Checkbox>
           )}
         />
         <Link to={link(paths.forgotPassword)} className={clsx(styles.link, styles.forgot)}>
-          Mot de passe oublié ?
+          {t('login.forgot')}
         </Link>
       </div>
       <Button type="submit" block loading={login.isPending}>
-        Se connecter
+        {tc('signIn')}
       </Button>
-      <AuthFoot text="Vous n’avez pas de compte ?" to={link(paths.register)} cta="Créer un compte" />
+      <AuthFoot text={t('noAccount')} to={link(paths.register)} cta={tc('signUp')} />
     </form>
   );
 }

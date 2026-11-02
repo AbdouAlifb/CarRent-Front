@@ -3,16 +3,19 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { paths } from '@/app/paths';
 import { Button, ButtonLink, TextField } from '@/design-system';
+import { useT } from '@/i18n';
 import { useForgotPassword } from '@/services/queries';
 import { AuthLayout } from '../components/AuthLayout';
 import { Seo } from '@/components/seo/Seo';
 import { AuthError, AuthHeading, BackLink, MailArt } from '../components/AuthParts';
+import { messages } from '../i18n';
 import { forgotSchema, type ForgotValues } from '../schemas';
 import { useAuthNavigation } from '../useAuthNavigation';
 import styles from '../components/AuthParts.module.css';
 
 /** Forgot password (screen 21): e-mail → «Vérifiez votre boîte mail» → reset page. */
 export default function ForgotPasswordPage() {
+  const t = useT(messages);
   const { link } = useAuthNavigation();
   const forgot = useForgotPassword();
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -26,38 +29,38 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout>
-      <Seo title="Mot de passe oublié" description="Recevez un code par e-mail pour choisir un nouveau mot de passe Cardnd." path={paths.forgotPassword} noindex />
+      <Seo title={t('forgot.seoTitle')} description={t('forgot.seoDescription')} path={paths.forgotPassword} noindex />
       {sentTo ? (
         <>
           <MailArt />
-          <AuthHeading lead="Vérifiez votre" accent="boîte mail.">
-            Si un compte existe pour {sentTo}, vous recevrez un lien de réinitialisation dans quelques minutes.
+          <AuthHeading lead={t('forgot.sentLead')} accent={t('forgot.sentAccent')}>
+            {t.rich('forgot.sentText', { email: sentTo })}
           </AuthHeading>
           <ButtonLink block to={link(paths.resetPassword)}>
-            Saisir le code reçu
+            {t('forgot.enterCode')}
           </ButtonLink>
           <ButtonLink variant="ghost" block to={link(paths.login, { step: 'email' })}>
-            Retour à la connexion
+            {t('backToLogin')}
           </ButtonLink>
         </>
       ) : (
         <form className={styles.form} onSubmit={onSubmit} noValidate>
-          <BackLink to={link(paths.login, { step: 'email' })}>Retour à la connexion</BackLink>
-          <AuthHeading lead="Mot de passe" accent="oublié ?">
-            Entrez votre e-mail : nous vous envoyons un lien pour le réinitialiser.
+          <BackLink to={link(paths.login, { step: 'email' })}>{t('backToLogin')}</BackLink>
+          <AuthHeading lead={t('forgot.lead')} accent={t('forgot.accent')}>
+            {t('forgot.sub')}
           </AuthHeading>
           {forgot.error && <AuthError message={forgot.error.message} />}
           <TextField
-            label="E-mail *"
+            label={t('field.email')}
             type="email"
-            placeholder="Entrez votre e-mail"
+            placeholder={t('field.emailPlaceholder')}
             autoComplete="email"
             inputMode="email"
             error={errors.email?.message}
             {...register('email')}
           />
           <Button type="submit" block loading={forgot.isPending}>
-            Envoyer le lien
+            {t('forgot.submit')}
           </Button>
         </form>
       )}

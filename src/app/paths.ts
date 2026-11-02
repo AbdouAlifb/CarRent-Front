@@ -2,7 +2,7 @@
  * Every URL of the storefront. Paths are kept identical to the current site so links, bookmarks,
  * e-mails and search-engine results keep working.
  */
-import type { VehicleKind, VehicleSearch } from '@/services/domain';
+import { ALL_CATEGORIES, type VehicleKind, type VehicleSearch } from '@/services/domain';
 
 export const paths = {
   home: '/',
@@ -96,5 +96,5 @@ export function paramsToSearch(params: URLSearchParams): Partial<VehicleSearch> 
 }
 
 export const resultsUrl = (s: VehicleSearch, category?: string) =>
-  `${paths.results}?${searchToParams(s, category && category !== 'Toutes' ? { category } : {})}`;
+  `${paths.results}?${searchToParams(s, category && category !== ALL_CATEGORIES ? { category } : {})}`;
 export const vehicleUrl = (id: string, s: VehicleSearch) => `${paths.vehicle(id)}?${searchToParams(s)}`;

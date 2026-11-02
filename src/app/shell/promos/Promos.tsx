@@ -1,7 +1,8 @@
 import clsx from 'clsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Button, IconButton, LogoMark, Pill } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import type { PaymentMode } from '@/services/domain';
 import { useAcceptMarketing, usePlatformConfig, useSession } from '@/services/queries';
 import { paths } from '../../paths';
@@ -79,29 +80,24 @@ function whenNoOtherDialog(delay: number, show: () => void): () => void {
 
 /* ── Online payment announcement (L7) ── */
 
-const PAYMENT_COPY: Record<PaymentMode, string> = {
-  // Decision 30: the copy follows the live payment mode (the legacy text described `commission_only` only).
-  commission_only:
-    'Payez une petite partie en ligne pour réserver. Le reste ? À l’agence, clés en main, contrat signé.',
-  full: 'Payez votre location en ligne pour réserver : votre carte n’est débitée qu’à la confirmation de l’agence. À l’arrivée, il ne reste qu’à prendre les clés.',
-};
+const serif = (chunks: ReactNode) => <span className="t-serif">{chunks}</span>;
 
 function PaymentAnnouncement({ mode, onClose }: { mode: PaymentMode; onClose: () => void }) {
+  const t = useT(ns.shell);
   return (
-    <PromoDialog label="Nouveau : paiement en ligne" onClose={onClose}>
+    <PromoDialog label={t('promo.payment.label')} onClose={onClose}>
       <span className={dialog.mark}>
         <LogoMark size={44} />
       </span>
       <Pill tone="lime" className={dialog.eyebrow}>
-        Nouveau — paiement en ligne
+        {t('promo.payment.tag')}
       </Pill>
-      <h2 className={clsx('t-display', dialog.title)}>
-        Votre voiture, réservée. <span className="t-serif">Avant même votre arrivée.</span>
-      </h2>
-      <p className={dialog.text}>{PAYMENT_COPY[mode]}</p>
+      <h2 className={clsx('t-display', dialog.title)}>{t.rich('promo.payment.title', { serif })}</h2>
+      {/* Decision 30: the copy follows the live payment mode (the legacy text described `commission_only` only). */}
+      <p className={dialog.text}>{t(`promo.payment.${mode}`)}</p>
       <div className={dialog.actions}>
         <Button block onClick={onClose}>
-          J’ai compris
+          {t('promo.payment.ok')}
         </Button>
       </div>
     </PromoDialog>
@@ -111,6 +107,7 @@ function PaymentAnnouncement({ mode, onClose }: { mode: PaymentMode; onClose: ()
 /* ── Marketing consent (S1, API-AUTH-10) ── */
 
 function MarketingConsent({ onClose }: { onClose: () => void }) {
+  const t = useT(ns.shell);
   const accept = useAcceptMarketing();
   // Both answers close it for this tab (legacy: accept also on a failed request).
   const done = () => {
@@ -118,31 +115,28 @@ function MarketingConsent({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <PromoDialog label="Ne manquez aucune promotion" onClose={done}>
+    <PromoDialog label={t('promo.consent.label')} onClose={done}>
       <span className={dialog.mark}>
         <LogoMark size={44} />
       </span>
-      <h2 className={clsx('t-display', dialog.title)}>
-        Ne manquez aucune <span className="t-serif">promotion.</span>
-      </h2>
-      <p className={dialog.text}>
-        Acceptez de recevoir nos offres exclusives et promotions par e-mail. Vous pouvez vous désinscrire à tout
-        moment.
-      </p>
+      <h2 className={clsx('t-display', dialog.title)}>{t.rich('promo.consent.title', { serif })}</h2>
+      <p className={dialog.text}>{t('promo.consent.text')}</p>
       <div className={dialog.actions}>
         <Button block loading={accept.isPending} onClick={() => accept.mutate(undefined, { onSettled: done })}>
-          Oui, je veux recevoir les offres
+          {t('promo.consent.accept')}
         </Button>
         <Button block variant="ghost" onClick={done}>
-          Peut-être plus tard
+          {t('promo.consent.later')}
         </Button>
       </div>
       <p className={dialog.fine}>
-        Vos données sont protégées. Consultez notre{' '}
-        <Link to={paths.privacy} onClick={done}>
-          politique de confidentialité
-        </Link>
-        .
+        {t.rich('promo.consent.privacy', {
+          link: (chunks) => (
+            <Link to={paths.privacy} onClick={done}>
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
     </PromoDialog>
   );
@@ -151,6 +145,7 @@ function MarketingConsent({ onClose }: { onClose: () => void }) {
 /* ── App banner (L9) ── */
 
 function AppBanner() {
+  const t = useT(ns.shell);
   const [store] = useState(() => storeFor(navigator.userAgent));
   const [show, setShow] = useState(() =>
     appBannerVisible(navigator.userAgent, promoStorage.bannerDismissedAt(), Date.now()),
@@ -161,13 +156,13 @@ function AppBanner() {
     setShow(false);
   };
   return (
-    <aside className={styles.banner} aria-label="Application Cardnd">
+    <aside className={styles.banner} aria-label={t('promo.app.label')}>
       <span className={styles.icon}>
         <LogoMark size={40} />
       </span>
       <span className={styles.text}>
-        <b>L’appli Cardnd</b>
-        <span>Réservez plus vite, vos bons toujours sur vous.</span>
+        <b>{t('promo.app.title')}</b>
+        <span>{t('promo.app.text')}</span>
       </span>
       <Button
         size="sm"
@@ -176,9 +171,9 @@ function AppBanner() {
           window.location.href = store === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
         }}
       >
-        Ouvrir
+        {t('promo.app.open')}
       </Button>
-      <IconButton icon="close" label="Fermer la bannière" size={42} className={styles.close} onClick={dismiss} />
+      <IconButton icon="close" label={t('promo.app.close')} size={42} className={styles.close} onClick={dismiss} />
     </aside>
   );
 }

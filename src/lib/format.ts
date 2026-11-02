@@ -1,53 +1,150 @@
 import { differenceInCalendarDays, format, isSameMonth, parseISO } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { enGB, fr } from 'date-fns/locale';
+import { getLocale, getT, ns, type Locale } from '@/i18n';
 import type { Currency } from '@/services/domain';
+
+/*
+ * Display formats per language (P12, Decision 94). French is the reference and unchanged: «1 196 MAD»,
+ * «ven. 13 nov.», «13 → 17 nov.», «4 jours». English is British: «MAD 1,196», «€110», «$120», «Fri 13 Nov»,
+ * «13 → 17 Nov», «4 days».
+ *
+ * Every function takes the language last and defaults to the current one (`getLocale()`), so non-React code
+ * (services mappers) formats in the current language. Components use `useFormat()` (app/state/preferences),
+ * which re-renders them when the language or the currency changes.
+ */
 
 /** Indicative display rates from MAD. The real rates come from the platform config in phase 4. */
 export const DEFAULT_RATES: Record<Currency, number> = { MAD: 1, EUR: 0.092, USD: 0.1 };
 
-/** Thousands are grouped with a narrow no-break space and the unit follows a no-break space, so «1 196 MAD» never wraps. */
-const NNBSP = '\u202F';
-const NBSP = '\u00A0';
-const groupThousands = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP);
+const DATE_LOCALES = { fr, en: enGB } as const;
+const dateLocale = (locale: Locale) => ({ locale: DATE_LOCALES[locale] });
 
-/** «1 196 MAD», «110 €», «120 $». Amounts are stored in MAD. */
+/** French groups thousands with a narrow no-break space, English with a comma; the unit stays attached (no-break space). */
+const NNBSP = ' ';
+const NBSP = ' ';
+const group = (digits: string, locale: Locale) =>
+  digits.replace(/\B(?=(\d{3})+(?!\d))/g, locale === 'en' ? ',' : NNBSP);
+const groupThousands = (n: number, locale: Locale) => {
+  const r = Math.round(n);
+  return `${r < 0 ? '-' : ''}${group(String(Math.abs(r)), locale)}`;
+};
+
+/** fr «1 196 MAD», «110 €», «120 $»; en «MAD 1,196», «€110», «$120». Amounts are stored in MAD. */
 export function formatMoney(
   amountMad: number,
   currency: Currency = 'MAD',
   rates: Record<Currency, number> = DEFAULT_RATES,
+  locale: Locale = getLocale(),
 ): string {
-  const v = amountMad * (rates[currency] ?? 1);
-  if (currency === 'EUR') return `${groupThousands(v)}${NBSP}€`;
-  if (currency === 'USD') return `${groupThousands(v)}${NBSP}$`;
-  return `${groupThousands(v)}${NBSP}MAD`;
+  const v = groupThousands(amountMad * (rates[currency] ?? 1), locale);
+  if (locale === 'en') {
+    if (currency === 'EUR') return `€${v}`;
+    if (currency === 'USD') return `$${v}`;
+    return `MAD${NBSP}${v}`;
+  }
+  if (currency === 'EUR') return `${v}${NBSP}€`;
+  if (currency === 'USD') return `${v}${NBSP}$`;
+  return `${v}${NBSP}MAD`;
 }
 
-/** «ven. 13 nov.» */
-export function formatDayShort(iso: string): string {
-  return format(parseISO(iso), 'EEE d MMM', { locale: fr });
+/**
+ * The amount Stripe pre-authorises, in the currency of the intent (Decision 9): EUR and USD with 2 decimals,
+ * MAD whole unless the server amount has cents (a coupon discount can give some).
+ * fr «1 196,50 MAD», «110,40 €»; en «MAD 1,196.50», «€110.40».
+ */
+export function formatCharge(amount: number, currency: string = 'MAD', locale: Locale = getLocale()): string {
+  const cur = currency.toUpperCase();
+  const cents = Math.round(amount * 100);
+  const decimals = cur === 'MAD' && cents % 100 === 0 ? 0 : 2;
+  const [int = '0', dec] = (cents / 100).toFixed(decimals).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, locale === 'en' ? ',' : NNBSP);
+  const value = dec ? `${grouped}${locale === 'en' ? '.' : ','}${dec}` : grouped;
+  if (locale === 'en') {
+    if (cur === 'EUR') return `€${value}`;
+    if (cur === 'USD') return `$${value}`;
+    return `${cur}${NBSP}${value}`;
+  }
+  if (cur === 'EUR') return `${value}${NBSP}€`;
+  if (cur === 'USD') return `${value}${NBSP}$`;
+  return `${value}${NBSP}${cur}`;
 }
 
-/** «13 nov.» */
-export function formatDayMonth(iso: string): string {
-  return format(parseISO(iso), 'd MMM', { locale: fr });
+/** fr «4,8», en «4.8» (ratings, decimals). */
+export function formatNumber(n: number, maxDecimals = 1, locale: Locale = getLocale()): string {
+  return n.toLocaleString(locale === 'en' ? 'en-GB' : 'fr-FR', { maximumFractionDigits: maxDecimals });
 }
 
-/** «vendredi 13 novembre» */
-export function formatDayLong(iso: string): string {
-  return format(parseISO(iso), 'EEEE d MMMM', { locale: fr });
+/** A fixed number of decimals: fr «4,0», en «4.0» (ratings «4,0 / 5»). */
+export function formatFixed(n: number, digits: number, locale: Locale = getLocale()): string {
+  const v = n.toFixed(digits);
+  return locale === 'en' ? v : v.replace('.', ',');
 }
 
-/** «13 → 17 nov.» or «30 oct. → 2 nov.»; «13 nov. → ?» while the end is missing. */
-export function formatRange(start: string, end: string | null): string {
+/** fr «10 %», en «10%». */
+export function formatPercent(n: number, locale: Locale = getLocale()): string {
+  return locale === 'en' ? `${formatNumber(n, 2, locale)}%` : `${formatNumber(n, 2, locale)}${NBSP}%`;
+}
+
+const toDate = (d: string | Date) => (typeof d === 'string' ? parseISO(d) : d);
+
+/** fr «ven. 13 nov.», en «Fri 13 Nov» */
+export function formatDayShort(iso: string | Date, locale: Locale = getLocale()): string {
+  return format(toDate(iso), 'EEE d MMM', dateLocale(locale));
+}
+
+/** fr «13 nov.», en «13 Nov» */
+export function formatDayMonth(iso: string | Date, locale: Locale = getLocale()): string {
+  return format(toDate(iso), 'd MMM', dateLocale(locale));
+}
+
+/** fr «vendredi 13 novembre», en «Friday 13 November» */
+export function formatDayLong(iso: string | Date, locale: Locale = getLocale()): string {
+  return format(toDate(iso), 'EEEE d MMMM', dateLocale(locale));
+}
+
+/** fr «13 novembre 2026», en «13 November 2026» */
+export function formatDate(iso: string | Date, locale: Locale = getLocale()): string {
+  return format(toDate(iso), 'd MMMM yyyy', dateLocale(locale));
+}
+
+/** fr «novembre 2026», en «November 2026» */
+export function formatMonthYear(iso: string | Date, locale: Locale = getLocale()): string {
+  return format(toDate(iso), 'LLLL yyyy', dateLocale(locale));
+}
+
+/** fr «ven.», en «Fri» */
+export function formatWeekdayShort(iso: string | Date, locale: Locale = getLocale()): string {
+  return format(toDate(iso), 'EEE', dateLocale(locale));
+}
+
+/** fr «ven. 13», en «Fri 13» */
+export function formatWeekdayDay(iso: string | Date, locale: Locale = getLocale()): string {
+  return format(toDate(iso), 'EEE d', dateLocale(locale));
+}
+
+/** fr «L», en «M» (calendar column heads) */
+export function formatWeekdayNarrow(iso: string | Date, locale: Locale = getLocale()): string {
+  return format(toDate(iso), 'EEEEE', dateLocale(locale));
+}
+
+/** fr «ven. 13 nov. à 10:00», en «Fri 13 Nov at 10:00» */
+export function formatDayTime(iso: string | Date, time: string, locale: Locale = getLocale()): string {
+  return getT(ns.format, locale)('dayAtTime', { day: formatDayShort(iso, locale), time });
+}
+
+/** fr «13 → 17 nov.» or «30 oct. → 2 nov.»; «13 nov. → ?» while the end is missing (en «13 → 17 Nov»). */
+export function formatRange(start: string, end: string | null, locale: Locale = getLocale()): string {
   const s = parseISO(start);
-  if (!end) return `${format(s, 'd MMM', { locale: fr })} → ?`;
+  const l = dateLocale(locale);
+  if (!end) return `${format(s, 'd MMM', l)} → ?`;
   const e = parseISO(end);
-  if (isSameMonth(s, e)) return `${format(s, 'd')} → ${format(e, 'd MMM', { locale: fr })}`;
-  return `${format(s, 'd MMM', { locale: fr })} → ${format(e, 'd MMM', { locale: fr })}`;
+  if (isSameMonth(s, e)) return `${format(s, 'd')} → ${format(e, 'd MMM', l)}`;
+  return `${format(s, 'd MMM', l)} → ${format(e, 'd MMM', l)}`;
 }
 
-/** «1 jour», «4 jours» */
-export const formatDays = (n: number): string => `${n} ${n > 1 ? 'jours' : 'jour'}`;
+/** fr «1 jour», «4 jours»; en «1 day», «4 days» */
+export const formatDays = (n: number, locale: Locale = getLocale()): string =>
+  getT(ns.format, locale)('days', { count: n });
 
 /** Calendar nights between two ISO dates. */
 export const nightsBetween = (start: string, end: string): number =>

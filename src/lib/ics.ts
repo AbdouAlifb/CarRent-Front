@@ -1,3 +1,4 @@
+import { ns, translate } from '@/i18n';
 import type { Booking } from '@/services/domain';
 
 const escape = (s: string) =>
@@ -27,12 +28,12 @@ export function bookingIcs(b: Booking, now = new Date()): string {
     `DTSTAMP:${utcStamp(now)}`,
     `DTSTART:${local(b.start, b.pickupTime)}`,
     ...(vehicle ? [`DTEND:${local(b.end, b.returnTime)}`] : []),
-    `SUMMARY:${escape(vehicle ? `Location ${b.title} · Cardnd` : b.title)}`,
+    `SUMMARY:${escape(vehicle ? translate(ns.labels, 'ics.summary', { title: b.title }) : b.title)}`,
     `LOCATION:${escape(b.place)}`,
     `DESCRIPTION:${escape(
       vehicle
-        ? `Réservation ${b.ref}. Présentez votre bon QR et le code PIN à l’agence, avec votre permis et une pièce d’identité.`
-        : `Réservation ${b.ref} · présentez votre bon QR au guide.`,
+        ? translate(ns.labels, 'ics.vehicle', { ref: b.ref })
+        : translate(ns.labels, 'ics.experience', { ref: b.ref }),
     )}`,
     'END:VEVENT',
     'END:VCALENDAR',

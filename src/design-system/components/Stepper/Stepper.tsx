@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import type { ButtonHTMLAttributes } from 'react';
+import { ns, useT } from '@/i18n';
 import { Icon } from '../Icon/Icon';
 import styles from './Stepper.module.css';
 
@@ -34,11 +35,12 @@ export interface NumberStepperProps {
 
 /** − value + with min/max (`.ppl .ctl`). */
 export function NumberStepper({ value, onChange, min = 0, max = 99, label }: NumberStepperProps) {
+  const t = useT(ns.common);
   return (
     <div className={styles.ctl} role="group" aria-label={label}>
       <StepButton
         direction="down"
-        label={`Retirer : ${label}`}
+        label={t('stepper.remove', { label })}
         disabled={value <= min}
         onClick={() => onChange(Math.max(min, value - 1))}
       />
@@ -47,7 +49,7 @@ export function NumberStepper({ value, onChange, min = 0, max = 99, label }: Num
       </b>
       <StepButton
         direction="up"
-        label={`Ajouter : ${label}`}
+        label={t('stepper.add', { label })}
         disabled={value >= max}
         onClick={() => onChange(Math.min(max, value + 1))}
       />

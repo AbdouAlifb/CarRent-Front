@@ -4,6 +4,7 @@
  * /api/stats/client/dashboard.
  */
 import { z } from 'zod';
+import { messageMap, ns, translate } from '@/i18n';
 import type { User } from '../../domain';
 
 const s = z.string().nullish();
@@ -49,7 +50,7 @@ export function toUser(c: ClientRecord, baseUrl?: string): User {
     (c.clientname ?? c.clientName ?? '').trim() ||
     [c.firstName, c.lastName].filter(Boolean).join(' ').trim() ||
     (c.email ?? '').split('@')[0] ||
-    'Client';
+    translate(ns.labels, 'customer');
   return {
     id,
     name,
@@ -68,26 +69,25 @@ export function toUser(c: ClientRecord, baseUrl?: string): User {
   };
 }
 
-/** Auth error codes of the backend → French. */
-export const AUTH_MESSAGES = {
-  INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
-  ACCOUNT_NOT_FOUND: 'Aucun compte n’existe avec cet e-mail.',
-  GOOGLE_AUTH_ACCOUNT: 'Ce compte utilise la connexion Google : continuez avec Google.',
+/** Auth error codes of the backend → our message, in the current language. */
+export const AUTH_MESSAGES = messageMap(ns.errors, {
+  INVALID_CREDENTIALS: 'auth.INVALID_CREDENTIALS',
+  ACCOUNT_NOT_FOUND: 'auth.ACCOUNT_NOT_FOUND',
+  GOOGLE_AUTH_ACCOUNT: 'auth.GOOGLE_AUTH_ACCOUNT',
   // Google sign-in (P7, `POST /api/client/auth/google`)
-  INVALID_GOOGLE_TOKEN: 'La connexion avec Google a échoué : réessayez, ou utilisez votre e-mail.',
-  ACCOUNT_CONFLICT:
-    'Un compte Cardnd existe déjà avec ces informations : connectez-vous avec votre e-mail et votre mot de passe.',
-  GOOGLE_SIGNIN_ERROR: 'La connexion avec Google n’a pas abouti. Réessayez dans un instant.',
-  EMAIL_EXISTS: 'Un compte existe déjà avec cet e-mail.',
-  DB_INDEX_CONFLICT: 'L’inscription est momentanément indisponible. Réessayez plus tard.',
-  INVALID_PHONE_NUMBER: 'Numéro de téléphone invalide. Format attendu : 06 12 34 56 78.',
-  INVALID_CLIENT_NAME: 'Le nom doit contenir entre 2 et 80 caractères.',
-  INVALID_DATE_OF_BIRTH: 'Date de naissance invalide.',
-  INVALID_BIO: 'La présentation ne peut pas dépasser 500 caractères.',
-  IMAGE_TOO_LARGE: 'L’image est trop volumineuse (maximum 10 Mo).',
-  UNSUPPORTED_IMAGE_TYPE: 'Format d’image non pris en charge. Utilisez JPG, PNG, WEBP ou HEIC.',
-  UPLOAD_FAILED: 'L’envoi de l’image a échoué. Veuillez réessayer.',
-} as const;
+  INVALID_GOOGLE_TOKEN: 'auth.INVALID_GOOGLE_TOKEN',
+  ACCOUNT_CONFLICT: 'auth.ACCOUNT_CONFLICT',
+  GOOGLE_SIGNIN_ERROR: 'auth.GOOGLE_SIGNIN_ERROR',
+  EMAIL_EXISTS: 'auth.EMAIL_EXISTS',
+  DB_INDEX_CONFLICT: 'auth.DB_INDEX_CONFLICT',
+  INVALID_PHONE_NUMBER: 'auth.INVALID_PHONE_NUMBER',
+  INVALID_CLIENT_NAME: 'auth.INVALID_CLIENT_NAME',
+  INVALID_DATE_OF_BIRTH: 'auth.INVALID_DATE_OF_BIRTH',
+  INVALID_BIO: 'auth.INVALID_BIO',
+  IMAGE_TOO_LARGE: 'auth.IMAGE_TOO_LARGE',
+  UNSUPPORTED_IMAGE_TYPE: 'auth.UNSUPPORTED_IMAGE_TYPE',
+  UPLOAD_FAILED: 'auth.UPLOAD_FAILED',
+});
 
 export const authMessage = (code: string | undefined): string | undefined =>
   code && code in AUTH_MESSAGES ? AUTH_MESSAGES[code as keyof typeof AUTH_MESSAGES] : undefined;

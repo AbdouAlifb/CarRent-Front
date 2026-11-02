@@ -2,10 +2,11 @@ import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-
 import type { Appearance, Stripe } from '@stripe/stripe-js';
 import clsx from 'clsx';
 import { useEffect, useState, type ReactNode } from 'react';
+import { useFormat } from '@/app/state/preferences';
 import { Alert, Button, Icon, Sheet, Skeleton } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import type { Booking, BookingPayment } from '@/services/domain';
 import { useFinalizePayment, usePaymentConfig } from '@/services/queries';
-import { formatCharge } from './charge';
 import { isAuthorisedStatus, type PayError } from './paymentMachine';
 import { loadStripeOnce } from './stripeLoader';
 import { statusToPayError, stripeErrorToPayError } from './stripeErrors';
@@ -51,8 +52,11 @@ interface OpenProps {
 
 function OpenSheet(props: OpenProps) {
   const { flow, booking, payment } = props;
+  const t = useT(ns.payment);
+  const tc = useT(ns.common);
+  const f = useFormat();
   const config = usePaymentConfig();
-  const amount = formatCharge(payment.amount ?? booking.payOnline, payment.currency ?? 'MAD');
+  const amount = f.charge(payment.amount ?? booking.payOnline, payment.currency ?? 'MAD');
   const shell = useSheetFrame(flow, amount);
 
   if (config.isPending) {
@@ -69,15 +73,12 @@ function OpenSheet(props: OpenProps) {
         {...shell.sheet}
         footer={
           <Button variant="ghost" onClick={() => void config.refetch()}>
-            Réessayer
+            {tc('retry')}
           </Button>
         }
       >
         <Intro {...props} amount={amount} />
-        <Alert tone="error">
-          Le paiement en ligne est momentanément indisponible. Votre réservation est conservée : réessayez dans un
-          instant.
-        </Alert>
+        <Alert tone="error">{t('configUnavailable')}</Alert>
       </Sheet>
     );
   }
@@ -87,25 +88,26 @@ function OpenSheet(props: OpenProps) {
 
 /** Sheet frame and footer shared by the steps. */
 function useSheetFrame(flow: PaymentFlow, amount: string) {
+  const t = useT(ns.payment);
   const busy = flow.state.phase === 'confirming' || flow.state.phase === 'finalizing';
   return {
     busy,
     sheet: {
       open: true,
       size: 'md' as const,
-      eyebrow: 'Paiement sécurisé · Stripe',
-      title: 'Pré-autorisez votre carte',
+      eyebrow: t('eyebrow'),
+      title: t('title'),
       onClose: () => flow.dispatch({ type: 'close' }),
     },
     footer: (ready: boolean, onPay?: () => void) => (
       <>
         <div className={styles.footSum}>
           <b className="t-display">{amount}</b>
-          <span className="t-small t-muted">pré-autorisés, pas débités</span>
+          <span className="t-small t-muted">{t('held')}</span>
         </div>
         <Button onClick={onPay} disabled={!ready || !onPay} loading={busy}>
           {!busy && <Icon name="lock" size={18} strokeWidth={2} />}
-          {busy ? 'Vérification…' : `Pré-autoriser ${amount}`}
+          {busy ? t('checking') : t('submit', { amount })}
         </Button>
       </>
     ),
@@ -113,18 +115,19 @@ function useSheetFrame(flow: PaymentFlow, amount: string) {
 }
 
 function Intro({ booking, payment, summary, amount }: OpenProps & { amount: string }) {
+  const t = useT(ns.payment);
   const cur = (payment.currency ?? 'MAD').toUpperCase();
   return (
     <>
       {summary}
       <div className={styles.amount}>
-        <span>Montant pré-autorisé aujourd'hui</span>
+        <span>{t('amountToday')}</span>
         <b className="t-display">{amount}</b>
       </div>
       {cur !== 'MAD' && (
         <p className={clsx('t-small t-muted', styles.fx)}>
-          Votre carte est débitée en {cur}, au taux de Cardnd du moment : c’est ce montant exact qui est bloqué.
-          {booking.payAtPickup ? ' Le solde à l’agence se règle en MAD.' : ''}
+          {t.rich('fx', { currency: cur })}
+          {booking.payAtPickup ? ` ${t('fxBalance')}` : ''}
         </p>
       )}
     </>
@@ -132,10 +135,10 @@ function Intro({ booking, payment, summary, amount }: OpenProps & { amount: stri
 }
 
 function Reassurance() {
+  const t = useT(ns.payment);
   return (
     <Alert tone="ok" icon="lock" className={styles.mt14}>
-      <b>Votre carte est pré-autorisée, pas débitée.</b> Le débit a lieu quand une agence confirme ; sinon la
-      pré-autorisation est libérée.
+      {t.rich('reassurance', { b: (chunks) => <b>{chunks}</b> })}
     </Alert>
   );
 }
@@ -180,6 +183,8 @@ type Loaded = { key: string; attempt: number; stripe: Stripe | null };
 
 function StripeStep(props: OpenProps & { amount: string; publishableKey: string }) {
   const { flow, payment, publishableKey, amount } = props;
+  const t = useT(ns.payment);
+  const tc = useT(ns.common);
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   useEffect(() => {
@@ -201,7 +206,7 @@ function StripeStep(props: OpenProps & { amount: string; publishableKey: string 
         footer={
           current ? (
             <Button variant="ghost" onClick={() => setAttempt((a) => a + 1)}>
-              Réessayer
+              {tc('retry')}
             </Button>
           ) : (
             shell.footer(false)
@@ -209,22 +214,16 @@ function StripeStep(props: OpenProps & { amount: string; publishableKey: string 
         }
       >
         <Intro {...props} />
-        {current ? (
-          <Alert tone="error">
-            Le formulaire de paiement sécurisé n’a pas pu se charger (paiement indisponible). Vérifiez votre connexion,
-            puis réessayez : votre réservation est conservée.
-          </Alert>
-        ) : (
-          <Skeleton height={180} radius={16} />
-        )}
+        {current ? <Alert tone="error">{t('stripeUnavailable')}</Alert> : <Skeleton height={180} radius={16} />}
       </Sheet>
     );
   }
   return (
     <Elements
-      key={`${publishableKey}|${payment.clientSecret ?? ''}`}
+      // Stripe's locale cannot change once mounted: a language switch remounts the form.
+      key={`${publishableKey}|${payment.clientSecret ?? ''}|${t.locale}`}
       stripe={current.stripe}
-      options={{ clientSecret: payment.clientSecret, locale: 'fr', appearance: APPEARANCE }}
+      options={{ clientSecret: payment.clientSecret, locale: t.locale, appearance: APPEARANCE }}
     >
       <StripeForm {...props} />
     </Elements>
@@ -233,6 +232,7 @@ function StripeStep(props: OpenProps & { amount: string; publishableKey: string 
 
 function StripeForm(props: OpenProps & { amount: string }) {
   const { flow, amount, returnUrl } = props;
+  const t = useT(ns.payment);
   const stripe = useStripe();
   const elements = useElements();
   const [ready, setReady] = useState(false);
@@ -272,15 +272,12 @@ function StripeForm(props: OpenProps & { amount: string }) {
       </div>
       {loadError && (
         <Alert tone="error" className={styles.mt14}>
-          Le formulaire de carte n’a pas pu se charger (paiement indisponible). Fermez cette fenêtre et réessayez dans
-          un instant : votre réservation est conservée.
+          {t('formUnavailable')}
         </Alert>
       )}
       <SheetError error={flow.state.error} />
       <Reassurance />
-      <p className={clsx('t-small t-muted', styles.mt10)}>
-        Paiement traité par Stripe. Vos coordonnées bancaires ne transitent jamais par Cardnd.
-      </p>
+      <p className={clsx('t-small t-muted', styles.mt10)}>{t('processedBy')}</p>
     </Sheet>
   );
 }
@@ -289,6 +286,7 @@ function StripeForm(props: OpenProps & { amount: string }) {
 
 function DemoStep(props: OpenProps & { amount: string }) {
   const { flow, payment, amount } = props;
+  const t = useT(ns.payment);
   const complete = useComplete(flow);
   const shell = useSheetFrame(flow, amount);
   const pay = async () => {
@@ -304,8 +302,8 @@ function DemoStep(props: OpenProps & { amount: string }) {
           <Icon name="creditCard" size={20} strokeWidth={1.9} />
         </span>
         <span className={styles.demoText}>
-          <b>Mode démonstration</b>
-          <span>Aucune carte n’est demandée ni débitée : le formulaire Stripe s’affiche ici avec le vrai serveur.</span>
+          <b>{t('demo.title')}</b>
+          <span>{t('demo.text')}</span>
         </span>
       </div>
       <SheetError error={flow.state.error} />
@@ -317,28 +315,26 @@ function DemoStep(props: OpenProps & { amount: string }) {
 /* ── Leave guard (PAY-10) ───────────────────────────────────────────────── */
 
 function LeaveGuard({ flow }: { flow: PaymentFlow }) {
+  const t = useT(ns.payment);
   const b = flow.blocker;
   if (b.state !== 'blocked') return null;
   return (
     <Sheet
       open
       size="sm"
-      eyebrow="Paiement en attente"
-      title="Quitter sans payer ?"
+      eyebrow={t('leave.eyebrow')}
+      title={t('leave.title')}
       onClose={() => b.reset()}
       footer={
         <>
           <Button variant="ghost" onClick={() => b.proceed()}>
-            Quitter
+            {t('leave.leave')}
           </Button>
-          <Button onClick={() => b.reset()}>Rester</Button>
+          <Button onClick={() => b.reset()}>{t('leave.stay')}</Button>
         </>
       }
     >
-      <p className="t-small">
-        Votre réservation est enregistrée mais pas encore pré-autorisée : aucune agence ne la reçoit tant que la carte
-        n’est pas validée. Vous la retrouverez pendant un temps limité dans Mes voyages, onglet « À payer ».
-      </p>
+      <p className="t-small">{t('leave.text')}</p>
     </Sheet>
   );
 }

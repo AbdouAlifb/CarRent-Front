@@ -5,6 +5,7 @@
  * /api/client/agencies/:id, /api/agency-rules/public/:agencyId, /api/wishlist.
  */
 import { z } from 'zod';
+import { getT, ns, translate, type PlainKeyOf } from '@/i18n';
 import type {
   AgencySummary,
   CategorySummary,
@@ -152,21 +153,27 @@ export type AgencyRuleSet = z.infer<typeof AgencyRulesSchema>[number];
 
 /* ── Labels ─────────────────────────────────────────────────────────────── */
 
-const TRANSMISSION: Record<string, string> = {
-  manual: 'Manuelle',
-  automatic: 'Automatique',
+type LabelKey = PlainKeyOf<typeof ns.labels>;
+const TRANSMISSION: Record<string, LabelKey> = {
+  manual: 'transmission.manual',
+  automatic: 'transmission.automatic',
 };
-const FUEL: Record<string, string> = {
-  diesel: 'Diesel',
-  essence: 'Essence',
-  petrol: 'Essence',
-  hybrid: 'Hybride',
-  electric: 'Électrique',
+const FUEL: Record<string, LabelKey> = {
+  diesel: 'fuel.diesel',
+  essence: 'fuel.petrol',
+  petrol: 'fuel.petrol',
+  hybrid: 'fuel.hybrid',
+  electric: 'fuel.electric',
 };
-export const transmissionLabel = (v: string | null | undefined) => (v ? (TRANSMISSION[v.toLowerCase()] ?? v) : '');
-export const fuelLabel = (v: string | null | undefined) => (v ? (FUEL[v.toLowerCase()] ?? v) : '');
+/** A known server value in the current language; an unknown one as the server sent it. */
+const known = (table: Record<string, LabelKey>, v: string | null | undefined) => {
+  const key = v ? table[v.toLowerCase()] : undefined;
+  return key ? translate(ns.labels, key) : (v ?? '');
+};
+export const transmissionLabel = (v: string | null | undefined) => known(TRANSMISSION, v);
+export const fuelLabel = (v: string | null | undefined) => known(FUEL, v);
 
-/** Domain transmission filter → backend values. */
+/** Domain transmission filter (French values, kept from phase 1: state and URLs) → backend values. */
 export const TRANSMISSION_PARAM: Record<'Manuelle' | 'Automatique', string> = {
   Manuelle: 'Manual',
   Automatique: 'Automatic',
@@ -198,7 +205,7 @@ export function vehicleName(raw: VehicleRecord): string {
   const model = refName(raw.subBrand);
   // Raw bike documents (wishlist) only hold ObjectIds: no readable name.
   const parts = [brand, model].filter((p) => p && !isObjectId(p));
-  return parts.join(' ').trim() || raw.name || 'Véhicule';
+  return parts.join(' ').trim() || raw.name || translate(ns.labels, 'vehicle');
 }
 
 export function vehicleCategory(raw: VehicleRecord, categories?: Map<string, string>): string {
@@ -248,7 +255,9 @@ export function toVehicleSummary(
     deposit: Number(raw.deposit) || 0,
     freeDelivery: raw.freeDelivery === true,
     image: vehicleImage(baseUrl, raw),
-    tag: raw.availabilityConfirmedToday ? { label: 'Dispo confirmée', tone: 'lime' } : undefined,
+    tag: raw.availabilityConfirmedToday
+      ? { label: translate(ns.labels, 'availabilityConfirmed'), tone: 'lime' }
+      : undefined,
     city: raw.city ?? '',
   };
 }
@@ -280,11 +289,12 @@ export function ruleStatements(sets: AgencyRuleSet[]): { mileage?: string; sente
       const t = Number((v as { thresholdPerDay: unknown }).thresholdPerDay);
       const p = Number((v as { pricePerKm?: unknown }).pricePerKm);
       if (Number.isFinite(t) && t > 0) {
-        mileage = `${t} km / jour`;
+        const tr = getT(ns.labels);
+        mileage = tr('mileage.perDay', { km: t });
         sentences.push(
           Number.isFinite(p) && p > 0
-            ? `Au-delà de ${t} km par jour, chaque kilomètre est facturé ${p} MAD par l’agence.`
-            : `Kilométrage inclus : ${t} km par jour.`,
+            ? tr('mileage.extraCharged', { km: t, price: p })
+            : tr('mileage.included', { km: t }),
         );
       }
       if (rule.clientOn?.trim()) sentences.push(rule.clientOn.trim());
@@ -300,7 +310,7 @@ export function toAgencySummary(agency: PublicAgency | null, fallbackCity: strin
   const average = Number(agency?.rating) || 0;
   return {
     id: agency?._id ?? '',
-    name: agency?.agencyName || 'Agence partenaire',
+    name: agency?.agencyName || translate(ns.labels, 'partnerAgency'),
     city: agency?.city || fallbackCity,
     // Only agencies the platform lets clients book (online payment activated, D13) list vehicles.
     verified: true,
@@ -324,16 +334,16 @@ export function toVehicle(
   const deliveryFree = agency
     ? agency.freeDelivery === true || Number(agency.deliveryPrice) === 0
     : summary.freeDelivery;
+  const t = getT(ns.labels);
   const included: IncludedItem[] = [];
-  if (mileage)
-    included.push({ icon: 'road', title: mileage, text: 'Kilomètres supplémentaires facturés par l’agence' });
-  included.push({ icon: 'clock', title: 'Annulation gratuite', text: 'Jusqu’à 48 h avant le départ' });
-  included.push({ icon: 'headset', title: 'Assistance 24/7', text: 'Par chat et WhatsApp' });
+  if (mileage) included.push({ icon: 'road', title: mileage, text: t('included.mileage') });
+  included.push({ icon: 'clock', title: t('included.cancel.title'), text: t('included.cancel.text') });
+  included.push({ icon: 'headset', title: t('included.support.title'), text: t('included.support.text') });
   if (deliveryOn)
     included.push({
       icon: 'truck',
-      title: 'Livraison possible',
-      text: deliveryFree ? 'Gratuite, à votre adresse' : 'À votre adresse, selon l’agence',
+      title: t('included.delivery.title'),
+      text: deliveryFree ? t('included.delivery.free') : t('included.delivery.paid'),
     });
   const count = Number(raw.totalReviews) || 0;
   const images = (raw.images ?? []).map((i) =>
@@ -344,7 +354,7 @@ export function toVehicle(
     freeDelivery: deliveryOn && deliveryFree,
     gallery: images.filter(Boolean).slice(1),
     agency: toAgencySummary(agency, summary.city),
-    mileage: mileage ?? 'Kilométrage selon l’agence',
+    mileage: mileage ?? t('mileage.unknown'),
     minDays: Math.max(1, Number(raw.minRentalDays) || 1),
     rating: count > 0 ? { average: Number(raw.averageRating) || 0, count } : undefined,
     included,
@@ -410,7 +420,7 @@ export const toCities = (counts: { city: string; count: number }[]): City[] =>
   counts.map(({ city, count }) => ({
     id: city,
     name: city,
-    caption: `${count} ${count > 1 ? 'véhicules' : 'véhicule'}`,
+    caption: translate(ns.labels, 'city.vehicles', { count }),
   }));
 
 export const toDestinations = (counts: { city: string; count: number }[]): Destination[] =>

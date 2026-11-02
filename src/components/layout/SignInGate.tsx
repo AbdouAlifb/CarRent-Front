@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { paths, withRedirect } from '@/app/paths';
 import { ButtonLink, Icon, type IconName } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import styles from './SignInGate.module.css';
 
 interface SignInGateProps {
@@ -12,6 +13,7 @@ interface SignInGateProps {
 
 /** Signed-out panel (`.gate`): why to sign in, with sign-in / create-account links that come back here. */
 export function SignInGate({ icon, title, children }: SignInGateProps) {
+  const t = useT(ns.common);
   const { pathname, search } = useLocation();
   const here = pathname + search;
   return (
@@ -22,9 +24,9 @@ export function SignInGate({ icon, title, children }: SignInGateProps) {
       <h2 className={styles.title}>{title}</h2>
       <p className={styles.text}>{children}</p>
       <div className={styles.actions}>
-        <ButtonLink to={withRedirect(paths.login, here)}>Se connecter</ButtonLink>
+        <ButtonLink to={withRedirect(paths.login, here)}>{t('signIn')}</ButtonLink>
         <ButtonLink variant="ghost" to={withRedirect(paths.register, here)}>
-          Créer un compte
+          {t('signUp')}
         </ButtonLink>
       </div>
     </div>
