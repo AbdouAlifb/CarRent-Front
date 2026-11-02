@@ -3,14 +3,16 @@ import { useEffect, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { useShell } from '@/app/shell/ShellContext';
 import { Button, EmptyState, Skeleton } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { useMarkThreadRead, useSession, useThreads } from '@/services/queries';
 import { SUPPORT_DRAFT_ID, type Thread } from '@/services/domain';
 import { MessagesLayout, NoThreadSelected } from '../components/messages/MessagesLayout';
-import { SUPPORT_DRAFT } from '../components/messages/supportDraft';
+import { supportDraft } from '../components/messages/supportDraft';
 import { ThreadList } from '../components/messages/ThreadList';
 import { ThreadView } from '../components/messages/ThreadView';
 import { SignInGate } from '@/components/layout/SignInGate';
 import { PageHeader } from '../components/shared/PageHeader';
+import { messages } from '../i18n';
 import styles from './MessagesPage.module.css';
 
 /**
@@ -18,6 +20,9 @@ import styles from './MessagesPage.module.css';
  * entry, so «Retour» (and the browser back) returns to the list on mobile.
  */
 export default function MessagesPage() {
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const tl = useT(ns.labels);
   const session = useSession();
   const user = session.data;
   const [params, setParams] = useSearchParams();
@@ -25,7 +30,9 @@ export default function MessagesPage() {
   const threads = useThreads(!!user);
   // The support draft (after «Nouvelle conversation») is not in the list until its first message.
   const open =
-    (user && (threads.data?.find((t) => t.id === threadId) ?? (threadId === SUPPORT_DRAFT_ID ? SUPPORT_DRAFT : null))) ||
+    (user &&
+      (threads.data?.find((thread) => thread.id === threadId) ??
+        (threadId === SUPPORT_DRAFT_ID ? supportDraft(tl) : null))) ||
     null;
 
   useShell({ title: open?.name, hideBottomNav: !!open });
@@ -34,24 +41,24 @@ export default function MessagesPage() {
 
   return (
     <div className={clsx('l-wrap m-page', open && styles.threadOpen)}>
-      <PageHeader lead="Vos" accent="messages" hideOnMobile />
+      <PageHeader lead={t('messages.lead')} accent={t('messages.accent')} hideOnMobile />
       {session.isPending || (user && threads.isPending) ? (
         <MessagesLayout open={false} list={<ListSkeleton />} pane={<div />} />
       ) : !user ? (
-        <SignInGate icon="chat" title="Vos conversations">
-          Connectez-vous pour échanger avec le support Cardnd et avec l’agence qui confirme votre réservation.
+        <SignInGate icon="chat" title={t('messages.gate.title')}>
+          {t('messages.gate.text')}
         </SignInGate>
       ) : threads.isError || !threads.data ? (
         <EmptyState
           icon="alert"
-          title="Impossible de charger vos messages"
+          title={t('messages.error')}
           actions={
             <Button size="sm" onClick={() => void threads.refetch()}>
-              Réessayer
+              {tc('retry')}
             </Button>
           }
         >
-          Vérifiez votre connexion, puis réessayez.
+          {t('checkConnection')}
         </EmptyState>
       ) : (
         <MessagesLayout
@@ -117,8 +124,9 @@ function useMarkOpenThreadRead(thread: Thread | null) {
 }
 
 function ListSkeleton() {
+  const t = useT(messages);
   return (
-    <div className={styles.skeleton} aria-busy="true" aria-label="Chargement des conversations">
+    <div className={styles.skeleton} aria-busy="true" aria-label={t('messages.loading')}>
       {[0, 1].map((i) => (
         <div key={i} className={styles.skeletonRow}>
           <Skeleton width={44} height={44} radius={15} />

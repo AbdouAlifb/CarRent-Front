@@ -2,6 +2,8 @@
  * Driver country and international phone (CK-01b, CK-01d, Decision 34): a dial code plus the local digits,
  * posted as one international number. The Moroccan format is checked for +212 only.
  */
+import { translate, type PlainKeyOf } from '@/i18n';
+import { messages } from '../../i18n';
 
 export interface Country {
   /** French name, as the server stores `country`. */
@@ -9,7 +11,11 @@ export interface Country {
   dial: string;
 }
 
-/** Maroc first: it is the default (CK-01d). Then the main origins of visitors, French-speaking first. */
+/**
+ * Maroc first: it is the default (CK-01d). Then the main origins of visitors, French-speaking first.
+ * The names are values (posted as `country`, Decision 98); the select shows `COUNTRY_LABELS` in the current language.
+ */
+// i18n-ignore-start: country names as the server stores them
 export const COUNTRIES: readonly Country[] = [
   { name: 'Maroc', dial: '+212' },
   { name: 'France', dial: '+33' },
@@ -37,6 +43,34 @@ export const COUNTRIES: readonly Country[] = [
 ];
 
 export const DEFAULT_COUNTRY = 'Maroc';
+
+/** The displayed name of each country value. */
+export const COUNTRY_LABELS: Readonly<Record<string, PlainKeyOf<typeof messages>>> = {
+  Maroc: 'country.ma',
+  France: 'country.fr',
+  Belgique: 'country.be',
+  Suisse: 'country.ch',
+  Canada: 'country.ca',
+  Luxembourg: 'country.lu',
+  Espagne: 'country.es',
+  Portugal: 'country.pt',
+  Italie: 'country.it',
+  Allemagne: 'country.de',
+  'Pays-Bas': 'country.nl',
+  'Royaume-Uni': 'country.gb',
+  Irlande: 'country.ie',
+  'États-Unis': 'country.us',
+  Algérie: 'country.dz',
+  Tunisie: 'country.tn',
+  Mauritanie: 'country.mr',
+  Sénégal: 'country.sn',
+  'Côte d’Ivoire': 'country.ci',
+  'Émirats arabes unis': 'country.ae',
+  'Arabie saoudite': 'country.sa',
+  Qatar: 'country.qa',
+  'Autre pays': 'country.other',
+};
+// i18n-ignore-end
 export const DEFAULT_DIAL = '+212';
 
 /** Dial codes of the select, unique (+1 serves Canada and the United States). */
@@ -80,15 +114,17 @@ export function toInternationalPhone(dial: string, local: string): string {
   return `${dial}${digits}`;
 }
 
-/** French validation message, or null when the number is acceptable. */
+const msg = (key: PlainKeyOf<typeof messages>) => translate(messages, key);
+
+/** Validation message in the current language (read when the form validates), or null when the number is acceptable. */
 export function phoneError(dial: string, local: string): string | null {
   const raw = clean(local);
-  if (!raw) return 'Indiquez un numéro de téléphone.';
+  if (!raw) return msg('phone.required');
   if (raw.startsWith('+') || raw.startsWith('00')) {
-    return /^(\+|00)\d{8,15}$/.test(raw) ? null : 'Numéro international invalide, ex. +33 6 12 34 56 78.';
+    return /^(\+|00)\d{8,15}$/.test(raw) ? null : msg('phone.international');
   }
-  if (!/^\d+$/.test(raw)) return 'Le numéro ne contient que des chiffres.';
-  if (dial === '+212') return /^0?[5-7]\d{8}$/.test(raw) ? null : 'Numéro marocain à 9 chiffres, ex. 6 12 34 56 78.';
-  if (!dial) return 'Saisissez le numéro avec son indicatif, ex. +44 7700 900123.';
-  return /^\d{6,14}$/.test(raw) ? null : 'Numéro invalide : 6 à 14 chiffres, sans l’indicatif.';
+  if (!/^\d+$/.test(raw)) return msg('phone.digits');
+  if (dial === '+212') return /^0?[5-7]\d{8}$/.test(raw) ? null : msg('phone.morocco');
+  if (!dial) return msg('phone.dial');
+  return /^\d{6,14}$/.test(raw) ? null : msg('phone.length');
 }

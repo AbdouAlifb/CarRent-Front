@@ -2,6 +2,10 @@
  * Long-stay discount thresholds (platform rule: a weekly rate from 7 days, a monthly rate from 28).
  * The percentages come from the platform config and the quote; only the day thresholds live here.
  */
+import { getT, type Translate } from '@/i18n';
+import { formatDays } from '@/lib/format';
+import { messages } from '../../i18n';
+
 export const LONG_STAY_WEEK = 7;
 export const LONG_STAY_MONTH = 28;
 
@@ -12,18 +16,20 @@ export interface LongStayMeter {
   hint: string;
 }
 
-const plural = (n: number) => `${n} ${n > 1 ? 'jours' : 'jour'}`;
-
-export function longStayMeter(days: number): LongStayMeter {
+/** The meter in the language of `t` (default: the current one); the booking card passes its `useT`. */
+export function longStayMeter(
+  days: number,
+  t: Translate<typeof messages.catalogues.fr> = getT(messages),
+): LongStayMeter {
   const target = days < LONG_STAY_WEEK ? LONG_STAY_WEEK : LONG_STAY_MONTH;
   return {
-    label: days >= LONG_STAY_MONTH ? `${LONG_STAY_MONTH} jours et plus` : `${days} / ${target} jours`,
+    label: days >= LONG_STAY_MONTH ? t('meter.max', { days: LONG_STAY_MONTH }) : t('meter.progress', { days, target }),
     pct: Math.min(100, Math.round((days / target) * 100)),
     hint:
       days < LONG_STAY_WEEK
-        ? `Ajoutez ${plural(LONG_STAY_WEEK - days)} : la remise s’applique automatiquement.`
+        ? t('meter.add', { days: formatDays(LONG_STAY_WEEK - days, t.locale) })
         : days < LONG_STAY_MONTH
-          ? `Remise appliquée. Dès ${LONG_STAY_MONTH} jours, la remise augmente encore.`
-          : 'Remise maximale appliquée.',
+          ? t('meter.applied', { days: LONG_STAY_MONTH })
+          : t('meter.maxApplied'),
   };
 }

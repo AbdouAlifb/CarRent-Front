@@ -7,6 +7,9 @@
  *     declined card then success; close and pay again (one reservation, leave guard); zero fee; cart resume link;
  *     alternatives sheet (taken model); Stripe.js unreachable.
  *   mock mode — the same path on the demo data (demo card step), and the demo cart resume.
+ *   English (P12) — the guest path in both modes with the language stored as English (`cardnd.lang`, as
+ *     e2e/i18n-flows.mjs): English headings, sheets, dates («Fri 13 Nov»), amounts («1,196 MAD», «5,000 MAD»),
+ *     coupon «−10%» and the confirmation; plus the alternatives sheet in http mode.
  *
  * Stripe is never reached: `https://js.stripe.com/v3` is answered with a minimal fake Stripe.js (elements(),
  * create('payment'), mount, confirmPayment → requires_capture or a card_error). The reservation is created
@@ -15,6 +18,8 @@
  *
  *   CHROMIUM_PATH=/opt/pw-browsers/chromium node e2e/payment-flows.mjs          # both modes
  *   MODES=mock node e2e/payment-flows.mjs                                         # one mode
+ *   PAYMENT_PORTS=5312,5313 node e2e/payment-flows.mjs                            # other dev-server ports (http,mock)
+ *   LANGS=en node e2e/payment-flows.mjs                                           # only the English flows (fr,en)
  *
  * Screenshots: e2e/.out/payment/<mode>-<flow>.png. Exit code 1 when a flow fails.
  */
@@ -23,6 +28,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { format, parseISO } from 'date-fns';
+import { enGB } from 'date-fns/locale';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'e2e/.out/payment');
@@ -31,6 +38,8 @@ const API = (process.env.LOCAL_API_URL ?? 'http://127.0.0.1:5055').replace(/\/$/
 if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(API))
   throw new Error('payment flows run against a local backend only');
 const MODES = (process.env.MODES ?? 'http,mock').split(',');
+const LANGS = (process.env.LANGS ?? 'fr,en').split(',');
+const [HTTP_PORT, MOCK_PORT] = (process.env.PAYMENT_PORTS ?? '5180,5181').split(',').map(Number);
 const CLIENT = { email: 'client@cardnd.test', password: 'Client12345' };
 const CART_ID = '65a0c0de0000000000000003'; // seeded unpaid cart (Peugeot 208)
 
@@ -102,7 +111,20 @@ const FAKE_STRIPE = `
 /* ── Dev servers ────────────────────────────────────────────────────────── */
 async function startServer(mode, port) {
   const env = { ...process.env, VITE_DATA_SOURCE: mode, VITE_MOCK_LATENCY: '60', VITE_API_PROXY: API };
-  const child = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: ROOT, env, stdio: 'ignore' });
+  // Own process group, so stopping it also stops vite (not only the npx wrapper) and the port is free again.
+  const child = spawn('npx', ['vite', '--port', String(port), '--strictPort'], {
+    cwd: ROOT,
+    env,
+    stdio: 'ignore',
+    detached: true,
+  });
+  child.stop = () => {
+    try {
+      process.kill(-child.pid, 'SIGTERM');
+    } catch {
+      child.kill();
+    }
+  };
   const url = `http://localhost:${port}`;
   for (let i = 0; i < 60; i++) {
     try {
@@ -113,7 +135,7 @@ async function startServer(mode, port) {
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  child.kill();
+  child.stop();
   throw new Error(`vite (${mode}) did not start on ${port}`);
 }
 
@@ -122,8 +144,18 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 const results = [];
 const createdIds = new Set();
 
-async function flow(mode, name, fn, { stripe = 'fake', guest = false } = {}) {
-  const context = await browser.newContext({ viewport: { width: 1360, height: 900 }, locale: 'fr-FR' });
+/** English formats (Decision 94): «Fri 13 Nov», commas in thousands, MAD after the number. */
+const enDay = (iso) => format(parseISO(iso), 'EEE d MMM', { locale: enGB });
+/** The language stored by the picker (`cardnd.lang`), read before the first render (e2e/i18n-flows.mjs). */
+const ENGLISH = () => localStorage.setItem('cardnd.lang', '"en"');
+
+async function flow(mode, name, fn, { stripe = 'fake', guest = false, lang = 'fr' } = {}) {
+  if (!LANGS.includes(lang)) return;
+  const context = await browser.newContext({
+    viewport: { width: 1360, height: 900 },
+    locale: lang === 'en' ? 'en-GB' : 'fr-FR',
+  });
+  if (lang === 'en') await context.addInitScript(ENGLISH);
   const page = await context.newPage();
   const problems = [];
   const net = { creates: 0, finalizes: 0, resumes: 0, abandons: 0, eventIds: [] };
@@ -205,7 +237,7 @@ async function flow(mode, name, fn, { stripe = 'fake', guest = false } = {}) {
     });
   }
   const started = Date.now();
-  const label = `${mode} · ${name}`;
+  const label = `${mode}${lang === 'en' ? ' · en' : ''} · ${name}`;
   try {
     await fn(page, net);
     if (problems.length) throw new Error(problems.join('\n   '));
@@ -220,7 +252,12 @@ async function flow(mode, name, fn, { stripe = 'fake', guest = false } = {}) {
     );
   } finally {
     await page
-      .screenshot({ path: path.join(OUT, `${mode}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`) })
+      .screenshot({
+        path: path.join(
+          OUT,
+          `${mode}${lang === 'en' ? '-en' : ''}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`,
+        ),
+      })
       .catch(() => {});
     await context.close();
   }
@@ -248,8 +285,21 @@ async function acceptTerms(page) {
   if (!(await terms.isChecked())) await terms.check({ force: true });
 }
 
-async function preAuthorise(page) {
-  await page.locator('form button[type=submit]:visible', { hasText: 'Pré-autoriser' }).first().click();
+async function preAuthorise(page, label = 'Pré-autoriser') {
+  await page.locator('form button[type=submit]:visible', { hasText: label }).first().click();
+}
+
+/**
+ * No French amount (narrow no-break space thousands) and no French day left on the page. `days: false` in mock
+ * mode, where the demo data (refund tiers) stays French by design (Decision 96).
+ */
+async function assertNoFrenchFormats(page, where, { days = true } = {}) {
+  const body = await page.locator('body').innerText();
+  const FR_MONEY = /\d\u202f\d{3}\s?MAD/;
+  const FR_DAY = /\b(lun|mar|mer|jeu|ven|sam|dim)\. \d{1,2} (janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)\./;
+  const fr = FR_MONEY.exec(body) ?? (days ? FR_DAY.exec(body) : null);
+  assert(!fr, `${where}: French format «${fr?.[0]}» in the English interface`);
+  assert((await page.evaluate(() => document.documentElement.lang)) === 'en', `${where}: <html lang> is not en`);
 }
 
 /* ── http mode ──────────────────────────────────────────────────────────── */
@@ -426,6 +476,117 @@ async function httpFlows(app, carIds) {
     },
     { stripe: 'down' },
   );
+
+  /* English (P12): the same guest path, read in English. */
+  await flow(
+    'http',
+    'guest → time confirm → sign-in sheet → checkout → coupon → card → confirmation',
+    async (page, net) => {
+      const start = day(170);
+      const end = day(173);
+      await page.goto(`${app}/listings/listing-details/${carIds.clio}?${qs({ startDate: start, returnDate: end })}`);
+      await page.getByRole('heading', { level: 1, name: /Renault Clio/ }).waitFor();
+      await text(page, 'What this rental includes');
+      // Booking card: English dates and amounts.
+      const card = page.locator('aside[aria-label="Booking"]');
+      await card.getByText('Pickup', { exact: true }).first().waitFor();
+      await card.getByText(enDay(start), { exact: true }).waitFor();
+      await card.getByText(enDay(end), { exact: true }).waitFor();
+      await card.getByText('5,000 MAD', { exact: true }).waitFor();
+      await card.getByText('You won’t be charged yet').waitFor();
+      await assertNoFrenchFormats(page, 'vehicle page');
+      await page
+        .getByRole('button', { name: /^Book$/ })
+        .first()
+        .click();
+      const sheet = dialog(page);
+      await sheet.getByText('Confirm your times').waitFor();
+      await sheet.getByText('3 days').first().waitFor();
+      await sheet.getByText(format(parseISO(start), 'EEEE d MMMM', { locale: enGB })).waitFor();
+      await sheet.getByLabel('Return time').selectOption('12:30');
+      await sheet.getByText('+1 day').waitFor();
+      await sheet.getByText('Return from 12:00: an extra day is charged (2 h grace after the pickup time).').waitFor();
+      await sheet.getByText('4 days').first().waitFor();
+      await sheet.getByLabel('Return time').selectOption('10:00');
+      await sheet.getByRole('button', { name: /Continue/ }).click();
+      const signIn = dialog(page);
+      await signIn.getByText('Sign in to book').waitFor();
+      await signIn.getByText('Last step before payment').waitFor();
+      await signIn.getByRole('button', { name: /Continue with Google/ }).waitFor();
+      // English validation messages (zod, read in the current language).
+      await signIn.getByRole('button', { name: 'Sign in and continue' }).click();
+      await signIn.getByText('Enter your email.').waitFor();
+      await signIn.getByLabel('Email', { exact: true }).fill(CLIENT.email);
+      await signIn.getByLabel('Password', { exact: true }).fill(CLIENT.password);
+      await signIn.getByRole('button', { name: 'Sign in and continue' }).click();
+      await page.waitForURL(/booking-detail/);
+      await page.getByRole('heading', { level: 1, name: 'Just a few more details.' }).waitFor();
+      await text(page, 'Client Test');
+      await text(page, 'Your trip');
+      await text(page, 'Main driver');
+      await page.getByRole('heading', { level: 2, name: 'Payment' }).waitFor();
+      await text(page, `${enDay(start)} · 10:00`);
+      await text(page, 'Deposit of 5,000 MAD handled by the agency at pickup');
+      await page.getByRole('button', { name: 'Add a promo code' }).click();
+      await page.getByLabel('Promo code', { exact: true }).fill('nope2026');
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await text(page, 'Invalid or expired promo code.');
+      await page.getByLabel('Promo code', { exact: true }).fill('bienvenue10');
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await text(page, 'BIENVENUE10 · Bienvenue · −10%');
+      await assertNoFrenchFormats(page, 'checkout');
+      const terms = page.getByRole('checkbox', { name: /I have read and accept/ });
+      await terms.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await terms.check({ force: true });
+      const payLabel = await page
+        .locator('form button[type=submit]:visible', { hasText: 'Pre-authorise' })
+        .first()
+        .innerText();
+      assert(/^Pre-authorise \d{1,3}(,\d{3})*\sMAD$/.test(payLabel.trim()), `pay button reads «${payLabel}»`);
+      await preAuthorise(page, 'Pre-authorise');
+      const cardStep = dialog(page);
+      await cardStep.getByText('Pre-authorise your card').waitFor();
+      await cardStep.locator('[data-fake-stripe="payment"]').waitFor();
+      await cardStep.getByRole('button', { name: /Pre-authorise/ }).click();
+      await page.waitForURL(/booking-success\?id=/, { timeout: 20_000 });
+      await page.getByRole('heading', { level: 1, name: /^Request received/ }).waitFor();
+      await text(page, 'Card pre-authorised');
+      await text(page, 'Booking voucher sent');
+      await text(page, 'BOOKING VOUCHER');
+      await text(page, 'Awaiting confirmation');
+      await text(page, `${enDay(start)} · 10:00 · show the voucher at the agency`);
+      await page.getByText('Duration', { exact: true }).waitFor();
+      await page.getByText('3 days', { exact: true }).first().waitFor();
+      await text(page, 'Deposit (card hold or cash)');
+      await assertNoFrenchFormats(page, 'confirmation');
+      assert(net.creates === 1 && net.finalizes === 1, `creates ${net.creates}, finalizes ${net.finalizes}`);
+    },
+    { lang: 'en' },
+  );
+
+  await flow(
+    'http',
+    'taken model → alternatives sheet',
+    async (page) => {
+      await page.goto(
+        `${app}/listings/listing-details/${carIds.tucson}?${qs({ startDate: day(40), returnDate: day(44), pickupTime: '09:00', returnTime: '09:00' })}`,
+      );
+      await page.getByRole('heading', { level: 1, name: /Hyundai Tucson/ }).waitFor();
+      await page
+        .getByRole('button', { name: /^Book$/ })
+        .first()
+        .click();
+      await dialog(page)
+        .getByRole('button', { name: /Continue/ })
+        .click();
+      const alt = dialog(page);
+      await alt.getByText('This model is already booked').waitFor();
+      await alt.getByText(/is no longer available on your dates/).waitFor();
+      await alt.getByRole('button', { name: 'Change dates' }).waitFor();
+      await alt.getByRole('link', { name: /All vehicles in Marrakech/ }).waitFor();
+    },
+    { lang: 'en' },
+  );
 }
 
 /* ── mock mode ──────────────────────────────────────────────────────────── */
@@ -469,6 +630,66 @@ async function mockFlows(app) {
     await page.waitForURL(/booking-success\?id=c-208/);
     await text(page, 'Demande reçue');
   });
+
+  /* English (P12): the demo path; the demo prices are known, so the amounts are exact («1,196 MAD»). */
+  await flow(
+    'mock',
+    'guest → time confirm → sign-in sheet → checkout → demo card → confirmed',
+    async (page) => {
+      const start = day(30);
+      const end = day(34);
+      await page.goto(`${app}/listings/listing-details/clio?${qs({ startDate: start, returnDate: end })}&as=guest`);
+      await page.getByRole('heading', { level: 1, name: /Renault Clio/ }).waitFor();
+      await text(page, `Results in Marrakech`);
+      await page.getByText('299 MAD', { exact: true }).first().waitFor();
+      await page
+        .getByRole('button', { name: /^Book$/ })
+        .first()
+        .click();
+      const sheet = dialog(page);
+      await sheet.getByText('Confirm your times').waitFor();
+      await sheet.getByText('Billed duration').waitFor();
+      await sheet.getByText('4 days', { exact: true }).first().waitFor();
+      await sheet.getByText('1,196 MAD', { exact: true }).waitFor();
+      await sheet.getByRole('button', { name: /Continue/ }).click();
+      const signIn = dialog(page);
+      await signIn.getByText('Sign in to book').waitFor();
+      await signIn.getByLabel('Email', { exact: true }).fill('demo@cardnd.test');
+      await signIn.getByLabel('Password', { exact: true }).fill('Demo12345');
+      await signIn.getByRole('button', { name: 'Sign in and continue' }).click();
+      await page.waitForURL(/booking-detail/);
+      await page.getByRole('heading', { level: 1, name: 'Just a few more details.' }).waitFor();
+      await text(page, 'Today (pre-authorised)');
+      await page.getByText('1,196 MAD', { exact: true }).first().waitFor();
+      await page.getByRole('button', { name: 'Add a promo code' }).click();
+      await page.getByLabel('Promo code', { exact: true }).fill('BIENVENUE10');
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await text(page, 'BIENVENUE10 · Bienvenue · −10%');
+      await assertNoFrenchFormats(page, 'checkout', { days: false });
+      const terms = page.getByRole('checkbox', { name: /I have read and accept/ });
+      await terms.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await terms.check({ force: true });
+      await page.locator('form button[type=submit]:visible', { hasText: 'Pre-authorise 1,196 MAD' }).first().waitFor();
+      await preAuthorise(page, 'Pre-authorise');
+      const card = dialog(page);
+      await card.getByText('Demo mode').waitFor();
+      await card.getByRole('button', { name: /Pre-authorise/ }).click();
+      await page.waitForURL(/booking-success\?id=/);
+      await page.getByRole('heading', { level: 1, name: /^Request received/ }).waitFor();
+      await text(page, '1,196 MAD held, not charged');
+      await text(page, 'Pending');
+      // The demo agency confirms a few seconds later: the page, the toast and the voucher follow.
+      await page.getByRole('heading', { level: 1, name: /^It’s confirmed/ }).waitFor({ timeout: 20_000 });
+      await text(page, 'An agency has confirmed: your voucher is ready.');
+      await text(page, '1,196 MAD charged on confirmation');
+      await text(page, 'Booking no.');
+      await page.getByRole('button', { name: 'Show', exact: true }).click();
+      await page.getByRole('button', { name: 'Hide', exact: true }).waitFor();
+      await page.getByText('Charged on confirmation', { exact: true }).waitFor();
+      await assertNoFrenchFormats(page, 'confirmation', { days: false });
+    },
+    { lang: 'en' },
+  );
 }
 
 /* ── Run ────────────────────────────────────────────────────────────────── */
@@ -478,12 +699,12 @@ try {
     const cars = await (await fetch(`${API}/api/client/available-cars?city=Marrakech&limit=200`)).json();
     const id = (name) => cars.cars.find((c) => `${c.brand} ${c.subBrand}` === name)?._id;
     const carIds = { clio: id('Renault Clio'), tucson: id('Hyundai Tucson'), p208: id('Peugeot 208') };
-    const s = await startServer('http', 5180);
+    const s = await startServer('http', HTTP_PORT);
     servers.push(s);
     await httpFlows(s.url, carIds);
   }
   if (MODES.includes('mock')) {
-    const s = await startServer('mock', 5181);
+    const s = await startServer('mock', MOCK_PORT);
     servers.push(s);
     await mockFlows(s.url);
   }
@@ -507,7 +728,7 @@ try {
     }
   }
   await browser.close();
-  for (const s of servers) s.child.kill();
+  for (const s of servers) s.child.stop();
 }
 
 const failed = results.filter((r) => !r.ok);

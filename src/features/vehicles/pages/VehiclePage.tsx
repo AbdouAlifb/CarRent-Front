@@ -4,12 +4,12 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { paths, resultsUrl, searchToParams } from '@/app/paths';
 import { useShell } from '@/app/shell/ShellContext';
 import { StickyActionBar } from '@/app/shell/StickyActionBar';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat, useMoney } from '@/app/state/preferences';
 import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState, Icon, Pill, Skeleton, useToast } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { today, toISODate } from '@/lib/clock';
-import { formatDays, formatRange } from '@/lib/format';
 import { billableDays } from '@/lib/rental';
 import { ApiError } from '@/services';
 import { track } from '@/services/analytics';
@@ -37,6 +37,7 @@ import {
   ReviewsSection,
   SimilarSection,
 } from '../components/vehicle/VehicleSections';
+import { messages } from '../i18n';
 import styles from './VehiclePage.module.css';
 
 /** Vehicle page (screen 05): gallery, specs, sticky booking card, inclusions, agency, policies, reviews, similar models. */
@@ -45,6 +46,8 @@ export default function VehiclePage() {
   const { search, apply } = useUrlVehicleSearch();
   const vehicle = useVehicle(id);
   const v = vehicle.data;
+  const t = useT(messages);
+  const tc = useT(ns.common);
 
   const actions = useMemo(() => (v ? <FavouriteButton id={v.id} name={v.name} look="icon" /> : undefined), [v]);
   useShell({ title: v?.name, actions });
@@ -57,18 +60,18 @@ export default function VehiclePage() {
         {gone ? (
           <EmptyState
             icon="car"
-            title="Ce véhicule n’est plus disponible"
-            actions={<ButtonLink to={resultsUrl(search)}>Voir les véhicules disponibles</ButtonLink>}
+            title={t('vehicle.gone.title')}
+            actions={<ButtonLink to={resultsUrl(search)}>{t('vehicle.gone.cta')}</ButtonLink>}
           >
-            Il a peut-être été retiré par l’agence. D’autres modèles vous attendent à {cityShort(search.city)}.
+            {t.rich('vehicle.gone.text', { city: cityShort(search.city) })}
           </EmptyState>
         ) : (
           <EmptyState
             icon="alert"
-            title="Impossible d’afficher ce véhicule"
-            actions={<Button onClick={() => void vehicle.refetch()}>Réessayer</Button>}
+            title={t('vehicle.error.title')}
+            actions={<Button onClick={() => void vehicle.refetch()}>{tc('retry')}</Button>}
           >
-            Vérifiez votre connexion, puis réessayez.
+            {t('checkConnection')}
           </EmptyState>
         )}
       </div>
@@ -90,6 +93,8 @@ function VehicleView({
   const navigate = useNavigate();
   const toast = useToast();
   const money = useMoney();
+  const f = useFormat();
+  const t = useT(messages);
   const session = useSession();
   const config = usePlatformConfig().data;
   const [pendingStart, setPendingStart] = useState<string | null>(null);
@@ -104,7 +109,7 @@ function VehicleView({
   const city = cityShort(search.city);
   const days = quote?.days ?? billableDays(search.start, search.end, search.pickupTime, search.returnTime);
   const minDays = minStayDays(config?.minRentalDays, v.minDays);
-  const minMessage = pendingStart ? null : minStayMessage(days, minDays);
+  const minMessage = pendingStart ? null : minStayMessage(days, minDays, t);
   const now = today();
   const earliestPickup = search.start === toISODate(now) ? earliestSlotToday(now) : null;
   const checkoutUrl = `${paths.checkout(v.id)}?${searchToParams(search)}`;
@@ -131,7 +136,7 @@ function VehicleView({
 
   const book = () => {
     if (pendingStart) {
-      toast.show('Choisissez une date de retour.');
+      toast.show(t('reserve.chooseReturn'));
       return;
     }
     if (minMessage) {
@@ -154,9 +159,7 @@ function VehicleView({
     setChecking(false);
     if (r.isError || !r.data) {
       setCheckError(
-        r.error instanceof ApiError && r.error.code === 'invalid'
-          ? r.error.message
-          : 'La disponibilité n’a pas pu être vérifiée. Vérifiez votre connexion, puis réessayez.',
+        r.error instanceof ApiError && r.error.code === 'invalid' ? r.error.message : t('reserve.checkFailed'),
       );
       return;
     }
@@ -178,14 +181,20 @@ function VehicleView({
   return (
     <div className="l-wrap m-page">
       <Seo
-        title={`Location ${v.name} à ${city}`}
-        description={`Louez ${v.name}${v.year ? ` ${v.year}` : ''} à ${city} auprès d’une agence vérifiée : ${v.seats} places, ${v.transmission.toLowerCase()}, dès ${Math.round(v.pricePerDay)} MAD par jour. Votre carte n’est débitée qu’à la confirmation.`}
+        title={t('seo.vehicle.title', { name: v.name, city })}
+        description={t('seo.vehicle.description', {
+          vehicle: v.year ? `${v.name} ${v.year}` : v.name,
+          city,
+          count: v.seats,
+          transmission: v.transmission.toLowerCase(),
+          price: Math.round(v.pricePerDay),
+        })}
         path={paths.vehicle(v.id)}
         image={absoluteUrl(v.image)}
-        jsonLd={vehicleJsonLd(v, city, absoluteUrl)}
+        jsonLd={vehicleJsonLd(v, city, absoluteUrl, t)}
       />
-      <nav className={styles.crumb} aria-label="Fil d'Ariane">
-        <Link to={resultsUrl(search)}>Résultats à {city}</Link>
+      <nav className={styles.crumb} aria-label={t('vehicle.crumb')}>
+        <Link to={resultsUrl(search)}>{t.rich('vehicle.crumbResults', { city })}</Link>
         <span aria-hidden="true">/</span>
         <Link to={resultsUrl(search, v.category)}>{v.category}</Link>
         <span aria-hidden="true">/</span>
@@ -203,11 +212,11 @@ function VehicleView({
             <h1 className="t-display">
               {v.name} {v.year && <span className={clsx('t-serif', styles.year)}>{v.year}</span>}
             </h1>
-            <p className="t-muted">à {city} · ou similaire selon l'agence qui confirme</p>
+            <p className="t-muted">{t.rich('vehicle.where', { city })}</p>
             <div className={styles.specs}>
               <span className={styles.spec}>
                 <Icon name="user" size={17} strokeWidth={1.9} />
-                {v.seats} places
+                {t.rich('seats', { count: v.seats })}
               </span>
               <span className={styles.spec}>
                 <Icon name="gearbox" size={17} strokeWidth={1.9} />
@@ -225,7 +234,7 @@ function VehicleView({
           </div>
         </div>
 
-        <aside className={styles.side} aria-label="Réservation">
+        <aside className={styles.side} aria-label={t('vehicle.booking')}>
           <BookingCard
             vehicle={v}
             search={search}
@@ -251,10 +260,10 @@ function VehicleView({
 
       <StickyActionBar
         amount={quote ? money(quote.total) : '—'}
-        caption={`${formatDays(quote?.days ?? billableDays(search.start, search.end, search.pickupTime, search.returnTime))} · ${formatRange(search.start, search.end)}`}
+        caption={`${f.days(quote?.days ?? billableDays(search.start, search.end, search.pickupTime, search.returnTime))} · ${f.range(search.start, search.end)}`}
         action={
           <Button onClick={book} disabled={!!minMessage}>
-            Réserver
+            {t('reserve.cta')}
             <Icon name="arrowRight" size={18} strokeWidth={2.2} />
           </Button>
         }
@@ -281,7 +290,7 @@ function VehicleView({
           redirectTo={checkoutUrl}
           onClose={() => setStep('closed')}
           onSignedIn={() => {
-            toast.show('Connexion réussie');
+            toast.show(t('reserve.signedIn'));
             setStep('closed');
             navigate(checkoutUrl);
           }}
@@ -302,8 +311,9 @@ function absoluteUrl(src: string): string {
 
 /** Same grid and block sizes as the loaded page, so nothing jumps. */
 function VehiclePageSkeleton() {
+  const t = useT(messages);
   return (
-    <div className="l-wrap" aria-busy="true" aria-label="Chargement du véhicule">
+    <div className="l-wrap" aria-busy="true" aria-label={t('vehicle.loading')}>
       <div className={styles.crumb}>
         <Skeleton width={260} height={16} />
       </div>

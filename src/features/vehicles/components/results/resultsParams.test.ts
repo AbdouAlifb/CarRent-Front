@@ -1,4 +1,7 @@
+import { afterEach } from 'vitest';
 import { paramsToSearch } from '@/app/paths';
+import { setLocale } from '@/i18n';
+import { longStayMeter } from '../vehicle/longStay';
 import {
   categoryFromSlug,
   categoryFromUrl,
@@ -97,5 +100,45 @@ describe('results paging labels and head', () => {
     expect(resultsSeo({ search, category: 'Luxe', slug: 'luxury', more: false }).path).toBe(
       '/listings/listing-grid/luxury',
     );
+  });
+});
+
+describe('results and long-stay labels in English (P12)', () => {
+  afterEach(() => setLocale('fr'));
+  const search = {
+    city: 'Marrakech',
+    kind: 'car' as const,
+    start: '2026-11-13',
+    end: '2026-11-17',
+    pickupTime: '10:00',
+    returnTime: '10:00',
+    delivery: false,
+  };
+  it('counts models, builds the head and the meter in the current language', () => {
+    setLocale('en');
+    expect(resultsCountLabel(14, false)).toBe('14 models');
+    expect(resultsCountLabel(1, false)).toBe('1 model');
+    expect(resultsCountLabel(20, true)).toBe('More than 20 models');
+    const seo = resultsSeo({ search, category: 'Toutes', list: [{ id: 'a', name: 'Clio' }] as never[], more: false });
+    expect(seo.title).toBe('Car rental in Marrakech');
+    expect(seo.description).toMatch(/^1 model available in Marrakech: total price shown/);
+    // The canonical is the same in every language (Decision 95).
+    expect(seo.path).toBe('/listings/listing-grid?city=Marrakech');
+    expect(resultsSeo({ search: { ...search, kind: 'moto' }, category: 'Scooter', more: false }).title).toBe(
+      'Motorbike rental in Marrakech · Scooter',
+    );
+    expect(longStayMeter(4)).toMatchObject({
+      label: '4 / 7 days',
+      hint: 'Add 3 days: the discount applies automatically.',
+    });
+    expect(longStayMeter(1).hint).toBe('Add 6 days: the discount applies automatically.');
+  });
+  it('keeps the French unchanged', () => {
+    expect(longStayMeter(4)).toMatchObject({
+      label: '4 / 7 jours',
+      hint: 'Ajoutez 3 jours : la remise s’applique automatiquement.',
+    });
+    expect(longStayMeter(6).hint).toBe('Ajoutez 1 jour : la remise s’applique automatiquement.');
+    expect(longStayMeter(30)).toMatchObject({ label: '28 jours et plus', hint: 'Remise maximale appliquée.' });
   });
 });

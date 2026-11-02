@@ -1,11 +1,13 @@
 import clsx from 'clsx';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useFormat, type Format } from '@/app/state/preferences';
 import { Button, Icon, useToast } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { toISODate, today } from '@/lib/clock';
-import { formatDayShort } from '@/lib/format';
 import type { Message, Thread } from '@/services/domain';
 import { useOlderMessages, useRateThread, useSendMessage } from '@/services/queries';
 import { chatLiveAvailable, notifyTyping, useThreadTyping } from '@/services/realtime/useChatLive';
+import { messages as catalogue, type AccountT } from '../../i18n';
 import { QUICK_REPLIES } from './quickReplies';
 import { ThreadAvatar } from './ThreadAvatar';
 import styles from './ThreadView.module.css';
@@ -27,6 +29,8 @@ interface ThreadViewProps {
  * «Nouvelle conversation»; a closed agency thread is read-only (P8).
  */
 export function ThreadView({ thread, onCreated, onNewConversation }: ThreadViewProps) {
+  const t = useT(catalogue);
+  const f = useFormat();
   const send = useSendMessage();
   const older = useOlderMessages();
   const toast = useToast();
@@ -62,14 +66,14 @@ export function ThreadView({ thread, onCreated, onNewConversation }: ThreadViewP
   }, [last?.id, messages.length, sending, typing]);
 
   const sendText = (value: string) => {
-    const t = value.trim();
-    if (!t) {
-      toast.show('Écrivez votre message.');
+    const text = value.trim();
+    if (!text) {
+      toast.show(t('thread.empty'));
       return;
     }
     notifyTyping(thread.id, true);
     send.mutate(
-      { threadId: thread.id, text: t },
+      { threadId: thread.id, text },
       {
         onSuccess: (m) => {
           if (m.threadId && m.threadId !== thread.id) onCreated?.(m.threadId);
@@ -106,9 +110,14 @@ export function ThreadView({ thread, onCreated, onNewConversation }: ThreadViewP
   };
 
   const subtitle =
-    state === 'closed' ? 'Conversation fermée' : state === 'resolved' ? 'Conversation résolue' : thread.subtitle;
-  // The bot's pending choices (P8); the page's suggestions on an open thread; nothing once closed.
-  const choices = state === 'bot' ? (thread.quickReplies ?? []) : state === 'open' ? QUICK_REPLIES[thread.kind] : [];
+    state === 'closed' ? t('thread.closed') : state === 'resolved' ? t('thread.resolved') : thread.subtitle;
+  // The bot's pending choices (P8, the server's words); the page's suggestions on an open thread; nothing once closed.
+  const choices =
+    state === 'bot'
+      ? (thread.quickReplies ?? [])
+      : state === 'open'
+        ? QUICK_REPLIES[thread.kind].map((key) => t(key))
+        : [];
 
   return (
     <>
@@ -124,11 +133,11 @@ export function ThreadView({ thread, onCreated, onNewConversation }: ThreadViewP
         className={styles.bubbles}
         role="log"
         aria-live="polite"
-        aria-label={`Conversation avec ${thread.name}`}
+        aria-label={t('thread.label', { name: thread.name })}
       >
         {hasMore && (
           <button type="button" className={styles.older} onClick={loadOlder} disabled={older.isPending}>
-            {older.isPending ? 'Chargement…' : 'Messages précédents'}
+            {older.isPending ? t('thread.loading') : t('thread.older')}
           </button>
         )}
         {messages.map((m, i) => {
@@ -136,17 +145,17 @@ export function ThreadView({ thread, onCreated, onNewConversation }: ThreadViewP
           const newDay = i === 0 || day !== (messages[i - 1]?.date ?? todayIso);
           return (
             <Fragment key={m.id}>
-              {newDay && <span className={styles.day}>{dayLabel(day)}</span>}
+              {newDay && <span className={styles.day}>{dayLabel(day, f, t)}</span>}
               <Bubble thread={thread} mine={m.from === 'me'} text={m.text} time={m.time} />
             </Fragment>
           );
         })}
-        {messages.length === 0 && <span className={styles.day}>Aujourd’hui</span>}
-        {sending && <Bubble thread={thread} mine text={sending} time="Envoi…" />}
+        {messages.length === 0 && <span className={styles.day}>{t('thread.today')}</span>}
+        {sending && <Bubble thread={thread} mine text={sending} time={t('thread.sending')} />}
         {typing && (
           <div className={styles.row}>
             <ThreadAvatar thread={thread} small />
-            <span className={styles.typing} role="status" aria-label="En train d’écrire">
+            <span className={styles.typing} role="status" aria-label={t('thread.typing')}>
               <i />
               <i />
               <i />
@@ -156,7 +165,7 @@ export function ThreadView({ thread, onCreated, onNewConversation }: ThreadViewP
       </div>
       {state === 'bot' && thread.ratingPrompt ? (
         <StarChoice
-          label="Votre note"
+          label={t('thread.yourRating')}
           disabled={!!sending}
           onPick={(n) => sendText(String(n))}
           className={styles.quickStars}
@@ -175,9 +184,7 @@ export function ThreadView({ thread, onCreated, onNewConversation }: ThreadViewP
       {state === 'resolved' ? (
         <Resolved thread={thread} onNewConversation={onNewConversation} />
       ) : state === 'closed' ? (
-        <p className={styles.locked}>
-          Cette conversation est terminée. Vous pouvez la consulter, mais plus y répondre.
-        </p>
+        <p className={styles.locked}>{t('thread.locked')}</p>
       ) : (
         <form className={styles.composer} onSubmit={submit}>
           <input
@@ -186,11 +193,11 @@ export function ThreadView({ thread, onCreated, onNewConversation }: ThreadViewP
               setText(e.target.value);
               if (e.target.value.trim()) notifyTyping(thread.id);
             }}
-            placeholder="Écrire un message…"
-            aria-label="Votre message"
+            placeholder={t('thread.placeholder')}
+            aria-label={t('thread.field')}
             autoComplete="off"
           />
-          <button type="submit" className={styles.send} aria-label="Envoyer">
+          <button type="submit" className={styles.send} aria-label={t('thread.send')}>
             <Icon name="arrowUp" size={20} strokeWidth={2.4} />
           </button>
         </form>
@@ -201,6 +208,7 @@ export function ThreadView({ thread, onCreated, onNewConversation }: ThreadViewP
 
 /** Resolved support thread: «Comment évaluez-vous cette assistance ?», then «Nouvelle conversation». */
 function Resolved({ thread, onNewConversation }: { thread: Thread; onNewConversation?: () => void }) {
+  const t = useT(catalogue);
   const rate = useRateThread();
   const toast = useToast();
   const thanked = rate.isSuccess;
@@ -208,24 +216,24 @@ function Resolved({ thread, onNewConversation }: { thread: Thread; onNewConversa
     <div className={styles.resolved}>
       {!thread.rated && !thanked ? (
         <>
-          <b>Comment évaluez-vous cette assistance ?</b>
+          <b>{t('thread.rate')}</b>
           <StarChoice
-            label="Votre note"
+            label={t('thread.yourRating')}
             disabled={rate.isPending}
             onPick={(rating) =>
               rate.mutate({ threadId: thread.id, rating }, { onError: (e) => toast.show(e.message) })
             }
           />
           <button type="button" className={styles.linkBtn} onClick={onNewConversation}>
-            Nouvelle conversation
+            {t('thread.new')}
           </button>
         </>
       ) : (
         <>
-          {thanked && <b className={styles.thanks}>Merci pour votre évaluation !</b>}
-          <span className="t-small t-muted">Cette conversation a été résolue.</span>
+          {thanked && <b className={styles.thanks}>{t('thread.rated')}</b>}
+          <span className="t-small t-muted">{t('thread.isResolved')}</span>
           <Button size="sm" onClick={onNewConversation}>
-            Nouvelle conversation
+            {t('thread.new')}
           </Button>
         </>
       )}
@@ -245,6 +253,7 @@ function StarChoice({
   onPick: (n: number) => void;
   className?: string;
 }) {
+  const tc = useT(ns.common);
   const [hover, setHover] = useState(0);
   return (
     <div className={clsx(styles.stars, className)} role="group" aria-label={label}>
@@ -253,7 +262,7 @@ function StarChoice({
           key={n}
           type="button"
           disabled={disabled}
-          aria-label={`${n} sur 5`}
+          aria-label={tc('stars.option', { value: n })}
           className={clsx(n <= hover && styles.starOn)}
           onMouseEnter={() => setHover(n)}
           onMouseLeave={() => setHover(0)}
@@ -267,12 +276,12 @@ function StarChoice({
 }
 
 const todayIso = toISODate(today());
-/** «Aujourd’hui», «Hier», else the short date. */
-function dayLabel(iso: string): string {
-  if (iso === todayIso) return 'Aujourd’hui';
+/** «Aujourd’hui», «Hier», else the short date (in the current language). */
+function dayLabel(iso: string, f: Format, t: AccountT): string {
+  if (iso === todayIso) return t('thread.today');
   const y = today();
   y.setDate(y.getDate() - 1);
-  return iso === toISODate(y) ? 'Hier' : formatDayShort(iso);
+  return iso === toISODate(y) ? t('thread.yesterday') : f.dayShort(iso);
 }
 
 function Bubble({ thread, mine, text, time }: { thread: Thread; mine: boolean; text: string; time: string }) {

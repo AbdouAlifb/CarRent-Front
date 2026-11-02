@@ -1,6 +1,8 @@
 import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 import { Button } from '@/design-system';
+import { useT } from '@/i18n';
+import { messages } from '../../i18n';
 import styles from './MiniVoucher.module.css';
 
 interface MiniVoucherProps {
@@ -13,6 +15,7 @@ interface MiniVoucherProps {
 
 /** Compact booking voucher (`.mini-v`): QR, reference and the PIN, hidden until asked; the PDF when available. */
 export function MiniVoucher({ reference, pin, onDownload, downloading }: MiniVoucherProps) {
+  const t = useT(messages);
   const [shown, setShown] = useState(false);
   return (
     <div className={styles.voucher}>
@@ -24,11 +27,13 @@ export function MiniVoucher({ reference, pin, onDownload, downloading }: MiniVou
           minVersion={2}
           fgColor="#0E1A14"
           bgColor="#FFFFFF"
-          title={`QR code de la réservation ${reference}`}
+          title={t('voucher.qr', { ref: reference })}
         />
       </span>
       <div className={styles.text}>
-        <span className={styles.ref}>Bon de réservation · {reference}</span>
+        <span className={styles.ref}>
+          {t.rich('voucher.ref', { ref: <span className={styles.refCode}>{reference}</span> })}
+        </span>
         <b className={styles.pin}>
           PIN{' '}
           {shown ? (
@@ -36,7 +41,7 @@ export function MiniVoucher({ reference, pin, onDownload, downloading }: MiniVou
           ) : (
             <>
               <span aria-hidden="true">••••</span>
-              <span className="u-visually-hidden">masqué</span>
+              <span className="u-visually-hidden">{t('voucher.hidden')}</span>
             </>
           )}
         </b>
@@ -45,15 +50,15 @@ export function MiniVoucher({ reference, pin, onDownload, downloading }: MiniVou
             type="button"
             className={styles.pdf}
             disabled={downloading}
-            aria-label={`Télécharger le bon de réservation ${reference} (PDF)`}
+            aria-label={t('voucher.download', { ref: reference })}
             onClick={onDownload}
           >
-            {downloading ? 'Téléchargement…' : 'Télécharger le PDF'}
+            {downloading ? t('voucher.downloading') : t('voucher.downloadPdf')}
           </button>
         )}
       </div>
       <Button variant="white" size="sm" aria-pressed={shown} onClick={() => setShown((s) => !s)}>
-        {shown ? 'Masquer' : 'Afficher'}
+        {shown ? t('voucher.hide') : t('voucher.show')}
       </Button>
     </div>
   );

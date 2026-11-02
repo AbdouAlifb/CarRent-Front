@@ -1,35 +1,26 @@
 import clsx from 'clsx';
 import { Icon } from '@/design-system';
+import { useT } from '@/i18n';
+import { messages } from '../../i18n';
 import styles from './HowItWorks.module.css';
 
 const STEPS = [
-  {
-    title: 'Choisissez votre modèle',
-    text: "Le prix total s'affiche avant de réserver, frais de service compris. Pas de surprise au comptoir.",
-  },
-  {
-    title: 'Une agence vérifiée confirme',
-    text: "Votre carte est pré-autorisée, pas débitée. Elle n'est débitée qu'au moment où l'agence accepte.",
-  },
-  {
-    title: 'Présentez votre bon',
-    text: "QR code et code PIN à l'agence, ou livraison à votre adresse. La caution est gérée par l'agence.",
-  },
-];
+  { title: 'how.1.title', text: 'how.1.text' },
+  { title: 'how.2.title', text: 'how.2.text' },
+  { title: 'how.3.title', text: 'how.3.text' },
+] as const;
 
 /** «Comment ça marche»: three steps under an animated route track. */
 export function HowItWorks({ headingClassName }: { headingClassName?: string }) {
+  const t = useT(messages);
   return (
     <section className="l-wrap l-section">
       <div className={styles.intro}>
-        <span className="t-eyebrow">Comment ça marche</span>
+        <span className="t-eyebrow">{t('how.eyebrow')}</span>
         <h2 className={clsx('t-display t-h2', headingClassName)}>
-          Réserver sur Cardnd, <span className="t-serif">sans mauvaise surprise.</span>
+          {t.rich('how.title', { serif: (c) => <span className="t-serif">{c}</span> })}
         </h2>
-        <p className={clsx('t-lead', styles.lead)}>
-          Vous réservez un modèle. Cardnd transmet votre demande aux agences vérifiées ; la première qui confirme vous
-          remet le véhicule.
-        </p>
+        <p className={clsx('t-lead', styles.lead)}>{t('how.lead')}</p>
       </div>
       <div className={styles.track} aria-hidden="true">
         <span className={styles.ln} />
@@ -44,8 +35,8 @@ export function HowItWorks({ headingClassName }: { headingClassName?: string }) 
         {STEPS.map((s, i) => (
           <li key={s.title} className={styles.step}>
             <span className={styles.n}>{i + 1}</span>
-            <h3 className="t-display t-h3">{s.title}</h3>
-            <p>{s.text}</p>
+            <h3 className="t-display t-h3">{t(s.title)}</h3>
+            <p>{t(s.text)}</p>
           </li>
         ))}
       </ol>

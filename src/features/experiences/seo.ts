@@ -1,10 +1,16 @@
 /*
- * Head tags of the experiences pages (CONVENTIONS §10): French titles and descriptions, canonical paths,
- * JSON-LD (ItemList on the list; TouristTrip + Product + BreadcrumbList on the detail).
+ * Head tags of the experiences pages (CONVENTIONS §10): titles and descriptions in the current language
+ * (crawlers get French, Decision 95), canonical paths, JSON-LD (ItemList on the list; TouristTrip + Product +
+ * BreadcrumbList on the detail). Called at render by pages that re-render on a language change.
  */
 import { paths } from '@/app/paths';
+import { liveT, ns } from '@/i18n';
 import type { Experience, ExperienceSummary } from '@/services/domain';
+import { messages } from './i18n';
 import { detailPath } from './selection';
+
+const tx = liveT(messages);
+const tc = liveT(ns.common);
 
 const ORIGIN = 'https://cardnd.com';
 const absolute = (url: string) => (/^https?:\/\//.test(url) ? url : `${ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`);
@@ -18,9 +24,9 @@ export function metaDescription(text: string, fallback: string): string {
 }
 
 export function listSeo(city: string, category: string | null, items: ExperienceSummary[] | undefined) {
-  const where = city || 'Maroc';
-  const title = category ? `${category} à ${where} · Expériences` : `Expériences et excursions à ${where}`;
-  const description = `Excursions, activités, visites et transferts à ${where} avec des prestataires vérifiés : prix affiché, paiement sécurisé en ligne et bon envoyé par e-mail.`;
+  const where = city || tx('seo.morocco');
+  const title = category ? tx('seo.list.titleCategory', { category, where }) : tx('seo.list.title', { where });
+  const description = tx('seo.list.description', { where });
   const jsonLd = items?.length
     ? {
         '@context': 'https://schema.org',
@@ -78,8 +84,8 @@ export function detailSeo(e: Experience) {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${ORIGIN}/` },
-      { '@type': 'ListItem', position: 2, name: 'Expériences', item: `${ORIGIN}${paths.experiences}` },
+      { '@type': 'ListItem', position: 1, name: tx('seo.crumb.home'), item: `${ORIGIN}/` },
+      { '@type': 'ListItem', position: 2, name: tc('experiences'), item: `${ORIGIN}${paths.experiences}` },
       { '@type': 'ListItem', position: 3, name: e.title, item: url },
     ],
   };

@@ -4,20 +4,18 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { paths, resultsUrl, searchToParams } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
+import { useFormat } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { Button, Calendar, Icon, Segmented, Sheet, StepButton, Toggle, useToast } from '@/design-system';
+import { useT } from '@/i18n';
 import { today, toISODate } from '@/lib/clock';
-import { formatDays, formatRange } from '@/lib/format';
 import { addMinutes, billableDays, EXTRA_DAY_GRACE_MINUTES, isLateReturn, stepTime } from '@/lib/rental';
 import { track } from '@/services/analytics';
-import type { VehicleKind, VehicleSearch } from '@/services/domain';
+import { ALL_CATEGORIES, type VehicleKind, type VehicleSearch } from '@/services/domain';
 import { useVehicleCities, useVehicleSearchResults } from '@/services/queries';
+import { useKindOptions } from '../components/labels';
+import { messages } from '../i18n';
 import styles from './VehicleSearchSheet.module.css';
-
-const KINDS = [
-  { value: 'car', label: 'Voitures' },
-  { value: 'moto', label: 'Motos' },
-] as const;
 
 /**
  * «Où et quand partez-vous ?» (screen 02). Edits a draft; «Afficher …» applies it and opens the results.
@@ -38,10 +36,13 @@ function OpenSheet() {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const toast = useToast();
+  const t = useT(messages);
+  const f = useFormat();
+  const kindOptions = useKindOptions();
   const { data: cities } = useVehicleCities(draft.kind);
   const complete = { ...draft, end: end ?? toISODate(addDays(parseISO(draft.start), 1)) };
   const { data: models } = useVehicleSearchResults(complete, {
-    category: 'Toutes',
+    category: ALL_CATEGORIES,
     transmission: 'all',
     freeDelivery: false,
     sort: 'price-asc',
@@ -62,14 +63,14 @@ function OpenSheet() {
 
   const submit = () => {
     if (!end) {
-      toast.show('Choisissez une date de retour.');
+      toast.show(t('reserve.chooseReturn'));
       return;
     }
     const next = { ...draft, end };
     // Search pixel (P9), with the real dates and times of the search.
     track('Search', {
       search_string: next.city,
-      content_category: next.kind === 'moto' ? 'motos' : 'voitures',
+      content_category: next.kind === 'moto' ? 'motos' : 'voitures', // i18n-ignore: analytics value, kept as before
       city: next.city,
       startDate: next.start,
       returnDate: next.end,
@@ -104,14 +105,14 @@ function OpenSheet() {
     <Sheet
       open
       onClose={overlays.close}
-      eyebrow="Recherche"
-      title="Où et quand partez-vous ?"
+      eyebrow={t('sheet.eyebrow')}
+      title={t('sheet.title')}
       bodyClassName={styles.body}
       footer={
         <>
           <div className={styles.sum}>
             <b>
-              {formatRange(draft.start, end)} · {formatDays(days)}
+              {f.range(draft.start, end)} · {f.days(days)}
             </b>
             <span className="t-small t-muted">
               {draft.city} · {draft.pickupTime} → {draft.returnTime}
@@ -119,20 +120,20 @@ function OpenSheet() {
           </div>
           <Button onClick={submit}>
             <Icon name="search" size={18} strokeWidth={2.4} />
-            {count === undefined ? 'Rechercher' : `Afficher ${count} modèles`}
+            {count === undefined ? t('search.submit') : t('sheet.show', { count })}
           </Button>
         </>
       }
     >
       <div className={styles.a}>
         <Segmented
-          label="Type de véhicule"
-          options={KINDS}
+          label={t('kind.label')}
+          options={kindOptions}
           value={draft.kind}
           onChange={(kind: VehicleKind) => patch({ kind })}
         />
         <div>
-          <span className="t-label">Lieu de prise en charge</span>
+          <span className="t-label">{t('search.place')}</span>
           <div className={styles.cities}>
             {(cities ?? []).map((c) => {
               const on = c.name === draft.city;
@@ -159,7 +160,7 @@ function OpenSheet() {
       </div>
 
       <div className={styles.cal}>
-        <span className="t-label">Dates</span>
+        <span className="t-label">{t('search.dates')}</span>
         <Calendar
           month={month}
           onMonthChange={setMonth}
@@ -167,36 +168,36 @@ function OpenSheet() {
           end={end ? parseISO(end) : null}
           onPick={pick}
           isDisabled={(d) => toISODate(d) < minDay}
-          hint={end === null ? 'Choisissez le retour' : 'Touchez une date pour recommencer'}
+          hint={end === null ? t('calendar.chooseReturn') : t('calendar.restart')}
         />
       </div>
 
       <div className={styles.c}>
         <div>
-          <span className="t-label">Heures</span>
+          <span className="t-label">{t('sheet.hours')}</span>
           <div className={styles.hrs}>
-            <TimeBox label="Départ" value={draft.pickupTime} onChange={(pickupTime) => patch({ pickupTime })} />
-            <TimeBox label="Retour" value={draft.returnTime} onChange={(returnTime) => patch({ returnTime })} />
+            <TimeBox
+              label={t('search.pickup')}
+              value={draft.pickupTime}
+              onChange={(pickupTime) => patch({ pickupTime })}
+            />
+            <TimeBox
+              label={t('search.return')}
+              value={draft.returnTime}
+              onChange={(returnTime) => patch({ returnTime })}
+            />
           </div>
           <p className={clsx(styles.grace, late ? styles.graceWarn : styles.graceOk)}>
             <Icon name="clock" size={16} strokeWidth={2} />
-            <span>
-              {late
-                ? `Retour à partir de ${graceAt} : une journée supplémentaire est comptée.`
-                : `Retour avant ${graceAt} : aucune journée supplémentaire.`}
-            </span>
+            <span>{late ? t('grace.late', { time: graceAt }) : t('grace.ok', { time: graceAt })}</span>
           </p>
         </div>
         <div className={styles.delivery}>
           <div>
-            <b>Livraison à mon adresse</b>
-            <span className="t-small t-muted">L'agence vous apporte le véhicule</span>
+            <b>{t('sheet.delivery')}</b>
+            <span className="t-small t-muted">{t('deliveryHint')}</span>
           </div>
-          <Toggle
-            label="Livraison à mon adresse"
-            checked={draft.delivery}
-            onChange={(delivery) => patch({ delivery })}
-          />
+          <Toggle label={t('sheet.delivery')} checked={draft.delivery} onChange={(delivery) => patch({ delivery })} />
         </div>
       </div>
     </Sheet>
@@ -208,11 +209,12 @@ function TimeBox({
   value,
   onChange,
 }: {
-  label: 'Départ' | 'Retour';
+  /** «Départ» / «Retour», translated. */
+  label: string;
   value: string;
   onChange: (v: string) => void;
 }) {
-  const noun = label === 'Départ' ? 'Départ' : 'Retour';
+  const t = useT(messages);
   return (
     <div className={styles.hrBox}>
       <div>
@@ -223,10 +225,15 @@ function TimeBox({
         <StepButton
           size={34}
           direction="down"
-          label={`${noun} plus tôt`}
+          label={t('time.earlier', { label })}
           onClick={() => onChange(stepTime(value, -1))}
         />
-        <StepButton size={34} direction="up" label={`${noun} plus tard`} onClick={() => onChange(stepTime(value, 1))} />
+        <StepButton
+          size={34}
+          direction="up"
+          label={t('time.later', { label })}
+          onClick={() => onChange(stepTime(value, 1))}
+        />
       </div>
     </div>
   );

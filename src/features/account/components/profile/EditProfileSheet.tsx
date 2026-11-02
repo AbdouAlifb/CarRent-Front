@@ -3,36 +3,41 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { Alert, Button, Sheet, TextAreaField, TextField, useToast } from '@/design-system';
+import { ns, useT, zodMessage } from '@/i18n';
 import { toISODate } from '@/lib/clock';
 import type { ProfileUpdate, User } from '@/services/domain';
 import { useUpdateProfile } from '@/services/queries';
+import { messages, type AccountKey } from '../../i18n';
 import { ProfilePhoto } from './ProfileCard';
 import { BIO_MAX, photoProblem, profileChanges } from './profileForm';
 import styles from './ProfileSheets.module.css';
 
+/** Validation messages are read in the current language when the form validates. */
+const m = (key: AccountKey) => zodMessage(messages, key);
 
 const schema = z.object({
-  name: z.string().trim().min(2, 'Indiquez votre nom complet.').max(80, 'Le nom doit contenir 80 caractères au plus.'),
+  name: z.string().trim().min(2, m('edit.error.name')).max(80, m('edit.error.nameLength')),
   email: z.string(),
   phone: z
     .string()
     .trim()
-    .regex(/^(\+?[\d\s.-]{9,20})?$/, 'Saisissez un numéro de téléphone valide.'),
+    .regex(/^(\+?[\d\s.-]{9,20})?$/, m('edit.error.phone')),
   dateOfBirth: z
     .string()
     .refine((v) => !v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && v >= '1900-01-01' && v <= toISODate(new Date())), {
-      message: 'Date de naissance invalide.',
+      ...m('edit.error.birthDate'),
     }),
-  bio: z.string().max(BIO_MAX, `${BIO_MAX} caractères au plus.`),
+  bio: z.string().max(BIO_MAX, zodMessage(messages, 'edit.error.bio', { max: BIO_MAX })),
 });
 type Values = z.infer<typeof schema>;
-
 
 /**
  * «Informations personnelles» (EditProfileModal): photo (upload or removal), name, phone, date of birth and a
  * short presentation are saved on the account; the e-mail is the sign-in key and cannot be changed here.
  */
 export function EditProfileSheet({ user, onClose }: { user: User; onClose: () => void }) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const formId = useId();
   const toast = useToast();
   const update = useUpdateProfile();
@@ -40,7 +45,7 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const photoUrl = useRef<string | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);
-  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<AccountKey | null>(null);
   const {
     register,
     handleSubmit,
@@ -91,7 +96,7 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
     update.mutate(changes, {
       onSuccess: () => {
         onClose();
-        toast.show('Informations enregistrées.');
+        toast.show(t('edit.saved'));
       },
     });
   });
@@ -101,15 +106,15 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
       open
       onClose={onClose}
       size="sm"
-      eyebrow="Profil"
-      title="Informations personnelles"
+      eyebrow={tc('profile')}
+      title={t('profile.info')}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Annuler
+            {tc('cancel')}
           </Button>
           <Button type="submit" form={formId} size="sm" loading={update.isPending}>
-            Enregistrer
+            {tc('save')}
           </Button>
         </>
       }
@@ -119,7 +124,7 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
           <ProfilePhoto user={{ name: user.name, avatar: shown }} size={64} />
           <div className={styles.photoActions}>
             <Button variant="ghost" size="sm" onClick={() => fileRef.current?.click()}>
-              {shown ? 'Changer la photo' : 'Ajouter une photo'}
+              {shown ? t('edit.changePhoto') : t('edit.addPhoto')}
             </Button>
             {shown && (
               <Button
@@ -130,7 +135,7 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
                   setRemovePhoto(true);
                 }}
               >
-                Retirer
+                {tc('remove')}
               </Button>
             )}
             <input
@@ -138,7 +143,7 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
               className="u-visually-hidden"
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
-              aria-label="Photo de profil"
+              aria-label={t('edit.photo')}
               tabIndex={-1}
               onChange={(e) => {
                 pick(e.target.files?.[0]);
@@ -147,11 +152,11 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
             />
           </div>
         </div>
-        {photoError && <p className={styles.fieldError}>{photoError}</p>}
-        <TextField label="Nom complet" autoComplete="name" error={errors.name?.message} {...register('name')} />
-        <TextField label="E-mail" type="email" autoComplete="email" readOnly {...register('email')} />
+        {photoError && <p className={styles.fieldError}>{t(photoError)}</p>}
+        <TextField label={t('edit.name')} autoComplete="name" error={errors.name?.message} {...register('name')} />
+        <TextField label={t('edit.email')} type="email" autoComplete="email" readOnly {...register('email')} />
         <TextField
-          label="Téléphone"
+          label={t('edit.phone')}
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -159,7 +164,7 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
           {...register('phone')}
         />
         <TextField
-          label="Date de naissance"
+          label={t('edit.birthDate')}
           type="date"
           autoComplete="bday"
           max={toISODate(new Date())}
@@ -167,7 +172,7 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
           {...register('dateOfBirth')}
         />
         <TextAreaField
-          label="Présentation (facultatif)"
+          label={t('edit.bio')}
           rows={3}
           maxLength={BIO_MAX}
           hint={`${bio.length}/${BIO_MAX}`}
@@ -177,7 +182,7 @@ export function EditProfileSheet({ user, onClose }: { user: User; onClose: () =>
         {update.error ? (
           <Alert tone="error">{update.error.message}</Alert>
         ) : (
-          <Alert tone="warn">L’e-mail sert à vous connecter : pour le changer, contactez l’assistance.</Alert>
+          <Alert tone="warn">{t('edit.emailNote')}</Alert>
         )}
       </form>
     </Sheet>

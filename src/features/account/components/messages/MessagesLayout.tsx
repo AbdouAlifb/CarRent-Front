@@ -1,6 +1,8 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { Icon } from '@/design-system';
+import { useT } from '@/i18n';
+import { messages } from '../../i18n';
 import styles from './MessagesLayout.module.css';
 
 interface MessagesLayoutProps {
@@ -22,13 +24,14 @@ export function MessagesLayout({ open, list, pane }: MessagesLayoutProps) {
 
 /** «Sélectionnez une conversation» (`.msg-empty`). */
 export function NoThreadSelected() {
+  const t = useT(messages);
   return (
     <div className={styles.empty}>
       <span className={styles.emptyIcon}>
         <Icon name="chat" size={28} strokeWidth={1.9} />
       </span>
-      <b className={styles.emptyTitle}>Sélectionnez une conversation</b>
-      <p className="t-small t-muted">Support Cardnd et agences partenaires.</p>
+      <b className={styles.emptyTitle}>{t('messages.none.title')}</b>
+      <p className="t-small t-muted">{t('messages.none.text')}</p>
     </div>
   );
 }

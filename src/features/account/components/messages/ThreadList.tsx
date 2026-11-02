@@ -1,14 +1,16 @@
 import clsx from 'clsx';
+import { useT } from '@/i18n';
 import type { Thread } from '@/services/domain';
+import { messages, type AccountT } from '../../i18n';
 import { ThreadAvatar } from './ThreadAvatar';
 import styles from './ThreadList.module.css';
 
-function lastLine(thread: Thread) {
-  if (thread.draft) return 'Démarrer une conversation';
-  if (thread.state === 'closed') return 'Conversation fermée';
+function lastLine(thread: Thread, t: AccountT) {
+  if (thread.draft) return t('list.start');
+  if (thread.state === 'closed') return t('list.closed');
   const last = thread.messages[thread.messages.length - 1];
   if (!last) return '';
-  return last.from === 'me' ? `Vous : ${last.text}` : last.text;
+  return last.from === 'me' ? t('list.you', { text: last.text }) : last.text;
 }
 
 interface ThreadListProps {
@@ -19,30 +21,31 @@ interface ThreadListProps {
 
 /** Conversations (`.msg-l`): avatar, name, last message, time and the unread dot. */
 export function ThreadList({ threads, selectedId, onOpen }: ThreadListProps) {
+  const t = useT(messages);
   return (
     <>
-      <ul className={styles.list} aria-label="Conversations">
-        {threads.map((t) => {
-          const on = t.id === selectedId;
+      <ul className={styles.list} aria-label={t('list.label')}>
+        {threads.map((thread) => {
+          const on = thread.id === selectedId;
           return (
-            <li key={t.id}>
+            <li key={thread.id}>
               <button
                 type="button"
                 className={clsx(styles.item, on && styles.on)}
                 aria-current={on || undefined}
-                onClick={() => onOpen(t.id)}
+                onClick={() => onOpen(thread.id)}
               >
-                <ThreadAvatar thread={t} className={styles.avatar} />
+                <ThreadAvatar thread={thread} className={styles.avatar} />
                 <span className={styles.text}>
-                  <b className={styles.name}>{t.name}</b>
-                  <span className={styles.last}>{lastLine(t)}</span>
+                  <b className={styles.name}>{thread.name}</b>
+                  <span className={styles.last}>{lastLine(thread, t)}</span>
                 </span>
                 <span className={styles.meta}>
-                  <span className={styles.time}>{t.time}</span>
-                  {t.unread && (
+                  <span className={styles.time}>{thread.time}</span>
+                  {thread.unread && (
                     <span className={styles.unread}>
                       <span className="u-visually-hidden">
-                        {t.unreadCount && t.unreadCount > 1 ? `${t.unreadCount} non lus` : 'Non lu'}
+                        {t('list.unread', { count: Math.max(1, thread.unreadCount ?? 1) })}
                       </span>
                     </span>
                   )}
@@ -52,7 +55,7 @@ export function ThreadList({ threads, selectedId, onOpen }: ThreadListProps) {
           );
         })}
       </ul>
-      <p className={clsx('t-small t-muted', styles.note)}>Vos échanges avec l’agence passent par Cardnd.</p>
+      <p className={clsx('t-small t-muted', styles.note)}>{t('list.note')}</p>
     </>
   );
 }

@@ -4,7 +4,9 @@ import { useNavigate } from 'react-router';
 import { resultsUrl } from '@/app/paths';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { Skeleton } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { useDestinations } from '@/services/queries';
+import { messages } from '../../i18n';
 import { SectionError } from '../SectionError';
 import styles from './Destinations.module.css';
 
@@ -16,20 +18,22 @@ export function Destinations({ headingClassName }: { headingClassName?: string }
   const navigate = useNavigate();
   const { search } = useVehicleSearch();
   const { data, isPending, isError, refetch } = useDestinations();
+  const t = useT(messages);
+  const tl = useT(ns.labels);
 
   return (
     <section className="l-wrap l-section">
       <div className="l-section-head">
         <div>
-          <span className="t-eyebrow">Destinations</span>
+          <span className="t-eyebrow">{t('destinations.eyebrow')}</span>
           <h2 className={clsx('t-display t-h2', headingClassName)}>
-            Partout où vous <span className="t-serif">atterrissez.</span>
+            {t.rich('destinations.title', { serif: (c) => <span className="t-serif">{c}</span> })}
           </h2>
         </div>
-        <span className="t-small t-muted">Nombre de véhicules disponibles par ville</span>
+        <span className="t-small t-muted">{t('destinations.hint')}</span>
       </div>
       {isError ? (
-        <SectionError title="Impossible de charger les destinations" onRetry={() => void refetch()} />
+        <SectionError title={t('destinations.error')} onRetry={() => void refetch()} />
       ) : (
         <div className={styles.dests}>
           {isPending &&
@@ -54,7 +58,7 @@ export function Destinations({ headingClassName }: { headingClassName?: string }
               )}
               <span className={clsx('t-mono', styles.code)}>{d.code}</span>
               <b className="t-display">{d.city}</b>
-              <span className={styles.count}>{d.vehicles} véhicules</span>
+              <span className={styles.count}>{tl.rich('city.vehicles', { count: d.vehicles })}</span>
             </button>
           ))}
         </div>

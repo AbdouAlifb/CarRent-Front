@@ -3,11 +3,18 @@
  * breadcrumb Accueil › Location à <ville> › <modèle>. Canonical URLs are on the production site.
  */
 import { paths } from '@/app/paths';
+import { getT, type Translate } from '@/i18n';
 import type { Vehicle } from '@/services/domain';
+import { messages } from '../../i18n';
 
 const SITE = 'https://cardnd.com';
 
-export function vehicleJsonLd(v: Vehicle, city: string, absolute: (src: string) => string): object[] {
+export function vehicleJsonLd(
+  v: Vehicle,
+  city: string,
+  absolute: (src: string) => string,
+  t: Translate<typeof messages.catalogues.fr> = getT(messages),
+): object[] {
   const url = `${SITE}${paths.vehicle(v.id)}`;
   const images = [v.image, ...v.gallery].filter(Boolean).map(absolute);
   const price = String(Math.round(v.pricePerDay));
@@ -16,7 +23,13 @@ export function vehicleJsonLd(v: Vehicle, city: string, absolute: (src: string) 
     '@type': 'Product',
     name: v.year ? `${v.name} ${v.year}` : v.name,
     image: images,
-    description: `${v.name} à louer à ${city} : ${v.seats} places, ${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}. Agence vérifiée attribuée à la confirmation.`,
+    description: t('jsonLd.description', {
+      name: v.name,
+      city,
+      count: v.seats,
+      transmission: v.transmission.toLowerCase(),
+      fuel: v.fuel.toLowerCase(),
+    }),
     category: v.category,
     brand: { '@type': 'Brand', name: v.name.split(' ')[0] },
     offers: {
@@ -39,11 +52,11 @@ export function vehicleJsonLd(v: Vehicle, city: string, absolute: (src: string) 
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 1, name: t('jsonLd.home'), item: `${SITE}/` },
       {
         '@type': 'ListItem',
         position: 2,
-        name: `Location à ${city}`,
+        name: t('jsonLd.results', { city }),
         item: `${SITE}${paths.results}?city=${encodeURIComponent(city)}`,
       },
       { '@type': 'ListItem', position: 3, name: v.name, item: url },

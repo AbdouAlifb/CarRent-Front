@@ -25,7 +25,7 @@ Packages P1–P15 are listed in [docs/INVENTORY.md](docs/INVENTORY.md) §4; phas
 | Live chat, Google sign-in | P8, P7 | done |
 | SEO, robots.txt, sitemap script; Meta Pixel; newsletter, app banner, consent | P10, P9, P11 | done |
 | Content port: legal text, contact form, support contacts | P14 | done (legal text awaits owner sign-off) |
-| English translations | P12 | in progress |
+| English translations | P12 | done (wording to review: INVENTORY Decision 100) |
 | Launch on cardnd.com | phase 5 | not started: [docs/LAUNCH-CHECKLIST.md](docs/LAUNCH-CHECKLIST.md) |
 
 Details of the wiring: [docs/BACKEND-WIRING.md](docs/BACKEND-WIRING.md).

@@ -1,11 +1,11 @@
-import { format, parseISO } from 'date-fns';
-import { fr } from 'date-fns/locale';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { paths } from '@/app/paths';
+import { useFormat } from '@/app/state/preferences';
 import { SignInGate } from '@/components/layout/SignInGate';
 import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, Chip, ChipGroup, EmptyState, Sheet, Skeleton, Stars, useToast } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import type { Review } from '@/services/domain';
 import { useDeleteReview, useReviews, useSession } from '@/services/queries';
 import {
@@ -19,58 +19,57 @@ import {
 } from '../components/reviews/reviewsSummary';
 import { PageHeader } from '../components/shared/PageHeader';
 import { tripsUrl } from '../components/trips/tripsTab';
+import { messages } from '../i18n';
 import styles from './ReviewsPage.module.css';
-
-const reviewDate = (iso: string) => (iso ? format(parseISO(iso), 'd MMMM yyyy', { locale: fr }) : '');
 
 /** «Mes avis» (API-RAT-6 / RAT-8; no mockup, profile patterns): summary, filters, the reviews and their deletion. */
 export default function ReviewsPage() {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const session = useSession();
   const signedIn = !!session.data;
   const reviews = useReviews(signedIn);
 
   return (
     <div className="l-wrap m-page">
-      <Seo title="Mes avis" description="Les avis que vous avez laissés après vos locations Cardnd." path={paths.reviews} noindex />
-      <PageHeader lead="Mes" accent="avis">
+      <Seo title={t('reviews.seoTitle')} description={t('reviews.seoDescription')} path={paths.reviews} noindex />
+      <PageHeader lead={t('reviews.lead')} accent={t('reviews.accent')}>
         {reviews.data && reviews.data.length > 0 && (
-          <span className="t-muted">
-            {reviews.data.length} avis
-          </span>
+          <span className="t-muted">{t.rich('reviews.count', { count: reviews.data.length })}</span>
         )}
       </PageHeader>
       {session.isPending || (signedIn && reviews.isPending) ? (
-        <div className={styles.layout} aria-busy="true" aria-label="Chargement de vos avis">
+        <div className={styles.layout} aria-busy="true" aria-label={t('reviews.loading')}>
           <Skeleton height={220} radius={26} />
           <Skeleton height={220} radius={26} />
         </div>
       ) : !signedIn ? (
-        <SignInGate icon="star" title="Vos avis">
-          Connectez-vous pour retrouver les avis laissés après vos locations.
+        <SignInGate icon="star" title={t('reviews.gate.title')}>
+          {t('reviews.gate.text')}
         </SignInGate>
       ) : reviews.isError || !reviews.data ? (
         <EmptyState
           icon="alert"
-          title="Impossible de charger vos avis"
+          title={t('reviews.error')}
           actions={
             <Button size="sm" onClick={() => void reviews.refetch()}>
-              Réessayer
+              {tc('retry')}
             </Button>
           }
         >
-          Vérifiez votre connexion, puis réessayez.
+          {t('checkConnection')}
         </EmptyState>
       ) : reviews.data.length === 0 ? (
         <EmptyState
           icon="star"
-          title="Vous n’avez pas encore laissé d’avis"
+          title={t('reviews.empty.title')}
           actions={
             <ButtonLink size="sm" to={tripsUrl('done')}>
-              Voir mes voyages
+              {t('reviews.empty.action')}
             </ButtonLink>
           }
         >
-          Après une location terminée, notez-la depuis Mes voyages : votre avis aide les autres voyageurs.
+          {t('reviews.empty.text')}
         </EmptyState>
       ) : (
         <ReviewList list={reviews.data} />
@@ -80,6 +79,8 @@ export default function ReviewsPage() {
 }
 
 function ReviewList({ list }: { list: Review[] }) {
+  const t = useT(messages);
+  const f = useFormat();
   const [filter, setFilter] = useState<ReviewFilter>('all');
   const [visible, setVisible] = useState(REVIEWS_PAGE);
   const [toDelete, setToDelete] = useState<Review | null>(null);
@@ -90,42 +91,44 @@ function ReviewList({ list }: { list: Review[] }) {
 
   return (
     <div className={styles.layout}>
-      <section className={styles.summary} aria-label="Résumé de vos avis">
-        <b className={styles.score}>{formatScore(overall)}</b>
-        <Stars value={overall ?? 0} label="Note moyenne donnée" />
-        <span className="t-small t-muted">Note moyenne donnée · {list.length === 1 ? '1 avis' : `${list.length} avis`}</span>
+      <section className={styles.summary} aria-label={t('reviews.summary')}>
+        <b className={styles.score}>{formatScore(overall, f.fixed)}</b>
+        <Stars value={overall ?? 0} label={t('reviews.average')} />
+        <span className="t-small t-muted">
+          {t.rich('reviews.averageCount', { reviews: t('reviews.count', { count: list.length }) })}
+        </span>
         <ul className={styles.bars}>
           {breakdown.map((c) => (
             <li key={c.key}>
-              <span>{c.label}</span>
+              <span>{t(c.label)}</span>
               <span className={styles.track} aria-hidden="true">
                 {/* Data-driven width. */}
                 <span className={styles.fill} style={{ ['--pct' as string]: `${c.pct}%` }} />
               </span>
-              <b>{formatScore(c.score)}</b>
+              <b>{formatScore(c.score, f.fixed)}</b>
             </li>
           ))}
         </ul>
       </section>
 
       <div>
-        <ChipGroup role="group" aria-label="Filtrer vos avis" className={styles.chips}>
-          {REVIEW_FILTERS.map((f) => (
+        <ChipGroup role="group" aria-label={t('reviews.filters')} className={styles.chips}>
+          {REVIEW_FILTERS.map((id) => (
             <Chip
-              key={f.id}
-              selected={filter === f.id}
+              key={id}
+              selected={filter === id}
               onClick={() => {
-                setFilter(f.id);
+                setFilter(id);
                 setVisible(REVIEWS_PAGE);
               }}
             >
-              {f.label}
+              {t(`reviews.filter.${id}`)}
             </Chip>
           ))}
         </ChipGroup>
         {shown.length === 0 ? (
-          <EmptyState icon="star" title="Aucun avis ne correspond à ce filtre">
-            Essayez un autre filtre pour retrouver vos avis.
+          <EmptyState icon="star" title={t('reviews.noMatch.title')}>
+            {t('reviews.noMatch.text')}
           </EmptyState>
         ) : (
           <div className={styles.grid}>
@@ -141,13 +144,15 @@ function ReviewList({ list }: { list: Review[] }) {
                     </h2>
                     {r.agencyLine && <span className="t-small t-muted">{r.agencyLine}</span>}
                   </div>
-                  <Stars value={r.average} label="Votre note" />
+                  <Stars value={r.average} label={t('reviews.yourRating')} />
                 </div>
                 {r.comment && <p className={styles.comment}>{r.comment}</p>}
                 <div className={styles.foot}>
-                  <span className="t-small t-muted">Avis publié le {reviewDate(r.createdAt)}</span>
+                  <span className="t-small t-muted">
+                    {t.rich('reviews.published', { date: r.createdAt ? f.date(r.createdAt) : '' })}
+                  </span>
                   <Button variant="ghost" size="sm" onClick={() => setToDelete(r)}>
-                    Supprimer
+                    {t('reviews.delete')}
                   </Button>
                 </div>
               </article>
@@ -157,7 +162,7 @@ function ReviewList({ list }: { list: Review[] }) {
         {filtered.length > shown.length && (
           <div className={styles.more}>
             <Button variant="ghost" onClick={() => setVisible((v) => v + REVIEWS_PAGE)}>
-              Afficher plus d’avis
+              {t('reviews.more')}
             </Button>
           </div>
         )}
@@ -169,6 +174,7 @@ function ReviewList({ list }: { list: Review[] }) {
 
 /** Confirmation before deleting (no native confirm(), Decision 38). */
 function DeleteReviewSheet({ review, onClose }: { review: Review; onClose: () => void }) {
+  const t = useT(messages);
   const remove = useDeleteReview();
   const toast = useToast();
   return (
@@ -176,12 +182,12 @@ function DeleteReviewSheet({ review, onClose }: { review: Review; onClose: () =>
       open
       onClose={onClose}
       size="sm"
-      eyebrow="Mes avis"
-      title="Supprimer cet avis ?"
+      eyebrow={t('reviews.seoTitle')}
+      title={t('reviews.deleteTitle')}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Garder
+            {t('reviews.keep')}
           </Button>
           <Button
             size="sm"
@@ -189,20 +195,20 @@ function DeleteReviewSheet({ review, onClose }: { review: Review; onClose: () =>
             onClick={() =>
               remove.mutate(review.id, {
                 onSuccess: () => {
-                  toast.show('Avis supprimé.');
+                  toast.show(t('reviews.deleted'));
                   onClose();
                 },
-                onError: (e) => toast.show(e.message || 'La suppression de l’avis a échoué.'),
+                onError: (e) => toast.show(e.message || t('reviews.deleteError')),
               })
             }
           >
-            Supprimer
+            {t('reviews.delete')}
           </Button>
         </>
       }
     >
       <p className={styles.sheetText}>
-        Votre avis sur <b>{review.title}</b> ne sera plus visible. Cette action est définitive.
+        {t.rich('reviews.deleteText', { title: review.title, b: (c) => <b>{c}</b> })}
       </p>
     </Sheet>
   );

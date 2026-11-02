@@ -13,30 +13,27 @@ import type {
   Trip,
   VehicleRatingCriterion,
 } from '@/services/domain';
+import type { AccountKey, AccountT } from '../../i18n';
 
 /* ── Cancellation ── */
 
-/** The server's five reasons (`clientCancelReservation` VALID_REASONS), labels of the legacy modal. */
-export const CANCEL_REASONS: readonly { value: CancelReason; label: string }[] = [
-  { value: 'cheaper_offer', label: 'J’ai trouvé une offre moins chère' },
-  { value: 'plans_changed', label: 'Mes plans ont changé' },
-  { value: 'support_no_contact', label: 'Le support ne m’a pas contacté à temps' },
-  { value: 'car_mismatch', label: 'Le véhicule ne correspond pas à mes besoins' },
-  { value: 'other', label: 'Autre' },
+/** The server's five reasons (`clientCancelReservation` VALID_REASONS); `label`: the message key (legacy modal wording). */
+export const CANCEL_REASONS: readonly { value: CancelReason; label: AccountKey }[] = [
+  { value: 'cheaper_offer', label: 'cancel.reason.cheaper_offer' },
+  { value: 'plans_changed', label: 'cancel.reason.plans_changed' },
+  { value: 'support_no_contact', label: 'cancel.reason.support_no_contact' },
+  { value: 'car_mismatch', label: 'cancel.reason.car_mismatch' },
+  { value: 'other', label: 'cancel.reason.other' },
 ];
 
 export const NOTE_MAX = 500;
 
-/** The questions asked within 48 h of the pickup (stored in `clientCancellationAlert`). */
+/** The questions asked within 48 h of the pickup (stored in `clientCancellationAlert`); `text`: the message key. */
 export const ALERT_QUESTIONS = [
-  { key: 'supportReachedOut', noteKey: 'supportReachedOutNote', text: 'Notre équipe support vous a-t-elle contacté ?' },
-  {
-    key: 'foundCheaperCar',
-    noteKey: 'foundCheaperCarNote',
-    text: 'Avez-vous trouvé un véhicule moins cher ailleurs ?',
-  },
-  { key: 'plansChanged', noteKey: 'plansChangedNote', text: 'Vos plans ont-ils changé ?' },
-] as const;
+  { key: 'supportReachedOut', noteKey: 'supportReachedOutNote', text: 'cancel.q.supportReachedOut' },
+  { key: 'foundCheaperCar', noteKey: 'foundCheaperCarNote', text: 'cancel.q.foundCheaperCar' },
+  { key: 'plansChanged', noteKey: 'plansChangedNote', text: 'cancel.q.plansChanged' },
+] as const satisfies readonly { key: string; noteKey: string; text: AccountKey }[];
 
 export const EMPTY_ANSWERS: CancelAlertAnswers = {
   supportReachedOut: null,
@@ -77,27 +74,29 @@ export function cancelStep(s: {
   return s.preview.cancellable ? 'form' : 'blocked';
 }
 
-/** What the client gets back, before confirming (the cancel-preview figure). */
-export function previewText(p: CancelPreview, money: (amount: number, currency: string) => string): string {
-  if (p.released)
-    return 'Votre carte n’a pas été débitée : l’autorisation est simplement annulée, aucun montant n’est prélevé.';
-  if (p.noOnlinePayment) return 'Aucun paiement en ligne n’a été effectué : il n’y a rien à rembourser.';
-  if (p.refundAmount > 0)
-    return `Vous serez remboursé de ${money(p.refundAmount, p.currency)}${
-      p.paidOnline > 0 && p.refundAmount < p.paidOnline ? ` sur ${money(p.paidOnline, p.currency)} payés` : ''
-    }, selon les conditions d’annulation.`;
-  return 'Selon les conditions d’annulation, aucun remboursement n’est applicable à cette date.';
+type Money = (amount: number, currency: string) => string;
+
+/** What the client gets back, before confirming (the cancel-preview figure), in the language of `t`. */
+export function previewText(p: CancelPreview, money: Money, t: AccountT): string {
+  if (p.released) return t('cancel.preview.released');
+  if (p.noOnlinePayment) return t('cancel.preview.noOnlinePayment');
+  if (p.refundAmount > 0) {
+    const amount = money(p.refundAmount, p.currency);
+    return p.paidOnline > 0 && p.refundAmount < p.paidOnline
+      ? t('cancel.preview.refundPart', { amount, paid: money(p.paidOnline, p.currency) })
+      : t('cancel.preview.refund', { amount });
+  }
+  return t('cancel.preview.none');
 }
 
-/** The outcome step (legacy result texts). */
-export function outcomeText(o: CancelOutcome, money: (amount: number, currency: string) => string): string {
-  if (o.released) return 'Aucun montant n’a été prélevé : l’autorisation sur votre carte a été annulée.';
-  if (o.noOnlinePayment) return 'Votre réservation est annulée. Aucun paiement en ligne n’avait été effectué.';
-  if (o.pending && o.amount > 0)
-    return `Remboursement de ${money(o.amount, o.currency)} en cours de traitement : il apparaîtra sur votre carte sous quelques jours ouvrés.`;
+/** The outcome step (legacy result texts), in the language of `t`. */
+export function outcomeText(o: CancelOutcome, money: Money, t: AccountT): string {
+  if (o.released) return t('cancel.outcome.released');
+  if (o.noOnlinePayment) return t('cancel.outcome.noOnlinePayment');
+  if (o.pending && o.amount > 0) return t('cancel.outcome.pending', { amount: money(o.amount, o.currency) });
   if (o.refunded && o.amount > 0)
-    return `Remboursement de ${money(o.amount, o.currency)} (${Math.round(o.pct) || 100} %) effectué sur votre carte.`;
-  return 'Selon les conditions d’annulation, aucun remboursement n’est applicable pour cette réservation.';
+    return t('cancel.outcome.refunded', { amount: money(o.amount, o.currency), pct: Math.round(o.pct) || 100 });
+  return t('cancel.outcome.none');
 }
 
 /* ── Extension ── */
@@ -121,20 +120,21 @@ export function extensionTimes(current: string): string[] {
 
 /* ── Rating ── */
 
-export const VEHICLE_CRITERIA: readonly { key: VehicleRatingCriterion; label: string }[] = [
-  { key: 'service', label: 'Service' },
-  { key: 'carCondition', label: 'État du véhicule' },
-  { key: 'valueForMoney', label: 'Rapport qualité-prix' },
-  { key: 'carPerformance', label: 'Performance' },
-  { key: 'cleanliness', label: 'Propreté' },
+/** `label`: the message key of each criterion. */
+export const VEHICLE_CRITERIA: readonly { key: VehicleRatingCriterion; label: AccountKey }[] = [
+  { key: 'service', label: 'criterion.service' },
+  { key: 'carCondition', label: 'criterion.carCondition' },
+  { key: 'valueForMoney', label: 'criterion.valueForMoney' },
+  { key: 'carPerformance', label: 'criterion.carPerformance' },
+  { key: 'cleanliness', label: 'criterion.cleanliness' },
 ];
 
-export const EXPERIENCE_CRITERIA: readonly { key: ExperienceRatingCriterion; label: string }[] = [
-  { key: 'knowledge', label: 'Connaissances du guide' },
-  { key: 'fun', label: 'Plaisir et ambiance' },
-  { key: 'value', label: 'Rapport qualité-prix' },
-  { key: 'communication', label: 'Communication' },
-  { key: 'accuracy', label: 'Conformité à la description' },
+export const EXPERIENCE_CRITERIA: readonly { key: ExperienceRatingCriterion; label: AccountKey }[] = [
+  { key: 'knowledge', label: 'criterion.knowledge' },
+  { key: 'fun', label: 'criterion.fun' },
+  { key: 'value', label: 'criterion.valueForMoney' },
+  { key: 'communication', label: 'criterion.communication' },
+  { key: 'accuracy', label: 'criterion.accuracy' },
 ];
 
 export const criteriaFor = (kind: Trip['kind']) => (kind === 'vehicle' ? VEHICLE_CRITERIA : EXPERIENCE_CRITERIA);

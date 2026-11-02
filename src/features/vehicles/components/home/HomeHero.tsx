@@ -2,11 +2,13 @@ import clsx from 'clsx';
 import { useNavigate } from 'react-router';
 import { resultsUrl } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
+import { useFormat } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import heroImage from '@/assets/images/hero-route.jpg';
 import { Button, Icon } from '@/design-system';
-import { formatDayShort, formatDays, formatRange } from '@/lib/format';
+import { useT } from '@/i18n';
 import type { VehicleSummary } from '@/services/domain';
+import { messages } from '../../i18n';
 import { cityShort } from '../labels';
 import { HeroShowcase } from './HeroShowcase';
 import styles from './HomeHero.module.css';
@@ -19,22 +21,20 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
   const navigate = useNavigate();
   const { open } = useOverlays();
   const { search, days } = useVehicleSearch();
+  const t = useT(messages);
+  const f = useFormat();
   const city = cityShort(search.city);
   const openSearch = () => open('vehicleSearch');
   const goResults = () => navigate(resultsUrl(search));
-  const depart = `${formatDayShort(search.start)} · ${search.pickupTime}`;
-  const back = `${formatDayShort(search.end)} · ${search.returnTime}`;
-  const dates = `${formatRange(search.start, search.end)} · ${formatDays(days)}`;
+  const depart = `${f.dayShort(search.start)} · ${search.pickupTime}`;
+  const back = `${f.dayShort(search.end)} · ${search.returnTime}`;
+  const dates = `${f.range(search.start, search.end)} · ${f.days(days)}`;
 
   return (
     <section className={styles.hero}>
       <div className={styles.inner}>
         <div className={styles.bg}>
-          <img
-            className={styles.kb}
-            src={heroImage}
-            alt="Piste de la vallée de l'Ourika face aux sommets enneigés du Haut Atlas"
-          />
+          <img className={styles.kb} src={heroImage} alt={t('hero.imageAlt')} />
           <div className={styles.sh1} />
           <div className={styles.sh2} />
         </div>
@@ -42,29 +42,26 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
           <div className={styles.copy}>
             <div className={clsx(styles.tag, 'm-rise')}>
               <span className={clsx(styles.tagDot, 'm-live')} />
-              Agences vérifiées dans 20 villes du Maroc
+              {t('hero.tag')}
             </div>
             <h1 className="t-display t-h1 m-rise m-d1">
-              Votre Maroc,
+              {t('hero.titleLead')}
               <br />
-              <span className="t-serif">clés en main.</span>
+              <span className="t-serif">{t('hero.titleAccent')}</span>
             </h1>
-            <p className={clsx(styles.lede, 'm-rise m-d2')}>
-              Voitures et motos auprès d'agences vérifiées, de l'aéroport à la médina. Le prix final s'affiche avant de
-              réserver, et votre carte n'est débitée qu'une fois l'agence confirmée.
-            </p>
+            <p className={clsx(styles.lede, 'm-rise m-d2')}>{t('hero.lede')}</p>
             <div className={clsx(styles.ticks, 'm-rise m-d3')}>
               <span>
                 <Icon name="truck" size={18} strokeWidth={1.8} />
-                Livraison à votre adresse
+                {t('hero.tick.delivery')}
               </span>
               <span>
                 <Icon name="shieldCheck" size={18} strokeWidth={1.8} />
-                Remboursement intégral jusqu'à 48 h avant
+                {t('hero.tick.refund')}
               </span>
               <span>
                 <Icon name="headset" size={18} strokeWidth={1.8} />
-                Assistance 24/7
+                {t('hero.tick.support')}
               </span>
             </div>
           </div>
@@ -80,9 +77,9 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
             type="button"
             className={styles.sf}
             onClick={openSearch}
-            aria-label={`Lieu de prise en charge : ${search.city}. Modifier la recherche`}
+            aria-label={t('search.placeAria', { city: search.city })}
           >
-            <small>Lieu de prise en charge</small>
+            <small>{t('search.place')}</small>
             <b>{search.city}</b>
           </button>
           <span className={styles.div} />
@@ -90,9 +87,9 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
             type="button"
             className={clsx(styles.sf, styles.desk)}
             onClick={openSearch}
-            aria-label={`Départ : ${depart}. Modifier la recherche`}
+            aria-label={t('search.pickupAria', { when: depart })}
           >
-            <small>Départ</small>
+            <small>{t('search.pickup')}</small>
             <b>{depart}</b>
           </button>
           <span className={clsx(styles.div, styles.desk)} />
@@ -100,23 +97,23 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
             type="button"
             className={clsx(styles.sf, styles.desk)}
             onClick={openSearch}
-            aria-label={`Retour : ${back}. Modifier la recherche`}
+            aria-label={t('search.returnAria', { when: back })}
           >
-            <small>Retour</small>
+            <small>{t('search.return')}</small>
             <b>{back}</b>
           </button>
           <button
             type="button"
             className={clsx(styles.sf, styles.mob)}
             onClick={openSearch}
-            aria-label={`Dates : ${dates}. Modifier la recherche`}
+            aria-label={t('search.datesAria', { dates })}
           >
-            <small>Dates</small>
+            <small>{t('search.dates')}</small>
             <b>{dates}</b>
           </button>
           <Button className={styles.go} onClick={goResults}>
             <Icon name="search" size={20} strokeWidth={2.4} />
-            Rechercher
+            {t('search.submit')}
           </Button>
         </div>
       </div>
@@ -124,15 +121,15 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
       <div className={styles.trust}>
         <span>
           <Icon name="shieldCheck" size={17} strokeWidth={1.9} />
-          Agences contrôlées par Cardnd
+          {t('trust.agencies')}
         </span>
         <span>
           <Icon name="lock" size={17} strokeWidth={1.9} />
-          Débit seulement à la confirmation
+          {t('trust.charge')}
         </span>
         <span>
           <Icon name="creditCard" size={17} strokeWidth={1.9} />
-          Prix total affiché, frais compris
+          {t('trust.price')}
         </span>
       </div>
     </section>

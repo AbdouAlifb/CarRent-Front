@@ -1,22 +1,30 @@
-import type { VehicleFilters, VehicleKind } from '@/services/domain';
+import type { PlainKeyOf } from '@/i18n';
+import { ALL_CATEGORIES, type VehicleFilters, type VehicleKind } from '@/services/domain';
+import type { messages } from '../../i18n';
 
-/** Category chips of the results bar, per vehicle kind. */
+/**
+ * Category chips of the results bar, per vehicle kind, until the server's categories load. They are filter
+ * values (server category names, never translated); only `ALL_CATEGORIES` is shown translated («Toutes» / «All»).
+ */
 export const RESULT_CATEGORIES: Record<VehicleKind, readonly string[]> = {
-  car: ['Toutes', 'Économique', 'SUV / 4×4', 'Van / MPV', 'Sport', 'Luxe', 'SUV Luxe'],
-  moto: ['Toutes', 'Scooter', 'Trail'],
+  // i18n-ignore-start: category names as the server stores them (values in state and URLs)
+  car: [ALL_CATEGORIES, 'Économique', 'SUV / 4×4', 'Van / MPV', 'Sport', 'Luxe', 'SUV Luxe'],
+  moto: [ALL_CATEGORIES, 'Scooter', 'Trail'],
+  // i18n-ignore-end
 };
 
 export const DEFAULT_FILTERS: VehicleFilters = {
-  category: 'Toutes',
+  category: ALL_CATEGORIES,
   transmission: 'all',
   freeDelivery: false,
   sort: 'price-asc',
 };
 
-export const SORT_OPTIONS: readonly { value: VehicleFilters['sort']; label: string }[] = [
-  { value: 'price-asc', label: 'Prix croissant' },
-  { value: 'price-desc', label: 'Prix décroissant' },
-  { value: 'deposit-asc', label: 'Caution la plus basse' },
+/** Sort options; `label` is a message key of the vehicles catalogue. */
+export const SORT_OPTIONS: readonly { value: VehicleFilters['sort']; label: PlainKeyOf<typeof messages> }[] = [
+  { value: 'price-asc', label: 'sort.priceAsc' },
+  { value: 'price-desc', label: 'sort.priceDesc' },
+  { value: 'deposit-asc', label: 'sort.depositAsc' },
 ];
 
 /** «SUV / 4×4» → «suv-4x4», «Économique» → «economique» (legacy `/listings/listing-grid/:categorySlug`). */
@@ -42,6 +50,7 @@ const serverSlug = (label: string): string =>
  * Category slugs of the old sitemap (`generate-sitemap.mjs`: economy, standard, luxury, suv-44) and English names,
  * mapped to the category names they may carry. A slug that matches nothing lists every vehicle (P15).
  */
+// i18n-ignore-start: category names the server may store (values matched against the server list)
 const SLUG_ALIASES: Record<string, readonly string[]> = {
   economy: ['Économique', 'Economy', 'Économie', 'Eco'],
   standard: ['Standard', 'Berline', 'Compacte'],
@@ -49,8 +58,9 @@ const SLUG_ALIASES: Record<string, readonly string[]> = {
   'suv-44': ['SUV / 4×4', 'SUV 4×4', 'SUV 4x4', 'SUV'],
   'suv-4x4': ['SUV / 4×4', 'SUV 4×4', 'SUV 4x4', 'SUV'],
 };
+// i18n-ignore-end
 
-/** A category slug from an old URL → a category name of the list (server names first), or «Toutes». */
+/** A category slug from an old URL → a category name of the list (server names first), or `ALL_CATEGORIES`. */
 export function categoryFromSlug(slug: string, names: readonly string[]): string {
   const want = categorySlug(decodeURIComponent(slug));
   const direct = names.find((n) => categorySlug(n) === want || serverSlug(n) === want);
@@ -59,7 +69,7 @@ export function categoryFromSlug(slug: string, names: readonly string[]): string
     const hit = names.find((n) => n.toLowerCase() === alias.toLowerCase());
     if (hit) return hit;
   }
-  return 'Toutes';
+  return ALL_CATEGORIES;
 }
 
 /**
@@ -75,9 +85,10 @@ export function categoryFromUrl(
   const p = param?.trim();
   if (p) return names.find((n) => n.toLowerCase() === p.toLowerCase()) ?? p;
   if (slug) return categoryFromSlug(slug, names);
-  return 'Toutes';
+  return ALL_CATEGORIES;
 }
 
+// i18n-ignore-start: transmission filter values (French, kept from phase 1: state and URLs)
 const TRANSMISSION_PARAM = { Automatique: 'auto', Manuelle: 'manual' } as const;
 
 /** `transmission=` of the new URLs (`auto`, `manual`) and of the old ones (`Automatic`, `Manual`, P15). */
@@ -87,6 +98,7 @@ export function transmissionFromParam(t: string | null): VehicleFilters['transmi
   if (v === 'manual' || v === 'manuelle') return 'Manuelle';
   return 'all';
 }
+// i18n-ignore-end
 
 /** Filters as read from the URL query. */
 export function filtersFromParams(

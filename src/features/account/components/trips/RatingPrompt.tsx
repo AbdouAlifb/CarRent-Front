@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useT } from '@/i18n';
 import { readRawSession, writeRawSession } from '@/services/storage';
 import { useSession, useTripToRate } from '@/services/queries';
+import { messages } from '../../i18n';
 import { RateTripSheet } from './RateTripSheet';
 
 /** Delay before the check, as on the old home page (useCompletedReservationCheck). */
@@ -13,6 +15,7 @@ const ratingPromptKey = (clientId: string) => `rating_modal_shown_${clientId}`;
  * completed rental is not rated yet is asked to rate it, once per tab (`rating_modal_shown_<clientId>`).
  */
 export function RatingPrompt() {
+  const t = useT(messages);
   const { data: user } = useSession();
   const [armed, setArmed] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -33,5 +36,5 @@ export function RatingPrompt() {
   }, [trip, user, already]);
 
   if (!trip || dismissed || !user) return null;
-  return <RateTripSheet trip={trip} eyebrow="Votre dernière location" onClose={() => setDismissed(true)} />;
+  return <RateTripSheet trip={trip} eyebrow={t('rating.lastRental')} onClose={() => setDismissed(true)} />;
 }

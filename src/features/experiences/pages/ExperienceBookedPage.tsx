@@ -7,11 +7,13 @@ import { Seo } from '@/components/seo/Seo';
 import { SupportLinks } from '@/components/support/SupportLinks';
 import { Alert, Button, ButtonLink, EmptyState, Icon, Pill, Skeleton, useToast } from '@/design-system';
 import { useVoucherDownload } from '@/features/account/components/trips/useVoucherDownload';
+import { useT } from '@/i18n';
 import { downloadBookingIcs } from '@/lib/ics';
 import { bookingHelpMessage } from '@/lib/support';
 import type { Booking } from '@/services/domain';
 import { useBooking, useFinalizePayment, useResendTickets, useSession } from '@/services/queries';
 import { ExperienceVoucher } from '../components/ExperienceVoucher';
+import { messages } from '../i18n';
 import styles from './ExperienceBookedPage.module.css';
 
 /**
@@ -24,8 +26,9 @@ export default function ExperienceBookedPage() {
   const [params, setParams] = useSearchParams();
   const booking = useBooking(id);
   const { data: user } = useSession();
-  useShell({ title: 'Réservation confirmée' });
-  const seo = <Seo title="Expérience réservée" path={paths.experienceBooked(id)} noindex />;
+  const t = useT(messages);
+  useShell({ title: t('booked.shellTitle') });
+  const seo = <Seo title={t('seo.booked')} path={paths.experienceBooked(id)} noindex />;
 
   // Return from a bank redirect: `payment_intent` + `redirect_status` (Stripe), finalised once.
   const finalize = useFinalizePayment();
@@ -61,14 +64,14 @@ export default function ExperienceBookedPage() {
         {seo}
         <EmptyState
           icon="search"
-          title="Réservation introuvable"
+          title={t('booked.notFound')}
           actions={
             <ButtonLink size="sm" to={paths.experiences}>
-              Voir les expériences
+              {t('seeExperiences')}
             </ButtonLink>
           }
         >
-          Retrouvez toutes vos réservations dans Mes voyages.
+          {t('booked.notFoundText')}
         </EmptyState>
       </div>
     );
@@ -91,17 +94,25 @@ export default function ExperienceBookedPage() {
               </span>
             </div>
             <div>
-              <Pill tone={confirmed ? 'saffron' : 'warn'}>{confirmed ? 'Paiement effectué' : 'Confirmation en cours'}</Pill>
+              <Pill tone={confirmed ? 'saffron' : 'warn'}>{confirmed ? t('booked.paid') : t('booked.confirming')}</Pill>
               <h1 className={clsx('t-display t-h2', styles.title)}>
-                C’est réservé{firstName ? ', ' : '.'}
-                {firstName && <span className="t-serif">{firstName}.</span>}
+                {firstName
+                  ? t.rich('booked.titleNamed', {
+                      name: firstName,
+                      serif: (chunks) => <span className="t-serif">{chunks}</span>,
+                    })
+                  : t('booked.title')}
               </h1>
             </div>
           </div>
           <p className={clsx('t-lead', styles.lead)}>
             {confirmed
-              ? `${email ? `Votre bon a été envoyé à ${email}.` : 'Votre bon a été envoyé par e-mail.'} Présentez-le à votre guide le jour J.`
-              : `Votre carte est pré-autorisée. Le prestataire confirme votre réservation : le débit a lieu à ce moment et votre bon vous est envoyé${email ? ` à ${email}` : ' par e-mail'}.`}
+              ? email
+                ? t('booked.confirmedTo', { email })
+                : t('booked.confirmed')
+              : email
+                ? t('booked.pendingTo', { email })
+                : t('booked.pending')}
           </p>
 
           <Tickets booking={b} />
@@ -109,27 +120,27 @@ export default function ExperienceBookedPage() {
           <div className={styles.cross}>
             <Icon name="car" size={22} strokeWidth={1.9} />
             <span className={styles.crossText}>
-              <b>Besoin d’une voiture sur place ?</b> Louez auprès d’agences vérifiées à {city}, au prix affiché.
+              {t.rich('booked.cross', { city, b: (chunks) => <b>{chunks}</b> })}
             </span>
             <ButtonLink variant="lime" size="sm" to={paths.home}>
-              Louer une voiture
+              {t('booked.rentCar')}
             </ButtonLink>
           </div>
 
           <div className={styles.actions}>
-            <ButtonLink to={paths.trips}>Mes voyages</ButtonLink>
+            <ButtonLink to={paths.trips}>{t('booked.trips')}</ButtonLink>
             <ButtonLink variant="ghost" to={paths.experiences}>
-              Autres expériences
+              {t('booked.more')}
             </ButtonLink>
             <Button variant="ghost" onClick={() => downloadBookingIcs(b)}>
               <Icon name="calendar" size={18} strokeWidth={1.9} />
-              Ajouter au calendrier
+              {t('booked.calendar')}
             </Button>
           </div>
 
           {/* Support contacts (Decision 27): the legacy page's placeholder phone is gone (P14). */}
           <div className={styles.help}>
-            <b>Besoin d’aide ?</b>
+            <b>{t('booked.help')}</b>
             <SupportLinks whatsappText={bookingHelpMessage(b.ref)} />
           </div>
         </div>
@@ -145,12 +156,13 @@ export default function ExperienceBookedPage() {
 
 /** «Télécharger le bon (PDF)» once the provider confirmed (the voucher is issued then). */
 function VoucherPdf({ booking: b }: { booking: Booking }) {
+  const t = useT(messages);
   const { download, pending } = useVoucherDownload();
   if (!b.voucherPdf) return null;
   return (
     <button type="button" className={styles.pdf} disabled={pending === b.id} onClick={() => download(b.id)}>
       <Icon name="qr" size={16} strokeWidth={2} />
-      {pending === b.id ? 'Téléchargement…' : 'Télécharger le bon (PDF)'}
+      {pending === b.id ? t('booked.downloading') : t('booked.download')}
     </button>
   );
 }
@@ -159,22 +171,23 @@ function VoucherPdf({ booking: b }: { booking: Booking }) {
 function Tickets({ booking: b }: { booking: Booking }) {
   const resend = useResendTickets();
   const toast = useToast();
-  const t = b.tickets;
-  if (t?.status !== 'issued') return null;
+  const t = useT(messages);
+  const tickets = b.tickets;
+  if (tickets?.status !== 'issued') return null;
   return (
     <Alert tone="ok" icon="mail" className={styles.tickets}>
-      <b>Vos billets d’entrée sont prêts.</b>{' '}
-      {t.confirmedStartTime ? `Heure confirmée : ${t.confirmedStartTime}. ` : ''}
-      {t.documents.length > 0 && (
+      <b>{t('booked.tickets.ready')}</b>{' '}
+      {tickets.confirmedStartTime ? t('booked.tickets.time', { time: tickets.confirmedStartTime }) : ''}
+      {tickets.documents.length > 0 && (
         <span className={styles.docs}>
-          {t.documents.map((d) => (
+          {tickets.documents.map((d) => (
             <a key={d.url} href={d.url} target="_blank" rel="noreferrer">
               {d.title}
             </a>
           ))}
         </span>
       )}
-      {t.instructions && <span className={styles.ticketNote}>{t.instructions}</span>}
+      {tickets.instructions && <span className={styles.ticketNote}>{tickets.instructions}</span>}
       <Button
         variant="ghost"
         size="sm"
@@ -182,20 +195,21 @@ function Tickets({ booking: b }: { booking: Booking }) {
         loading={resend.isPending}
         onClick={() =>
           resend.mutate(b.id, {
-            onSuccess: () => toast.show('Billets renvoyés par e-mail'),
+            onSuccess: () => toast.show(t('booked.tickets.resent')),
             onError: (e) => toast.show(e.message),
           })
         }
       >
-        Renvoyer les billets par e-mail
+        {t('booked.tickets.resend')}
       </Button>
     </Alert>
   );
 }
 
 function BookedSkeleton() {
+  const t = useT(messages);
   return (
-    <div className="l-wrap m-page" aria-busy="true" aria-label="Chargement de la réservation">
+    <div className="l-wrap m-page" aria-busy="true" aria-label={t('booked.loading')}>
       <div className={styles.hero}>
         <div className={styles.copy}>
           <div className={styles.titleRow}>

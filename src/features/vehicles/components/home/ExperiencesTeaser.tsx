@@ -3,30 +3,31 @@ import { useNavigate } from 'react-router';
 import { paths } from '@/app/paths';
 import { useMoney } from '@/app/state/preferences';
 import { ButtonLink, Icon, Pill, Skeleton } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import type { ExperienceSummary } from '@/services/domain';
+import { messages } from '../../i18n';
 import styles from './ExperiencesTeaser.module.css';
 
 /** Dark experiences teaser (`.xs`) with the first three experiences. Rendered only when activities are enabled. */
 export function ExperiencesTeaser({ experiences }: { experiences: ExperienceSummary[] | undefined }) {
   const navigate = useNavigate();
   const money = useMoney();
+  const t = useT(messages);
+  const tk = useT(ns.components);
   return (
     <section className="l-wrap l-section">
       <div className={styles.xs}>
         <div className={styles.copy}>
           <Pill tone="saffron" className={styles.pill}>
-            Nouveau · Expériences
+            {t('teaser.pill')}
           </Pill>
           <h2 className={clsx('t-display t-h2', styles.h2)}>
-            Au-delà de la route, <span className="t-serif">le Maroc à vivre.</span>
+            {t.rich('teaser.title', { serif: (c) => <span className="t-serif">{c}</span> })}
           </h2>
-          <p className={styles.p}>
-            Désert d'Agafay, vallée de l'Ourika, Toubkal… Des expériences encadrées par des guides locaux, à réserver en
-            quelques minutes.
-          </p>
+          <p className={styles.p}>{t('teaser.text')}</p>
           <div>
             <ButtonLink variant="saffron" to={paths.experiences}>
-              Découvrir les expériences
+              {t('teaser.cta')}
               <Icon name="arrowRight" size={17} strokeWidth={2.2} />
             </ButtonLink>
           </div>
@@ -44,7 +45,10 @@ export function ExperiencesTeaser({ experiences }: { experiences: ExperienceSumm
                   <span className={styles.cap}>
                     <b>{e.title}</b>
                     <span>
-                      dès {money(e.fromPrice)} {e.priceUnit === 'vehicle' ? '/ véhicule' : '/ pers.'}
+                      {t.rich('teaser.from', {
+                        price: money(e.fromPrice),
+                        unit: tk(e.priceUnit === 'vehicle' ? 'experience.perVehicle' : 'experience.perPerson'),
+                      })}
                     </span>
                   </span>
                 </button>

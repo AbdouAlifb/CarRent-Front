@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useMemo } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { paths, paramsToSearch, searchToParams } from '@/app/paths';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
-import type { VehicleFilters, VehicleSearch } from '@/services/domain';
+import { ALL_CATEGORIES, type VehicleFilters, type VehicleSearch } from '@/services/domain';
 import { useVehicleCategories } from '@/services/queries';
 import { categoryFromSlug, filtersFromParams, filtersToParams, RESULT_CATEGORIES } from './resultsParams';
 
@@ -25,7 +25,7 @@ export function useResultsParams() {
     const read = paramsToSearch(params);
     // A category path without `type` (sitemap links) names its own kind: a car category unless it is a moto one.
     if (categorySlug && !read.kind)
-      read.kind = categoryFromSlug(categorySlug, RESULT_CATEGORIES.moto) !== 'Toutes' ? 'moto' : 'car';
+      read.kind = categoryFromSlug(categorySlug, RESULT_CATEGORIES.moto) !== ALL_CATEGORIES ? 'moto' : 'car';
     return read;
   }, [params, categorySlug]);
   const effective = useMemo<VehicleSearch>(() => ({ ...search, ...fromUrl }), [search, fromUrl]);
@@ -33,7 +33,7 @@ export function useResultsParams() {
   const categoryNames = useMemo<readonly string[]>(
     () =>
       categories.data?.length
-        ? ['Toutes', ...categories.data.map((c) => c.category)]
+        ? [ALL_CATEGORIES, ...categories.data.map((c) => c.category)]
         : RESULT_CATEGORIES[effective.kind],
     [categories.data, effective.kind],
   );

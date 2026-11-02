@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useFormat } from '@/app/state/preferences';
 import { Alert, Button, Sheet, Stars, TextAreaField, useToast } from '@/design-system';
-import { formatRange } from '@/lib/format';
+import { useT } from '@/i18n';
 import type { Trip } from '@/services/domain';
 import { useRateTripCriteria } from '@/services/queries';
+import { messages } from '../../i18n';
 import { average, criteriaFor, NOTE_MAX, presetScores } from './tripActions';
 import styles from './RateTripSheet.module.css';
 
@@ -22,6 +24,8 @@ interface RateTripSheetProps {
  * (the server refuses a rating without one).
  */
 export function RateTripSheet({ trip, initialStars = 0, eyebrow, onClose, onRated }: RateTripSheetProps) {
+  const t = useT(messages);
+  const f = useFormat();
   const toast = useToast();
   const rate = useRateTripCriteria();
   const criteria = criteriaFor(trip.kind);
@@ -30,7 +34,7 @@ export function RateTripSheet({ trip, initialStars = 0, eyebrow, onClose, onRate
   const [tried, setTried] = useState(false);
 
   const missing = criteria.filter((c) => !scores[c.key]).length;
-  const commentError = tried && !comment.trim() ? 'Ajoutez un commentaire à votre avis.' : undefined;
+  const commentError = tried && !comment.trim() ? t('rating.commentRequired') : undefined;
 
   const submit = () => {
     setTried(true);
@@ -39,7 +43,7 @@ export function RateTripSheet({ trip, initialStars = 0, eyebrow, onClose, onRate
       { id: trip.id, rating: { scores, comment: comment.trim() } },
       {
         onSuccess: () => {
-          toast.show('Merci pour votre avis !');
+          toast.show(t('rating.sent'));
           onRated?.(Math.round(average(scores)));
           onClose();
         },
@@ -53,14 +57,14 @@ export function RateTripSheet({ trip, initialStars = 0, eyebrow, onClose, onRate
       onClose={onClose}
       size="sm"
       eyebrow={eyebrow ?? trip.ref}
-      title={trip.kind === 'vehicle' ? 'Comment s’est passée votre location ?' : 'Comment s’est passée votre expérience ?'}
+      title={trip.kind === 'vehicle' ? t('rating.vehicle') : t('rating.experience')}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Plus tard
+            {t('rating.later')}
           </Button>
           <Button size="sm" loading={rate.isPending} onClick={submit}>
-            Envoyer mon avis
+            {t('rating.submit')}
           </Button>
         </>
       }
@@ -68,24 +72,24 @@ export function RateTripSheet({ trip, initialStars = 0, eyebrow, onClose, onRate
       <div className={styles.body}>
         <p className={styles.lead}>
           {trip.title}
-          {trip.start ? ` · ${formatRange(trip.start, trip.end || trip.start)}` : ''}
+          {trip.start ? ` · ${f.range(trip.start, trip.end || trip.start)}` : ''}
         </p>
         <ul className={styles.criteria}>
           {criteria.map((c) => (
             <li key={c.key}>
-              <span>{c.label}</span>
+              <span>{t(c.label)}</span>
               <Stars
-                label={c.label}
+                label={t(c.label)}
                 value={scores[c.key] ?? 0}
                 onChange={(n) => setScores((s) => ({ ...s, [c.key]: n }))}
               />
             </li>
           ))}
         </ul>
-        {tried && missing > 0 && <p className={styles.error}>Notez chaque critère de 1 à 5 étoiles.</p>}
+        {tried && missing > 0 && <p className={styles.error}>{t('rating.missing')}</p>}
         <TextAreaField
-          label="Votre commentaire *"
-          placeholder="Partagez votre expérience…"
+          label={t('rating.comment')}
+          placeholder={t('rating.commentPlaceholder')}
           rows={3}
           maxLength={NOTE_MAX}
           value={comment}

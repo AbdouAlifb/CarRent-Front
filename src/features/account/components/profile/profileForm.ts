@@ -1,4 +1,5 @@
 import type { ProfileUpdate, User } from '@/services/domain';
+import type { AccountKey } from '../../i18n';
 
 /** The server's limits (clientauthController.updateProfile, uploadProfilePicture). */
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -12,10 +13,10 @@ export interface ProfileValues {
   bio: string;
 }
 
-/** A photo the server accepts, or the French reason it would refuse it. */
-export function photoProblem(file: File): string | null {
-  if (!PHOTO_TYPES.test(file.type)) return 'Format d’image non pris en charge. Utilisez JPG, PNG, WEBP ou HEIC.';
-  if (file.size > MAX_PHOTO_BYTES) return 'L’image est trop volumineuse (maximum 10 Mo).';
+/** A photo the server accepts (null), or the message key of the reason it would refuse it. */
+export function photoProblem(file: File): AccountKey | null {
+  if (!PHOTO_TYPES.test(file.type)) return 'edit.error.photoType';
+  if (file.size > MAX_PHOTO_BYTES) return 'edit.error.photoSize';
   return null;
 }
 

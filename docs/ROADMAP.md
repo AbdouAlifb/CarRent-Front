@@ -5,7 +5,7 @@
 | 1 | Front end on demo data: design system, shell, every page, matched to the mockup | **done** (`d9a8826` … `b07b3c2`, 30–31 Oct) |
 | 2 | Owner test, feedback round | open: not recorded in the repo. Do it on the staging site ([LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) step 6) |
 | 3 | Use-case inventory: every behaviour of the current site, mapped to the new app (keep / server does it / drop), owner sign-off | **done** ([INVENTORY.md](INVENTORY.md), `c48b8bc`: 235 rows, 86 decisions); owner sign-off open (§ What is left) |
-| 4 | Wire the backend: `services/http` implements `Api` with the real endpoints; Stripe, Google sign-in, chat socket, pixel, SEO | **done** except P12, in progress (packages below; [BACKEND-WIRING.md](BACKEND-WIRING.md)) |
+| 4 | Wire the backend: `services/http` implements `Api` with the real endpoints; Stripe, Google sign-in, chat socket, pixel, SEO | **done** (packages below; [BACKEND-WIRING.md](BACKEND-WIRING.md)) |
 | 5 | Launch on a subdomain, then switch cardnd.com; rollback = switch back | not started: [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) |
 
 ## Packages (INVENTORY §4)
@@ -25,7 +25,7 @@ The scope and acceptance criteria of each package are in [INVENTORY.md](INVENTOR
 | P9 | Meta Pixel | done | `5eb8788` (module, PageView), `ad59284` (events) |
 | P10 | SEO: head tags, JSON-LD, robots.txt, sitemap script | done | `5eb8788`, `ad59284`, `05d9569` |
 | P11 | Newsletter, app banner, marketing consent, payment announcement, footer | done | `05d9569` |
-| P12 | English translations | **in progress** | phase A done (foundation, shell, shared components, services, content, auth, partner, agency, 404); phase B pending (vehicles + booking, experiences, account) |
+| P12 | English translations | **done** | phase A: foundation, shell, shared components, services, content, auth, partner, agency, 404; phase B: vehicles + booking, experiences, account. `npm run i18n:check` is strict everywhere (0 findings) |
 | P13 | Account: profile edit, «Mes avis», partner status | done | `ad59284` |
 | P14 | Content port (legal text, about, FAQ) and contact form | **done** | legal text awaits owner sign-off (Decisions 87–88) |
 | P15 | Results paging and old URLs | done | `ad59284` |
@@ -37,13 +37,12 @@ for radius / area pickups (Decision 79).
 
 ## What is left
 
-1. **P12** (English), in progress: phase A (foundation and shared areas, CONVENTIONS §12) is done; phase B converts
-   vehicles + booking, experiences and account (`npm run i18n:check` lists what is left). P14 is done: the placeholders of INVENTORY Appendix C (contact form, legal text,
-   support contacts) are gone; the legal text still needs the owner's sign-off.
+1. **Build work is done.** Every package P1–P15 is done, including P12 (English) and P14 (content port: the placeholders of
+   INVENTORY Appendix C are gone; the legal text still needs the owner's sign-off).
 2. **Launch:** [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) (GitHub, Stripe test run, backend CORS and Google origins,
    DigitalOcean staging, CSP, checks, sitemap, cutover, rollback).
 3. **Owner sign-offs:** the legal text (P14), the support contacts (INVENTORY Decision 27), the decisions of §4 below,
-   and INVENTORY Decisions 39–92 (made while the owner was away). List: [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) step 12.
+   and INVENTORY Decisions 39–100 (made while the owner was away). List: [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) step 12.
 
 ## 1. Page coverage
 

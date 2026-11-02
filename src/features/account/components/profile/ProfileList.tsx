@@ -2,6 +2,8 @@ import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon, type IconName } from '@/design-system';
+import { useT } from '@/i18n';
+import { messages } from '../../i18n';
 import styles from './ProfileList.module.css';
 
 /** A rounded group of rows (`.plist`). */
@@ -31,6 +33,7 @@ interface ProfileRowProps {
 
 /** One row: icon tile, title with a hint below, optional count, chevron. A link or a button. */
 export function ProfileRow({ icon, title, hint, to, href, onClick, count, danger }: ProfileRowProps) {
+  const t = useT(messages);
   const content = (
     <>
       <span className={clsx(styles.icon, danger && styles.danger)}>
@@ -41,7 +44,7 @@ export function ProfileRow({ icon, title, hint, to, href, onClick, count, danger
         <small>{hint}</small>
       </span>
       {count ? (
-        <span className={styles.count} aria-label={`${count} non lu${count > 1 ? 's' : ''}`}>
+        <span className={styles.count} aria-label={t('profile.rowUnread', { count })}>
           {count}
         </span>
       ) : null}

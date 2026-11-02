@@ -5,7 +5,7 @@ import { Controller, useForm, type FieldErrors } from 'react-hook-form';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { paths, withRedirect } from '@/app/paths';
 import { StickyActionBar } from '@/app/shell/StickyActionBar';
-import { useMoney, usePreferences } from '@/app/state/preferences';
+import { useFormat, usePreferences } from '@/app/state/preferences';
 import { PaymentSheet, toPayError, usePaymentFlow } from '@/components/payment';
 import { PriceLines } from '@/components/pricing/PriceLines';
 import { Seo } from '@/components/seo/Seo';
@@ -22,7 +22,7 @@ import {
   TextField,
   useToast,
 } from '@/design-system';
-import { formatDayShort } from '@/lib/format';
+import { ns, useT } from '@/i18n';
 import type { Experience, ExperiencePickupChoice, ExperienceSelection, User } from '@/services/domain';
 import {
   useCreateExperienceBooking,
@@ -32,7 +32,6 @@ import {
   useSession,
 } from '@/services/queries';
 import {
-  BLOCKER_TEXT,
   checkoutDefaults,
   checkoutSchema,
   detailNeeds,
@@ -45,6 +44,7 @@ import {
 import { FreeEntryBlock } from '../components/FreeEntryBlock';
 import { PickupPicker } from '../components/PickupPicker';
 import { ProviderDetails } from '../components/ProviderDetails';
+import { messages } from '../i18n';
 import {
   clampParty,
   daysFromSlots,
@@ -73,7 +73,8 @@ export default function ExperienceCheckoutPage() {
   const experience = useExperience(id);
   const session = useSession();
   const draft = useMemo(() => readSelection(params), [params]);
-  const seo = <Seo title="Réservation de l’expérience" path={paths.experienceCheckout(id)} noindex />;
+  const t = useT(messages);
+  const seo = <Seo title={t('seo.checkout')} path={paths.experienceCheckout(id)} noindex />;
 
   if (experience.isPending || session.isPending)
     return (
@@ -89,16 +90,14 @@ export default function ExperienceCheckoutPage() {
         {seo}
         <EmptyState
           icon="alert"
-          title={e ? 'Sélection incomplète' : 'Cette expérience n’est plus disponible'}
+          title={e ? t('checkout.incomplete') : t('gone.title')}
           actions={
             <ButtonLink size="sm" to={e ? (e.path ?? paths.experience(e.id)) : paths.experiences}>
-              {e ? 'Choisir une date' : 'Voir les expériences'}
+              {e ? t('checkout.chooseDate') : t('seeExperiences')}
             </ButtonLink>
           }
         >
-          {e
-            ? 'Choisissez une date et vos participants sur la fiche de l’expérience.'
-            : (experience.error?.message ?? 'Réessayez dans un instant.')}
+          {e ? t('checkout.incompleteText') : (experience.error?.message ?? t('gone.text'))}
         </EmptyState>
       </div>
     );
@@ -121,7 +120,11 @@ interface ViewProps {
 function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
   const navigate = useNavigate();
   const location = useLocation();
-  const money = useMoney();
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const tp = useT(ns.payment);
+  const f = useFormat();
+  const money = f.money;
   const { currency } = usePreferences();
   const here = location.pathname + location.search;
 
@@ -154,7 +157,7 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
   const toast = useToast();
   const flow = usePaymentFlow({
     onPaid: (b) => {
-      toast.show('Réservation enregistrée');
+      toast.show(t('checkout.saved'));
       navigate(paths.experienceBooked(b.id), { replace: true });
     },
   });
@@ -217,27 +220,29 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
 
   return (
     <div className="l-wrap m-page">
-      <div className={styles.steps} aria-label="Étapes de la réservation">
+      <div className={styles.steps} aria-label={t('checkout.steps')}>
         <span className={clsx(styles.k, styles.done)}>
           <i>
             <Icon name="check" size={12} strokeWidth={3} />
           </i>
-          Expérience
+          {t('checkout.step.experience')}
         </span>
         <span className={styles.bar} />
         <span className={clsx(styles.k, styles.now)} aria-current="step">
-          <i>2</i>Réservation &amp; paiement
+          <i>2</i>
+          {t('checkout.step.booking')}
         </span>
         <span className={styles.bar} />
         <span className={styles.k}>
-          <i>3</i>Confirmation
+          <i>3</i>
+          {t('checkout.step.confirmation')}
         </span>
       </div>
       <div className={styles.head}>
         <h1 className="t-display">
-          Plus que quelques <span className="t-serif">détails.</span>
+          {t.rich('checkout.title', { serif: (chunks) => <span className="t-serif">{chunks}</span> })}
         </h1>
-        <p className="t-lead">Paiement sécurisé en ligne, bon envoyé par e-mail dès la confirmation.</p>
+        <p className="t-lead">{t('checkout.lead')}</p>
       </div>
 
       <div className={styles.co}>
@@ -246,38 +251,38 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
             <div className={styles.csH}>
               <span className={styles.n}>1</span>
               <h2 id="co-exp" className="t-display">
-                Votre expérience
+                {t('checkout.experience')}
               </h2>
             </div>
             <div className={styles.recap}>
               <dl className={styles.recapGrid}>
                 <div>
-                  <dt className="t-mono">DATE</dt>
+                  <dt className="t-mono">{t('checkout.recap.date')}</dt>
                   <dd>
-                    {formatDayShort(date)}
+                    {f.dayShort(date)}
                     {timeLabel}
                   </dd>
                 </div>
                 <div>
-                  <dt className="t-mono">FORMULE</dt>
+                  <dt className="t-mono">{t('checkout.recap.pack')}</dt>
                   <dd>{pack?.label}</dd>
                 </div>
                 <div>
-                  <dt className="t-mono">PARTICIPANTS</dt>
+                  <dt className="t-mono">{t('checkout.recap.party')}</dt>
                   <dd>{partyLabel(e, party)}</dd>
                 </div>
                 <div>
-                  <dt className="t-mono">OPTIONS</dt>
-                  <dd>{addons.length ? addons.map((a) => a.label).join(', ') : 'Aucune'}</dd>
+                  <dt className="t-mono">{t('checkout.recap.addons')}</dt>
+                  <dd>{addons.length ? addons.map((a) => a.label).join(', ') : t('checkout.recap.none')}</dd>
                 </div>
               </dl>
               <Link className={styles.link} to={detailUrl(e, base)}>
-                Modifier
+                {tc('edit')}
               </Link>
             </div>
             {!dayOpen && (
               <Alert tone="error" className={styles.mt}>
-                <b>Ce départ n’est plus disponible.</b> Choisissez une autre date sur la fiche de l’expérience.
+                {t.rich('checkout.dayGone', { b: (chunks) => <b>{chunks}</b> })}
               </Alert>
             )}
             {pack?.pickup && (
@@ -304,7 +309,7 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
             <div className={styles.csH}>
               <span className={styles.n}>2</span>
               <h2 id="co-contact" className="t-display">
-                Vos coordonnées
+                {t('checkout.contact')}
               </h2>
             </div>
             {user ? (
@@ -320,48 +325,46 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
                       </span>
                     </div>
                     <button type="button" className={styles.link} onClick={() => setEditing(true)}>
-                      Modifier
+                      {tc('edit')}
                     </button>
                   </div>
                 ) : null}
                 <div className={clsx(styles.contact, !editing && styles.hidden)}>
                   <TextField
-                    label="Prénom *"
+                    label={t('checkout.field.firstName')}
                     autoComplete="given-name"
                     error={formState.errors.firstName?.message}
                     {...register('firstName')}
                   />
                   <TextField
-                    label="Nom *"
+                    label={t('checkout.field.lastName')}
                     autoComplete="family-name"
                     error={formState.errors.lastName?.message}
                     {...register('lastName')}
                   />
                   <TextField
-                    label="E-mail *"
+                    label={t('checkout.field.email')}
                     type="email"
                     autoComplete="email"
                     error={formState.errors.email?.message}
                     {...register('email')}
                   />
-                  <TextField label="Téléphone" type="tel" autoComplete="tel" {...register('phone')} />
+                  <TextField label={t('checkout.field.phone')} type="tel" autoComplete="tel" {...register('phone')} />
                 </div>
-                <p className={clsx('t-small t-muted', styles.note)}>Votre bon de réservation est envoyé à cette adresse.</p>
+                <p className={clsx('t-small t-muted', styles.note)}>{t('checkout.voucherTo')}</p>
               </>
             ) : (
               <div className={styles.guest}>
                 <div>
-                  <b>Un compte est nécessaire</b>
-                  <span>
-                    Connectez-vous ou créez un compte : votre bon et vos échanges avec le prestataire y sont rattachés.
-                  </span>
+                  <b>{t('checkout.account.title')}</b>
+                  <span>{t('checkout.account.text')}</span>
                 </div>
                 <div className={styles.guestActions}>
                   <ButtonLink variant="lime" size="sm" to={withRedirect(paths.login, here)}>
-                    Se connecter
+                    {tc('signIn')}
                   </ButtonLink>
                   <ButtonLink size="sm" className={styles.guestAlt} to={withRedirect(paths.register, here)}>
-                    Créer un compte
+                    {tc('signUp')}
                   </ButtonLink>
                 </div>
               </div>
@@ -373,15 +376,18 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
                 name="terms"
                 render={({ field }) => (
                   <Checkbox checked={field.value} onChange={field.onChange}>
-                    J’ai lu et j’accepte les{' '}
-                    <Link to={paths.terms} className={styles.strong}>
-                      Conditions générales
-                    </Link>{' '}
-                    et la{' '}
-                    <Link to={paths.privacy} className={styles.strong}>
-                      Politique de confidentialité
-                    </Link>
-                    .
+                    {t.rich('checkout.terms', {
+                      terms: (chunks) => (
+                        <Link to={paths.terms} className={styles.strong}>
+                          {chunks}
+                        </Link>
+                      ),
+                      privacy: (chunks) => (
+                        <Link to={paths.privacy} className={styles.strong}>
+                          {chunks}
+                        </Link>
+                      ),
+                    })}
                   </Checkbox>
                 )}
               />
@@ -397,29 +403,26 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
             <div className={styles.csH}>
               <span className={styles.n}>3</span>
               <h2 id="co-pay" className="t-display">
-                Paiement
+                {t('checkout.payment')}
               </h2>
             </div>
             <div className={styles.paymode}>
               <div className={styles.paymodeHead}>
                 <div>
-                  <b>Vous payez la totalité en ligne</b>
-                  <span className="t-small t-muted">
-                    Le total est pré-autorisé sur votre carte à la réservation, puis débité quand le prestataire
-                    confirme ; votre bon est alors envoyé par e-mail. Rien à régler sur place.
-                  </span>
+                  <b>{t('checkout.payFull')}</b>
+                  <span className="t-small t-muted">{t('checkout.payFullText')}</span>
                 </div>
-                <Pill tone="sand">Défini par Cardnd</Pill>
+                <Pill tone="sand">{t('checkout.setByCardnd')}</Pill>
               </div>
               <div className={styles.today}>
-                <span>Aujourd’hui, pré-autorisé</span>
+                <span>{t('checkout.today')}</span>
                 {total ? <b className="t-display">{total}</b> : <Skeleton width={110} height={22} radius={6} />}
               </div>
             </div>
 
             <div className={styles.card}>
               <div className={styles.cardHead}>
-                <h3>Carte bancaire</h3>
+                <h3>{t('checkout.card')}</h3>
                 <span className={styles.brands}>
                   <Pill tone="ink">VISA</Pill>
                   <Pill tone="ink">Mastercard</Pill>
@@ -429,31 +432,28 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
               <div className={styles.stripe} role="note">
                 <Icon name="creditCard" size={22} strokeWidth={1.9} />
                 <span>
-                  <b>Formulaire de carte sécurisé Stripe</b>
-                  Il s’ouvre après « Payer », avec le montant exact pré-autorisé sur votre carte.
+                  <b>{t('checkout.stripe.title')}</b>
+                  {t('checkout.stripe.text')}
                 </span>
               </div>
-              <p className={clsx('t-small t-muted', styles.note)}>
-                Paiement traité par Stripe. Vos coordonnées bancaires ne transitent jamais par Cardnd.
-              </p>
+              <p className={clsx('t-small t-muted', styles.note)}>{tp('processedBy')}</p>
             </div>
 
             {currency !== 'MAD' && (
               <Alert tone="warn" icon="globe" className={styles.mt}>
-                Votre carte est débitée en {currency}, au taux de Cardnd au moment du paiement : le montant exact
-                s’affiche avant la validation de la carte. Les montants en {currency} de cette page sont indicatifs.
+                {t.rich('checkout.fx', { currency })}
               </Alert>
             )}
             {blocking.map((b) => (
               <Alert key={b} tone={b === 'eligibility' ? 'warn' : 'error'} className={styles.mt}>
-                {BLOCKER_TEXT[b]}
+                {t(`blocker.${b}`)}
               </Alert>
             ))}
             {quote.isError && !quote.isFetching && (
               <Alert tone="error" className={styles.mt}>
                 {quote.error.message}{' '}
                 <button type="button" className={styles.link} onClick={() => void quote.refetch()}>
-                  Réessayer
+                  {tc('retry')}
                 </button>
               </Alert>
             )}
@@ -471,12 +471,12 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
               disabled={blockers.some((b) => b === 'day' || b === 'eligibility' || b === 'cutoff') || !q}
             >
               {!busy && <Icon name="lock" size={18} strokeWidth={2} />}
-              {total ? `Payer ${total}` : 'Payer'}
+              {total ? t('checkout.payTotal', { total }) : t('checkout.pay')}
             </Button>
           </section>
         </form>
 
-        <aside className={styles.sum} aria-label="Récapitulatif">
+        <aside className={styles.sum} aria-label={t('checkout.summary')}>
           <div className={styles.cs}>
             <div className={styles.sumExp}>
               <span className={styles.thumb}>
@@ -492,9 +492,7 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
             <PriceLines lines={q?.lines} total={q?.total} stale={quote.isPlaceholderData} unitOrder="quantity-first" />
             <div className={styles.policy}>
               <Icon name="calendar" size={18} strokeWidth={1.9} />
-              <span>
-                Si vos plans changent : <b>{e.cancellation}</b>
-              </span>
+              <span>{t.rich('checkout.policy', { cancellation: e.cancellation, b: (chunks) => <b>{chunks}</b> })}</span>
             </div>
           </div>
         </aside>
@@ -502,7 +500,7 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
 
       <StickyActionBar
         amount={total ?? <Skeleton width={110} height={22} radius={6} />}
-        caption={`${party.adults + party.children + party.infants} pers. · ${formatDayShort(date)}${time ? ` · ${time}` : ''}`}
+        caption={`${t('party.short', { count: party.adults + party.children + party.infants })} · ${f.dayShort(date)}${time ? ` · ${time}` : ''}`}
         action={
           <Button
             type="submit"
@@ -511,7 +509,7 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
             loading={busy}
             disabled={blockers.some((b) => b === 'day' || b === 'eligibility' || b === 'cutoff') || !q}
           >
-            Payer
+            {t('checkout.pay')}
           </Button>
         }
       />
@@ -527,7 +525,7 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
             <div className={styles.sumText}>
               <b className="t-display">{e.title}</b>
               <span className="t-small t-muted">
-                {formatDayShort(date)}
+                {f.dayShort(date)}
                 {timeLabel} · {partyLabel(e, party)}
               </span>
             </div>
@@ -539,8 +537,9 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
 }
 
 function CheckoutSkeleton() {
+  const tc = useT(ns.common);
   return (
-    <div className="l-wrap m-page" aria-busy="true" aria-label="Chargement">
+    <div className="l-wrap m-page" aria-busy="true" aria-label={tc('loading')}>
       <div className={styles.head}>
         <Skeleton width="60%" height={56} radius={10} />
       </div>

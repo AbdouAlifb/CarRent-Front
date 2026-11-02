@@ -5,13 +5,17 @@ import { ExperienceCard } from '@/components/cards/ExperienceCard';
 import { VehicleCard } from '@/components/cards/VehicleCard';
 import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState, Skeleton } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { useFavourites, useSession } from '@/services/queries';
 import { FavouritesGate } from '../components/favourites/FavouritesGate';
 import { favouritesLabel } from '../components/favourites/favouritesLabel';
+import { messages } from '../i18n';
 import styles from './FavouritesPage.module.css';
 
 /** Favourites (screen 11): saved vehicles (and experiences), empty state, sign-in gate for guests. */
 export default function FavouritesPage() {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const session = useSession();
   const user = session.data;
   const favourites = useFavourites(!!user);
@@ -26,28 +30,28 @@ export default function FavouritesPage() {
       return (
         <EmptyState
           icon="alert"
-          title="Impossible de charger vos favoris"
+          title={t('favourites.error')}
           actions={
             <Button size="sm" onClick={() => void favourites.refetch()}>
-              Réessayer
+              {tc('retry')}
             </Button>
           }
         >
-          Vérifiez votre connexion, puis réessayez.
+          {t('checkConnection')}
         </EmptyState>
       );
     if (data.vehicles.length === 0 && data.experiences.length === 0)
       return (
         <EmptyState
           icon="heart"
-          title="Aucun favori pour l'instant"
+          title={t('favourites.empty.title')}
           actions={
             <ButtonLink size="sm" to={resultsUrl(search)}>
-              Explorer les véhicules
+              {t('exploreVehicles')}
             </ButtonLink>
           }
         >
-          Touchez le cœur d'un véhicule pour le retrouver ici.
+          {t('favourites.empty.text')}
         </EmptyState>
       );
     return (
@@ -56,7 +60,7 @@ export default function FavouritesPage() {
           <section aria-labelledby={both ? 'fav-vehicles' : undefined}>
             {both && (
               <h2 id="fav-vehicles" className={clsx('t-display', styles.sub)}>
-                Véhicules
+                {tc('vehicles')}
               </h2>
             )}
             <div className={styles.vgrid}>
@@ -70,7 +74,7 @@ export default function FavouritesPage() {
           <section aria-labelledby={both ? 'fav-experiences' : undefined} className={clsx(both && styles.next)}>
             {both && (
               <h2 id="fav-experiences" className={clsx('t-display', styles.sub)}>
-                Expériences
+                {tc('experiences')}
               </h2>
             )}
             <div className={styles.egrid}>
@@ -86,13 +90,13 @@ export default function FavouritesPage() {
 
   return (
     <div className="l-wrap m-page">
-      <Seo title="Vos favoris" description="Les véhicules et expériences que vous avez enregistrés sur Cardnd." path={paths.favourites} noindex />
+      <Seo title={t('favourites.seoTitle')} description={t('favourites.seoDescription')} path={paths.favourites} noindex />
       <div className={styles.head}>
         <h1 className="t-display">
-          Vos <span className="t-serif">favoris</span>
+          {t.rich('favourites.heading', { serif: (c) => <span className="t-serif">{c}</span> })}
         </h1>
         {user &&
-          (data ? <span className="t-muted">{favouritesLabel(data)}</span> : <Skeleton width={170} height={20} />)}
+          (data ? <span className="t-muted">{favouritesLabel(data, t)}</span> : <Skeleton width={170} height={20} />)}
       </div>
       {body()}
     </div>

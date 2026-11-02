@@ -145,8 +145,8 @@ export function supportDraftThread(): Thread {
   return {
     id: SUPPORT_DRAFT_ID,
     kind: 'support',
-    name: 'Support Cardnd',
-    subtitle: 'Assistance 24/7',
+    name: translate(ns.labels, 'thread.support'),
+    subtitle: translate(ns.labels, 'thread.supportSubtitle'),
     initials: 'C',
     unread: false,
     unreadCount: 0,

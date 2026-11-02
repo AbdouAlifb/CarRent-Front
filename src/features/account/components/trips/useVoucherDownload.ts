@@ -1,6 +1,8 @@
 import { useToast } from '@/design-system';
+import { useT } from '@/i18n';
 import type { DownloadFile } from '@/services/domain';
 import { useVoucherPdf } from '@/services/queries';
+import { messages } from '../../i18n';
 
 /** Hands a downloaded file to the browser (a temporary object URL behind a download link). */
 export function saveFile({ blob, fileName }: DownloadFile) {
@@ -18,10 +20,11 @@ export function saveFile({ blob, fileName }: DownloadFile) {
 export function useVoucherDownload() {
   const pdf = useVoucherPdf();
   const toast = useToast();
+  const t = useT(messages);
   const download = (tripId: string) =>
     pdf.mutate(tripId, {
       onSuccess: saveFile,
-      onError: (e) => toast.show(e.message || 'Impossible de télécharger le bon de réservation.'),
+      onError: (e) => toast.show(e.message || t('voucher.error')),
     });
   return { download, pending: pdf.isPending ? pdf.variables : undefined };
 }

@@ -3,23 +3,21 @@
  * so the average is the score they gave. Missing criteria are skipped, never counted as 0.
  */
 import type { Review, VehicleRatingCriterion } from '@/services/domain';
+import type { AccountKey } from '../../i18n';
 
-export const REVIEW_CATEGORIES: readonly { key: VehicleRatingCriterion; label: string }[] = [
-  { key: 'carCondition', label: 'État du véhicule' },
-  { key: 'cleanliness', label: 'Propreté' },
-  { key: 'carPerformance', label: 'Performance' },
-  { key: 'service', label: 'Service' },
-  { key: 'valueForMoney', label: 'Rapport qualité-prix' },
+/** `label`: the message key of each criterion. */
+export const REVIEW_CATEGORIES: readonly { key: VehicleRatingCriterion; label: AccountKey }[] = [
+  { key: 'carCondition', label: 'criterion.carCondition' },
+  { key: 'cleanliness', label: 'criterion.cleanliness' },
+  { key: 'carPerformance', label: 'criterion.carPerformance' },
+  { key: 'service', label: 'criterion.service' },
+  { key: 'valueForMoney', label: 'criterion.valueForMoney' },
 ];
 
 export type ReviewFilter = 'all' | '5' | '4' | 'recent';
 
-export const REVIEW_FILTERS: readonly { id: ReviewFilter; label: string }[] = [
-  { id: 'all', label: 'Tous' },
-  { id: '5', label: '5 étoiles' },
-  { id: '4', label: '4 étoiles' },
-  { id: 'recent', label: 'Plus récents' },
-];
+/** The chips, in order; their labels are `reviews.filter.<id>`. */
+export const REVIEW_FILTERS: readonly ReviewFilter[] = ['all', '5', '4', 'recent'];
 
 export const REVIEWS_PAGE = 6;
 
@@ -31,7 +29,7 @@ export const overallAverage = (list: Review[]): number | null => mean(list.map((
 
 export interface CategoryScore {
   key: string;
-  label: string;
+  label: AccountKey;
   score: number | null;
   /** Bar width, 0–100. */
   pct: number;
@@ -52,5 +50,6 @@ export function filterReviews(list: Review[], filter: ReviewFilter): Review[] {
   return list;
 }
 
-/** «4,6», «—». */
-export const formatScore = (n: number | null): string => (n === null ? '—' : n.toFixed(1).replace('.', ','));
+/** «4,6» (en «4.6»), «—»: `fixed` is the language's fixed-decimals format (`useFormat().fixed`). */
+export const formatScore = (n: number | null, fixed: (n: number, digits: number) => string): string =>
+  n === null ? '—' : fixed(n, 1);

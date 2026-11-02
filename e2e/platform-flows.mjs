@@ -244,6 +244,64 @@ await flow('chat: bot choices of a conversation opened elsewhere (app)', async (
   await page.getByRole('button', { name: 'Nouvelle conversation' }).waitFor();
 });
 
+await flow('chat (en): thread list, composer, typing, support rating, «New conversation»', async (page, context) => {
+  // English chosen (stored language, e2e/i18n-flows.mjs) and the session set before the app boots.
+  await seedSession(context);
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem('cardnd.lang', '"en"');
+    } catch {
+      /* about:blank */
+    }
+  });
+  await page.goto(`${APP}/user/user-messages`);
+  await page.getByRole('heading', { level: 1, name: 'Your messages' }).waitFor();
+  await visible(page, 'Select a conversation');
+  await visible(page, 'Cardnd support and partner agencies.');
+  await visible(page, 'Your messages with the agency go through Cardnd.');
+  // The latest support conversation (resolved by the flows above), named in English.
+  await page.getByRole('list', { name: 'Conversations' }).getByRole('button', { name: /^Cardnd support/ }).click();
+  await visible(page, 'This conversation has been resolved.');
+  await visible(page, 'Conversation resolved');
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  await page.waitForURL((u) => u.searchParams.get('thread') === 'support-new');
+  // The draft: English name and subtitle, day label, composer, suggestions.
+  await page.getByRole('log', { name: 'Conversation with Cardnd support' }).getByText('Today', { exact: true }).waitFor();
+  await visible(page, '24/7 support');
+  const field = page.getByLabel('Your message');
+  assert((await field.getAttribute('placeholder')) === 'Write a message…', 'composer placeholder');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await visible(page, 'Write your message.');
+  for (const q of ['Delivery to my address', 'Get my invoice', 'Cancel a booking']) await page.getByRole('button', { name: q }).waitFor();
+  // A suggestion is sent as the client's own words, in English.
+  const sent = page.waitForRequest((r) => r.method() === 'POST' && /\/api\/conversations\/[^/]+\/messages$/.test(new URL(r.url()).pathname));
+  await page.getByRole('button', { name: 'Change my dates' }).click();
+  assert((await sent).postDataJSON()?.content === 'Change my dates', 'suggestion sent in English');
+  await page.waitForURL((u) => {
+    const t = u.searchParams.get('thread');
+    return !!t && t !== 'support-new';
+  });
+  const id = threadIdOf(page);
+  await page.getByRole('log').getByText('Change my dates').first().waitFor();
+  const agent = await agentSocket(id);
+  agent.emit('chat:typing_start', { conversationId: id });
+  await page.getByRole('status', { name: 'Typing' }).waitFor({ timeout: 8000 });
+  agent.emit('chat:typing_stop', { conversationId: id });
+  agent.disconnect();
+  // Resolved live: the support rating, then «New conversation».
+  await api('PATCH', `/api/conversations/${id}/status`, { status: 'resolved' }, F.agentToken);
+  await visible(page, 'How would you rate this support?', 8000);
+  assert((await page.getByLabel('Your message').count()) === 0, 'composer still shown once resolved');
+  await page.getByRole('group', { name: 'Your rating' }).getByRole('button', { name: '5 out of 5' }).click();
+  await visible(page, 'Thank you for your rating!');
+  await absent(page, 'Comment évaluez-vous');
+  await absent(page, 'Nouvelle conversation');
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  await page.waitForURL((u) => u.searchParams.get('thread') === 'support-new');
+  await page.getByLabel('Your message').waitFor();
+  await page.screenshot({ path: path.join(OUT, 'chat-en.png') });
+});
+
 /* ── P11: footer, newsletter, promos (http) ────────────────────────────── */
 
 await flow('footer: links and newsletter (duplicate = success)', async (page) => {

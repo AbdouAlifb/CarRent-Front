@@ -1,9 +1,12 @@
 import clsx from 'clsx';
 import { useState } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
+import { useFormat } from '@/app/state/preferences';
 import { Alert, Button, TextField } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import type { CouponCheck } from '@/services/domain';
 import { useCheckCoupon } from '@/services/queries';
+import { messages } from '../../i18n';
 import type { CheckoutValues } from './checkoutForm';
 import { couponSummary, normalizeCoupon } from './coupon';
 import styles from './PaymentSection.module.css';
@@ -16,7 +19,7 @@ interface Props {
 
 /**
  * «Ajouter un code promo» → the field and «Appliquer» (PR-10): the server validates the code and its label and
- * percentage are shown, or its refusal in French. The discount itself is applied by the server at booking.
+ * percentage are shown, or its refusal (current language). The discount itself is applied by the server at booking.
  */
 export function CouponField({ form, applied, onApplied }: Props) {
   const {
@@ -29,6 +32,9 @@ export function CouponField({ form, applied, onApplied }: Props) {
   } = form;
   const value = useWatch({ control, name: 'coupon' });
   const check = useCheckCoupon();
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const { locale } = useFormat();
   const [open, setOpen] = useState(false);
   const error = errors.coupon?.message;
   const stale = applied && applied.code !== normalizeCoupon(value);
@@ -56,7 +62,7 @@ export function CouponField({ form, applied, onApplied }: Props) {
         aria-expanded="false"
         onClick={() => setOpen(true)}
       >
-        Ajouter un code promo
+        {t('coupon.add')}
       </button>
     );
   }
@@ -64,8 +70,8 @@ export function CouponField({ form, applied, onApplied }: Props) {
   return (
     <div className={styles.mt12}>
       <TextField
-        label="Code promo"
-        placeholder="Ex. BIENVENUE10"
+        label={t('coupon.label')}
+        placeholder={t('coupon.placeholder')}
         autoComplete="off"
         autoCapitalize="characters"
         autoFocus={open && !value}
@@ -86,17 +92,16 @@ export function CouponField({ form, applied, onApplied }: Props) {
             disabled={!normalizeCoupon(value) || (!!applied && !stale)}
             onClick={apply}
           >
-            {applied && !stale ? 'Appliqué' : 'Appliquer'}
+            {applied && !stale ? t('coupon.applied') : t('coupon.apply')}
           </Button>
         }
       />
       {applied && !stale && (
         <Alert tone="ok" icon="check" className={styles.mt10}>
           <b>
-            {applied.code} · {couponSummary(applied)}
+            {applied.code} · {couponSummary(applied, locale)}
           </b>{' '}
-          La remise est calculée par Cardnd sur le total de la location : le montant exact s’affiche à la
-          pré-autorisation.{' '}
+          {t('coupon.note')}{' '}
           <button
             type="button"
             className={styles.inlineLink}
@@ -106,7 +111,7 @@ export function CouponField({ form, applied, onApplied }: Props) {
               setOpen(false);
             }}
           >
-            Retirer
+            {tc('remove')}
           </button>
         </Alert>
       )}

@@ -1,10 +1,11 @@
 import clsx from 'clsx';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat, useMoney } from '@/app/state/preferences';
 import { Alert, Button, Icon, Pill, SelectField, Sheet } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { today } from '@/lib/clock';
-import { formatDayLong, formatDays } from '@/lib/format';
 import { addMinutes, billableDays, EXTRA_DAY_GRACE_MINUTES, isLateReturn, TIME_SLOTS } from '@/lib/rental';
 import type { Quote, Vehicle, VehicleSearch } from '@/services/domain';
+import { messages } from '../../../i18n';
 import { firstOpenSlot, isPastSlot, minStayMessage, moveToTomorrow, pickupSlots } from './reserveRules';
 import styles from './ReserveSheets.module.css';
 
@@ -37,6 +38,9 @@ export function TimeConfirmSheet({
   onContinue,
 }: Props) {
   const money = useMoney();
+  const f = useFormat();
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const now = today();
   const days = billableDays(search.start, search.end, search.pickupTime, search.returnTime);
   const late = isLateReturn(search.pickupTime, search.returnTime);
@@ -44,7 +48,7 @@ export function TimeConfirmSheet({
   const slots = pickupSlots(search.start, now);
   const noSlotToday = firstOpenSlot(search.start, now) === null;
   const past = isPastSlot(search.start, search.pickupTime, now);
-  const minMessage = minStayMessage(days, minDays);
+  const minMessage = minStayMessage(days, minDays, t);
   const blocked = !!minMessage || past;
   const withCurrent = (list: string[], v: string) => (list.includes(v) ? list : [...list, v].sort());
 
@@ -54,18 +58,19 @@ export function TimeConfirmSheet({
       size="md"
       onClose={onClose}
       eyebrow={vehicle.name}
-      title="Confirmez vos horaires"
+      title={t('times.title')}
       footer={
         <>
           <div className={styles.footSum}>
             <b className="t-display">{quote ? money(quote.total) : '—'}</b>
             <span className="t-small t-muted">
-              {formatDays(quote?.days ?? days)}
-              {quote?.isEstimate ? ' · estimation' : ''}
+              {quote?.isEstimate
+                ? t.rich('times.daysEstimate', { days: f.days(quote.days) })
+                : f.days(quote?.days ?? days)}
             </span>
           </div>
           <Button onClick={onContinue} disabled={blocked} loading={checking}>
-            Continuer
+            {tc('continue')}
             {!checking && <Icon name="arrowRight" size={18} strokeWidth={2.2} />}
           </Button>
         </>
@@ -73,10 +78,10 @@ export function TimeConfirmSheet({
     >
       <div className={styles.when}>
         <div className={styles.whenBox}>
-          <small>Départ</small>
-          <b>{formatDayLong(search.start)}</b>
+          <small>{t('search.pickup')}</small>
+          <b>{f.dayLong(search.start)}</b>
           <SelectField
-            label="Heure de départ"
+            label={t('times.pickupTime')}
             value={search.pickupTime}
             onChange={(e) => apply({ pickupTime: e.target.value })}
           >
@@ -88,10 +93,10 @@ export function TimeConfirmSheet({
           </SelectField>
         </div>
         <div className={styles.whenBox}>
-          <small>Retour</small>
-          <b>{formatDayLong(search.end)}</b>
+          <small>{t('search.return')}</small>
+          <b>{f.dayLong(search.end)}</b>
           <SelectField
-            label="Heure de retour"
+            label={t('times.returnTime')}
             value={search.returnTime}
             onChange={(e) => apply({ returnTime: e.target.value })}
           >
@@ -105,32 +110,28 @@ export function TimeConfirmSheet({
       </div>
 
       <div className={styles.dur}>
-        <span>Durée facturée</span>
+        <span>{t('times.billed')}</span>
         <span className={styles.durVal}>
-          {late && <Pill tone="warn">+1 jour</Pill>}
-          <b>{formatDays(days)}</b>
+          {late && <Pill tone="warn">{t('times.extraDay')}</Pill>}
+          <b>{f.days(days)}</b>
         </span>
       </div>
       <p className={clsx(styles.grace, late ? styles.graceWarn : styles.graceOk)}>
         <Icon name="clock" size={16} strokeWidth={2} />
-        <span>
-          {late
-            ? `Retour à partir de ${graceAt} : une journée supplémentaire est comptée (2 h de tolérance après l’heure de départ).`
-            : `Retour avant ${graceAt} : aucune journée supplémentaire (2 h de tolérance après l’heure de départ).`}
-        </span>
+        <span>{late ? t('times.graceLate', { time: graceAt }) : t('times.graceOk', { time: graceAt })}</span>
       </p>
 
       {noSlotToday ? (
         <Alert tone="warn" className={styles.mt12}>
-          Plus aucun départ possible aujourd’hui.{' '}
+          {t('times.noSlot')}{' '}
           <Button size="sm" variant="ghost" onClick={() => apply(moveToTomorrow(search.start, search.end, now))}>
-            Partir demain
+            {t('times.tomorrow')}
           </Button>
         </Alert>
       ) : (
         past && (
           <Alert tone="warn" className={styles.mt12}>
-            Cet horaire est passé : choisissez un départ à partir de {firstOpenSlot(search.start, now)}.
+            {t.rich('times.past', { time: firstOpenSlot(search.start, now) ?? '' })}
           </Alert>
         )
       )}

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { getT, setLocale } from '@/i18n';
 import type { Experience, ExperiencePack, ExperienceSelection } from '@/services/domain';
 import {
   checkoutDefaults,
@@ -6,11 +7,15 @@ import {
   coordsFromMapsLink,
   detailNeeds,
   driverRange,
+  participantLabel,
   payBlockers,
   pickupChosen,
   toBookingInput,
   type CheckoutValues,
 } from './checkout';
+import { messages } from './i18n';
+
+afterEach(() => setLocale('fr'));
 
 const e = { id: 'e1', waiver: { required: true }, packs: [] } as unknown as Experience;
 const party = { adults: 2, children: 1, infants: 0 };
@@ -104,6 +109,43 @@ describe('checkout form (AC-01b)', () => {
     expect(input.answers).toEqual({});
     expect(input.ages).toBeUndefined();
     expect(input.vehicleAllocation).toBeUndefined();
+  });
+});
+
+describe('checkout form in English (P12)', () => {
+  it('reads the errors in the language of the validation', () => {
+    setLocale('en');
+    const p = { id: 'p', label: '', price: 0, requirements: { minAge: 6, adultCompanion: true } } as ExperiencePack;
+    expect(issues(undefined, { ...values(), terms: false, waiver: false, firstName: ' ' })).toEqual([
+      'firstName: Enter your first name.',
+      'terms: Accept the terms and conditions to continue.',
+      'waiver: Accept the provider’s waiver.',
+    ]);
+    expect(issues(p, values({ ages: ['40', '', '5'] }))).toEqual(['ages.1: Age in years (0 to 120).', 'ages.2: Minimum age: 6.']);
+    expect(issues(p, values({ ages: ['16', '15', '8'] }))).toEqual(['ages.0: An adult companion (18 or over) is required.']);
+  });
+
+  it('French ages: 1 is now singular, 0 keeps the former «0 ans»', () => {
+    expect(issues({ id: 'p', label: '', price: 0, requirements: { minAge: 1 } } as ExperiencePack, values({ ages: ['40', '0', '9'] }))).toEqual([
+      'ages.1: Âge minimum : 1 an.',
+    ]);
+    const fr = getT(messages, 'fr');
+    expect([0, 1, 6].map((count) => fr('details.minAge', { count }))).toEqual([
+      'Âge minimum 0 ans.',
+      'Âge minimum 1 an.',
+      'Âge minimum 6 ans.',
+    ]);
+  });
+
+  it('labels each participant (adults, then children, then infants)', () => {
+    const p = { adults: 1, children: 1, infants: 1 };
+    expect([0, 1, 2].map((i) => participantLabel(i, p))).toEqual([
+      'Participant 1 · adulte',
+      'Participant 2 · enfant',
+      'Participant 3 · bébé',
+    ]);
+    setLocale('en');
+    expect(participantLabel(2, p)).toBe('Participant 3 · infant');
   });
 });
 

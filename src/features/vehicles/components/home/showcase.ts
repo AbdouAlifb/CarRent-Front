@@ -6,8 +6,8 @@ export function pickShowcase(list: VehicleSummary[]): VehicleSummary[] {
   return [...list].sort((a, b) => rank(a) - rank(b)).slice(0, 3);
 }
 
-/** The pill shown on a showcase slide: free delivery wins over the vehicle's own tag. */
-export function showcaseBadge(v: VehicleSummary): { label: string; tone: Tone } | null {
-  if (v.freeDelivery) return { label: 'Livraison gratuite', tone: 'lime' };
+/** The pill shown on a showcase slide: free delivery (`freeLabel`, translated) wins over the vehicle's own tag. */
+export function showcaseBadge(v: VehicleSummary, freeLabel: string): { label: string; tone: Tone } | null {
+  if (v.freeDelivery) return { label: freeLabel, tone: 'lime' };
   return v.tag ?? null;
 }

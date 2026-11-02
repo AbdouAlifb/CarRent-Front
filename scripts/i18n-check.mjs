@@ -38,7 +38,7 @@ const SRC = join(ROOT, 'src');
  * Areas still to convert in P12 phase B: reported with their count, never failing the default run.
  * Remove an entry when its feature is converted (the lead does it when merging phase B).
  */
-const PENDING = ['src/features/vehicles', 'src/features/booking', 'src/features/experiences', 'src/features/account'];
+const PENDING = []; // P12 phase B finished: every area is checked strictly.
 
 const ALLOW = [
   /^src\/i18n\//,

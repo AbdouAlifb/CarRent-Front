@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLocale } from '@/i18n';
 import {
   earliestSlotToday,
   firstOpenSlot,
@@ -48,5 +49,10 @@ describe('minimum stay (AV-03, D1g)', () => {
   it('blocks a shorter stay with «Minimum N jours»', () => {
     expect(minStayMessage(2, 3)).toBe('Minimum 3 jours pour ce véhicule : allongez la location.');
     expect(minStayMessage(3, 3)).toBeNull();
+  });
+  afterEach(() => setLocale('fr'));
+  it('reads the message in the current language (P12)', () => {
+    setLocale('en');
+    expect(minStayMessage(2, 3)).toBe('Minimum 3 days for this vehicle: extend the rental.');
   });
 });

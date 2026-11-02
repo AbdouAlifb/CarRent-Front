@@ -1,19 +1,22 @@
 import clsx from 'clsx';
 import { VehicleCard } from '@/components/cards/VehicleCard';
+import { useFormat } from '@/app/state/preferences';
 import { Card, Icon, Pill, Rail, Skeleton, Stars } from '@/design-system';
-import { formatDayShort } from '@/lib/format';
+import { useT } from '@/i18n';
 import type { Vehicle, VehicleSearch } from '@/services/domain';
 import { useRefundPolicy, useSimilarVehicles } from '@/services/queries';
+import { messages } from '../../i18n';
 import { SectionError } from '../SectionError';
 import { AreaMap } from './AreaMap';
 import styles from './VehicleSections.module.css';
 
 /** «Ce que comprend cette location» (`.inc`). */
 export function IncludedSection({ vehicle }: { vehicle: Vehicle }) {
+  const t = useT(messages);
   return (
     <section className={styles.vsec} aria-labelledby="veh-inc">
       <h2 id="veh-inc" className="t-display">
-        Ce que comprend cette location
+        {t('included.title')}
       </h2>
       <div className={styles.inc}>
         {vehicle.included.map((it) => (
@@ -34,10 +37,11 @@ export function IncludedSection({ vehicle }: { vehicle: Vehicle }) {
 
 /** «Votre agence»: assigned at confirmation, with the illustrated zone map. */
 export function AgencySection({ city }: { city: string }) {
+  const t = useT(messages);
   return (
     <section className={styles.vsec} aria-labelledby="veh-agency">
       <h2 id="veh-agency" className="t-display">
-        Votre agence
+        {t('agency.title')}
       </h2>
       <div className={styles.agency}>
         <Card className={styles.agencyCard}>
@@ -46,27 +50,22 @@ export function AgencySection({ city }: { city: string }) {
               <Icon name="shieldCheck" size={22} strokeWidth={1.9} />
             </span>
             <div>
-              <b>Attribuée à la confirmation</b>
-              <span className="t-small t-muted">Une agence vérifiée de {city}</span>
+              <b>{t('agency.assigned')}</b>
+              <span className="t-small t-muted">{t.rich('agency.oneOf', { city })}</span>
             </div>
           </div>
-          <p className={clsx('t-small', styles.ink2)}>
-            Vous réservez le modèle. Cardnd transmet votre demande aux agences partenaires disponibles ; la première qui
-            confirme vous envoie son bon de réservation. Si aucune ne confirme, la pré-autorisation est libérée.
-          </p>
+          <p className={clsx('t-small', styles.ink2)}>{t('agency.text')}</p>
           <div className={styles.pills}>
-            <Pill tone="mint">Agences contrôlées</Pill>
-            <Pill tone="mint">Bon QR + code PIN</Pill>
-            <Pill tone="mint">Échanges via Cardnd</Pill>
+            <Pill tone="mint">{t('agency.checked')}</Pill>
+            <Pill tone="mint">{t('agency.voucher')}</Pill>
+            <Pill tone="mint">{t('agency.chat')}</Pill>
           </div>
         </Card>
         <div className={styles.mapbox}>
           <AreaMap className={styles.map} />
           <div className={styles.mapNote}>
-            <b>{city} · zone indicative</b>
-            <span className="t-small t-muted">
-              Adresse exacte communiquée après la réservation. Livraison possible à votre adresse.
-            </span>
+            <b>{t.rich('agency.zone', { city })}</b>
+            <span className="t-small t-muted">{t('agency.zoneText')}</span>
           </div>
         </div>
       </div>
@@ -77,28 +76,30 @@ export function AgencySection({ city }: { city: string }) {
 /** «Politiques»: refund tiers from the policy service, then the agency rules. */
 export function PoliciesSection({ vehicle, search }: { vehicle: Vehicle; search: VehicleSearch }) {
   const refund = useRefundPolicy(search.start, search.pickupTime);
+  const t = useT(messages);
+  const f = useFormat();
   return (
     <section className={styles.vsec} aria-labelledby="veh-pol">
       <h2 id="veh-pol" className="t-display">
-        Politiques
+        {t('policies.title')}
       </h2>
       <div className={styles.pol}>
         <div>
-          <h3 className={styles.polTitle}>Annulation</h3>
+          <h3 className={styles.polTitle}>{t('policies.cancel')}</h3>
           <p className={clsx('t-small t-muted', styles.polSub)}>
-            pour un départ le {formatDayShort(search.start)} à {search.pickupTime}
+            {t.rich('policies.for', { day: f.dayShort(search.start), time: search.pickupTime })}
           </p>
           {refund.isError ? (
             <div className={styles.refundErr}>
-              <SectionError title="Conditions indisponibles" onRetry={() => void refund.refetch()} />
+              <SectionError title={t('policies.error')} onRetry={() => void refund.refetch()} />
             </div>
           ) : (
             <div className={styles.refund}>
               {refund.data
-                ? refund.data.map((t) => (
-                    <div key={t.when}>
-                      <Pill tone={t.tone}>{t.when}</Pill>
-                      <span className="t-small">{t.outcome}</span>
+                ? refund.data.map((tier) => (
+                    <div key={tier.when}>
+                      <Pill tone={tier.tone}>{tier.when}</Pill>
+                      <span className="t-small">{tier.outcome}</span>
                     </div>
                   ))
                 : [0, 1, 2].map((i) => (
@@ -111,7 +112,7 @@ export function PoliciesSection({ vehicle, search }: { vehicle: Vehicle; search:
           )}
         </div>
         <div>
-          <h3 className={styles.polTitle}>Règles de l'agence</h3>
+          <h3 className={styles.polTitle}>{t('policies.rules')}</h3>
           <ul className={clsx('t-small', styles.rules)}>
             {vehicle.rules.map((r) => (
               <li key={r}>{r}</li>
@@ -123,39 +124,45 @@ export function PoliciesSection({ vehicle, search }: { vehicle: Vehicle; search:
   );
 }
 
-const CRITERIA = ['Service', 'État du véhicule', 'Rapport qualité-prix', 'Performance', 'Propreté'];
+const CRITERIA = [
+  'criteria.service',
+  'criteria.condition',
+  'criteria.value',
+  'criteria.performance',
+  'criteria.cleanliness',
+] as const;
 
 /** «Avis»: the rating when the data has one, else the empty state with the five criteria. */
 export function ReviewsSection({ vehicle, city }: { vehicle: Vehicle; city: string }) {
   const rating = vehicle.rating;
+  const t = useT(messages);
+  const f = useFormat();
   return (
     <section className={styles.vsec} aria-labelledby="veh-reviews">
       <div className={styles.revHead}>
         <h2 id="veh-reviews" className="t-display">
-          Avis
+          {t('reviews.title')}
         </h2>
-        <span className="t-small t-muted">Notés après chaque location terminée</span>
+        <span className="t-small t-muted">{t('reviews.hint')}</span>
       </div>
       {rating ? (
         <div className={styles.rated}>
-          <b className="t-display">{rating.average.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</b>
-          <Stars value={rating.average} label="Note moyenne" />
-          <span className="t-small t-muted">{rating.count} avis</span>
+          <b className="t-display">{f.number(rating.average, 1)}</b>
+          <Stars value={rating.average} label={t('reviews.average')} />
+          <span className="t-small t-muted">{t.rich('reviews.count', { count: rating.count })}</span>
         </div>
       ) : (
         <div className={styles.empty}>
           <span className={styles.ei}>
             <Icon name="star" size={26} strokeWidth={1.9} />
           </span>
-          <b className={clsx('t-display', styles.emptyTitle)}>Pas encore d'avis</b>
-          <p className={clsx('t-small t-muted', styles.emptyText)}>
-            Aucun avis pour ce modèle à {city} pour l’instant. Après votre location, vous noterez cinq critères.
-          </p>
+          <b className={clsx('t-display', styles.emptyTitle)}>{t('reviews.empty.title')}</b>
+          <p className={clsx('t-small t-muted', styles.emptyText)}>{t.rich('reviews.empty.text', { city })}</p>
           <div className={styles.crit}>
             {CRITERIA.map((c) => (
               <div key={c}>
-                {c}
-                <b aria-label="pas encore noté">—</b>
+                {t(c)}
+                <b aria-label={t('reviews.notRated')}>—</b>
               </div>
             ))}
           </div>
@@ -168,14 +175,15 @@ export function ReviewsSection({ vehicle, city }: { vehicle: Vehicle; city: stri
 /** «Aussi disponibles à …» rail. Hidden when there is nothing to show. */
 export function SimilarSection({ vehicleId, city }: { vehicleId: string; city: string }) {
   const similar = useSimilarVehicles(vehicleId);
+  const t = useT(messages);
   if (similar.isSuccess && similar.data.length === 0) return null;
   return (
     <section className={styles.vsec} aria-labelledby="veh-similar">
       <h2 id="veh-similar" className="t-display">
-        Aussi disponibles à {city}
+        {t.rich('similar.title', { city })}
       </h2>
       {similar.isError ? (
-        <SectionError title="Suggestions indisponibles" onRetry={() => void similar.refetch()} />
+        <SectionError title={t('similar.error')} onRetry={() => void similar.refetch()} />
       ) : (
         <Rail>
           {similar.data

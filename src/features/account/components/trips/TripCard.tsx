@@ -1,29 +1,31 @@
 import { paths, resultsUrl, vehicleUrl } from '@/app/paths';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { Button, ButtonLink, Icon, Pill, type PillTone } from '@/design-system';
-import { formatDayShort, formatRange } from '@/lib/format';
+import { ns, useT } from '@/i18n';
 import type { Trip } from '@/services/domain';
+import { messages, type AccountKey } from '../../i18n';
 import { MiniVoucher } from './MiniVoucher';
 import { TripLayout, TripLine, TripTitle } from './TripLayout';
 import { TripRating } from './TripRating';
 
-const STATUS: Record<Trip['status'], { label: string; tone: PillTone }> = {
-  pending: { label: 'En attente de confirmation', tone: 'warn' },
-  confirmed: { label: 'Confirmée', tone: 'lime' },
-  completed: { label: 'Terminée', tone: 'ink' },
-  cancelled: { label: 'Annulée', tone: 'sand' },
+/** `label`: the message key of each pill. */
+const STATUS: Record<Trip['status'], { label: AccountKey; tone: PillTone }> = {
+  pending: { label: 'status.pending', tone: 'warn' },
+  confirmed: { label: 'status.confirmed', tone: 'lime' },
+  completed: { label: 'status.completed', tone: 'ink' },
+  cancelled: { label: 'status.cancelled', tone: 'sand' },
 };
 
-const EXTENSION: Record<NonNullable<Trip['extension']>['status'], { label: string; tone: PillTone }> = {
-  pending: { label: 'Prolongation demandée', tone: 'saffron' },
-  accepted: { label: 'Prolongation acceptée', tone: 'mint' },
-  rejected: { label: 'Prolongation refusée', tone: 'sand' },
+const EXTENSION: Record<NonNullable<Trip['extension']>['status'], { label: AccountKey; tone: PillTone }> = {
+  pending: { label: 'extension.pending', tone: 'saffron' },
+  accepted: { label: 'extension.accepted', tone: 'mint' },
+  rejected: { label: 'extension.rejected', tone: 'sand' },
 };
 
-function statusPill(trip: Trip) {
+function statusPill(trip: Trip): { label: AccountKey; tone: PillTone } {
   if (trip.kind === 'experience' && trip.status === 'confirmed')
-    return { label: 'Expérience confirmée', tone: 'saffron' as const };
+    return { label: 'status.experienceConfirmed', tone: 'saffron' };
   return STATUS[trip.status];
 }
 
@@ -41,7 +43,9 @@ interface TripCardProps {
 
 /** One booking in «Mes voyages»: status, dates, voucher, rating and the actions the server allows for it. */
 export function TripCard({ trip, onAction, rated = 0, onDownload, downloading }: TripCardProps) {
-  const money = useMoney();
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const f = useFormat();
   const { search } = useVehicleSearch();
 
   const vehicle = trip.kind === 'vehicle';
@@ -50,25 +54,25 @@ export function TripCard({ trip, onAction, rated = 0, onDownload, downloading }:
   const ext = trip.extension ? EXTENSION[trip.extension.status] : null;
 
   const details = !vehicle
-    ? `${formatDayShort(trip.start)} · ${money(trip.total)} payés`
+    ? t('trip.paid', { day: f.dayShort(trip.start), amount: f.money(trip.total) })
     : upcoming
-      ? `${trip.place} · ${formatDayShort(trip.start)} · ${trip.pickupTime} → ${formatDayShort(trip.end)} · ${trip.returnTime}`
-      : `${trip.city} · ${formatRange(trip.start, trip.end)}`;
+      ? `${trip.place} · ${f.dayShort(trip.start)} · ${trip.pickupTime} → ${f.dayShort(trip.end)} · ${trip.returnTime}`
+      : `${trip.city} · ${f.range(trip.start, trip.end)}`;
 
   const cancelBtn = trip.canCancel && (
     <Button variant="ghost" size="sm" onClick={() => onAction(trip, { kind: 'cancel' })}>
-      Annuler
+      {tc('cancel')}
     </Button>
   );
   const extendBtn = trip.canExtend && (
     <Button variant="ghost" size="sm" onClick={() => onAction(trip, { kind: 'extend' })}>
-      Prolonger
+      {t('trip.extend')}
     </Button>
   );
   const messagesLink = (
     <ButtonLink variant="ghost" size="sm" to={paths.messages}>
       <Icon name="chat" size={16} strokeWidth={1.9} />
-      Messages
+      {tc('messages')}
     </ButtonLink>
   );
 
@@ -78,7 +82,7 @@ export function TripCard({ trip, onAction, rated = 0, onDownload, downloading }:
       <>
         {trip.voucherPdf && trip.status === 'completed' && (
           <Button variant="ghost" size="sm" loading={downloading} onClick={() => onDownload(trip.id)}>
-            Bon (PDF)
+            {t('trip.voucherPdf')}
           </Button>
         )}
         <ButtonLink
@@ -92,7 +96,7 @@ export function TripCard({ trip, onAction, rated = 0, onDownload, downloading }:
               : paths.experiences
           }
         >
-          Réserver à nouveau
+          {t('trip.bookAgain')}
         </ButtonLink>
       </>
     );
@@ -100,7 +104,7 @@ export function TripCard({ trip, onAction, rated = 0, onDownload, downloading }:
     actions = (
       <>
         <ButtonLink variant="ghost" size="sm" to={paths.experienceBooked(trip.id)}>
-          Voir le bon
+          {t('trip.seeVoucher')}
         </ButtonLink>
         {cancelBtn}
       </>
@@ -109,7 +113,7 @@ export function TripCard({ trip, onAction, rated = 0, onDownload, downloading }:
     actions = (
       <>
         <ButtonLink variant="ghost" size="sm" to={paths.confirmation(trip.id)}>
-          Voir le bon
+          {t('trip.seeVoucher')}
         </ButtonLink>
         {messagesLink}
         {extendBtn}
@@ -130,26 +134,29 @@ export function TripCard({ trip, onAction, rated = 0, onDownload, downloading }:
   return (
     <TripLayout image={trip.image} alt={trip.title} look={trip.imageLook} actions={actions}>
       <Pill tone={pill.tone} className={trip.status === 'pending' ? 'm-live-s' : undefined}>
-        {pill.label}
+        {t(pill.label)}
       </Pill>
       {ext && upcoming && (
         <>
           {' '}
-          <Pill tone={ext.tone}>{ext.label}</Pill>
+          <Pill tone={ext.tone}>{t(ext.label)}</Pill>
         </>
       )}
       <TripTitle>{trip.title}</TripTitle>
       <TripLine>{details}</TripLine>
       {vehicle && trip.status === 'pending' && (
-        <TripLine>
-          {money(trip.payOnline)} pré-autorisés. Débit et bon de réservation dès qu’une agence confirme.
-        </TripLine>
+        <TripLine>{t.rich('trip.preauthorised', { amount: f.money(trip.payOnline) })}</TripLine>
       )}
       {trip.extension && upcoming && (
         <TripLine>
-          Retour demandé le {formatDayShort(trip.extension.returnDate)} · {trip.extension.returnTime}
-          {trip.extension.newTotal !== undefined ? ` · nouveau total ${money(trip.extension.newTotal)}` : ''}
-          {trip.extension.status === 'pending' ? ' · en attente de l’agence' : ''}
+          {t.rich('trip.extensionRequested', {
+            day: f.dayShort(trip.extension.returnDate),
+            time: trip.extension.returnTime,
+          })}
+          {trip.extension.newTotal !== undefined
+            ? t('trip.extensionTotal', { amount: f.money(trip.extension.newTotal) })
+            : ''}
+          {trip.extension.status === 'pending' ? t('trip.extensionAwaiting') : ''}
         </TripLine>
       )}
       {vehicle && trip.status === 'confirmed' && trip.pin && (

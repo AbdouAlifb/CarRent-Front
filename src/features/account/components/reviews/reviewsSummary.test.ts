@@ -1,3 +1,4 @@
+import { formatFixed } from '@/lib/format';
 import type { Review } from '@/services/domain';
 import { api } from '@/services';
 import { categoryBreakdown, filterReviews, formatScore, overallAverage } from './reviewsSummary';
@@ -22,8 +23,10 @@ describe('«Mes avis» summary', () => {
 
   it('averages what the client gave; a dash without reviews', () => {
     expect(overallAverage(list)).toBeCloseTo(4.27, 2);
-    expect(formatScore(overallAverage([]))).toBe('—');
-    expect(formatScore(4.266)).toBe('4,3');
+    const fr = (n: number, d: number) => formatFixed(n, d, 'fr');
+    expect(formatScore(overallAverage([]), fr)).toBe('—');
+    expect(formatScore(4.266, fr)).toBe('4,3');
+    expect(formatScore(4.266, (n, d) => formatFixed(n, d, 'en'))).toBe('4.3');
   });
 
   it('skips missing criteria instead of counting them as 0', () => {

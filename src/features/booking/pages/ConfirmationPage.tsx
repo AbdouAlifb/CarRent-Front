@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import { paths } from '@/app/paths';
 import { useShell } from '@/app/shell/ShellContext';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat, useMoney } from '@/app/state/preferences';
 import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
 import { ExperienceCard } from '@/components/cards/ExperienceCard';
 import { Button, ButtonLink, EmptyState, Icon, Pill, Skeleton, useToast } from '@/design-system';
@@ -11,7 +11,7 @@ import { cityShort } from '@/features/vehicles/components/labels';
 import { PriceRow } from '@/components/pricing/PriceLines';
 import { Seo } from '@/components/seo/Seo';
 import { SupportLinks } from '@/components/support/SupportLinks';
-import { formatDays, formatDayShort } from '@/lib/format';
+import { ns, useT } from '@/i18n';
 import { bookingHelpMessage } from '@/lib/support';
 import { ApiError } from '@/services';
 import type { Booking, User } from '@/services/domain';
@@ -20,22 +20,25 @@ import { Panel } from '../components/CheckoutSection';
 import { downloadBookingIcs } from '@/lib/ics';
 import { Radar, Timeline, type TimelineStep } from '../components/confirmation/ConfirmationStatus';
 import { Voucher } from '../components/confirmation/Voucher';
+import { messages } from '../i18n';
 import styles from './ConfirmationPage.module.css';
 
 /** «Demande envoyée» → «Réservation confirmée» (screens 08, 09). The booking is polled while pending. */
 export default function ConfirmationPage() {
   const [params] = useSearchParams();
   const id = params.get('id') ?? '';
+  const t = useT(messages);
   return (
     <>
-      <Seo title="Votre réservation" path="/pages/booking-success" noindex />
+      <Seo title={t('seo.confirmation')} path="/pages/booking-success" noindex />
       {id ? <BookingConfirmation id={id} /> : <NoBooking />}
     </>
   );
 }
 
 function NoBooking() {
-  useShell({ title: 'Réservation' });
+  const t = useT(messages);
+  useShell({ title: t('title.booking') });
   return <Missing />;
 }
 
@@ -43,16 +46,21 @@ function BookingConfirmation({ id }: { id: string }) {
   const booking = useBooking(id);
   const user = useSession().data ?? null;
   const confirmed = booking.data?.status === 'confirmed';
-  useShell({ title: booking.isError ? 'Réservation' : confirmed ? 'Réservation confirmée' : 'Demande envoyée' });
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const ts = useT(ns.shell);
+  useShell({
+    title: booking.isError ? t('title.booking') : confirmed ? t('title.confirmed') : ts('title.requestSent'),
+  });
 
   // Tell the user when the agency answers while the page is open.
   const toast = useToast();
   const prev = useRef(booking.data?.status);
   useEffect(() => {
     const status = booking.data?.status;
-    if (prev.current === 'pending' && status === 'confirmed') toast.show('Une agence a confirmé : votre bon est prêt.');
+    if (prev.current === 'pending' && status === 'confirmed') toast.show(t('toast.agencyConfirmed'));
     prev.current = status;
-  }, [booking.data?.status, toast]);
+  }, [booking.data?.status, toast, t]);
 
   if (booking.isPending) return <ConfirmationSkeleton />;
   if (booking.isError) {
@@ -61,10 +69,10 @@ function BookingConfirmation({ id }: { id: string }) {
       <div className={clsx('l-wrap m-page', styles.state)}>
         <EmptyState
           icon="alert"
-          title="Impossible d’afficher votre réservation"
-          actions={<Button onClick={() => void booking.refetch()}>Réessayer</Button>}
+          title={t('booking.error')}
+          actions={<Button onClick={() => void booking.refetch()}>{tc('retry')}</Button>}
         >
-          Vérifiez votre connexion, puis réessayez. Votre demande reste enregistrée.
+          {t('conf.errorText')}
         </EmptyState>
       </div>
     );
@@ -74,6 +82,8 @@ function BookingConfirmation({ id }: { id: string }) {
 
 function ConfirmationView({ booking: b, user }: { booking: Booking; user: User | null }) {
   const money = useMoney();
+  const f = useFormat();
+  const t = useT(messages);
   const toast = useToast();
   const confirmed = b.status === 'confirmed';
   const city = cityShort(b.city);
@@ -84,27 +94,27 @@ function ConfirmationView({ booking: b, user }: { booking: Booking; user: User |
   const steps: TimelineStep[] = [
     {
       state: 'done',
-      title: 'Carte pré-autorisée',
-      sub: confirmed ? `${today} débités à la confirmation` : `${today} bloqués, non débités`,
+      title: t('step.card'),
+      sub: confirmed ? t('step.card.charged', { amount: today }) : t('step.card.held', { amount: today }),
     },
     confirmed
-      ? { state: 'done', title: 'Agence confirmée', sub: b.agency }
-      : { state: 'now', title: 'Confirmation d’une agence', sub: 'En cours · le débit n’a lieu qu’à cette étape' },
+      ? { state: 'done', title: t('step.agency.done'), sub: b.agency }
+      : { state: 'now', title: t('step.agency.now'), sub: t('step.agency.nowSub') },
     {
       state: confirmed ? 'done' : 'todo',
-      title: 'Bon de réservation envoyé',
-      sub: confirmed ? `${b.ref}${email ? ` · envoyé à ${email}` : ''}` : 'QR code, numéro de réservation et code PIN',
+      title: t('step.voucher'),
+      sub: confirmed ? (email ? t('step.voucher.sentTo', { ref: b.ref, email }) : b.ref) : t('step.voucher.todo'),
     },
     {
       state: 'todo',
-      title: 'Prise en charge',
-      sub: `${formatDayShort(b.start)} · ${b.pickupTime} · présentez le bon à l'agence`,
+      title: t('step.pickup'),
+      sub: t('step.pickup.sub', { day: f.dayShort(b.start), time: b.pickupTime }),
     },
   ];
 
   const addToCalendar = () => {
     downloadBookingIcs(b);
-    toast.show('Ajouté à votre calendrier.');
+    toast.show(t('toast.calendar'));
   };
 
   return (
@@ -115,54 +125,54 @@ function ConfirmationView({ booking: b, user }: { booking: Booking; user: User |
             <Radar confirmed={confirmed} />
             <div className={styles.heroText}>
               <Pill tone={confirmed ? 'lime' : 'mint'}>
-                {confirmed ? 'Confirmée' : 'En direct · recherche d’une agence'}
+                {confirmed ? t('conf.pill.confirmed') : t('conf.pill.live')}
               </Pill>
               <h1 className={clsx('t-display t-h2', styles.title)} aria-live="polite">
-                {confirmed ? 'C’est confirmé' : 'Demande reçue'}
-                {firstName ? (
-                  <>
-                    , <span className="t-serif">{firstName}.</span>
-                  </>
-                ) : (
-                  '.'
-                )}
+                {firstName
+                  ? t.rich(confirmed ? 'conf.title.confirmedNamed' : 'conf.title.pendingNamed', {
+                      name: firstName,
+                      serif: (c) => <span className="t-serif">{c}</span>,
+                    })
+                  : t(confirmed ? 'conf.title.confirmed' : 'conf.title.pending')}
               </h1>
             </div>
           </div>
           <p className={clsx('t-lead', styles.lead)}>
             {confirmed
-              ? `Une agence vérifiée de ${city} a accepté votre demande : ${today} ont été débités et votre bon de réservation est prêt.`
-              : `Nous transmettons votre demande aux agences vérifiées de ${city}. Dès qu’une agence confirme, vous recevez votre bon par e-mail${email ? ` à ${email}` : ''}.`}
+              ? t('conf.lead.confirmed', { city, amount: today })
+              : email
+                ? t('conf.lead.pendingEmail', { city, email })
+                : t('conf.lead.pending', { city })}
           </p>
           <Timeline steps={steps} />
           <div className={styles.ctas}>
-            <ButtonLink to={paths.trips}>Voir ma réservation</ButtonLink>
+            <ButtonLink to={paths.trips}>{t('conf.viewBooking')}</ButtonLink>
             <Button variant="ghost" onClick={addToCalendar}>
               <Icon name="calendar" size={18} strokeWidth={1.9} />
-              Ajouter au calendrier
+              {t('conf.addCalendar')}
             </Button>
           </div>
         </div>
 
-        <aside className={styles.aside} aria-label="Bon de réservation">
+        <aside className={styles.aside} aria-label={t('conf.voucher')}>
           <Voucher booking={b} />
           <Panel className={styles.facts}>
             <div className={styles.lines}>
-              <PriceRow label="Durée" value={formatDays(b.days)} />
-              {user && <PriceRow label="Conducteur principal" value={user.name} />}
-              <PriceRow label="Total de la location" value={money(b.total)} />
-              <PriceRow label={confirmed ? 'Débité à la confirmation' : 'Pré-autorisé sur votre carte'} value={today} />
+              <PriceRow label={t('fact.duration')} value={f.days(b.days)} />
+              {user && <PriceRow label={t('fact.driver')} value={user.name} />}
+              <PriceRow label={t('fact.total')} value={money(b.total)} />
+              <PriceRow label={confirmed ? t('fact.charged') : t('fact.held')} value={today} />
               <PriceRow
-                label="Restant à la prise en charge"
+                label={t('fact.remaining')}
                 value={money(b.payAtPickup ?? Math.max(0, b.total - b.payOnline))}
               />
-              <PriceRow label="Caution (empreinte ou espèces)" value={money(b.deposit)} />
+              <PriceRow label={t('fact.deposit')} value={money(b.deposit)} />
             </div>
           </Panel>
           <Panel className={styles.help}>
             <div>
-              <b>Besoin d'aide ?</b>
-              <span className="t-small t-muted">Notre équipe répond à toute question sur votre demande.</span>
+              <b>{t('help.title')}</b>
+              <span className="t-small t-muted">{t('help.text')}</span>
             </div>
             {/* The legacy success page's phone and WhatsApp links (no chat button, F13), plus the e-mail (P14). */}
             <SupportLinks whatsappText={bookingHelpMessage(b.ref)} />
@@ -179,19 +189,20 @@ function ConfirmationView({ booking: b, user }: { booking: Booking; user: User |
 function ExperiencesRow({ city }: { city: string }) {
   const config = usePlatformConfig().data;
   const experiences = useExperiences(DEFAULT_EXPERIENCE_FILTERS);
+  const t = useT(messages);
   if (!config?.activitiesEnabled || experiences.isError || (experiences.isSuccess && experiences.data.length === 0))
     return null;
   return (
     <section className="l-section" aria-labelledby="conf-exp">
       <div className="l-section-head">
         <div>
-          <span className={clsx('t-eyebrow', styles.expEyebrow)}>Expériences à {city}</span>
+          <span className={clsx('t-eyebrow', styles.expEyebrow)}>{t.rich('exp.eyebrow', { city })}</span>
           <h2 id="conf-exp" className={clsx('t-display t-h2', styles.expTitle)}>
-            Complétez votre <span className={clsx('t-serif', styles.expSerif)}>séjour.</span>
+            {t.rich('exp.title', { serif: (c) => <span className={clsx('t-serif', styles.expSerif)}>{c}</span> })}
           </h2>
         </div>
         <ButtonLink variant="ghost" size="sm" to={paths.experiences}>
-          Toutes les expériences
+          {t('exp.all')}
           <Icon name="arrowRight" size={16} strokeWidth={2.2} />
         </ButtonLink>
       </div>
@@ -205,22 +216,24 @@ function ExperiencesRow({ city }: { city: string }) {
 }
 
 function Missing() {
+  const t = useT(messages);
   return (
     <div className={clsx('l-wrap m-page', styles.state)}>
       <EmptyState
         icon="search"
-        title="Réservation introuvable"
-        actions={<ButtonLink to={paths.home}>Retour à l'accueil</ButtonLink>}
+        title={t('booking.missing')}
+        actions={<ButtonLink to={paths.home}>{t('missing.home')}</ButtonLink>}
       >
-        Ce lien ne correspond à aucune réservation. Retrouvez vos demandes dans «&nbsp;Mes voyages&nbsp;».
+        {t('missing.text')}
       </EmptyState>
     </div>
   );
 }
 
 function ConfirmationSkeleton() {
+  const t = useT(messages);
   return (
-    <div className="l-wrap" aria-busy="true" aria-label="Chargement de votre réservation">
+    <div className="l-wrap" aria-busy="true" aria-label={t('booking.loading')}>
       <div className={styles.conf}>
         <div className={styles.main}>
           <div className={styles.hero}>

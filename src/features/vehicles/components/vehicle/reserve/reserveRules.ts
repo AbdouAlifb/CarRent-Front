@@ -4,8 +4,10 @@
  * - AV-03 / D1g: minimum stay = max(platform minimum, vehicle minimum), compared with the billable days.
  */
 import { addDays, parseISO } from 'date-fns';
+import { getT, type Translate } from '@/i18n';
 import { toISODate } from '@/lib/clock';
 import { TIME_SLOTS } from '@/lib/rental';
+import { messages } from '../../../i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -53,6 +55,10 @@ export const minStayDays = (platformMin?: number | null, vehicleMin?: number | n
   Math.max(sanitize(platformMin), sanitize(vehicleMin));
 
 /** «Minimum 3 jours : allongez la location.» when the billable days are below the minimum, else null. */
-export function minStayMessage(days: number, min: number): string | null {
-  return days < min ? `Minimum ${min} jours pour ce véhicule : allongez la location.` : null;
+export function minStayMessage(
+  days: number,
+  min: number,
+  t: Translate<typeof messages.catalogues.fr> = getT(messages),
+): string | null {
+  return days < min ? t('reserve.minStay', { count: min }) : null;
 }

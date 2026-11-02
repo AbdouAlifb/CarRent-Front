@@ -4,6 +4,7 @@
  * Pure: the page renders, these functions decide.
  */
 import { z } from 'zod';
+import { liveT, zodMessage, type PlainKeyOf } from '@/i18n';
 import type {
   Experience,
   ExperienceBookingInput,
@@ -14,7 +15,12 @@ import type {
   ExperienceSelection,
   User,
 } from '@/services/domain';
+import { messages } from './i18n';
 import type { Party } from './selection';
+
+/** Messages in the current language, read when the form validates or the page renders. */
+const tx = liveT(messages);
+const m = (key: PlainKeyOf<typeof messages>) => zodMessage(messages, key);
 
 /** What the option needs per participant (the backend's `bookingRequirements`). */
 export interface DetailNeeds {
@@ -49,8 +55,8 @@ export function driverRange(pack: ExperiencePack | undefined, headcount: number)
 
 /** «Participant 1 · adulte», «Participant 3 · enfant» (adults, then children, then infants). */
 export function participantLabel(i: number, p: Party): string {
-  const kind = i < p.adults ? 'adulte' : i < p.adults + p.children ? 'enfant' : 'bébé';
-  return `Participant ${i + 1} · ${kind}`;
+  const kind = i < p.adults ? 'adult' : i < p.adults + p.children ? 'child' : 'infant';
+  return tx(`participant.${kind}`, { n: i + 1 });
 }
 
 export interface CheckoutValues {
@@ -101,9 +107,9 @@ export function checkoutSchema(e: Experience, pack: ExperiencePack | undefined, 
   const alloc = pack?.vehicleAllocation;
   return z
     .object({
-      firstName: z.string().trim().min(1, 'Indiquez votre prénom.'),
-      lastName: z.string().trim().min(1, 'Indiquez votre nom.'),
-      email: z.string().trim().regex(EMAIL, 'Indiquez une adresse e-mail valide.'),
+      firstName: z.string().trim().min(1, m('error.firstName')),
+      lastName: z.string().trim().min(1, m('error.lastName')),
+      email: z.string().trim().regex(EMAIL, m('error.email')),
       phone: z.string(),
       answers: z.record(z.string(), z.string()),
       ages: z.array(z.string()),
@@ -111,48 +117,48 @@ export function checkoutSchema(e: Experience, pack: ExperiencePack | undefined, 
       weights: z.array(z.string()),
       drivers: z.number(),
       waiver: z.boolean(),
-      terms: z.boolean().refine((v) => v, 'Acceptez les conditions générales pour continuer.'),
+      terms: z.boolean().refine((v) => v, m('error.terms')),
     })
     .superRefine((v, ctx) => {
       for (const q of pack?.questions ?? []) {
         const a = (v.answers[q.key] ?? '').trim();
         const path = ['answers', q.key];
-        if (q.required && !a) ctx.addIssue({ code: 'custom', path, message: 'Réponse obligatoire.' });
+        if (q.required && !a) ctx.addIssue({ code: 'custom', path, message: tx('error.answerRequired') });
         else if (a && q.type === 'select' && !q.choices.includes(a))
-          ctx.addIssue({ code: 'custom', path, message: 'Choisissez une des réponses proposées.' });
+          ctx.addIssue({ code: 'custom', path, message: tx('error.answerChoice') });
         else if (a && q.type === 'time' && !HM.test(a))
-          ctx.addIssue({ code: 'custom', path, message: 'Indiquez une heure au format HH:MM.' });
-        else if (a.length > 1000) ctx.addIssue({ code: 'custom', path, message: '1 000 caractères au maximum.' });
+          ctx.addIssue({ code: 'custom', path, message: tx('error.answerTime') });
+        else if (a.length > 1000) ctx.addIssue({ code: 'custom', path, message: tx('error.answerLength') });
       }
       if (e.waiver?.required && !v.waiver)
-        ctx.addIssue({ code: 'custom', path: ['waiver'], message: 'Acceptez la décharge du prestataire.' });
+        ctx.addIssue({ code: 'custom', path: ['waiver'], message: tx('error.waiver') });
 
       const ages = v.ages.slice(0, needs.headcount).map(wholeNumber);
       if (needs.ages) {
         ages.forEach((age, i) => {
           const path = ['ages', i];
-          if (age === null || age > 120) ctx.addIssue({ code: 'custom', path, message: 'Âge en années (0 à 120).' });
+          if (age === null || age > 120) ctx.addIssue({ code: 'custom', path, message: tx('error.age') });
           else if (req?.minAge !== undefined && age < req.minAge)
-            ctx.addIssue({ code: 'custom', path, message: `Âge minimum : ${req.minAge} ans.` });
+            ctx.addIssue({ code: 'custom', path, message: tx('error.minAge', { count: req.minAge }) });
           else if (alloc && i < v.drivers && alloc.driverMinAge !== undefined && age < alloc.driverMinAge)
-            ctx.addIssue({ code: 'custom', path, message: `Conducteur : ${alloc.driverMinAge} ans minimum.` });
+            ctx.addIssue({ code: 'custom', path, message: tx('error.driverMinAge', { count: alloc.driverMinAge }) });
           else if (alloc && i >= v.drivers && alloc.passengerMinAge !== undefined && age < alloc.passengerMinAge)
-            ctx.addIssue({ code: 'custom', path, message: `Passager : ${alloc.passengerMinAge} ans minimum.` });
+            ctx.addIssue({ code: 'custom', path, message: tx('error.passengerMinAge', { count: alloc.passengerMinAge }) });
         });
         if (req?.adultCompanion && ages.every((a) => a !== null) && !ages.some((a) => (a ?? 0) >= 18))
-          ctx.addIssue({ code: 'custom', path: ['ages', 0], message: 'Un accompagnateur adulte (18 ans ou plus) est obligatoire.' });
+          ctx.addIssue({ code: 'custom', path: ['ages', 0], message: tx('error.adultCompanion') });
       }
       if (needs.heights)
         v.heights.slice(0, needs.headcount).forEach((h, i) => {
           const cm = wholeNumber(h);
           const path = ['heights', i];
-          if (cm === null) ctx.addIssue({ code: 'custom', path, message: 'Taille en centimètres.' });
+          if (cm === null) ctx.addIssue({ code: 'custom', path, message: tx('error.height') });
           else if (req?.minHeightCm !== undefined && cm < req.minHeightCm)
-            ctx.addIssue({ code: 'custom', path, message: `Taille minimum : ${req.minHeightCm} cm.` });
+            ctx.addIssue({ code: 'custom', path, message: tx('error.minHeight', { cm: req.minHeightCm }) });
         });
       if (needs.weights)
         v.weights.slice(0, needs.headcount).forEach((w, i) => {
-          if (decimal(w) === null) ctx.addIssue({ code: 'custom', path: ['weights', i], message: 'Poids en kilogrammes.' });
+          if (decimal(w) === null) ctx.addIssue({ code: 'custom', path: ['weights', i], message: tx('error.weight') });
         });
     });
 }
@@ -193,7 +199,7 @@ export function toBookingInput(
   };
 }
 
-/** Why «Payer» is not available yet (shown above the button), in the order the client fixes them. */
+/** Why «Payer» is not available yet (shown above the button, message `blocker.<id>`), in the order the client fixes them. */
 export type PayBlocker =
   | 'quote'
   | 'cutoff'
@@ -218,14 +224,6 @@ export function payBlockers(o: {
   if (!o.quote || o.quoteLoading) out.push('quote');
   return out;
 }
-
-export const BLOCKER_TEXT: Record<PayBlocker, string> = {
-  day: 'Ce départ n’est plus disponible : choisissez une autre date sur la fiche de l’expérience.',
-  eligibility: 'Le paiement s’ouvre quand le prestataire a accepté votre demande de gratuité.',
-  pickup: 'Choisissez votre point de prise en charge.',
-  cutoff: 'Les réservations pour ce départ sont closes : choisissez un autre départ.',
-  quote: 'Calcul du prix en cours…',
-};
 
 /** The pickup is chosen: a listed place, an address the provider confirms, or a located address in the zone. */
 export function pickupChosen(pickup: ExperiencePickup | undefined, v: ExperiencePickupChoice | undefined): boolean {

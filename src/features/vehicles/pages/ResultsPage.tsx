@@ -3,20 +3,22 @@ import { addDays, parseISO } from 'date-fns';
 import { useCallback, useMemo, useState } from 'react';
 import { useShell } from '@/app/shell/ShellContext';
 import { useOverlays } from '@/app/state/overlays';
+import { useFormat } from '@/app/state/preferences';
 import { VehicleCard } from '@/components/cards/VehicleCard';
 import { Seo } from '@/components/seo/Seo';
 import { Button, Chip, ChipGroup, EmptyState, Icon, IconButton, Segmented, Skeleton, useToast } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { toISODate } from '@/lib/clock';
-import { formatDays, formatRange } from '@/lib/format';
 import { billableDays } from '@/lib/rental';
-import type { VehicleFilters, VehicleKind } from '@/services/domain';
+import { ALL_CATEGORIES, type VehicleFilters, type VehicleKind } from '@/services/domain';
 import { usePlatformConfig, useVehicleResultsPages } from '@/services/queries';
-import { cityShort, KIND_OPTIONS, kindLabel } from '../components/labels';
+import { cityShort, kindLabel, useKindOptions } from '../components/labels';
 import { LongStayHint } from '../components/results/LongStayHint';
 import { ResultsFilters } from '../components/results/ResultsFilters';
 import { resultsCountLabel, resultsSeo } from '../components/results/resultsSeo';
 import { activeFilterCount, DEFAULT_FILTERS } from '../components/results/resultsParams';
 import { useResultsParams } from '../components/results/useResultsParams';
+import { messages } from '../i18n';
 import styles from './ResultsPage.module.css';
 
 /** Long-stay discount thresholds of the platform (weekly, then monthly rate). */
@@ -33,12 +35,23 @@ export default function ResultsPage() {
   const toast = useToast();
   const results = useVehicleResultsPages(search, filters);
   const config = usePlatformConfig();
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const f = useFormat();
+  const kindOptions = useKindOptions();
 
   const days = billableDays(search.start, search.end, search.pickupTime, search.returnTime);
   const city = cityShort(search.city);
   const list = useMemo(() => results.data?.pages.flatMap((p) => p.items), [results.data]);
-  const countLabel = list ? resultsCountLabel(list.length, !!results.hasNextPage) : null;
-  const seo = resultsSeo({ search, category: filters.category, slug: categorySlug, list, more: !!results.hasNextPage });
+  const countLabel = list ? resultsCountLabel(list.length, !!results.hasNextPage, t) : null;
+  const seo = resultsSeo({
+    search,
+    category: filters.category,
+    slug: categorySlug,
+    list,
+    more: !!results.hasNextPage,
+    t,
+  });
   const chips = categoryNames.includes(filters.category) ? categoryNames : [...categoryNames, filters.category];
   const filterCount = activeFilterCount(filters);
   const filtered = filterCount > 0 || filters.category !== DEFAULT_FILTERS.category;
@@ -50,7 +63,7 @@ export default function ResultsPage() {
     () => (
       <IconButton
         icon="filter"
-        label="Filtres"
+        label={t('results.filters')}
         strokeWidth={2}
         badge={filterCount}
         badgeTone="primary"
@@ -59,17 +72,17 @@ export default function ResultsPage() {
         onClick={openFilters}
       />
     ),
-    [filterCount, openFilters],
+    [filterCount, openFilters, t],
   );
   useShell({ actions });
 
   const setFilters = (patch: Partial<VehicleFilters>) => apply({ filters: patch });
   const setKind = (kind: VehicleKind) =>
-    apply({ search: { kind }, filters: { category: 'Toutes', transmission: 'all' } });
+    apply({ search: { kind }, filters: { category: ALL_CATEGORIES, transmission: 'all' } });
   const toSevenDays = () => {
     const end = toISODate(addDays(parseISO(search.start), WEEK));
     apply({ search: { end } });
-    toast.show(`Dates mises à jour : ${formatRange(search.start, end)}`);
+    toast.show(t('results.datesUpdated', { dates: f.range(search.start, end) }));
   };
   const counts = new Map(categories.data?.map((c) => [c.category, c.count]));
   const total = categories.data?.reduce((sum, c) => sum + c.count, 0);
@@ -80,35 +93,36 @@ export default function ResultsPage() {
       <div className={styles.head}>
         <div>
           <span className="t-eyebrow">
-            {kindLabel(search.kind)} · {formatRange(search.start, search.end)} · {search.pickupTime}
+            {kindLabel(search.kind, tc)} · {f.range(search.start, search.end)} · {search.pickupTime}
           </span>
           <h1 className={clsx('t-display t-h2', styles.title)}>
-            {countLabel ?? <Skeleton className={styles.countSk} width="4.6em" height="0.9em" radius={12} />}{' '}
-            <span className="t-serif">à {city}</span>
+            {t.rich('results.title', {
+              models: countLabel ?? <Skeleton className={styles.countSk} width="4.6em" height="0.9em" radius={12} />,
+              city,
+              serif: (c) => <span className="t-serif">{c}</span>,
+            })}
           </h1>
-          <p className={clsx('t-lead', styles.lead)}>
-            Prix total pour {formatDays(days)}, affiché avant de réserver · agence vérifiée attribuée à la confirmation
-          </p>
+          <p className={clsx('t-lead', styles.lead)}>{t.rich('results.lead', { days: f.days(days) })}</p>
         </div>
         <Segmented
           className={styles.seg}
-          label="Type de véhicule"
-          options={KIND_OPTIONS}
+          label={t('kind.label')}
+          options={kindOptions}
           value={search.kind}
           onChange={setKind}
         />
       </div>
 
       <div className={styles.bar}>
-        <ChipGroup className={styles.chips} role="group" aria-label="Catégories">
+        <ChipGroup className={styles.chips} role="group" aria-label={t('categories')}>
           {chips.map((c) => (
             <Chip
               key={c}
               selected={filters.category === c}
-              count={c === 'Toutes' ? total : counts.get(c)}
+              count={c === ALL_CATEGORIES ? total : counts.get(c)}
               onClick={() => setFilters({ category: c })}
             >
-              {c}
+              {c === ALL_CATEGORIES ? tc('allCategories') : c}
             </Chip>
           ))}
         </ChipGroup>
@@ -120,7 +134,7 @@ export default function ResultsPage() {
           onClick={openFilters}
         >
           <Icon name="filter" size={17} strokeWidth={2} />
-          Filtres
+          {t('results.filters')}
         </Chip>
       </div>
 
@@ -138,24 +152,24 @@ export default function ResultsPage() {
           {results.isError && !results.isFetchNextPageError ? (
             <EmptyState
               icon="alert"
-              title="Impossible de charger les véhicules"
+              title={t('error.vehicles')}
               actions={
                 <Button size="sm" onClick={() => void results.refetch()}>
-                  Réessayer
+                  {tc('retry')}
                 </Button>
               }
             >
-              Vérifiez votre connexion, puis réessayez.
+              {t('checkConnection')}
             </EmptyState>
           ) : list?.length === 0 ? (
             <EmptyState
               icon="search"
-              title="Aucun modèle ne correspond"
+              title={t('results.empty.title')}
               actions={
                 <>
                   {filtered && (
                     <Button size="sm" onClick={() => setFilters(DEFAULT_FILTERS)}>
-                      Réinitialiser les filtres
+                      {t('results.empty.reset')}
                     </Button>
                   )}
                   <Button
@@ -163,14 +177,12 @@ export default function ResultsPage() {
                     variant={filtered ? 'ghost' : 'primary'}
                     onClick={() => overlays.open('vehicleSearch')}
                   >
-                    Changer de dates ou de ville
+                    {t('results.empty.change')}
                   </Button>
                 </>
               }
             >
-              {filtered
-                ? 'Élargissez vos filtres, ou changez de dates ou de ville.'
-                : `Aucun véhicule n'est disponible à ${city} sur ces dates. Essayez d'autres dates ou une autre ville.`}
+              {filtered ? t('results.empty.filtered') : t('results.empty.text', { city })}
             </EmptyState>
           ) : (
             <>
@@ -190,13 +202,13 @@ export default function ResultsPage() {
                     loading={results.isFetchingNextPage}
                     onClick={() => void results.fetchNextPage()}
                   >
-                    Voir plus de modèles
+                    {t('results.more')}
                   </Button>
                 </div>
               )}
               {results.isFetchNextPageError && (
                 <p className={styles.moreError} role="alert">
-                  Les modèles suivants n’ont pas pu être chargés : réessayez.
+                  {t('results.moreError')}
                 </p>
               )}
             </>
@@ -206,11 +218,8 @@ export default function ResultsPage() {
               <Icon name="shieldCheck" size={22} strokeWidth={1.9} />
             </span>
             <div>
-              <b>Vous réservez un modèle, pas une agence au hasard.</b>
-              <p className="t-small">
-                Cardnd transmet votre demande aux agences vérifiées de {city}. La première qui confirme vous remet le
-                véhicule, et votre carte n'est débitée qu'à ce moment-là.
-              </p>
+              <b>{t('results.note.title')}</b>
+              <p className="t-small">{t.rich('results.note.text', { city })}</p>
             </div>
           </div>
         </div>

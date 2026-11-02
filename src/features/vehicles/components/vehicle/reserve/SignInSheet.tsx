@@ -6,14 +6,21 @@ import { paths, withRedirect } from '@/app/paths';
 import { Button, Sheet, TextField } from '@/design-system';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { AuthError, OrDivider, PasswordField } from '@/features/auth/components/AuthParts';
+import { ns, useT, zodMessage } from '@/i18n';
 import type { User } from '@/services/domain';
 import { useGoogleSignIn, useLogin } from '@/services/queries';
+import { messages } from '../../../i18n';
 import styles from './ReserveSheets.module.css';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/** Validation messages are read in the current language when the form validates. */
 const schema = z.object({
-  email: z.string().trim().min(1, 'Saisissez votre e-mail.').regex(EMAIL, 'Format d’e-mail invalide.'),
-  password: z.string().min(1, 'Saisissez votre mot de passe.'),
+  email: z
+    .string()
+    .trim()
+    .min(1, zodMessage(messages, 'signIn.error.emailRequired'))
+    .regex(EMAIL, zodMessage(messages, 'signIn.error.emailInvalid')),
+  password: z.string().min(1, zodMessage(messages, 'signIn.error.passwordRequired')),
 });
 type Values = z.infer<typeof schema>;
 
@@ -32,6 +39,8 @@ interface Props {
 export function SignInSheet({ onClose, onSignedIn, redirectTo }: Props) {
   const login = useLogin();
   const google = useGoogleSignIn();
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const {
     register,
     handleSubmit,
@@ -41,18 +50,9 @@ export function SignInSheet({ onClose, onSignedIn, redirectTo }: Props) {
   const error = login.error ?? google.error;
 
   return (
-    <Sheet
-      open
-      size="sm"
-      onClose={onClose}
-      eyebrow="Dernière étape avant le paiement"
-      title="Connectez-vous pour réserver"
-    >
+    <Sheet open size="sm" onClose={onClose} eyebrow={t('signIn.eyebrow')} title={t('signIn.title')}>
       <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
-        <p className="t-small t-muted">
-          Vos réservations, vos bons et vos paiements sont rattachés à votre compte. Vos dates et horaires sont
-          conservés.
-        </p>
+        <p className="t-small t-muted">{t('signIn.text')}</p>
         {error && <AuthError message={error.message} />}
         <GoogleSignInButton
           loading={google.isPending}
@@ -60,31 +60,31 @@ export function SignInSheet({ onClose, onSignedIn, redirectTo }: Props) {
         />
         <OrDivider />
         <TextField
-          label="E-mail"
+          label={t('signIn.email')}
           type="email"
-          placeholder="vous@exemple.com"
+          placeholder={t('signIn.emailPlaceholder')}
           autoComplete="email"
           inputMode="email"
           error={errors.email?.message}
           {...register('email')}
         />
         <PasswordField
-          label="Mot de passe"
-          placeholder="Votre mot de passe"
+          label={t('signIn.password')}
+          placeholder={t('signIn.passwordPlaceholder')}
           autoComplete="current-password"
           error={errors.password?.message}
           {...register('password')}
         />
         <Link to={withRedirect(paths.forgotPassword, redirectTo)} className={styles.link}>
-          Mot de passe oublié ?
+          {t('signIn.forgot')}
         </Link>
         <Button type="submit" block loading={login.isPending}>
-          Se connecter et continuer
+          {t('signIn.submit')}
         </Button>
         <p className={styles.signup}>
-          Pas encore de compte ?{' '}
+          {t('signIn.noAccount')}{' '}
           <Link to={withRedirect(paths.register, redirectTo)} className={styles.link}>
-            Créer un compte
+            {tc('signUp')}
           </Link>
         </p>
       </form>

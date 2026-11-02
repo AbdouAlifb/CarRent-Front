@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLocale } from '@/i18n';
 import type { Experience, ExperiencePack, ExperienceSlot } from '@/services/domain';
 import {
   boundsLabel,
   clampParty,
   daysFromSlots,
   eligibilityStorageKey,
+  partyLabel,
   readSelection,
   resolveDate,
   resolveSelection,
@@ -14,6 +16,8 @@ import {
   switchPack,
 } from './selection';
 import { freeEntryState } from './useFreeEntry';
+
+afterEach(() => setLocale('fr'));
 
 const pack = (over: Partial<ExperiencePack> = {}): ExperiencePack => ({
   id: 'p1',
@@ -138,6 +142,20 @@ describe('participant bounds (AC-05)', () => {
     expect(boundsLabel(e, e.packs[1] as ExperiencePack)).toBe('De 2 à 4 personnes');
     expect(boundsLabel(e, pack({ bounds: { min: 1, max: 3, fixed: false } }))).toBe('Jusqu’à 3 personnes');
     expect(boundsLabel(e, pack({ bounds: { min: 2, max: 2, fixed: true } }))).toBe('2 personnes');
+  });
+
+  it('labels the party: French counts as before, English plurals (P12)', () => {
+    const one = { adults: 1, children: 1, infants: 1 };
+    expect(partyLabel(e, { adults: 2, children: 0, infants: 0 })).toBe('2 adultes');
+    expect(partyLabel(e, one)).toBe('1 adulte · 1 enfant · 1 bébé');
+    expect(partyLabel(exp({ pricing: 'per_group' }), { adults: 2, children: 1, infants: 2 })).toBe('3 passagers · 2 bébés');
+    setLocale('en');
+    expect(partyLabel(e, one)).toBe('1 adult · 1 child · 1 infant');
+    expect(partyLabel(e, { adults: 2, children: 3, infants: 0 })).toBe('2 adults · 3 children');
+    expect(partyLabel(exp({ pricing: 'per_group' }), { adults: 1, children: 0, infants: 0 })).toBe('1 passenger');
+    expect(boundsLabel(e, e.packs[1] as ExperiencePack)).toBe('From 2 to 4 people');
+    expect(boundsLabel(e, pack({ bounds: { min: 1, max: 3, fixed: false } }))).toBe('Up to 3 people');
+    expect(boundsLabel(e, pack({ bounds: { min: 1, max: 1, fixed: true } }))).toBe('1 person');
   });
 });
 

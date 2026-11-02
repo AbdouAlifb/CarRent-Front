@@ -226,6 +226,9 @@ t(`status.${trip.status}`);                         // computed keys are checked
 - **In JSX children, render a message that has `{placeholders}` with `t.rich`** (`{t.rich('count', { count: n })}`):
   each value stays its own text node, exactly like the `{n} villes` JSX it replaces, so French text does not move
   by a sub-pixel in the visual states. `t()` returns one string: use it for attributes, toasts, `<Seo>`, string props.
+  More precisely, **reproduce the text-node split of the JSX you replace**: `t.rich` where the old code mixed text and
+  values, `t()` where it was one string literal (add a tag such as `<noun>` only to keep an existing split). Don't run
+  Prettier over converted TSX: it can insert `{' '}` and change the split.
 - **Numbers inside a message are not formatted by `t`**: pass a formatted value (`f.number(4.8)`, `f.money(1196)`).
 - **Headings with a serif accent**: either two keys (`lead`, `accent`) for components that take them, or one rich
   message `'Votre Maroc, <serif>clés en main.</serif>'` rendered with `t.rich(key, { serif: (c) => <span className="t-serif">{c}</span> })`.

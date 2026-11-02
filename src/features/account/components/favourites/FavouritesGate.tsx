@@ -1,10 +1,13 @@
 import { SignInGate } from '@/components/layout/SignInGate';
+import { useT } from '@/i18n';
+import { messages } from '../../i18n';
 
 /** Signed-out state: favourites need an account. */
 export function FavouritesGate() {
+  const t = useT(messages);
   return (
-    <SignInGate icon="heart" title="Gardez vos coups de cœur">
-      Connectez-vous pour enregistrer des véhicules et les retrouver sur tous vos appareils.
+    <SignInGate icon="heart" title={t('favourites.gate.title')}>
+      {t('favourites.gate.text')}
     </SignInGate>
   );
 }

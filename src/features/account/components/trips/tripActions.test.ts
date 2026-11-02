@@ -1,6 +1,10 @@
+import { getT } from '@/i18n';
 import type { CancelOutcome, CancelPreview } from '@/services/domain';
+import { messages } from '../../i18n';
 import {
+  ALERT_QUESTIONS,
   CANCEL_REASONS,
+  criteriaFor,
   cancelAlertLevel,
   cancelStep,
   extensionTimes,
@@ -15,6 +19,8 @@ import {
 } from './tripActions';
 
 const money = (n: number, c: string) => `${n} ${c}`;
+const t = getT(messages, 'fr');
+const en = getT(messages, 'en');
 const preview = (over: Partial<CancelPreview> = {}): CancelPreview => ({
   cancellable: true,
   refundAmount: 2300,
@@ -73,23 +79,70 @@ describe('cancel flow', () => {
   });
 
   it('words the server preview', () => {
-    expect(previewText(preview(), money)).toBe('Vous serez remboursé de 2300 MAD, selon les conditions d’annulation.');
-    expect(previewText(preview({ refundAmount: 2000 }), money)).toContain('2000 MAD sur 2300 MAD payés');
-    expect(previewText(preview({ refundAmount: 0, pct: 0 }), money)).toContain('aucun remboursement');
-    expect(previewText(preview({ released: true }), money)).toContain('aucun montant n’est prélevé');
-    expect(previewText(preview({ noOnlinePayment: true, refundAmount: 0 }), money)).toContain('rien à rembourser');
+    expect(previewText(preview(), money, t)).toBe('Vous serez remboursé de 2300 MAD, selon les conditions d’annulation.');
+    expect(previewText(preview({ refundAmount: 2000 }), money, t)).toBe(
+      'Vous serez remboursé de 2000 MAD sur 2300 MAD payés, selon les conditions d’annulation.',
+    );
+    expect(previewText(preview({ refundAmount: 0, pct: 0 }), money, t)).toContain('aucun remboursement');
+    expect(previewText(preview({ released: true }), money, t)).toContain('aucun montant n’est prélevé');
+    expect(previewText(preview({ noOnlinePayment: true, refundAmount: 0 }), money, t)).toContain('rien à rembourser');
+  });
+
+  it('words the server preview in English', () => {
+    expect(previewText(preview(), money, en)).toBe('You will be refunded 2300 MAD, under the cancellation terms.');
+    expect(previewText(preview({ refundAmount: 2000 }), money, en)).toBe(
+      'You will be refunded 2000 MAD of the 2300 MAD paid, under the cancellation terms.',
+    );
+    expect(previewText(preview({ refundAmount: 0, pct: 0 }), money, en)).toContain('no refund applies');
+    expect(previewText(preview({ released: true }), money, en)).toContain('has not been charged');
   });
 
   it('words the outcome (released, pending, refunded, none)', () => {
-    expect(outcomeText(outcome({ released: true }), money)).toContain('autorisation sur votre carte a été annulée');
-    expect(outcomeText(outcome({ pending: true, amount: 120.5, currency: 'EUR' }), money)).toContain(
+    expect(outcomeText(outcome({ released: true }), money, t)).toContain('autorisation sur votre carte a été annulée');
+    expect(outcomeText(outcome({ pending: true, amount: 120.5, currency: 'EUR' }), money, t)).toContain(
       'Remboursement de 120.5 EUR en cours',
     );
-    expect(outcomeText(outcome({ refunded: true, amount: 890, pct: 76.86 }), money)).toBe(
+    expect(outcomeText(outcome({ refunded: true, amount: 890, pct: 76.86 }), money, t)).toBe(
       'Remboursement de 890 MAD (77 %) effectué sur votre carte.',
     );
-    expect(outcomeText(outcome(), money)).toContain('aucun remboursement');
-    expect(outcomeText(outcome({ noOnlinePayment: true }), money)).toContain('Aucun paiement en ligne');
+    expect(outcomeText(outcome(), money, t)).toContain('aucun remboursement');
+    expect(outcomeText(outcome({ noOnlinePayment: true }), money, t)).toContain('Aucun paiement en ligne');
+    expect(outcomeText(outcome({ refunded: true, amount: 890, pct: 76.86 }), money, en)).toBe(
+      'Refund of 890 MAD (77%) made to your card.',
+    );
+    expect(outcomeText(outcome({ pending: true, amount: 120.5, currency: 'EUR' }), money, en)).toContain(
+      'Refund of 120.5 EUR being processed',
+    );
+  });
+
+  it('labels the reasons, questions and criteria in both languages', () => {
+    expect(CANCEL_REASONS.map((r) => t(r.label))).toEqual([
+      'J’ai trouvé une offre moins chère',
+      'Mes plans ont changé',
+      'Le support ne m’a pas contacté à temps',
+      'Le véhicule ne correspond pas à mes besoins',
+      'Autre',
+    ]);
+    expect(CANCEL_REASONS.map((r) => en(r.label))[1]).toBe('My plans changed');
+    expect(ALERT_QUESTIONS.map((q) => en(q.text))).toEqual([
+      'Did our support team contact you?',
+      'Did you find a cheaper vehicle elsewhere?',
+      'Have your plans changed?',
+    ]);
+    expect(criteriaFor('vehicle').map((c) => t(c.label))).toEqual([
+      'Service',
+      'État du véhicule',
+      'Rapport qualité-prix',
+      'Performance',
+      'Propreté',
+    ]);
+    expect(criteriaFor('experience').map((c) => en(c.label))).toEqual([
+      'Guide’s knowledge',
+      'Fun and atmosphere',
+      'Value for money',
+      'Communication',
+      'Accuracy of the description',
+    ]);
   });
 });
 

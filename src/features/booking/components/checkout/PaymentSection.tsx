@@ -2,21 +2,18 @@ import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { usePreferences } from '@/app/state/preferences';
 import { Alert, Icon, Pill, Skeleton } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import type { Quote, RefundTier } from '@/services/domain';
 import { PriceRow } from '@/components/pricing/PriceLines';
+import { messages } from '../../i18n';
 import { CheckoutSection } from '../CheckoutSection';
 import { refundSummary } from './checkoutForm';
 import styles from './PaymentSection.module.css';
 
+/** The platform payment mode in words (message keys). */
 const MODE_COPY = {
-  full: {
-    title: 'Totalité pré-autorisée en ligne',
-    sub: 'Votre carte est pré-autorisée du total, puis débitée quand une agence confirme. Rien à régler à l’agence, hors caution.',
-  },
-  commission_only: {
-    title: 'Frais de service en ligne, le reste à l’agence',
-    sub: 'Seuls les frais de service Cardnd sont pré-autorisés en ligne ; le solde se règle en espèces à la prise en charge.',
-  },
+  full: { title: 'mode.full.title', sub: 'mode.full.sub' },
+  commission_only: { title: 'mode.commissionOnly.title', sub: 'mode.commissionOnly.sub' },
 } as const;
 
 interface Props {
@@ -30,6 +27,8 @@ interface Props {
   payButton: ReactNode;
 }
 
+const bold = (c: ReactNode) => <b>{c}</b>;
+
 /**
  * «3 Paiement»: the platform payment mode, how the pre-authorisation works, where the Stripe card form opens
  * (the card step sheet, after «Pré-autoriser»), coupon, currency and refund summary.
@@ -37,47 +36,42 @@ interface Props {
 export function PaymentSection({ quote, refund, couponField, error, payButton }: Props) {
   const { currency, money } = usePreferences();
   const copy = MODE_COPY[quote?.paymentMode ?? 'full'];
+  const t = useT(messages);
+  const tp = useT(ns.payment);
   return (
-    <CheckoutSection n={3} title="Paiement">
+    <CheckoutSection n={3} title={t('payment.title')}>
       <div className={styles.paymode}>
         <div className={styles.modeHead}>
           <div className={styles.modeText}>
-            <b>{copy.title}</b>
-            <span className="t-small t-muted">{copy.sub}</span>
+            <b>{t(copy.title)}</b>
+            <span className="t-small t-muted">{t(copy.sub)}</span>
           </div>
-          <Pill tone="mint">Défini par Cardnd</Pill>
+          <Pill tone="mint">{t('mode.pill')}</Pill>
         </div>
         <div className={styles.modeLines}>
           <PriceRow
-            label="Aujourd'hui, pré-autorisé"
+            label={t('mode.today')}
             value={quote ? money(quote.payOnline) : <Skeleton width={90} height={20} />}
             valueClassName={clsx('t-display', styles.today)}
           />
           {quote && quote.payAtPickup > 0 && (
-            <PriceRow label="À l'agence, en espèces" value={money(quote.payAtPickup)} />
+            <PriceRow label={t('summary.atAgency')} value={money(quote.payAtPickup)} />
           )}
         </div>
       </div>
 
       <Alert tone="ok" icon="lock" className={styles.mt14}>
-        <b>Votre carte est pré-autorisée, pas débitée.</b> Aucune agence ne confirme ? La pré-autorisation est libérée,
-        vous ne payez rien.
+        {t.rich('payment.held', { b: bold })}
       </Alert>
       <div className={styles.tl}>
-        <div>
-          <b>Aujourd'hui</b>Montant bloqué sur votre carte
-        </div>
-        <div>
-          <b>Une agence confirme</b>Le débit a lieu à ce moment
-        </div>
-        <div>
-          <b>Jour J</b>Bon QR + code PIN à l'agence
-        </div>
+        <div>{t.rich('timeline.today', { b: bold })}</div>
+        <div>{t.rich('timeline.confirm', { b: bold })}</div>
+        <div>{t.rich('timeline.day', { b: bold })}</div>
       </div>
 
       <div className={styles.card}>
         <div className={styles.cardHead}>
-          <h3>Carte bancaire</h3>
+          <h3>{t('card.title')}</h3>
           <span className={styles.brands}>
             <Pill tone="ink">VISA</Pill>
             <Pill tone="ink">Mastercard</Pill>
@@ -89,27 +83,23 @@ export function PaymentSection({ quote, refund, couponField, error, payButton }:
             <Icon name="creditCard" size={20} strokeWidth={1.9} />
           </span>
           <span className={styles.stripeText}>
-            <b>Formulaire de carte sécurisé Stripe</b>
-            <span>Il s’ouvre après « Pré-autoriser », avec le montant exact bloqué sur votre carte.</span>
+            <b>{t('card.stripe')}</b>
+            <span>{t('card.stripeText')}</span>
           </span>
         </div>
-        <p className={clsx('t-small t-muted', styles.mt10)}>
-          Paiement traité par Stripe. Vos coordonnées bancaires ne transitent jamais par Cardnd.
-        </p>
+        <p className={clsx('t-small t-muted', styles.mt10)}>{tp('processedBy')}</p>
       </div>
 
       {couponField}
 
       {currency !== 'MAD' && (
         <Alert tone="warn" icon="globe" className={styles.mt12}>
-          Votre carte est débitée en {currency}, au taux de Cardnd au moment du paiement : le montant exact s’affiche
-          avant la validation de la carte. Les montants en {currency} de cette page sont indicatifs
-          {quote && quote.payAtPickup > 0 ? ' ; le solde à l’agence se règle en MAD' : ''}.
+          {t.rich(quote && quote.payAtPickup > 0 ? 'fx.textBalance' : 'fx.text', { currency })}
         </Alert>
       )}
       {refund && refund.length > 0 && (
         <Alert tone="ok" icon="calendar" className={clsx(styles.mt12, styles.neutral)}>
-          Si vos plans changent : <b>{refundSummary(refund)}</b>
+          {t.rich('refund.lead', { summary: refundSummary(refund, t), b: bold })}
         </Alert>
       )}
       {error}

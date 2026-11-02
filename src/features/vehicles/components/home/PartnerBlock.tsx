@@ -1,25 +1,26 @@
 import clsx from 'clsx';
 import { paths } from '@/app/paths';
 import { ButtonLink, Icon } from '@/design-system';
+import { ns, useT } from '@/i18n';
+import { messages } from '../../i18n';
 import styles from './PartnerBlock.module.css';
 
 /** Forest-green block for rental agencies (`.partner`), linking to the partner page. */
 export function PartnerBlock() {
+  const t = useT(messages);
+  const ts = useT(ns.shell);
   return (
     <section className="l-wrap l-section">
       <div className={styles.partner}>
         <div className={styles.copy}>
-          <span className={clsx('t-eyebrow', styles.eb)}>Agences de location</span>
+          <span className={clsx('t-eyebrow', styles.eb)}>{t('partner.eyebrow')}</span>
           <h2 className={clsx('t-display t-h2', styles.h2)}>
-            Louez votre flotte <span className="t-serif">sans courir après les clients.</span>
+            {t.rich('partner.title', { serif: (c) => <span className="t-serif">{c}</span> })}
           </h2>
-          <p className={styles.p}>
-            Recevez des demandes déjà pré-autorisées, acceptez celles qui vous conviennent et remettez le véhicule sur
-            présentation du bon.
-          </p>
+          <p className={styles.p}>{t('partner.text')}</p>
           <div>
             <ButtonLink variant="lime" to={paths.partner}>
-              Devenir partenaire
+              {ts('becomePartner')}
               <Icon name="arrowRight" size={17} strokeWidth={2.2} />
             </ButtonLink>
           </div>
@@ -27,17 +28,15 @@ export function PartnerBlock() {
         <div className={styles.stat}>
           <div>
             <b className="t-display">20</b>
-            <span>villes couvertes au Maroc</span>
+            <span>{t('partner.cities')}</span>
           </div>
           <div>
-            <b className="t-display">
-              1<sup>re</sup>
-            </b>
-            <span>agence qui accepte remporte la réservation</span>
+            <b className="t-display">{t.rich('partner.first', { sup: (c) => <sup>{c}</sup> })}</b>
+            <span>{t('partner.firstText')}</span>
           </div>
           <div>
-            <b className="t-display">100 %</b>
-            <span>des demandes pré-autorisées</span>
+            <b className="t-display">{t('partner.all')}</b>
+            <span>{t('partner.allText')}</span>
           </div>
         </div>
       </div>

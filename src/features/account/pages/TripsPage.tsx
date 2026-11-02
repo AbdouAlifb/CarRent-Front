@@ -4,9 +4,11 @@ import { paths, resultsUrl } from '@/app/paths';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import type { Cart, Trip } from '@/services/domain';
 import { useCarts, useSession, useTrips } from '@/services/queries';
 import { SignInGate } from '@/components/layout/SignInGate';
+import { messages } from '../i18n';
 import { PageHeader } from '../components/shared/PageHeader';
 import { CancelTripSheet } from '../components/trips/CancelTripSheet';
 import { CartCard } from '../components/trips/CartCard';
@@ -25,6 +27,7 @@ type OpenAction = { trip: Trip; action: TripAction } | null;
 
 /** «Mes voyages» (screens 10, 23): upcoming, finished and unpaid bookings, and their actions. */
 export default function TripsPage() {
+  const t = useT(messages);
   const session = useSession();
   const user = session.data;
   const [params, setParams] = useSearchParams();
@@ -48,8 +51,8 @@ export default function TripsPage() {
 
   return (
     <div className="l-wrap m-page">
-      <Seo title="Mes voyages" description="Vos réservations Cardnd, vos bons et vos paiements en attente." path={paths.trips} noindex />
-      <PageHeader lead="Mes" accent="voyages">
+      <Seo title={t('trips.seoTitle')} description={t('trips.seoDescription')} path={paths.trips} noindex />
+      <PageHeader lead={t('trips.lead')} accent={t('trips.accent')}>
         {user && (
           <TripsTabs
             value={tab}
@@ -62,8 +65,8 @@ export default function TripsPage() {
       {session.isPending ? (
         <TripListSkeleton />
       ) : !user ? (
-        <SignInGate icon="briefcase" title="Vos voyages vous attendent">
-          Connectez-vous pour retrouver vos réservations, vos bons QR et vos paniers en attente.
+        <SignInGate icon="briefcase" title={t('trips.gate.title')}>
+          {t('trips.gate.text')}
         </SignInGate>
       ) : (
         <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)}>
@@ -103,17 +106,19 @@ interface ListQuery<T> {
 }
 
 function LoadError({ onRetry }: { onRetry: () => unknown }) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   return (
     <EmptyState
       icon="alert"
-      title="Impossible de charger vos voyages"
+      title={t('trips.error')}
       actions={
         <Button size="sm" onClick={() => void onRetry()}>
-          Réessayer
+          {tc('retry')}
         </Button>
       }
     >
-      Vérifiez votre connexion, puis réessayez.
+      {t('checkConnection')}
     </EmptyState>
   );
 }
@@ -128,40 +133,41 @@ interface TripsPanelProps {
 }
 
 function TripsPanel({ query, tab, rated, onAction, onDownload, downloading }: TripsPanelProps) {
+  const t = useT(messages);
   const { search } = useVehicleSearch();
   if (query.isPending) return <TripListSkeleton />;
   if (query.isError || !query.data) return <LoadError onRetry={query.refetch} />;
 
-  const list = query.data.filter((t) => (tab === 'up' ? isUpcoming(t) : !isUpcoming(t)));
+  const list = query.data.filter((trip) => (tab === 'up' ? isUpcoming(trip) : !isUpcoming(trip)));
   if (list.length === 0) {
     return tab === 'up' ? (
       <EmptyState
         icon="briefcase"
-        title="Aucun voyage à venir"
+        title={t('trips.empty.up.title')}
         actions={
           <ButtonLink size="sm" to={resultsUrl(search)}>
-            Explorer les véhicules
+            {t('exploreVehicles')}
           </ButtonLink>
         }
       >
-        Vos prochaines réservations apparaîtront ici.
+        {t('trips.empty.up.text')}
       </EmptyState>
     ) : (
-      <EmptyState icon="clock" title="Aucune location terminée">
-        Vos locations passées apparaîtront ici. Vous pourrez les noter.
+      <EmptyState icon="clock" title={t('trips.empty.done.title')}>
+        {t('trips.empty.done.text')}
       </EmptyState>
     );
   }
   return (
     <div>
-      {list.map((t) => (
+      {list.map((trip) => (
         <TripCard
-          key={t.id}
-          trip={t}
-          rated={rated[t.id]}
+          key={trip.id}
+          trip={trip}
+          rated={rated[trip.id]}
           onAction={onAction}
           onDownload={onDownload}
-          downloading={downloading === t.id}
+          downloading={downloading === trip.id}
         />
       ))}
     </div>
@@ -169,12 +175,13 @@ function TripsPanel({ query, tab, rated, onAction, onDownload, downloading }: Tr
 }
 
 function CartsPanel({ query }: { query: ListQuery<Cart> }) {
+  const t = useT(messages);
   if (query.isPending) return <TripListSkeleton />;
   if (query.isError || !query.data) return <LoadError onRetry={query.refetch} />;
   if (query.data.length === 0) {
     return (
-      <EmptyState icon="creditCard" title="Aucun paiement en attente">
-        Vos réservations non finalisées apparaîtront ici.
+      <EmptyState icon="creditCard" title={t('trips.empty.cart.title')}>
+        {t('trips.empty.cart.text')}
       </EmptyState>
     );
   }

@@ -1,11 +1,12 @@
 import { parseISO } from 'date-fns';
 import { useState } from 'react';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat } from '@/app/state/preferences';
 import { Alert, Button, Calendar, SelectField, Sheet, TextAreaField } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { toISODate } from '@/lib/clock';
-import { formatDayLong, formatDayShort } from '@/lib/format';
 import type { Trip, TripExtension } from '@/services/domain';
 import { useRequestExtension } from '@/services/queries';
+import { messages } from '../../i18n';
 import { extensionTimes, extensionWindow, isInExtensionWindow, NOTE_MAX } from './tripActions';
 import styles from './ExtendTripSheet.module.css';
 
@@ -15,7 +16,9 @@ import styles from './ExtendTripSheet.module.css';
  * no amount is shown before sending; the server's answer (new total) is shown after.
  */
 export function ExtendTripSheet({ trip, onClose }: { trip: Trip; onClose: () => void }) {
-  const money = useMoney();
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const f = useFormat();
   const extend = useRequestExtension();
   const range = extensionWindow(trip.end);
   const [day, setDay] = useState<string | null>(null);
@@ -39,37 +42,35 @@ export function ExtendTripSheet({ trip, onClose }: { trip: Trip; onClose: () => 
         onClose={onClose}
         size="sm"
         eyebrow={trip.ref}
-        title="Demande de prolongation envoyée"
+        title={t('extend.sent')}
         footer={
           <Button size="sm" onClick={onClose}>
-            Fermer
+            {tc('close')}
           </Button>
         }
       >
         <div className={styles.body}>
           <div className={styles.dates}>
             <div>
-              <span>Nouveau retour</span>
+              <span>{t('extend.newReturn')}</span>
               <b>
-                {formatDayShort(result.returnDate)} · {result.returnTime}
+                {f.dayShort(result.returnDate)} · {result.returnTime}
               </b>
             </div>
             {result.newTotal !== undefined && (
               <div>
-                <span>Nouveau total</span>
-                <b>{money(result.newTotal)}</b>
+                <span>{t('extend.newTotal')}</span>
+                <b>{f.money(result.newTotal)}</b>
               </div>
             )}
             {result.difference !== undefined && result.difference > 0 && (
               <div>
-                <span>Supplément</span>
-                <b>+ {money(result.difference)}</b>
+                <span>{t('extend.extra')}</span>
+                <b>+ {f.money(result.difference)}</b>
               </div>
             )}
           </div>
-          <Alert tone="ok">
-            Votre demande est transmise à l’agence. Vous êtes prévenu par e-mail dès qu’elle l’accepte ou la refuse.
-          </Alert>
+          <Alert tone="ok">{t('extend.sentText')}</Alert>
         </div>
       </Sheet>
     );
@@ -81,14 +82,14 @@ export function ExtendTripSheet({ trip, onClose }: { trip: Trip; onClose: () => 
       onClose={onClose}
       size="md"
       eyebrow={trip.ref}
-      title="Prolonger la location"
+      title={t('extend.title')}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Annuler
+            {tc('cancel')}
           </Button>
           <Button size="sm" loading={extend.isPending} disabled={!day} onClick={submit}>
-            Envoyer la demande
+            {t('extend.submit')}
           </Button>
         </>
       }
@@ -96,19 +97,19 @@ export function ExtendTripSheet({ trip, onClose }: { trip: Trip; onClose: () => 
       <div className={styles.body}>
         <div className={styles.dates}>
           <div>
-            <span>Départ</span>
+            <span>{t('extend.departure')}</span>
             <b>
-              {formatDayShort(trip.start)} · {trip.pickupTime}
+              {f.dayShort(trip.start)} · {trip.pickupTime}
             </b>
           </div>
           <div>
-            <span>Retour actuel</span>
+            <span>{t('extend.currentReturn')}</span>
             <b>
-              {formatDayShort(trip.end)} · {trip.returnTime}
+              {f.dayShort(trip.end)} · {trip.returnTime}
             </b>
           </div>
         </div>
-        <span className="t-label">Nouvelle date de retour</span>
+        <span className="t-label">{t('extend.newDate')}</span>
         <Calendar
           month={month}
           onMonthChange={setMonth}
@@ -120,11 +121,11 @@ export function ExtendTripSheet({ trip, onClose }: { trip: Trip; onClose: () => 
           isDisabled={(d) => !isInExtensionWindow(toISODate(d), trip.end)}
           hint={
             day
-              ? `Retour le ${formatDayLong(day)}`
-              : `Du ${formatDayShort(range.min)} au ${formatDayShort(range.max)} (30 jours au plus)`
+              ? t('extend.returnOn', { day: f.dayLong(day) })
+              : t('extend.window', { from: f.dayShort(range.min), to: f.dayShort(range.max) })
           }
         />
-        <SelectField label="Heure de retour" value={time} onChange={(e) => setTime(e.target.value)}>
+        <SelectField label={t('extend.time')} value={time} onChange={(e) => setTime(e.target.value)}>
           {extensionTimes(trip.returnTime).map((t) => (
             <option key={t} value={t}>
               {t}
@@ -132,16 +133,15 @@ export function ExtendTripSheet({ trip, onClose }: { trip: Trip; onClose: () => 
           ))}
         </SelectField>
         <TextAreaField
-          label="Raison (facultatif)"
-          placeholder="Pourquoi souhaitez-vous prolonger votre location ?"
+          label={t('extend.reason')}
+          placeholder={t('extend.reasonPlaceholder')}
           rows={2}
           maxLength={NOTE_MAX}
           value={reason}
           onChange={(e) => setReason(e.target.value.slice(0, NOTE_MAX))}
         />
         <Alert tone="warn" icon="info">
-          La demande est envoyée à l’agence, une seule fois par réservation. Le prix est calculé par Cardnd et la
-          prolongation confirmée par l’agence.
+          {t('extend.note')}
         </Alert>
         {extend.isError && <Alert tone="error">{extend.error.message}</Alert>}
       </div>

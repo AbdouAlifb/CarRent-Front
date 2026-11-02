@@ -2,14 +2,15 @@ import clsx from 'clsx';
 import { parseISO } from 'date-fns';
 import type { CSSProperties } from 'react';
 import { useOverlays } from '@/app/state/overlays';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat, useMoney } from '@/app/state/preferences';
 import { Alert, Button, Calendar, CalendarLegendItem, Icon, Skeleton, StepButton } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { today, toISODate } from '@/lib/clock';
-import { formatDayShort } from '@/lib/format';
 import { addMinutes, billableDays, EXTRA_DAY_GRACE_MINUTES, isLateReturn, stepTime } from '@/lib/rental';
 import type { Quote, Vehicle, VehicleSearch } from '@/services/domain';
 import { longStayMeter } from './longStay';
 import { PriceLines } from '@/components/pricing/PriceLines';
+import { messages } from '../../i18n';
 import styles from './BookingCard.module.css';
 
 interface Props {
@@ -43,6 +44,9 @@ export function BookingCard({
   earliestPickup,
 }: Props) {
   const money = useMoney();
+  const f = useFormat();
+  const t = useT(messages);
+  const tk = useT(ns.components);
   const overlays = useOverlays();
   const start = pendingStart ?? search.start;
   const unavailable = new Set(vehicle.unavailable);
@@ -59,7 +63,7 @@ export function BookingCard({
   };
 
   const days = quote?.days ?? billableDays(search.start, search.end, search.pickupTime, search.returnTime);
-  const meter = longStayMeter(days);
+  const meter = longStayMeter(days, t);
   const late = isLateReturn(search.pickupTime, search.returnTime);
   const graceAt = addMinutes(search.pickupTime, EXTRA_DAY_GRACE_MINUTES);
   const ppd = quote?.pricePerDay ?? vehicle.pricePerDay;
@@ -69,28 +73,28 @@ export function BookingCard({
       <div className={styles.head}>
         <div>
           <b className={clsx('t-display', styles.price)}>{money(ppd)}</b>
-          <span className="t-muted"> / jour</span>
+          <span className="t-muted">{t('perDay')}</span>
           {vehicle.tierPricePerDay !== undefined && (
             <span className={clsx('t-small', styles.tier)}>
-              Dès {vehicle.tierFromDays ?? 2} jours : {money(vehicle.tierPricePerDay)} / jour
+              {t.rich('card.tier', { count: vehicle.tierFromDays ?? 2, price: money(vehicle.tierPricePerDay) })}
             </span>
           )}
         </div>
         <div className={styles.dep}>
-          <span className="t-small t-muted">Caution</span>
+          <span className="t-small t-muted">{t('card.deposit')}</span>
           <b>{money(vehicle.deposit)}</b>
         </div>
       </div>
 
       <div className={styles.dates}>
         <button type="button" aria-haspopup="dialog" onClick={() => overlays.open('vehicleSearch')}>
-          <small>Départ</small>
-          <b>{formatDayShort(start)}</b>
+          <small>{t('search.pickup')}</small>
+          <b>{f.dayShort(start)}</b>
           <span>{search.pickupTime}</span>
         </button>
         <button type="button" aria-haspopup="dialog" onClick={() => overlays.open('vehicleSearch')}>
-          <small>Retour</small>
-          <b>{pendingStart ? 'À choisir' : formatDayShort(search.end)}</b>
+          <small>{t('search.return')}</small>
+          <b>{pendingStart ? t('card.toChoose') : f.dayShort(search.end)}</b>
           <span>{search.returnTime}</span>
         </button>
       </div>
@@ -105,46 +109,44 @@ export function BookingCard({
           const iso = toISODate(d);
           return iso < minDay || unavailable.has(iso);
         }}
-        hint={pendingStart ? 'Choisissez le retour' : 'Touchez une date pour recommencer'}
+        hint={pendingStart ? t('calendar.chooseReturn') : t('calendar.restart')}
         legend={
           <>
-            <CalendarLegendItem color="#0F4D32">Vos dates</CalendarLegendItem>
-            <CalendarLegendItem color="#EDF3E3">Période</CalendarLegendItem>
-            <CalendarLegendItem color="#D2DBD5">Déjà réservé</CalendarLegendItem>
+            <CalendarLegendItem color="#0F4D32">{t('card.yourDates')}</CalendarLegendItem>
+            <CalendarLegendItem color="#EDF3E3">{t('card.period')}</CalendarLegendItem>
+            <CalendarLegendItem color="#D2DBD5">{t('card.booked')}</CalendarLegendItem>
           </>
         }
       />
 
       <div className={styles.hrs}>
         <TimeBox
-          label="Départ"
+          label={t('search.pickup')}
           value={search.pickupTime}
           min={earliestPickup ?? undefined}
           onChange={(pickupTime) => apply({ pickupTime })}
         />
-        <TimeBox label="Retour" value={search.returnTime} onChange={(returnTime) => apply({ returnTime })} />
+        <TimeBox
+          label={t('search.return')}
+          value={search.returnTime}
+          onChange={(returnTime) => apply({ returnTime })}
+        />
       </div>
       <p className={clsx(styles.grace, late ? styles.graceWarn : styles.graceOk)}>
         <Icon name="clock" size={16} strokeWidth={2} />
-        <span>
-          {late
-            ? `Retour à partir de ${graceAt} : une journée supplémentaire est comptée.`
-            : `Retour avant ${graceAt} : aucune journée supplémentaire.`}
-        </span>
+        <span>{late ? t('grace.late', { time: graceAt }) : t('grace.ok', { time: graceAt })}</span>
       </p>
 
       {minStayMessage && <Alert tone="error">{minStayMessage}</Alert>}
       {conflict !== undefined && (
         <Alert tone="error">
-          {conflict
-            ? `Ce modèle est déjà réservé le ${formatDayShort(conflict)} : choisissez d’autres dates.`
-            : 'Ce modèle n’est pas disponible sur ces dates : choisissez d’autres dates.'}
+          {conflict ? t('card.conflictDay', { day: f.dayShort(conflict) }) : t('card.conflict')}
         </Alert>
       )}
 
       <div>
         <div className={clsx('t-small', styles.meterHead)}>
-          <b>Remise longue durée</b>
+          <b>{t('card.longStay')}</b>
           <span className="t-muted">{meter.label}</span>
         </div>
         <div className={styles.meter}>
@@ -156,7 +158,7 @@ export function BookingCard({
       {quote ? (
         <PriceLines lines={quote.lines} total={quote.total} estimate={quote.isEstimate} />
       ) : (
-        <div className={styles.linesSk} aria-busy="true" aria-label="Calcul du prix">
+        <div className={styles.linesSk} aria-busy="true" aria-label={tk('price.loading')}>
           <Skeleton height={17} />
           <Skeleton height={17} />
           <Skeleton height={34} />
@@ -164,10 +166,10 @@ export function BookingCard({
       )}
 
       <Button block className={styles.book} onClick={onBook} disabled={!!minStayMessage}>
-        Réserver
+        {t('reserve.cta')}
         <Icon name="arrowRight" size={18} strokeWidth={2.2} />
       </Button>
-      <p className={clsx('t-small t-muted', styles.note)}>Vous ne serez pas encore débité</p>
+      <p className={clsx('t-small t-muted', styles.note)}>{t('card.notCharged')}</p>
     </div>
   );
 }
@@ -178,12 +180,14 @@ function TimeBox({
   min,
   onChange,
 }: {
-  label: 'Départ' | 'Retour';
+  /** «Départ» / «Retour», translated. */
+  label: string;
   value: string;
   /** No slot before this one (today's pickup). */
   min?: string;
   onChange: (v: string) => void;
 }) {
+  const t = useT(messages);
   const earlier = stepTime(value, -1);
   return (
     <div className={styles.hrBox}>
@@ -195,14 +199,14 @@ function TimeBox({
         <StepButton
           size={34}
           direction="down"
-          label={`${label} plus tôt`}
+          label={t('time.earlier', { label })}
           disabled={min !== undefined && earlier < min}
           onClick={() => onChange(earlier)}
         />
         <StepButton
           size={34}
           direction="up"
-          label={`${label} plus tard`}
+          label={t('time.later', { label })}
           onClick={() => onChange(stepTime(value, 1))}
         />
       </div>

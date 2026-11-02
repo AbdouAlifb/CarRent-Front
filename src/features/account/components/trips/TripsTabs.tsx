@@ -1,5 +1,7 @@
 import clsx from 'clsx';
 import { useRef, type KeyboardEvent } from 'react';
+import { useT } from '@/i18n';
+import { messages } from '../../i18n';
 import { panelId, tabId, type TripsTab } from './tripsTab';
 import styles from './TripsTabs.module.css';
 
@@ -15,11 +17,12 @@ const withCount = (label: string, n?: number) => (n ? `${label} · ${n}` : label
 
 /** The three trip lists as a tablist styled like `.seg` (arrow keys, Home and End move between tabs). */
 export function TripsTabs({ value, onChange, upcoming, carts }: TripsTabsProps) {
+  const t = useT(messages);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const tabs: { id: TripsTab; label: string }[] = [
-    { id: 'up', label: withCount('À venir', upcoming) },
-    { id: 'done', label: 'Terminées' },
-    { id: 'cart', label: withCount('À payer', carts) },
+    { id: 'up', label: withCount(t('tabs.up'), upcoming) },
+    { id: 'done', label: t('tabs.done') },
+    { id: 'cart', label: withCount(t('tabs.cart'), carts) },
   ];
 
   const onKey = (e: KeyboardEvent, index: number) => {
@@ -46,26 +49,26 @@ export function TripsTabs({ value, onChange, upcoming, carts }: TripsTabsProps) 
   };
 
   return (
-    <div role="tablist" aria-label="Réservations" className={styles.tabs}>
-      {tabs.map((t, i) => {
-        const on = t.id === value;
+    <div role="tablist" aria-label={t('tabs.label')} className={styles.tabs}>
+      {tabs.map((tab, i) => {
+        const on = tab.id === value;
         return (
           <button
-            key={t.id}
+            key={tab.id}
             ref={(el) => {
               refs.current[i] = el;
             }}
-            id={tabId(t.id)}
+            id={tabId(tab.id)}
             type="button"
             role="tab"
             aria-selected={on}
-            aria-controls={panelId(t.id)}
+            aria-controls={panelId(tab.id)}
             tabIndex={on ? 0 : -1}
             className={clsx(styles.tab, on && styles.on)}
-            onClick={() => onChange(t.id)}
+            onClick={() => onChange(tab.id)}
             onKeyDown={(e) => onKey(e, i)}
           >
-            {t.label}
+            {tab.label}
           </button>
         );
       })}

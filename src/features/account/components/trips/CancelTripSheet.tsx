@@ -1,8 +1,8 @@
 import clsx from 'clsx';
 import { useId, useState } from 'react';
-import { formatCharge } from '@/components/payment/charge';
+import { useFormat } from '@/app/state/preferences';
 import { Alert, Button, Chip, ChipGroup, SelectField, Sheet, Skeleton, TextAreaField } from '@/design-system';
-import { formatDayShort } from '@/lib/format';
+import { ns, useT } from '@/i18n';
 import type { CancelAlertAnswers, CancelOutcome, CancelReason, Trip } from '@/services/domain';
 import { useCancelPreview, useCancelTripRequest } from '@/services/queries';
 import {
@@ -16,6 +16,7 @@ import {
   outcomeText,
   previewText,
 } from './tripActions';
+import { messages } from '../../i18n';
 import styles from './CancelTripSheet.module.css';
 
 interface CancelTripSheetProps {
@@ -29,11 +30,15 @@ interface CancelTripSheetProps {
  * then sees what happened to the money. Experiences: the booking's cancellation terms, then the outcome.
  */
 export function CancelTripSheet({ trip, onClose }: CancelTripSheetProps) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const tl = useT(ns.labels);
+  const f = useFormat();
   const cancel = useCancelTripRequest();
   const [outcome, setOutcome] = useState<CancelOutcome>();
   const vehicle = trip.kind === 'vehicle';
   const preview = useCancelPreview(trip.id, vehicle);
-  const money = (amount: number, currency: string) => formatCharge(amount, currency);
+  const money = f.charge;
   const formId = useId();
 
   const [reason, setReason] = useState<CancelReason | ''>('');
@@ -70,9 +75,9 @@ export function CancelTripSheet({ trip, onClose }: CancelTripSheetProps) {
 
   const summary = (
     <p className={styles.lead}>
-      {trip.title} · {formatDayShort(trip.start)}
+      {trip.title} · {f.dayShort(trip.start)}
       {trip.pickupTime ? ` · ${trip.pickupTime}` : ''}
-      {vehicle ? ` → ${formatDayShort(trip.end)} · ${trip.returnTime}` : ''}
+      {vehicle ? ` → ${f.dayShort(trip.end)} · ${trip.returnTime}` : ''}
     </p>
   );
 
@@ -83,16 +88,16 @@ export function CancelTripSheet({ trip, onClose }: CancelTripSheetProps) {
         onClose={onClose}
         size="sm"
         eyebrow={trip.ref}
-        title="Réservation annulée"
+        title={t('cancel.done')}
         footer={
           <Button size="sm" onClick={onClose}>
-            Fermer
+            {tc('close')}
           </Button>
         }
       >
         <div className={styles.body} role="status">
           {summary}
-          <Alert tone="ok">{outcomeText(outcome, money)}</Alert>
+          <Alert tone="ok">{outcomeText(outcome, money, t)}</Alert>
         </div>
       </Sheet>
     );
@@ -106,19 +111,19 @@ export function CancelTripSheet({ trip, onClose }: CancelTripSheetProps) {
       onClose={onClose}
       size="sm"
       eyebrow={trip.ref}
-      title="Annuler cette réservation ?"
+      title={t('cancel.title')}
       footer={
         step === 'blocked' ? (
           <Button size="sm" onClick={onClose}>
-            Fermer
+            {tc('close')}
           </Button>
         ) : (
           <>
             <Button variant="ghost" size="sm" onClick={onClose}>
-              Garder ma réservation
+              {t('cancel.keep')}
             </Button>
             <Button size="sm" loading={cancel.isPending} disabled={!canSubmit} onClick={submit}>
-              Confirmer l’annulation
+              {t('cancel.confirm')}
             </Button>
           </>
         )
@@ -129,21 +134,21 @@ export function CancelTripSheet({ trip, onClose }: CancelTripSheetProps) {
 
         {vehicle ? (
           <>
-            <span className="t-label">Remboursement</span>
+            <span className="t-label">{t('cancel.refund')}</span>
             {step === 'loading' ? (
               <Skeleton height={64} radius={18} />
             ) : step === 'previewError' ? (
               <Alert tone="warn">
-                Le montant remboursé n’a pas pu être calculé.{' '}
+                {t('cancel.previewError')}{' '}
                 <button type="button" className={styles.link} onClick={() => void preview.refetch()}>
-                  Réessayer
+                  {tc('retry')}
                 </button>
               </Alert>
             ) : step === 'blocked' ? (
               <Alert tone="warn">
                 {preview.data?.blocked === 'start_date_reached'
-                  ? 'La date de début est atteinte : contactez l’assistance pour annuler cette réservation.'
-                  : 'Cette réservation ne peut plus être annulée.'}
+                  ? t('cancel.blocked.started')
+                  : t('cancel.blocked.other')}
               </Alert>
             ) : (
               preview.data && (
@@ -151,7 +156,7 @@ export function CancelTripSheet({ trip, onClose }: CancelTripSheetProps) {
                   {preview.data.refundAmount > 0 && !preview.data.released && (
                     <b className={styles.amount}>{money(preview.data.refundAmount, preview.data.currency)}</b>
                   )}
-                  <p>{previewText(preview.data, money)}</p>
+                  <p>{previewText(preview.data, money, t)}</p>
                 </div>
               )
             )}
@@ -167,21 +172,21 @@ export function CancelTripSheet({ trip, onClose }: CancelTripSheetProps) {
                 }}
               >
                 <SelectField
-                  label="Raison de l’annulation *"
+                  label={t('cancel.reason')}
                   value={reason}
                   onChange={(e) => setReason(e.target.value as CancelReason | '')}
                   required
                 >
-                  <option value="">Sélectionnez une raison</option>
+                  <option value="">{t('cancel.reason.placeholder')}</option>
                   {CANCEL_REASONS.map((r) => (
                     <option key={r.value} value={r.value}>
-                      {r.label}
+                      {t(r.label)}
                     </option>
                   ))}
                 </SelectField>
                 <TextAreaField
-                  label="Détails (facultatif)"
-                  placeholder="Partagez plus de détails si vous le souhaitez…"
+                  label={t('cancel.details')}
+                  placeholder={t('cancel.detailsPlaceholder')}
                   maxLength={NOTE_MAX}
                   rows={3}
                   value={note}
@@ -200,14 +205,10 @@ export function CancelTripSheet({ trip, onClose }: CancelTripSheetProps) {
           </>
         ) : (
           <>
-            <span className="t-label">Conditions d’annulation</span>
+            <span className="t-label">{t('cancel.terms')}</span>
             <div className={styles.refund}>
-              <p>{trip.cancellationText ?? 'Le remboursement suit les conditions d’annulation du prestataire.'}</p>
-              {trip.status === 'pending' && (
-                <p className="t-small t-muted">
-                  Tant que le prestataire n’a pas confirmé, l’autorisation sur votre carte est simplement annulée.
-                </p>
-              )}
+              <p>{trip.cancellationText ?? tl('refundTerms.provider')}</p>
+              {trip.status === 'pending' && <p className="t-small t-muted">{t('cancel.pendingNote')}</p>}
             </div>
           </>
         )}
@@ -226,29 +227,28 @@ function AlertQuestions({
   answers: CancelAlertAnswers;
   onChange: (patch: Partial<CancelAlertAnswers>) => void;
 }) {
+  const t = useT(messages);
   return (
     <fieldset className={clsx(styles.alert, level === 'critical' && styles.critical)}>
       <legend className={styles.alertTitle}>
-        {level === 'critical'
-          ? 'Attention : votre prise en charge est dans moins de 24 h'
-          : 'Votre prise en charge est dans moins de 48 h'}
+        {level === 'critical' ? t('cancel.alert.critical') : t('cancel.alert.warning')}
       </legend>
       {ALERT_QUESTIONS.map((q) => {
         const value = answers[q.key];
         return (
           <div key={q.key} className={styles.question}>
-            <p id={`q-${q.key}`}>{q.text}</p>
+            <p id={`q-${q.key}`}>{t(q.text)}</p>
             <ChipGroup role="group" aria-labelledby={`q-${q.key}`}>
               <Chip selected={value === true} onClick={() => onChange({ [q.key]: true })}>
-                Oui
+                {t('cancel.yes')}
               </Chip>
               <Chip selected={value === false} onClick={() => onChange({ [q.key]: false })}>
-                Non
+                {t('cancel.no')}
               </Chip>
             </ChipGroup>
             {value !== null && (
               <TextAreaField
-                label="Précisez (facultatif)"
+                label={t('cancel.specify')}
                 rows={2}
                 maxLength={NOTE_MAX}
                 value={answers[q.noteKey]}

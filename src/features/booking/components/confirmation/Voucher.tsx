@@ -1,21 +1,25 @@
 import clsx from 'clsx';
 import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
+import { useFormat } from '@/app/state/preferences';
 import { Icon, Pill } from '@/design-system';
-import { formatDayShort } from '@/lib/format';
+import { useT } from '@/i18n';
 import type { Booking } from '@/services/domain';
+import { messages } from '../../i18n';
 import styles from './Voucher.module.css';
 
 /** Voucher (`.vou`): blurred QR while an agency confirms, then the QR of the reference, the reference and the PIN. */
 export function Voucher({ booking: b }: { booking: Booking }) {
   const confirmed = b.status === 'confirmed';
   const [showPin, setShowPin] = useState(false);
+  const t = useT(messages);
+  const f = useFormat();
   return (
     <div className={styles.vou}>
       <div className={styles.top}>
         <div className={styles.topHead}>
-          <span className={clsx('t-mono', styles.kicker)}>BON DE RÉSERVATION</span>
-          <Pill tone={confirmed ? 'lime' : 'warn'}>{confirmed ? 'Confirmé' : 'En attente'}</Pill>
+          <span className={clsx('t-mono', styles.kicker)}>{t('voucher.kicker')}</span>
+          <Pill tone={confirmed ? 'lime' : 'warn'}>{confirmed ? t('voucher.confirmed') : t('voucher.pending')}</Pill>
         </div>
         <div className={styles.car}>
           <span className={styles.th}>
@@ -28,15 +32,15 @@ export function Voucher({ booking: b }: { booking: Booking }) {
         </div>
         <div className={styles.when}>
           <div>
-            <span>Départ</span>
+            <span>{t('voucher.pickup')}</span>
             <b>
-              {formatDayShort(b.start)} · {b.pickupTime}
+              {f.dayShort(b.start)} · {b.pickupTime}
             </b>
           </div>
           <div>
-            <span>Retour</span>
+            <span>{t('voucher.return')}</span>
             <b>
-              {formatDayShort(b.end)} · {b.returnTime}
+              {f.dayShort(b.end)} · {b.returnTime}
             </b>
           </div>
         </div>
@@ -55,18 +59,18 @@ export function Voucher({ booking: b }: { booking: Booking }) {
                 minVersion={2}
                 fgColor="#0E1A14"
                 bgColor="#FFFFFF"
-                title={`QR code de la réservation ${b.ref}`}
+                title={t('voucher.qr', { ref: b.ref })}
               />
             </div>
             <div className={styles.info}>
-              <span className={styles.label}>N° de réservation</span>
+              <span className={styles.label}>{t('voucher.ref')}</span>
               <b className={clsx('t-mono', styles.ref)}>{b.ref}</b>
               <div className={styles.pinbox}>
-                <b className="t-mono" aria-label={showPin ? `Code PIN ${b.pin}` : 'Code PIN masqué'}>
+                <b className="t-mono" aria-label={showPin ? t('voucher.pin', { pin: b.pin }) : t('voucher.pinHidden')}>
                   {showPin ? b.pin : '••••'}
                 </b>
                 <button type="button" aria-pressed={showPin} onClick={() => setShowPin((s) => !s)}>
-                  {showPin ? 'Masquer' : 'Afficher'}
+                  {showPin ? t('voucher.hidePin') : t('voucher.showPin')}
                 </button>
               </div>
               <span className={styles.label}>{b.agency}</span>
@@ -88,10 +92,8 @@ export function Voucher({ booking: b }: { booking: Booking }) {
               </span>
             </div>
             <div className={styles.info}>
-              <b className={styles.waitTitle}>En attente de confirmation</b>
-              <p className={styles.waitText}>
-                Le QR code, le numéro de réservation et le code PIN sont générés dès qu'une agence confirme.
-              </p>
+              <b className={styles.waitTitle}>{t('voucher.waitTitle')}</b>
+              <p className={styles.waitText}>{t('voucher.waitText')}</p>
             </div>
           </>
         )}

@@ -1,10 +1,11 @@
 import { resumeCartUrl } from '@/app/paths';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat } from '@/app/state/preferences';
 import { Alert, Button, ButtonLink, Pill, useToast } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { today, toISODate } from '@/lib/clock';
-import { formatRange } from '@/lib/format';
 import type { Cart } from '@/services/domain';
 import { useRemoveCart } from '@/services/queries';
+import { messages } from '../../i18n';
 import { isExpiredCart } from './tripActions';
 import { TripLayout, TripLine, TripTitle } from './TripLayout';
 
@@ -14,7 +15,9 @@ import { TripLayout, TripLine, TripTitle } from './TripLayout';
  * the history (the platform keeps it). A cart whose start day has passed can only be removed (AV-07).
  */
 export function CartCard({ cart }: { cart: Cart }) {
-  const money = useMoney();
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const f = useFormat();
   const toast = useToast();
   const remove = useRemoveCart();
   const expired = isExpiredCart(cart.start, toISODate(today()));
@@ -28,31 +31,29 @@ export function CartCard({ cart }: { cart: Cart }) {
         <>
           {!expired && (
             <ButtonLink size="sm" to={resumeCartUrl(cart.vehicleId, cart.id)}>
-              Reprendre
+              {t('cart.resume')}
             </ButtonLink>
           )}
           <Button
             variant="ghost"
             size="sm"
             loading={remove.isPending}
-            onClick={() => remove.mutate(cart.id, { onSuccess: () => toast.show('Réservation retirée.') })}
+            onClick={() => remove.mutate(cart.id, { onSuccess: () => toast.show(t('cart.removed')) })}
           >
-            Retirer
+            {tc('remove')}
           </Button>
         </>
       }
     >
-      <Pill tone={expired ? 'sand' : 'warn'}>{expired ? 'Dates passées' : 'Paiement à finaliser'}</Pill>
+      <Pill tone={expired ? 'sand' : 'warn'}>{expired ? t('cart.expired') : t('cart.toPay')}</Pill>
       <TripTitle>{cart.title}</TripTitle>
       <TripLine>
-        {formatRange(cart.start, cart.end)} · {money(cart.total)}
+        {f.range(cart.start, cart.end)} · {f.money(cart.total)}
       </TripLine>
       <TripLine>
-        {expired
-          ? 'Les dates de cette réservation sont passées : elle ne peut plus être payée.'
-          : 'Tant que le paiement n’est pas effectué, la demande n’est pas envoyée aux agences.'}
+        {expired ? t('cart.expiredText') : t('cart.pendingText')}
       </TripLine>
-      {remove.isError && <Alert tone="error">{remove.error.message || 'La réservation n’a pas pu être retirée.'}</Alert>}
+      {remove.isError && <Alert tone="error">{remove.error.message || t('cart.removeError')}</Alert>}
     </TripLayout>
   );
 }

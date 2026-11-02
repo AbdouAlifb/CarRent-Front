@@ -5,16 +5,17 @@ import { paths, withRedirect } from '@/app/paths';
 import { useShell } from '@/app/shell/ShellContext';
 import { StickyActionBar } from '@/app/shell/StickyActionBar';
 import { useExperienceSearch } from '@/app/state/experienceSearch';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat } from '@/app/state/preferences';
 import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { PriceLines } from '@/components/pricing/PriceLines';
 import { Seo } from '@/components/seo/Seo';
 import { Button, EmptyState, Icon, NumberStepper, OptionCard, Pill, Skeleton, useToast } from '@/design-system';
-import { formatDayShort } from '@/lib/format';
+import { ns, useT } from '@/i18n';
 import type { Experience, ExperiencePack, ExperienceSelection } from '@/services/domain';
 import { useExperience, useExperienceQuote, useExperienceSlots, useSession } from '@/services/queries';
 import { DayStrip } from '../components/DayStrip';
 import { TimeChips } from '../components/TimeChips';
+import { messages } from '../i18n';
 import {
   boundsLabel,
   checkoutUrl,
@@ -45,18 +46,19 @@ const NO_SELECTION: ExperienceSelection = {
   addonIds: [],
 };
 
-/** Per-unit price shown on a pack card (the totals come from the quote). */
+/** Per-unit price shown on a pack card (the totals come from the quote); `units` are «/ pers.» and «/ véhicule». */
 function packUnit(
   e: Experience,
   p: ExperiencePack,
   adults: number,
   participants: number,
   money: (n: number) => string,
+  units: { person: string; vehicle: string },
 ): string {
   if (e.pricing === 'tiered' && e.tiers?.length)
-    return `${money(e.tiers[Math.min(adults, e.tiers.length) - 1] ?? p.price)} / pers.`;
-  if (e.pricing === 'per_group') return `${money(p.price)} / véhicule`;
-  return `${money(p.groupPrice && participants >= 3 ? p.groupPrice : p.price)} / pers.`;
+    return `${money(e.tiers[Math.min(adults, e.tiers.length) - 1] ?? p.price)} ${units.person}`;
+  if (e.pricing === 'per_group') return `${money(p.price)} ${units.vehicle}`;
+  return `${money(p.groupPrice && participants >= 3 ? p.groupPrice : p.price)} ${units.person}`;
 }
 
 /**
@@ -69,7 +71,13 @@ export default function ExperienceDetailPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const money = useMoney();
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const tl = useT(ns.labels);
+  const tk = useT(ns.components);
+  const te = useT(ns.errors);
+  const f = useFormat();
+  const money = f.money;
   const toast = useToast();
   const { filters } = useExperienceSearch();
   const { data: user } = useSession();
@@ -92,7 +100,7 @@ export default function ExperienceDetailPage() {
   const quote = useExperienceQuote(sel ?? NO_SELECTION, !!sel);
 
   const actions = useMemo(() => (e ? <FavouriteButton id={e.id} name={e.title} look="icon" /> : undefined), [e]);
-  useShell({ title: 'Expérience', actions });
+  useShell({ title: t('detail.shellTitle'), actions });
 
   // Canonical public URL (old `/activities/details/:id` links): replace, keep the selection.
   const canonical = e?.path;
@@ -105,22 +113,22 @@ export default function ExperienceDetailPage() {
   if (!e) {
     return (
       <div className={clsx('l-wrap m-page', styles.state)}>
-        <Seo title="Expérience introuvable" noindex />
+        <Seo title={t('seo.notFound')} noindex />
         <EmptyState
           icon="alert"
-          title="Cette expérience n’est plus disponible"
+          title={t('gone.title')}
           actions={
             <>
               <Button size="sm" onClick={() => void experience.refetch()}>
-                Réessayer
+                {tc('retry')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => navigate(paths.experiences)}>
-                Voir les expériences
+                {t('seeExperiences')}
               </Button>
             </>
           }
         >
-          {experience.error?.message ?? 'Réessayez dans un instant.'}
+          {experience.error?.message ?? t('gone.text')}
         </EmptyState>
       </div>
     );
@@ -145,7 +153,7 @@ export default function ExperienceDetailPage() {
     if (!sel || !bookable) return;
     const target = checkoutUrl(sel);
     if (user === null) {
-      toast.show('Un compte est nécessaire pour réserver une expérience.');
+      toast.show(te('experienceBooking.account'));
       navigate(withRedirect(paths.login, target));
       return;
     }
@@ -161,11 +169,14 @@ export default function ExperienceDetailPage() {
   const limits = stepperLimits(e, pack, { adults, children, infants });
   const participants = q?.participants ?? adults + children;
   const perGroup = e.pricing === 'per_group';
-  const unit = perGroup ? '/ véhicule' : '/ pers.';
+  const units = { person: tk('experience.perPerson'), vehicle: tk('experience.perVehicle') };
+  const unit = perGroup ? units.vehicle : units.person;
   const adultSub = perGroup
-    ? `Prix fixe par véhicule · max. ${limits.adults.max + children}`
+    ? t('detail.fixedPerVehicle', { max: limits.adults.max + children })
     : unitPrice !== undefined
-      ? `${money(unitPrice)} / pers.${e.pricing === 'tiered' ? ` à ${adults}` : ''}`
+      ? e.pricing === 'tiered'
+        ? t('detail.perPersonAt', { price: money(unitPrice), count: adults })
+        : t('detail.perPerson', { price: money(unitPrice) })
       : null;
   const gallery = [e.image, ...e.gallery].slice(0, 3);
   const addons = e.addons.filter((a) => !pack?.addonIds || pack.addonIds.includes(a.id));
@@ -174,8 +185,8 @@ export default function ExperienceDetailPage() {
   return (
     <div className="l-wrap m-page">
       <Seo title={seo.title} description={seo.description} path={seo.path} image={seo.image} jsonLd={seo.jsonLd} />
-      <nav className={styles.crumb} aria-label="Fil d’Ariane">
-        <Link to={paths.experiences}>Expériences</Link>
+      <nav className={styles.crumb} aria-label={t('detail.crumb')}>
+        <Link to={paths.experiences}>{tc('experiences')}</Link>
         <span aria-hidden="true">/</span>
         <span>{e.category}</span>
       </nav>
@@ -220,7 +231,7 @@ export default function ExperienceDetailPage() {
               {e.startTime && (
                 <span>
                   <Icon name="clock" size={16} strokeWidth={2} />
-                  Départ {e.startTime}
+                  {t.rich('detail.departure', { time: e.startTime })}
                 </span>
               )}
               <span>
@@ -240,7 +251,7 @@ export default function ExperienceDetailPage() {
         <aside className={styles.side}>
           <div className={styles.ebk}>
             <div>
-              <span className="t-small t-muted">À partir de</span>
+              <span className="t-small t-muted">{t('detail.from')}</span>
               <div>
                 <b className={clsx('t-display', styles.from)}>{money(e.fromPrice)}</b>{' '}
                 <span className="t-muted">{unit}</span>
@@ -248,7 +259,7 @@ export default function ExperienceDetailPage() {
             </div>
 
             <div>
-              <span className="t-label">Date</span>
+              <span className="t-label">{t('detail.date')}</span>
               <DayStrip
                 days={days}
                 selected={date}
@@ -256,25 +267,25 @@ export default function ExperienceDetailPage() {
               />
               {slots.isError && !days && (
                 <p className={clsx('t-small', styles.noDay)}>
-                  Les départs n’ont pas pu être chargés.{' '}
+                  {t('detail.slotsError')}{' '}
                   <button type="button" className={styles.retry} onClick={() => void slots.refetch()}>
-                    Réessayer
+                    {tc('retry')}
                   </button>
                 </p>
               )}
               {fullNote && (
                 <p className={clsx('t-small', styles.noDay)}>
-                  Complet sur ces dates : choisissez une autre date dans la recherche.
+                  {t('detail.full')}
                 </p>
               )}
               <TimeChips times={day?.times ?? []} selected={time} onSelect={(t) => change({ time: t })} />
             </div>
 
             <div>
-              <span className={clsx('t-label', styles.flush)}>Participants</span>
+              <span className={clsx('t-label', styles.flush)}>{t('detail.participants')}</span>
               <div className={styles.ppl}>
                 <div>
-                  <b>{perGroup ? 'Passagers' : 'Adultes'}</b>
+                  <b>{perGroup ? t('detail.passengers') : tl('participants.adult')}</b>
                   {adultSub ? (
                     <span className="t-small t-muted">{adultSub}</span>
                   ) : (
@@ -282,7 +293,7 @@ export default function ExperienceDetailPage() {
                   )}
                 </div>
                 <NumberStepper
-                  label={perGroup ? 'Passagers' : 'Adultes'}
+                  label={perGroup ? t('detail.passengers') : tl('participants.adult')}
                   value={adults}
                   min={limits.adults.min}
                   max={limits.adults.max}
@@ -292,13 +303,15 @@ export default function ExperienceDetailPage() {
               {childrenAllowed(e) && (
                 <div className={styles.ppl}>
                   <div>
-                    <b>Enfants</b>
+                    <b>{tl('participants.child')}</b>
                     <span className="t-small t-muted">
-                      {e.childPrice === 0 ? 'Gratuit' : `${money(kidsLine?.unitPrice ?? e.childPrice ?? 0)} / enfant`}
+                      {e.childPrice === 0
+                        ? t('detail.childFree')
+                        : t('detail.perChild', { price: money(kidsLine?.unitPrice ?? e.childPrice ?? 0) })}
                     </span>
                   </div>
                   <NumberStepper
-                    label="Enfants"
+                    label={tl('participants.child')}
                     value={children}
                     min={limits.children.min}
                     max={limits.children.max}
@@ -309,11 +322,11 @@ export default function ExperienceDetailPage() {
               {pack?.infants && (
                 <div className={styles.ppl}>
                   <div>
-                    <b>Bébés</b>
-                    <span className="t-small t-muted">Moins de 2 ans · sans place</span>
+                    <b>{tl('participants.infant')}</b>
+                    <span className="t-small t-muted">{t('detail.infantsHint')}</span>
                   </div>
                   <NumberStepper
-                    label="Bébés"
+                    label={tl('participants.infant')}
                     value={infants}
                     min={0}
                     max={limits.infants.max}
@@ -331,21 +344,21 @@ export default function ExperienceDetailPage() {
             )}
             {q?.blockedBy === 'cutoff' && (
               <p className={clsx('t-small', styles.noDay)} role="alert">
-                Les réservations pour ce départ sont closes : choisissez un autre départ.
+                {t('blocker.cutoff')}
               </p>
             )}
 
             <Button variant="saffron" block className={styles.book} disabled={!bookable} onClick={book}>
-              {q && bookable ? `Réserver · ${money(q.total)}` : 'Réserver'}
+              {q && bookable ? t('detail.bookTotal', { total: money(q.total) }) : t('detail.book')}
             </Button>
-            <p className={clsx('t-small t-muted', styles.payNote)}>Paiement intégral en ligne · bon envoyé par e-mail</p>
+            <p className={clsx('t-small t-muted', styles.payNote)}>{t('detail.payNote')}</p>
           </div>
         </aside>
 
         <div className={styles.rest}>
           <section className={styles.esec}>
-            <h2 className="t-display">Choisissez votre formule</h2>
-            <div className={styles.packs} role="radiogroup" aria-label="Formule">
+            <h2 className="t-display">{t('detail.packs')}</h2>
+            <div className={styles.packs} role="radiogroup" aria-label={t('detail.packsLabel')}>
               {e.packs.map((p) => {
                 const bounds = boundsLabel(e, p);
                 return (
@@ -356,8 +369,8 @@ export default function ExperienceDetailPage() {
                         <span className={clsx('t-small t-muted', styles.packFacts)}>
                           {[
                             bounds,
-                            p.pickup ? 'Prise en charge à l’hôtel' : null,
-                            p.eligibility ? 'Gratuité sur justificatif' : null,
+                            p.pickup ? t('detail.pack.pickup') : null,
+                            p.eligibility ? t('detail.pack.freeEntry') : null,
                           ]
                             .filter(Boolean)
                             .join(' · ')}
@@ -365,12 +378,12 @@ export default function ExperienceDetailPage() {
                       )}
                       {p.popular && e.packs.length > 1 && (
                         <Pill tone="saffron" className={styles.popular}>
-                          Le plus populaire
+                          {t('detail.pack.popular')}
                         </Pill>
                       )}
                     </span>
                     <b className={clsx('t-display', styles.packPrice)}>
-                      {packUnit(e, p, adults, participants, money)}
+                      {packUnit(e, p, adults, participants, money, units)}
                     </b>
                   </OptionCard>
                 );
@@ -383,7 +396,7 @@ export default function ExperienceDetailPage() {
 
           {addons.length > 0 && (
             <section className={styles.esec}>
-              <h2 className="t-display">Options</h2>
+              <h2 className="t-display">{t('detail.addons')}</h2>
               <div className={styles.adds}>
                 {addons.map((a) => {
                   const on = !!sel?.addonIds.includes(a.id);
@@ -410,35 +423,35 @@ export default function ExperienceDetailPage() {
           )}
 
           <section className={styles.esec}>
-            <h2 className="t-display">Au programme</h2>
+            <h2 className="t-display">{t('detail.programme')}</h2>
             <p className={styles.program}>{e.description}</p>
           </section>
 
-          <section className={styles.esec} aria-label="Informations pratiques">
+          <section className={styles.esec} aria-label={t('detail.practical')}>
             <div className={styles.ie}>
               <div>
-                <b>Inclus</b>
+                <b>{t('detail.included')}</b>
                 {e.included}
               </div>
               <div>
-                <b>Non inclus</b>
+                <b>{t('detail.excluded')}</b>
                 {e.excluded}
               </div>
               <div>
-                <b>À prévoir</b>
+                <b>{t('detail.bring')}</b>
                 {e.bring}
               </div>
               <div>
-                <b>Point de rencontre</b>
+                <b>{t('detail.meetingPoint')}</b>
                 {e.meetingPoint}
               </div>
             </div>
           </section>
 
           <section className={styles.esec}>
-            <h2 className="t-display">Avis</h2>
-            <EmptyState icon="star" title="Pas encore d’avis" compact className={styles.reviews}>
-              Les voyageurs notent l’expérience après sa date.
+            <h2 className="t-display">{t('detail.reviews')}</h2>
+            <EmptyState icon="star" title={t('detail.noReviews')} compact className={styles.reviews}>
+              {t('detail.noReviewsText')}
             </EmptyState>
           </section>
         </div>
@@ -448,12 +461,12 @@ export default function ExperienceDetailPage() {
         amount={q ? money(q.total) : <Skeleton width={110} height={22} radius={6} />}
         caption={
           sel
-            ? `${participants} pers. · ${formatDayShort(sel.date)}${sel.time && (day?.times?.length ?? 0) > 1 ? ` · ${sel.time}` : ''}`
-            : 'Choisissez une date'
+            ? `${t('party.short', { count: participants })} · ${f.dayShort(sel.date)}${sel.time && (day?.times?.length ?? 0) > 1 ? ` · ${sel.time}` : ''}`
+            : t('detail.chooseDate')
         }
         action={
           <Button variant="saffron" disabled={!bookable} onClick={book}>
-            Réserver
+            {t('detail.book')}
           </Button>
         }
       />
@@ -463,8 +476,9 @@ export default function ExperienceDetailPage() {
 
 /** Loading layout: same grid and heights as the page. */
 function DetailSkeleton() {
+  const t = useT(messages);
   return (
-    <div className="l-wrap m-page" aria-busy="true" aria-label="Chargement de l’expérience">
+    <div className="l-wrap m-page" aria-busy="true" aria-label={t('detail.loading')}>
       <div className={styles.crumb}>
         <Skeleton width={220} height={16} radius={6} />
       </div>

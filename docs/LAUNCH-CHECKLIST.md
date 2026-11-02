@@ -55,7 +55,7 @@ Miss one of these and something breaks on launch day.
   `/contact-us` sends a real message (your support inbox receives it); `/pages/terms-condition` and
   `/pages/privacy-policy` show the final text; the WhatsApp number and support e-mail appear on the contact page.
   P14 is merged; what remains is your sign-off of the legal text (INVENTORY Decisions 87–88).
-- [ ] **P12 is merged** (English). Check: preferences → English changes the texts.
+- [ ] **English (P12, merged).** Check on staging: «Langue et devise» → English changes every page; a reload keeps English.
 - [ ] **The e-mail logo is in the new site.** `CarRent-back/controllers/clientauthController.js:603` (the shared
   `sendEmail` template, used for the sign-up code and the password-reset code) loads
   `https://cardnd.com/assets/img/logo-smalln.png`. The current site serves it from `public/assets/img/`.

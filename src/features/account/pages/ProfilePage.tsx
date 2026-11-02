@@ -6,6 +6,7 @@ import { usePreferences } from '@/app/state/preferences';
 import { Seo } from '@/components/seo/Seo';
 import { SupportLinks } from '@/components/support/SupportLinks';
 import { Skeleton, useToast } from '@/design-system';
+import { LANGUAGE_NAMES, ns, useT } from '@/i18n';
 import type { User } from '@/services/domain';
 import {
   useFavourites,
@@ -22,19 +23,20 @@ import { GuestProfileCard, ProfileCard, ProfileCardSkeleton } from '../component
 import { ProfileGroup, ProfileList, ProfileRow } from '../components/profile/ProfileList';
 import { SecuritySheet } from '../components/profile/SecuritySheet';
 import { PageHeader } from '../components/shared/PageHeader';
+import { messages } from '../i18n';
 import styles from './ProfilePage.module.css';
 
-const LANG_NAMES = { fr: 'Français', en: 'English', ar: 'العربية' } as const;
 /** Keeps the hint line's height while its data loads. */
 const LOADING_HINT = ' ';
 
 /** «Votre profil» (screen 12): identity card and the account shortcuts. */
 export default function ProfilePage() {
+  const t = useT(messages);
   const session = useSession();
   return (
     <div className="l-wrap m-page">
-      <Seo title="Votre profil" description="Votre compte Cardnd : informations, réservations, favoris." path={paths.profile} noindex />
-      <PageHeader lead="Votre" accent="profil" />
+      <Seo title={t('profile.seoTitle')} description={t('profile.seoDescription')} path={paths.profile} noindex />
+      <PageHeader lead={t('profile.lead')} accent={t('profile.accent')} />
       {session.isPending ? (
         <div className={styles.layout}>
           <ProfileCardSkeleton />
@@ -58,13 +60,14 @@ export default function ProfilePage() {
 
 /** Rows shown signed in and signed out: preferences, partner, help. */
 function PreferencesRow() {
+  const ts = useT(ns.shell);
   const overlays = useOverlays();
   const { language, currency } = usePreferences();
   return (
     <ProfileRow
       icon="globe"
-      title="Langue et devise"
-      hint={`${LANG_NAMES[language]} · ${currency}`}
+      title={ts('preferences')}
+      hint={`${LANGUAGE_NAMES[language]} · ${currency}`}
       onClick={() => overlays.open('preferences')}
     />
   );
@@ -75,28 +78,32 @@ function PreferencesRow() {
  * approved (API-AUTH-12). Signed out or on error: «Devenir partenaire».
  */
 function PartnerRow({ signedIn }: { signedIn: boolean }) {
+  const t = useT(messages);
+  const ts = useT(ns.shell);
   const status = usePartnerStatus(signedIn);
   const s = signedIn ? status.data : undefined;
   if (s?.status === 'approved' && s.dashboardUrl)
     return (
-      <ProfileRow icon="briefcase" title="Mode Agence" hint="Votre tableau de bord agence" href={s.dashboardUrl} />
+      <ProfileRow icon="briefcase" title={ts('agencyMode')} hint={t('profile.agencyHint')} href={s.dashboardUrl} />
     );
   return (
     <ProfileRow
       icon="briefcasePlus"
-      title="Devenir partenaire"
-      hint={s?.status === 'requested' ? 'Demande envoyée · en cours d’examen' : 'Vous êtes une agence ? Rejoignez Cardnd'}
+      title={ts('becomePartner')}
+      hint={s?.status === 'requested' ? t('profile.partnerRequested') : t('profile.partnerHint')}
       to={paths.partner}
     />
   );
 }
 
 function CommonRows({ withPreferences = true, signedIn = false }: { withPreferences?: boolean; signedIn?: boolean }) {
+  const t = useT(messages);
+  const ts = useT(ns.shell);
   return (
     <>
       {withPreferences && <PreferencesRow />}
       <PartnerRow signedIn={signedIn} />
-      <ProfileRow icon="headset" title="Assistance" hint="24/7 · chat et WhatsApp" to={paths.contact} />
+      <ProfileRow icon="headset" title={ts('menu.support')} hint={t('profile.supportHint')} to={paths.contact} />
       {/* The legacy profile's call and WhatsApp buttons, plus the e-mail (Decision 27, `lib/support`). */}
       <SupportLinks className={styles.support} />
     </>
@@ -104,6 +111,9 @@ function CommonRows({ withPreferences = true, signedIn = false }: { withPreferen
 }
 
 function SignedIn({ user }: { user: User }) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const ts = useT(ns.shell);
   const navigate = useNavigate();
   const toast = useToast();
   const stats = useProfileStats();
@@ -113,8 +123,8 @@ function SignedIn({ user }: { user: User }) {
   const logout = useLogout();
   const [sheet, setSheet] = useState<'info' | 'security' | null>(null);
 
-  const upcoming = trips.data?.filter((t) => t.status === 'pending' || t.status === 'confirmed').length;
-  const unread = threads.data?.filter((t) => t.unread).length ?? 0;
+  const upcoming = trips.data?.filter((trip) => trip.status === 'pending' || trip.status === 'confirmed').length;
+  const unread = threads.data?.filter((thread) => thread.unread).length ?? 0;
   const close = () => setSheet(null);
 
   return (
@@ -124,26 +134,20 @@ function SignedIn({ user }: { user: User }) {
         <ProfileGroup>
           <ProfileRow
             icon="briefcase"
-            title="Mes réservations"
-            hint={upcoming === undefined ? LOADING_HINT : `${upcoming} à venir`}
+            title={ts('menu.bookings')}
+            hint={upcoming === undefined ? LOADING_HINT : ts('menu.upcoming', { count: upcoming })}
             to={paths.trips}
           />
           <ProfileRow
             icon="heart"
-            title="Favoris"
-            hint={favourites.data ? favouritesLabel(favourites.data) : LOADING_HINT}
+            title={tc('favourites')}
+            hint={favourites.data ? favouritesLabel(favourites.data, t) : LOADING_HINT}
             to={paths.favourites}
           />
           <ProfileRow
             icon="chat"
-            title="Messages"
-            hint={
-              threads.data
-                ? unread
-                  ? `${unread} ${unread > 1 ? 'messages non lus' : 'message non lu'}`
-                  : 'Aucun message non lu'
-                : LOADING_HINT
-            }
+            title={tc('messages')}
+            hint={threads.data ? t('profile.unread', { count: unread }) : LOADING_HINT}
             count={unread}
             to={paths.messages}
           />
@@ -151,14 +155,14 @@ function SignedIn({ user }: { user: User }) {
         <ProfileGroup>
           <ProfileRow
             icon="user"
-            title="Informations personnelles"
-            hint="Nom, téléphone, e-mail"
+            title={t('profile.info')}
+            hint={t('profile.infoHint')}
             onClick={() => setSheet('info')}
           />
           <ProfileRow
             icon="lock"
-            title="Sécurité"
-            hint="Mot de passe et connexion"
+            title={t('profile.security')}
+            hint={t('profile.securityHint')}
             onClick={() => setSheet('security')}
           />
           <PreferencesRow />
@@ -167,13 +171,13 @@ function SignedIn({ user }: { user: User }) {
           <CommonRows withPreferences={false} signedIn />
           <ProfileRow
             icon="logout"
-            title="Se déconnecter"
-            hint={`Connecté avec ${user.email}`}
+            title={ts('menu.signOut')}
+            hint={t('profile.signedInAs', { email: user.email })}
             danger
             onClick={() =>
               logout.mutate(undefined, {
                 onSuccess: () => {
-                  toast.show('Vous êtes déconnecté.');
+                  toast.show(ts('menu.signedOut'));
                   navigate(paths.home);
                 },
               })

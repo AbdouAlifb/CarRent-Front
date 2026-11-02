@@ -6,6 +6,7 @@
  */
 import { addDays, parseISO } from 'date-fns';
 import { paths } from '@/app/paths';
+import { liveT, ns } from '@/i18n';
 import { today, toISODate } from '@/lib/clock';
 import type {
   Experience,
@@ -15,6 +16,11 @@ import type {
   ExperienceSlot,
   ParticipantBounds,
 } from '@/services/domain';
+import { messages } from './i18n';
+
+/* Labels in the current language: they run at render, in components that re-render on a language change. */
+const tx = liveT(messages);
+const tl = liveT(ns.labels);
 
 /** Without a searched date, the date strip starts about three weeks out, like the default vehicle search. */
 const DEFAULT_LEAD_DAYS = 20;
@@ -132,7 +138,7 @@ export function boundsLabel(e: Experience, pack: ExperiencePack): string | null 
   const b = packBounds(e, pack);
   if (b.fixed) return peopleLabel(b.min);
   if (b.min <= 1 && b.max >= e.maxGroup) return null;
-  return b.min <= 1 ? `Jusqu’à ${peopleLabel(b.max)}` : `De ${b.min} à ${peopleLabel(b.max)}`;
+  return b.min <= 1 ? tx('bounds.upTo', { count: b.max }) : tx('bounds.range', { min: b.min, count: b.max });
 }
 
 /* ── Departures (slots, AC-05) ── */
@@ -239,20 +245,22 @@ export function eligibilityStorageKey(sel: Pick<ExperienceSelection, 'experience
   return `activity-eligibility:${JSON.stringify([sel.experienceId, sel.packId, true, sel.date, party])}`;
 }
 
+/* ── Labels ── */
+
 /** «2 personnes», «1 personne». */
-export const peopleLabel = (n: number) => `${n} ${n > 1 ? 'personnes' : 'personne'}`;
+export const peopleLabel = (n: number) => tx('people', { count: n });
 
 /** «2 adultes · 1 enfant · 1 bébé» (per group: «3 passagers»). */
 export function partyLabel(e: Experience, p: Party): string {
-  const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+  const infants = p.infants ? tl('participants.count.infant', { count: p.infants }) : '';
   if (e.pricing === 'per_group') {
-    const base = plural(p.adults + p.children, 'passager', 'passagers');
-    return p.infants ? `${base} · ${plural(p.infants, 'bébé', 'bébés')}` : base;
+    const base = tx('party.passengers', { count: p.adults + p.children });
+    return infants ? `${base} · ${infants}` : base;
   }
   return [
-    plural(p.adults, 'adulte', 'adultes'),
-    p.children ? plural(p.children, 'enfant', 'enfants') : '',
-    p.infants ? plural(p.infants, 'bébé', 'bébés') : '',
+    tx('party.adults', { count: p.adults }),
+    p.children ? tl('participants.count.child', { count: p.children }) : '',
+    infants,
   ]
     .filter(Boolean)
     .join(' · ');

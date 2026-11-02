@@ -5,14 +5,14 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { paths, resultsUrl, searchToParams, vehicleUrl, withRedirect } from '@/app/paths';
 import { StickyActionBar } from '@/app/shell/StickyActionBar';
-import { useMoney, usePreferences } from '@/app/state/preferences';
+import { useFormat, useMoney, usePreferences } from '@/app/state/preferences';
 import { PaymentSheet, toPayError, usePaymentFlow } from '@/components/payment';
 import { Seo } from '@/components/seo/Seo';
 import { Alert, Button, ButtonLink, EmptyState, Icon, Skeleton } from '@/design-system';
 import { cityShort } from '@/features/vehicles/components/labels';
 import { SignInSheet } from '@/features/vehicles/components/vehicle/reserve/SignInSheet';
 import { useUrlVehicleSearch } from '@/features/vehicles/components/vehicle/useUrlVehicleSearch';
-import { formatRange } from '@/lib/format';
+import { ns, useT } from '@/i18n';
 import { ApiError } from '@/services';
 import { track } from '@/services/analytics';
 import type { CouponCheck, User, Vehicle, VehicleBookingInput, VehicleSearch } from '@/services/domain';
@@ -33,6 +33,7 @@ import { PaySummary } from '../components/checkout/PaySummary';
 import { TripSection } from '../components/checkout/TripSection';
 import { ResumePayment } from '../components/resume/ResumePayment';
 import { StepsBar } from '../components/StepsBar';
+import { messages } from '../i18n';
 import styles from './CheckoutPage.module.css';
 
 const FORM_ID = 'checkout-form';
@@ -48,7 +49,9 @@ export default function CheckoutPage() {
   const { search, apply } = useUrlVehicleSearch();
   const vehicle = useVehicle(carId);
   const session = useSession();
-  const seo = <Seo title="Réservation et paiement" path={paths.checkout(carId)} noindex />;
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const seo = <Seo title={t('seo.checkout')} path={paths.checkout(carId)} noindex />;
 
   if (vehicle.isPending || session.isPending)
     return (
@@ -65,18 +68,18 @@ export default function CheckoutPage() {
         {gone ? (
           <EmptyState
             icon="car"
-            title="Ce véhicule n’est plus disponible"
-            actions={<ButtonLink to={resultsUrl(search)}>Voir les véhicules disponibles</ButtonLink>}
+            title={t('gone.title')}
+            actions={<ButtonLink to={resultsUrl(search)}>{t('gone.cta')}</ButtonLink>}
           >
-            Il a peut-être été retiré par l’agence. Choisissez un autre modèle pour vos dates.
+            {t('gone.text')}
           </EmptyState>
         ) : (
           <EmptyState
             icon="alert"
-            title="Impossible de préparer votre réservation"
-            actions={<Button onClick={() => void vehicle.refetch()}>Réessayer</Button>}
+            title={t('prepare.error')}
+            actions={<Button onClick={() => void vehicle.refetch()}>{tc('retry')}</Button>}
           >
-            Vérifiez votre connexion, puis réessayez.
+            {t('checkConnection')}
           </EmptyState>
         )}
       </div>
@@ -124,6 +127,10 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const money = useMoney();
+  const f = useFormat();
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const tp = useT(ns.payment);
   const { currency } = usePreferences();
   const quoteQ = useVehicleQuote(vehicle.id, search);
   const quote = quoteQ.data;
@@ -205,7 +212,7 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
         <>
           {' '}
           <Button variant="ghost" size="sm" className={styles.inlineBtn} onClick={() => setSignIn(true)}>
-            Se connecter
+            {tc('signIn')}
           </Button>
         </>
       )}
@@ -224,9 +231,9 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
       <div className={styles.pageHd}>
         <div>
           <h1 className="t-display">
-            Plus que quelques <span className={clsx('t-serif', styles.serif)}>détails.</span>
+            {t.rich('checkout.title', { serif: (c) => <span className={clsx('t-serif', styles.serif)}>{c}</span> })}
           </h1>
-          <p className="t-lead">Vous ne serez débité qu'après la confirmation d'une agence vérifiée.</p>
+          <p className="t-lead">{t('checkout.lead')}</p>
         </div>
       </div>
 
@@ -235,15 +242,15 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
           {!user && (
             <div className={styles.guestBox}>
               <div>
-                <b>Client habituel ?</b>
-                <span>Connectez-vous pour retrouver vos informations et suivre votre réservation.</span>
+                <b>{t('guest.title')}</b>
+                <span>{t('guest.text')}</span>
               </div>
               <div className={styles.guestActs}>
                 <Button variant="lime" size="sm" onClick={() => setSignIn(true)}>
-                  Se connecter
+                  {tc('signIn')}
                 </Button>
                 <ButtonLink size="sm" className={styles.guestGo} to={withRedirect(paths.register, here)}>
-                  Créer un compte
+                  {tc('signUp')}
                 </ButtonLink>
               </div>
             </div>
@@ -267,13 +274,13 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
             payButton={
               <Button type="submit" block className={styles.payGo} disabled={blocked || !quote} loading={busy}>
                 {!busy && <Icon name="lock" size={18} strokeWidth={2} />}
-                {today ? `Pré-autoriser ${today}` : 'Pré-autoriser'}
+                {today ? tp('submit', { amount: today }) : t('pay.cta')}
               </Button>
             }
           />
         </form>
 
-        <aside className={styles.sum} aria-label="Récapitulatif">
+        <aside className={styles.sum} aria-label={t('summary.label')}>
           <CheckoutSummary
             vehicle={vehicle}
             city={city}
@@ -286,11 +293,11 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
 
       <StickyActionBar
         amount={today || '—'}
-        caption="pré-autorisés aujourd'hui"
+        caption={t('sticky.caption')}
         action={
           <Button type="submit" form={FORM_ID} disabled={blocked || !quote} loading={busy}>
             {!busy && <Icon name="lock" size={17} strokeWidth={2} />}
-            Pré-autoriser
+            {t('pay.cta')}
           </Button>
         }
       />
@@ -301,7 +308,7 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
         summary={
           <PaySummary
             vehicle={vehicle}
-            line={`${formatRange(search.start, search.end)} · ${search.pickupTime} → ${search.returnTime} · ${city}`}
+            line={`${f.range(search.start, search.end)} · ${search.pickupTime} → ${search.returnTime} · ${city}`}
           />
         }
       />
@@ -311,8 +318,9 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
 }
 
 function CheckoutSkeleton() {
+  const t = useT(messages);
   return (
-    <div className="l-wrap" aria-busy="true" aria-label="Chargement de la réservation">
+    <div className="l-wrap" aria-busy="true" aria-label={t('checkout.loading')}>
       <div className={styles.skSteps}>
         <Skeleton width={420} height={24} radius={999} />
       </div>

@@ -1,9 +1,11 @@
 import clsx from 'clsx';
 import { useState } from 'react';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat } from '@/app/state/preferences';
 import { Alert, Button, Icon, OptionCard, TextField } from '@/design-system';
+import { useT } from '@/i18n';
 import type { ExperienceQuote, ExperiencePickup, ExperiencePickupChoice } from '@/services/domain';
 import { coordsFromMapsLink } from '../checkout';
+import { messages } from '../i18n';
 import styles from './PickupPicker.module.css';
 
 interface Props {
@@ -16,16 +18,20 @@ interface Props {
   missing?: boolean;
 }
 
+/** Why the hotel's location could not be read (message `pickup.error.<code>`, translated at render). */
+type LocError = 'noGeo' | 'denied' | 'badLink';
+
 /**
  * Hotel or riad pickup (`meetingMode: 'pickup'`): the supplier's places (with their surcharge), or the hotel
  * address. A zone (radius or area) needs the hotel's location: the device position or a Google Maps link
  * (no address search service in this version, Decision 79). The server decides if it is served (the quote).
  */
 export function PickupPicker({ pickup, value, onChange, verdict, missing }: Props) {
-  const money = useMoney();
+  const t = useT(messages);
+  const { money } = useFormat();
   const [address, setAddress] = useState(value?.address ?? '');
   const [link, setLink] = useState('');
-  const [locError, setLocError] = useState<string | null>(null);
+  const [locError, setLocError] = useState<LocError | null>(null);
   const [locating, setLocating] = useState(false);
   const zone = pickup.coverage === 'radius' || pickup.coverage === 'area';
   const located = Number.isFinite(value?.lat) && Number.isFinite(value?.lng);
@@ -37,11 +43,12 @@ export function PickupPicker({ pickup, value, onChange, verdict, missing }: Prop
   };
   const setPoint = (lat: number, lng: number) => {
     setLocError(null);
+    // i18n-ignore: the pickup address sent to the provider when none was typed (a server value, never shown here)
     onChange({ address: address.trim() || 'Position partagée', lat, lng });
   };
   const useDevice = () => {
     if (!('geolocation' in navigator)) {
-      setLocError('Votre appareil ne partage pas sa position : collez plutôt un lien Google Maps.');
+      setLocError('noGeo');
       return;
     }
     setLocating(true);
@@ -52,7 +59,7 @@ export function PickupPicker({ pickup, value, onChange, verdict, missing }: Prop
       },
       () => {
         setLocating(false);
-        setLocError('Position indisponible : autorisez la localisation ou collez un lien Google Maps.');
+        setLocError('denied');
       },
       { timeout: 10_000, maximumAge: 60_000 },
     );
@@ -62,18 +69,18 @@ export function PickupPicker({ pickup, value, onChange, verdict, missing }: Prop
     if (!text.trim()) return;
     const c = coordsFromMapsLink(text);
     if (c) setPoint(c.lat, c.lng);
-    else setLocError('Ce lien ne contient pas de position : ouvrez le lieu dans Google Maps, puis copiez le lien.');
+    else setLocError('badLink');
   };
 
   return (
     <div className={styles.pick}>
       <div className={styles.head}>
         <Icon name="pin" size={18} strokeWidth={2} />
-        <b>Prise en charge à votre hôtel ou riad</b>
+        <b>{t('pickup.title')}</b>
       </div>
 
       {pickup.coverage === 'place_list' && (
-        <div className={styles.places} role="radiogroup" aria-label="Point de prise en charge">
+        <div className={styles.places} role="radiogroup" aria-label={t('pickup.places')}>
           {pickup.places.map((p) => (
             <OptionCard
               key={p.id}
@@ -85,7 +92,9 @@ export function PickupPicker({ pickup, value, onChange, verdict, missing }: Prop
                 <b>{p.name}</b>
                 {p.instructions && <span className="t-small t-muted">{p.instructions}</span>}
               </span>
-              <span className={clsx('t-small', styles.fee)}>{p.surcharge > 0 ? `+${money(p.surcharge)}` : 'Inclus'}</span>
+              <span className={clsx('t-small', styles.fee)}>
+                {p.surcharge > 0 ? `+${money(p.surcharge)}` : t('pickup.included')}
+              </span>
             </OptionCard>
           ))}
         </div>
@@ -93,18 +102,14 @@ export function PickupPicker({ pickup, value, onChange, verdict, missing }: Prop
 
       {pickup.coverage !== 'place_list' && (
         <TextField
-          label="Adresse de votre hôtel ou riad"
+          label={t('pickup.address')}
           value={address}
           autoComplete="street-address"
-          placeholder="Nom de l’hôtel, rue, quartier"
+          placeholder={t('pickup.addressPlaceholder')}
           onChange={(ev) => setAddress(ev.target.value)}
           onBlur={commitAddress}
-          error={missing && !address.trim() ? 'Indiquez l’adresse de prise en charge.' : undefined}
-          hint={
-            pickup.coverage === 'on_confirmation'
-              ? 'Le prestataire confirme la prise en charge à cette adresse.'
-              : undefined
-          }
+          error={missing && !address.trim() ? t('pickup.addressRequired') : undefined}
+          hint={pickup.coverage === 'on_confirmation' ? t('pickup.addressHint') : undefined}
         />
       )}
 
@@ -112,10 +117,10 @@ export function PickupPicker({ pickup, value, onChange, verdict, missing }: Prop
         <div className={styles.locate}>
           <Button type="button" variant="ghost" size="sm" loading={locating} onClick={useDevice}>
             {!locating && <Icon name="pin" size={16} strokeWidth={2} />}
-            Utiliser ma position
+            {t('pickup.useDevice')}
           </Button>
           <TextField
-            label="Ou un lien Google Maps de l’hôtel"
+            label={t('pickup.link')}
             value={link}
             inputMode="url"
             onChange={(ev) => readLink(ev.target.value)}
@@ -125,27 +130,32 @@ export function PickupPicker({ pickup, value, onChange, verdict, missing }: Prop
       )}
       {zone && missing && !located && (
         <p className={styles.err} role="alert">
-          Partagez la position de votre hôtel pour vérifier la zone de prise en charge.
+          {t('pickup.locate')}
         </p>
       )}
       {locError && (
         <p className={styles.err} role="alert">
-          {locError}
+          {t(`pickup.error.${locError}`)}
         </p>
       )}
 
       {verdict && value && (
         <Alert tone={verdict.covered || verdict.needsConfirmation ? 'ok' : 'error'} className={styles.verdict}>
           {verdict.covered
-            ? `${verdict.placeName ?? 'Adresse desservie'}${verdict.surcharge > 0 ? ` · supplément ${money(verdict.surcharge)}` : ''}.`
+            ? verdict.surcharge > 0
+              ? t('pickup.verdict.placeFee', {
+                  place: verdict.placeName ?? t('pickup.verdict.served'),
+                  fee: money(verdict.surcharge),
+                })
+              : t('pickup.verdict.place', { place: verdict.placeName ?? t('pickup.verdict.served') })
             : verdict.needsConfirmation
-              ? 'Le prestataire confirmera la prise en charge à cette adresse.'
-              : 'Cette adresse n’est pas desservie par la prise en charge : choisissez une autre adresse.'}
+              ? t('pickup.verdict.confirm')
+              : t('pickup.verdict.outside')}
         </Alert>
       )}
       {missing && pickup.coverage === 'place_list' && !value?.placeId && (
         <p className={styles.err} role="alert">
-          Choisissez votre point de prise en charge.
+          {t('blocker.pickup')}
         </p>
       )}
       {(pickup.confirmationTiming || pickup.instructions) && (

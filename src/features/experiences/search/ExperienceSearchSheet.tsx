@@ -6,10 +6,12 @@ import { paths } from '@/app/paths';
 import { useExperienceSearch } from '@/app/state/experienceSearch';
 import { useOverlays } from '@/app/state/overlays';
 import { Button, Calendar, Chip, ChipGroup, Icon, Sheet } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import { today, toISODate } from '@/lib/clock';
-import type { ExperienceFilters } from '@/services/domain';
+import { ALL_CATEGORIES, type ExperienceFilters } from '@/services/domain';
 import { useExperienceCategories, useExperienceCities, useExperiences } from '@/services/queries';
-import { DURATION_LABELS, DURATIONS, experienceSummarySub, experienceSummaryTitle } from './labels';
+import { messages } from '../i18n';
+import { DURATIONS, useSearchLabels } from './labels';
 import styles from './ExperienceSearchSheet.module.css';
 
 /** «Où et quand ?» for experiences (screen 15). */
@@ -21,6 +23,9 @@ export function ExperienceSearchSheet() {
 
 function OpenSheet() {
   const overlays = useOverlays();
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const labels = useSearchLabels();
   const { filters, update, markSearched } = useExperienceSearch();
   const [draft, setDraft] = useState<ExperienceFilters>(filters);
   const [query, setQuery] = useState('');
@@ -48,43 +53,43 @@ function OpenSheet() {
       open
       onClose={overlays.close}
       tone="exp"
-      eyebrow="Expériences"
-      title="Où et quand ?"
+      eyebrow={tc('experiences')}
+      title={t('search.title')}
       bodyClassName={styles.body}
       footer={
         <>
           <div className={styles.sum}>
-            <b>{experienceSummaryTitle(draft)}</b>
-            <span className="t-small t-muted">{experienceSummarySub(draft)}</span>
+            <b>{labels.title(draft)}</b>
+            <span className="t-small t-muted">{labels.sub(draft)}</span>
           </div>
           <div className={styles.actions}>
             <button
               type="button"
               className={styles.clear}
-              onClick={() => setDraft({ ...draft, date: null, category: 'Toutes', duration: '' })}
+              onClick={() => setDraft({ ...draft, date: null, category: ALL_CATEGORIES, duration: '' })}
             >
-              Effacer
+              {t('search.clear')}
             </button>
             <Button variant="saffron" onClick={submit}>
               <Icon name="search" size={18} strokeWidth={2.4} />
-              {count === undefined ? 'Rechercher' : `Afficher ${count} ${count > 1 ? 'expériences' : 'expérience'}`}
+              {count === undefined ? t('search.submit') : t('search.show', { count })}
             </Button>
           </div>
         </>
       }
     >
       <div className={styles.a}>
-        <span className={clsx('t-label', styles.flush)}>Où ?</span>
+        <span className={clsx('t-label', styles.flush)}>{t('search.where')}</span>
         <label className={styles.where}>
           <Icon name="search" size={18} strokeWidth={2.2} />
           <input
-            placeholder="Rechercher une destination"
-            aria-label="Destination"
+            placeholder={t('search.destination')}
+            aria-label={t('search.destinationLabel')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <span className={clsx('t-label', styles.flushTop)}>Suggestions</span>
+        <span className={clsx('t-label', styles.flushTop)}>{t('search.suggestions')}</span>
         <div className={styles.cities}>
           {shown.map((c) => {
             const on = c.name === draft.city;
@@ -110,7 +115,7 @@ function OpenSheet() {
       </div>
 
       <div className={styles.cal}>
-        <span className="t-label">Quand ?</span>
+        <span className="t-label">{t('search.when')}</span>
         <Calendar
           month={month}
           onMonthChange={setMonth}
@@ -119,7 +124,7 @@ function OpenSheet() {
           isDisabled={(d) => toISODate(d) < toISODate(today())}
           hint={
             <button type="button" className={styles.flex} onClick={() => patch({ date: null })}>
-              Dates flexibles
+              {t('search.flexible')}
             </button>
           }
         />
@@ -127,10 +132,14 @@ function OpenSheet() {
 
       <div className={styles.c}>
         <div>
-          <span className="t-label">Catégorie</span>
+          <span className="t-label">{t('search.category')}</span>
           <ChipGroup wrap>
-            <Chip selected={draft.category === 'Toutes'} count={total} onClick={() => patch({ category: 'Toutes' })}>
-              Toutes
+            <Chip
+              selected={draft.category === ALL_CATEGORIES}
+              count={total}
+              onClick={() => patch({ category: ALL_CATEGORIES })}
+            >
+              {tc('allCategories')}
             </Chip>
             {(categories ?? []).map((c) => (
               <Chip
@@ -145,11 +154,11 @@ function OpenSheet() {
           </ChipGroup>
         </div>
         <div>
-          <span className="t-label">Durée</span>
+          <span className="t-label">{t('search.duration')}</span>
           <ChipGroup wrap>
             {DURATIONS.map((k) => (
               <Chip key={k || 'all'} selected={draft.duration === k} onClick={() => patch({ duration: k })}>
-                {k ? DURATION_LABELS[k] : 'Toutes'}
+                {labels.duration(k)}
               </Chip>
             ))}
           </ChipGroup>

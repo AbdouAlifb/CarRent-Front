@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLocale } from '@/i18n';
 import { LICENCE_AGE } from '@/services/http/mappers/bookings';
 import type { User } from '@/services/domain';
 import { checkoutSchema, driverDefaults, toDriver, type CheckoutValues } from './checkoutForm';
-import { couponSummary, couponToSend, normalizeCoupon, NOT_APPLIED } from './coupon';
+import { couponSummary, couponToSend, normalizeCoupon, notAppliedMessage } from './coupon';
 import { COUNTRIES, countryOfPhone, DIAL_CODES, phoneError, splitPhone, toInternationalPhone } from './phone';
 
 const user: User = {
@@ -109,7 +110,27 @@ describe('coupon (PR-10, F1)', () => {
   it('sends only a code the server validated, never a typed one', () => {
     expect(couponToSend('', null)).toEqual({});
     expect(couponToSend(' bienvenue10', applied)).toEqual({ code: 'BIENVENUE10' });
-    expect(couponToSend('AUTRE', applied)).toEqual({ error: NOT_APPLIED });
-    expect(couponToSend('BIENVENUE10', null)).toEqual({ error: NOT_APPLIED });
+    expect(couponToSend('AUTRE', applied)).toEqual({ error: notAppliedMessage() });
+    expect(couponToSend('BIENVENUE10', null)).toEqual({ error: notAppliedMessage() });
+    expect(notAppliedMessage()).toBe('Appuyez sur « Appliquer » pour valider ce code, ou videz le champ.');
+  });
+});
+
+describe('checkout in English (P12)', () => {
+  afterEach(() => setLocale('fr'));
+  it('formats the coupon and the validation messages in the current language', () => {
+    setLocale('en');
+    expect(couponSummary({ code: 'BIENVENUE10', label: 'Bienvenue', pct: 10 })).toBe('Bienvenue · −10%');
+    expect(couponSummary({ code: 'X', label: '', pct: 7.5 })).toBe('−7.5%');
+    expect(couponToSend('AUTRE', null)).toEqual({ error: 'Press “Apply” to validate this code, or clear the field.' });
+    expect(phoneError('+212', '412345678')).toMatch(/Moroccan number/);
+    const bad = checkoutSchema(false).safeParse(values({ licenceYears: 'lt2', terms: false }));
+    const messages = bad.error?.issues.map((i) => i.message);
+    expect(messages).toEqual(
+      expect.arrayContaining([
+        'Your licence must be at least 2 years old to book.',
+        'Accept the terms and conditions to continue.',
+      ]),
+    );
   });
 });

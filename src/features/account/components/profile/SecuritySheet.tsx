@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router';
 import { paths } from '@/app/paths';
 import { Alert, Button, Sheet, useToast } from '@/design-system';
+import { ns, useT } from '@/i18n';
 import type { User } from '@/services/domain';
 import { useForgotPassword } from '@/services/queries';
+import { messages } from '../../i18n';
 import styles from './ProfileSheets.module.css';
 
 /**
@@ -10,6 +12,8 @@ import styles from './ProfileSheets.module.css';
  * password on the reset page, which already knows the account (kept by «forgotPassword» for this tab).
  */
 export function SecuritySheet({ user, onClose }: { user: User; onClose: () => void }) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const send = useForgotPassword();
   const toast = useToast();
   const navigate = useNavigate();
@@ -18,12 +22,12 @@ export function SecuritySheet({ user, onClose }: { user: User; onClose: () => vo
       open
       onClose={onClose}
       size="sm"
-      eyebrow="Sécurité"
-      title="Changer votre mot de passe"
+      eyebrow={t('profile.security')}
+      title={t('security.title')}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Fermer
+            {tc('close')}
           </Button>
           <Button
             size="sm"
@@ -32,22 +36,19 @@ export function SecuritySheet({ user, onClose }: { user: User; onClose: () => vo
               send.mutate(user.email, {
                 onSuccess: () => {
                   onClose();
-                  toast.show(`Code envoyé à ${user.email}`);
+                  toast.show(t('security.sent', { email: user.email }));
                   navigate(paths.resetPassword);
                 },
               })
             }
           >
-            Recevoir un code
+            {t('security.submit')}
           </Button>
         </>
       }
     >
       <div className={styles.form}>
-        <p className={styles.text}>
-          Nous envoyons un code à 6 chiffres à <b>{user.email}</b>. Saisissez-le ensuite avec votre nouveau mot de
-          passe.
-        </p>
+        <p className={styles.text}>{t.rich('security.text', { email: user.email, b: (c) => <b>{c}</b> })}</p>
         {send.isError && <Alert tone="error">{send.error.message}</Alert>}
       </div>
     </Sheet>
