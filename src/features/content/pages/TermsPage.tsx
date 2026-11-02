@@ -1,9 +1,11 @@
 import { paths } from '@/app/paths';
 import { Seo } from '@/components/seo/Seo';
 import { LegalPage } from '../components/LegalPage';
-import { TERMS_SECTIONS } from '../data/legal';
+import { useContent } from '../data';
 
+/** «Politiques Client B2C» (the legacy terms page): text, contents and PDF from the content module. */
 export default function TermsPage() {
+  const { terms } = useContent();
   return (
     <>
       <Seo
@@ -12,20 +14,13 @@ export default function TermsPage() {
         path={paths.terms}
       />
       <LegalPage
-      eyebrow="Informations légales"
-      title={
-        <>
-          Conditions <span className="t-serif">générales.</span>
-        </>
-      }
-      lead="Les règles qui encadrent l’utilisation de Cardnd et les réservations effectuées auprès des agences partenaires."
-      sections={TERMS_SECTIONS}
-      related={{
-        label: 'Politique de confidentialité',
-        text: 'Comment nous traitons vos données personnelles.',
-        to: paths.privacy,
-      }}
-    />
+        doc={terms}
+        related={{
+          label: 'Politique de confidentialité',
+          text: 'Comment nous traitons vos données personnelles.',
+          to: paths.privacy,
+        }}
+      />
     </>
   );
 }

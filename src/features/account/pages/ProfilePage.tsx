@@ -4,6 +4,7 @@ import { paths } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
 import { usePreferences } from '@/app/state/preferences';
 import { Seo } from '@/components/seo/Seo';
+import { SupportLinks } from '@/components/support/SupportLinks';
 import { Skeleton, useToast } from '@/design-system';
 import type { User } from '@/services/domain';
 import {
@@ -96,6 +97,8 @@ function CommonRows({ withPreferences = true, signedIn = false }: { withPreferen
       {withPreferences && <PreferencesRow />}
       <PartnerRow signedIn={signedIn} />
       <ProfileRow icon="headset" title="Assistance" hint="24/7 · chat et WhatsApp" to={paths.contact} />
+      {/* The legacy profile's call and WhatsApp buttons, plus the e-mail (Decision 27, `lib/support`). */}
+      <SupportLinks className={styles.support} />
     </>
   );
 }

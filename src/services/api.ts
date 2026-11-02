@@ -17,6 +17,7 @@ import type {
   TripRatingInput,
   VehicleResultsPage,
   CouponCheck,
+  ContactMessage,
   Currency,
   Cart,
   CategorySummary,
@@ -216,6 +217,15 @@ export interface Api {
   /* ── Marketing consent (P11): `PATCH /api/client/auth/marketing-consent {marketingConsent:true}` ── */
   marketing: {
     accept(): Promise<void>;
+  };
+
+  /*
+   * ── Contact form (P14): `POST /api/send-email` with the legacy body `{name, email, subject, message}`
+   * (subject «[URGENT] …» when urgent, message «Téléphone: …» first when a phone is given). The server
+   * answers before it sends the e-mails: success means received, not delivered. ──
+   */
+  contact: {
+    send(message: ContactMessage): Promise<void>;
   };
 
   /* ── Experience booking (P6): free-entry requests and provider tickets ── */

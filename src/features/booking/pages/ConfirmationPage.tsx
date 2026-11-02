@@ -10,7 +10,9 @@ import { Button, ButtonLink, EmptyState, Icon, Pill, Skeleton, useToast } from '
 import { cityShort } from '@/features/vehicles/components/labels';
 import { PriceRow } from '@/components/pricing/PriceLines';
 import { Seo } from '@/components/seo/Seo';
+import { SupportLinks } from '@/components/support/SupportLinks';
 import { formatDays, formatDayShort } from '@/lib/format';
+import { bookingHelpMessage } from '@/lib/support';
 import { ApiError } from '@/services';
 import type { Booking, User } from '@/services/domain';
 import { useBooking, useExperiences, usePlatformConfig, useSession } from '@/services/queries';
@@ -162,10 +164,8 @@ function ConfirmationView({ booking: b, user }: { booking: Booking; user: User |
               <b>Besoin d'aide ?</b>
               <span className="t-small t-muted">Notre équipe répond à toute question sur votre demande.</span>
             </div>
-            <ButtonLink variant="ghost" size="sm" to={paths.messages}>
-              <Icon name="chat" size={17} strokeWidth={1.9} />
-              Chat Cardnd
-            </ButtonLink>
+            {/* The legacy success page's phone and WhatsApp links (no chat button, F13), plus the e-mail (P14). */}
+            <SupportLinks whatsappText={bookingHelpMessage(b.ref)} />
           </Panel>
         </aside>
       </div>

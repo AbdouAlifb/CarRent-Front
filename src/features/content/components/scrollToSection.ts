@@ -11,7 +11,7 @@ export function scrollToSection(e: MouseEvent<HTMLElement>, id: string): boolean
   e.preventDefault();
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  target.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  target.querySelector<HTMLElement>('h2, h3')?.focus({ preventScroll: true });
   window.history.replaceState(window.history.state, '', `#${id}`);
   return true;
 }

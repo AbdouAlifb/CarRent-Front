@@ -76,6 +76,7 @@ import {
   AGENCY_TYPE,
   BlogListSchema,
   BlogPostSchema,
+  contactBody,
   longStayOf,
   partnerLeadForm,
   PlatformConfigSchema,
@@ -1743,6 +1744,26 @@ export function createHttpApi(options: HttpApiOptions): Api {
             status: res.status,
           });
         throw new ApiError(MESSAGES.unavailable, 'unavailable', { status: res.status });
+      },
+    },
+
+    /*
+     * ── Contact form (P14): `POST /api/send-email` (contactController.sendEmail, no auth, no rate limit).
+     * 200 `{message:'Message reçu…'}` comes before the e-mails are queued (their failure is only logged);
+     * 400 `{message:'Champs requis manquants.'}` when a field is empty. ──
+     */
+    contact: {
+      send: async (message) => {
+        await http.post('/api/send-email', {
+          auth: 'none',
+          json: contactBody(message),
+          messages: {
+            400: 'Remplissez le nom, l’e-mail, le sujet et le message, puis réessayez.',
+            unavailable: 'Échec de l’envoi du message. Réessayez dans un instant.',
+            not_found: 'Échec de l’envoi du message. Réessayez dans un instant.',
+            network: 'Échec de l’envoi du message : vérifiez votre connexion, puis réessayez.',
+          },
+        });
       },
     },
 

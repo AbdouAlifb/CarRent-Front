@@ -83,6 +83,7 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 | messages.markRead | `POST /api/conversations/:id/read` |
 | partner.submit | `POST /api/agencyRequests` (multipart: zone, phones, photo) |
 | newsletter.subscribe | `POST /api/newsletter/add` |
+| contact.send | `POST /api/send-email {name, email, subject, message}` (no auth): the legacy body, subject `[URGENT] ` + label when urgent, message `Téléphone: <phone>\n\n` + text when a phone is given (`mappers/content.ts` `contactBody`); 200 = received (the e-mails go out after the answer), 400 «Champs requis manquants.» → French message |
 | payments.config | `GET /api/payments/config` (publishable key; mock: `provider: 'demo'`) |
 | payments.finalize | `POST /api/payments/finalize {paymentIntentId}` |
 | payments.resume | `PATCH /api/reservations/:id/resume-payment {currency}` (codes → `RESUME_MESSAGES`) |
@@ -143,6 +144,12 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 - Currency: the chosen currency is posted with vehicle and experience bookings (the server converts); display conversion stays client-side.
 - Activities have no client abandon endpoint (an unpaid one is cancelled to free its seats), and
   `POST /api/payments/activity-reservations/:id/intent` does not refuse an already authorised reservation.
+- Contact form (`contactController.sendEmail`): answers 200 before queueing the two Resend e-mails, so a
+  delivery failure is only logged (locally, with the dummy key, both always fail); no rate limit; a
+  whitespace-only field passes its presence check; it reads a `tel` field the legacy form never sent (the phone
+  stays in the message); the support inbox defaults to `contact.cardnd@gmail.com` (`SUPPORT_EMAIL`), not the
+  contact@cardnd.com shown on the site (Decision 27); the templates put name, subject and message into the HTML
+  unescaped.
 
 ## Domain changes (services/domain.ts)
 
@@ -150,8 +157,8 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 `Experience.rating`, `ProfileUpdate`, `Trip.vehicleId`, `CancelReason`, `Cart.city`,
 `Thread.quickReplies`, `Message.date`, `Booking` (`payAtPickup`, `driverName`, `packLabel`,
 `participants`, `endTime`, `vehicleId`, `payment {clientSecret, paymentIntentId, zeroFee, amount, currency}`),
-`PartnerLead.zone` / `photo`. Api: `availability(…, pickupTime, returnTime)`, `cancel(id, reason)`,
-`rate(id, stars, comment)`, `profile.update`, `ApiError(message, code, details)`.
+`PartnerLead.zone` / `photo`, `ContactMessage` (P14). Api: `availability(…, pickupTime, returnTime)`, `cancel(id, reason)`,
+`rate(id, stars, comment)`, `profile.update`, `contact.send` (P14), `ApiError(message, code, details)`.
 
 Pages touched (only for those fields): PriceLines, BookingCard, CheckoutSummary (estimate badge),
 VehiclePage (availability with times), EditProfileSheet (profile update), ThreadView (bot quick
@@ -167,10 +174,10 @@ ExperienceCheckoutPage (payment to finalise), AgencyPage (no «Réactivité» wi
 | `node scripts/local-backend/flows.mjs` | browser flows in http mode (search, vehicle, sign-in, checkout, experiences, trips, rating, favourites, profile, messages, sign-up, agency, password reset, mobile) |
 | `APP_URL=… MOCK_URL=… node e2e/platform-flows.mjs` | live chat, Google (stubbed), newsletter, banner / consent / announcement, head tags (http and mock) |
 | `node e2e/experience-flows.mjs` | experience booking (http on `e2e/experience-fixtures.cjs` data, and mock): departures, free entry, pickup, card step, voucher, favourites, head tags |
+| `APP_URL=… MOCK_URL=… node e2e/content-flows.mjs` | P14: contact form (http on the local backend, legacy body; mock), terms PDF and legacy anchors, privacy, about, FAQ, support contacts on contact, confirmations and profile |
 
 ## Next wave
 
-Google sign-in, the chat socket, SEO tags / JSON-LD / sitemap script and the newsletter / banner / consent
-layers are done (INVENTORY Decisions 64–75; browser flows `e2e/platform-flows.mjs`). Remaining: the
-remaining Meta Pixel events, booked days in the calendar (needs an endpoint). Experience booking (P6) is done
-(INVENTORY Decisions 76–86).
+Remaining: booked days in the vehicle calendar (needs a public endpoint); the English pass (P12: message
+catalogues, and `CONTENT_LOCALE_ENABLED` in `src/features/content/data/index.ts` for the long texts); the
+owner's sign-off of the legal texts and the backend items above (INVENTORY Decisions 87–92).

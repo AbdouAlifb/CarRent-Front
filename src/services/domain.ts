@@ -696,6 +696,21 @@ export interface PartnerLead {
   photo?: File | null;
 }
 
+/* ── Contact form (P14): `POST /api/send-email` ── */
+
+/** A message to the support inbox, as the contact form collects it. */
+export interface ContactMessage {
+  name: string;
+  email: string;
+  /** Optional; sent at the top of the message («Téléphone: …»), as the legacy form did. */
+  phone?: string;
+  /** The chosen subject's label. */
+  subject: string;
+  message: string;
+  /** Prefixes the subject with «[URGENT] ». */
+  urgent: boolean;
+}
+
 /* ── Payments and coupons (Stripe card step, shared by the vehicle checkout, cart resume and experiences) ── */
 
 /** `GET /api/payments/config`. `provider: 'demo'` is the mock data source: no card form, nothing charged. */

@@ -1,20 +1,24 @@
 import clsx from 'clsx';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Alert, ButtonLink, Icon } from '@/design-system';
+import { Alert, ButtonLink, Icon, type IconName } from '@/design-system';
 import { paths } from '@/app/paths';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { scrollToSection } from '../components/scrollToSection';
-import { FAQ_GROUPS } from '../data/faq';
+import { useContent } from '../data';
 import { Seo } from '@/components/seo/Seo';
 import styles from './FaqPage.module.css';
 
-const FIRST = FAQ_GROUPS[0]?.items[0]?.id ?? null;
+/** Icon of each FAQ group (the content modules carry text only). */
+const GROUP_ICON: Record<string, IconName> = { reservation: 'calendar', conditions: 'idCard' };
+const iconOf = (id: string): IconName => GROUP_ICON[id] ?? 'info';
 
 export default function FaqPage() {
+  const { faq } = useContent();
+  const groups = faq.groups;
   // One answer open at a time across the whole page.
-  const [openId, setOpenId] = useState<string | null>(FIRST);
+  const [openId, setOpenId] = useState<string | null>(groups[0]?.items[0]?.id ?? null);
   const toggle = (id: string) => setOpenId((current) => (current === id ? null : id));
 
   return (
@@ -26,7 +30,7 @@ export default function FaqPage() {
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'FAQPage',
-          mainEntity: FAQ_GROUPS.flatMap((g) =>
+          mainEntity: groups.flatMap((g) =>
             g.items.map((it) => ({
               '@type': 'Question',
               name: it.q,
@@ -42,14 +46,14 @@ export default function FaqPage() {
             Questions <span className="t-serif">fréquentes.</span>
           </>
         }
-        lead="Réservation, paiement, annulation, compte : l’essentiel en quelques réponses. Et si la vôtre n’y est pas, notre équipe répond 24 h/24."
+        lead={faq.lead}
       />
 
       {/* Mobile: the topics as a chip row above the questions. */}
       <nav aria-label="Rubriques" className={styles.jump}>
-        {FAQ_GROUPS.map((g) => (
+        {groups.map((g) => (
           <a key={g.id} href={`#${g.id}`} className={styles.jumpLink} onClick={(e) => scrollToSection(e, g.id)}>
-            <Icon name={g.icon} size={16} />
+            <Icon name={iconOf(g.id)} size={16} />
             {g.title}
           </a>
         ))}
@@ -57,11 +61,11 @@ export default function FaqPage() {
 
       <div className={styles.layout}>
         <div className={styles.groups}>
-          {FAQ_GROUPS.map((g) => (
+          {groups.map((g) => (
             <section key={g.id} id={g.id} aria-labelledby={`${g.id}-t`} className={styles.group}>
               <h2 id={`${g.id}-t`} tabIndex={-1} className={clsx('t-display', styles.groupTitle)}>
                 <span className={styles.groupIcon}>
-                  <Icon name={g.icon} size={20} />
+                  <Icon name={iconOf(g.id)} size={20} />
                 </span>
                 {g.title}
               </h2>
@@ -82,10 +86,10 @@ export default function FaqPage() {
         <aside className={styles.aside}>
           <nav aria-label="Rubriques" className={styles.topics}>
             <span className={clsx('t-label', styles.topicsLabel)}>Rubriques</span>
-            {FAQ_GROUPS.map((g) => (
+            {groups.map((g) => (
               <a key={g.id} href={`#${g.id}`} className={styles.topic} onClick={(e) => scrollToSection(e, g.id)}>
                 <span className={styles.topicIcon}>
-                  <Icon name={g.icon} size={18} />
+                  <Icon name={iconOf(g.id)} size={18} />
                 </span>
                 <span className={styles.topicText}>
                   <b>{g.title}</b>

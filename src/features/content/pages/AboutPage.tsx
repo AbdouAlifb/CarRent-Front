@@ -1,79 +1,24 @@
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import { Button, ButtonLink, Icon, Pill, type IconName } from '@/design-system';
-import { paths, resultsUrl } from '@/app/paths';
+import { Button, ButtonLink, Icon, type IconName } from '@/design-system';
+import { paths } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
-import { useVehicleSearch } from '@/app/state/vehicleSearch';
-import { usePlatformConfig } from '@/services/queries';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Seo } from '@/components/seo/Seo';
+import { useContent } from '../data';
 import { breadcrumbJsonLd } from '../seo';
 import styles from './AboutPage.module.css';
 
-const PROMISES: { icon: IconName; title: string; text: string }[] = [
-  {
-    icon: 'shieldCheck',
-    title: 'Agences vérifiées',
-    text: 'Chaque agence partenaire est examinée par notre équipe avant de pouvoir publier ses véhicules.',
-  },
-  {
-    icon: 'eye',
-    title: 'Prix affiché en entier',
-    text: 'Le prix total s’affiche avant de réserver, frais de service compris. Pas de surprise au comptoir.',
-  },
-  {
-    icon: 'lock',
-    title: 'Débité à la confirmation',
-    text: 'Votre carte est pré-autorisée à la demande, puis débitée seulement quand une agence confirme.',
-  },
-  {
-    icon: 'headset',
-    title: 'Assistance 24/7',
-    text: 'Notre équipe vous répond à toute heure, par le chat de l’application et sur WhatsApp.',
-  },
-];
+/** Icons of the three «Pourquoi nous choisir» reasons, in their order. */
+const REASON_ICONS: IconName[] = ['eye', 'pin', 'shieldCheck'];
 
-/* Same three steps as the home page («Comment ça marche»). */
-const STEPS = [
-  {
-    title: 'Choisissez votre modèle',
-    text: 'Le prix total s’affiche avant de réserver, frais de service compris. Pas de surprise au comptoir.',
-  },
-  {
-    title: 'Une agence vérifiée confirme',
-    text: 'Votre carte est pré-autorisée, pas débitée. Elle n’est débitée qu’au moment où l’agence accepte.',
-  },
-  {
-    title: 'Présentez votre bon',
-    text: 'QR code et code PIN à l’agence, ou livraison à votre adresse. La caution est gérée par l’agence.',
-  },
-];
-
+/**
+ * «À propos» with the legacy about page's text (`useContent().about`): intro and features, why choose us,
+ * how it works, then a link to the FAQ (the legacy page carried the FAQ itself) and the search / partner panel.
+ */
 export default function AboutPage() {
   const { open } = useOverlays();
-  const { search } = useVehicleSearch();
-  const experiencesOn = usePlatformConfig().data?.activitiesEnabled !== false;
-
-  const offers: { icon: IconName; title: string; text: string; to: string | null }[] = [
-    {
-      icon: 'car',
-      title: 'Voitures',
-      text: 'De la citadine au SUV, avec ou sans livraison.',
-      to: resultsUrl({ ...search, kind: 'car' }),
-    },
-    {
-      icon: 'road',
-      title: 'Motos',
-      text: 'Scooters et motos pour circuler librement.',
-      to: resultsUrl({ ...search, kind: 'moto' }),
-    },
-    {
-      icon: 'balloon',
-      title: 'Expériences',
-      text: 'Activités et excursions à réserver en ligne.',
-      to: experiencesOn ? paths.experiences : null,
-    },
-  ];
+  const { about } = useContent();
 
   return (
     <div className="l-wrap m-page">
@@ -86,80 +31,43 @@ export default function AboutPage() {
           { name: 'À propos', path: paths.about },
         ])}
       />
-      <PageHeader
-        eyebrow="Qui sommes-nous"
-        title={
-          <>
-            À propos de <span className="t-serif">Cardnd.</span>
-          </>
-        }
-        lead="Cardnd est une place de marché qui réunit des agences de location vérifiées partout au Maroc. Voitures, motos et expériences : vous comparez, vous réservez au prix affiché, et une agence locale confirme."
-      />
+      <PageHeader eyebrow={about.eyebrow} title={about.title} lead={about.lead} />
 
-      {/* What Cardnd is */}
+      {/* Tagline, second paragraph and the four features */}
       <section className={clsx(styles.intro, 'm-rise')} aria-labelledby="about-what">
         <div className={styles.introText}>
-          <span className="t-eyebrow">Notre mission</span>
           <h2 id="about-what" className="t-display t-h2">
-            Louer au Maroc, <span className="t-serif">en confiance.</span>
+            {about.tagline}
           </h2>
-          <p className={styles.body}>
-            Nous travaillons avec des agences locales que nous vérifions avant de les accueillir. Vous voyez le prix
-            total avant de réserver, votre carte n’est débitée qu’une fois la location confirmée, et notre équipe reste
-            joignable à toute heure pendant votre voyage.
-          </p>
+          <p className={styles.body}>{about.body}</p>
         </div>
-        <ul className={styles.offers} aria-label="Ce que vous pouvez réserver">
-          {offers.map((o) => {
-            const inner = (
-              <>
-                <span className={styles.offerIcon}>
-                  <Icon name={o.icon} size={22} />
-                </span>
-                <span className={styles.offerText}>
-                  <b>{o.title}</b>
-                  <span>{o.text}</span>
-                </span>
-                {o.to ? (
-                  <Icon name="arrowRight" size={18} strokeWidth={2.2} className={styles.offerArrow} />
-                ) : (
-                  <Pill tone="sand">Bientôt</Pill>
-                )}
-              </>
-            );
-            return (
-              <li key={o.title}>
-                {o.to ? (
-                  <Link to={o.to} className={clsx(styles.offer, styles.offerLink)}>
-                    {inner}
-                  </Link>
-                ) : (
-                  <div className={styles.offer}>{inner}</div>
-                )}
-              </li>
-            );
-          })}
+        <ul className={styles.features}>
+          {about.features.map((f) => (
+            <li key={f}>
+              <span className={styles.featureIcon}>
+                <Icon name="check" size={16} strokeWidth={2.6} />
+              </span>
+              {f}
+            </li>
+          ))}
         </ul>
       </section>
 
-      {/* Promises (`.pt-why`) */}
-      <section className="l-section" aria-labelledby="about-promises">
+      {/* Why choose us (`.pt-why`) */}
+      <section className="l-section" aria-labelledby="about-why">
         <div className="l-section-head">
-          <div>
-            <span className="t-eyebrow">Nos engagements</span>
-            <h2 id="about-promises" className={clsx('t-display t-h2', styles.h2)}>
-              Pensé pour les <span className="t-serif">voyageurs.</span>
-            </h2>
-          </div>
+          <h2 id="about-why" className={clsx('t-display t-h2', styles.h2)}>
+            {about.whyChooseUs.title}
+          </h2>
         </div>
         <div className={styles.why}>
-          {PROMISES.map((p) => (
-            <div key={p.title}>
+          {about.whyChooseUs.reasons.map((r, i) => (
+            <div key={r.title}>
               <span className={styles.whyIcon}>
-                <Icon name={p.icon} size={24} />
+                <Icon name={REASON_ICONS[i] ?? 'check'} size={24} />
               </span>
-              <b>{p.title}</b>
-              <p>{p.text}</p>
+              <b>{r.title}</b>
+              <p>{r.text}</p>
             </div>
           ))}
         </div>
@@ -168,20 +76,12 @@ export default function AboutPage() {
       {/* How it works (`.steps3`) */}
       <section className="l-section" aria-labelledby="about-how">
         <div className="l-section-head">
-          <div>
-            <span className="t-eyebrow">En 3 étapes</span>
-            <h2 id="about-how" className={clsx('t-display t-h2', styles.h2)}>
-              Comment <span className="t-serif">ça marche.</span>
-            </h2>
-            <p className="t-lead">
-              {
-                'Vous réservez un modèle. Cardnd transmet votre demande aux agences vérifiées ; la première qui confirme vous remet le véhicule.'
-              }
-            </p>
-          </div>
+          <h2 id="about-how" className={clsx('t-display t-h2', styles.h2)}>
+            {about.howItWorks.title}
+          </h2>
         </div>
         <ol className={styles.steps}>
-          {STEPS.map((s, i) => (
+          {about.howItWorks.steps.map((s, i) => (
             <li key={s.title} className={styles.step}>
               <span className={styles.stepN} aria-hidden="true">
                 {i + 1}
@@ -193,16 +93,32 @@ export default function AboutPage() {
         </ol>
       </section>
 
+      {/* The legacy page's FAQ block, now its own page */}
+      <section className="l-section" aria-labelledby="about-faq">
+        <Link to={paths.faq} className={clsx(styles.faqLink, 'm-lift')}>
+          <span className={styles.faqIcon}>
+            <Icon name="info" size={22} />
+          </span>
+          <span className={styles.faqText}>
+            <h2 id="about-faq" className="t-display">
+              {about.faq.title}
+            </h2>
+            <span>{about.faq.text}</span>
+          </span>
+          <Icon name="chevronRight" size={20} strokeWidth={2.2} className={styles.faqChev} />
+        </Link>
+      </section>
+
       {/* CTA (`.partner` panel) */}
       <section className="l-section" aria-labelledby="about-cta">
         <div className={styles.cta}>
           <div className={styles.ctaMain}>
-            <span className={clsx('t-eyebrow', styles.ctaEyebrow)}>{'Prêt à partir ?'}</span>
+            <span className={clsx('t-eyebrow', styles.ctaEyebrow)}>{'Prêt à partir ?'}</span>
             <h2 id="about-cta" className={clsx('t-display t-h2', styles.ctaTitle)}>
               Trouvez votre véhicule, <span className="t-serif">au prix affiché.</span>
             </h2>
             <p className={styles.ctaText}>
-              {'Choisissez une ville et vos dates : les véhicules disponibles s’affichent avec leur prix total.'}
+              {'Choisissez une ville et vos dates : les véhicules disponibles s’affichent avec leur prix total.'}
             </p>
             <div>
               <Button variant="lime" onClick={() => open('vehicleSearch')}>
@@ -215,7 +131,7 @@ export default function AboutPage() {
             <span className={styles.ctaSideIcon}>
               <Icon name="briefcase" size={22} />
             </span>
-            <b className="t-display">{'Vous êtes une agence de location ?'}</b>
+            <b className="t-display">{'Vous êtes une agence de location ?'}</b>
             <p>Recevez des demandes déjà pré-autorisées et acceptez celles qui vous conviennent.</p>
             <ButtonLink to={paths.partner} variant="white" size="sm">
               Devenir partenaire

@@ -6,6 +6,7 @@ import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClie
 import { api } from '../index';
 import type {
   CancelRequest,
+  ContactMessage,
   ExtensionRequest,
   Review,
   TripRatingInput,
@@ -269,6 +270,9 @@ export function useMarkThreadRead() {
 export const useSubmitPartnerLead = () => useMutation({ mutationFn: (lead: PartnerLead) => api.partner.submit(lead) });
 export const useNewsletterSignup = () =>
   useMutation({ mutationFn: (email: string) => api.newsletter.subscribe(email) });
+/** Contact form (P14): `POST /api/send-email`. */
+export const useSendContactMessage = () =>
+  useMutation({ mutationFn: (message: ContactMessage) => api.contact.send(message) });
 
 /* ── Chat (P8) and marketing consent (P11) ── */
 /** The 50 messages before `beforeId` («Messages précédents»). */

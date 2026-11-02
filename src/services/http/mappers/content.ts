@@ -1,11 +1,11 @@
 /**
  * Platform and content: config, exchange rates, public agency page, partner lead form.
  * Endpoints: /api/config/platform, /api/currency/rates, /api/agency/:agencyName (cars of an agency),
- * /api/client/agencies/:id, /api/agencyRequests, /api/newsletter/add.
+ * /api/client/agencies/:id, /api/agencyRequests, /api/newsletter/add, /api/send-email (contact form).
  */
 import { z } from 'zod';
 import { DEFAULT_RATES } from '@/lib/format';
-import type { Agency, BlogPost, Currency, PartnerLead, PlatformConfig, VehicleSummary } from '../../domain';
+import type { Agency, BlogPost, ContactMessage, Currency, PartnerLead, PlatformConfig, VehicleSummary } from '../../domain';
 import { assetUrl } from './media';
 import type { PublicAgency } from './vehicles';
 import { toAgencySummary } from './vehicles';
@@ -151,5 +151,30 @@ export function toBlogPost(p: z.infer<typeof BlogRecordSchema>, baseUrl: string)
     category: p.category ?? 'Conseils',
     readingMinutes: Math.max(1, Math.round(words / 200)),
     paragraphs,
+  };
+}
+
+/* ── Contact form (P14, API-CNT-4) ── */
+
+/** What `POST /api/send-email` receives: exactly the legacy form's body (`contact.tsx:254-267`). */
+export interface ContactBody {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}
+
+/**
+ * The legacy rules: «[URGENT] » before the subject when urgent (an empty subject reads «Message»), and
+ * «Téléphone: <phone>» plus a blank line before the message when a phone is given. The backend also reads a
+ * `tel` field, which the legacy form never sent: it is not sent either (the phone stays in the message).
+ */
+export function contactBody(m: ContactMessage): ContactBody {
+  const phone = m.phone?.trim() ?? '';
+  return {
+    name: m.name,
+    email: m.email,
+    subject: `${m.urgent ? '[URGENT] ' : ''}${m.subject || 'Message'}`,
+    message: (phone ? `Téléphone: ${phone}\n\n` : '') + m.message,
   };
 }

@@ -1,44 +1,54 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useRef, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Button, Icon, SelectField, TextAreaField, TextField, useToast } from '@/design-system';
-import { useSession } from '@/services/queries';
-import { CONTACT_SUBJECTS } from '../data/support';
+import { Alert, Button, Checkbox, Icon, SelectField, TextAreaField, TextField } from '@/design-system';
+import { ApiError } from '@/services';
+import { useSendContactMessage, useSession } from '@/services/queries';
+import { CONTACT_SUBJECTS } from '../data/contact';
 import styles from './ContactForm.module.css';
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Indiquez votre nom.'),
   email: z.string().trim().min(1, 'Indiquez votre adresse e-mail.').pipe(z.email('Adresse e-mail invalide.')),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || /^\+?[\d\s().-]{6,24}$/.test(v), 'Numéro de téléphone invalide.'),
   subject: z.string().min(1, 'Choisissez un sujet.'),
   message: z
     .string()
     .trim()
     .min(10, 'Décrivez votre demande en quelques mots (10 caractères minimum).')
     .max(2000, 'Votre message ne doit pas dépasser 2 000 caractères.'),
+  urgent: z.boolean(),
 });
 
 type FormInput = z.input<typeof schema>;
 type FormOutput = z.output<typeof schema>;
 
+const EMPTY: FormInput = { name: '', email: '', phone: '', subject: '', message: '', urgent: false };
+
 /**
- * Short contact form. Phase 1: no backend call, the submit only confirms with a toast.
- * Name and e-mail are prefilled from the session when signed in.
+ * Contact form → `POST /api/send-email` (API-CNT-4) with the legacy body: the subject label («[URGENT] » first
+ * when the box is ticked) and the message («Téléphone: …» first when a phone is given). Name and e-mail are
+ * prefilled from the session. A server error shows inline; success replaces the form until «Écrire un autre
+ * message».
  */
 export function ContactForm() {
-  const toast = useToast();
   const { data: user } = useSession();
+  const send = useSendContactMessage();
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const doneRef = useRef<HTMLHeadingElement>(null);
   const {
     register,
+    control,
     handleSubmit,
     reset,
     getValues,
     setValue,
-    formState: { errors, isSubmitting },
-  } = useForm<FormInput, unknown, FormOutput>({
-    resolver: zodResolver(schema),
-    defaultValues: { name: '', email: '', subject: '', message: '' },
-  });
+    formState: { errors },
+  } = useForm<FormInput, unknown, FormOutput>({ resolver: zodResolver(schema), defaultValues: EMPTY });
 
   useEffect(() => {
     if (!user) return;
@@ -46,11 +56,44 @@ export function ContactForm() {
     if (!getValues('email')) setValue('email', user.email);
   }, [user, getValues, setValue]);
 
+  useEffect(() => {
+    if (sentTo) doneRef.current?.focus();
+  }, [sentTo]);
+
   const onSubmit = (values: FormOutput) => {
-    // Phase 4: send to the support inbox through a mutation from '@/services/queries'.
-    toast.show('Message envoyé');
-    reset({ name: values.name, email: values.email, subject: '', message: '' });
+    send.mutate(values, {
+      onSuccess: () => {
+        setSentTo(values.email);
+        reset({ ...EMPTY, name: values.name, email: values.email });
+      },
+    });
   };
+
+  if (sentTo) {
+    return (
+      <div className={styles.done} role="status">
+        <span className={styles.doneIcon}>
+          <Icon name="check" size={26} strokeWidth={2.6} />
+        </span>
+        <h3 ref={doneRef} tabIndex={-1} className={`t-display ${styles.doneTitle}`}>
+          Message reçu
+        </h3>
+        <p>Votre message a été envoyé avec succès. Notre équipe vous répondra très rapidement.</p>
+        <p className={styles.doneTo}>
+          Réponse par e-mail à <b>{sentTo}</b>.
+        </p>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            send.reset();
+            setSentTo(null);
+          }}
+        >
+          Écrire un autre message
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Écrire à l’assistance">
@@ -71,9 +114,18 @@ export function ContactForm() {
           error={errors.email?.message}
           {...register('email')}
         />
+        <TextField
+          label="Téléphone"
+          type="tel"
+          inputMode="tel"
+          placeholder="+212 6XX XX XX XX"
+          autoComplete="tel"
+          error={errors.phone?.message}
+          {...register('phone')}
+        />
         <SelectField
           label="Sujet *"
-          className={`${styles.full} ${styles.subject}`}
+          className={styles.subject}
           required
           error={errors.subject?.message}
           {...register('subject')}
@@ -95,8 +147,22 @@ export function ContactForm() {
           error={errors.message?.message}
           {...register('message')}
         />
+        <Controller
+          control={control}
+          name="urgent"
+          render={({ field }) => (
+            <Checkbox className={styles.full} checked={field.value} onChange={field.onChange}>
+              Ceci est un sujet urgent nécessitant une attention immédiate
+            </Checkbox>
+          )}
+        />
       </div>
-      <Button type="submit" block loading={isSubmitting} className={styles.submit}>
+      {send.isError && (
+        <Alert tone="error" className={styles.error}>
+          {send.error instanceof ApiError ? send.error.message : 'Échec de l’envoi du message. Réessayez dans un instant.'}
+        </Alert>
+      )}
+      <Button type="submit" block loading={send.isPending} className={styles.submit}>
         Envoyer le message
         <Icon name="arrowRight" size={18} strokeWidth={2.2} />
       </Button>

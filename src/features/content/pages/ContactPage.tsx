@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ButtonLink, Icon, Pill, type IconName } from '@/design-system';
 import { paths } from '@/app/paths';
+import { mailUrl, SUPPORT, telUrl, whatsappUrl } from '@/lib/support';
 import { ContactForm } from '../components/ContactForm';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { mailUrl, SUPPORT, whatsappUrl } from '../data/support';
 import { Seo } from '@/components/seo/Seo';
 import styles from './ContactPage.module.css';
 
@@ -17,23 +17,17 @@ interface Channel {
   action: ReactNode;
 }
 
-/** Shown while a contact detail has not been provided yet. */
-function ToProvide({ children }: { children: ReactNode }) {
-  return (
-    <Pill tone="warn" className={styles.toProvide}>
-      <Icon name="info" size={13} strokeWidth={2.4} />
-      {children}
-    </Pill>
-  );
-}
-
+/**
+ * «Contactez l’assistance»: chat, phone, WhatsApp and e-mail (Decision 27, `lib/support`), then the contact form
+ * (`POST /api/send-email`). The phone and e-mail cards carry the legacy contact page's wording.
+ */
 export default function ContactPage() {
   const channels: Channel[] = [
     {
       icon: 'chat',
       title: 'Chat dans l’application',
-      text: 'Écrivez-nous depuis Messages : vos échanges restent liés à votre compte et à vos réservations.',
-      badge: '24 h/24',
+      text: 'Écrivez-nous depuis Messages : vos échanges restent liés à votre compte et à vos réservations.',
+      badge: '24 h/24',
       action: (
         <ButtonLink to={paths.messages} size="sm">
           Ouvrir le chat
@@ -43,34 +37,36 @@ export default function ContactPage() {
     },
     {
       icon: 'headset',
+      title: 'Assistance téléphonique',
+      text: 'Appelez-nous pour une assistance urgente.',
+      badge: 'Réponse rapide',
+      action: (
+        <ButtonLink to={telUrl()} variant="ghost" size="sm" aria-label={`Appeler le ${SUPPORT.phoneDisplay}`}>
+          {SUPPORT.phoneDisplay}
+        </ButtonLink>
+      ),
+    },
+    {
+      icon: 'chat',
       title: 'WhatsApp',
-      text: 'Pratique en déplacement : écrivez-nous directement depuis votre téléphone.',
-      badge: '24 h/24',
-      action: SUPPORT.whatsapp ? (
-        <ButtonLink
-          to={whatsappUrl(SUPPORT.whatsapp)}
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="ghost"
-          size="sm"
-        >
+      text: 'Pratique en déplacement : écrivez-nous directement depuis votre téléphone.',
+      badge: '24 h/24',
+      action: (
+        <ButtonLink to={whatsappUrl()} target="_blank" rel="noopener noreferrer" variant="ghost" size="sm">
           Ouvrir WhatsApp
           <Icon name="arrowRight" size={16} strokeWidth={2.2} />
         </ButtonLink>
-      ) : (
-        <ToProvide>Numéro à fournir par Cardnd</ToProvide>
       ),
     },
     {
       icon: 'mail',
-      title: 'E-mail',
-      text: 'Pour une demande non urgente ou l’envoi de documents. Vous pouvez aussi utiliser le formulaire ci-dessous.',
-      action: SUPPORT.email ? (
-        <ButtonLink to={mailUrl(SUPPORT.email)} variant="ghost" size="sm">
+      title: 'Assistance e-mail',
+      text: 'Pour toute question ou suivi de dossier. Vous pouvez aussi utiliser le formulaire ci-dessous.',
+      badge: 'Réponse sous 24h',
+      action: (
+        <ButtonLink to={mailUrl()} variant="ghost" size="sm">
           {SUPPORT.email}
         </ButtonLink>
-      ) : (
-        <ToProvide>Adresse à fournir par Cardnd</ToProvide>
       ),
     },
   ];

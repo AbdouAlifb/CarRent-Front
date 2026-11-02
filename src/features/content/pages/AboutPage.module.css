@@ -15,19 +15,12 @@
 .introText { display: flex; flex-direction: column; gap: 10px; }
 .body { font-size: 16px; line-height: 1.6; color: var(--c-body); max-width: 560px; margin-top: 4px; }
 
-.offers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.offer { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 22px; background: var(--c-soft); color: var(--c-ink); text-decoration: none; }
-.offerLink { transition: background-color 0.2s, transform 0.2s var(--e-out); }
-.offerLink:hover { background: var(--c-tint); }
-.offerLink:hover .offerArrow { transform: translateX(4px); color: var(--c-primary); }
-.offerIcon { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 16px; background: var(--c-surface); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
-.offerText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.offerText b { font-size: 16px; letter-spacing: -0.01em; }
-.offerText span { font-size: 13.5px; line-height: 1.45; color: var(--c-muted); }
-.offerArrow { color: var(--c-muted); transition: transform 0.3s var(--e-out), color 0.2s; }
+.features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.features li { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 22px; background: var(--c-soft); color: var(--c-ink); font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+.featureIcon { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 12px; background: var(--c-surface); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
 
-/* ── Promises: `.pt-why` ── */
-.why { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+/* ── Why choose us: `.pt-why` ── */
+.why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .why > div { padding: 22px; border-radius: 24px; background: var(--c-soft); display: flex; flex-direction: column; gap: 8px; }
 .why b { font-size: 15.5px; }
 .why p { font-size: 13.5px; line-height: 1.55; color: var(--c-body); }
@@ -38,6 +31,14 @@
 .step { padding: 26px; border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-line); }
 .stepN { width: 44px; height: 44px; border-radius: 14px; background: var(--c-ink); color: var(--c-accent); display: flex; align-items: center; justify-content: center; font-weight: 800; margin-bottom: 18px; }
 .step p { margin-top: 8px; font-size: 14.5px; line-height: 1.6; color: var(--c-body); }
+
+/* ── Link to the FAQ (the legacy page's FAQ block) ── */
+.faqLink { display: flex; align-items: center; gap: 18px; padding: 24px 26px; border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-line); color: var(--c-ink); text-decoration: none; }
+.faqIcon { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 16px; background: var(--c-tint); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
+.faqText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.faqText h2 { font-size: 22px; line-height: 1.2; letter-spacing: -0.025em; font-weight: 800; }
+.faqText span { font-size: 14.5px; line-height: 1.55; color: var(--c-body); }
+.faqChev { color: var(--c-muted); }
 
 /* ── CTA: `.partner` ── */
 .cta {
@@ -76,16 +77,17 @@
 
 @media (--lg) {
   .intro { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .why { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cta { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (--sm) {
   .intro { padding: 22px 18px; border-radius: var(--r-card); gap: 22px; margin-top: 0; }
   .body { font-size: 15px; }
-  .offer { padding: 14px; gap: 12px; border-radius: 20px; }
-  .offerIcon { flex-basis: 44px; width: 44px; height: 44px; border-radius: 14px; }
   .why { grid-template-columns: minmax(0, 1fr); }
+  .features li { padding: 14px; gap: 12px; border-radius: 20px; font-size: 15px; }
+  .faqLink { padding: 18px; gap: 14px; border-radius: 24px; align-items: flex-start; }
+  .faqIcon { flex-basis: 44px; width: 44px; height: 44px; border-radius: 14px; }
+  .faqText h2 { font-size: 19px; }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .step { padding: 22px; }
   .stepN { margin-bottom: 14px; }

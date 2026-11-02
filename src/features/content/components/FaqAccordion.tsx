@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { Icon } from '@/design-system';
-import type { FaqEntry } from '../data/faq';
+import type { FaqEntry } from '../data/types';
 import styles from './FaqAccordion.module.css';
 
 interface FaqAccordionProps {

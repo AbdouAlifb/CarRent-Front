@@ -1,34 +1,42 @@
 import clsx from 'clsx';
-import type { MouseEvent, ReactNode } from 'react';
-import { Link } from 'react-router';
-import { Icon, Pill } from '@/design-system';
+import { useEffect, type MouseEvent } from 'react';
+import { Link, useLocation } from 'react-router';
+import { ButtonLink, Icon } from '@/design-system';
 import { paths } from '@/app/paths';
-import type { LegalSection } from '../data/legal';
 import { PageHeader } from '@/components/layout/PageHeader';
+import type { LegalDocument, LegalPart, LegalSection } from '../data/types';
+import { LegalBlocks } from './LegalBlocks';
+import { spiedIds, tocOf } from './legalToc';
+import { RichText } from './RichText';
 import { scrollToSection } from './scrollToSection';
 import { useActiveSection } from './useActiveSection';
 import styles from './LegalPage.module.css';
 
 interface LegalPageProps {
-  eyebrow: string;
-  /** h1 content, with the accent word in `<span className="t-serif">`. */
-  title: ReactNode;
-  lead: ReactNode;
-  sections: readonly LegalSection[];
+  doc: LegalDocument;
   /** The other legal document, linked at the end. */
   related: { label: string; text: string; to: string };
 }
 
-const num = (i: number) => String(i + 1).padStart(2, '0');
-
 /**
- * Long-form legal layout: a sticky table of contents on desktop (anchor links, the section being read
- * highlighted via IntersectionObserver) and plain numbered sections. Section bodies are placeholders
- * until the final text is taken over from the current site.
+ * Long-form legal layout: hero meta (update, audience, PDF), a sticky table of contents on desktop (a scrollable
+ * row on mobile; the section being read is highlighted) and the document, one card per part (terms: documents
+ * A, B, C and the annex; privacy: one card). The anchors are the legacy page's, so old links still land.
  */
-export function LegalPage({ eyebrow, title, lead, sections, related }: LegalPageProps) {
-  const ids = sections.map((s) => s.id);
-  const { active, select } = useActiveSection(ids);
+export function LegalPage({ doc, related }: LegalPageProps) {
+  const toc = tocOf(doc);
+  const { active, select } = useActiveSection(spiedIds(toc));
+
+  // Legacy deep links (`#art-12`, `#section-7`): the page renders after the router's scroll restoration ran,
+  // so the anchor is reached here once the sections exist.
+  const { hash } = useLocation();
+  useEffect(() => {
+    const id = decodeURIComponent(hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    target.scrollIntoView({ block: 'start' });
+    select(id);
+  }, [hash, select]);
 
   const go = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (scrollToSection(e, id)) select(id);
@@ -36,24 +44,47 @@ export function LegalPage({ eyebrow, title, lead, sections, related }: LegalPage
 
   return (
     <div className="l-wrap m-page">
-      <PageHeader eyebrow={eyebrow} title={title} lead={lead} />
+      <PageHeader eyebrow={doc.badge} title={doc.title} lead={doc.subtitle} />
+      <div className={styles.meta}>
+        <span className={styles.metaItem}>
+          <Icon name="calendar" size={16} strokeWidth={2} />
+          {doc.updated}
+        </span>
+        {doc.audience && (
+          <span className={styles.metaItem}>
+            <Icon name="users" size={16} strokeWidth={2} />
+            {doc.audience}
+          </span>
+        )}
+        {doc.chip && (
+          <a
+            href={doc.chip.href}
+            className={styles.chip}
+            onClick={(e) => go(e, doc.chip?.href.slice(1) ?? '')}
+          >
+            <Icon name="lock" size={15} strokeWidth={2.2} />
+            {doc.chip.label}
+          </a>
+        )}
+        {doc.pdf && <PdfLink pdf={doc.pdf} />}
+      </div>
 
       <div className={styles.layout}>
-        <nav className={styles.toc} aria-label="Sommaire">
-          <span className={clsx('t-label', styles.tocLabel)}>Sommaire</span>
+        <nav className={styles.toc} aria-label={doc.tocTitle}>
+          <span className={clsx('t-label', styles.tocLabel)}>{doc.tocTitle}</span>
           <ol className={styles.tocList}>
-            {sections.map((s, i) => {
-              const on = s.id === active;
+            {toc.map((entry) => {
+              const on = entry.id === active;
               return (
-                <li key={s.id}>
+                <li key={entry.id} className={clsx(entry.part && styles.tocPartItem)}>
                   <a
-                    href={`#${s.id}`}
-                    className={clsx(styles.tocLink, on && styles.on)}
+                    href={`#${entry.id}`}
+                    className={clsx(styles.tocLink, entry.part && styles.tocPart, on && styles.on)}
                     aria-current={on ? 'location' : undefined}
-                    onClick={(e) => go(e, s.id)}
+                    onClick={(e) => go(e, entry.id)}
                   >
-                    <span className={styles.tocNum}>{num(i)}</span>
-                    <span>{s.title}</span>
+                    {entry.num && <span className={styles.tocNum}>{entry.num}</span>}
+                    <span>{entry.label}</span>
                   </a>
                 </li>
               );
@@ -62,23 +93,18 @@ export function LegalPage({ eyebrow, title, lead, sections, related }: LegalPage
         </nav>
 
         <div className={styles.main}>
-          <article className={styles.doc}>
-            {sections.map((s, i) => (
-              <section key={s.id} id={s.id} aria-labelledby={`${s.id}-t`} className={styles.section}>
-                <h2 id={`${s.id}-t`} tabIndex={-1} className={clsx('t-display', styles.h2)}>
-                  <span className={styles.num}>{num(i)}</span>
-                  {s.title}
-                </h2>
-                <div className={styles.placeholder}>
-                  <Pill tone="warn">
-                    <Icon name="info" size={13} strokeWidth={2.4} />
-                    Texte à fournir par Cardnd
-                  </Pill>
-                  <p>{s.covers}</p>
-                </div>
-              </section>
-            ))}
-          </article>
+          {doc.parts.map((part, i) => (
+            <Part key={part.id ?? i} part={part} index={i} />
+          ))}
+
+          {doc.footnote && (
+            <div className={styles.footnote}>
+              <p>
+                <RichText text={doc.footnote} />
+              </p>
+              {doc.pdf && <PdfLink pdf={doc.pdf} />}
+            </div>
+          )}
 
           <div className={styles.more}>
             <Link to={related.to} className={clsx(styles.moreLink, 'm-lift')}>
@@ -96,8 +122,8 @@ export function LegalPage({ eyebrow, title, lead, sections, related }: LegalPage
                 <Icon name="headset" size={20} />
               </span>
               <span className={styles.moreText}>
-                <b>{'Une question sur ce texte ?'}</b>
-                <span>{'Notre assistance vous répond 24 h/24, 7 j/7.'}</span>
+                <b>{'Une question sur ce texte ?'}</b>
+                <span>{'Notre assistance vous répond 24 h/24, 7 j/7.'}</span>
               </span>
               <Icon name="chevronRight" size={18} strokeWidth={2.2} className={styles.moreChev} />
             </Link>
@@ -105,5 +131,71 @@ export function LegalPage({ eyebrow, title, lead, sections, related }: LegalPage
         </div>
       </div>
     </div>
+  );
+}
+
+/** «Télécharger le PDF»: a static file of `public/`, downloaded under the legacy file name. */
+function PdfLink({ pdf }: { pdf: NonNullable<LegalDocument['pdf']> }) {
+  return (
+    <ButtonLink to={pdf.href} reloadDocument download={pdf.filename} variant="ghost" size="sm" className={styles.pdf}>
+      <Icon name="arrowUp" size={16} strokeWidth={2.2} className={styles.pdfIcon} />
+      {pdf.label}
+    </ButtonLink>
+  );
+}
+
+/** One document of the page: a card with its header (badge, h2, subtitle) when it has a title. */
+function Part({ part, index }: { part: LegalPart; index: number }) {
+  const titled = !!part.title;
+  const key = part.id ?? `part-${index}`;
+  // A titled part is a section of the page; an untitled one (privacy) is only the card around the sections.
+  const Wrapper = titled ? 'section' : 'div';
+  return (
+    <Wrapper
+      id={part.id}
+      className={clsx(styles.doc, titled && styles.docTitled)}
+      aria-labelledby={titled ? `${key}-t` : undefined}
+    >
+      {titled && (
+        <header className={styles.docHead}>
+          {part.badge && (
+            <span className={styles.badge} aria-hidden="true">
+              {part.badge}
+            </span>
+          )}
+          <div className={styles.docHeadText}>
+            <h2 id={`${key}-t`} tabIndex={-1} className={clsx('t-display', styles.docTitle)}>
+              {part.title}
+            </h2>
+            {part.subtitle && <p>{part.subtitle}</p>}
+          </div>
+        </header>
+      )}
+      <div className={styles.docBody}>
+        {part.sections.map((s, i) => (
+          <Section key={s.id ?? i} section={s} fallbackId={`${key}-${i}`} level={titled ? 3 : 2} />
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
+function Section({ section: s, fallbackId, level }: { section: LegalSection; fallbackId: string; level: 2 | 3 }) {
+  const H = `h${level}` as const;
+  const headingId = `${s.id ?? fallbackId}-t`;
+  return (
+    <section
+      id={s.id}
+      className={clsx(styles.section, s.key && styles.key)}
+      aria-labelledby={s.title ? headingId : undefined}
+    >
+      {s.title && (
+        <H id={headingId} tabIndex={-1} className={clsx('t-display', styles.h2, s.minor && styles.minor)}>
+          {s.num && <span className={styles.num}>{s.num}</span>}
+          {s.title}
+        </H>
+      )}
+      <LegalBlocks blocks={s.blocks} level={level === 2 ? 3 : 4} />
+    </section>
   );
 }

@@ -753,6 +753,14 @@ export function createMockApi(): Api {
       subscribe: () => wait(undefined),
     },
 
+    /* ── Contact form (P14): the server's only check (every field present), then «received» ── */
+    contact: {
+      send: (m) =>
+        [m.name, m.email, m.subject, m.message].every((v) => v.trim())
+          ? wait(undefined)
+          : fail(new ApiError('Remplissez le nom, l’e-mail, le sujet et le message, puis réessayez.', 'invalid')),
+    },
+
     /* ── Chat (P8): the demo threads are short, nothing older; no live connection in the demo ── */
     chat: {
       older: () => wait({ messages: [], hasMore: false }),

@@ -17,6 +17,7 @@ export function useActiveSection(ids: readonly string[]) {
 
   useEffect(() => {
     const list = key ? key.split('|') : [];
+    const first = list[0] ?? '';
     const last = list[list.length - 1] ?? '';
     const els = list.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);
     if (!els.length || typeof IntersectionObserver === 'undefined') return;
@@ -52,6 +53,8 @@ export function useActiveSection(ids: readonly string[]) {
         if (locked()) return;
         const doc = document.documentElement;
         if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) setActive(last);
+        // Back at the top (above the first section, which no longer crosses the line): the first one.
+        else if (window.scrollY < 4) setActive(first);
       });
     };
     let resizeFrame = 0;

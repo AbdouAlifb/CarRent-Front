@@ -4,9 +4,11 @@ import { useParams, useSearchParams } from 'react-router';
 import { paths } from '@/app/paths';
 import { useShell } from '@/app/shell/ShellContext';
 import { Seo } from '@/components/seo/Seo';
+import { SupportLinks } from '@/components/support/SupportLinks';
 import { Alert, Button, ButtonLink, EmptyState, Icon, Pill, Skeleton, useToast } from '@/design-system';
 import { useVoucherDownload } from '@/features/account/components/trips/useVoucherDownload';
 import { downloadBookingIcs } from '@/lib/ics';
+import { bookingHelpMessage } from '@/lib/support';
 import type { Booking } from '@/services/domain';
 import { useBooking, useFinalizePayment, useResendTickets, useSession } from '@/services/queries';
 import { ExperienceVoucher } from '../components/ExperienceVoucher';
@@ -123,6 +125,12 @@ export default function ExperienceBookedPage() {
               <Icon name="calendar" size={18} strokeWidth={1.9} />
               Ajouter au calendrier
             </Button>
+          </div>
+
+          {/* Support contacts (Decision 27): the legacy page's placeholder phone is gone (P14). */}
+          <div className={styles.help}>
+            <b>Besoin d’aide ?</b>
+            <SupportLinks whatsappText={bookingHelpMessage(b.ref)} />
           </div>
         </div>
 

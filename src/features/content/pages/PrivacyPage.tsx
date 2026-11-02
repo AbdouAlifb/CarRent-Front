@@ -1,9 +1,11 @@
 import { paths } from '@/app/paths';
 import { Seo } from '@/components/seo/Seo';
 import { LegalPage } from '../components/LegalPage';
-import { PRIVACY_SECTIONS } from '../data/legal';
+import { useContent } from '../data';
 
+/** «Politique de Confidentialité» (the legacy privacy page): text from the content module. */
 export default function PrivacyPage() {
+  const { privacy } = useContent();
   return (
     <>
       <Seo
@@ -12,20 +14,13 @@ export default function PrivacyPage() {
         path={paths.privacy}
       />
       <LegalPage
-      eyebrow="Informations légales"
-      title={
-        <>
-          Politique de <span className="t-serif">confidentialité.</span>
-        </>
-      }
-      lead="Quelles données nous collectons lorsque vous utilisez Cardnd, pourquoi, et comment exercer vos droits."
-      sections={PRIVACY_SECTIONS}
-      related={{
-        label: 'Conditions générales',
-        text: 'Les règles de réservation, de paiement et d’annulation.',
-        to: paths.terms,
-      }}
-    />
+        doc={privacy}
+        related={{
+          label: 'Conditions générales',
+          text: 'Les règles de réservation, de paiement et d’annulation.',
+          to: paths.terms,
+        }}
+      />
     </>
   );
 }
