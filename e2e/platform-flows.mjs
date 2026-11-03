@@ -528,6 +528,17 @@ const HEADS = [
       title: 'Location de voiture à Marrakech\u00a0: agences vérifiées, prix total affiché · Cardnd',
       canonical: '/location-voiture/marrakech',
       ld: ['BreadcrumbList'],
+      hreflang: { fr: '/location-voiture/marrakech', en: '/en/car-rental/marrakech' },
+    },
+  ],
+  [
+    '/en/car-rental/tangier',
+    {
+      title: 'Car rental in Tangier: verified agencies, total price shown · Cardnd',
+      canonical: '/en/car-rental/tangier',
+      ld: ['BreadcrumbList'],
+      hreflang: { fr: '/location-voiture/tanger', en: '/en/car-rental/tangier' },
+      lang: 'en',
     },
   ],
   ['/location-voiture/paris', { title: 'Page introuvable · Cardnd', noindex: true }],
@@ -574,6 +585,11 @@ async function checkHeads(page, base, { mock = false } = {}) {
       descriptions: [...document.querySelectorAll('meta[name="description"]')].map((m) => m.content),
       canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? null,
       robots: document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null,
+      alternates: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map(
+        (l) => `${l.getAttribute('hreflang')} ${l.getAttribute('href')}`,
+      ),
+      lang: document.documentElement.lang,
+      stored: localStorage.getItem('cardnd.lang'),
       ld: [...document.querySelectorAll('script[type="application/ld+json"]')]
         .flatMap((s) => [JSON.parse(s.textContent)].flat())
         .map((o) => o['@type']),
@@ -584,6 +600,14 @@ async function checkHeads(page, base, { mock = false } = {}) {
     if (want.canonical) assert(head.canonical === `https://cardnd.com${want.canonical}`, `canonical ${where}`);
     assert(!!want.noindex === (head.robots === 'noindex, nofollow'), `robots ${where}`);
     for (const t of want.ld ?? []) assert(head.ld.includes(t), `JSON-LD ${t} ${where}`);
+    // Reciprocal hreflang on the landing pages only (Decision 112); an /en/ URL never stores the language.
+    const o = 'https://cardnd.com';
+    const alt = want.hreflang
+      ? [`fr ${o}${want.hreflang.fr}`, `en ${o}${want.hreflang.en}`, `x-default ${o}${want.hreflang.fr}`]
+      : [];
+    assert(JSON.stringify(head.alternates) === JSON.stringify(alt), `hreflang ${where}`);
+    assert(head.lang === (want.lang ?? 'fr'), `html lang ${where}`);
+    assert(head.stored !== '"en"', `language not stored ${where}`);
   }
 }
 

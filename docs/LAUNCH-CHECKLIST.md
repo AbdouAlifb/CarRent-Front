@@ -529,6 +529,8 @@ The sitemap is generated **on purpose** from the public API, never during `npm r
   ```bash
   curl -s $STAGING/location-voiture/marrakech | grep -o '<link data-static-head rel="canonical"[^>]*>'
   # expected: href="https://cardnd.com/location-voiture/marrakech"
+  curl -s $STAGING/en/experiences/marrakech | grep -o 'hreflang="[^"]*"\|<html lang="[a-z]*"'
+  # expected: <html lang="en", hreflang="fr", hreflang="en", hreflang="x-default" (Decision 112)
   curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" $STAGING/pages/faq     # 200 and no redirect
   curl -s $STAGING/listings/listing-details/any-id | grep -c 'rel="canonical"'   # 0 (catch-all, generic head)
   ```
@@ -579,7 +581,8 @@ The sitemap is generated **on purpose** from the public API, never during `npm r
 - [ ] **E-mail logo:** request a password-reset code; the e-mail shows the Cardnd logo.
 - [ ] **Google Search Console** (`docs/SEO-REVIEW.md` §5): add the Domain property `cardnd.com` (a TXT record at
   Porkbun), submit the sitemap, then URL Inspection → «Request indexing» for the seven landing pages
-  (`/location-voiture/{marrakech,casablanca,rabat,tanger,fes,agadir}`, `/activites/marrakech`). Note today's positions for
+  (`/location-voiture/{marrakech,casablanca,rabat,tanger,fes,agadir}`, `/activites/marrakech`) and, at the end of the
+  sitemap, their English versions (`/en/car-rental/…`, `/en/experiences/marrakech`). Note today's positions for
   the target searches as a baseline; check «Pages» (soft 404, duplicates) and «Core Web Vitals» weekly for 4–8 weeks.
   Bing Webmaster Tools: import from Search Console.
 - [ ] **Watch for an hour or two:** the backend logs (CORS errors, 4xx/5xx spikes) and the Stripe Dashboard (live

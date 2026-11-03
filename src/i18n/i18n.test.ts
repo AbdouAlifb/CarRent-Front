@@ -6,7 +6,7 @@ import { act, createElement, Fragment } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readStored, writeStored } from '@/services/storage';
 import { defineNamespace, getT, liveT, messageMap, translate, translation, zodMessage } from './core';
-import { coerceLocale, getLocale, resetLocaleForTests, setLocale } from './locale';
+import { coerceLocale, getLocale, resetLocaleForTests, setLocale, setPageLocale } from './locale';
 import { ns, useT } from './index';
 
 const fr = {
@@ -104,5 +104,25 @@ describe('language store', () => {
     expect(screen.getByText('Fermer')).toBeInTheDocument();
     act(() => setLocale('en'));
     expect(screen.getByText('Close')).toBeInTheDocument();
+  });
+
+  it('a page language applies to that page view only and is never stored (Decision 112)', () => {
+    setLocale('fr');
+    setPageLocale('en');
+    expect(getLocale()).toBe('en');
+    expect(window.localStorage.getItem('cardnd.lang')).toBe('"fr"');
+    setPageLocale(null);
+    expect(getLocale()).toBe('fr');
+    // Choosing English on that page stores it and keeps the page English.
+    setPageLocale('en');
+    setLocale('en');
+    expect(getLocale()).toBe('en');
+    setPageLocale(null);
+    expect(getLocale()).toBe('en');
+    // Choosing French there stores it and ends the page language.
+    setPageLocale('en');
+    setLocale('fr');
+    expect(getLocale()).toBe('fr');
+    expect(window.localStorage.getItem('cardnd.lang')).toBe('"fr"');
   });
 });

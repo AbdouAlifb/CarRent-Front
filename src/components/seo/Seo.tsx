@@ -9,14 +9,15 @@
  * - `description`: the site's own (`ns.common` `seo.siteDescription`) when the page has none.
  * - `jsonLd`: one schema.org object or a list.
  * - Language (P12, Decision 95): titles and descriptions are whatever the page passes, in the current language;
- *   the canonical URL is the same in every language (one URL per page, no hreflang); `og:locale` follows.
- *   Crawlers have no stored choice, so they get French.
+ *   the canonical URL is the same in every language (one URL per page); `og:locale` follows. Crawlers have no
+ *   stored choice, so they get French. Only the city landing pages have an English URL (Decision 112): they pass
+ *   `alternates` (both versions), rendered as reciprocal `hreflang` links with `x-default` = French.
  * - Static head (Decision 109): `index.html` and the prerendered pages (`scripts/prerender.mjs`) carry head tags
  *   marked `data-static-head` for crawlers and link previews that run no JavaScript. The first `<Seo>` removes them,
  *   so the document never holds two titles, descriptions or canonicals: React's tags are the only ones left.
  */
 import { useLayoutEffect } from 'react';
-import { ns, useLocale, useT } from '@/i18n';
+import { ns, useLocale, useT, type Locale } from '@/i18n';
 import { DEFAULT_SHARE_IMAGE, removeStaticHead } from './staticHead';
 
 const ORIGIN = 'https://cardnd.com';
@@ -29,9 +30,11 @@ interface SeoProps {
   noindex?: boolean;
   exactTitle?: boolean;
   jsonLd?: object | object[];
+  /** The page's URL in each language (`hreflang`), only for pages that have both. */
+  alternates?: Record<Locale, string>;
 }
 
-export function Seo({ title, description, path, image, noindex, exactTitle, jsonLd }: SeoProps) {
+export function Seo({ title, description, path, image, noindex, exactTitle, jsonLd, alternates }: SeoProps) {
   const locale = useLocale();
   const tc = useT(ns.common);
   const text = description || tc('seo.siteDescription');
@@ -47,6 +50,13 @@ export function Seo({ title, description, path, image, noindex, exactTitle, json
       <meta name="description" content={text} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       {url && <link rel="canonical" href={url} />}
+      {alternates && (
+        <>
+          <link rel="alternate" hrefLang="fr" href={`${ORIGIN}${alternates.fr}`} />
+          <link rel="alternate" hrefLang="en" href={`${ORIGIN}${alternates.en}`} />
+          <link rel="alternate" hrefLang="x-default" href={`${ORIGIN}${alternates.fr}`} />
+        </>
+      )}
       <meta property="og:type" content="website" />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={text} />

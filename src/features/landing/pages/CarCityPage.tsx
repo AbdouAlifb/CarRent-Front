@@ -7,9 +7,9 @@ import { VehicleCard } from '@/components/cards/VehicleCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState, Icon, Pill, Rail, Skeleton } from '@/design-system';
-import { ns, useT } from '@/i18n';
+import { ns, useT, type Locale } from '@/i18n';
 import { useFeaturedVehicles, usePlatformConfig, useVehicleCategories } from '@/services/queries';
-import { CAR_CITIES, carCity, experienceCity, type LandingCity } from '../cities';
+import { CAR_CITIES, carCity, carCityPath, experienceCity, experienceCityPath, type LandingCity } from '../cities';
 import { LandingCopy, LandingFaq, LandingLinks, LandingSection } from '../components/LandingParts';
 import styles from '../components/Landing.module.css';
 import { messages } from '../i18n';
@@ -21,9 +21,19 @@ import { carCitySeo, cityName } from '../seo';
  * page's city, so the cards and «Voir les voitures disponibles» open that city.
  */
 export default function CarCityPage() {
+  return <CarCityRoute lang="fr" />;
+}
+
+/** `/en/car-rental/<slug>` (Decision 112): the same page under its English URL, shown in English. */
+export function EnglishCarCityPage() {
+  return <CarCityRoute lang="en" />;
+}
+
+/** `lang`: the language of the URL (its slugs, canonical and links); the texts follow the current language. */
+function CarCityRoute({ lang }: { lang: Locale }) {
   const { citySlug } = useParams();
-  const c = carCity(citySlug);
-  return c ? <CarCityView c={c} /> : <UnknownCity />;
+  const c = carCity(citySlug, lang);
+  return c ? <CarCityView c={c} lang={lang} /> : <UnknownCity />;
 }
 
 /** An unknown slug: «Page introuvable», never indexed (no data query). */
@@ -42,7 +52,7 @@ function UnknownCity() {
   );
 }
 
-function CarCityView({ c }: { c: LandingCity }) {
+function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
   const t = useT(messages);
   const tc = useT(ns.common);
   const f = useFormat();
@@ -57,7 +67,7 @@ function CarCityView({ c }: { c: LandingCity }) {
 
   const city = cityName(c, t);
   const airport = t(`city.${c.slug}.airport`);
-  const seo = carCitySeo(c, t);
+  const seo = carCitySeo(c, t, lang);
   const list = vehicles.data;
   // «dès»: the lowest category «dès» price of the city (the home tiles' server prices, display only).
   const prices = (categories.data ?? []).map((x) => x.fromPrice).filter((p) => p > 0);
@@ -67,7 +77,13 @@ function CarCityView({ c }: { c: LandingCity }) {
 
   return (
     <div className="l-wrap m-page">
-      <Seo title={seo.title} description={seo.description} path={seo.path} jsonLd={seo.jsonLd} />
+      <Seo
+        title={seo.title}
+        description={seo.description}
+        path={seo.path}
+        alternates={seo.alternates}
+        jsonLd={seo.jsonLd}
+      />
       <PageHeader
         eyebrow={t('car.eyebrow')}
         title={t.rich('car.title', { city, serif: (x) => <span className="t-serif">{x}</span> })}
@@ -131,13 +147,13 @@ function CarCityView({ c }: { c: LandingCity }) {
       {exp && (
         <LandingLinks
           title={t('car.experiences.title', { city })}
-          links={[{ to: paths.experienceCity(c.slug), label: t('car.experiences.link', { city }) }]}
+          links={[{ to: experienceCityPath(c, lang), label: t('car.experiences.link', { city }) }]}
         />
       )}
       <LandingLinks
         title={t('car.others.title')}
         links={CAR_CITIES.filter((o) => o.slug !== c.slug).map((o) => ({
-          to: paths.carCity(o.slug),
+          to: carCityPath(o, lang),
           label: t('car.others.link', { city: cityName(o, t) }),
         }))}
       />

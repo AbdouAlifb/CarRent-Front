@@ -13,6 +13,8 @@ interface SitemapModule {
   LEGACY_CATEGORY_SLUGS: string[];
   CAR_CITY_SLUGS: string[];
   EXPERIENCE_CITY_SLUGS: string[];
+  CAR_CITY_EN_SLUGS: string[];
+  EXPERIENCE_CITY_EN_SLUGS: string[];
 }
 
 // The generator is a Node script (scripts/generate-sitemap.mjs); its builder is pure.
@@ -29,6 +31,17 @@ describe('sitemap builder (P10)', () => {
     for (const slug of LEGACY_CATEGORY_SLUGS) expect(locs).toContain(`https://cardnd.com/listings/listing-grid/${slug}`);
     for (const slug of CAR_CITY_SLUGS) expect(locs).toContain(`https://cardnd.com/location-voiture/${slug}`);
     expect(locs).toContain('https://cardnd.com/activites/marrakech');
+    // English URLs (Decision 112), and no other /en/ page.
+    expect(locs.filter((l) => l.includes('/en/'))).toEqual([
+      'https://cardnd.com/en/car-rental/marrakech',
+      'https://cardnd.com/en/car-rental/casablanca',
+      'https://cardnd.com/en/car-rental/rabat',
+      'https://cardnd.com/en/car-rental/tangier',
+      'https://cardnd.com/en/car-rental/fez',
+      'https://cardnd.com/en/car-rental/agadir',
+      'https://cardnd.com/en/experiences/marrakech',
+    ]);
+    expect(buildSitemap({ activitiesEnabled: false }).some((e) => e.loc.includes('/en/experiences/'))).toBe(false);
     expect(locs.some((l) => l.includes('?city='))).toBe(false);
     expect(locs.some((l) => l.includes('/blog'))).toBe(false);
   });
@@ -85,8 +98,10 @@ describe('sitemap builder (P10)', () => {
   });
 
   it('lists exactly the landing cities of the app (Decision 110)', async () => {
-    const { CAR_CITY_SLUGS, EXPERIENCE_CITY_SLUGS } = await load();
+    const { CAR_CITY_SLUGS, EXPERIENCE_CITY_SLUGS, CAR_CITY_EN_SLUGS, EXPERIENCE_CITY_EN_SLUGS } = await load();
     expect(CAR_CITY_SLUGS).toEqual(CAR_CITIES.map((c) => c.slug));
     expect(EXPERIENCE_CITY_SLUGS).toEqual(EXPERIENCE_CITIES.map((c) => c.slug));
+    expect(CAR_CITY_EN_SLUGS).toEqual(CAR_CITIES.map((c) => c.en));
+    expect(EXPERIENCE_CITY_EN_SLUGS).toEqual(EXPERIENCE_CITIES.map((c) => c.en));
   });
 });

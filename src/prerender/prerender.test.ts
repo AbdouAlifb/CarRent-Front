@@ -21,6 +21,9 @@ describe('static heads (Decision 109)', () => {
     const list = heads.map((h) => h.path);
     expect(new Set(list).size).toBe(list.length);
     for (const c of CAR_CITIES) expect(list).toContain(paths.carCity(c.slug));
+    for (const c of CAR_CITIES) expect(list).toContain(paths.carCityEn(c.en));
+    expect(list).toContain('/en/experiences/marrakech');
+    expect(list.filter((p) => p.startsWith('/en/'))).toHaveLength(CAR_CITIES.length + 1);
     expect(list).toEqual(
       expect.arrayContaining([paths.experienceCity('marrakech'), paths.experiences, paths.faq, paths.about]),
     );
@@ -47,6 +50,39 @@ describe('static heads (Decision 109)', () => {
     // The rest of the template (icons, the app's entry) is kept.
     expect(html).toContain('rel="apple-touch-icon"');
     expect(html).toContain('<div id="root"></div>');
+  });
+
+  it('writes reciprocal hreflang on the landing pages and the English page in English (Decision 112)', async () => {
+    const { renderPage } = await load();
+    const heads = staticHeads();
+    const fr = heads.find((h) => h.path === '/location-voiture/tanger') as StaticHead;
+    const en = heads.find((h) => h.path === '/en/car-rental/tangier') as StaticHead;
+    const alternates = [
+      '<link data-static-head rel="alternate" hreflang="fr" href="https://cardnd.com/location-voiture/tanger" />',
+      '<link data-static-head rel="alternate" hreflang="en" href="https://cardnd.com/en/car-rental/tangier" />',
+      '<link data-static-head rel="alternate" hreflang="x-default" href="https://cardnd.com/location-voiture/tanger" />',
+    ];
+    const frHtml = renderPage(TEMPLATE, fr);
+    const enHtml = renderPage(TEMPLATE, en);
+    for (const tag of alternates) {
+      expect(frHtml).toContain(tag);
+      expect(enHtml).toContain(tag);
+    }
+    expect(frHtml).toContain('<html lang="fr"');
+    expect(frHtml).toContain('content="fr_MA"');
+    expect(enHtml).toContain('<html lang="en"');
+    expect(enHtml).toContain('content="en_GB"');
+    expect(enHtml).toContain(
+      '<link data-static-head rel="canonical" href="https://cardnd.com/en/car-rental/tangier" />',
+    );
+    expect(enHtml).toContain('<title data-static-head>Car rental in Tangier');
+    expect(count(enHtml, /rel="canonical"/g)).toBe(1);
+    const exp = heads.find((h) => h.path === '/en/experiences/marrakech') as StaticHead;
+    expect(exp).toMatchObject({ locale: 'en', activities: true, alternates: { fr: '/activites/marrakech' } });
+    // Other pages stay one French URL, without hreflang.
+    const faq = renderPage(TEMPLATE, heads.find((h) => h.path === paths.faq) as StaticHead);
+    expect(faq).not.toContain('hreflang');
+    expect(faq).toContain('<html lang="fr"');
   });
 
   it('escapes text and keeps JSON-LD inside its script', async () => {

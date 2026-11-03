@@ -35,6 +35,9 @@ export const paths = {
   /* New URLs (not in the legacy site): city landing pages for search engines (Decision 110). */
   carCity: (slug: string) => `/location-voiture/${encodeURIComponent(slug)}`,
   experienceCity: (slug: string) => `/activites/${encodeURIComponent(slug)}`,
+  /* Their English versions (Decision 112): the only English URLs of the site. */
+  carCityEn: (slug: string) => `/en/car-rental/${encodeURIComponent(slug)}`,
+  experienceCityEn: (slug: string) => `/en/experiences/${encodeURIComponent(slug)}`,
 } as const;
 
 /** «Reprendre» an unpaid cart: the checkout resumes the payment of that reservation (booking feature). */

@@ -2,17 +2,18 @@
  * The head of every page `scripts/prerender.mjs` writes as a static file (Decision 109): crawlers and link
  * previews that run no JavaScript get the page's own title, description, canonical, Open Graph and (landing pages)
  * JSON-LD. Same functions and catalogues as the pages' `<Seo>`, in French (what crawlers get, Decision 95), so the
- * raw HTML and the rendered page agree. Pure, no network: the build never calls an API.
+ * raw HTML and the rendered page agree; the English landing URLs (`/en/…`, Decision 112) in English, and every
+ * landing page with its reciprocal `hreflang`. Pure, no network: the build never calls an API.
  *
  * Only pages whose head does not depend on server data are listed. The home page is not: its file is `index.html`,
  * the catch-all of every other URL, which must carry no canonical.
  */
 import { paths } from '@/app/paths';
 import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
-import { getT } from '@/i18n';
+import { getT, LOCALES } from '@/i18n';
 import { messages as content } from '@/features/content/i18n';
 import { listSeo } from '@/features/experiences/seo';
-import { CAR_CITIES, EXPERIENCE_CITIES } from '@/features/landing/cities';
+import { CAR_CITIES, EXPERIENCE_CITIES, type Alternates } from '@/features/landing/cities';
 import { messages as landing } from '@/features/landing/i18n';
 import { carCitySeo, experienceCitySeo } from '@/features/landing/seo';
 import { messages as partner } from '@/features/partner/i18n';
@@ -23,6 +24,10 @@ export interface StaticHead {
   title: string;
   description: string;
   jsonLd?: object[];
+  /** Language of the page (`<html lang>`, `og:locale`); French when absent. */
+  locale?: 'fr' | 'en';
+  /** Both language versions (`hreflang`), landing pages only. */
+  alternates?: Alternates;
   /** Pages that exist only while experiences are on. */
   activities?: boolean;
 }
@@ -32,7 +37,7 @@ const full = (title: string) => `${title} · Cardnd`;
 export function staticHeads(): StaticHead[] {
   const tc = getT(content, 'fr');
   const tp = getT(partner, 'fr');
-  const tl = getT(landing, 'fr');
+
   const page = (path: string, title: string, description: string): StaticHead => ({
     path,
     title: full(title),
@@ -40,14 +45,18 @@ export function staticHeads(): StaticHead[] {
   });
   const exp = listSeo(DEFAULT_EXPERIENCE_FILTERS.city, null, undefined);
   return [
-    ...CAR_CITIES.map((c) => {
-      const h = carCitySeo(c, tl);
-      return { path: h.path, title: full(h.title), description: h.description, jsonLd: h.jsonLd };
-    }),
-    ...EXPERIENCE_CITIES.map((c) => {
-      const h = experienceCitySeo(c, tl);
-      return { path: h.path, title: full(h.title), description: h.description, jsonLd: h.jsonLd, activities: true };
-    }),
+    ...LOCALES.flatMap((locale) =>
+      CAR_CITIES.map((c) => {
+        const h = carCitySeo(c, getT(landing, locale), locale);
+        return { ...h, title: full(h.title), locale };
+      }),
+    ),
+    ...LOCALES.flatMap((locale) =>
+      EXPERIENCE_CITIES.map((c) => {
+        const h = experienceCitySeo(c, getT(landing, locale), locale);
+        return { ...h, title: full(h.title), locale, activities: true };
+      }),
+    ),
     { ...page(paths.experiences, exp.title, exp.description), activities: true },
     page(paths.partner, tp('seoTitle'), tp('seoDescription')),
     page(paths.about, tc('about.seoTitle'), tc('about.seoDescription')),

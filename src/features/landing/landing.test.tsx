@@ -1,12 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PreferencesProvider } from '@/app/state/preferences';
 import { VehicleSearchProvider } from '@/app/state/vehicleSearch';
-import { setLocale } from '@/i18n';
-import CarCityPage from './pages/CarCityPage';
-import { CAR_CITIES, EXPERIENCE_CITIES, carCityOf, type LandingCity } from './cities';
+import { EnglishPages } from '@/app/EnglishPages';
+import { getLocale, setLocale } from '@/i18n';
+import CarCityPage, { EnglishCarCityPage } from './pages/CarCityPage';
+import { CAR_CITIES, EXPERIENCE_CITIES, carCityOf, frenchPathOf, type LandingCity } from './cities';
 import { carCitySeo, experienceCitySeo } from './seo';
 
 afterEach(() => {
@@ -48,6 +49,24 @@ describe('landing cities (Decision 110)', () => {
     expect(h.title).toBe('Car rental in Tangier: verified agencies, total price shown');
     expect(h.path).toBe('/location-voiture/tanger');
   });
+
+  it('gives each page an English URL with its English slug, and both versions for hreflang (Decision 112)', () => {
+    const tanger = CAR_CITIES.find((c) => c.slug === 'tanger') as LandingCity;
+    expect(carCitySeo(tanger)).toMatchObject({
+      path: '/location-voiture/tanger',
+      alternates: { fr: '/location-voiture/tanger', en: '/en/car-rental/tangier' },
+    });
+    expect(carCitySeo(tanger, undefined, 'en').path).toBe('/en/car-rental/tangier');
+    expect(CAR_CITIES.map((c) => c.en)).toEqual(['marrakech', 'casablanca', 'rabat', 'tangier', 'fez', 'agadir']);
+    expect(experienceCitySeo(EXPERIENCE_CITIES[0] as LandingCity, undefined, 'en')).toMatchObject({
+      path: '/en/experiences/marrakech',
+      alternates: { fr: '/activites/marrakech', en: '/en/experiences/marrakech' },
+    });
+    expect(frenchPathOf('/en/car-rental/fez')).toBe('/location-voiture/fes');
+    expect(frenchPathOf('/en/experiences/marrakech')).toBe('/activites/marrakech');
+    expect(frenchPathOf('/en/car-rental/tanger')).toBeUndefined();
+    expect(frenchPathOf('/location-voiture/fes')).toBeUndefined();
+  });
 });
 
 describe('CarCityPage', () => {
@@ -59,6 +78,9 @@ describe('CarCityPage', () => {
             <MemoryRouter initialEntries={[url]}>
               <Routes>
                 <Route path="/location-voiture/:citySlug" element={<CarCityPage />} />
+                <Route element={<EnglishPages />}>
+                  <Route path="/en/car-rental/:citySlug" element={<EnglishCarCityPage />} />
+                </Route>
               </Routes>
             </MemoryRouter>
           </VehicleSearchProvider>
@@ -80,6 +102,60 @@ describe('CarCityPage', () => {
       '/location-voiture/fes',
       '/location-voiture/agadir',
     ]);
+  });
+
+  const hreflang = () =>
+    Array.from(document.head.querySelectorAll('link[rel="alternate"]')).map(
+      (l) => `${l.getAttribute('hreflang')} ${l.getAttribute('href')}`,
+    );
+
+  it('carries reciprocal hreflang on the French page', () => {
+    renderAt('/location-voiture/tanger');
+    expect(hreflang()).toEqual([
+      'fr https://cardnd.com/location-voiture/tanger',
+      'en https://cardnd.com/en/car-rental/tangier',
+      'x-default https://cardnd.com/location-voiture/tanger',
+    ]);
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://cardnd.com/location-voiture/tanger',
+    );
+  });
+
+  it('renders the English URL in English without storing the language, with English links (Decision 112)', () => {
+    window.localStorage.setItem('cardnd.lang', '"fr"');
+    renderAt('/en/car-rental/tangier');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Car rental in Tangier');
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://cardnd.com/en/car-rental/tangier',
+    );
+    expect(hreflang()).toEqual([
+      'fr https://cardnd.com/location-voiture/tanger',
+      'en https://cardnd.com/en/car-rental/tangier',
+      'x-default https://cardnd.com/location-voiture/tanger',
+    ]);
+    const links = screen.getAllByRole('link', { name: /^Car rental in / });
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/en/car-rental/marrakech',
+      '/en/car-rental/casablanca',
+      '/en/car-rental/rabat',
+      '/en/car-rental/fez',
+      '/en/car-rental/agadir',
+    ]);
+    expect(window.localStorage.getItem('cardnd.lang')).toBe('"fr"');
+    expect(document.documentElement.lang).toBe('en');
+    cleanup();
+    // Leaving the page ends its language.
+    expect(getLocale()).toBe('fr');
+  });
+
+  it('opens the French URL when French is picked on the English page', () => {
+    renderAt('/en/car-rental/fez');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Car rental in Fez');
+    act(() => setLocale('fr'));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Location de voiture à Fès');
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://cardnd.com/location-voiture/fes',
+    );
   });
 
   it('shows a noindex page for an unknown city', async () => {

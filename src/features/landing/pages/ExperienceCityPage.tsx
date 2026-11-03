@@ -5,9 +5,9 @@ import { ExperienceCard } from '@/components/cards/ExperienceCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState, Icon, Skeleton } from '@/design-system';
-import { ns, useT } from '@/i18n';
+import { ns, useT, type Locale } from '@/i18n';
 import { useExperiences } from '@/services/queries';
-import { experienceCity, type LandingCity } from '../cities';
+import { carCityPath, experienceCity, type LandingCity } from '../cities';
 import { LandingCopy, LandingFaq, LandingLinks, LandingSection } from '../components/LandingParts';
 import styles from '../components/Landing.module.css';
 import { messages } from '../i18n';
@@ -18,9 +18,19 @@ import { cityName, experienceCitySeo } from '../seo';
  * `/activities` stays the hub of every city; this page is the city's own URL.
  */
 export default function ExperienceCityPage() {
+  return <ExperienceCityRoute lang="fr" />;
+}
+
+/** `/en/experiences/<slug>` (Decision 112): the same page under its English URL, shown in English. */
+export function EnglishExperienceCityPage() {
+  return <ExperienceCityRoute lang="en" />;
+}
+
+/** `lang`: the language of the URL (its slugs, canonical and links); the texts follow the current language. */
+function ExperienceCityRoute({ lang }: { lang: Locale }) {
   const { citySlug } = useParams();
-  const c = experienceCity(citySlug);
-  return c ? <ExperienceCityView c={c} /> : <UnknownCity />;
+  const c = experienceCity(citySlug, lang);
+  return c ? <ExperienceCityView c={c} lang={lang} /> : <UnknownCity />;
 }
 
 /** An unknown slug: «Page introuvable», never indexed (no data query). */
@@ -39,20 +49,26 @@ function UnknownCity() {
   );
 }
 
-function ExperienceCityView({ c }: { c: LandingCity }) {
+function ExperienceCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
   const t = useT(messages);
   const tc = useT(ns.common);
   const experiences = useExperiences({ ...DEFAULT_EXPERIENCE_FILTERS, city: c.city });
 
   const city = cityName(c, t);
-  const seo = experienceCitySeo(c, t);
+  const seo = experienceCitySeo(c, t, lang);
   const list = experiences.data;
   // Only Marrakech has experience texts today (EXPERIENCE_CITIES).
   const slug = c.slug as 'marrakech';
 
   return (
     <div className="l-wrap m-page">
-      <Seo title={seo.title} description={seo.description} path={seo.path} jsonLd={seo.jsonLd} />
+      <Seo
+        title={seo.title}
+        description={seo.description}
+        path={seo.path}
+        alternates={seo.alternates}
+        jsonLd={seo.jsonLd}
+      />
       <PageHeader
         eyebrow={t('exp.eyebrow')}
         title={t.rich('exp.title', { city, serif: (x) => <span className="t-serif">{x}</span> })}
@@ -106,7 +122,7 @@ function ExperienceCityView({ c }: { c: LandingCity }) {
 
       <LandingLinks
         title={t('exp.car.title')}
-        links={[{ to: paths.carCity(c.slug), label: t('exp.car.link', { city }) }]}
+        links={[{ to: carCityPath(c, lang), label: t('exp.car.link', { city }) }]}
       />
     </div>
   );

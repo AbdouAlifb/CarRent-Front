@@ -135,7 +135,10 @@ In this session (one commit per topic):
 Built as planned, with two choices made while building: the static file is `<path>.html` only (no `<path>/index.html`,
 so the host cannot add a trailing-slash redirect to legacy URLs such as `/pages/faq`), and no static body (head only).
 
-Deferred (follow-ups): English `/en/` landing pages with hreflang (needed for «experiences in marrakech»), hub page
+Done since (INVENTORY Decision 112): English `/en/car-rental/<slug>` and `/en/experiences/marrakech` with reciprocal
+`hreflang` (fr, en, x-default = fr) in the rendered and static heads, listed in the sitemap.
+
+Deferred (follow-ups): hub page
 `/location-voiture-maroc`, motorbike and airport pages, more cities (Essaouira, Dakhla…), splitting the entry chunk
 (F9), image sitemap.
 

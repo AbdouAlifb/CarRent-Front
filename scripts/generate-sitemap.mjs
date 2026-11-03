@@ -8,7 +8,8 @@
  *
  * Content (INVENTORY §3.18, ROUTES §5): the home and content pages, the results page, the category slugs of
  * the old sitemap (economy, standard, luxury, suv-44) plus the server's car categories, the city landing pages
- * (Decision 110: `/location-voiture/<slug>`, `/activites/<slug>`; the old `?city=` results URLs canonicalise onto them),
+ * (Decision 110: `/location-voiture/<slug>`, `/activites/<slug>`; the old `?city=` results URLs canonicalise onto them)
+ * and their English URLs (Decision 112: `/en/car-rental/<slug>`, `/en/experiences/<slug>`),
  * every public car and motorbike (`GET /api/client/cars`, `/api/client/bikes`) and every published experience
  * (`GET /api/client/activities/sitemap`, canonical `/activities/:city/:slug/:publicId`) when experiences are on.
  * Blog posts are listed only once the backend serves `/api/blogs`.
@@ -24,6 +25,9 @@ export const LEGACY_CATEGORY_SLUGS = ['economy', 'standard', 'luxury', 'suv-44']
 /** Slugs of the city landing pages: the same as `src/features/landing/cities.ts` (held equal by sitemap.test.ts). */
 export const CAR_CITY_SLUGS = ['marrakech', 'casablanca', 'rabat', 'tanger', 'fes', 'agadir'];
 export const EXPERIENCE_CITY_SLUGS = ['marrakech'];
+/** Their English slugs, in the same order (`en` in cities.ts). */
+export const CAR_CITY_EN_SLUGS = ['marrakech', 'casablanca', 'rabat', 'tangier', 'fez', 'agadir'];
+export const EXPERIENCE_CITY_EN_SLUGS = ['marrakech'];
 
 /** Static pages, with their weight (paths identical to the current site). */
 export const STATIC_PAGES = [
@@ -74,8 +78,11 @@ export function buildSitemap(input) {
   ];
   for (const slug of slugs) add(`/listings/listing-grid/${encodeURIComponent(slug)}`, { changefreq: 'weekly', priority: 0.7 });
   for (const slug of CAR_CITY_SLUGS) add(`/location-voiture/${slug}`, { changefreq: 'daily', priority: 0.8 });
-  if (activitiesOn)
+  for (const slug of CAR_CITY_EN_SLUGS) add(`/en/car-rental/${slug}`, { changefreq: 'daily', priority: 0.7 });
+  if (activitiesOn) {
     for (const slug of EXPERIENCE_CITY_SLUGS) add(`/activites/${slug}`, { changefreq: 'daily', priority: 0.8 });
+    for (const slug of EXPERIENCE_CITY_EN_SLUGS) add(`/en/experiences/${slug}`, { changefreq: 'daily', priority: 0.7 });
+  }
 
   for (const v of [...(input.cars ?? []), ...(input.bikes ?? [])]) {
     if (!v?._id) continue;

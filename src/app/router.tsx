@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { ActivitiesGuard } from './ActivitiesGuard';
+import { EnglishPages } from './EnglishPages';
 import { LegacyExperienceQuery } from './LegacyExperienceQuery';
 import { redirectTo, redirectToAlias } from './legacyUrls';
 import { RouteError } from './RouteError';
@@ -339,6 +340,33 @@ export const routes: RouteObject[] = [
         path: '/location-voiture/:citySlug',
         lazy: page(() => import('@/features/landing/pages/CarCityPage')),
         handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner' }, parent: paths.home }),
+      },
+      /* ── Their English URLs, shown in English (Decision 112) ── */
+      {
+        element: <EnglishPages />,
+        children: [
+          {
+            path: '/en/car-rental/:citySlug',
+            lazy: page(() =>
+              import('@/features/landing/pages/CarCityPage').then((m) => ({ default: m.EnglishCarCityPage })),
+            ),
+            handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner' }, parent: paths.home }),
+          },
+          {
+            element: <ActivitiesGuard />,
+            children: [
+              {
+                path: '/en/experiences/:citySlug',
+                lazy: page(() =>
+                  import('@/features/landing/pages/ExperienceCityPage').then((m) => ({
+                    default: m.EnglishExperienceCityPage,
+                  })),
+                ),
+                handle: shell({ universe: EXP, center: 'switch', top: { kind: 'inner' }, parent: paths.experiences }),
+              },
+            ],
+          },
+        ],
       },
       {
         path: '/pages/agency/:agencyName',

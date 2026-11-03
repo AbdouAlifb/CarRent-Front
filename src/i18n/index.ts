@@ -39,6 +39,7 @@ export {
   LANGUAGE_NAMES,
   LOCALES,
   setLocale,
+  setPageLocale,
   subscribeLocale,
   useLocale,
   type Locale,

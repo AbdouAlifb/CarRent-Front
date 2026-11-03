@@ -136,7 +136,7 @@ Mockup states are reached with `window.__dc` (see `design/README.md`).
 ## 10. SEO and analytics
 
 - Every page renders `<Seo title description path … />` (`@/components/seo/Seo`) once: title and description
-  from the catalogue (current language; crawlers get French, §12), canonical path (the same in every language), `noindex` on private pages (account, checkout, confirmations, auth),
+  from the catalogue (current language; crawlers get French, §12), canonical path (the same in every language, except the landing pages' `/en/` URLs, Decision 112), `noindex` on private pages (account, checkout, confirmations, auth),
   `jsonLd` where useful (vehicle `Product`/`Offer`, experience `TouristTrip`/`Product`, agency `AutoRental`,
   breadcrumbs). React 19 hoists the tags into `<head>`. `<Seo>` also removes the static head of `index.html` and of the
   prerendered pages (tags marked `data-static-head`, INVENTORY Decision 109): never add a second title, description or
@@ -146,7 +146,9 @@ Mockup states are reached with `window.__dc` (see `design/README.md`).
   follows `<a href>` (Decision 108). Style it like the button it replaces (`text-decoration: none`, the button's font
   size). Buttons are for actions on the page.
 - City landing pages: the registry `src/features/landing/cities.ts` is the only list (routes, sitemap, prerender, home
-  tiles, results canonical). A new city needs its texts in both landing catalogues (Decision 110).
+  tiles, results canonical). A new city needs its texts in both landing catalogues (Decision 110) and an English slug
+  (`en`): every landing page also exists at `/en/…`, shown in English without storing the language, with reciprocal
+  `hreflang` (`<Seo alternates>`, static heads, sitemap; Decision 112). No other page gets an English URL or `hreflang`.
 - Meta Pixel: `track(event, params, eventId?)` from `@/services/analytics` (no-op outside cardnd.com).
   PageView is automatic. Events: Search (vehicle search submit), ViewContent (vehicle loaded),
   InitiateCheckout (valid «Pré-autoriser»), Purchase (card authorised or zero-fee booking; value = server
