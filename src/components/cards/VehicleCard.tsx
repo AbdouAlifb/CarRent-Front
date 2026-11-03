@@ -28,7 +28,7 @@ export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
   const total = money(ppd * days);
   return (
     <article className={clsx(styles.vc, 'm-lift', inRail && styles.rail, className)}>
-      {/* A real link (crawlable, Decision 107), stretched over the card. */}
+      {/* A real link (crawlable, Decision 108), stretched over the card. */}
       <Link
         to={vehicleUrl(v.id, search)}
         className={styles.hit}

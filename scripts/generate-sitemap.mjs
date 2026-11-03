@@ -8,7 +8,7 @@
  *
  * Content (INVENTORY §3.18, ROUTES §5): the home and content pages, the results page, the category slugs of
  * the old sitemap (economy, standard, luxury, suv-44) plus the server's car categories, the city landing pages
- * (Decision 109: `/location-voiture/<slug>`, `/activites/<slug>`; the old `?city=` results URLs canonicalise onto them),
+ * (Decision 110: `/location-voiture/<slug>`, `/activites/<slug>`; the old `?city=` results URLs canonicalise onto them),
  * every public car and motorbike (`GET /api/client/cars`, `/api/client/bikes`) and every published experience
  * (`GET /api/client/activities/sitemap`, canonical `/activities/:city/:slug/:publicId`) when experiences are on.
  * Blog posts are listed only once the backend serves `/api/blogs`.

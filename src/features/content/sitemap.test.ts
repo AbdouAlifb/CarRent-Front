@@ -84,7 +84,7 @@ describe('sitemap builder (P10)', () => {
     expect(doc.getElementsByTagName('url')).toHaveLength(1);
   });
 
-  it('lists exactly the landing cities of the app (Decision 109)', async () => {
+  it('lists exactly the landing cities of the app (Decision 110)', async () => {
     const { CAR_CITY_SLUGS, EXPERIENCE_CITY_SLUGS } = await load();
     expect(CAR_CITY_SLUGS).toEqual(CAR_CITIES.map((c) => c.slug));
     expect(EXPERIENCE_CITY_SLUGS).toEqual(EXPERIENCE_CITIES.map((c) => c.slug));

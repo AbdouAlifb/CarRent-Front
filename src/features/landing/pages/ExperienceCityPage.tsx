@@ -14,7 +14,7 @@ import { messages } from '../i18n';
 import { cityName, experienceCitySeo } from '../seo';
 
 /**
- * «Activités et expériences à {ville}» (Decision 109): the experiences of a city with its texts and questions.
+ * «Activités et expériences à {ville}» (Decision 110): the experiences of a city with its texts and questions.
  * `/activities` stays the hub of every city; this page is the city's own URL.
  */
 export default function ExperienceCityPage() {

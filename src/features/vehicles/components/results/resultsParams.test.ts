@@ -90,7 +90,7 @@ describe('results paging labels and head', () => {
     ] as never[];
     const seo = resultsSeo({ search, category: 'Toutes', list, more: false });
     expect(seo.title).toBe('Location de voitures à Marrakech');
-    // A city with a landing page: the results canonicalise onto it (Decision 109); other cities keep the results URL.
+    // A city with a landing page: the results canonicalise onto it (Decision 110); other cities keep the results URL.
     expect(seo.path).toBe('/location-voiture/marrakech');
     expect(resultsSeo({ search: { ...search, city: 'Tangier' }, category: 'Toutes', more: false }).path).toBe(
       '/location-voiture/tanger',

@@ -1,5 +1,5 @@
 /*
- * The city landing pages (Decision 109): the only list of them. The routes, the page, the head tags, the prerender
+ * The city landing pages (Decision 110): the only list of them. The routes, the page, the head tags, the prerender
  * (`scripts/prerender.mjs`), the sitemap (`scripts/generate-sitemap.mjs`, held equal by `sitemap.test.ts`), the home
  * destination tiles and the results canonical all read it. Adding a city here adds a page; its texts go in the
  * catalogues (`city.<slug>.*`), which `tsc` then requires in both languages.

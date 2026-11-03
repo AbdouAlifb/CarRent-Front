@@ -41,7 +41,7 @@ export function LandingCopy({ blocks }: { blocks: { title: string; text: string 
   );
 }
 
-/** Visible questions and answers (native <details>, readable without JavaScript; no FAQPage markup, Decision 109). */
+/** Visible questions and answers (native <details>, readable without JavaScript; no FAQPage markup, Decision 110). */
 export function LandingFaq({ items }: { items: { q: string; a: string }[] }) {
   const t = useT(messages);
   return (

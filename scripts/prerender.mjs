@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Static heads (Decision 108), run by the `build` script after `vite build`:
+ * Static heads (Decision 109), run by the `build` script after `vite build`:
  *
  *   node scripts/prerender.mjs [--dist=dist] [--layout=html|dir|both]
  *

@@ -16,7 +16,7 @@ import { messages } from '../i18n';
 import { carCitySeo, cityName } from '../seo';
 
 /**
- * «Location de voiture à {ville}» (Decision 109): a new indexable URL per city of the registry, with the city's
+ * «Location de voiture à {ville}» (Decision 110): a new indexable URL per city of the registry, with the city's
  * texts, the cars online there (live), questions and links to the other cities. The vehicle search follows the
  * page's city, so the cards and «Voir les voitures disponibles» open that city.
  */

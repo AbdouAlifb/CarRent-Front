@@ -1,5 +1,5 @@
 /*
- * The head of every page `scripts/prerender.mjs` writes as a static file (Decision 108): crawlers and link
+ * The head of every page `scripts/prerender.mjs` writes as a static file (Decision 109): crawlers and link
  * previews that run no JavaScript get the page's own title, description, canonical, Open Graph and (landing pages)
  * JSON-LD. Same functions and catalogues as the pages' `<Seo>`, in French (what crawlers get, Decision 95), so the
  * raw HTML and the rendered page agree. Pure, no network: the build never calls an API.

@@ -1,5 +1,5 @@
 /*
- * Head tags of the city landing pages (Decision 109). Pure: the pages call these at render with their `t`, and
+ * Head tags of the city landing pages (Decision 110). Pure: the pages call these at render with their `t`, and
  * `scripts/prerender.mjs` calls them in Node (French) to write the static head of each page, so the raw HTML and
  * the rendered page carry the same title, description and canonical.
  */

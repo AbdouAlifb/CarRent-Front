@@ -138,7 +138,15 @@ Mockup states are reached with `window.__dc` (see `design/README.md`).
 - Every page renders `<Seo title description path … />` (`@/components/seo/Seo`) once: title and description
   from the catalogue (current language; crawlers get French, §12), canonical path (the same in every language), `noindex` on private pages (account, checkout, confirmations, auth),
   `jsonLd` where useful (vehicle `Product`/`Offer`, experience `TouristTrip`/`Product`, agency `AutoRental`,
-  breadcrumbs). React 19 hoists the tags into `<head>`.
+  breadcrumbs). React 19 hoists the tags into `<head>`. `<Seo>` also removes the static head of `index.html` and of the
+  prerendered pages (tags marked `data-static-head`, INVENTORY Decision 109): never add a second title, description or
+  canonical elsewhere. A page whose head needs no server data can be listed in `src/prerender/heads.ts`, which
+  `scripts/prerender.mjs` turns into `dist/<path>.html` at build time (no network).
+- Links: anything that opens another page is a `<Link>` (`<a href>`), never a `<button onClick={navigate}>`: Google only
+  follows `<a href>` (Decision 108). Style it like the button it replaces (`text-decoration: none`, the button's font
+  size). Buttons are for actions on the page.
+- City landing pages: the registry `src/features/landing/cities.ts` is the only list (routes, sitemap, prerender, home
+  tiles, results canonical). A new city needs its texts in both landing catalogues (Decision 110).
 - Meta Pixel: `track(event, params, eventId?)` from `@/services/analytics` (no-op outside cardnd.com).
   PageView is automatic. Events: Search (vehicle search submit), ViewContent (vehicle loaded),
   InitiateCheckout (valid «Pré-autoriser»), Purchase (card authorised or zero-fee booking; value = server

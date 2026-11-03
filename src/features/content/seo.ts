@@ -13,7 +13,7 @@ const abs = (src: string) => (/^https?:\/\//.test(src) ? src : `${SITE}${src.sta
 /** Support contacts of Decision 27 (owner to confirm). */
 const PHONE = '+212708282195';
 const EMAIL = 'contact@cardnd.com';
-/** The app icon at 512 px (Google wants a logo of at least 112 px, Decision 107). */
+/** The app icon at 512 px (Google wants a logo of at least 112 px, Decision 108). */
 export const LOGO = `${SITE}/logo-512.png`;
 /** Cardnd's own profiles (the legacy footer and app banner links). */
 export const SAME_AS = [

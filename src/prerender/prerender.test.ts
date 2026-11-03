@@ -15,7 +15,7 @@ const load = () => import(/* @vite-ignore */ SCRIPT) as Promise<PrerenderModule>
 const TEMPLATE = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
 const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
 
-describe('static heads (Decision 108)', () => {
+describe('static heads (Decision 109)', () => {
   it('lists every landing page and the content pages once, never the home page', () => {
     const heads = staticHeads();
     const list = heads.map((h) => h.path);

@@ -1,7 +1,7 @@
 # SEO review of CarRent-Web
 
-Date: 2026-11-03, on commit `17f6efa`. Status: **plan awaiting the owner's approval** (section 4); nothing structural is
-built yet.
+Date: 2026-11-03, on commit `17f6efa`. Status: plan approved by the owner and **built** the same day (INVENTORY
+Decisions 108–111); section 5 lists what the owner does outside the code.
 
 Target queries, French first: «location de voiture maroc», «location voiture marrakech / casablanca / rabat / tanger /
 fes / agadir», «expérience maroc», «activités marrakech»; English second: «experiences in marrakech».
@@ -98,7 +98,7 @@ to nearby cities.
 | F12 | Canonicals, robots | Correct: canonical = real path, dated/filtered results collapse onto the city canonical (Decision 62), private pages `noindex`, robots.txt disallows private paths. | OK |
 | F13 | Language | French only for crawlers (Decisions 19, 93, 95): «experiences in marrakech» has no English page to rank. | Medium |
 
-## 4. Plan (council-reviewed; awaiting the owner's OK)
+## 4. Plan (council-reviewed, approved, built)
 
 The `llm-council` review (5 advisors, peer review, chairman) agreed on: crawlable links first; dedicated city URLs;
 canonical from `?city=` to them; head-only prerender as the main payoff of static generation; English later; thin copy
@@ -130,7 +130,10 @@ In this session (one commit per topic):
    canonicals. Tests assert each file's tags and that the build makes no network call. If the host does not serve these
    files, the catch-all still serves the app (fail-safe); the owner checks it with `curl` at launch.
    A minimal static H1 and intro in `#root` only if time remains and it comes from the same code.
-7. **Docs:** INVENTORY decisions 107+, CONVENTIONS §10, LAUNCH-CHECKLIST (owner steps below).
+7. **Docs:** INVENTORY Decisions 108–111, CONVENTIONS §10, LAUNCH-CHECKLIST §7 and §9 (owner steps below).
+
+Built as planned, with two choices made while building: the static file is `<path>.html` only (no `<path>/index.html`,
+so the host cannot add a trailing-slash redirect to legacy URLs such as `/pages/faq`), and no static body (head only).
 
 Deferred (follow-ups): English `/en/` landing pages with hreflang (needed for «experiences in marrakech»), hub page
 `/location-voiture-maroc`, motorbike and airport pages, more cities (Essaouira, Dakhla…), splitting the entry chunk

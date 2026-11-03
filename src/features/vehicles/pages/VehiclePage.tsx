@@ -58,7 +58,7 @@ export default function VehiclePage() {
     const gone = vehicle.error instanceof ApiError && vehicle.error.code === 'not_found';
     return (
       <div className={clsx('l-wrap m-page', styles.state)}>
-        {/* No soft 404: a missing vehicle or a failed load is never indexed (Decision 107). */}
+        {/* No soft 404: a missing vehicle or a failed load is never indexed (Decision 108). */}
         <Seo title={t(gone ? 'vehicle.gone.title' : 'vehicle.error.title')} noindex />
         {gone ? (
           <EmptyState

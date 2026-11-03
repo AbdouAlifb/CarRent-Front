@@ -17,7 +17,7 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 2px;
-  /* A link styled as the mockup's button (Decision 107): the button's own text defaults. */
+  /* A link styled as the mockup's button (Decision 108): the button's own text defaults. */
   text-decoration: none;
   font-size: 13.3333px;
 }

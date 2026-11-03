@@ -11,7 +11,7 @@
  * - Language (P12, Decision 95): titles and descriptions are whatever the page passes, in the current language;
  *   the canonical URL is the same in every language (one URL per page, no hreflang); `og:locale` follows.
  *   Crawlers have no stored choice, so they get French.
- * - Static head (Decision 108): `index.html` and the prerendered pages (`scripts/prerender.mjs`) carry head tags
+ * - Static head (Decision 109): `index.html` and the prerendered pages (`scripts/prerender.mjs`) carry head tags
  *   marked `data-static-head` for crawlers and link previews that run no JavaScript. The first `<Seo>` removes them,
  *   so the document never holds two titles, descriptions or canonicals: React's tags are the only ones left.
  */

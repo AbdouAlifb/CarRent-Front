@@ -504,7 +504,7 @@ To simulate the switch:
 ## 7. Sitemap and robots.txt
 
 The sitemap is generated **on purpose** from the public API, never during `npm run build`
-(INVENTORY Decisions 19 and 74). The committed `public/sitemap.xml` holds 19 static URLs only.
+(INVENTORY Decisions 19 and 74). The committed `public/sitemap.xml` holds 20 static URLs only (static pages, legacy category slugs, city landing pages).
 
 - [ ] Generate it from production (read-only GET requests: `/api/config/platform`, `/api/client/cars`,
   `/api/client/bikes`, `/api/categories`, `/api/client/activities/sitemap`, `/api/blogs`):
@@ -522,7 +522,22 @@ The sitemap is generated **on purpose** from the public API, never during `npm r
   `/pages/booking-success`, `/activities/checkout/`, `/activities/booking-success/` and points to
   `https://cardnd.com/sitemap.xml` (`public/robots.txt`).
 - [ ] The sitemap is a snapshot. Run the script again when the fleet or the experiences change.
-- [ ] After the switch (optional): Google Search Console → Sitemaps → submit `https://cardnd.com/sitemap.xml`.
+- [ ] **Static heads (INVENTORY Decision 109).** The build writes `<path>.html` for the city landing pages and the
+  content pages. Check that the host serves them (if it does not, nothing breaks: the app sets the same head, but link
+  previews and non-Google crawlers see the generic one):
+
+  ```bash
+  curl -s $STAGING/location-voiture/marrakech | grep -o '<link data-static-head rel="canonical"[^>]*>'
+  # expected: href="https://cardnd.com/location-voiture/marrakech"
+  curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" $STAGING/pages/faq     # 200 and no redirect
+  curl -s $STAGING/listings/listing-details/any-id | grep -c 'rel="canonical"'   # 0 (catch-all, generic head)
+  ```
+
+  If the first command prints nothing, App Platform does not map `/x` to `x.html`: tell the developer (the
+  `--layout=dir` option writes `x/index.html` instead, once `/x` is known not to redirect to `/x/`).
+- [ ] Open `https://www.opengraph.xyz/` (or paste a link in WhatsApp) for `/location-voiture/marrakech`: title,
+  description and the mountain-road image appear.
+- [ ] After the switch: Google Search Console (step 9) → Sitemaps → submit `https://cardnd.com/sitemap.xml`.
 
 ---
 
@@ -562,6 +577,11 @@ The sitemap is generated **on purpose** from the public API, never during `npm r
 - [ ] **Live chat** on both hosts (step 6.2).
 - [ ] **Quick smoke:** home, search, a vehicle page, `/activities`, three old URLs from step 6.3, `/robots.txt`, `/sitemap.xml`.
 - [ ] **E-mail logo:** request a password-reset code; the e-mail shows the Cardnd logo.
+- [ ] **Google Search Console** (`docs/SEO-REVIEW.md` §5): add the Domain property `cardnd.com` (a TXT record at
+  Porkbun), submit the sitemap, then URL Inspection → «Request indexing» for the seven landing pages
+  (`/location-voiture/{marrakech,casablanca,rabat,tanger,fes,agadir}`, `/activites/marrakech`). Note today's positions for
+  the target searches as a baseline; check «Pages» (soft 404, duplicates) and «Core Web Vitals» weekly for 4–8 weeks.
+  Bing Webmaster Tools: import from Search Console.
 - [ ] **Watch for an hour or two:** the backend logs (CORS errors, 4xx/5xx spikes) and the Stripe Dashboard (live
   payments arrive as usual).
 

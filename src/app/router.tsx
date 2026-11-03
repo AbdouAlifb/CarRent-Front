@@ -231,7 +231,7 @@ export const routes: RouteObject[] = [
             }),
           },
           {
-            // City landing page (new URL, Decision 109).
+            // City landing page (new URL, Decision 110).
             path: '/activites/:citySlug',
             lazy: page(() => import('@/features/landing/pages/ExperienceCityPage')),
             handle: shell({ universe: EXP, center: 'switch', top: { kind: 'inner' }, parent: paths.experiences }),
@@ -334,7 +334,7 @@ export const routes: RouteObject[] = [
           parent: paths.blog,
         }),
       },
-      /* ── City landing pages (new URLs, Decision 109) ── */
+      /* ── City landing pages (new URLs, Decision 110) ── */
       {
         path: '/location-voiture/:citySlug',
         lazy: page(() => import('@/features/landing/pages/CarCityPage')),

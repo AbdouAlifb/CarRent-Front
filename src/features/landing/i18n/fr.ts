@@ -1,4 +1,4 @@
-/** City landing pages (Decision 109): page labels, head tags and the city texts (owner to review). */
+/** City landing pages (Decision 110): page labels, head tags and the city texts (owner to review). */
 export const fr = {
   'car.eyebrow': 'Location de voiture',
   'car.title': 'Location de voiture à <serif>{city}</serif>',

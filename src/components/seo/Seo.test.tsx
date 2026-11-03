@@ -11,7 +11,7 @@ afterEach(() => {
   head().innerHTML = '';
 });
 
-describe('Seo (Decisions 107–108)', () => {
+describe('Seo (Decisions 108–108)', () => {
   it('replaces the static head of index.html or a prerendered page instead of adding a second one', () => {
     head().innerHTML = `
       <meta charset="UTF-8" />

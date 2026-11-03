@@ -40,7 +40,7 @@ export function resultsSeo({ search, category, slug, list, more, t = getT(messag
     ? t('seo.results.descriptionCount', { models: count, city })
     : t('seo.results.description', { city });
   const query = new URLSearchParams({ city: search.city, ...(search.kind === 'moto' ? { type: 'moto' } : {}) });
-  // A city with a landing page (cars, no category) points there (Decision 109); other searches keep the results URL.
+  // A city with a landing page (cars, no category) points there (Decision 110); other searches keep the results URL.
   const landing = !slug && !moto && category === ALL_CATEGORIES ? carCityOf(search.city) : undefined;
   const path = landing
     ? paths.carCity(landing.slug)

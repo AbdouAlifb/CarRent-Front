@@ -15,7 +15,7 @@ import styles from './Destinations.module.css';
 const DEST_BG = ['#EAF1EC', '#F4F0E7', '#EDEFF5', '#EDF3E3', '#F3F1EF', '#E8EEF0', '#F1EEE6'];
 
 /**
- * «Partout où vous atterrissez.»: city tiles (the first one large). A city with a landing page opens it (Decision 109),
+ * «Partout où vous atterrissez.»: city tiles (the first one large). A city with a landing page opens it (Decision 110),
  * the others open the results in that city.
  */
 export function Destinations({ headingClassName }: { headingClassName?: string }) {
