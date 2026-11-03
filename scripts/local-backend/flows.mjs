@@ -189,7 +189,7 @@ await flow('vehicle page (bike): price steps and long-stay meter', async (page) 
 
 await flow('vehicle page (bike): price steps (English)', async (page) => {
   await page.goto(`${APP}/listings/listing-grid?${searchQs({ type: 'moto' })}`);
-  await page.getByRole('button', { name: /^View Yamaha TMAX 560/ }).click();
+  await page.getByRole('link', { name: /^View Yamaha TMAX 560/ }).click();
   await page.waitForURL(/listing-details/);
   await expectText(page, 'From 2 days: 805');
   await expectText(page, 'Long-stay discount');

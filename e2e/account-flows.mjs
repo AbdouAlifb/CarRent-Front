@@ -318,8 +318,8 @@ async function httpFlows(app) {
     must(q.get('city') === 'Marrakech' && q.get('limit') === '3', `query ${q}`);
     must(q.get('from')?.startsWith(day(60)) && q.get('to')?.startsWith(day(63)), `stay ${q.get('from')} → ${q.get('to')}`);
     const rail = page.locator('section', { has: page.getByRole('heading', { name: 'Complétez votre séjour.' }) });
-    await rail.getByRole('button', { name: /dès/ }).first().waitFor();
-    must((await rail.getByRole('button', { name: /dès/ }).count()) === 3, 'three experiences');
+    await rail.getByRole('link', { name: /dès/ }).first().waitFor();
+    must((await rail.getByRole('link', { name: /dès/ }).count()) === 3, 'three experiences');
   });
 
   await flow('http', 'rate-past-trip', async (page) => {
@@ -401,7 +401,8 @@ async function httpFlows(app) {
 
   await flow('http', 'partner-mode-agence', async (page) => {
     await page.goto(`${app}/user/user-profile/profile`);
-    await page.getByRole('link', { name: /Devenir partenaire/ }).waitFor();
+    // The profile row (the footer has its own «Devenir partenaire» link since Decision 108).
+    await page.getByRole('main').getByRole('link', { name: /Devenir partenaire/ }).waitFor();
     fixtures('--partner=approved');
     try {
       await page.reload();
@@ -409,7 +410,10 @@ async function httpFlows(app) {
       await link.waitFor();
       must((await link.getAttribute('target')) === '_blank', 'opens a new tab');
       must(/^https?:\/\/.+\/sessions\/signin$/.test((await link.getAttribute('href')) ?? ''), 'dashboard URL');
-      must((await page.getByRole('link', { name: /Devenir partenaire/ }).count()) === 0, 'replaces Devenir partenaire');
+      must(
+        (await page.getByRole('main').getByRole('link', { name: /Devenir partenaire/ }).count()) === 0,
+        'replaces Devenir partenaire',
+      );
       // The header too (home: the universe switch shows the partner link).
       await page.goto(`${app}/`);
       await page.getByRole('banner').getByRole('link', { name: 'Mode Agence' }).waitFor();
@@ -443,11 +447,10 @@ async function resultsAndUrls(mode, app) {
     n = await cards.count();
     must(n === 14, `all models after paging (${n})`);
     await page.getByRole('heading', { name: /14 modèles/ }).waitFor();
-    // Head: indexable, French title with the city, canonical per city, ItemList.
+    // Head: indexable, French title with the city, ItemList; Marrakech canonicalises onto its landing page (Decision 110).
     must((await page.title()) === 'Location de voitures à Marrakech · Cardnd', `title ${await page.title()}`);
     must(
-      (await page.locator('link[rel=canonical]').getAttribute('href')) ===
-        'https://cardnd.com/listings/listing-grid?city=Marrakech',
+      (await page.locator('link[rel=canonical]').getAttribute('href')) === 'https://cardnd.com/location-voiture/marrakech',
       'canonical',
     );
     must((await page.locator('meta[name=robots]').count()) === 0, 'indexable');
@@ -712,8 +715,8 @@ async function englishHttpFlows(app) {
       must(q.get('from')?.startsWith(sd(60)) && q.get('to')?.startsWith(sd(63)), `stay ${q.get('from')} → ${q.get('to')}`);
       const rail = page.locator('section', { has: page.getByRole('heading', { name: 'Complete your stay.' }) });
       await rail.getByText('Experiences in Marrakech').waitFor();
-      await rail.getByRole('button', { name: /, from [\d,]+ MAD \/ (person|vehicle)$/ }).first().waitFor();
-      must((await rail.getByRole('button', { name: / from / }).count()) === 3, 'three experiences');
+      await rail.getByRole('link', { name: /, from [\d,]+ MAD \/ (person|vehicle)$/ }).first().waitFor();
+      must((await rail.getByRole('link', { name: / from / }).count()) === 3, 'three experiences');
       await shot(page, 'http', 'confirmation-cross-sell-desktop');
     },
     en,
@@ -943,12 +946,15 @@ async function englishHttpFlows(app) {
     'en-partner-agency-mode',
     async (page) => {
       await page.goto(`${app}/user/user-profile/profile`);
-      await page.getByRole('link', { name: /Join as a partner/ }).waitFor();
+      await page.getByRole('main').getByRole('link', { name: /Join as a partner/ }).waitFor();
       fixturesFor(EN_EMAIL, '--partner=approved');
       try {
         await page.reload();
         await page.getByRole('link', { name: /^Agency mode\s*Your agency dashboard/ }).waitFor();
-        must((await page.getByRole('link', { name: /Join as a partner/ }).count()) === 0, 'replaces Join as a partner');
+        must(
+          (await page.getByRole('main').getByRole('link', { name: /Join as a partner/ }).count()) === 0,
+          'replaces Join as a partner',
+        );
       } finally {
         fixturesFor(EN_EMAIL, '--partner=none');
       }

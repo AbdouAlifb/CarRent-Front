@@ -267,7 +267,7 @@ async function httpFlows(app, fx) {
     // Old `/activities?city=` link: the list of the city.
     await page.goto(`${app}/activities?city=Essaouira`);
     await page.waitForURL(/\/activities$/);
-    await page.getByRole('button', { name: /Médina d’Essaouira.*dès/ }).waitFor();
+    await page.getByRole('link', { name: /Médina d’Essaouira.*dès/ }).waitFor();
     const listHead = await head(page);
     assert(listHead.canonical === 'https://cardnd.com/activities' && !listHead.robots, `list head: ${JSON.stringify(listHead)}`);
     assert(listHead.ld.includes('ItemList'), 'list JSON-LD ItemList');
@@ -276,11 +276,11 @@ async function httpFlows(app, fx) {
     await rated.waitFor();
     await rated.getByText('4,5 (2)').waitFor();
     assert(
-      !/noté/.test((await page.getByRole('button', { name: /^Médina d’Essaouira.*dès/ }).getAttribute('aria-label')) ?? ''),
+      !/noté/.test((await page.getByRole('link', { name: /^Médina d’Essaouira.*dès/ }).getAttribute('aria-label')) ?? ''),
       'no rating on an unrated card',
     );
     const crossSell = page.waitForRequest((r) => r.url().includes('/api/client/cross-sell/activities?') && r.url().includes('city=Essaouira'));
-    await page.getByRole('button', { name: /Médina d’Essaouira.*dès/ }).click();
+    await page.getByRole('link', { name: /Médina d’Essaouira.*dès/ }).click();
     // Canonical public URL, one GET of the activity.
     await page.waitForURL(new RegExp(`/activities/essaouira/[^/]+/${fx.publicId}`));
     await text(page, 'Choisissez votre formule');
@@ -291,7 +291,7 @@ async function httpFlows(app, fx) {
     await crossSell;
     const more = page.locator('section', { has: page.getByRole('heading', { name: 'Autres expériences à Essaouira.' }) });
     await more.getByRole('link', { name: /^Balade à dos de dromadaire/ }).waitFor();
-    assert((await more.getByRole('button', { name: /^Médina d’Essaouira/ }).count()) === 0, 'rail without the current activity');
+    assert((await more.getByRole('link', { name: /^Médina d’Essaouira/ }).count()) === 0, 'rail without the current activity');
     const detailHead = await head(page);
     assert(detailHead.canonical?.endsWith(`/${fx.publicId}`) && !detailHead.robots, `detail head: ${JSON.stringify(detailHead)}`);
     assert(['TouristTrip', 'Product', 'BreadcrumbList'].every((t) => detailHead.ld.includes(t)), `detail JSON-LD ${detailHead.ld}`);
@@ -431,7 +431,7 @@ async function httpFlows(app, fx) {
     await page.getByRole('img', { name: /^Note des voyageurs\s:\s4[.,]5 sur 5$/ }).waitFor();
     await text(page, '2 avis');
     const more = page.locator('section', { has: page.getByRole('heading', { name: 'Autres expériences à Essaouira.' }) });
-    await more.getByRole('button', { name: /^Médina d’Essaouira.*dès 300\sMAD \/ pers\.$/ }).waitFor();
+    await more.getByRole('link', { name: /^Médina d’Essaouira.*dès 300\sMAD \/ pers\.$/ }).waitFor();
     await page.getByRole('radio', { name: /^Balade privée/ }).click();
     await page.waitForURL(new RegExp(`pack=${ref.options.private}`));
     await text(page, 'Réserver · 1 200 MAD');
@@ -507,7 +507,7 @@ async function httpFlowsEn(app, fx) {
     async (page, net) => {
       await page.goto(`${app}/activities?city=Essaouira`);
       await page.waitForURL(/\/activities$/);
-      const card = page.getByRole('button', { name: /^Médina d’Essaouira.*, from [\d,]+ MAD \/ person$/ });
+      const card = page.getByRole('link', { name: /^Médina d’Essaouira.*, from [\d,]+ MAD \/ person$/ });
       await card.waitFor();
       assert((await page.evaluate(() => document.documentElement.lang)) === 'en', 'html lang en');
       const listHead = await head(page);
@@ -752,7 +752,7 @@ async function httpFlowsEn(app, fx) {
       await text(page, '2 reviews');
       const more = page.locator('section', { has: page.getByRole('heading', { name: 'More experiences in Essaouira.' }) });
       await more.getByText('Discover other experiences offered in the same city.').waitFor();
-      await more.getByRole('button', { name: /^Médina d’Essaouira.*, from 300\sMAD \/ person$/ }).waitFor();
+      await more.getByRole('link', { name: /^Médina d’Essaouira.*, from 300\sMAD \/ person$/ }).waitFor();
       await more.getByRole('link', { name: 'All experiences' }).waitFor();
       await noHorizontalScroll(page, 'reference detail');
       await snap(page, 'http', 'detail-reference');
@@ -793,7 +793,7 @@ async function mockFlowsEn(app) {
       await text(page, 'Book · 2,060 MAD');
       await text(page, 'Departure 14:00');
       const more = page.locator('section', { has: page.getByRole('heading', { name: 'More experiences in Marrakech.' }) });
-      await more.getByRole('button', { name: /, from [\d,]+ MAD \/ (person|vehicle)$/ }).first().waitFor();
+      await more.getByRole('link', { name: /, from [\d,]+ MAD \/ (person|vehicle)$/ }).first().waitFor();
       const weekdays = await page.locator('[aria-label="Date"] button small').allTextContents();
       assert(weekdays.every((w) => WEEKDAY.test(w)), `weekdays: ${weekdays}`);
       assert(EN_DAY_LABEL.test(await page.locator('[aria-label="Date"] button').first().getAttribute('aria-label')), 'day label');
@@ -923,8 +923,8 @@ async function mockFlows(app) {
     await text(page, 'Choisissez votre formule');
     // API-ACT-16 on the demo data: the city's other experiences (four at most, Agafay left out).
     const more = page.locator('section', { has: page.getByRole('heading', { name: 'Autres expériences à Marrakech.' }) });
-    await more.getByRole('button', { name: /dès/ }).first().waitFor();
-    const railCards = await more.getByRole('button', { name: /dès/ }).count();
+    await more.getByRole('link', { name: /dès/ }).first().waitFor();
+    const railCards = await more.getByRole('link', { name: /dès/ }).count();
     assert(railCards === 4 && (await more.getByRole('link', { name: /^Agafay/ }).count()) === 0, `rail: ${railCards} cards`);
     const detailHead = await head(page);
     assert(detailHead.ld.includes('TouristTrip') && detailHead.ld.includes('Product'), 'detail JSON-LD');

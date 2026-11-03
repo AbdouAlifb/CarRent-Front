@@ -522,6 +522,15 @@ await flow('google: script blocked → mockup button explains', async (page, con
 
 const HEADS = [
   ['/', { title: 'Cardnd · Location de voitures, motos et expériences au Maroc', canonical: '/', ld: ['Organization', 'WebSite'] }],
+  [
+    '/location-voiture/marrakech',
+    {
+      title: 'Location de voiture à Marrakech\u00a0: agences vérifiées, prix total affiché · Cardnd',
+      canonical: '/location-voiture/marrakech',
+      ld: ['BreadcrumbList'],
+    },
+  ],
+  ['/location-voiture/paris', { title: 'Page introuvable · Cardnd', noindex: true }],
   ['/pages/aboutUs', { title: 'À propos de Cardnd · Cardnd', canonical: '/pages/aboutUs', ld: ['BreadcrumbList'] }],
   ['/pages/faq', { title: 'Questions fréquentes · Cardnd', canonical: '/pages/faq', ld: ['FAQPage'] }],
   ['/pages/privacy-policy', { title: 'Politique de confidentialité · Cardnd', canonical: '/pages/privacy-policy' }],
@@ -550,11 +559,15 @@ async function checkHeads(page, base, { mock = false } = {}) {
   );
   for (const [url, want] of heads) {
     await page.goto(`${base}${url}`);
-    // og:title is rendered by <Seo> only (index.html has the same default <title> as the home page).
+    // Wait for <Seo>: it removes the static head of index.html (`data-static-head`, Decision 109), then renders its own.
     await page
-      .waitForFunction((t) => document.querySelector('meta[property="og:title"]')?.getAttribute('content') === t, want.title, {
-        timeout: 10_000,
-      })
+      .waitForFunction(
+        (t) =>
+          !document.querySelector('[data-static-head]') &&
+          document.querySelector('meta[property="og:title"]')?.getAttribute('content') === t,
+        want.title,
+        { timeout: 10_000 },
+      )
       .catch(() => {});
     const head = await page.evaluate(() => ({
       title: document.title,
