@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "dev:prod-readonly": "VITE_DATA_SOURCE=http VITE_API_PROXY=https://api.cardnd.com vite",
-    "build": "tsc -b && vite build && node scripts/prerender.mjs",
+    "build": "tsc -b && vite build && node scripts/prerender.mjs --layout=both",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",

@@ -537,6 +537,8 @@ The sitemap is generated **on purpose** from the public API, never during `npm r
 
   If the first command prints nothing, App Platform does not map `/x` to `x.html`: tell the developer (the
   `--layout=dir` option writes `x/index.html` instead, once `/x` is known not to redirect to `/x/`).
+  Measured on production 2026-11-03: App Platform does **not** map `/x` to `x.html`, so the build now writes both
+  (`--layout=both`); check `/x` answers 200 without a redirect to `/x/` after each deploy.
 - [ ] Open `https://www.opengraph.xyz/` (or paste a link in WhatsApp) for `/location-voiture/marrakech`: title,
   description and the mountain-road image appear.
 - [ ] After the switch: Google Search Console (step 9) → Sitemaps → submit `https://cardnd.com/sitemap.xml`.
