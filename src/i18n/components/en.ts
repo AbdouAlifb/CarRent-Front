@@ -25,6 +25,7 @@ export const en = translation<typeof fr>()({
   'favourite.added': 'Added to favourites',
   'favourite.removed': 'Removed from favourites',
   'favourite.signIn': 'Sign in to save your favourites.',
+  'favourite.error': 'Your favourites could not be changed. Try again in a moment.',
   'price.loading': 'Calculating the price',
   'price.estimate': 'Estimate',
   'price.estimateHint': 'Price calculated before sign-in: the exact amount is confirmed at the next step.',

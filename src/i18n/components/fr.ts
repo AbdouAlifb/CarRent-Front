@@ -27,6 +27,7 @@ export const fr = {
   'favourite.added': 'Ajouté aux favoris',
   'favourite.removed': 'Retiré des favoris',
   'favourite.signIn': 'Connectez-vous pour enregistrer vos favoris.',
+  'favourite.error': 'Impossible de modifier vos favoris. Réessayez dans un instant.',
   /* Price lines */
   'price.loading': 'Calcul du prix',
   'price.estimate': 'Estimation',

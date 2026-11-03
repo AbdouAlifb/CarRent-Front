@@ -193,3 +193,18 @@ describe('http client and the session', () => {
     expect(notices).toBe(2);
   });
 });
+
+describe('the local read-only lock (scripts/dev/readOnlyGuard.mjs)', () => {
+  it('reads as «read-only», not as a sign-in or access problem, and keeps the session', async () => {
+    signIn(LIVE);
+    const { http } = setup(() =>
+      Response.json({ message: 'Mode lecture seule…', code: 'READ_ONLY' }, { status: 403 }),
+    );
+    const err = await http
+      .post('/api/reservations', { json: {}, auth: 'required', messages: { unauthorized: 'Connectez-vous' } })
+      .catch((e: unknown) => e);
+    expect(err).toMatchObject({ code: 'invalid', details: { status: 403, serverCode: 'READ_ONLY' } });
+    expect((err as Error).message).toMatch(/^Mode lecture seule/);
+    expect(readToken()).toBe(LIVE);
+  });
+});

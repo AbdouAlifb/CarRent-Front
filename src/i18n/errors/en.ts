@@ -7,6 +7,7 @@ export const en = translation<typeof fr>()({
   'http.unauthorized': 'Sign in to continue.',
   'http.sessionExpired': 'Your session has expired. Please sign in again.',
   'http.forbidden': 'You do not have access to this item.',
+  'http.readOnly': 'Read-only mode: when testing locally on real data, this action is disabled (nothing is sent).',
   'http.not_found': 'Item not found.',
   'http.unavailable': 'The service is temporarily unavailable. Try again in a moment.',
   'http.invalid': 'The request could not be processed. Check the information you entered.',

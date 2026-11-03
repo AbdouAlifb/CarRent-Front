@@ -47,6 +47,21 @@ CarRent-back, demo data seed), follow [scripts/local-backend/README.md](scripts/
 VITE_DATA_SOURCE=http npm run dev   # /api, /uploads, /static, /socket.io proxied to http://127.0.0.1:5055 (VITE_API_PROXY)
 ```
 
+### On real data, read-only
+
+To look at the real cars, photos, agencies and experiences before launch:
+
+```bash
+npm run dev:prod-readonly           # http://localhost:5173, API = https://api.cardnd.com through the dev proxy
+```
+
+The dev server then refuses every request that could change something on the real backend (403 `READ_ONLY`,
+logged as «[lecture seule] bloqué» in the terminal; the app says «Mode lecture seule…»): bookings, payments,
+messages, reviews, favourites, profile edits, sign-up, password e-mails, contact form, newsletter. Reading pages,
+signing in with e-mail and password, and price quotes go through (`scripts/dev/readOnlyGuard.mjs`). The lock is on
+for any non-local `VITE_API_PROXY`; only `VITE_API_READONLY=false` turns it off, so never set that against
+production. Google sign-in and the Meta Pixel stay off on localhost.
+
 A production build on the same local backend (the preview server proxies like the dev server):
 
 ```bash

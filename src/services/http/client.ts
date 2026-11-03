@@ -77,6 +77,7 @@ export const MESSAGES = messageMap(ns.errors, {
   unauthorized: 'http.unauthorized',
   sessionExpired: 'http.sessionExpired',
   forbidden: 'http.forbidden',
+  readOnly: 'http.readOnly',
   not_found: 'http.not_found',
   unavailable: 'http.unavailable',
   invalid: 'http.invalid',
@@ -110,6 +111,14 @@ const serverCode = (body: unknown): string | undefined => {
   const c = (body as Record<string, unknown>).code;
   return typeof c === 'string' ? c : undefined;
 };
+
+/**
+ * The local dev server's read-only lock on real data (`npm run dev:prod-readonly`, scripts/dev/readOnlyGuard.mjs)
+ * answers 403 `READ_ONLY`: say so, whatever the call, instead of a sign-in or access message. Never sent by the backend.
+ */
+function throwIfReadOnly(status: number, body: unknown): void {
+  if (serverCode(body) === 'READ_ONLY') throw new ApiError(MESSAGES.readOnly, 'invalid', { status, serverCode: 'READ_ONLY' });
+}
 
 function codeFor(status: number): ApiErrorCode {
   if (status === 401 || status === 403) return 'unauthorized';
@@ -197,6 +206,7 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
   async function request<T>(method: string, path: string, o: RequestOptions<T> = {}): Promise<T> {
     const { res, data } = await send(method, path, o as RequestOptions<unknown>);
     if (!res.ok) {
+      throwIfReadOnly(res.status, data);
       const code = codeFor(res.status);
       const message =
         o.messages?.[res.status] ?? o.messages?.[code] ?? serverMessage(data) ?? defaultMessage(res.status, code);
@@ -216,6 +226,7 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
     request,
     raw: async (method, path, o = {}) => {
       const { res, data } = await send(method, path, o);
+      if (!res.ok) throwIfReadOnly(res.status, data);
       return { status: res.status, body: data };
     },
     get: (path, o) => request('GET', path, o),

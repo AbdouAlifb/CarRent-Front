@@ -23,7 +23,11 @@ export function useFavouriteToggle(id: string) {
       navigate(withRedirect(paths.login, location.pathname + location.search));
       return;
     }
-    toggle.mutate(id, { onSuccess: (nowOn) => toast.show(nowOn ? t('favourite.added') : t('favourite.removed')) });
+    toggle.mutate(id, {
+      onSuccess: (nowOn) => toast.show(nowOn ? t('favourite.added') : t('favourite.removed')),
+      // The heart goes back to its state (useToggleFavourite): say why instead of failing silently.
+      onError: (e) => toast.show(e.message || t('favourite.error')),
+    });
   };
   return { on, flip };
 }

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:prod-readonly": "VITE_DATA_SOURCE=http VITE_API_PROXY=https://api.cardnd.com vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",

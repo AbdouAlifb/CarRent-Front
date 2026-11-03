@@ -2,6 +2,8 @@
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, loadEnv, type Plugin, type ProxyOptions } from 'vite';
 import react from '@vitejs/plugin-react';
+// @ts-expect-error plain JS module of the dev tooling (scripts/dev), typed by its JSDoc
+import { readOnlyEnabled, readOnlyGuard } from './scripts/dev/readOnlyGuard.mjs';
 
 /**
  * Vite emits every imported asset, even when tree-shaking then drops the module that imported it.
@@ -28,6 +30,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ['VITE_', 'REACT_APP_']);
   // Local backend by default; never the production API (set VITE_API_PROXY to target another one).
   const target = env.VITE_API_PROXY || process.env.VITE_API_PROXY || 'http://127.0.0.1:5055';
+  // A real backend (any non-local target) is read-only from here: scripts/dev/readOnlyGuard.mjs.
+  const readOnly = readOnlyEnabled(target, env.VITE_API_READONLY || process.env.VITE_API_READONLY);
   const proxy: Record<string, ProxyOptions> = {
     '/api': { target, changeOrigin: true },
     '/uploads': { target, changeOrigin: true },
@@ -36,7 +40,7 @@ export default defineConfig(({ mode }) => {
     '/socket.io': { target, changeOrigin: true, ws: true },
   };
   return {
-    plugins: [react(), dropUnusedMockMedia()],
+    plugins: [react(), dropUnusedMockMedia(), readOnlyGuard({ target, enabled: readOnly })],
     envPrefix: ['VITE_', 'REACT_APP_'],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: { port: 5173, strictPort: true, proxy },

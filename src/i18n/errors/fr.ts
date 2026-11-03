@@ -11,6 +11,9 @@ export const fr = {
   /* The old site's wording (sessionExpiry / login): a session that expired during the visit (CK-02, AU-02) */
   'http.sessionExpired': 'Votre session a expiré. Veuillez vous reconnecter.',
   'http.forbidden': 'Vous n’avez pas accès à cet élément.',
+  /* Local testing on real data only (`npm run dev:prod-readonly`, scripts/dev/readOnlyGuard.mjs) */
+  'http.readOnly':
+    'Mode lecture seule : en local sur les données réelles, cette action est désactivée (rien n’est envoyé).',
   'http.not_found': 'Élément introuvable.',
   'http.unavailable': 'Le service est momentanément indisponible. Réessayez dans un instant.',
   'http.invalid': 'La demande n’a pas pu être traitée. Vérifiez les informations saisies.',
