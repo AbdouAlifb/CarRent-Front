@@ -1,63 +1,36 @@
 /**
  * Photos of the home destination tiles («Partout où vous atterrissez»), by city. `cars-by-city` only returns city
  * names, so the photo is chosen here. Unsplash photos (free licence, see `assets/images/destinations/CREDITS.md`),
- * self-hosted as WebP in two widths. A city without a photo of its own keeps the tinted tile: a wrong landmark is
- * worse than none.
+ * self-hosted as WebP in two widths: `<key>-640.webp` and `<key>-1280.webp`. A small city without a photo of its own
+ * gets one of its region (Khenifra: Middle Atlas, Laayoune: Sahara); an unknown city keeps the tinted tile.
  */
-import agadir640 from '@/assets/images/destinations/agadir-640.webp';
-import agadir1280 from '@/assets/images/destinations/agadir-1280.webp';
-import airport640 from '@/assets/images/destinations/airport-640.webp';
-import airport1280 from '@/assets/images/destinations/airport-1280.webp';
-import casablanca640 from '@/assets/images/destinations/casablanca-640.webp';
-import casablanca1280 from '@/assets/images/destinations/casablanca-1280.webp';
-import dakhla640 from '@/assets/images/destinations/dakhla-640.webp';
-import dakhla1280 from '@/assets/images/destinations/dakhla-1280.webp';
-import essaouira640 from '@/assets/images/destinations/essaouira-640.webp';
-import essaouira1280 from '@/assets/images/destinations/essaouira-1280.webp';
-import fes640 from '@/assets/images/destinations/fes-640.webp';
-import fes1280 from '@/assets/images/destinations/fes-1280.webp';
-import marrakech640 from '@/assets/images/destinations/marrakech-640.webp';
-import marrakech1280 from '@/assets/images/destinations/marrakech-1280.webp';
-import nador640 from '@/assets/images/destinations/nador-640.webp';
-import nador1280 from '@/assets/images/destinations/nador-1280.webp';
-import rabat640 from '@/assets/images/destinations/rabat-640.webp';
-import rabat1280 from '@/assets/images/destinations/rabat-1280.webp';
-import tangier640 from '@/assets/images/destinations/tangier-640.webp';
-import tangier1280 from '@/assets/images/destinations/tangier-1280.webp';
-import tetouan640 from '@/assets/images/destinations/tetouan-640.webp';
-import tetouan1280 from '@/assets/images/destinations/tetouan-1280.webp';
+const files = import.meta.glob<string>('@/assets/images/destinations/*.webp', { eager: true, import: 'default' });
 
 interface DestinationPhoto {
   image: string;
   imageSrcSet: string;
 }
 
-const photo = (small: string, large: string): DestinationPhoto => ({
-  image: small,
-  imageSrcSet: `${small} 640w, ${large} 1280w`,
-});
+const PHOTOS = new Map<string, DestinationPhoto>();
+for (const [path, url] of Object.entries(files)) {
+  const m = /\/([a-z-]+)-640\.webp$/.exec(path);
+  const large = m && files[path.replace('-640.webp', '-1280.webp')];
+  if (m?.[1] && large) PHOTOS.set(m[1], { image: url, imageSrcSet: `${url} 640w, ${large} 1280w` });
+}
 
-/** Keys are city names without accents, lower case; the backend spells cities either way (Fès / Fes, Tanger / Tangier). */
-const PHOTOS: Record<string, DestinationPhoto> = {
-  casablanca: photo(casablanca640, casablanca1280),
-  marrakech: photo(marrakech640, marrakech1280),
-  agadir: photo(agadir640, agadir1280),
-  rabat: photo(rabat640, rabat1280),
-  fes: photo(fes640, fes1280),
-  tanger: photo(tangier640, tangier1280),
-  tangier: photo(tangier640, tangier1280),
-  essaouira: photo(essaouira640, essaouira1280),
-  dakhla: photo(dakhla640, dakhla1280),
-  tetouan: photo(tetouan640, tetouan1280),
-  nador: photo(nador640, nador1280),
-};
-const AIRPORT = photo(airport640, airport1280);
+/** City names spelled another way by the backend. */
+const ALIASES: Record<string, string> = { tanger: 'tangier' };
 
 export const cityKey = (city: string) => city.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
-/** «Casablanca - Aéroport Mohammed V» → the airport photo; «Fès» → the Fès photo; an unknown city → none. */
+/**
+ * «Fès» → the Fès photo; «Casablanca - Aéroport Mohammed V» → that airport's photo (`airport-casablanca`), else the
+ * generic terminal (`airport-marrakech`); an unknown city → none.
+ */
 export function destinationPhoto(city: string): DestinationPhoto | undefined {
   const key = cityKey(city);
-  if (/\baeroport\b|\bairport\b/.test(key)) return AIRPORT;
-  return PHOTOS[key];
+  const base = key.split(' - ')[0]?.trim() ?? key;
+  const name = ALIASES[base] ?? base;
+  if (/\baeroport\b|\bairport\b/.test(key)) return PHOTOS.get(`airport-${name}`) ?? PHOTOS.get('airport-marrakech');
+  return PHOTOS.get(name);
 }

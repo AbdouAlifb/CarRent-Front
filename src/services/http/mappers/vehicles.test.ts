@@ -69,26 +69,54 @@ describe('search blackout (API-VEH-5)', () => {
 
 describe('destination tiles (home «Partout où vous atterrissez»)', () => {
   const tiles = toDestinations(
-    ['Casablanca', 'Fès', 'Tangier', 'Casablanca - Aéroport Mohammed V', 'Tetouan', 'Laayoune', 'Khenifra'].map(
-      (city) => ({ city, count: 3 }),
-    ),
+    [
+      'Casablanca',
+      'Fès',
+      'Tangier',
+      'Casablanca - Aéroport Mohammed V',
+      'Agadir - Aéroport',
+      'Ouarzazate - Aéroport',
+      'Tetouan',
+      'Laayoune',
+      'Khenifra',
+      'Salé',
+      'Ifrane',
+    ].map((city) => ({ city, count: 3 })),
   );
   const by = (city: string) => tiles.find((t) => t.city === city) ?? expect.unreachable(city);
 
-  it('gives the main cities and the airports a photo in two widths, whatever the spelling', () => {
-    for (const city of ['Casablanca', 'Fès', 'Tangier', 'Tetouan', 'Casablanca - Aéroport Mohammed V']) {
+  it('gives every production city a photo in two widths, whatever the spelling', () => {
+    for (const city of ['Casablanca', 'Fès', 'Tangier', 'Tetouan', 'Laayoune', 'Khenifra', 'Salé']) {
       expect(by(city).image, city).toBeTruthy();
       expect(by(city).imageSrcSet, city).toMatch(/ 640w, .+ 1280w$/);
     }
-    expect(by('Casablanca - Aéroport Mohammed V').image).not.toBe(by('Casablanca').image);
   });
 
-  it('leaves a city without a photo of its own on the tinted tile', () => {
-    expect(by('Khenifra').image).toBeUndefined();
-    expect(by('Laayoune').image).toBeUndefined();
+  it('gives each airport its own photo, the generic terminal for one without', () => {
+    const casa = by('Casablanca - Aéroport Mohammed V').image;
+    const agadir = by('Agadir - Aéroport').image;
+    const other = by('Ouarzazate - Aéroport').image;
+    expect(new Set([casa, agadir, other, by('Casablanca').image]).size).toBe(4);
+    expect(other).toMatch(/airport-marrakech/);
+  });
+
+  it('leaves an unknown city on the tinted tile', () => {
+    expect(by('Ifrane').image).toBeUndefined();
   });
 
   it('shows the airport code, an airport row taking its city code', () => {
-    expect(tiles.map((t) => t.code)).toEqual(['CMN', 'FEZ', 'TNG', 'CMN', 'TTU', 'EUN', 'KHE']);
+    expect(tiles.map((t) => t.code)).toEqual([
+      'CMN',
+      'FEZ',
+      'TNG',
+      'CMN',
+      'AGA',
+      'OZZ',
+      'TTU',
+      'EUN',
+      'KHE',
+      'SAL',
+      'IFR',
+    ]);
   });
 });
