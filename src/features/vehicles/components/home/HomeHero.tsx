@@ -34,7 +34,7 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
     <section className={styles.hero}>
       <div className={styles.inner}>
         <div className={styles.bg}>
-          <img className={styles.kb} src={heroImage} alt={t('hero.imageAlt')} />
+          <img className={styles.kb} src={heroImage} alt={t('hero.imageAlt')} fetchPriority="high" />
           <div className={styles.sh1} />
           <div className={styles.sh2} />
         </div>

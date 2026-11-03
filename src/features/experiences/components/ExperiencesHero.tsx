@@ -27,7 +27,7 @@ export function ExperiencesHero({ experiences }: { experiences: ExperienceSummar
     <section className={styles.hero}>
       <div className={styles.inner}>
         <div className={styles.bg}>
-          <img src={heroImage} alt={t('hero.imageAlt')} />
+          <img src={heroImage} alt={t('hero.imageAlt')} fetchPriority="high" />
           <div className={styles.side} />
           <div className={styles.foot} />
         </div>

@@ -4,23 +4,22 @@
  *
  * - `title` is the page name; « · Cardnd » is appended (except on the home page, `exactTitle`).
  * - `path` is the canonical path (no query string); the origin is the production site.
- * - `noindex` for private pages (account, checkout, confirmations, auth).
+ * - `noindex` for private pages (account, checkout, confirmations, auth) and error states.
+ * - `image`: the share image; the site's default one (`/og-cardnd.jpg`, 1200×630) otherwise.
+ * - `description`: the site's own (`ns.common` `seo.siteDescription`) when the page has none.
  * - `jsonLd`: one schema.org object or a list.
  * - Language (P12, Decision 95): titles and descriptions are whatever the page passes, in the current language;
  *   the canonical URL is the same in every language (one URL per page, no hreflang); `og:locale` follows.
  *   Crawlers have no stored choice, so they get French.
+ * - Static head (Decision 108): `index.html` and the prerendered pages (`scripts/prerender.mjs`) carry head tags
+ *   marked `data-static-head` for crawlers and link previews that run no JavaScript. The first `<Seo>` removes them,
+ *   so the document never holds two titles, descriptions or canonicals: React's tags are the only ones left.
  */
 import { useLayoutEffect } from 'react';
-import { useLocale } from '@/i18n';
+import { ns, useLocale, useT } from '@/i18n';
+import { DEFAULT_SHARE_IMAGE, removeStaticHead } from './staticHead';
 
 const ORIGIN = 'https://cardnd.com';
-
-/*
- * index.html's static description (the fallback for crawlers without JavaScript) becomes the page's own
- * while a page is shown, instead of a second <meta name="description"> next to it (P10).
- */
-const STATIC_DESCRIPTION =
-  typeof document !== 'undefined' ? document.head.querySelector<HTMLMetaElement>('meta[name="description"]') : null;
 
 interface SeoProps {
   title: string;
@@ -34,28 +33,28 @@ interface SeoProps {
 
 export function Seo({ title, description, path, image, noindex, exactTitle, jsonLd }: SeoProps) {
   const locale = useLocale();
+  const tc = useT(ns.common);
+  const text = description || tc('seo.siteDescription');
   const fullTitle = exactTitle ? title : `${title} · Cardnd`;
   const url = path ? `${ORIGIN}${path}` : undefined;
+  const shareImage = image || DEFAULT_SHARE_IMAGE;
   useLayoutEffect(() => {
-    if (!STATIC_DESCRIPTION || !description) return;
-    const previous = STATIC_DESCRIPTION.content;
-    STATIC_DESCRIPTION.content = description;
-    return () => {
-      STATIC_DESCRIPTION.content = previous;
-    };
-  }, [description]);
+    if (typeof document !== 'undefined') removeStaticHead();
+  }, []);
   return (
     <>
       <title>{fullTitle}</title>
-      {description && !STATIC_DESCRIPTION && <meta name="description" content={description} />}
+      <meta name="description" content={text} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       {url && <link rel="canonical" href={url} />}
+      <meta property="og:type" content="website" />
       <meta property="og:title" content={fullTitle} />
-      {description && <meta property="og:description" content={description} />}
+      <meta property="og:description" content={text} />
       {url && <meta property="og:url" content={url} />}
-      {image && <meta property="og:image" content={image} />}
+      <meta property="og:image" content={shareImage} />
       <meta property="og:site_name" content="Cardnd" />
       <meta property="og:locale" content={locale === 'en' ? 'en_GB' : 'fr_MA'} />
+      <meta name="twitter:card" content="summary_large_image" />
       {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
     </>
   );

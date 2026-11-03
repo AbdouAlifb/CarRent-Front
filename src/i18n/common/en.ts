@@ -37,4 +37,6 @@ export const en = translation<typeof fr>()({
   messages: 'Messages',
   profile: 'Profile',
   allCategories: 'All',
+  'seo.siteDescription':
+    'Rent a car or a motorbike, or book an experience, with verified agencies in Morocco. Total price shown, secure payment.',
 });

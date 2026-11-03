@@ -43,4 +43,7 @@ export const fr = {
   profile: 'Profil',
   /** Experience categories: the «all» filter (the stored value is `ALL_CATEGORIES`). */
   allCategories: 'Toutes',
+  /** The site's description, for a page that has none of its own (index.html's text, `<Seo>`). */
+  'seo.siteDescription':
+    "Louez une voiture, une moto ou réservez une expérience auprès d'agences vérifiées au Maroc. Prix total affiché, paiement sécurisé.",
 } as const;

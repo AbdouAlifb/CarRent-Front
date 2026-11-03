@@ -4,8 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#F7F9F6" />
-    <title>Cardnd · Location de voitures, motos et expériences au Maroc</title>
-    <meta name="description" content="Louez une voiture, une moto ou réservez une expérience auprès d'agences vérifiées au Maroc. Prix total affiché, paiement sécurisé." />
+    <!--
+      Head for crawlers and link previews that run no JavaScript (WhatsApp, Facebook…). Every page's <Seo> removes
+      the `data-static-head` tags and renders its own (Decision 108). No canonical here: this file is also the
+      catch-all document of every URL. scripts/prerender.mjs writes page-specific copies of it.
+    -->
+    <title data-static-head>Cardnd · Location de voitures, motos et expériences au Maroc</title>
+    <meta data-static-head name="description" content="Louez une voiture, une moto ou réservez une expérience auprès d'agences vérifiées au Maroc. Prix total affiché, paiement sécurisé." />
+    <meta data-static-head property="og:type" content="website" />
+    <meta data-static-head property="og:title" content="Cardnd · Location de voitures, motos et expériences au Maroc" />
+    <meta data-static-head property="og:description" content="Louez une voiture, une moto ou réservez une expérience auprès d'agences vérifiées au Maroc. Prix total affiché, paiement sécurisé." />
+    <meta data-static-head property="og:image" content="https://cardnd.com/og-cardnd.jpg" />
+    <meta data-static-head property="og:site_name" content="Cardnd" />
+    <meta data-static-head property="og:locale" content="fr_MA" />
+    <meta data-static-head name="twitter:card" content="summary_large_image" />
     <!-- The mobile app's icon. Google shows the 48 px one in search results (square, multiple of 48 px). -->
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
