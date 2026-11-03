@@ -7,7 +7,7 @@ import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState, Icon, Skeleton } from '@/design-system';
 import { ns, useT } from '@/i18n';
 import { useExperiences } from '@/services/queries';
-import { experienceCity } from '../cities';
+import { experienceCity, type LandingCity } from '../cities';
 import { LandingCopy, LandingFaq, LandingLinks, LandingSection } from '../components/LandingParts';
 import styles from '../components/Landing.module.css';
 import { messages } from '../i18n';
@@ -20,23 +20,29 @@ import { cityName, experienceCitySeo } from '../seo';
 export default function ExperienceCityPage() {
   const { citySlug } = useParams();
   const c = experienceCity(citySlug);
-  const t = useT(messages);
+  return c ? <ExperienceCityView c={c} /> : <UnknownCity />;
+}
+
+/** An unknown slug: «Page introuvable», never indexed (no data query). */
+function UnknownCity() {
   const tc = useT(ns.common);
   const ts = useT(ns.shell);
-  const experiences = useExperiences({ ...DEFAULT_EXPERIENCE_FILTERS, city: c?.city ?? '' }, !!c);
+  return (
+    <div className="l-wrap m-page">
+      <Seo title={ts('title.notFound')} noindex />
+      <EmptyState
+        icon="pin"
+        title={ts('title.notFound')}
+        actions={<ButtonLink to={paths.home}>{tc('backHome')}</ButtonLink>}
+      />
+    </div>
+  );
+}
 
-  if (!c) {
-    return (
-      <div className="l-wrap m-page">
-        <Seo title={ts('title.notFound')} noindex />
-        <EmptyState
-          icon="pin"
-          title={ts('title.notFound')}
-          actions={<ButtonLink to={paths.home}>{tc('backHome')}</ButtonLink>}
-        />
-      </div>
-    );
-  }
+function ExperienceCityView({ c }: { c: LandingCity }) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const experiences = useExperiences({ ...DEFAULT_EXPERIENCE_FILTERS, city: c.city });
 
   const city = cityName(c, t);
   const seo = experienceCitySeo(c, t);

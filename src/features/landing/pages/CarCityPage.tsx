@@ -9,7 +9,7 @@ import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState, Icon, Pill, Rail, Skeleton } from '@/design-system';
 import { ns, useT } from '@/i18n';
 import { useFeaturedVehicles, usePlatformConfig, useVehicleCategories } from '@/services/queries';
-import { CAR_CITIES, carCity, experienceCity } from '../cities';
+import { CAR_CITIES, carCity, experienceCity, type LandingCity } from '../cities';
 import { LandingCopy, LandingFaq, LandingLinks, LandingSection } from '../components/LandingParts';
 import styles from '../components/Landing.module.css';
 import { messages } from '../i18n';
@@ -23,31 +23,37 @@ import { carCitySeo, cityName } from '../seo';
 export default function CarCityPage() {
   const { citySlug } = useParams();
   const c = carCity(citySlug);
-  const t = useT(messages);
+  return c ? <CarCityView c={c} /> : <UnknownCity />;
+}
+
+/** An unknown slug: «Page introuvable», never indexed (no data query). */
+function UnknownCity() {
   const tc = useT(ns.common);
   const ts = useT(ns.shell);
+  return (
+    <div className="l-wrap m-page">
+      <Seo title={ts('title.notFound')} noindex />
+      <EmptyState
+        icon="pin"
+        title={ts('title.notFound')}
+        actions={<ButtonLink to={paths.home}>{tc('backHome')}</ButtonLink>}
+      />
+    </div>
+  );
+}
+
+function CarCityView({ c }: { c: LandingCity }) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
   const f = useFormat();
   const { search, update } = useVehicleSearch();
-  const vehicles = useFeaturedVehicles(c?.city ?? '');
-  const categories = useVehicleCategories('car', c?.city ?? '');
+  const vehicles = useFeaturedVehicles(c.city);
+  const categories = useVehicleCategories('car', c.city);
   const config = usePlatformConfig();
 
   useEffect(() => {
-    if (c) update({ city: c.city, kind: 'car' });
+    update({ city: c.city, kind: 'car' });
   }, [c, update]);
-
-  if (!c) {
-    return (
-      <div className="l-wrap m-page">
-        <Seo title={ts('title.notFound')} noindex />
-        <EmptyState
-          icon="pin"
-          title={ts('title.notFound')}
-          actions={<ButtonLink to={paths.home}>{tc('backHome')}</ButtonLink>}
-        />
-      </div>
-    );
-  }
 
   const city = cityName(c, t);
   const airport = t(`city.${c.slug}.airport`);
