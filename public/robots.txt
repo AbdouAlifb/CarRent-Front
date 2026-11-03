@@ -1,16 +1,12 @@
+# Cardnd storefront. Private pages (account, sign-in, checkout and confirmations) also carry
+# `noindex` on the page itself; the results with dates or filters are canonicalised to the plain city URL.
 User-agent: *
-# Block API and faceted/UTM noise
-Disallow: /api/
-Disallow: /*?*sort=
-Disallow: /*?*filter=
-Disallow: /*?*utm_=
-Disallow: /*?*gclid=
-Disallow: /*?*fbclid=
-
-# Private flows (also keep meta noindex on-page)
-Disallow: /checkout/
-Disallow: /account/
-Disallow: /auth/
-Disallow: /admin/
+Allow: /
+Disallow: /user/
+Disallow: /authentication/
+Disallow: /pages/booking-detail/
+Disallow: /pages/booking-success
+Disallow: /activities/checkout/
+Disallow: /activities/booking-success/
 
 Sitemap: https://cardnd.com/sitemap.xml

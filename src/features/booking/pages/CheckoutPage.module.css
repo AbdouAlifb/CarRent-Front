@@ -1,0 +1,30 @@
+.pageHd { padding: 12px 0 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.pageHd h1 { font-size: clamp(34px, 4.4vw, 56px); line-height: 1; letter-spacing: -0.045em; font-weight: 800; }
+.serif { font-size: 1.1em; color: var(--c-serif); }
+
+.co { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-areas: 'main sum'; gap: 40px; align-items: start; padding-top: 18px; }
+.main { grid-area: main; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.sum { grid-area: sum; position: sticky; top: 104px; min-width: 0; }
+
+.guestBox { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 20px 22px; border-radius: 26px; background: #0e1a14; color: #ffffff; }
+.guestBox b { font-size: 17px; }
+.guestBox span { display: block; font-size: 13.5px; color: rgba(255, 255, 255, 0.72); margin-top: 2px; }
+.guestActs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.guestGo, .guestGo:hover { background: rgba(255, 255, 255, 0.12); }
+
+.payGo { margin-top: 18px; }
+.payError { margin-top: 12px; align-items: center; }
+.inlineBtn { height: 34px; margin-left: 4px; }
+
+.state { padding-top: 34px; }
+.skSteps { padding: 26px 0 8px; }
+
+@media (--lg) {
+  .co { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'sum' 'main'; }
+  .sum { position: static; }
+}
+@media (--sm) {
+  .pageHd { display: none; }
+  .payGo { display: none; }
+  .guestBox { grid-template-columns: minmax(0, 1fr); }
+}

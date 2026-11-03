@@ -1,0 +1,5 @@
+.form { display: flex; flex-direction: column; gap: 10px; }
+.text { font-size: 14.5px; line-height: 1.6; color: var(--c-body); }
+.photoRow { display: flex; align-items: center; gap: 14px; }
+.photoActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fieldError { font-size: 13px; font-weight: 600; color: var(--c-danger); }

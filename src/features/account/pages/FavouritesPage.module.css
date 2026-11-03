@@ -1,0 +1,50 @@
+.head {
+  padding: 34px 0 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.head h1 {
+  font-size: clamp(34px, 4.4vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+}
+.head h1 :global(.t-serif) {
+  font-size: 1.1em;
+  color: var(--c-serif);
+}
+
+.vgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+  gap: 18px;
+}
+.egrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.cardSk {
+  height: 386px;
+}
+.sub {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+.next {
+  margin-top: 40px;
+}
+
+@media (--sm) {
+  .head {
+    padding: 20px 0 16px;
+  }
+  .vgrid {
+    gap: 14px;
+  }
+}

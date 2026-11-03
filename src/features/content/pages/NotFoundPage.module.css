@@ -1,0 +1,8 @@
+.empty { max-width: 640px; margin: 8px auto 0; }
+/* Inline text links only (the buttons are links too, with their own class). */
+.empty a:not([class]) { color: var(--c-link); font-weight: 700; text-underline-offset: 2px; }
+
+@media (--sm) {
+  .empty { padding: 36px 20px; }
+  .empty a[class], .empty button { width: 100%; }
+}

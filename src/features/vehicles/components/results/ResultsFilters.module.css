@@ -1,0 +1,122 @@
+.flt {
+  position: sticky;
+  top: 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card);
+  background: #ffffff;
+  outline: none;
+}
+.flt h4 {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.flt .flush {
+  margin: 0;
+}
+.head b {
+  font-size: 21px;
+}
+.flt .head,
+.flt .go,
+.grab {
+  display: none;
+}
+.sorts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-weight: 800;
+  color: var(--c-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: inherit;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: var(--c-scrim);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: rv-fade 0.25s both;
+  cursor: default;
+}
+
+@media (--md) {
+  .flt {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 80;
+    border-radius: 28px 28px 0 0;
+    max-height: 86vh;
+    overflow: auto;
+    transform: translateY(105%);
+    visibility: hidden;
+    transition:
+      transform 0.45s var(--e-out),
+      visibility 0.45s;
+    padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.4);
+    border: 0;
+  }
+  /* Visible at once when opening, so focus can move into the sheet; hidden only after the slide-out. */
+  .show {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 0.45s var(--e-out),
+      visibility 0s;
+  }
+  .grab {
+    display: block;
+    width: 42px;
+    height: 5px;
+    border-radius: 5px;
+    background: var(--c-line-strong);
+    margin: 4px auto 10px;
+  }
+  .flt .head,
+  .flt .go {
+    display: flex;
+  }
+}
+
+/*
+ * Gearbox control: three labels in the 234 px column. The mockup's equal thirds make «Automatique» run into
+ * «Manuelle» (a mockup bug, Decision 104); columns sized by their label and a slightly smaller type fit both.
+ */
+.gearbox {
+  grid-auto-columns: auto;
+}
+.gearbox button {
+  padding: 0 5px;
+  font-size: 12.5px;
+}
+/* The mobile sheet is wide enough for the mockup's equal thirds. */
+@media (--md) {
+  .gearbox {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .gearbox button {
+    padding: 0 8px;
+    font-size: 13.5px;
+  }
+}

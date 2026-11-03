@@ -1,0 +1,9 @@
+.car { display: flex; gap: 14px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--c-line); margin-bottom: 16px; }
+.th { width: 110px; height: 76px; flex: 0 0 110px; border-radius: 16px; background: var(--g-stage); display: flex; align-items: center; justify-content: center; padding: 8px; }
+.th img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.carText { min-width: 0; }
+.carText span { display: block; }
+.name { font-size: 18px; }
+.sk { display: flex; flex-direction: column; gap: 10px; }
+.deposit { margin-top: 16px; }
+.payCar { padding-bottom: 0; border-bottom: 0; margin-bottom: 0; }

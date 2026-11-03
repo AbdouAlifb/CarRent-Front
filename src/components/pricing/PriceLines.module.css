@@ -1,0 +1,8 @@
+.lines { display: flex; flex-direction: column; gap: 10px; font-size: 14px; transition: opacity 0.2s; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* The mockup keeps this label colour in both universes. */
+.row > span:first-child { color: #33413a; }
+.total { font-size: 17px; font-weight: 800; padding-top: 12px; border-top: 1px solid var(--c-line); }
+.discount, .discount > span:first-child { color: var(--c-discount); font-weight: 700; }
+.stale { opacity: 0.6; }
+.estimate { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--c-line); color: #33413a; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; vertical-align: 2px; }

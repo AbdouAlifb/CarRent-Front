@@ -1,0 +1,10 @@
+.body { display: flex; flex-direction: column; gap: 14px; }
+.lead { font-size: 14px; line-height: 1.5; color: var(--c-body); }
+.criteria { list-style: none; margin: 0; padding: 0; border-radius: 18px; border: 1px solid var(--c-line); overflow: hidden; }
+.criteria li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 6px 14px; font-size: 13.5px; font-weight: 600; color: var(--c-ink); }
+.criteria li + li { border-top: 1px solid var(--c-line-soft); }
+.error { font-size: 13px; font-weight: 600; color: var(--c-danger); }
+
+@media (--xs) {
+  .criteria li { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; }
+}

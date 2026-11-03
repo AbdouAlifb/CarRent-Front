@@ -1,0 +1,4 @@
+/* Section titles sit 8 px under their eyebrow. */
+.h2 {
+  margin-top: 8px;
+}

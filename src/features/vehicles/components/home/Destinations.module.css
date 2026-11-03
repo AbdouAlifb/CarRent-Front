@@ -1,0 +1,97 @@
+.dests {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 180px;
+  gap: 14px;
+}
+.dest {
+  position: relative;
+  border-radius: var(--r-tile);
+  overflow: hidden;
+  border: 0;
+  padding: 22px;
+  text-align: left;
+  color: var(--c-ink);
+  background: var(--dest-bg, #eaf1ec);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  /* A link styled as the mockup's button (Decision 108): the button's own text defaults. */
+  text-decoration: none;
+  font-size: 13.3333px;
+}
+.big {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.photo {
+  color: #ffffff;
+}
+.dest img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  /* Bottom for the name, a light top band so the airport code stays readable on a bright sky. */
+  background:
+    linear-gradient(0deg, rgba(7, 33, 22, 0.82), rgba(7, 33, 22, 0) 60%),
+    linear-gradient(180deg, rgba(7, 33, 22, 0.38), rgba(7, 33, 22, 0) 32%);
+  opacity: 0.9;
+}
+.dest b {
+  position: relative;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+.dest.big b {
+  font-size: 34px;
+}
+.count {
+  position: relative;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.code {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.65;
+}
+
+@media (--md) {
+  .dests {
+    grid-template-columns: 1fr 1fr;
+  }
+  .big {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+  .dest.big b {
+    font-size: 26px;
+  }
+}
+
+@media (--sm) {
+  .dests {
+    grid-auto-rows: 150px;
+    gap: 10px;
+  }
+  .dest {
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .dest b {
+    font-size: 19px;
+  }
+}

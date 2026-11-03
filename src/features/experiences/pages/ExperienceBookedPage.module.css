@@ -1,0 +1,44 @@
+.state { padding-top: 34px; }
+
+/* `.edone-hero` */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; align-items: center; padding-top: 34px; }
+.copy { min-width: 0; }
+.titleRow { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.title { margin-top: 10px; }
+.lead { margin-top: 16px; }
+
+/* `.radar.ok` in saffron, without the pulsing rings (the booking is confirmed). */
+.radar { position: relative; width: 120px; height: 120px; border-radius: 50%; background: var(--c-saffron); display: flex; align-items: center; justify-content: center; flex: 0 0 120px; }
+.core { position: relative; z-index: 1; width: 64px; height: 64px; border-radius: 22px; background: #1e140a; color: var(--c-saffron); display: flex; align-items: center; justify-content: center; animation: rv-heart 0.6s; }
+
+/* Cars cross-link, in the mockup's forest alert. */
+.cross { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 22px; padding: 18px; border-radius: 22px; background: #0f4d32; color: #ffffff; font-size: 13.5px; line-height: 1.5; }
+.cross > svg { color: #c6f16d; }
+.crossText { flex: 1; min-width: 200px; }
+
+.skCross { display: block; margin-top: 22px; }
+.actions { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+@media (--lg) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .voucherCol .pdf { position: static; transform: none; }
+}
+
+@media (--sm) {
+  .hero { padding-top: 18px; gap: 24px; }
+}
+
+/* P6: voucher column (voucher + PDF link), provider tickets. */
+/* The PDF link hangs under the voucher (out of the flow on desktop: the hero stays centred as in the mockup). */
+.voucherCol { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.voucherCol .pdf { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.pdf { align-self: center; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 0; font-size: 14px; font-weight: 800; color: var(--c-link); text-decoration: underline; text-underline-offset: 3px; }
+.pdf:disabled { opacity: 0.6; }
+.tickets { margin-top: 22px; flex-wrap: wrap; }
+.docs { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.docs a { color: inherit; font-weight: 800; }
+.ticketNote { display: block; margin-top: 4px; }
+.resend { margin-top: 8px; }
+
+/* P14: support contacts under the actions. */
+.help { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; margin-top: 22px; padding: 14px 18px; border-radius: 22px; border: 1px solid var(--c-line); background: var(--c-surface); font-size: 14.5px; }

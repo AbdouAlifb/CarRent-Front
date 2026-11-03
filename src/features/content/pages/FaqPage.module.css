@@ -1,0 +1,77 @@
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; padding-top: 6px; }
+.groups { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+
+/* ── Groups ── */
+.group { scroll-margin-top: calc(var(--h-header) + 24px); }
+.groupTitle { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 24px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 800; outline: none; }
+.groupTitle:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 4px; border-radius: 8px; }
+.groupIcon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 13px; background: var(--c-tint); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
+
+.note { margin-top: -12px; }
+.noteLink { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── Aside (desktop): topics + help ── */
+.aside { position: sticky; top: calc(var(--h-header) + 20px); display: flex; flex-direction: column; gap: 14px; }
+.topics { padding: 18px 10px 10px; border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-line); display: flex; flex-direction: column; }
+.topicsLabel { padding: 0 10px; margin-bottom: 6px; }
+.topic { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; text-decoration: none; color: var(--c-ink); transition: background-color 0.15s; }
+.topic:hover { background: var(--c-hover); }
+.topicIcon { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px; background: var(--c-soft); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
+.topicText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topicText b { font-size: 14.5px; }
+.topicText small { font-size: 12.5px; color: var(--c-muted); }
+.topicChev { color: var(--c-muted); }
+
+/* Dark panel, from `.partner`. */
+.help { position: relative; overflow: hidden; padding: 26px; border-radius: var(--r-card); background: var(--c-primary); color: #ffffff; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.help::after { content: ''; position: absolute; right: -110px; top: -110px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(198, 241, 109, 0.22), rgba(198, 241, 109, 0)); pointer-events: none; }
+.helpIcon { width: 48px; height: 48px; border-radius: 16px; background: var(--c-accent); color: var(--c-on-accent); display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+.helpEyebrow { color: var(--c-accent); }
+.helpTitle { font-size: 22px; line-height: 1.15; letter-spacing: -0.025em; font-weight: 800; }
+.helpText { font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.82); }
+.helpActions { position: relative; z-index: 1; width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.helpGhost, .helpGhost:hover { background: rgba(255, 255, 255, 0.1); box-shadow: none; }
+.helpGhost:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* ── Mobile topic chips (hidden on desktop) ── */
+.jump { display: none; }
+.jumpLink {
+  flex: 0 0 auto;
+  height: var(--h-chip);
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-weight: 600;
+  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.jumpLink svg { color: var(--c-primary); }
+
+@media (--lg) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .aside { position: static; }
+  .topics { display: none; }
+  .jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: 0 0 22px; }
+  .jump::-webkit-scrollbar { display: none; }
+  .help { padding: 28px; }
+  .helpActions { flex-direction: row; flex-wrap: wrap; width: auto; }
+  .helpActions > * { width: auto; }
+}
+
+@media (--sm) {
+  .jump { margin: 0 calc(var(--gutter) * -1) 18px; padding: 2px var(--gutter); }
+  .groups { gap: 32px; }
+  .group { scroll-margin-top: calc(var(--h-topbar) + 16px); }
+  .groupTitle { font-size: 20px; margin-bottom: 12px; }
+  .groupIcon { flex-basis: 36px; width: 36px; height: 36px; border-radius: 12px; }
+  .layout { gap: 32px; }
+  .help { padding: 24px 20px; border-radius: 26px; }
+  .helpActions { flex-direction: column; width: 100%; }
+  .helpActions > * { width: 100%; }
+}

@@ -1,0 +1,6 @@
+dist
+build
+coverage
+public
+e2e/.out
+design

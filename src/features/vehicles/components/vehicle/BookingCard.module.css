@@ -1,0 +1,40 @@
+.bk { padding: 24px; border-radius: 30px; background: #ffffff; border: 1px solid var(--c-line); box-shadow: var(--s-panel); display: flex; flex-direction: column; gap: 16px; }
+
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.price { font-size: 30px; letter-spacing: -0.03em; }
+.tier { display: block; color: var(--c-discount); font-weight: 700; }
+.dep { text-align: right; }
+.dep span { display: block; }
+
+.dates { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--c-line-strong); border-radius: 18px; overflow: hidden; }
+.dates > button { padding: 12px 14px; border: 0; background: transparent; font: inherit; text-align: left; color: var(--c-ink); transition: background-color 0.2s; }
+.dates > button:hover { background: var(--c-hover); }
+.dates > button + button { border-left: 1px solid var(--c-line-strong); }
+.dates small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-muted); }
+.dates b { display: block; font-size: 14.5px; margin-top: 3px; }
+.dates span { font-size: 12.5px; color: var(--c-muted); }
+
+.hrs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hrBox { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 10px 14px; border-radius: 16px; border: 1px solid var(--c-line); }
+.hrBox small { display: block; font-size: 11px; font-weight: 700; color: var(--c-muted); }
+.hrBox b { font-size: 17px; letter-spacing: -0.01em; }
+.st { display: flex; gap: 6px; }
+
+.grace { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; }
+.grace svg { margin-top: 1px; }
+.graceOk { background: var(--c-ok-bg); color: var(--c-ok-fg); }
+.graceWarn { background: var(--c-warn-bg); color: var(--c-warn-fg); }
+
+.meterHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.meter { height: 8px; border-radius: 8px; background: var(--c-line); overflow: hidden; }
+.meter i { display: block; width: var(--meter); height: 100%; border-radius: 8px; background: linear-gradient(90deg, #0f4d32, #1f9d55); transition: width 0.6s var(--e-out); }
+.meterHint { margin-top: 8px; }
+
+.cal > :first-child { gap: 0; }
+.linesSk { display: flex; flex-direction: column; gap: 10px; }
+.note { text-align: center; }
+
+@media (--sm) {
+  .bk { padding: 18px; border-radius: 26px; }
+  .book { display: none; }
+}

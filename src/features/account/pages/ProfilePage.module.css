@@ -1,0 +1,10 @@
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; }
+
+/* P14: the support's phone, WhatsApp and e-mail under the Assistance row (aligned with the row text). */
+.support { padding: 0 18px 16px 72px; }
+.support + a,
+.support + button { border-top: 1px solid var(--c-line-soft); }
+
+@media (--lg) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}

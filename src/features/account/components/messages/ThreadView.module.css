@@ -1,0 +1,48 @@
+.top { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--c-line-soft); }
+.who { min-width: 0; }
+.who :global(.t-small) { display: block; }
+.bubbles { flex: 1; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; background: var(--c-surface-alt); overflow-y: auto; min-height: 0; }
+.day { align-self: center; font-size: 11.5px; font-weight: 700; color: var(--c-muted); background: var(--c-line-soft); padding: 4px 10px; border-radius: 999px; }
+.row { display: flex; gap: 8px; align-items: flex-end; }
+.rowMine { justify-content: flex-end; }
+.bubble { max-width: min(78%, 520px); padding: 12px 14px; border-radius: 18px 18px 18px 6px; background: #ffffff; border: 1px solid var(--c-line); font-size: 14px; line-height: 1.5; animation: rv-rise 0.4s both; overflow-wrap: anywhere; }
+.mine { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: var(--c-primary); color: #ffffff; border-color: var(--c-primary); }
+.bubble small { display: block; font-size: 11px; opacity: 0.65; margin-top: 4px; }
+.typing { display: inline-flex; gap: 4px; padding: 14px 16px; border-radius: 18px 18px 18px 6px; background: #ffffff; border: 1px solid var(--c-line); }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--c-faint); animation: rv-bounce 1s infinite; }
+.typing i:nth-child(2) { animation-delay: 0.15s; }
+.typing i:nth-child(3) { animation-delay: 0.3s; }
+.quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 16px 0; border-top: 1px solid var(--c-line-soft); }
+.quick::-webkit-scrollbar { display: none; }
+.quick button { flex: 0 0 auto; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--c-line-strong); background: #ffffff; font-size: 12.5px; font-weight: 700; color: var(--c-primary); }
+.composer { display: flex; gap: 10px; padding: 14px 16px; }
+.composer input { flex: 1; min-width: 0; height: 46px; border-radius: 999px; border: 1px solid var(--c-line-strong); background: #ffffff; padding: 0 18px; font-size: 14px; outline: none; }
+.composer input:focus { border-color: var(--c-primary); box-shadow: 0 0 0 3px var(--c-focus-ring); }
+.send { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--c-primary); color: var(--c-accent); display: flex; align-items: center; justify-content: center; flex: 0 0 46px; padding: 0; transition: transform 0.15s; }
+.send:active { transform: scale(0.9); }
+
+@media (--sm) {
+  /* Full-screen conversation: the top bar shows the name. */
+  .top { display: none; }
+  .composer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .bubble { max-width: 84%; }
+}
+
+/* Chat (P8): older pages, the bot's rating, resolved and closed threads. */
+.older { align-self: center; border: 1px solid var(--c-line-strong); background: #ffffff; border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; color: var(--c-primary); }
+.older:disabled { opacity: 0.6; cursor: progress; }
+.quick button:disabled { opacity: 0.5; }
+.stars { display: flex; gap: 6px; justify-content: center; }
+.stars button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--c-line-strong); background: #ffffff; color: var(--c-faint); display: flex; align-items: center; justify-content: center; padding: 0; transition: color 0.15s, border-color 0.15s; }
+.stars button.starOn, .stars button:focus-visible { color: var(--c-primary); border-color: var(--c-primary); }
+.stars button.starOn :global(svg) { fill: currentColor; }
+.stars button:disabled { opacity: 0.6; }
+.quickStars { padding: 10px 16px 0; border-top: 1px solid var(--c-line-soft); }
+.resolved { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border-top: 1px solid var(--c-line-soft); text-align: center; font-size: 14px; }
+.thanks { color: var(--c-primary); }
+.linkBtn { border: 0; background: none; padding: 4px; font-size: 13px; font-weight: 700; color: var(--c-muted); text-decoration: underline; }
+.locked { padding: 16px 20px; border-top: 1px solid var(--c-line-soft); font-size: 13.5px; color: var(--c-muted); text-align: center; }
+
+@media (--sm) {
+  .resolved, .locked { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}

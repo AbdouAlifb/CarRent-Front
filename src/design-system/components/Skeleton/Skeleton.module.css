@@ -1,0 +1,1 @@
+.sk { display: block; background: linear-gradient(90deg, var(--c-soft) 25%, #ffffff 50%, var(--c-soft) 75%); background-size: 200% 100%; animation: rv-shimmer 1.4s linear infinite; }

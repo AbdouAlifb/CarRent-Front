@@ -1,0 +1,1231 @@
+<template id="dc-tpl">
+
+<div class="{{appCls}}">
+
+<!-- ═════════ DESKTOP HEADER (≥ 768 px) ═════════ -->
+<header class="{{hdCls}}">
+  <button type="button" class="logo" onClick="{{goHome}}" aria-label="Cardnd, accueil">[LOGO 40]<span class="d w">Cardnd</span></button>
+  <div style="display: flex; justify-content: center; min-width: 0">
+    <sc-if value="{{showSwitch}}" hint-placeholder-val="{{ true }}">
+      <nav class="sw" aria-label="Univers">
+        <button type="button" class="{{swVehCls}}" aria-pressed="{{isVehUni}}" onClick="{{goVeh}}">[i:car 20/1.9]<span>Véhicules</span></button>
+        <button type="button" class="{{swExpCls}}" aria-pressed="{{isExpUni}}" onClick="{{goExp}}">[i:balloon 20/1.9]<span>Expériences</span><span class="nw">Nouveau</span></button>
+      </nav>
+    </sc-if>
+    <sc-if value="{{showPill}}" hint-placeholder-val="{{ false }}">
+      <button type="button" class="hp" onClick="{{openSearch}}" aria-label="Modifier la recherche">
+        <span>{{pillCity}}</span><span class="sep dts-sep"></span><span class="dts">{{rangeLabel}}</span><span class="sep"></span><span class="q">{{durLabel}}</span><span class="go">[i:search 18/2.4]</span>
+      </button>
+    </sc-if>
+    <sc-if value="{{showSecure}}" hint-placeholder-val="{{ false }}">
+      <span class="sec-badge">[i:lock 16/2]Paiement sécurisé · Stripe</span>
+    </sc-if>
+  </div>
+  <div class="hd-act">
+    <sc-if value="{{showUniLink}}" hint-placeholder-val="{{ false }}">
+      <button type="button" class="hd-link uni" onClick="{{goOther}}">{{otherUni}}</button>
+    </sc-if>
+    <sc-if value="{{showSwitch}}" hint-placeholder-val="{{ true }}">
+      <button type="button" class="hd-link ptn" onClick="{{goPartner}}">Devenir partenaire</button>
+    </sc-if>
+    <button type="button" class="hd-pref" aria-haspopup="dialog" aria-expanded="{{prefOpen}}" aria-label="Langue et devise" onClick="{{togglePref}}">[i:globe 16/1.8]<span class="t">{{prefLabel}}</span></button>
+    <button type="button" class="ib" aria-label="{{msgAria}}" onClick="{{goMsgs}}">[i:chat 19/1.9]<sc-if value="{{hasUnread}}" hint-placeholder-val="{{ true }}"><span class="badge">{{unread}}</span></sc-if></button>
+    <button type="button" class="hd-acc" aria-haspopup="menu" aria-expanded="{{accOpen}}" aria-label="Menu du compte" onClick="{{toggleAcc}}">[i:menu 18/2]<sc-if value="{{authed}}" hint-placeholder-val="{{ true }}"><span class="av">AA</span></sc-if><sc-if value="{{guest}}" hint-placeholder-val="{{ false }}"><span class="av guest">[i:user 17/2]</span></sc-if></button>
+  </div>
+</header>
+
+<!-- ═════════ MOBILE HEADER (< 768 px) ═════════ -->
+<header class="{{hmCls}}">
+  <sc-if value="{{hmRoot}}" hint-placeholder-val="{{ true }}">
+    <button type="button" class="logo" onClick="{{goHome}}" aria-label="Cardnd, accueil">[LOGO 36]</button>
+  </sc-if>
+  <sc-if value="{{hmInner}}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="ib" onClick="{{hmBack}}" aria-label="Retour">[i:chevronLeft 20/2.2]</button>
+  </sc-if>
+  <sc-if value="{{hmShowSwitch}}" hint-placeholder-val="{{ true }}">
+    <div class="hm-sw">
+      <nav class="sw" aria-label="Univers">
+        <button type="button" class="{{swVehCls}}" aria-pressed="{{isVehUni}}" onClick="{{goVeh}}">[i:car 17/1.9]<span>Véhicules</span></button>
+        <button type="button" class="{{swExpCls}}" aria-pressed="{{isExpUni}}" onClick="{{goExp}}">[i:balloon 17/1.9]<span>Expériences</span></button>
+      </nav>
+    </div>
+  </sc-if>
+  <sc-if value="{{hmShowPill}}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="hm-pill" onClick="{{openSearch}}" aria-label="Modifier la recherche">[i:search 17/2.2]<span style="min-width: 0"><b>{{pillCity}}</b><span>{{rangeLabel}} · {{durLabel}}</span></span></button>
+  </sc-if>
+  <sc-if value="{{hmShowTitle}}" hint-placeholder-val="{{ false }}">
+    <h1 class="{{hmTitleCls}}">{{hmTitle}}</h1>
+  </sc-if>
+  <sc-if value="{{hmMsg}}" hint-placeholder-val="{{ true }}">
+    <button type="button" class="ib" aria-label="{{msgAria}}" onClick="{{goMsgs}}">[i:chat 19/1.9]<sc-if value="{{hasUnread}}" hint-placeholder-val="{{ true }}"><span class="badge">{{unread}}</span></sc-if></button>
+  </sc-if>
+  <sc-if value="{{hmFav}}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="{{vehFavIbCls}}" aria-pressed="{{vehFav}}" aria-label="{{vehFavAria}}" onClick="{{toggleVehFav}}">[i:heart 19/1.9]</button>
+  </sc-if>
+  <sc-if value="{{hmFilter}}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="ib" aria-label="Filtres" onClick="{{openFilters}}">[i:filter 19/2]<sc-if value="{{hasFltCount}}" hint-placeholder-val="{{ false }}"><span class="badge" style="background: #0F4D32">{{fltCount}}</span></sc-if></button>
+  </sc-if>
+  <sc-if value="{{hmSpacer}}" hint-placeholder-val="{{ false }}">
+    <span aria-hidden="true" style="width: 42px; flex: 0 0 42px"></span>
+  </sc-if>
+</header>
+
+<!-- ═════════ SEARCH OVERLAY ═════════ -->
+<sc-if value="{{searchOpen}}" hint-placeholder-val="{{ false }}">
+  <button type="button" class="scrim" aria-label="Fermer la recherche" onClick="{{closeAll}}"></button>
+  <div class="so" role="dialog" aria-modal="true" aria-label="Rechercher un véhicule">
+    <div class="so-h">
+      <div><span class="eb">Recherche</span><h2 class="d h3" style="margin-top: 4px">Où et quand partez-vous ?</h2></div>
+      <button type="button" class="ib" aria-label="Fermer" onClick="{{closeAll}}">[i:close 18/2.2]</button>
+    </div>
+    <div class="so-b">
+      <div class="so-a col" style="gap: 20px">
+        <div class="seg" role="group" aria-label="Type de véhicule"><button type="button" class="{{carsCls}}" onClick="{{setCars}}">Voitures</button><button type="button" class="{{motosCls}}" onClick="{{setMotos}}">Motos</button></div>
+        <div>
+          <span class="lbl-s">Lieu de prise en charge</span>
+          <div class="cities">
+            <sc-for list="{{cities}}" as="c" hint-placeholder-count="10">
+              <button type="button" class="{{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}"><span class="pin">[i:pin 17/1.9]</span><span style="min-width: 0"><b>{{c.name}}</b><span>{{c.n}}</span></span></button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div class="so-cal">
+        <span class="lbl-s">Dates</span>
+        <div class="cal-h"><b class="d">Novembre 2026</b><span class="small muted">{{calHint}}</span></div>
+        <div class="cal" role="grid" aria-label="Novembre 2026">
+          <span class="dw">L</span><span class="dw">M</span><span class="dw">M</span><span class="dw">J</span><span class="dw">V</span><span class="dw">S</span><span class="dw">D</span>
+          <sc-for list="{{calSearch}}" as="c" hint-placeholder-count="36">
+            <button type="button" class="{{c.cls}}" aria-label="{{c.aria}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}"><span>{{c.n}}</span></button>
+          </sc-for>
+        </div>
+      </div>
+      <div class="so-c col" style="gap: 14px">
+        <div>
+          <span class="lbl-s">Heures</span>
+          <div class="hrs">
+            <div class="hr-box"><div><small>Départ</small><b>{{ptLabel}}</b></div><div class="st"><button type="button" class="step" aria-label="Départ plus tôt" onClick="{{ptDec}}">[i:minus 14/2.4]</button><button type="button" class="step" aria-label="Départ plus tard" onClick="{{ptInc}}">[i:plus 14/2.4]</button></div></div>
+            <div class="hr-box"><div><small>Retour</small><b>{{rtLabel}}</b></div><div class="st"><button type="button" class="step" aria-label="Retour plus tôt" onClick="{{rtDec}}">[i:minus 14/2.4]</button><button type="button" class="step" aria-label="Retour plus tard" onClick="{{rtInc}}">[i:plus 14/2.4]</button></div></div>
+          </div>
+          <p class="{{graceCls}}" style="margin-top: 10px">[i:clock 16/2]<span>{{graceNote}}</span></p>
+        </div>
+        <div class="sp" style="padding: 14px 16px; border-radius: 18px; background: #F2F5F1">
+          <div><b style="font-size: 14.5px">Livraison à mon adresse</b><span class="small muted" style="display: block">L'agence vous apporte le véhicule</span></div>
+          <button type="button" class="{{delivCls}}" role="switch" aria-checked="{{deliv}}" aria-label="Livraison à mon adresse" onClick="{{toggleDeliv}}"></button>
+        </div>
+      </div>
+    </div>
+    <div class="so-f">
+      <div style="min-width: 0"><b style="font-size: 16px">{{rangeLabel}} · {{durLabel}}</b><span class="small muted" style="display: block">{{pillCity}} · {{ptLabel}} → {{rtLabel}}</span></div>
+      <button type="button" class="btn" onClick="{{doSearch}}">[i:search 18/2.4]{{soCta}}</button>
+    </div>
+  </div>
+</sc-if>
+
+
+<!-- ═════════ EXPÉRIENCES · RECHERCHE ═════════ -->
+<sc-if value="{{expSearchOpen}}" hint-placeholder-val="{{ false }}">
+  <button type="button" class="scrim" aria-label="Fermer la recherche" onClick="{{closeAll}}"></button>
+  <div class="so exp" role="dialog" aria-modal="true" aria-label="Rechercher une expérience">
+    <div class="so-h">
+      <div><span class="eb">Expériences</span><h2 class="d h3" style="margin-top: 4px">Où et quand ?</h2></div>
+      <button type="button" class="ib" aria-label="Fermer" onClick="{{closeAll}}">[i:close 18/2.2]</button>
+    </div>
+    <div class="so-b">
+      <div class="so-a col" style="gap: 12px">
+        <span class="lbl-s" style="margin: 0">Où ?</span>
+        <div class="where">[i:search 18/2.2]<input placeholder="Rechercher une destination" aria-label="Destination"></div>
+        <span class="lbl-s" style="margin: 6px 0 0">Suggestions</span>
+        <div class="cities" style="grid-template-columns: minmax(0, 1fr)">
+          <sc-for list="{{expCities}}" as="c" hint-placeholder-count="1">
+            <button type="button" class="{{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}"><span class="pin">[i:pin 17/1.9]</span><span style="min-width: 0"><b>{{c.name}}</b><span>{{c.n}}</span></span></button>
+          </sc-for>
+        </div>
+      </div>
+      <div class="so-cal">
+        <span class="lbl-s">Quand ?</span>
+        <div class="cal-h"><b class="d">Novembre 2026</b><button type="button" class="link" style="font-size: 13px" onClick="{{expFlex}}">Dates flexibles</button></div>
+        <div class="cal" role="grid" aria-label="Novembre 2026">
+          <span class="dw">L</span><span class="dw">M</span><span class="dw">M</span><span class="dw">J</span><span class="dw">V</span><span class="dw">S</span><span class="dw">D</span>
+          <sc-for list="{{calExp}}" as="c" hint-placeholder-count="36">
+            <button type="button" class="{{c.cls}}" aria-label="{{c.aria}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}"><span>{{c.n}}</span></button>
+          </sc-for>
+        </div>
+      </div>
+      <div class="so-c col" style="gap: 18px">
+        <div><span class="lbl-s">Catégorie</span><div class="chips wrap"><sc-for list="{{expCats}}" as="c" hint-placeholder-count="5"><button type="button" class="{{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}<span class="n">{{c.n}}</span></button></sc-for></div></div>
+        <div><span class="lbl-s">Durée</span><div class="chips wrap"><sc-for list="{{durs}}" as="c" hint-placeholder-count="5"><button type="button" class="{{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+      </div>
+    </div>
+    <div class="so-f">
+      <div style="min-width: 0"><b style="font-size: 16px">{{expSumTitle}}</b><span class="small muted" style="display: block">{{expSumSub}}</span></div>
+      <div class="row" style="gap: 16px"><button type="button" class="link" onClick="{{expClear}}">Effacer</button><button type="button" class="btn" onClick="{{doExpSearch}}">[i:search 18/2.4]{{expCta}}</button></div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ═════════ ACCOUNT MENU (desktop) ═════════ -->
+<sc-if value="{{accOpen}}" hint-placeholder-val="{{ false }}">
+  <button type="button" class="scrim lite" aria-label="Fermer le menu" onClick="{{closeAll}}"></button>
+  <div class="pop" role="menu" aria-label="Compte">
+    <sc-if value="{{authed}}" hint-placeholder-val="{{ true }}">
+      <div class="pop-h"><span class="av" style="width: 44px; height: 44px; font-size: 15px">AA</span><div style="min-width: 0"><b style="display: block">Ali Abdou</b><span class="small muted">contact@cardnd.com</span></div></div>
+      <div class="hr"></div>
+      <div style="padding-top: 6px">
+        <button type="button" class="pop-i" role="menuitem" onClick="{{goTrips}}">[i:briefcase 19/1.9]Mes réservations<span class="r">{{tripsHint}}</span></button>
+        <button type="button" class="pop-i" role="menuitem" onClick="{{goFavs}}">[i:heart 19/1.9]Favoris<span class="r">{{favCount}}</span></button>
+        <button type="button" class="pop-i" role="menuitem" onClick="{{goMsgs}}">[i:chat 19/1.9]Messages<sc-if value="{{hasUnread}}" hint-placeholder-val="{{ true }}"><span class="cnt">{{unread}}</span></sc-if></button>
+        <button type="button" class="pop-i" role="menuitem" onClick="{{goProfile}}">[i:user 19/1.9]Profil</button>
+      </div>
+      <div class="hr" style="margin: 6px 0"></div>
+    </sc-if>
+    <sc-if value="{{guest}}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 6px 0">
+        <button type="button" class="pop-i" role="menuitem" style="font-weight: 800" onClick="{{goLogin}}">[i:user 19/1.9]Se connecter</button>
+        <button type="button" class="pop-i" role="menuitem" onClick="{{goRegister}}">[i:plus 19/1.9]Créer un compte</button>
+      </div>
+      <div class="hr" style="margin: 0 0 6px"></div>
+    </sc-if>
+    <button type="button" class="pop-i" role="menuitem" onClick="{{openPref}}">[i:globe 19/1.9]Langue et devise<span class="r">{{prefLong}}</span></button>
+    <button type="button" class="pop-i" role="menuitem" onClick="{{goPartner}}">[i:briefcasePlus 19/1.9]Devenir partenaire<span class="r">Agences</span></button>
+    <button type="button" class="pop-i" role="menuitem" onClick="{{helpClick}}">[i:headset 19/1.9]Assistance<span class="r">24/7</span></button>
+    <sc-if value="{{authed}}" hint-placeholder-val="{{ true }}">
+      <div class="hr" style="margin: 6px 0"></div>
+      <button type="button" class="pop-i" role="menuitem" onClick="{{logout}}">[i:logout 19/1.9]Se déconnecter</button>
+    </sc-if>
+  </div>
+</sc-if>
+
+<!-- ═════════ LANGUAGE & CURRENCY ═════════ -->
+<sc-if value="{{prefOpen}}" hint-placeholder-val="{{ false }}">
+  <button type="button" class="scrim lite" aria-label="Fermer" onClick="{{closeAll}}"></button>
+  <div class="pop" role="dialog" aria-label="Langue et devise">
+    <span class="grab"></span>
+    <div class="grp">Langue</div>
+    <div class="opts">
+      <sc-for list="{{langs}}" as="l" hint-placeholder-count="3"><button type="button" class="{{l.cls}}" aria-pressed="{{l.on}}" onClick="{{l.pick}}">{{l.label}}<small>{{l.sub}}</small></button></sc-for>
+    </div>
+    <div class="grp">Devise</div>
+    <div class="opts">
+      <sc-for list="{{curs}}" as="c" hint-placeholder-count="3"><button type="button" class="{{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}<small>{{c.sub}}</small></button></sc-for>
+    </div>
+    <p class="small muted" style="padding: 2px 14px 10px">Les prix sont établis en MAD. En EUR ou USD, le montant est indicatif et le taux est fixé au moment du paiement.</p>
+  </div>
+</sc-if>
+
+<!-- ═════════ FILTER SHEET SCRIM (mobile) ═════════ -->
+<sc-if value="{{filtersOpen}}" hint-placeholder-val="{{ false }}">
+  <button type="button" class="scrim m-only" aria-label="Fermer les filtres" onClick="{{closeAll}}"></button>
+</sc-if>
+
+<!-- ═════════════════════ ACCUEIL · VÉHICULES ═════════════════════ -->
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<main class="pg">
+  <section class="hero">
+    <div class="hero-in">
+      <div class="hero-bg"><img class="kb" src="assets/p/ourika-piste-mulets-lg.jpg" alt="Piste de la vallée de l'Ourika face aux sommets enneigés du Haut Atlas" style="object-position: 50% 58%"><div class="sh1"></div><div class="sh2"></div></div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-tag rise"><span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #5BE38E"></span>Agences vérifiées dans 20 villes du Maroc</div>
+          <h1 class="d h1 rise r1">Votre Maroc,<br><span class="s">clés en main.</span></h1>
+          <p class="hero-p rise r2">Voitures et motos auprès d'agences vérifiées, de l'aéroport à la médina. Le prix final s'affiche avant de réserver, et votre carte n'est débitée qu'une fois l'agence confirmée.</p>
+          <div class="hero-ticks rise r3">
+            <span>[i:truck 18/1.8]Livraison à votre adresse</span>
+            <span>[i:shieldCheck 18/1.8]Remboursement intégral jusqu'à 48 h avant</span>
+            <span>[i:headset 18/1.8]Assistance 24/7</span>
+          </div>
+        </div>
+        <div class="hero-show rise r4">
+          <button type="button" class="show" onClick="{{goResAll}}" aria-label="Voir les véhicules disponibles à {{cityShort}}">
+            <span class="sp" style="padding: 18px 20px 4px"><span class="row" style="gap: 8px; font-size: 13px; font-weight: 800"><span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #1F9D55"></span>Disponibles maintenant · {{cityShort}}</span>
+              <span aria-hidden="true" style="display: flex; gap: 4px; width: 78px; flex: 0 0 78px"><span style="flex: 1; height: 4px; border-radius: 4px; background: #E4E9E3; overflow: hidden"><span class="gb1" style="display: block; width: 100%; height: 100%; background: #0F4D32"></span></span><span style="flex: 1; height: 4px; border-radius: 4px; background: #E4E9E3; overflow: hidden"><span class="gb2" style="display: block; width: 0; height: 100%; background: #0F4D32"></span></span><span style="flex: 1; height: 4px; border-radius: 4px; background: #E4E9E3; overflow: hidden"><span class="gb3" style="display: block; width: 0; height: 100%; background: #0F4D32"></span></span></span>
+            </span>
+            <span style="position: relative; display: block; height: 300px">
+              <span class="slide sl1" style="opacity: 1"><span class="show-stage"><img src="assets/v/troc.png" alt="Volkswagen T-Roc"></span><span class="col" style="padding: 14px 20px 0; gap: 10px"><span class="sp" style="align-items: flex-start"><span style="min-width: 0"><b class="d" style="font-size: 21px; letter-spacing: -0.02em; display: block">Volkswagen T-Roc</b><span class="small muted">Automatique · Diesel · 5 places</span></span><span class="pill p-lime">Livraison gratuite</span></span><span class="sp"><span><b class="d" style="font-size: 26px; letter-spacing: -0.03em">{{show1}}</b><span class="small muted"> / jour</span></span><span class="row" style="gap: 4px; font-size: 13px; font-weight: 800; color: #0F4D32">Voir[i:arrowRight 16/2.2]</span></span></span></span>
+              <span class="slide sl2" style="opacity: 0"><span class="show-stage"><img src="assets/v/clio.png" alt="Renault Clio"></span><span class="col" style="padding: 14px 20px 0; gap: 10px"><span class="sp" style="align-items: flex-start"><span style="min-width: 0"><b class="d" style="font-size: 21px; letter-spacing: -0.02em; display: block">Renault Clio</b><span class="small muted">Manuelle · Diesel · 5 places</span></span><span class="pill p-mint">Nouveau</span></span><span class="sp"><span><b class="d" style="font-size: 26px; letter-spacing: -0.03em">{{show2}}</b><span class="small muted"> / jour</span></span><span class="row" style="gap: 4px; font-size: 13px; font-weight: 800; color: #0F4D32">Voir[i:arrowRight 16/2.2]</span></span></span></span>
+              <span class="slide sl3" style="opacity: 0"><span class="show-stage"><img src="assets/v/formentor.png" alt="Cupra Formentor"></span><span class="col" style="padding: 14px 20px 0; gap: 10px"><span class="sp" style="align-items: flex-start"><span style="min-width: 0"><b class="d" style="font-size: 21px; letter-spacing: -0.02em; display: block">Cupra Formentor</b><span class="small muted">Automatique · Diesel · 5 places</span></span><span class="pill p-ink">Aéroport</span></span><span class="sp"><span><b class="d" style="font-size: 26px; letter-spacing: -0.03em">{{show3}}</b><span class="small muted"> / jour</span></span><span class="row" style="gap: 4px; font-size: 13px; font-weight: 800; color: #0F4D32">Voir[i:arrowRight 16/2.2]</span></span></span></span>
+            </span>
+            <span class="row" style="margin: 0 14px 14px; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #0E1A14; color: #FFFFFF"><span style="width: 34px; height: 34px; flex: 0 0 34px; border-radius: 11px; background: #C6F16D; color: #0E1A14; display: flex; align-items: center; justify-content: center">[i:lock 17/2]</span><span style="font-size: 12.5px; line-height: 1.4"><b>Carte pré-autorisée</b>, débitée seulement quand l'agence confirme</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="sbar rise r3">
+      <div class="sbar-in">
+        <button type="button" class="sf" onClick="{{openSearch}}"><small>Lieu de prise en charge</small><b>{{pillCity}}</b></button>
+        <span class="sf-div"></span>
+        <button type="button" class="sf desk" onClick="{{openSearch}}"><small>Départ</small><b>{{depLabel}} · {{ptLabel}}</b></button>
+        <span class="sf-div desk"></span>
+        <button type="button" class="sf desk" onClick="{{openSearch}}"><small>Retour</small><b>{{retLabel}} · {{rtLabel}}</b></button>
+        <button type="button" class="sf mob" onClick="{{openSearch}}"><small>Dates</small><b>{{rangeLabel}} · {{durLabel}}</b></button>
+        <button type="button" class="btn sgo" onClick="{{doSearch}}">[i:search 20/2.4]Rechercher</button>
+      </div>
+    </div>
+    <div class="trust">
+      <span>[i:shieldCheck 17/1.9]Agences contrôlées par Cardnd</span>
+      <span>[i:lock 17/1.9]Débit seulement à la confirmation</span>
+      <span>[i:creditCard 17/1.9]Prix total affiché, frais compris</span>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="sec-hd">
+      <div><span class="eb">Catégories</span><h2 class="d h2" style="margin-top: 8px">Trouvez le bon <span class="s">véhicule.</span></h2></div>
+      <div class="seg" role="group" aria-label="Type de véhicule" style="width: 260px"><button type="button" class="{{carsCls}}" onClick="{{setCars}}">Voitures</button><button type="button" class="{{motosCls}}" onClick="{{setMotos}}">Motos</button></div>
+    </div>
+    <div class="tiles">
+      <sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
+        <button type="button" class="tile lift" style="{{t.bg}}" onClick="{{t.pick}}"><span class="arr">[i:arrowRight 16/2.2]</span><span class="tl"><b class="d">{{t.label}}</b><span>{{t.n}}</span></span><span class="tv"><img class="car" src="{{t.img}}" alt=""></span></button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="sec-hd">
+      <div>
+        <span class="eb row" style="gap: 8px"><span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #1F9D55"></span>En direct</span>
+        <h2 class="d h2" style="margin-top: 8px">Disponibles à <span class="s">{{cityShort}}.</span></h2>
+        <p class="lead">Prix total pour {{durLabel}} ({{rangeLabel}}), affiché avant de réserver.</p>
+      </div>
+      <button type="button" class="btn ghost sm" onClick="{{goResAll}}">Tout voir[i:arrowRight 16/2.2]</button>
+    </div>
+    <div class="rail">
+      <sc-for list="{{homeCards}}" as="vc" hint-placeholder-count="8"><article class="vc lift"><button type="button" class="vc-hit" aria-label="{{vc.aria}}" onClick="{{vc.open}}"></button><sc-if value="{{vc.hasTag}}" hint-placeholder-val="{{ false }}"><span class="{{vc.tagCls}}">{{vc.tag}}</span></sc-if><button type="button" class="{{vc.favCls}}" aria-pressed="{{vc.fav}}" aria-label="{{vc.favAria}}" onClick="{{vc.toggleFav}}">[i:heart 19/2]</button><div class="vc-st"><img class="car" src="{{vc.img}}" alt="{{vc.name}}"></div><div class="vc-b"><div><h3 class="d vc-n">{{vc.name}}</h3><div class="vc-m">{{vc.meta}}</div></div><div class="row" style="gap: 6px; flex-wrap: wrap"><span class="pill p-mint">{{vc.dep}}</span><sc-if value="{{vc.del}}" hint-placeholder-val="{{ false }}"><span class="pill p-lime">Livraison gratuite</span></sc-if></div><div class="vc-p"><div><b class="d">{{vc.total}}</b><small>{{vc.per}}</small></div><span class="row" style="gap: 4px; font-size: 13px; font-weight: 800; color: #0F4D32">Voir[i:arrowRight 16/2.2]</span></div></div></article></sc-for>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="col" style="align-items: center; text-align: center">
+      <span class="eb">Comment ça marche</span>
+      <h2 class="d h2" style="margin-top: 8px">Réserver sur Cardnd, <span class="s">sans mauvaise surprise.</span></h2>
+      <p class="lead" style="margin-left: auto; margin-right: auto">Vous réservez un modèle. Cardnd transmet votre demande aux agences vérifiées ; la première qui confirme vous remet le véhicule.</p>
+    </div>
+    <div class="track" aria-hidden="true"><span class="ln"></span><span class="stop" style="left: 0%"></span><span class="stop" style="left: 50%"></span><span class="stop" style="left: 100%"></span><span class="mover travel">[i:car 22/1.9]</span></div>
+    <div class="steps3">
+      <div class="st3"><span class="n">1</span><h3 class="d h3">Choisissez votre modèle</h3><p>Le prix total s'affiche avant de réserver, frais de service compris. Pas de surprise au comptoir.</p></div>
+      <div class="st3"><span class="n">2</span><h3 class="d h3">Une agence vérifiée confirme</h3><p>Votre carte est pré-autorisée, pas débitée. Elle n'est débitée qu'au moment où l'agence accepte.</p></div>
+      <div class="st3"><span class="n">3</span><h3 class="d h3">Présentez votre bon</h3><p>QR code et code PIN à l'agence, ou livraison à votre adresse. La caution est gérée par l'agence.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="xs">
+      <div class="col" style="gap: 16px">
+        <span class="pill p-saf" style="align-self: flex-start">Nouveau · Expériences</span>
+        <h2 class="d h2" style="color: #FFFFFF">Au-delà de la route, <span class="s" style="color: #F2A23A">le Maroc à vivre.</span></h2>
+        <p style="font-size: 16px; line-height: 1.6; color: #E9D9C2; max-width: 460px">Désert d'Agafay, vallée de l'Ourika, Toubkal… Réservez une expérience et profitez de 5 % de remise sur votre location de voiture.</p>
+        <div><button type="button" class="btn saf" onClick="{{goExp}}">Découvrir les expériences[i:arrowRight 17/2.2]</button></div>
+      </div>
+      <div class="ecs">
+        <sc-for list="{{exps3}}" as="ec" hint-placeholder-count="3">
+          <button type="button" class="xs-card lift" onClick="{{ec.open}}"><img class="ph" src="{{ec.img}}" alt="{{ec.alt}}"><span class="cap"><b>{{ec.title}}</b><span>{{ec.fromTxt}}</span></span></button>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="sec-hd"><div><span class="eb">Destinations</span><h2 class="d h2" style="margin-top: 8px">Partout où vous <span class="s">atterrissez.</span></h2></div><span class="small muted">Nombre de véhicules disponibles par ville</span></div>
+    <div class="dests">
+      <sc-for list="{{dests}}" as="ds" hint-placeholder-count="9">
+        <button type="button" class="{{ds.cls}}" style="{{ds.bg}}" onClick="{{ds.pick}}"><sc-if value="{{ds.hasImg}}" hint-placeholder-val="{{ false }}"><img class="ph" src="{{ds.img}}" alt="{{ds.alt}}"><span class="shade"></span></sc-if><span class="mono code">{{ds.code}}</span><b class="d">{{ds.name}}</b><span>{{ds.n}}</span></button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="partner">
+      <div class="col" style="gap: 14px; position: relative">
+        <span class="eb" style="color: #C6F16D">Agences de location</span>
+        <h2 class="d h2" style="color: #FFFFFF">Louez votre flotte <span class="s" style="color: #C6F16D">sans courir après les clients.</span></h2>
+        <p style="color: rgba(255,255,255,0.82); font-size: 16px; line-height: 1.6; max-width: 560px">Recevez des demandes déjà pré-autorisées, acceptez celles qui vous conviennent et remettez le véhicule sur présentation du bon.</p>
+        <div><button type="button" class="btn lime" onClick="{{partnerClick}}">Devenir partenaire[i:arrowRight 17/2.2]</button></div>
+      </div>
+      <div class="stat">
+        <div><b class="d">20</b><span>villes couvertes au Maroc</span></div>
+        <div><b class="d">1<sup style="font-size: 0.5em">re</sup></b><span>agence qui accepte remporte la réservation</span></div>
+        <div><b class="d">100 %</b><span>des demandes pré-autorisées</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ RÉSULTATS ═════════════════════ -->
+<sc-if value="{{isRes}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <div class="res-hd">
+    <div>
+      <span class="eb">{{resEyebrow}}</span>
+      <h1 class="d h2" style="margin-top: 6px">{{resCount}} <span class="s">à {{cityShort}}</span></h1>
+      <p class="lead" style="margin-top: 6px">Prix total pour {{durLabel}}, affiché avant de réserver · agence vérifiée attribuée à la confirmation</p>
+    </div>
+    <div class="seg" role="group" aria-label="Type de véhicule" style="width: 240px"><button type="button" class="{{carsCls}}" onClick="{{setCars}}">Voitures</button><button type="button" class="{{motosCls}}" onClick="{{setMotos}}">Motos</button></div>
+  </div>
+  <div class="res-bar">
+    <div class="chips" role="group" aria-label="Catégories">
+      <sc-for list="{{resCats}}" as="c" hint-placeholder-count="7"><button type="button" class="{{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}<span class="n">{{c.n}}</span></button></sc-for>
+    </div>
+    <button type="button" class="chip flt-btn" onClick="{{openFilters}}">[i:filter 17/2]Filtres<sc-if value="{{hasFltCount}}" hint-placeholder-val="{{ false }}"><span class="n">{{fltCount}}</span></sc-if></button>
+  </div>
+  <div class="res">
+    <aside class="{{fltCls}}" aria-label="Filtres">
+      <span class="grab"></span>
+      <div class="sp flt-x"><b class="d" style="font-size: 21px">Filtres</b><button type="button" class="ib" aria-label="Fermer les filtres" onClick="{{closeAll}}">[i:close 18/2.2]</button></div>
+      <div>
+        <h4>Boîte de vitesses</h4>
+        <div class="seg"><button type="button" class="{{trAllCls}}" onClick="{{trAll}}">Les deux</button><button type="button" class="{{trAutoCls}}" onClick="{{trAuto}}">Automatique</button><button type="button" class="{{trManCls}}" onClick="{{trMan}}">Manuelle</button></div>
+      </div>
+      <div class="sp">
+        <div><h4 style="margin: 0">Livraison gratuite</h4><span class="small muted">L'agence vous apporte le véhicule</span></div>
+        <button type="button" class="{{freeDelCls}}" role="switch" aria-checked="{{freeDel}}" aria-label="Livraison gratuite" onClick="{{toggleFreeDel}}"></button>
+      </div>
+      <div>
+        <h4>Trier par</h4>
+        <div class="col" style="gap: 6px">
+          <sc-for list="{{sorts}}" as="o" hint-placeholder-count="3"><button type="button" class="{{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}"><span class="dot"></span>{{o.label}}</button></sc-for>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="sp"><button type="button" class="link" onClick="{{resetFilters}}">Effacer tout</button><span class="small muted">{{resCount}}</span></div>
+      <button type="button" class="btn blk flt-go" onClick="{{closeAll}}">Afficher {{resCount}}</button>
+    </aside>
+    <div style="min-width: 0">
+      <sc-if value="{{showLongStay}}" hint-placeholder-val="{{ true }}">
+        <div class="longstay">
+          <span class="ic">[i:calendar 22/1.9]</span>
+          <div style="flex: 1; min-width: 0"><b style="font-size: 15.5px">Restez 7 jours, payez moins par jour</b><span style="display: block; font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 2px">La remise longue durée s'applique automatiquement dès 7 jours, puis dès 28 jours.</span></div>
+          <button type="button" class="btn lime sm" onClick="{{toSeven}}">Passer à 7 jours</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{resEmpty}}" hint-placeholder-val="{{ false }}">
+        <div class="empty"><span class="ei">[i:search 28/2]</span><b class="d" style="font-size: 20px">Aucun modèle ne correspond</b><p class="small muted">Élargissez vos filtres ou changez de catégorie.</p><button type="button" class="btn sm" onClick="{{resetFilters}}">Réinitialiser les filtres</button></div>
+      </sc-if>
+      <div class="vgrid">
+        <sc-for list="{{resCards}}" as="vc" hint-placeholder-count="9"><article class="vc lift"><button type="button" class="vc-hit" aria-label="{{vc.aria}}" onClick="{{vc.open}}"></button><sc-if value="{{vc.hasTag}}" hint-placeholder-val="{{ false }}"><span class="{{vc.tagCls}}">{{vc.tag}}</span></sc-if><button type="button" class="{{vc.favCls}}" aria-pressed="{{vc.fav}}" aria-label="{{vc.favAria}}" onClick="{{vc.toggleFav}}">[i:heart 19/2]</button><div class="vc-st"><img class="car" src="{{vc.img}}" alt="{{vc.name}}"></div><div class="vc-b"><div><h3 class="d vc-n">{{vc.name}}</h3><div class="vc-m">{{vc.meta}}</div></div><div class="row" style="gap: 6px; flex-wrap: wrap"><span class="pill p-mint">{{vc.dep}}</span><sc-if value="{{vc.del}}" hint-placeholder-val="{{ false }}"><span class="pill p-lime">Livraison gratuite</span></sc-if></div><div class="vc-p"><div><b class="d">{{vc.total}}</b><small>{{vc.per}}</small></div><span class="row" style="gap: 4px; font-size: 13px; font-weight: 800; color: #0F4D32">Voir[i:arrowRight 16/2.2]</span></div></div></article></sc-for>
+      </div>
+      <div class="model-note">
+        <span style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 14px; background: #0F4D32; color: #C6F16D; display: flex; align-items: center; justify-content: center">[i:shieldCheck 22/1.9]</span>
+        <div><b>Vous réservez un modèle, pas une agence au hasard.</b><p class="small" style="margin-top: 4px; color: #33413A">Cardnd transmet votre demande aux agences vérifiées de {{cityShort}}. La première qui confirme vous remet le véhicule, et votre carte n'est débitée qu'à ce moment-là.</p></div>
+      </div>
+    </div>
+  </div>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ FICHE VÉHICULE ═════════════════════ -->
+<sc-if value="{{isVeh}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <nav class="crumb" aria-label="Fil d'Ariane"><button type="button" onClick="{{goResAll}}">Résultats à {{cityShort}}</button><span>/</span><button type="button" onClick="{{goResCat}}">{{veh.cat}}</button><span>/</span><span>{{veh.name}}</span></nav>
+  <div class="vd">
+    <div class="vd-top">
+      <div class="gal">
+        <div class="stage">
+          <div class="lbls"><span class="pill p-wht">ou modèle similaire</span><span class="row" style="gap: 8px"><button type="button" class="ib" aria-label="Partager" onClick="{{shareClick}}">[i:share 18/1.9]</button><button type="button" class="{{vehFavIbCls}}" aria-pressed="{{vehFav}}" aria-label="{{vehFavAria}}" onClick="{{toggleVehFav}}">[i:heart 18/1.9]</button></span></div>
+          <span class="floor"></span>
+          <img src="{{veh.img}}" alt="{{veh.name}}">
+        </div>
+        <div class="gal-side"><div><img class="ph" src="assets/p/ourika-piste-mulets-lg.jpg" alt="Route du Haut Atlas"></div><div><img class="ph" src="assets/p/transfert-marrakech-rue-lg.jpg" alt="Ruelle de médina"></div></div>
+      </div>
+      <div class="vt">
+        <div class="row" style="flex-wrap: wrap; gap: 8px"><span class="pill p-mint">{{veh.cat}}</span><sc-if value="{{veh.hasTag}}" hint-placeholder-val="{{ true }}"><span class="{{veh.tagCls}}">{{veh.tag}}</span></sc-if></div>
+        <h1 class="d">{{veh.name}} <span class="s" style="color: #0F4D32; font-size: 0.9em">{{veh.year}}</span></h1>
+        <p class="muted">à {{cityShort}} · ou similaire selon l'agence qui confirme</p>
+        <div class="specs"><span class="spec">[i:user 17/1.9]{{veh.seats}}</span><span class="spec">[i:gearbox 17/1.9]{{veh.trans}}</span><span class="spec">[i:fuel 17/1.9]{{veh.fuel}}</span><span class="spec">[i:road 17/1.9]200 km / jour</span></div>
+      </div>
+    </div>
+
+    <aside class="vd-side">
+      <div class="bk">
+        <div class="sp" style="align-items: flex-end">
+          <div><b class="d" style="font-size: 30px; letter-spacing: -0.03em">{{vPrice}}</b><span class="muted"> / jour</span><sc-if value="{{hasTier}}" hint-placeholder-val="{{ false }}"><span class="small" style="display: block; color: #1F7A44; font-weight: 700">{{tierNote}}</span></sc-if></div>
+          <div style="text-align: right"><span class="small muted" style="display: block">Caution</span><b>{{vDep}}</b></div>
+        </div>
+        <div class="bk-dates"><div><small>Départ</small><b>{{depLabel}}</b><span>{{ptLabel}}</span></div><div><small>Retour</small><b>{{retLabel}}</b><span>{{rtLabel}}</span></div></div>
+        <div>
+          <div class="cal-h"><b class="d">Novembre 2026</b><span class="small muted">{{calHint}}</span></div>
+          <div class="cal" role="grid" aria-label="Disponibilités de novembre 2026">
+            <span class="dw">L</span><span class="dw">M</span><span class="dw">M</span><span class="dw">J</span><span class="dw">V</span><span class="dw">S</span><span class="dw">D</span>
+            <sc-for list="{{calVeh}}" as="c" hint-placeholder-count="36"><button type="button" class="{{c.cls}}" aria-label="{{c.aria}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}"><span>{{c.n}}</span></button></sc-for>
+          </div>
+          <div class="cal-legend"><span><i style="background: #0F4D32"></i>Vos dates</span><span><i style="background: #EDF3E3"></i>Période</span><span><i style="background: #D2DBD5"></i>Déjà réservé</span></div>
+        </div>
+        <div class="hrs">
+          <div class="hr-box"><div><small>Départ</small><b>{{ptLabel}}</b></div><div class="st"><button type="button" class="step" aria-label="Départ plus tôt" onClick="{{ptDec}}">[i:minus 14/2.4]</button><button type="button" class="step" aria-label="Départ plus tard" onClick="{{ptInc}}">[i:plus 14/2.4]</button></div></div>
+          <div class="hr-box"><div><small>Retour</small><b>{{rtLabel}}</b></div><div class="st"><button type="button" class="step" aria-label="Retour plus tôt" onClick="{{rtDec}}">[i:minus 14/2.4]</button><button type="button" class="step" aria-label="Retour plus tard" onClick="{{rtInc}}">[i:plus 14/2.4]</button></div></div>
+        </div>
+        <p class="{{graceCls}}">[i:clock 16/2]<span>{{graceNote}}</span></p>
+        <sc-if value="{{vehConflict}}" hint-placeholder-val="{{ false }}"><div class="alert err">[i:alert 18/2]<span>{{conflictNote}}</span></div></sc-if>
+        <div>
+          <div class="sp small" style="margin-bottom: 8px"><b>Remise longue durée</b><span class="muted">{{meterLabel}}</span></div>
+          <div class="meter"><i style="{{meterStyle}}"></i></div>
+          <p class="small muted" style="margin-top: 8px">{{meterHint}}</p>
+        </div>
+        <div class="lines">
+          <div class="sp"><span>{{lineBase}}</span><b>{{baseAmt}}</b></div>
+          <sc-if value="{{hasDisc}}" hint-placeholder-val="{{ false }}"><div class="sp disc"><span>{{discLabel}}</span><span>−{{discAmt}}</span></div></sc-if>
+          <sc-if value="{{hasExpDisc}}" hint-placeholder-val="{{ false }}"><div class="sp disc"><span>Remise Expériences −5 %</span><span>−{{expDiscAmt}}</span></div></sc-if>
+          <div class="sp"><span>{{rentalLine}}</span><b>{{rentalVal}}</b></div>
+          <div class="sp tot"><span>Total</span><span>{{totalAmt}}</span></div>
+        </div>
+        <button type="button" class="btn blk book" onClick="{{goCheckout}}">Réserver[i:arrowRight 18/2.2]</button>
+        <p class="small muted" style="text-align: center">Vous ne serez pas encore débité</p>
+      </div>
+    </aside>
+
+    <div class="vd-rest">
+      <section class="vsec">
+        <h2 class="d">Ce que comprend cette location</h2>
+        <div class="inc">
+          <div><span class="ic">[i:shieldCheck 19/1.9]</span><span><b>Assurance tous risques</b><span>Couverture complète incluse</span></span></div>
+          <div><span class="ic">[i:headset 19/1.9]</span><span><b>Assistance 24/7</b><span>Dépannage partout au Maroc</span></span></div>
+          <div><span class="ic">[i:road 19/1.9]</span><span><b>Kilométrage généreux</b><span>200 km / jour inclus</span></span></div>
+          <div><span class="ic">[i:calendar 19/1.9]</span><span><b>Remboursement intégral</b><span>Jusqu'à 48 h avant le départ</span></span></div>
+          <div><span class="ic">[i:sparkle 19/1.9]</span><span><b>Véhicule sanitisé</b><span>Désinfecté avant chaque location</span></span></div>
+          <div><span class="ic">[i:chat 19/1.9]</span><span><b>Support Cardnd</b><span>Notre équipe vous accompagne</span></span></div>
+        </div>
+      </section>
+      <section class="vsec">
+        <h2 class="d">Votre agence</h2>
+        <div class="agency">
+          <div class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
+            <div class="row" style="gap: 14px"><span style="width: 48px; height: 48px; border-radius: 16px; background: #C6F16D; display: flex; align-items: center; justify-content: center; flex: 0 0 48px">[i:shieldCheck 22/1.9]</span><div><b style="font-size: 16px">Attribuée à la confirmation</b><span class="small muted" style="display: block">Une agence vérifiée de {{cityShort}}</span></div></div>
+            <p class="small" style="color: #33413A">Vous réservez le modèle. Cardnd transmet votre demande aux agences partenaires disponibles ; la première qui confirme vous envoie son bon de réservation. Si aucune ne confirme, la pré-autorisation est libérée.</p>
+            <div class="row" style="flex-wrap: wrap; gap: 6px"><span class="pill p-mint">Agences contrôlées</span><span class="pill p-mint">Bon QR + code PIN</span><span class="pill p-mint">Échanges via Cardnd</span></div>
+          </div>
+          <div class="mapbox">
+            [MAP-SVG]
+            <div style="position: absolute; left: 14px; bottom: 14px; right: 14px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,0.94)"><b style="font-size: 14px">{{cityShort}} · zone indicative</b><span class="small muted" style="display: block">Adresse exacte communiquée après la réservation. Livraison possible à votre adresse.</span></div>
+          </div>
+        </div>
+      </section>
+      <section class="vsec">
+        <h2 class="d">Politiques</h2>
+        <div class="pol">
+          <div><b style="font-size: 16px">Annulation</b><p class="small muted" style="margin-top: 2px">pour un départ le {{depLabel}} à {{ptLabel}}</p>
+            <div class="refund"><sc-for list="{{refundTiers}}" as="rf" hint-placeholder-count="3"><div><span class="{{rf.pillCls}}">{{rf.when}}</span><span class="small">{{rf.what}}</span></div></sc-for></div>
+          </div>
+          <div><b style="font-size: 16px">Règles de l'agence</b>
+            <ul class="small" style="margin: 12px 0 0; padding-left: 18px; color: #33413A; display: flex; flex-direction: column; gap: 6px"><li>Horaires de départ et de retour à respecter ; moins de 2 h de dépassement tolérées.</li><li>Retour 2 h ou plus après l'heure de départ : une journée supplémentaire est facturée.</li><li>Carburant : rendez le véhicule au même niveau.</li><li>Caution de {{vDep}} gérée par l'agence (empreinte ou espèces).</li><li>Permis de conduire d'au moins 2 ans.</li></ul>
+          </div>
+        </div>
+      </section>
+      <section class="vsec">
+        <div class="sp" style="align-items: flex-end; margin-bottom: 0"><h2 class="d" style="margin: 0">Avis</h2><span class="small muted">Notés après chaque location terminée</span></div>
+        <div class="empty" style="margin-top: 16px; padding: 30px 20px"><span class="ei">[i:star 26/1.9]</span><b class="d" style="font-size: 18px">Pas encore d'avis</b><p class="small muted" style="max-width: 420px">Ce modèle vient d'arriver à {{cityShort}}. Après votre location, vous noterez cinq critères.</p>
+          <div class="crit" style="width: 100%"><div>Service<b>—</b></div><div>État du véhicule<b>—</b></div><div>Rapport qualité-prix<b>—</b></div><div>Performance<b>—</b></div><div>Propreté<b>—</b></div></div>
+        </div>
+      </section>
+      <section class="vsec">
+        <h2 class="d">Aussi disponibles à {{cityShort}}</h2>
+        <div class="rail">
+          <sc-for list="{{similar}}" as="vc" hint-placeholder-count="4"><article class="vc lift"><button type="button" class="vc-hit" aria-label="{{vc.aria}}" onClick="{{vc.open}}"></button><sc-if value="{{vc.hasTag}}" hint-placeholder-val="{{ false }}"><span class="{{vc.tagCls}}">{{vc.tag}}</span></sc-if><button type="button" class="{{vc.favCls}}" aria-pressed="{{vc.fav}}" aria-label="{{vc.favAria}}" onClick="{{vc.toggleFav}}">[i:heart 19/2]</button><div class="vc-st"><img class="car" src="{{vc.img}}" alt="{{vc.name}}"></div><div class="vc-b"><div><h3 class="d vc-n">{{vc.name}}</h3><div class="vc-m">{{vc.meta}}</div></div><div class="row" style="gap: 6px; flex-wrap: wrap"><span class="pill p-mint">{{vc.dep}}</span><sc-if value="{{vc.del}}" hint-placeholder-val="{{ false }}"><span class="pill p-lime">Livraison gratuite</span></sc-if></div><div class="vc-p"><div><b class="d">{{vc.total}}</b><small>{{vc.per}}</small></div><span class="row" style="gap: 4px; font-size: 13px; font-weight: 800; color: #0F4D32">Voir[i:arrowRight 16/2.2]</span></div></div></article></sc-for>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ RÉSERVATION & PAIEMENT ═════════════════════ -->
+<sc-if value="{{isCo}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <div class="stepsbar"><span class="k done"><i>✓</i>Véhicule</span><span class="bar"></span><span class="k now"><i>2</i>Réservation &amp; paiement</span><span class="bar"></span><span class="k"><i>3</i>Confirmation</span></div>
+  <div class="page-hd mob-hide" style="padding-top: 12px"><div><h1 class="d">Plus que quelques <span class="s">détails.</span></h1><p class="lead">Vous ne serez débité qu'après la confirmation d'une agence vérifiée.</p></div></div>
+  <div class="co">
+    <div class="co-main">
+      <sc-if value="{{showGuestBox}}" hint-placeholder-val="{{ false }}">
+        <div class="guest-box">
+          <div><b style="font-size: 17px">Client habituel ?</b><span style="display: block; font-size: 13.5px; color: rgba(255,255,255,0.72); margin-top: 2px">Connectez-vous pour retrouver vos informations, ou continuez en invité.</span></div>
+          <div class="row" style="gap: 8px"><button type="button" class="btn lime sm" onClick="{{goLoginCo}}">Se connecter</button><button type="button" class="btn sm" style="background: rgba(255,255,255,0.12)" onClick="{{continueGuest}}">Continuer en invité</button></div>
+        </div>
+      </sc-if>
+      <section class="cs">
+        <div class="cs-h"><span class="n">1</span><h2 class="d">Votre trajet</h2></div>
+        <div class="g2">
+          <button type="button" class="{{coPickCls}}" aria-pressed="{{isPickup}}" onClick="{{choosePickup}}"><span class="dot"></span><span style="flex: 1; min-width: 0"><b style="display: block">Récupération</b><span class="small muted">Récupérez le véhicule à l'agence</span></span><span class="pill p-mint">Incluse</span></button>
+          <button type="button" class="{{coDelCls}}" aria-pressed="{{deliv}}" onClick="{{chooseDelivery}}"><span class="dot"></span><span style="flex: 1; min-width: 0"><b style="display: block">Livraison</b><span class="small muted">Nous livrons le véhicule à l'adresse</span></span><span class="{{delPillCls}}">{{delPill}}</span></button>
+        </div>
+        <sc-if value="{{deliv}}" hint-placeholder-val="{{ false }}">
+          <div class="fld" style="margin-top: 12px"><label for="adr">Adresse de livraison</label><input id="adr" placeholder="Ex. Riad Dar Zitoun, Derb Sidi Bouloukat, Médina" autocomplete="street-address"></div>
+          <p class="small muted" style="margin-top: 8px">Incluez la rue, le numéro et un point de repère. La livraison est limitée à {{cityShort}}.</p>
+        </sc-if>
+        <div class="sp" style="margin-top: 14px; padding: 14px 16px; border-radius: 18px; background: #F2F5F1; flex-wrap: wrap">
+          <div class="row" style="gap: 18px; flex-wrap: wrap"><div><span class="mono" style="font-size: 11px; font-weight: 700; color: #5C6962; letter-spacing: 0.06em">DÉPART</span><b style="display: block">{{depLabel}} · {{ptLabel}}</b></div><span class="muted">[i:arrowRight 18/2]</span><div><span class="mono" style="font-size: 11px; font-weight: 700; color: #5C6962; letter-spacing: 0.06em">RETOUR</span><b style="display: block">{{retLabel}} · {{rtLabel}}</b></div></div>
+          <button type="button" class="link" onClick="{{back}}">Modifier</button>
+        </div>
+      </section>
+
+      <section class="cs">
+        <div class="cs-h"><span class="n">2</span><h2 class="d">Conducteur principal</h2></div>
+        <sc-if value="{{drvCard}}" hint-placeholder-val="{{ true }}">
+          <div class="drv"><span class="av">AA</span><div style="flex: 1; min-width: 0"><b>Ali Abdou</b><span class="small muted">contact@cardnd.com · +212 6 12 34 56 78</span></div><button type="button" class="link" onClick="{{editDrv}}">Modifier</button></div>
+        </sc-if>
+        <sc-if value="{{drvForm}}" hint-placeholder-val="{{ false }}">
+          <div class="g2">
+            <div class="fld"><label for="fn">Prénom</label><input id="fn" placeholder="Votre prénom" autocomplete="given-name"></div>
+            <div class="fld"><label for="ln">Nom</label><input id="ln" placeholder="Votre nom" autocomplete="family-name"></div>
+            <div class="fld"><label for="ph">Téléphone</label><div class="pre"><b>+212</b><input id="ph" placeholder="6 12 34 56 78" inputmode="tel" autocomplete="tel-national"></div></div>
+            <div class="fld"><label for="em">E-mail</label><input id="em" type="email" placeholder="vous@exemple.com" autocomplete="email"></div>
+          </div>
+          <p class="small muted" style="margin-top: 8px">Votre bon de réservation est envoyé à cette adresse.</p>
+        </sc-if>
+        <div style="margin-top: 18px">
+          <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 10px">Ancienneté du permis de conduire</h3>
+          <div class="seg"><button type="button" class="{{licLt2Cls}}" onClick="{{pickLt2}}">Moins de 2 ans</button><button type="button" class="{{lic24Cls}}" onClick="{{pick24}}">2 – 4 ans</button><button type="button" class="{{lic5Cls}}" onClick="{{pick5}}">5 ans et plus</button></div>
+          <sc-if value="{{licLt2}}" hint-placeholder-val="{{ false }}"><div class="alert err" style="margin-top: 10px">[i:alert 18/2]<span><b>Réservation impossible.</b> Votre permis doit avoir au moins 2 ans pour réserver.</span></div></sc-if>
+        </div>
+        <div class="row" style="margin-top: 18px; align-items: flex-start; gap: 12px"><button type="button" class="{{termsCls}}" role="checkbox" aria-checked="{{terms}}" aria-label="J'accepte les conditions générales" onClick="{{toggleTerms}}">[i:check 15/3]</button><span class="small" style="color: #33413A">J'ai lu et j'accepte les <b style="color: #0F4D32">Conditions générales</b> pour la location de véhicule et la <b style="color: #0F4D32">Politique de confidentialité</b>.</span></div>
+      </section>
+
+      <section class="cs">
+        <div class="cs-h"><span class="n">3</span><h2 class="d">Paiement</h2></div>
+        <div class="paymode">
+          <div class="sp" style="align-items: flex-start; flex-wrap: wrap"><div style="min-width: 0"><b style="font-size: 15.5px; display: block">{{payModeTitle}}</b><span class="small muted">{{payModeSub}}</span></div><span class="pill p-mint">Défini par Cardnd</span></div>
+          <div class="lines" style="margin-top: 14px"><div class="sp"><span>Aujourd'hui, pré-autorisé</span><b class="d" style="font-size: 18px">{{todayAmt}}</b></div><sc-if value="{{hasOnSite}}" hint-placeholder-val="{{ false }}"><div class="sp"><span>À l'agence, en espèces</span><b>{{agencyAmt}}</b></div></sc-if></div>
+        </div>
+        <div class="alert ok" style="margin-top: 14px">[i:lock 18/2]<span><b>Votre carte est pré-autorisée, pas débitée.</b> Aucune agence ne confirme ? La pré-autorisation est libérée, vous ne payez rien.</span></div>
+        <div class="tl"><div><b>Aujourd'hui</b>Montant bloqué sur votre carte</div><div><b>Une agence confirme</b>Le débit a lieu à ce moment</div><div><b>Jour J</b>Bon QR + code PIN à l'agence</div></div>
+        <div style="margin-top: 20px">
+          <div class="sp" style="margin-bottom: 10px"><h3 style="font-size: 14px; font-weight: 800">Carte bancaire</h3><span class="row" style="gap: 6px"><span class="pill p-ink">VISA</span><span class="pill p-ink">Mastercard</span></span></div>
+          <div class="cardf"><div class="fld"><label for="cn">Numéro de carte</label><input id="cn" placeholder="1234 1234 1234 1234" inputmode="numeric" autocomplete="off"></div><div class="fld"><label for="ce">Expiration</label><input id="ce" placeholder="MM / AA" autocomplete="off"></div><div class="fld"><label for="cv">CVC</label><input id="cv" placeholder="123" autocomplete="off"></div></div>
+          <p class="small muted" style="margin-top: 10px">Paiement traité par Stripe. Vos coordonnées bancaires ne transitent jamais par Cardnd.</p>
+        </div>
+        <sc-if value="{{curNote}}" hint-placeholder-val="{{ false }}"><div class="alert warn" style="margin-top: 12px">[i:globe 18/1.9]<span>Montants en {{cur}} indicatifs : le débit est effectué en MAD, au taux fixé au moment du paiement.</span></div></sc-if>
+        <div class="alert" style="margin-top: 12px; background: #F2F5F1; color: #33413A">[i:calendar 18/1.9]<span>Si vos plans changent : <b>{{refundSummary}}</b></span></div>
+        <button type="button" class="{{payBtnCls}} pay-go" style="margin-top: 18px" onClick="{{doPay}}">[i:lock 18/2]{{payBtnLabel}}</button>
+      </section>
+    </div>
+
+    <aside class="co-sum">
+      <div class="cs">
+        <div class="sum-car"><span class="th"><img src="{{veh.img}}" alt="{{veh.name}}"></span><div style="min-width: 0"><b class="d" style="font-size: 18px">{{veh.name}} {{veh.year}}</b><span class="small muted" style="display: block">{{cityShort}} · {{veh.trans}} · {{veh.fuel}} · {{veh.seats}}</span></div></div>
+        <div class="lines">
+          <div class="sp"><span>{{lineBase}}</span><b>{{baseAmt}}</b></div>
+          <sc-if value="{{hasDisc}}" hint-placeholder-val="{{ false }}"><div class="sp disc"><span>{{discLabel}}</span><span>−{{discAmt}}</span></div></sc-if>
+          <sc-if value="{{hasExpDisc}}" hint-placeholder-val="{{ false }}"><div class="sp disc"><span>Remise Expériences −5 %</span><span>−{{expDiscAmt}}</span></div></sc-if>
+          <div class="sp"><span>{{rentalLine}}</span><b>{{rentalVal}}</b></div>
+          <div class="sp tot"><span>Total</span><span>{{totalAmt}}</span></div>
+          <div class="sp"><span>Aujourd'hui (pré-autorisé)</span><b>{{todayAmt}}</b></div>
+          <div class="sp"><span>À l'agence, en espèces</span><b>{{agencyAmt}}</b></div>
+        </div>
+        <div class="alert warn" style="margin-top: 16px">[i:idCard 18/1.9]<span>Caution de {{vDep}} gérée par l'agence à la prise en charge (empreinte bancaire ou espèces). Munissez-vous de votre permis et d'une pièce d'identité.</span></div>
+      </div>
+    </aside>
+  </div>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ DEMANDE REÇUE / CONFIRMÉE ═════════════════════ -->
+<sc-if value="{{isConf}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <div class="conf">
+    <div style="min-width: 0">
+      <div class="row" style="gap: 22px; flex-wrap: wrap">
+        <div class="{{radarCls}}"><i></i><i></i><i></i><span class="core"><sc-if value="{{pending}}" hint-placeholder-val="{{ true }}">[i:search 28/2.4]</sc-if><sc-if value="{{confirmed}}" hint-placeholder-val="{{ false }}">[i:check 30/3]</sc-if></span></div>
+        <div style="min-width: 0; flex: 1"><span class="{{confPillCls}}">{{confPill}}</span><h1 class="d h2" style="margin-top: 10px">{{confTitle}} <span class="s">Ali.</span></h1></div>
+      </div>
+      <p class="lead" style="margin-top: 18px">{{confLead}}</p>
+      <div class="tline">
+        <div class="tl-i done"><span class="k">✓</span><div><b>{{st1Title}}</b><span>{{st1Sub}}</span></div></div>
+        <div class="{{st2Cls}}"><span class="k">{{st2K}}</span><div><b>{{st2Title}}</b><span>{{st2Sub}}</span></div></div>
+        <div class="{{st3Cls}}"><span class="k">{{st3K}}</span><div><b>Bon de réservation envoyé</b><span>{{st3Sub}}</span></div></div>
+        <div class="tl-i"><span class="k">4</span><div><b>Prise en charge</b><span>{{bk.depart}} · présentez le bon à l'agence</span></div></div>
+      </div>
+      <div class="row" style="gap: 10px; flex-wrap: wrap"><button type="button" class="btn" onClick="{{goTrips}}">Voir ma réservation</button><button type="button" class="btn ghost" onClick="{{calClick}}">[i:calendar 18/1.9]Ajouter au calendrier</button></div>
+    </div>
+    <aside class="col" style="gap: 16px; min-width: 0">
+      <div class="vou">
+        <div class="vou-top">
+          <div class="sp"><span class="mono" style="font-size: 12px; color: #C6F16D; letter-spacing: 0.08em">BON DE RÉSERVATION</span><span class="{{vouPillCls}}">{{vouPill}}</span></div>
+          <div class="row" style="gap: 14px"><span style="width: 96px; height: 64px; flex: 0 0 96px; border-radius: 14px; background: #FFFFFF; padding: 6px; display: flex; align-items: center; justify-content: center"><img src="{{bk.img}}" alt="{{bk.name}}" style="max-height: 100%; object-fit: contain"></span><div style="min-width: 0"><b class="d" style="font-size: 19px; display: block">{{bk.name}}</b><span style="font-size: 13px; color: rgba(255,255,255,0.7)">{{bk.place}}</span></div></div>
+          <div class="g2" style="gap: 8px; font-size: 13px"><div><span style="color: rgba(255,255,255,0.6)">Départ</span><b style="display: block">{{bk.depart}}</b></div><div><span style="color: rgba(255,255,255,0.6)">Retour</span><b style="display: block">{{bk.ret}}</b></div></div>
+        </div>
+        <div class="vou-cut"><i></i></div>
+        <div class="vou-b">
+          <div class="{{qrCls}}">[QR-SVG]<sc-if value="{{pending}}" hint-placeholder-val="{{ true }}"><span class="spin">[i:spinner 34/2.4]</span></sc-if></div>
+          <div style="min-width: 0">
+            <sc-if value="{{pending}}" hint-placeholder-val="{{ true }}"><b style="font-size: 15px">En attente de confirmation</b><p style="font-size: 12.5px; color: rgba(255,255,255,0.7); margin-top: 4px; line-height: 1.5">Le QR code, le numéro de réservation et le code PIN sont générés dès qu'une agence confirme.</p></sc-if>
+            <sc-if value="{{confirmed}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: rgba(255,255,255,0.6)">N° de réservation</span><b class="mono" style="display: block; font-size: 17px">{{bk.ref}}</b><div class="pinbox"><b class="mono">{{pinText}}</b><button type="button" onClick="{{togglePin}}">{{pinBtn}}</button></div><span style="font-size: 12px; color: rgba(255,255,255,0.6)">{{bk.agency}}</span></sc-if>
+          </div>
+        </div>
+      </div>
+      <div class="cs" style="padding: 20px">
+        <div class="lines">
+          <div class="sp"><span>Durée</span><b>{{bk.days}}</b></div>
+          <div class="sp"><span>Conducteur principal</span><b>Ali Abdou</b></div>
+          <div class="sp"><span>Total de la location</span><b>{{bk.total}}</b></div>
+          <div class="sp"><span>{{bk.todayLabel}}</span><b>{{bk.today}}</b></div>
+          <div class="sp"><span>Restant à la prise en charge</span><b>{{bk.rest}}</b></div>
+          <div class="sp"><span>Caution (empreinte ou espèces)</span><b>{{bk.caution}}</b></div>
+        </div>
+      </div>
+      <div class="cs sp" style="padding: 18px 20px; flex-wrap: wrap"><div><b>Besoin d'aide ?</b><span class="small muted" style="display: block">Notre équipe répond à toute question sur votre demande.</span></div><button type="button" class="btn ghost sm" onClick="{{goMsgs}}">[i:chat 17/1.9]Chat Cardnd</button></div>
+    </aside>
+  </div>
+  <section class="sec">
+    <div class="sec-hd"><div><span class="eb" style="color: #8F4A04">−5 % sur votre prochaine voiture</span><h2 class="d h2" style="margin-top: 8px">Complétez votre <span class="s" style="color: #B8650A">séjour.</span></h2></div><button type="button" class="btn ghost sm" onClick="{{goExp}}">Toutes les expériences[i:arrowRight 16/2.2]</button></div>
+    <div class="egrid">
+      <sc-for list="{{exps3}}" as="ec" hint-placeholder-count="3"><button type="button" class="ec lift" onClick="{{ec.open}}"><span class="ec-ph"><img class="ph" src="{{ec.img}}" alt="{{ec.alt}}"><span class="pill p-wht">{{ec.cat}}</span></span><span class="ec-b"><span class="d h">{{ec.title}}</span><span class="ec-meta"><span>[i:clock 14/2]{{ec.dur}}</span><span>[i:users 14/2]{{ec.group}}</span><sc-if value="{{ec.hasDiff}}" hint-placeholder-val="{{ false }}"><span>[i:bolt 14/2]{{ec.diff}}</span></sc-if></span><span class="ec-p">dès <b class="d">{{ec.from}}</b> {{ec.unit}}</span></span></button></sc-for>
+    </div>
+  </section>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ MES VOYAGES ═════════════════════ -->
+<sc-if value="{{isTrips}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <div class="page-hd">
+    <h1 class="d">Mes <span class="s">voyages</span></h1>
+    <sc-if value="{{authed}}" hint-placeholder-val="{{ true }}">
+      <div class="seg" role="tablist" aria-label="Réservations" style="flex: 1; max-width: 480px; min-width: 280px"><button type="button" role="tab" class="{{tUpCls}}" aria-selected="{{tUp}}" onClick="{{setTUp}}">{{upLabel}}</button><button type="button" role="tab" class="{{tDoneCls}}" aria-selected="{{tDone}}" onClick="{{setTDone}}">Terminées</button><button type="button" role="tab" class="{{tCartCls}}" aria-selected="{{tCart}}" onClick="{{setTCart}}">{{cartLabel}}</button></div>
+    </sc-if>
+  </div>
+  <sc-if value="{{guest}}" hint-placeholder-val="{{ false }}">
+    <div class="gate"><span class="ei">[i:briefcase 30/1.9]</span><b class="d" style="font-size: 24px; letter-spacing: -0.03em">Vos voyages vous attendent</b><p class="muted" style="max-width: 420px">Connectez-vous pour retrouver vos réservations, vos bons QR et vos paniers en attente.</p><div class="row" style="gap: 10px"><button type="button" class="btn" onClick="{{goLogin}}">Se connecter</button><button type="button" class="btn ghost" onClick="{{goRegister}}">Créer un compte</button></div></div>
+  </sc-if>
+  <sc-if value="{{authed}}" hint-placeholder-val="{{ true }}">
+  <sc-if value="{{tUp}}" hint-placeholder-val="{{ true }}">
+    <div>
+      <sc-if value="{{hasBooking}}" hint-placeholder-val="{{ false }}">
+        <article class="trip">
+          <span class="th"><img src="{{bk.img}}" alt="{{bk.name}}"></span>
+          <div style="min-width: 0">
+            <span class="{{bkPillCls}}">{{bkPill}}</span>
+            <h3 class="d">{{bk.name}}</h3>
+            <p>{{bk.place}} · {{bk.range}}</p>
+            <sc-if value="{{pending}}" hint-placeholder-val="{{ true }}"><p>{{bk.today}} pré-autorisés. Débit et bon de réservation dès qu'une agence confirme.</p></sc-if>
+            <sc-if value="{{confirmed}}" hint-placeholder-val="{{ false }}"><div class="mini-v"><span class="qrs">[QR-SVG]</span><div style="flex: 1; min-width: 0"><span style="font-size: 12px; color: rgba(255,255,255,0.65); display: block">Bon de réservation · {{bk.ref}}</span><b class="mono" style="font-size: 16px; letter-spacing: 0.12em">PIN {{pinText}}</b></div><button type="button" class="btn wht sm" onClick="{{togglePin}}">{{pinBtn}}</button></div></sc-if>
+          </div>
+          <div class="acts"><button type="button" class="btn ghost sm" onClick="{{openBooking}}">Voir le bon</button><button type="button" class="btn ghost sm" onClick="{{goMsgs}}">[i:chat 16/1.9]Messages</button></div>
+        </article>
+      </sc-if>
+      <sc-if value="{{hasExpBooking}}" hint-placeholder-val="{{ false }}">
+        <article class="trip">
+          <span class="th ph"><img src="{{eb.img}}" alt="{{eb.title}}"></span>
+          <div style="min-width: 0"><span class="pill p-saf">Expérience confirmée</span><h3 class="d">{{eb.title}}</h3><p>{{eb.date}} · {{eb.people}} · {{eb.total}} payés</p></div>
+          <div class="acts"><button type="button" class="btn ghost sm" onClick="{{openExpDone}}">Voir le bon</button></div>
+        </article>
+      </sc-if>
+      <article class="trip">
+        <span class="th"><img src="assets/v/tucson.png" alt="Hyundai Tucson"></span>
+        <div style="min-width: 0">
+          <span class="pill p-lime">Confirmée</span>
+          <h3 class="d">Hyundai Tucson</h3>
+          <p>Casablanca – Aéroport Mohammed V · mer. 2 déc. · 09:00 → dim. 6 déc. · 09:00</p>
+          <div class="mini-v"><span class="qrs">[QR-SVG]</span><div style="flex: 1; min-width: 0"><span style="font-size: 12px; color: rgba(255,255,255,0.65); display: block">Bon de réservation · CDN-47391</span><b class="mono" style="font-size: 16px; letter-spacing: 0.12em">PIN {{pin2Text}}</b></div><button type="button" class="btn wht sm" onClick="{{togglePin2}}">{{pin2Btn}}</button></div>
+        </div>
+        <div class="acts"><button type="button" class="btn ghost sm" onClick="{{extendClick}}">Prolonger</button><button type="button" class="btn ghost sm" onClick="{{cancelClick}}">Annuler</button></div>
+      </article>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{tDone}}" hint-placeholder-val="{{ false }}">
+    <article class="trip">
+      <span class="th"><img src="assets/v/duster.png" alt="Dacia Duster"></span>
+      <div style="min-width: 0">
+        <span class="pill p-ink">Terminée</span>
+        <h3 class="d">Dacia Duster</h3>
+        <p>Dakhla · 4 → 9 oct.</p>
+        <p style="margin-top: 12px; color: #0E1A14; font-weight: 700">{{rateTitle}}</p>
+        <div class="stars" role="group" aria-label="Note globale"><sc-for list="{{stars}}" as="st" hint-placeholder-count="5"><button type="button" class="{{st.cls}}" aria-label="{{st.aria}}" onClick="{{st.pick}}">[i:star 28/1.5]</button></sc-for></div>
+        <p class="small muted">Service · État du véhicule · Rapport qualité-prix · Performance · Propreté</p>
+      </div>
+      <div class="acts"><button type="button" class="btn ghost sm" onClick="{{rebookDuster}}">Réserver à nouveau</button></div>
+    </article>
+  </sc-if>
+
+  <sc-if value="{{tCart}}" hint-placeholder-val="{{ false }}">
+    <div>
+      <sc-if value="{{cartShown}}" hint-placeholder-val="{{ true }}">
+        <article class="trip">
+          <span class="th"><img src="assets/v/208.png" alt="Peugeot 208"></span>
+          <div style="min-width: 0">
+            <span class="pill p-warn">Paiement à finaliser</span>
+            <h3 class="d">Peugeot 208</h3>
+            <p>Rabat · 20 → 22 déc. · {{cartAmt}}</p>
+            <p>Tant que le paiement n'est pas effectué, la demande n'est pas envoyée aux agences.</p>
+          </div>
+          <div class="acts"><button type="button" class="btn sm" onClick="{{resumeCart}}">Reprendre</button><button type="button" class="btn ghost sm" onClick="{{removeCart}}">Retirer</button></div>
+        </article>
+      </sc-if>
+      <sc-if value="{{cartEmpty}}" hint-placeholder-val="{{ false }}">
+        <div class="empty"><span class="ei">[i:creditCard 28/1.9]</span><b class="d" style="font-size: 20px">Aucun paiement en attente</b><p class="small muted">Vos réservations non finalisées apparaîtront ici.</p></div>
+      </sc-if>
+    </div>
+  </sc-if>
+  </sc-if>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ FAVORIS ═════════════════════ -->
+<sc-if value="{{isFavs}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <div class="page-hd"><h1 class="d">Vos <span class="s">favoris</span></h1><sc-if value="{{authed}}" hint-placeholder-val="{{ true }}"><span class="muted">{{favLabel}}</span></sc-if></div>
+  <sc-if value="{{guest}}" hint-placeholder-val="{{ false }}">
+    <div class="gate"><span class="ei">[i:heart 30/1.9]</span><b class="d" style="font-size: 24px; letter-spacing: -0.03em">Gardez vos coups de cœur</b><p class="muted" style="max-width: 420px">Connectez-vous pour enregistrer des véhicules et les retrouver sur tous vos appareils.</p><div class="row" style="gap: 10px"><button type="button" class="btn" onClick="{{goLogin}}">Se connecter</button><button type="button" class="btn ghost" onClick="{{goRegister}}">Créer un compte</button></div></div>
+  </sc-if>
+  <sc-if value="{{authed}}" hint-placeholder-val="{{ true }}">
+  <sc-if value="{{favEmpty}}" hint-placeholder-val="{{ false }}">
+    <div class="empty"><span class="ei">[i:heart 28/1.9]</span><b class="d" style="font-size: 20px">Aucun favori pour l'instant</b><p class="small muted">Touchez le cœur d'un véhicule pour le retrouver ici.</p><button type="button" class="btn sm" onClick="{{goResAll}}">Explorer les véhicules</button></div>
+  </sc-if>
+  <div class="vgrid">
+    <sc-for list="{{favCards}}" as="vc" hint-placeholder-count="2"><article class="vc lift"><button type="button" class="vc-hit" aria-label="{{vc.aria}}" onClick="{{vc.open}}"></button><sc-if value="{{vc.hasTag}}" hint-placeholder-val="{{ false }}"><span class="{{vc.tagCls}}">{{vc.tag}}</span></sc-if><button type="button" class="{{vc.favCls}}" aria-pressed="{{vc.fav}}" aria-label="{{vc.favAria}}" onClick="{{vc.toggleFav}}">[i:heart 19/2]</button><div class="vc-st"><img class="car" src="{{vc.img}}" alt="{{vc.name}}"></div><div class="vc-b"><div><h3 class="d vc-n">{{vc.name}}</h3><div class="vc-m">{{vc.meta}}</div></div><div class="row" style="gap: 6px; flex-wrap: wrap"><span class="pill p-mint">{{vc.dep}}</span><sc-if value="{{vc.del}}" hint-placeholder-val="{{ false }}"><span class="pill p-lime">Livraison gratuite</span></sc-if></div><div class="vc-p"><div><b class="d">{{vc.total}}</b><small>{{vc.per}}</small></div><span class="row" style="gap: 4px; font-size: 13px; font-weight: 800; color: #0F4D32">Voir[i:arrowRight 16/2.2]</span></div></div></article></sc-for>
+  </div>
+  </sc-if>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ PROFIL ═════════════════════ -->
+<sc-if value="{{isProf}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <div class="page-hd"><h1 class="d">Votre <span class="s">profil</span></h1></div>
+  <sc-if value="{{guest}}" hint-placeholder-val="{{ false }}">
+    <div class="prof">
+      <div class="prof-card">
+        <span class="av lg guest">[i:user 30/1.8]</span>
+        <b class="d" style="font-size: 24px; letter-spacing: -0.02em">Bienvenue sur Cardnd</b>
+        <span class="small muted" style="max-width: 280px">Connectez-vous pour gérer vos réservations, vos favoris et vos messages.</span>
+        <button type="button" class="btn blk" style="margin-top: 6px" onClick="{{goLogin}}">Se connecter</button>
+        <button type="button" class="btn ghost blk" onClick="{{goRegister}}">Créer un compte</button>
+      </div>
+      <div class="prof-list">
+        <div class="plist">
+          <button type="button" onClick="{{openPref}}"><span class="ic">[i:globe 19/1.9]</span><span class="tx">Langue et devise<small>{{prefLong}}</small></span>[i:chevronRight 18/2]</button>
+          <button type="button" onClick="{{goPartner}}"><span class="ic">[i:briefcasePlus 19/1.9]</span><span class="tx">Devenir partenaire<small>Vous êtes une agence ? Rejoignez Cardnd</small></span>[i:chevronRight 18/2]</button>
+          <button type="button" onClick="{{helpClick}}"><span class="ic">[i:headset 19/1.9]</span><span class="tx">Assistance<small>24/7 · chat et WhatsApp</small></span>[i:chevronRight 18/2]</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{authed}}" hint-placeholder-val="{{ true }}">
+  <div class="prof">
+    <div class="prof-card">
+      <span class="av lg">AA</span>
+      <b class="d" style="font-size: 24px; letter-spacing: -0.02em">Ali Abdou</b>
+      <span class="small muted">contact@cardnd.com · +212 6 12 34 56 78</span>
+      <span class="pill p-mint">Permis : {{licLabel}}</span>
+      <div class="prof-stats"><div><b class="d" style="font-size: 26px">{{tripsTotal}}</b><span class="small muted">réservations</span></div><div><b class="d" style="font-size: 26px">{{favCount}}</b><span class="small muted">favoris</span></div></div>
+    </div>
+    <div class="prof-list">
+      <div class="plist">
+        <button type="button" onClick="{{goTrips}}"><span class="ic">[i:briefcase 19/1.9]</span><span class="tx">Mes réservations<small>{{tripsHint}}</small></span>[i:chevronRight 18/2]</button>
+        <button type="button" onClick="{{goFavs}}"><span class="ic">[i:heart 19/1.9]</span><span class="tx">Favoris<small>{{favLabel}}</small></span>[i:chevronRight 18/2]</button>
+        <button type="button" onClick="{{goMsgs}}"><span class="ic">[i:chat 19/1.9]</span><span class="tx">Messages<small>{{msgHint}}</small></span><sc-if value="{{hasUnread}}" hint-placeholder-val="{{ true }}"><span class="pill" style="background: #E2483D; color: #FFFFFF">{{unread}}</span></sc-if>[i:chevronRight 18/2]</button>
+      </div>
+      <div class="plist">
+        <button type="button" onClick="{{infoClick}}"><span class="ic">[i:user 19/1.9]</span><span class="tx">Informations personnelles<small>Nom, téléphone, e-mail</small></span>[i:chevronRight 18/2]</button>
+        <button type="button" onClick="{{infoClick}}"><span class="ic">[i:idCard 19/1.9]</span><span class="tx">Permis de conduire<small>{{licLabel}}</small></span>[i:chevronRight 18/2]</button>
+        <button type="button" onClick="{{openPref}}"><span class="ic">[i:globe 19/1.9]</span><span class="tx">Langue et devise<small>{{prefLong}}</small></span>[i:chevronRight 18/2]</button>
+        <button type="button" onClick="{{infoClick}}"><span class="ic">[i:bell 19/1.9]</span><span class="tx">Notifications<small>E-mail et SMS</small></span>[i:chevronRight 18/2]</button>
+      </div>
+      <div class="plist">
+        <button type="button" onClick="{{goPartner}}"><span class="ic">[i:briefcasePlus 19/1.9]</span><span class="tx">Devenir partenaire<small>Vous êtes une agence ? Rejoignez Cardnd</small></span>[i:chevronRight 18/2]</button>
+        <button type="button" onClick="{{helpClick}}"><span class="ic">[i:headset 19/1.9]</span><span class="tx">Assistance<small>24/7 · chat et WhatsApp</small></span>[i:chevronRight 18/2]</button>
+        <button type="button" onClick="{{logout}}"><span class="ic" style="background: #FDECEA; color: #8A1C12">[i:logout 19/1.9]</span><span class="tx">Se déconnecter<small>Voir les écrans de connexion</small></span></button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ MESSAGES ═════════════════════ -->
+<sc-if value="{{isMsg}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <div class="page-hd mob-hide"><h1 class="d">Vos <span class="s">messages</span></h1></div>
+  <sc-if value="{{guest}}" hint-placeholder-val="{{ false }}">
+    <div class="gate"><span class="ei">[i:chat 30/1.9]</span><b class="d" style="font-size: 24px; letter-spacing: -0.03em">Vos conversations</b><p class="muted" style="max-width: 420px">Connectez-vous pour échanger avec le support Cardnd et avec l’agence qui confirme votre réservation.</p><div class="row" style="gap: 10px"><button type="button" class="btn" onClick="{{goLogin}}">Se connecter</button><button type="button" class="btn ghost" onClick="{{goRegister}}">Créer un compte</button></div></div>
+  </sc-if>
+  <sc-if value="{{authed}}" hint-placeholder-val="{{ true }}">
+  <div class="{{msgCls}}">
+    <div class="msg-l">
+      <sc-for list="{{threads}}" as="t" hint-placeholder-count="2">
+        <button type="button" class="{{t.cls}}" onClick="{{t.open}}"><span class="{{t.avCls}}">{{t.ini}}</span><span class="tx"><b>{{t.name}}</b><span>{{t.last}}</span></span><span class="col" style="align-items: flex-end; gap: 6px"><span class="small muted">{{t.time}}</span><sc-if value="{{t.unread}}" hint-placeholder-val="{{ true }}"><span class="un"></span></sc-if></span></button>
+      </sc-for>
+      <p class="small muted" style="padding: 16px 18px">Vos échanges avec l’agence passent par Cardnd.</p>
+    </div>
+    <div class="msg-r">
+      <sc-if value="{{hasThread}}" hint-placeholder-val="{{ false }}">
+        <div class="msg-top"><span class="{{th.avCls}}">{{th.ini}}</span><div style="min-width: 0"><b>{{th.name}}</b><span class="small muted" style="display: block">{{th.sub}}</span></div></div>
+        <div class="bub-l" id="bub-l">
+          <span class="bub-day">Aujourd’hui</span>
+          <sc-for list="{{thMsgs}}" as="m" hint-placeholder-count="3"><div class="{{m.rowCls}}"><sc-if value="{{m.them}}" hint-placeholder-val="{{ true }}"><span class="{{m.avCls}}">{{m.ini}}</span></sc-if><div class="{{m.cls}}">{{m.text}}<small>{{m.time}}</small></div></div></sc-for>
+          <sc-if value="{{typing}}" hint-placeholder-val="{{ false }}"><div class="bub-row"><span class="{{th.avCls}}">{{th.ini}}</span><span class="typing" aria-label="En train d’écrire"><i></i><i></i><i></i></span></div></sc-if>
+        </div>
+        <div class="quick"><sc-for list="{{quick}}" as="q" hint-placeholder-count="3"><button type="button" onClick="{{q.pick}}">{{q.label}}</button></sc-for></div>
+        <div class="msg-in"><input id="msg-in" placeholder="Écrire un message…" aria-label="Votre message" autocomplete="off" onKeyDown="{{msgKey}}"><button type="button" class="send" aria-label="Envoyer" onClick="{{sendMsg}}">[i:arrowUp 20/2.4]</button></div>
+      </sc-if>
+      <sc-if value="{{noThread}}" hint-placeholder-val="{{ true }}">
+        <div class="msg-empty"><span style="width: 64px; height: 64px; border-radius: 22px; background: #EDF3E3; color: #0F4D32; display: flex; align-items: center; justify-content: center">[i:chat 28/1.9]</span><b class="d" style="font-size: 20px">Sélectionnez une conversation</b><p class="small muted">Support Cardnd et agences partenaires.</p></div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ CONNEXION / INSCRIPTION ═════════════════════ -->
+<sc-if value="{{isAuth}}" hint-placeholder-val="{{ false }}">
+<main class="pg">
+  <div class="auth">
+    <div class="auth-vis">
+      <img class="kb" src="assets/p/ourika-piste-mulets-lg.jpg" alt="">
+      <span class="shade"></span>
+      <div class="in">
+        <span class="pill p-lime" style="align-self: flex-start">Cardnd</span>
+        <h2 class="d" style="font-size: clamp(30px, 3vw, 44px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 800">Votre Maroc, <span class="s" style="color: #C6F16D; font-size: 1.1em">clés en main.</span></h2>
+        <div class="tk">
+          <span>[i:shieldCheck 18/1.9]Agences vérifiées dans 20 villes</span>
+          <span>[i:lock 18/1.9]Carte débitée seulement à la confirmation</span>
+          <span>[i:qr 18/1.9]Bon QR + code PIN à l’agence</span>
+        </div>
+      </div>
+    </div>
+    <div class="auth-f">
+      <div class="auth-card">
+        <sc-if value="{{authCtx}}" hint-placeholder-val="{{ false }}"><div class="alert ok">[i:info 18/2]<span>{{authCtxText}}</span></div></sc-if>
+
+        <sc-if value="{{authOptions}}" hint-placeholder-val="{{ true }}">
+          <div><h1 class="d">{{authTitleA}} <span class="s">{{authTitleB}}</span></h1><p class="muted" style="margin-top: 8px">{{authSub}}</p></div>
+          <button type="button" class="gbtn" onClick="{{authGoogle}}"><span class="g">G</span>Continuer avec Google</button>
+          <div class="or">ou</div>
+          <button type="button" class="btn ghost blk" onClick="{{authUseEmail}}">[i:mail 18/1.9]{{authEmailCta}}</button>
+          <p class="auth-foot">{{authSwitchText}} <button type="button" class="link" onClick="{{authSwitch}}">{{authSwitchCta}}</button></p>
+          <sc-if value="{{authGuestOk}}" hint-placeholder-val="{{ false }}"><div class="hr"></div><button type="button" class="btn ghost blk" onClick="{{authGuest}}">Continuer en invité</button></sc-if>
+        </sc-if>
+
+        <sc-if value="{{authLoginForm}}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="back-l" onClick="{{authBackOptions}}">[i:chevronLeft 16/2.2]Retour aux options</button>
+          <div><h1 class="d">Se <span class="s">connecter.</span></h1><p class="muted" style="margin-top: 8px">Avec votre e-mail et votre mot de passe.</p></div>
+          <sc-if value="{{hasAuthErr}}" hint-placeholder-val="{{ false }}"><div class="auth-err">[i:alert 18/2]<span>{{authErr}}</span></div></sc-if>
+          <div class="fld"><label for="au-em">E-mail *</label><input id="au-em" type="email" placeholder="Entrez votre e-mail" autocomplete="email" inputmode="email"></div>
+          <div class="fld"><label for="au-pw">Mot de passe *</label><div class="pw"><input id="au-pw" type="{{pwType}}" placeholder="Entrez votre mot de passe" autocomplete="current-password"><button type="button" aria-label="{{pwAria}}" onClick="{{togglePw}}">[i:eye 19/1.9]</button></div></div>
+          <div class="sp" style="flex-wrap: wrap"><span class="auth-chk" style="align-items: center"><button type="button" class="{{rememberCls}}" role="checkbox" aria-checked="{{remember}}" aria-label="Se souvenir de moi" onClick="{{toggleRemember}}">[i:check 15/3]</button>Se souvenir de moi</span><button type="button" class="link" style="font-size: 14px" onClick="{{goForgot}}">Mot de passe oublié ?</button></div>
+          <button type="button" class="btn blk" onClick="{{doLogin}}">Se connecter</button>
+          <p class="auth-foot">Vous n’avez pas de compte ? <button type="button" class="link" onClick="{{goRegisterEmail}}">Créer un compte</button></p>
+        </sc-if>
+
+        <sc-if value="{{authRegForm}}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="back-l" onClick="{{authBackOptions}}">[i:chevronLeft 16/2.2]Retour aux options</button>
+          <div><h1 class="d">Créer un <span class="s">compte.</span></h1><p class="muted" style="margin-top: 8px">Quelques secondes, puis vous reprenez là où vous en étiez.</p></div>
+          <sc-if value="{{hasAuthErr}}" hint-placeholder-val="{{ false }}"><div class="auth-err">[i:alert 18/2]<span>{{authErr}}</span></div></sc-if>
+          <div class="fld"><label for="au-nm">Nom complet *</label><input id="au-nm" placeholder="Votre nom complet" autocomplete="name"></div>
+          <div class="fld"><label for="au-em2">E-mail *</label><input id="au-em2" type="email" placeholder="vous@exemple.com" autocomplete="email" inputmode="email"></div>
+          <div class="fld"><label for="au-pw2">Mot de passe *</label><div class="pw"><input id="au-pw2" type="{{pwType}}" placeholder="••••••••" autocomplete="new-password"><button type="button" aria-label="{{pwAria}}" onClick="{{togglePw}}">[i:eye 19/1.9]</button></div></div>
+          <p class="small muted" style="margin-top: -8px">Au moins 8 caractères et une lettre.</p>
+          <div class="auth-chk"><button type="button" class="{{mktCls}}" role="checkbox" aria-checked="{{mkt}}" aria-label="Recevoir les offres" onClick="{{toggleMkt}}">[i:check 15/3]</button><span>J’accepte de recevoir des communications marketing et des offres promotionnelles</span></div>
+          <button type="button" class="btn blk" onClick="{{doRegister}}">Créer mon compte</button>
+          <p class="auth-foot">Vous avez déjà un compte ? <button type="button" class="link" onClick="{{goLoginEmail}}">Se connecter</button></p>
+        </sc-if>
+
+        <sc-if value="{{authForgot}}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="back-l" onClick="{{goLoginEmail}}">[i:chevronLeft 16/2.2]Retour à la connexion</button>
+          <div><h1 class="d">Mot de passe <span class="s">oublié ?</span></h1><p class="muted" style="margin-top: 8px">Entrez votre e-mail : nous vous envoyons un lien pour le réinitialiser.</p></div>
+          <sc-if value="{{hasAuthErr}}" hint-placeholder-val="{{ false }}"><div class="auth-err">[i:alert 18/2]<span>{{authErr}}</span></div></sc-if>
+          <div class="fld"><label for="au-fg">E-mail *</label><input id="au-fg" type="email" placeholder="Entrez votre e-mail" autocomplete="email" inputmode="email"></div>
+          <button type="button" class="btn blk" onClick="{{doForgot}}">Envoyer le lien</button>
+        </sc-if>
+
+        <sc-if value="{{authSent}}" hint-placeholder-val="{{ false }}">
+          <span class="mailart">[i:mail 34/1.9]</span>
+          <div><h1 class="d">Vérifiez votre <span class="s">boîte mail.</span></h1><p class="muted" style="margin-top: 8px">Si un compte existe pour {{authMailShown}}, vous recevrez un lien de réinitialisation dans quelques minutes.</p></div>
+          <button type="button" class="btn blk" onClick="{{openResetDemo}}">Ouvrir le lien reçu (démo)</button>
+          <button type="button" class="btn ghost blk" onClick="{{goLoginEmail}}">Retour à la connexion</button>
+        </sc-if>
+
+        <sc-if value="{{authReset}}" hint-placeholder-val="{{ false }}">
+          <div><h1 class="d">Nouveau <span class="s">mot de passe.</span></h1><p class="muted" style="margin-top: 8px">Il doit être différent de vos mots de passe précédents.</p></div>
+          <sc-if value="{{hasAuthErr}}" hint-placeholder-val="{{ false }}"><div class="auth-err">[i:alert 18/2]<span>{{authErr}}</span></div></sc-if>
+          <div class="fld"><label for="au-n1">Nouveau mot de passe *</label><div class="pw"><input id="au-n1" type="{{pwType}}" placeholder="Entrez le nouveau mot de passe" autocomplete="new-password"><button type="button" aria-label="{{pwAria}}" onClick="{{togglePw}}">[i:eye 19/1.9]</button></div></div>
+          <div class="fld"><label for="au-n2">Confirmez le mot de passe *</label><div class="pw"><input id="au-n2" type="{{pwType}}" placeholder="Confirmez le mot de passe" autocomplete="new-password"></div></div>
+          <p class="small muted" style="margin-top: -8px">Au moins 8 caractères, dont une lettre et un chiffre.</p>
+          <button type="button" class="btn blk" onClick="{{doReset}}">Enregistrer</button>
+          <button type="button" class="back-l" onClick="{{goLoginEmail}}">[i:chevronLeft 16/2.2]Retour à la connexion</button>
+        </sc-if>
+
+        <p class="small muted" style="text-align: center; margin-top: 6px">© 2026 Cardnd · Agences vérifiées au Maroc</p>
+      </div>
+    </div>
+  </div>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ DEVENIR PARTENAIRE ═════════════════════ -->
+<sc-if value="{{isPartner}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <section class="pt-hero">
+    <div class="col" style="gap: 18px; position: relative; z-index: 1">
+      <span class="eb rise" style="color: #C6F16D">Agences de location · Maroc</span>
+      <h1 class="d rise r1">Il est facile de <span class="s">commencer sur Cardnd.</span></h1>
+      <p class="rise r2" style="font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.82); max-width: 520px">Recevez des demandes de clients déjà pré-autorisées, acceptez celles qui vous conviennent et remettez le véhicule sur présentation du bon.</p>
+      <div class="row rise r3" style="gap: 10px; flex-wrap: wrap"><button type="button" class="btn lime" onClick="{{ptStart}}">Commencer[i:arrowRight 18/2.2]</button><button type="button" class="btn" style="background: rgba(255,255,255,0.1)" onClick="{{ptHow}}">Comment ça marche</button></div>
+      <div class="row rise r4" style="gap: 8px 20px; flex-wrap: wrap; font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,0.85)"><span class="row" style="gap: 8px">[i:check 16/2.6]Voitures et motos</span><span class="row" style="gap: 8px">[i:check 16/2.6]20 villes au Maroc</span><span class="row" style="gap: 8px">[i:check 16/2.6]Réponse sous 2 jours ouvrés</span></div>
+    </div>
+    <span class="req2" aria-hidden="true"></span>
+    <div class="req" aria-label="Exemple de demande reçue par une agence">
+      <div class="top"><span class="pill p-lime"><span class="live" style="width: 7px; height: 7px; border-radius: 50%; background: #1F9D55"></span>Nouvelle demande</span><span class="small muted">il y a 2 min</span></div>
+      <div class="car"><img src="assets/v/clio.png" alt="Renault Clio"></div>
+      <div><b class="d" style="font-size: 19px">Renault Clio · ou similaire</b><span class="small muted" style="display: block">Marrakech · ven. 13 → mar. 17 nov. · 4 jours</span></div>
+      <div class="amt"><div><span>Pour votre agence</span><b class="d">{{ptNet}}</b></div><div><span>Carte du client</span><b class="d">Pré-autorisée</b></div></div>
+      <div class="acts"><button type="button" class="btn ghost sm" onClick="{{ptDemoPass}}">Laisser passer</button><button type="button" class="btn sm" onClick="{{ptDemoAccept}}">Accepter</button></div>
+      <p class="small muted" style="text-align: center">La première agence qui accepte obtient la réservation</p>
+    </div>
+  </section>
+
+  <section class="sec" id="pt-how">
+    <div class="sec-hd"><div><span class="eb">En 3 étapes</span><h2 class="d h2" style="margin-top: 8px">Comment <span class="s">ça marche.</span></h2></div></div>
+    <div class="pt-steps">
+      <div class="pt-step"><span class="ic">[i:user 22/1.9]</span><span class="n">Étape 1</span><b class="d h3">Inscrivez-vous</b><p class="small muted">Indiquez les informations de votre agence (nom, localisation). Notre équipe examinera ensuite votre demande.</p></div>
+      <div class="pt-step"><span class="ic">[i:car 22/1.9]</span><span class="n">Étape 2</span><b class="d h3">Ajoutez vos voitures</b><p class="small muted">Après validation, renseignez la marque, le prix et les règles applicables pour chaque véhicule.</p></div>
+      <div class="pt-step"><span class="ic">[i:check 22/2.4]</span><span class="n">Étape 3</span><b class="d h3">Finalisez</b><p class="small muted">Une fois publiées, vos annonces peuvent commencer à recevoir et gérer des réservations.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-hd"><div><span class="eb">Pourquoi Cardnd</span><h2 class="d h2" style="margin-top: 8px">Pensé pour les <span class="s">agences.</span></h2></div></div>
+    <div class="pt-why">
+      <div><span style="color: #0F4D32">[i:lock 24/1.9]</span><b>Demandes pré-autorisées</b><p>La carte du client est bloquée avant que la demande vous arrive, puis débitée quand vous acceptez.</p></div>
+      <div><span style="color: #0F4D32">[i:bolt 24/1.9]</span><b>Vous choisissez</b><p>Acceptez les demandes qui vous conviennent. La première agence qui accepte obtient la réservation.</p></div>
+      <div><span style="color: #0F4D32">[i:qr 24/1.9]</span><b>Remise sécurisée</b><p>Le client présente son bon QR et son code PIN au moment de la prise en charge.</p></div>
+      <div><span style="color: #0F4D32">[i:creditCard 24/1.9]</span><b>Votre prix, votre caution</b><p>Vous fixez votre tarif et gérez la caution. Les frais de service Cardnd sont ajoutés au prix affiché au client.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="pt-form">
+    <div class="pt-form">
+      <div class="col" style="gap: 14px">
+        <span class="eb">Rejoignez notre réseau</span>
+        <h2 class="d h2">Parlez-nous de <span class="s">votre agence.</span></h2>
+        <p class="lead" style="margin-top: 0">Un chargé de partenariat examine votre dossier et vous contacte sous 2 jours ouvrés.</p>
+        <sc-if value="{{guest}}" hint-placeholder-val="{{ false }}"><div class="alert warn">[i:lock 18/2]<span>Connectez-vous pour envoyer votre demande. <button type="button" class="link" onClick="{{goLoginPartner}}">Se connecter</button></span></div></sc-if>
+        <sc-if value="{{authed}}" hint-placeholder-val="{{ true }}"><div class="drv"><span class="av">AA</span><div style="min-width: 0"><b>Ali Abdou</b><span class="small muted">contact@cardnd.com · demande envoyée depuis votre compte</span></div></div></sc-if>
+      </div>
+      <div style="min-width: 0">
+        <sc-if value="{{ptFormShown}}" hint-placeholder-val="{{ true }}">
+          <div class="fields">
+            <div class="fld full"><label for="pt-name">Nom commercial de l’agence *</label><input id="pt-name" placeholder="Nom de votre agence" autocomplete="organization"></div>
+            <div class="fld"><label for="pt-mgr">Nom du directeur de l’agence *</label><input id="pt-mgr" placeholder="Prénom et nom" autocomplete="name"></div>
+            <div class="fld"><label for="pt-em">E-mail *</label><input id="pt-em" type="email" placeholder="vous@agence.ma" autocomplete="email"></div>
+            <sc-for list="{{ptPhones}}" as="ph" hint-placeholder-count="1">
+              <div class="fld full"><label>{{ph.label}}</label><div class="pre"><b>+212</b><input placeholder="6 12 34 56 78" inputmode="tel" aria-label="{{ph.label}}"><sc-if value="{{ph.canRemove}}" hint-placeholder-val="{{ false }}"><button type="button" class="step" style="width: 30px; height: 30px" aria-label="Retirer ce numéro" onClick="{{ph.remove}}">[i:minus 13/2.4]</button></sc-if></div></div>
+            </sc-for>
+            <div class="full"><button type="button" class="link" style="font-size: 13.5px" onClick="{{ptAddPhone}}">+ Ajouter un numéro</button></div>
+            <div class="fld"><label for="pt-fleet">Taille de votre flotte *</label><input id="pt-fleet" type="number" min="1" inputmode="numeric" placeholder="Nombre de véhicules"></div>
+            <div class="fld"><span class="lb">Type d’agence *</span><div class="seg" style="margin-top: 2px"><button type="button" class="{{ptCarsCls}}" onClick="{{ptCars}}">Voitures</button><button type="button" class="{{ptBikesCls}}" onClick="{{ptBikes}}">Motos</button></div></div>
+            <div class="fld"><label for="pt-city">Ville *</label><select id="pt-city" onChange="{{ptCityChange}}"><sc-for list="{{ptCities}}" as="pc" hint-placeholder-count="12"><option value="{{pc.v}}">{{pc.v}}</option></sc-for></select></div>
+            <div class="fld"><label for="pt-zone">Zone *</label><select id="pt-zone"><sc-for list="{{ptZones}}" as="pz" hint-placeholder-count="6"><option value="{{pz.v}}">{{pz.v}}</option></sc-for></select></div>
+            <div class="fld full"><label for="pt-adr">Adresse complète *</label><input id="pt-adr" placeholder="Entrez l’adresse" autocomplete="street-address"></div>
+            <label class="upl full">[i:camera 20/1.9]<span>Photo du responsable <span class="muted" style="font-weight: 500">(facultatif)</span></span><input type="file" accept="image/*"></label>
+          </div>
+          <button type="button" class="btn blk" style="margin-top: 16px" onClick="{{ptSubmit}}">Envoyer ma demande[i:arrowRight 18/2.2]</button>
+        </sc-if>
+        <sc-if value="{{ptSent}}" hint-placeholder-val="{{ false }}">
+          <div class="pt-ok">
+            <span class="mailart">[i:check 34/3]</span>
+            <b class="d" style="font-size: 24px; letter-spacing: -0.03em">Merci ! Nous avons bien reçu vos informations.</b>
+            <p class="muted" style="max-width: 440px">Votre demande a été envoyée avec succès. Un chargé de partenariat examinera votre dossier et vous contactera sous 2 jours ouvrés.</p>
+            <div class="row" style="gap: 10px; flex-wrap: wrap; justify-content: center"><button type="button" class="btn" onClick="{{ptReset}}">Fermer</button><button type="button" class="btn ghost" onClick="{{goHome}}">Retour à l’accueil</button></div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-hd"><div><span class="eb">Questions fréquentes</span><h2 class="d h2" style="margin-top: 8px">Avant de <span class="s">vous lancer.</span></h2></div></div>
+    <div class="faq">
+      <sc-for list="{{faqs}}" as="fq" hint-placeholder-count="5">
+        <div class="{{fq.cls}}"><button type="button" aria-expanded="{{fq.on}}" onClick="{{fq.toggle}}">{{fq.q}}[i:chevronRight 18/2.2]</button><sc-if value="{{fq.on}}" hint-placeholder-val="{{ false }}"><p>{{fq.a}}</p></sc-if></div>
+      </sc-for>
+    </div>
+  </section>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ ACCUEIL · EXPÉRIENCES ═════════════════════ -->
+<sc-if value="{{isExp}}" hint-placeholder-val="{{ false }}">
+<main class="pg">
+  <section class="hero">
+    <div class="hero-in">
+      <div class="hero-bg"><img class="kb" src="assets/p/campement-desert-lg.jpg" alt="Campement dans le désert d'Agafay"><div class="sh1"></div><div class="sh2"></div></div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-tag rise"><span class="liveS" style="width: 8px; height: 8px; border-radius: 50%; background: #F2A23A"></span>Nouveau sur Cardnd</div>
+          <h1 class="d h1 rise r1">Le Maroc,<br><span class="s">vécu de près.</span></h1>
+          <p class="hero-p rise r2">Désert, montagnes, médinas : des excursions guidées et des transferts réservés en ligne, au prix affiché. Chaque expérience vous donne −5 % sur une location de voiture.</p>
+          <div class="hero-ticks rise r3">
+            <span>[i:lock 18/1.8]Paiement en ligne sécurisé</span>
+            <span>[i:qr 18/1.8]Bon envoyé par e-mail</span>
+            <span>[i:pin 18/1.8]Prise en charge à Marrakech</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sbar rise r3">
+      <div class="sbar-in">
+        <button type="button" class="sf" onClick="{{openExpSearch}}"><small>Où ?</small><b>{{expCity}}</b></button>
+        <span class="sf-div"></span>
+        <button type="button" class="sf" onClick="{{openExpSearch}}"><small>Quand ?</small><b>{{expDateLabel}}</b></button>
+        <span class="sf-div desk"></span>
+        <button type="button" class="sf desk" onClick="{{openExpSearch}}"><small>Catégorie</small><b>{{expCatLabel}}</b></button>
+        <button type="button" class="btn saf sgo" onClick="{{openExpSearch}}">[i:search 20/2.4]Rechercher</button>
+      </div>
+    </div>
+    <div class="trust">
+      <span>[i:shieldCheck 17/1.9]Prestataires vérifiés</span>
+      <span>[i:calendar 17/1.9]Disponibilités en temps réel</span>
+      <span>[i:car 17/1.9]−5 % sur votre voiture</span>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="exp-grid">
+    <div class="sec-hd"><div><span class="eb">{{expCount}}</span><h2 class="d h2" style="margin-top: 8px">Choisissez votre <span class="s">aventure.</span></h2></div><button type="button" class="btn ghost sm" onClick="{{openExpSearch}}">[i:filter 16/2]Rechercher et filtrer</button></div>
+    <sc-if value="{{expHasSearch}}" hint-placeholder-val="{{ false }}">
+      <div class="exp-sum">[i:search 16/2.2]<span><b>{{expSumTitle}}</b> · {{expSumSub}}</span><button type="button" class="link" onClick="{{openExpSearch}}">Modifier</button><button type="button" class="ib" style="width: 30px; height: 30px" aria-label="Effacer la recherche" onClick="{{expClear}}">[i:close 14/2.4]</button></div>
+    </sc-if>
+    <sc-if value="{{expEmpty}}" hint-placeholder-val="{{ false }}">
+      <div class="empty" style="border-color: #D8C7AE"><span class="ei" style="background: #F4EADB; color: #8F4A04">[i:search 28/2]</span><b class="d" style="font-size: 20px">Aucune expérience ne correspond</b><p class="small muted">Essayez une autre durée ou une autre catégorie.</p><button type="button" class="btn sm" onClick="{{expClear}}">Effacer les filtres</button></div>
+    </sc-if>
+    <div class="chips" role="group" aria-label="Catégories" style="margin-bottom: 22px">
+      <sc-for list="{{expCats}}" as="c" hint-placeholder-count="5"><button type="button" class="{{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}<span class="n">{{c.n}}</span></button></sc-for>
+    </div>
+    <div class="egrid">
+      <sc-for list="{{expCards}}" as="ec" hint-placeholder-count="8"><button type="button" class="ec lift" onClick="{{ec.open}}"><span class="ec-ph"><img class="ph" src="{{ec.img}}" alt="{{ec.alt}}"><span class="pill p-wht">{{ec.cat}}</span></span><span class="ec-b"><span class="d h">{{ec.title}}</span><span class="ec-meta"><span>[i:clock 14/2]{{ec.dur}}</span><span>[i:users 14/2]{{ec.group}}</span><sc-if value="{{ec.hasDiff}}" hint-placeholder-val="{{ false }}"><span>[i:bolt 14/2]{{ec.diff}}</span></sc-if></span><span class="ec-p">dès <b class="d">{{ec.from}}</b> {{ec.unit}}</span></span></button></sc-for>
+    </div>
+    <div class="cars-x">
+      <div style="position: relative; z-index: 1"><span class="eb" style="color: #C6F16D">Expérience + voiture</span><h3 class="d" style="font-size: 28px; letter-spacing: -0.03em; margin-top: 8px">−5 % sur votre location de voiture</h3><p style="color: rgba(255,255,255,0.8); margin-top: 6px; max-width: 460px; font-size: 15px; line-height: 1.6">Après une expérience réservée, la remise s'applique automatiquement à votre prochaine location.</p></div>
+      <img src="assets/v/troc.png" alt="">
+      <button type="button" class="btn lime" style="position: relative; z-index: 1" onClick="{{goVeh}}">Voir les voitures[i:arrowRight 17/2.2]</button>
+    </div>
+  </section>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ FICHE EXPÉRIENCE ═════════════════════ -->
+<sc-if value="{{isExpD}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <nav class="crumb" aria-label="Fil d'Ariane"><button type="button" style="color: #8F4A04" onClick="{{goExp}}">Expériences</button><span>/</span><span>{{ex.cat}}</span></nav>
+  <div class="ed">
+    <div class="vd-top">
+      <div class="egal"><div><img class="kb" src="{{ex.img}}" alt="{{ex.alt}}"></div><div class="side"><div><img src="{{ex.img2}}" alt=""></div><div><img src="{{ex.img3}}" alt=""></div></div></div>
+      <div class="vt">
+        <div class="row" style="gap: 8px; flex-wrap: wrap"><span class="pill p-sand">{{ex.cat}}</span><span class="pill p-saf">{{ex.cancel}}</span></div>
+        <h1 class="d">{{ex.title}}</h1>
+        <p class="muted">{{ex.place}}</p>
+        <div class="emeta"><span>[i:clock 16/2]{{ex.dur}}</span><span>[i:users 16/2]{{ex.group}}</span><sc-if value="{{ex.hasDiff}}" hint-placeholder-val="{{ false }}"><span>[i:bolt 16/2]{{ex.diff}}</span></sc-if><sc-if value="{{ex.hasStart}}" hint-placeholder-val="{{ true }}"><span>[i:clock 16/2]Départ {{ex.start}}</span></sc-if><span>[i:balloon 16/2]{{ex.mode}}</span></div>
+      </div>
+    </div>
+    <aside class="vd-side">
+      <div class="ebk">
+        <div><span class="small muted">À partir de</span><div><b class="d" style="font-size: 30px; letter-spacing: -0.03em">{{ex.from}}</b> <span class="muted">{{ex.unit}}</span></div></div>
+        <div>
+          <span class="lbl-s" style="color: #6E5A44">Date</span>
+          <div class="days5"><sc-for list="{{days5}}" as="dd" hint-placeholder-count="5"><button type="button" class="{{dd.cls}}" aria-pressed="{{dd.on}}" onClick="{{dd.pick}}"><small>{{dd.dow}}</small><b>{{dd.num}}</b><span>{{dd.seats}}</span></button></sc-for></div>
+        </div>
+        <div>
+          <span class="lbl-s" style="color: #6E5A44; margin-bottom: 0">Participants</span>
+          <div class="ppl"><div><b>{{pplLabel}}</b><span class="small muted" style="display: block">{{adultPriceTxt}}</span></div><div class="ctl"><button type="button" class="step" aria-label="Retirer une personne" onClick="{{decA}}">[i:minus 14/2.4]</button><b>{{adults}}</b><button type="button" class="step" aria-label="Ajouter une personne" onClick="{{incA}}">[i:plus 14/2.4]</button></div></div>
+          <sc-if value="{{showKids}}" hint-placeholder-val="{{ true }}"><div class="ppl"><div><b>Enfants</b><span class="small muted" style="display: block">{{childPriceTxt}}</span></div><div class="ctl"><button type="button" class="step" aria-label="Retirer un enfant" onClick="{{decC}}">[i:minus 14/2.4]</button><b>{{children}}</b><button type="button" class="step" aria-label="Ajouter un enfant" onClick="{{incC}}">[i:plus 14/2.4]</button></div></div></sc-if>
+        </div>
+        <div class="lines">
+          <div class="sp"><span>{{eLine}}</span><b>{{eBase}}</b></div>
+          <sc-if value="{{hasKidsLine}}" hint-placeholder-val="{{ false }}"><div class="sp"><span>{{eKidsLine}}</span><b>{{eKids}}</b></div></sc-if>
+          <sc-if value="{{hasAddons}}" hint-placeholder-val="{{ false }}"><div class="sp"><span>Options</span><b>{{eAdd}}</b></div></sc-if>
+          <div class="sp tot" style="border-color: #EADCC6"><span>Total</span><span>{{eTotal}}</span></div>
+        </div>
+        <button type="button" class="btn saf blk book" onClick="{{bookExp}}">Réserver · {{eTotal}}</button>
+        <p class="small muted" style="text-align: center">Paiement intégral en ligne · bon envoyé par e-mail</p>
+      </div>
+    </aside>
+    <div class="vd-rest">
+      <section class="esec">
+        <h2 class="d">Choisissez votre formule</h2>
+        <div class="col" style="gap: 10px">
+          <sc-for list="{{packs}}" as="p" hint-placeholder-count="3"><button type="button" class="{{p.cls}}" aria-pressed="{{p.on}}" onClick="{{p.pick}}"><span class="dot"></span><span style="flex: 1; min-width: 0"><b style="display: block; font-size: 15.5px">{{p.name}}</b><sc-if value="{{p.popular}}" hint-placeholder-val="{{ false }}"><span class="pill p-saf" style="margin-top: 6px">Le plus populaire</span></sc-if></span><b class="d" style="font-size: 18px; white-space: nowrap">{{p.price}}</b></button></sc-for>
+        </div>
+      </section>
+      <section class="esec">
+        <h2 class="d">Options</h2>
+        <div class="adds"><sc-for list="{{addons}}" as="a" hint-placeholder-count="3"><button type="button" class="{{a.cls}}" aria-pressed="{{a.on}}" onClick="{{a.toggle}}">{{a.label}} <b>+{{a.price}}</b></button></sc-for></div>
+      </section>
+      <section class="esec">
+        <h2 class="d">Au programme</h2>
+        <p style="font-size: 15.5px; line-height: 1.7; color: #5A4632">{{ex.desc}}</p>
+      </section>
+      <section class="esec">
+        <div class="ie"><div><b>Inclus</b>{{ex.inc}}</div><div><b>Non inclus</b>{{ex.exc}}</div><div><b>À prévoir</b>{{ex.bring}}</div><div><b>Point de rencontre</b>{{ex.meet}}</div></div>
+      </section>
+      <section class="esec">
+        <h2 class="d">Avis</h2>
+        <div class="empty" style="border-color: #D8C7AE; padding: 30px 20px"><span class="ei" style="background: #F4EADB; color: #8F4A04">[i:star 26/1.9]</span><b class="d" style="font-size: 18px">Pas encore d'avis</b><p class="small muted">Les voyageurs notent l'expérience après sa date.</p></div>
+      </section>
+    </div>
+  </div>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ EXPÉRIENCE RÉSERVÉE ═════════════════════ -->
+<sc-if value="{{isExpDone}}" hint-placeholder-val="{{ false }}">
+<main class="pg wrap">
+  <div class="edone-hero">
+    <div style="min-width: 0">
+      <div class="row" style="gap: 20px; flex-wrap: wrap"><div class="radar ok" style="background: #F2A23A"><span class="core" style="background: #1E140A; color: #F2A23A">[i:check 30/3]</span></div><div><span class="pill p-saf">Paiement effectué</span><h1 class="d h2" style="margin-top: 10px">C'est réservé, <span class="s">Ali.</span></h1></div></div>
+      <p class="lead" style="margin-top: 16px">Votre bon a été envoyé à contact@cardnd.com. Présentez-le à votre guide le jour J.</p>
+      <div class="alert" style="margin-top: 22px; background: #0F4D32; color: #FFFFFF; align-items: center; padding: 18px; border-radius: 22px; flex-wrap: wrap">[i:car 22/1.9]<span style="flex: 1; min-width: 200px"><b>−5 % sur votre location de voiture</b> — appliqué automatiquement à votre prochaine réservation.</span><button type="button" class="btn lime sm" onClick="{{goVeh}}">Choisir une voiture</button></div>
+      <div class="row" style="gap: 10px; margin-top: 18px; flex-wrap: wrap"><button type="button" class="btn" onClick="{{goTrips}}">Mes voyages</button><button type="button" class="btn ghost" onClick="{{goExp}}">Autres expériences</button></div>
+    </div>
+    <div class="vou">
+      <div class="vou-top">
+        <div class="sp"><span class="mono" style="font-size: 12px; color: #F2A23A; letter-spacing: 0.08em">BON D'EXPÉRIENCE</span><span class="pill p-saf">Confirmé</span></div>
+        <div class="row" style="gap: 14px"><span style="width: 84px; height: 64px; flex: 0 0 84px; border-radius: 14px; overflow: hidden"><img src="{{eb.img}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></span><div style="min-width: 0"><b class="d" style="font-size: 18px; display: block; line-height: 1.2">{{eb.title}}</b><span style="font-size: 13px; color: rgba(255,255,255,0.7)">{{eb.pack}}</span></div></div>
+        <div class="g2" style="gap: 8px; font-size: 13px"><div><span style="color: rgba(255,255,255,0.6)">Date</span><b style="display: block">{{eb.date}}</b></div><div><span style="color: rgba(255,255,255,0.6)">Participants</span><b style="display: block">{{eb.people}}</b></div></div>
+      </div>
+      <div class="vou-cut"><i></i></div>
+      <div class="vou-b"><div class="qr okq">[QR-SVG]</div><div style="min-width: 0"><span style="font-size: 12px; color: rgba(255,255,255,0.6)">N° de réservation</span><b class="mono" style="display: block; font-size: 17px">{{eb.ref}}</b><span style="font-size: 12px; color: rgba(255,255,255,0.6); display: block; margin-top: 8px">Total payé</span><b style="font-size: 18px">{{eb.total}}</b></div></div>
+    </div>
+  </div>
+</main>
+</sc-if>
+
+<!-- ═════════════════════ PIED DE PAGE ═════════════════════ -->
+<sc-if value="{{showFooter}}" hint-placeholder-val="{{ true }}">
+<footer class="wrap foot">
+  <div class="foot-g">
+    <div class="col" style="gap: 12px"><div class="row">[LOGO 36]<span class="d" style="font-size: 22px; font-weight: 700; letter-spacing: -0.03em">Cardnd</span></div><p class="small muted" style="max-width: 320px">Location de voitures, de motos et expériences auprès d'agences vérifiées au Maroc.</p></div>
+    <div><h4>Louer</h4><button type="button" onClick="{{goResAll}}">Voitures</button><button type="button" onClick="{{goMotos}}">Motos</button><button type="button" onClick="{{goExp}}">Expériences</button></div>
+    <div><h4>Votre compte</h4><button type="button" onClick="{{goTrips}}">Mes réservations</button><button type="button" onClick="{{goFavs}}">Favoris</button><button type="button" onClick="{{goMsgs}}">Messages</button></div>
+    <div><h4>Cardnd</h4><button type="button" onClick="{{goPartner}}">Devenir partenaire</button><button type="button" onClick="{{helpClick}}">Assistance</button><button type="button" onClick="{{helpClick}}">Conditions générales</button></div>
+  </div>
+  <div class="foot-b"><span>© 2026 Cardnd · Agences vérifiées au Maroc</span><span>Prix en MAD · Paiement sécurisé par Stripe</span></div>
+</footer>
+</sc-if>
+
+<!-- ═════════ BOTTOM NAVIGATION (mobile) ═════════ -->
+<nav class="{{bnCls}}" aria-label="Navigation principale">
+  <span class="bn-ind" aria-hidden="true"></span>
+  <button type="button" class="{{bn0}}" aria-label="Explorer" onClick="{{bnExplore}}"><span class="ic">[i:compass 23/1.9]</span><span class="lbl">Explorer</span></button>
+  <button type="button" class="{{bn1}}" aria-label="Favoris" onClick="{{goFavsRoot}}"><span class="ic">[i:heart 23/1.9]</span><span class="lbl">Favoris</span></button>
+  <button type="button" class="fab" aria-label="{{fabAria}}" onClick="{{fab}}">[i:search 25/2.5]</button>
+  <button type="button" class="{{bn3}}" aria-label="Voyages" onClick="{{goTripsRoot}}"><span class="ic">[i:briefcase 23/1.9]<sc-if value="{{tripsBadge}}" hint-placeholder-val="{{ false }}"><span class="badge">1</span></sc-if></span><span class="lbl">Voyages</span></button>
+  <button type="button" class="{{bn4}}" aria-label="Profil" onClick="{{goProfileRoot}}"><span class="ic"><sc-if value="{{authed}}" hint-placeholder-val="{{ true }}"><span class="av" style="width: 25px; height: 25px; font-size: 9.5px">AA<sc-if value="{{hasUnread}}" hint-placeholder-val="{{ true }}"><span class="dotn"></span></sc-if></span></sc-if><sc-if value="{{guest}}" hint-placeholder-val="{{ false }}">[i:user 23/1.9]</sc-if></span><span class="lbl">Profil</span></button>
+</nav>
+
+<!-- ═════════ STICKY ACTION BARS (mobile) ═════════ -->
+<sc-if value="{{mbarVeh}}" hint-placeholder-val="{{ false }}">
+  <div class="mbar vis"><div style="min-width: 0"><b class="d">{{totalAmt}}</b><span>{{durLabel}} · {{rangeLabel}}</span></div><button type="button" class="btn" onClick="{{goCheckout}}">Réserver[i:arrowRight 18/2.2]</button></div>
+</sc-if>
+<sc-if value="{{mbarCo}}" hint-placeholder-val="{{ false }}">
+  <div class="mbar vis"><div style="min-width: 0"><b class="d">{{todayAmt}}</b><span>pré-autorisés aujourd'hui</span></div><button type="button" class="{{payBtnClsM}}" onClick="{{doPay}}">[i:lock 17/2]Pré-autoriser</button></div>
+</sc-if>
+<sc-if value="{{mbarExp}}" hint-placeholder-val="{{ false }}">
+  <div class="mbar vis"><div style="min-width: 0"><b class="d">{{eTotal}}</b><span>{{eSummary}}</span></div><button type="button" class="btn saf" onClick="{{bookExp}}">Réserver</button></div>
+</sc-if>
+
+<!-- ═════════ TOAST ═════════ -->
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+  <div class="toast" role="status"><span class="tk">[i:check 15/3]</span><span>{{toast}}</span></div>
+</sc-if>
+
+</div>
+</template>

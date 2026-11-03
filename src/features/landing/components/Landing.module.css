@@ -1,0 +1,142 @@
+/* City landing pages (Decision 110): the content pages' look (PageHeader, surfaces, soft panels). */
+.headAside {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.section {
+  margin-top: 48px;
+}
+.sectionHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.h2 {
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+.cardSk {
+  flex: 0 0 300px;
+  height: 380px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+/* Texts: two columns of articles on desktop. */
+.copy {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.copy article {
+  padding: 26px;
+  border-radius: var(--r-card);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.copy h2 {
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+.copy p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--c-body);
+}
+
+/* Questions: native <details>, readable without JavaScript. */
+.faq {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 860px;
+}
+.faq details {
+  border-radius: 20px;
+  background: var(--c-soft);
+  padding: 0 22px;
+}
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary svg {
+  flex: 0 0 auto;
+  transition: transform 0.2s;
+}
+.faq details[open] summary svg {
+  transform: rotate(90deg);
+}
+.faq p {
+  padding: 0 0 18px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--c-body);
+}
+
+/* Links to the other pages. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  color: var(--c-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.links a:hover {
+  background: var(--c-soft);
+}
+
+@media (--lg) {
+  .copy {
+    grid-auto-flow: row;
+  }
+}
+@media (--sm) {
+  .section {
+    margin-top: 36px;
+  }
+  .copy article {
+    padding: 20px;
+  }
+  .cardSk {
+    flex: 0 0 82%;
+  }
+}

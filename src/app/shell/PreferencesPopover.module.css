@@ -1,0 +1,5 @@
+.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 8px 10px; }
+.opts button { height: 52px; border-radius: 14px; border: 1px solid #e4e9e3; background: #ffffff; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.15; color: #0e1a14; }
+.opts button small { font-size: 10.5px; font-weight: 600; color: #5c6962; }
+.opts button.on { border: 2px solid #0f4d32; background: #f5f9f1; }
+.note { padding: 2px 14px 10px; }
