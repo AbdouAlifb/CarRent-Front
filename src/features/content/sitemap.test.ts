@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CAR_CITIES, EXPERIENCE_CITIES } from '@/features/landing/cities';
 
 interface Entry {
   loc: string;
@@ -10,7 +11,8 @@ interface SitemapModule {
   buildSitemap(input: Record<string, unknown>): Entry[];
   toXml(entries: Entry[]): string;
   LEGACY_CATEGORY_SLUGS: string[];
-  SITEMAP_CITIES: string[];
+  CAR_CITY_SLUGS: string[];
+  EXPERIENCE_CITY_SLUGS: string[];
 }
 
 // The generator is a Node script (scripts/generate-sitemap.mjs); its builder is pure.
@@ -18,14 +20,16 @@ const SCRIPT = '../../../scripts/generate-sitemap.mjs';
 const load = () => import(/* @vite-ignore */ SCRIPT) as Promise<SitemapModule>;
 
 describe('sitemap builder (P10)', () => {
-  it('lists the static pages, the legacy category slugs and the six cities', async () => {
-    const { buildSitemap, LEGACY_CATEGORY_SLUGS, SITEMAP_CITIES } = await load();
+  it('lists the static pages, the legacy category slugs and the city landing pages', async () => {
+    const { buildSitemap, LEGACY_CATEGORY_SLUGS, CAR_CITY_SLUGS } = await load();
     const locs = buildSitemap({ today: '2026-11-01' }).map((e) => e.loc);
     expect(locs[0]).toBe('https://cardnd.com/');
     expect(locs).toContain('https://cardnd.com/pages/faq');
     expect(locs).toContain('https://cardnd.com/activities');
     for (const slug of LEGACY_CATEGORY_SLUGS) expect(locs).toContain(`https://cardnd.com/listings/listing-grid/${slug}`);
-    for (const city of SITEMAP_CITIES) expect(locs).toContain(`https://cardnd.com/listings/listing-grid?city=${city}`);
+    for (const slug of CAR_CITY_SLUGS) expect(locs).toContain(`https://cardnd.com/location-voiture/${slug}`);
+    expect(locs).toContain('https://cardnd.com/activites/marrakech');
+    expect(locs.some((l) => l.includes('?city='))).toBe(false);
     expect(locs.some((l) => l.includes('/blog'))).toBe(false);
   });
 
@@ -64,7 +68,7 @@ describe('sitemap builder (P10)', () => {
       activities: [{ publicId: 'P1', slug: 's', citySlug: 'c' }],
       blogs: [{ _id: 'post1' }],
     }).map((e) => e.loc);
-    expect(locs.some((l) => l.includes('/activities'))).toBe(false);
+    expect(locs.some((l) => l.includes('/activities') || l.includes('/activites/'))).toBe(false);
     expect(locs).toContain('https://cardnd.com/blog');
     expect(locs).toContain('https://cardnd.com/blog/blog-details/post1');
   });
@@ -78,5 +82,11 @@ describe('sitemap builder (P10)', () => {
     const doc = new DOMParser().parseFromString(xml, 'application/xml');
     expect(doc.getElementsByTagName('parsererror')).toHaveLength(0);
     expect(doc.getElementsByTagName('url')).toHaveLength(1);
+  });
+
+  it('lists exactly the landing cities of the app (Decision 109)', async () => {
+    const { CAR_CITY_SLUGS, EXPERIENCE_CITY_SLUGS } = await load();
+    expect(CAR_CITY_SLUGS).toEqual(CAR_CITIES.map((c) => c.slug));
+    expect(EXPERIENCE_CITY_SLUGS).toEqual(EXPERIENCE_CITIES.map((c) => c.slug));
   });
 });

@@ -7,7 +7,8 @@
  *   (or SITEMAP_API_URL / SITEMAP_SITE_URL / SITEMAP_OUT)
  *
  * Content (INVENTORY §3.18, ROUTES §5): the home and content pages, the results page, the category slugs of
- * the old sitemap (economy, standard, luxury, suv-44) plus the server's car categories, the six city URLs,
+ * the old sitemap (economy, standard, luxury, suv-44) plus the server's car categories, the city landing pages
+ * (Decision 109: `/location-voiture/<slug>`, `/activites/<slug>`; the old `?city=` results URLs canonicalise onto them),
  * every public car and motorbike (`GET /api/client/cars`, `/api/client/bikes`) and every published experience
  * (`GET /api/client/activities/sitemap`, canonical `/activities/:city/:slug/:publicId`) when experiences are on.
  * Blog posts are listed only once the backend serves `/api/blogs`.
@@ -20,7 +21,9 @@ import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_SITE = 'https://cardnd.com';
 export const LEGACY_CATEGORY_SLUGS = ['economy', 'standard', 'luxury', 'suv-44'];
-export const SITEMAP_CITIES = ['Marrakech', 'Casablanca', 'Rabat', 'Tangier', 'Agadir', 'Fes'];
+/** Slugs of the city landing pages: the same as `src/features/landing/cities.ts` (held equal by sitemap.test.ts). */
+export const CAR_CITY_SLUGS = ['marrakech', 'casablanca', 'rabat', 'tanger', 'fes', 'agadir'];
+export const EXPERIENCE_CITY_SLUGS = ['marrakech'];
 
 /** Static pages, with their weight (paths identical to the current site). */
 export const STATIC_PAGES = [
@@ -70,8 +73,9 @@ export function buildSitemap(input) {
       .map((c) => c.slug),
   ];
   for (const slug of slugs) add(`/listings/listing-grid/${encodeURIComponent(slug)}`, { changefreq: 'weekly', priority: 0.7 });
-  for (const city of SITEMAP_CITIES)
-    add(`/listings/listing-grid?city=${encodeURIComponent(city)}`, { changefreq: 'daily', priority: 0.8 });
+  for (const slug of CAR_CITY_SLUGS) add(`/location-voiture/${slug}`, { changefreq: 'daily', priority: 0.8 });
+  if (activitiesOn)
+    for (const slug of EXPERIENCE_CITY_SLUGS) add(`/activites/${slug}`, { changefreq: 'daily', priority: 0.8 });
 
   for (const v of [...(input.cars ?? []), ...(input.bikes ?? [])]) {
     if (!v?._id) continue;
