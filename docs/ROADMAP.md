@@ -42,7 +42,7 @@ for radius / area pickups (Decision 79).
 2. **Launch:** [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) (GitHub, Stripe test run, backend CORS and Google origins,
    DigitalOcean staging, CSP, checks, sitemap, cutover, rollback).
 3. **Owner sign-offs:** the legal text (P14), the support contacts (INVENTORY Decision 27), the decisions of §4 below,
-   and INVENTORY Decisions 39–100 (made while the owner was away). List: [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) step 12.
+   and INVENTORY Decisions 39–104 (made while the owner was away). List: [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) step 12.
 
 ## 1. Page coverage
 

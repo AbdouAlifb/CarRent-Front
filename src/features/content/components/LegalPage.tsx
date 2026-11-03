@@ -38,12 +38,24 @@ export function LegalPage({ doc, related, lang }: LegalPageProps) {
   // Legacy deep links (`#art-12`, `#section-7`): the page renders after the router's scroll restoration ran,
   // so the anchor is reached here once the sections exist.
   const { hash } = useLocation();
+  // The web fonts can arrive after that first jump and re-wrap the long text above the target (hundreds of
+  // pixels on a slow load), so the anchor is reached again once they are ready, unless the visitor scrolled.
   useEffect(() => {
     const id = decodeURIComponent(hash.slice(1));
     const target = id ? document.getElementById(id) : null;
     if (!target) return;
     target.scrollIntoView({ block: 'start' });
     select(id);
+    let moved = false;
+    const stop = () => {
+      moved = true;
+    };
+    const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    events.forEach((ev) => window.addEventListener(ev, stop, { passive: true, once: true }));
+    void document.fonts?.ready.then(() => {
+      if (!moved) target.scrollIntoView({ block: 'start' });
+    });
+    return () => events.forEach((ev) => window.removeEventListener(ev, stop));
   }, [hash, select]);
 
   const go = (e: MouseEvent<HTMLAnchorElement>, id: string) => {

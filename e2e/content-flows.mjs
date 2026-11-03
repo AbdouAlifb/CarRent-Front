@@ -199,6 +199,18 @@ await flow('terms: legacy text, contents, anchors and the PDF download', async (
   // The logo the backend's sign-up and password e-mails load from the site (Decision 92).
   const logo = await page.request.get(`${APP}/assets/img/logo-smalln.png`);
   assert(logo.status() === 200 && logo.headers()['content-type'] === 'image/png', `e-mail logo ${logo.status()}`);
+  // Let the smooth scroll to the annex end first: on a loaded machine it can still be running and carry the
+  // page past the next anchor.
+  await page.waitForFunction(
+    () => {
+      const w = /** @type {any} */ (window);
+      const same = w.__lastScrollY === window.scrollY;
+      w.__lastScrollY = window.scrollY;
+      return same;
+    },
+    null,
+    { polling: 250 },
+  );
   // An old link to an article lands on it.
   await page.goto(`${APP}/pages/terms-condition#art-12`);
   await page.waitForTimeout(600);

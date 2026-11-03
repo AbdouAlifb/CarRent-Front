@@ -608,7 +608,7 @@ Sign-offs:
 - [ ] **Legal text** of the terms and privacy pages (P14 acceptance in [INVENTORY §4](INVENTORY.md#4-work-list-for-the-next-wave): «owner signs off the legal text»).
 - [ ] **Support contacts:** phone and WhatsApp +212 708 282 195, e-mail contact@cardnd.com ([INVENTORY §5](INVENTORY.md#5-decisions-made), Decision 27: «Owner to confirm both at sign-off»).
 - [ ] **ROADMAP decisions 1-10** ([ROADMAP §4](ROADMAP.md#4-decisions-for-the-owner)), in particular 3 (the «Agences vérifiées dans 20 villes» claim) and 7 (contact numbers).
-- [ ] **Decisions 39-86** of [INVENTORY §5](INVENTORY.md#5-decisions-made) were made while you were away, on the stated defaults. Read them once.
+- [ ] **Decisions 39–104** of [INVENTORY §5](INVENTORY.md#5-decisions-made) were made while you were away, on the stated defaults. Read them once.
 - [ ] **Meta reports:** event counts change (Decision 18).
 
 Follow-ups, not launch blockers:
