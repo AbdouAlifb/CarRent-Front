@@ -140,6 +140,10 @@
   display: block;
   font-size: 21px;
   letter-spacing: -0.02em;
+  /* One line: the slide has a fixed height, a second line pushed the price under the note. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .bottom {
   display: flex;
