@@ -10,6 +10,16 @@ Nothing has been pushed or deployed yet. This file was written on 2026-11-01 fro
 
 When a fact cannot be read from the code, the step says so and tells you where to look.
 
+> **Infrastructure facts (corrected 2026-11-03).** The workspace's own records are authoritative for hosting:
+> `cardnd_full_app/cloud-docs/cardnd-production-handoff.md`, `cloud-docs/cardnd-azure-retirement-2026-10-22.md` and
+> `CarRent-Front/DEPLOYMENT.md`. In short: **Azure was retired on 22 October 2026** (both resource groups deleted, the
+> four Azure workflows `disabled_manually`); production is DigitalOcean only and **there is no staging environment**.
+> The current storefront is App Platform static app `89d41fe2-6ad4-4032-9bb4-e6ec696ed1c6`, built from
+> `CarRent-Front` branch `production`, **deploy-on-push disabled** (manual Deploy in the app UI), build variable
+> `https://api.cardnd.com`, SPA catch-all `index.html`; DNS is at Porkbun (ALIAS `cardnd.com` and CNAME `www` → the
+> storefront app). The API runs on the `cardnd-prod-01` Droplet, released by hand from `digitalocean-production`.
+> Where a step below talks about Azure workflows or an Azure staging site, this note wins.
+
 In the commands below:
 
 - `API` is the API origin, the same value as the current site's `REACT_APP_BASE_URL`
@@ -103,8 +113,8 @@ Miss one of these and something breaks on launch day.
 ## 1. Push the repository to a new GitHub repository
 
 - [ ] On github.com, create a **new, empty, private** repository (no README, no .gitignore, no licence).
-  Example name: `CarRent-Web`. Do **not** reuse `CarRent-Front` (see step 10: its `SyncToAzure.yml` runs on
-  every push to `production` and `master`).
+  Example name: `CarRent-Web`. Do **not** reuse `CarRent-Front`: it stays the legacy storefront (and the rollback
+  path) as it is. Its old Azure workflow is disabled; never re-enable it.
 - [ ] Clone the bundle and push:
 
   ```bash
@@ -189,9 +199,9 @@ The API's CORS lists are hard-coded in `CarRent-back/app.js` (not environment va
 | HTTP API (`app.use(cors({ origin: [...] }))`) | 403-427 | yes (410) | yes (410) | yes (415) |
 | Live chat (Socket.IO `cors.origin`) | 117-145 | yes (130) | **no** | yes (133) |
 
-- [ ] Check whether `staging.cardnd.com` is free: `dig +short staging.cardnd.com`. The repo suggests it may serve
-  the old Azure staging site (`CarRent-Front/.github/workflows/SyncToAzure.yml` deploys `master` to a staging
-  environment), but the DNS is not in any repository.
+- [ ] Check whether `staging.cardnd.com` is free: `dig +short staging.cardnd.com` and the Porkbun DNS records. The old
+  Azure staging site is retired (cloud-docs), so the name should be reusable; the handoff says staging records were
+  preserved in Porkbun, so a stale record may still exist: replace it.
   - Free → use it. **No backend change is needed for staging.**
   - Taken → pick another name (for example `new.cardnd.com`) and add it to **both** lists (3.2).
 - [ ] Do not test on the App Platform default URL (`<app>-<id>.ondigitalocean.app`): it is in neither list, so
@@ -211,10 +221,10 @@ The API's CORS lists are hard-coded in `CarRent-back/app.js` (not environment va
         'https://new.cardnd.com',          // example: your staging origin
   ```
 
-- [ ] Deploy the backend the way you do today. The repository shows only part of it:
-  `.github/workflows/cardnd-release.yml` builds an image on pushes to `digitalocean-production`;
-  `.github/workflows/deploy-acs.yml` deploys to **Azure** Container Apps on pushes to `production` and `master`.
-  The final DigitalOcean deploy step is not in the repository.
+- [ ] Deploy the backend the way you do today: `cloud-docs/cardnd-production-handoff.md` § «GitHub and subsequent
+  releases» (build the private artifact from `digitalocean-production`, verify it, `docker load` on the Droplet, update
+  only the backend image in `/opt/cardnd/compose.apps.yaml`, back up first, recheck health). The Azure
+  `deploy-acs.yml` workflow is disabled and its target no longer exists.
 - [ ] Verify (each prints an `access-control-allow-origin` line with the origin you sent):
 
   ```bash
@@ -425,9 +435,9 @@ On staging, **stop at the card step**: «Pré-autoriser» creates the reservatio
 are contacted only after the card hold (`CarRent-back/controllers/reservationController.js:694-699`,
 `paymentController.js:187`). A real card payment is a real booking sent to real agencies.
 
-(The repository shows that a staging backend existed on Azure: `deploy-acs.yml` deploys `master` to
-`ca-cardnd-staging-backend`, and `SyncToAzure.yml` reads a `staging-backend-url` secret. It does not show whether it
-still runs. If you point staging at it instead, set its origin in `REACT_APP_BASE_URL` and in the CSP.)
+(There is no staging backend: the Azure one was deleted on 22 October 2026. The new front on a staging domain
+therefore talks to the production API; a fully isolated test needs the local stack of `scripts/local-backend/`, or
+`npm run dev:prod-readonly` for a read-only look at production data from your Mac.)
 
 ### 6.1 Google sign-in
 
@@ -570,14 +580,14 @@ When: payments fail, sign-in fails, or pages are broken and a fix is not minutes
 - The backend CORS additions and the Google origins are additions: leave them.
 - Keep the current app, its spec copy (step 0) and the `CarRent-Front` repository until you are sure. Do not delete them.
 
-**Redeploying the current site: the `SyncToAzure.yml` caveat.** In `CarRent-Front`, `.github/workflows/SyncToAzure.yml`
-runs on **every push to `production` and `master`**: it builds with Node 18 and deploys to Azure Static Web Apps with
-secrets from Azure Key Vault. A push to fix the current site therefore also triggers an Azure deploy.
+**Redeploying the current site.** The legacy app builds `CarRent-Front` branch `production` with deploy-on-push
+disabled; its Azure workflow (`SyncToAzure.yml`) is `disabled_manually` and targets retired infrastructure: never
+re-enable it.
 
 - [ ] To redeploy the current app on DigitalOcean without a push: its page → Actions → Force rebuild and deploy, or
   `doctl apps create-deployment <current-app-id> --force-rebuild`.
-- [ ] Never push CarRent-Web into `CarRent-Front`: `SyncToAzure.yml` would build it with Node 18 into `build/` and fail
-  (the new app needs Node 20.19+ and builds into `dist/`).
+- [ ] Never push CarRent-Web into `CarRent-Front`: that repository and its `production` branch are the rollback path,
+  and the new app builds differently (Node 20.19+, output `dist/` instead of CRA's `build/`).
 - (`CarRent-Front/.github/workflows/frontend-image.yml` also builds a Docker image on pushes to `Digital-Ocean-Prod`.
   The audit says that container path is not the production path today.)
 
@@ -587,8 +597,8 @@ secrets from Azure Key Vault. A push to fix the current site therefore also trig
 
 - Every build gives new file names under `/assets/` (content hash in the name). `index.html` keeps its name.
   After each deploy, check that the live page names the new entry file (the `curl … index-*.js` lines above).
-- The current Azure config cached `index.html` with `max-age=0, must-revalidate` and `/static/*` for a year
-  (`CarRent-Front/staticwebapp.config.json`). If App Platform lets you set headers, use the same rule for the new app:
+- The old Azure config cached `index.html` with `max-age=0, must-revalidate` and `/static/*` for a year
+  (`CarRent-Front/staticwebapp.config.json`, now historical). If App Platform lets you set headers, use the same rule for the new app:
   `index.html` revalidated, `/assets/*` cached for a year. The repository does not show App Platform's own cache rules.
 - A tab opened **before a deploy** may fail to load a page's code after it. The app then shows «Un problème est
   survenu … Rechargez la page» (`src/app/RouteError.tsx`). Deploy at a quiet hour.
@@ -596,8 +606,8 @@ secrets from Azure Key Vault. A push to fix the current site therefore also trig
   One reload fixes it.
 - Neither app registers a service worker (none in `CarRent-Front/src` or `public`, none here), so a reload always gets
   whichever app the domain serves at that moment, after a switch and after a rollback.
-- If `cardnd.com` sits behind a CDN or proxy you manage (for example Cloudflare), purge it after the switch.
-  The DNS setup is not in any repository: check who answers for `cardnd.com`.
+- DNS is at Porkbun (ALIAS `cardnd.com`, CNAME `www`, TTL 600, per cloud-docs); no CDN in front is recorded there. If
+  you add one later, purge it after a switch.
 
 ---
 
