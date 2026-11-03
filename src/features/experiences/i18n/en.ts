@@ -29,6 +29,12 @@ export const en = translation<typeof fr>()({
   'hero.trust.realtime': 'Real-time availability',
   'hero.trust.cars': 'Cars to rent on site',
 
+  /* Hero card (ExperienceShowcase) */
+  'showcase.live': 'Things to do · {city}',
+  'showcase.open': 'See the experiences in {city}',
+  'showcase.meta': '{duration} · {group}',
+  'showcase.note': '<b>Card pre-authorised</b>, charged only when the provider confirms',
+
   'search.where': 'Where?',
   'search.when': 'When?',
   'search.category': 'Category',

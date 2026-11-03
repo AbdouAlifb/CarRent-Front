@@ -5,12 +5,17 @@ import { useOverlays } from '@/app/state/overlays';
 import { useFormat } from '@/app/state/preferences';
 import { Icon } from '@/design-system';
 import { useT } from '@/i18n';
+import type { ExperienceSummary } from '@/services/domain';
 import { messages } from '../i18n';
 import { useSearchLabels } from '../search/labels';
+import { ExperienceShowcase } from './ExperienceShowcase';
 import styles from './ExperiencesHero.module.css';
 
-/** Warm full-bleed hero (`.hero`) with the search bar (`.sbar`) and the trust line (`.trust`). */
-export function ExperiencesHero() {
+/**
+ * Warm full-bleed hero (`.hero`) with the showcase card (as on the vehicles home), the search bar (`.sbar`) and
+ * the trust line (`.trust`). The card opens the grid below.
+ */
+export function ExperiencesHero({ experiences }: { experiences: ExperienceSummary[] | undefined }) {
   const t = useT(messages);
   const f = useFormat();
   const labels = useSearchLabels();
@@ -53,6 +58,15 @@ export function ExperiencesHero() {
               </span>
             </div>
           </div>
+          {(experiences === undefined || experiences.length > 0) && (
+            <div className={clsx(styles.showcase, 'm-rise m-d4')}>
+              <ExperienceShowcase
+                city={filters.city}
+                experiences={experiences}
+                onOpen={() => document.getElementById('exp-grid')?.scrollIntoView({ behavior: 'smooth' })}
+              />
+            </div>
+          )}
         </div>
       </div>
 

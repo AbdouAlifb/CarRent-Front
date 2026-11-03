@@ -62,7 +62,7 @@ export default function ExperiencesPage() {
   return (
     <div className="m-page">
       <Seo title={seo.title} description={seo.description} path={canonical} jsonLd={seo.jsonLd} />
-      <ExperiencesHero />
+      <ExperiencesHero experiences={list} />
 
       <section className="l-wrap l-section" id="exp-grid">
         <div className="l-section-head">

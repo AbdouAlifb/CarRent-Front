@@ -12,6 +12,7 @@
 .lead { max-width: 540px; font-size: 18px; line-height: 1.6; color: rgba(255, 255, 255, 0.86); }
 .ticks { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.92); }
 .ticks span { display: flex; align-items: center; gap: 8px; }
+.showcase { justify-self: end; width: 100%; max-width: 400px; }
 
 /* Search bar overlapping the hero bottom. */
 .sbar { position: relative; z-index: 5; max-width: 1120px; margin: -58px auto 0; padding: 0 24px; }
@@ -31,6 +32,7 @@
 
 @media (--lg) {
   .grid { grid-template-columns: minmax(0, 1fr); }
+  .showcase { display: none; }
 }
 
 @media (--sm) {

@@ -10,7 +10,7 @@ import { useT } from '@/i18n';
 import type { VehicleSummary } from '@/services/domain';
 import { messages } from '../../i18n';
 import { cityShort } from '../labels';
-import { HeroShowcase } from './HeroShowcase';
+import { VehicleShowcase } from './VehicleShowcase';
 import styles from './HomeHero.module.css';
 
 /**
@@ -66,7 +66,7 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
             </div>
           </div>
           <div className={clsx(styles.showcase, 'm-rise m-d4')}>
-            <HeroShowcase city={city} vehicles={featured} onOpen={goResults} />
+            <VehicleShowcase city={city} vehicles={featured} onOpen={goResults} />
           </div>
         </div>
       </div>

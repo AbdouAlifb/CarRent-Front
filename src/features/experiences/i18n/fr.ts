@@ -34,6 +34,12 @@ export const fr = {
   'hero.trust.realtime': 'Disponibilités en temps réel',
   'hero.trust.cars': 'Voitures à louer sur place',
 
+  /* Hero card (ExperienceShowcase) */
+  'showcase.live': 'À vivre · {city}',
+  'showcase.open': 'Voir les expériences à {city}',
+  'showcase.meta': '{duration} · {group}',
+  'showcase.note': '<b>Carte pré-autorisée</b>, débitée seulement quand le prestataire confirme',
+
   /* Search (hero bar and sheet) */
   'search.where': 'Où ?',
   'search.when': 'Quand ?',
