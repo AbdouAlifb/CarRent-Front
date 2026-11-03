@@ -67,7 +67,8 @@ export function detailSeo(e: Experience) {
     provider: { '@type': 'Organization', name: 'Cardnd', url: ORIGIN },
     offers: offer,
   };
-  const product = {
+  // Google rejects a Product with neither offers nor a rating (Search Console «invalid item»): none is sent then.
+  const product = (offer || rating) && {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: e.title,
@@ -92,6 +93,6 @@ export function detailSeo(e: Experience) {
     description,
     path,
     image: images[0],
-    jsonLd: [trip, product, crumbs],
+    jsonLd: product ? [trip, product, crumbs] : [trip, crumbs],
   };
 }
