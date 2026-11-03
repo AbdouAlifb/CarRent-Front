@@ -1,0 +1,107 @@
+import { useParams } from 'react-router';
+import { paths } from '@/app/paths';
+import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
+import { ExperienceCard } from '@/components/cards/ExperienceCard';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { Seo } from '@/components/seo/Seo';
+import { Button, ButtonLink, EmptyState, Icon, Skeleton } from '@/design-system';
+import { ns, useT } from '@/i18n';
+import { useExperiences } from '@/services/queries';
+import { experienceCity } from '../cities';
+import { LandingCopy, LandingFaq, LandingLinks, LandingSection } from '../components/LandingParts';
+import styles from '../components/Landing.module.css';
+import { messages } from '../i18n';
+import { cityName, experienceCitySeo } from '../seo';
+
+/**
+ * «Activités et expériences à {ville}» (Decision 109): the experiences of a city with its texts and questions.
+ * `/activities` stays the hub of every city; this page is the city's own URL.
+ */
+export default function ExperienceCityPage() {
+  const { citySlug } = useParams();
+  const c = experienceCity(citySlug);
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  const ts = useT(ns.shell);
+  const experiences = useExperiences({ ...DEFAULT_EXPERIENCE_FILTERS, city: c?.city ?? '' }, !!c);
+
+  if (!c) {
+    return (
+      <div className="l-wrap m-page">
+        <Seo title={ts('title.notFound')} noindex />
+        <EmptyState
+          icon="pin"
+          title={ts('title.notFound')}
+          actions={<ButtonLink to={paths.home}>{tc('backHome')}</ButtonLink>}
+        />
+      </div>
+    );
+  }
+
+  const city = cityName(c, t);
+  const seo = experienceCitySeo(c, t);
+  const list = experiences.data;
+  // Only Marrakech has experience texts today (EXPERIENCE_CITIES).
+  const slug = c.slug as 'marrakech';
+
+  return (
+    <div className="l-wrap m-page">
+      <Seo title={seo.title} description={seo.description} path={seo.path} jsonLd={seo.jsonLd} />
+      <PageHeader
+        eyebrow={t('exp.eyebrow')}
+        title={t.rich('exp.title', { city, serif: (x) => <span className="t-serif">{x}</span> })}
+        lead={t('exp.lead')}
+        aside={
+          <ButtonLink to={paths.experiences}>
+            {t('exp.all')}
+            <Icon name="arrowRight" size={17} strokeWidth={2.2} />
+          </ButtonLink>
+        }
+      />
+
+      <LandingSection title={t.rich('exp.list.title', { city })}>
+        {experiences.isError ? (
+          <EmptyState
+            icon="alert"
+            title={t('exp.list.error')}
+            compact
+            actions={
+              <Button size="sm" onClick={() => void experiences.refetch()}>
+                {tc('retry')}
+              </Button>
+            }
+          />
+        ) : list && list.length === 0 ? (
+          <EmptyState icon="compass" title={t.rich('exp.list.empty', { city })} compact />
+        ) : (
+          <div className={styles.grid}>
+            {list
+              ? list.map((e) => <ExperienceCard key={e.id} experience={e} />)
+              : Array.from({ length: 3 }, (_, i) => <Skeleton key={i} height={380} radius={26} />)}
+          </div>
+        )}
+      </LandingSection>
+
+      <LandingCopy
+        blocks={[
+          { title: t('exp.about.title', { city }), text: t(`city.${slug}.expIntro`) },
+          { title: t('exp.around.title', { city }), text: t(`city.${slug}.expAround`) },
+        ]}
+      />
+
+      <LandingFaq
+        items={[
+          { q: t('exp.faq.card.q'), a: t('exp.faq.card.a') },
+          { q: t('exp.faq.pickup.q'), a: t('exp.faq.pickup.a') },
+          { q: t('exp.faq.voucher.q'), a: t('exp.faq.voucher.a') },
+          { q: t('exp.faq.cancel.q'), a: t('exp.faq.cancel.a') },
+        ]}
+      />
+
+      <LandingLinks
+        title={t('exp.car.title')}
+        links={[{ to: paths.carCity(c.slug), label: t('exp.car.link', { city }) }]}
+      />
+    </div>
+  );
+}

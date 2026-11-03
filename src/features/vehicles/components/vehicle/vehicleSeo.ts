@@ -5,6 +5,7 @@
 import { paths } from '@/app/paths';
 import { getT, type Translate } from '@/i18n';
 import type { Vehicle } from '@/services/domain';
+import { carCityOf } from '@/features/landing/cities';
 import { messages } from '../../i18n';
 
 const SITE = 'https://cardnd.com';
@@ -57,7 +58,10 @@ export function vehicleJsonLd(
         '@type': 'ListItem',
         position: 2,
         name: t('jsonLd.results', { city }),
-        item: `${SITE}${paths.results}?city=${encodeURIComponent(city)}`,
+        item: (() => {
+          const landing = carCityOf(city);
+          return landing ? `${SITE}${paths.carCity(landing.slug)}` : `${SITE}${paths.results}?city=${encodeURIComponent(city)}`;
+        })(),
       },
       { '@type': 'ListItem', position: 3, name: v.name, item: url },
     ],

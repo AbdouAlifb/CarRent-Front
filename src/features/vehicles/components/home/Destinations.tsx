@@ -1,9 +1,10 @@
 import clsx from 'clsx';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { resultsUrl } from '@/app/paths';
+import { paths, resultsUrl } from '@/app/paths';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { Skeleton } from '@/design-system';
+import { carCityOf } from '@/features/landing/cities';
 import { ns, useT } from '@/i18n';
 import { useDestinations } from '@/services/queries';
 import { messages } from '../../i18n';
@@ -13,12 +14,19 @@ import styles from './Destinations.module.css';
 /** Soft tints for the destination tiles without a photo, by position. */
 const DEST_BG = ['#EAF1EC', '#F4F0E7', '#EDEFF5', '#EDF3E3', '#F3F1EF', '#E8EEF0', '#F1EEE6'];
 
-/** «Partout où vous atterrissez.»: city tiles (the first one large); a tile opens the results in that city. */
+/**
+ * «Partout où vous atterrissez.»: city tiles (the first one large). A city with a landing page opens it (Decision 109),
+ * the others open the results in that city.
+ */
 export function Destinations({ headingClassName }: { headingClassName?: string }) {
   const { search } = useVehicleSearch();
   const { data, isPending, isError, refetch } = useDestinations();
   const t = useT(messages);
   const tl = useT(ns.labels);
+  const landingOrResults = (city: string) => {
+    const landing = carCityOf(city);
+    return landing && search.kind === 'car' ? paths.carCity(landing.slug) : resultsUrl({ ...search, city });
+  };
 
   return (
     <section className="l-wrap l-section">
@@ -44,7 +52,7 @@ export function Destinations({ headingClassName }: { headingClassName?: string }
           {data?.map((d, i) => (
             <Link
               key={d.city}
-              to={resultsUrl({ ...search, city: d.city })}
+              to={landingOrResults(d.city)}
               className={clsx(styles.dest, 'm-lift', i === 0 && styles.big, d.image && styles.photo)}
               style={d.image ? undefined : ({ '--dest-bg': DEST_BG[i % DEST_BG.length] } as CSSProperties)}
             >

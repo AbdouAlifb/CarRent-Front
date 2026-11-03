@@ -90,7 +90,15 @@ describe('results paging labels and head', () => {
     ] as never[];
     const seo = resultsSeo({ search, category: 'Toutes', list, more: false });
     expect(seo.title).toBe('Location de voitures à Marrakech');
-    expect(seo.path).toBe('/listings/listing-grid?city=Marrakech');
+    // A city with a landing page: the results canonicalise onto it (Decision 109); other cities keep the results URL.
+    expect(seo.path).toBe('/location-voiture/marrakech');
+    expect(resultsSeo({ search: { ...search, city: 'Tangier' }, category: 'Toutes', more: false }).path).toBe(
+      '/location-voiture/tanger',
+    );
+    expect(resultsSeo({ search: { ...search, city: 'Essaouira' }, category: 'Toutes', more: false }).path).toBe(
+      '/listings/listing-grid?city=Essaouira',
+    );
+    expect(resultsSeo({ search, category: 'Luxe', more: false }).path).toBe('/listings/listing-grid?city=Marrakech');
     expect(seo.jsonLd).toMatchObject({ '@type': 'ItemList', numberOfItems: 2 });
     expect(JSON.stringify(seo.jsonLd)).toContain('https://cardnd.com/listings/listing-details/b');
     const moto = resultsSeo({ search: { ...search, kind: 'moto' }, category: 'Scooter', more: true });
@@ -123,7 +131,7 @@ describe('results and long-stay labels in English (P12)', () => {
     expect(seo.title).toBe('Car rental in Marrakech');
     expect(seo.description).toMatch(/^1 model available in Marrakech: total price shown/);
     // The canonical is the same in every language (Decision 95).
-    expect(seo.path).toBe('/listings/listing-grid?city=Marrakech');
+    expect(seo.path).toBe('/location-voiture/marrakech');
     expect(resultsSeo({ search: { ...search, kind: 'moto' }, category: 'Scooter', more: false }).title).toBe(
       'Motorbike rental in Marrakech · Scooter',
     );

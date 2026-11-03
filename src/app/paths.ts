@@ -32,6 +32,9 @@ export const paths = {
   blog: '/blog',
   blogPost: (id: string) => `/blog/blog-details/${encodeURIComponent(id)}`,
   agency: (slug: string) => `/pages/agency/${encodeURIComponent(slug)}`,
+  /* New URLs (not in the legacy site): city landing pages for search engines (Decision 109). */
+  carCity: (slug: string) => `/location-voiture/${encodeURIComponent(slug)}`,
+  experienceCity: (slug: string) => `/activites/${encodeURIComponent(slug)}`,
 } as const;
 
 /** «Reprendre» an unpaid cart: the checkout resumes the payment of that reservation (booking feature). */

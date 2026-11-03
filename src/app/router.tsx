@@ -231,6 +231,12 @@ export const routes: RouteObject[] = [
             }),
           },
           {
+            // City landing page (new URL, Decision 109).
+            path: '/activites/:citySlug',
+            lazy: page(() => import('@/features/landing/pages/ExperienceCityPage')),
+            handle: shell({ universe: EXP, center: 'switch', top: { kind: 'inner' }, parent: paths.experiences }),
+          },
+          {
             path: '/activities/details/:id',
             lazy: page(() => import('@/features/experiences/pages/ExperienceDetailPage')),
             handle: shell({
@@ -327,6 +333,12 @@ export const routes: RouteObject[] = [
           top: { kind: 'inner', title: 'title.article' },
           parent: paths.blog,
         }),
+      },
+      /* ── City landing pages (new URLs, Decision 109) ── */
+      {
+        path: '/location-voiture/:citySlug',
+        lazy: page(() => import('@/features/landing/pages/CarCityPage')),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner' }, parent: paths.home }),
       },
       {
         path: '/pages/agency/:agencyName',

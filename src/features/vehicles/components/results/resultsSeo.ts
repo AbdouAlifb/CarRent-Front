@@ -2,6 +2,7 @@ import { paths } from '@/app/paths';
 import { getT, type Translate } from '@/i18n';
 import { ALL_CATEGORIES, type VehicleSearch, type VehicleSummary } from '@/services/domain';
 import { messages } from '../../i18n';
+import { carCityOf } from '@/features/landing/cities';
 import { cityShort } from '../labels';
 
 const ORIGIN = 'https://cardnd.com';
@@ -39,7 +40,13 @@ export function resultsSeo({ search, category, slug, list, more, t = getT(messag
     ? t('seo.results.descriptionCount', { models: count, city })
     : t('seo.results.description', { city });
   const query = new URLSearchParams({ city: search.city, ...(search.kind === 'moto' ? { type: 'moto' } : {}) });
-  const path = slug ? `${paths.results}/${encodeURIComponent(slug)}` : `${paths.results}?${query}`;
+  // A city with a landing page (cars, no category) points there (Decision 109); other searches keep the results URL.
+  const landing = !slug && !moto && category === ALL_CATEGORIES ? carCityOf(search.city) : undefined;
+  const path = landing
+    ? paths.carCity(landing.slug)
+    : slug
+      ? `${paths.results}/${encodeURIComponent(slug)}`
+      : `${paths.results}?${query}`;
   const jsonLd = list?.length
     ? {
         '@context': 'https://schema.org',
