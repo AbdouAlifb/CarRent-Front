@@ -272,7 +272,7 @@ async function httpFlows(app, fx) {
     assert(listHead.canonical === 'https://cardnd.com/activities' && !listHead.robots, `list head: ${JSON.stringify(listHead)}`);
     assert(listHead.ld.includes('ItemList'), 'list JSON-LD ItemList');
     // API-ACT-1: the rated test activity shows the clients' rating (4,5 from 2; not the seeded review), the other none.
-    const rated = page.getByRole('button', { name: /^Balade à dos de dromadaire.*, dès 400\sMAD \/ pers\., noté 4,5 sur 5 \(2 avis\)$/ });
+    const rated = page.getByRole('link', { name: /^Balade à dos de dromadaire.*, dès 400\sMAD \/ pers\., noté 4,5 sur 5 \(2 avis\)$/ });
     await rated.waitFor();
     await rated.getByText('4,5 (2)').waitFor();
     assert(
@@ -290,7 +290,7 @@ async function httpFlows(app, fx) {
     // API-ACT-16: «Autres expériences à Essaouira» from the cross-sell endpoint (the current activity left out).
     await crossSell;
     const more = page.locator('section', { has: page.getByRole('heading', { name: 'Autres expériences à Essaouira.' }) });
-    await more.getByRole('button', { name: /^Balade à dos de dromadaire/ }).waitFor();
+    await more.getByRole('link', { name: /^Balade à dos de dromadaire/ }).waitFor();
     assert((await more.getByRole('button', { name: /^Médina d’Essaouira/ }).count()) === 0, 'rail without the current activity');
     const detailHead = await head(page);
     assert(detailHead.canonical?.endsWith(`/${fx.publicId}`) && !detailHead.robots, `detail head: ${JSON.stringify(detailHead)}`);
@@ -737,7 +737,7 @@ async function httpFlowsEn(app, fx) {
     async (page) => {
       const ref = fx.reference;
       await page.goto(`${app}/activities?city=Essaouira`);
-      const rated = page.getByRole('button', { name: /^Balade à dos de dromadaire.*, from 400\sMAD \/ person, rated 4\.5 out of 5 \(2 reviews\)$/ });
+      const rated = page.getByRole('link', { name: /^Balade à dos de dromadaire.*, from 400\sMAD \/ person, rated 4\.5 out of 5 \(2 reviews\)$/ });
       await rated.getByText('4.5 (2)').waitFor();
       await rated.click();
       await page.waitForURL(new RegExp(`/activities/essaouira/[^/]+/${ref.publicId}`));
@@ -769,7 +769,7 @@ async function mockFlowsEn(app) {
     'list → search sheet (plurals) → detail → checkout → demo card → success',
     async (page) => {
       await page.goto(`${app}/activities`);
-      await page.getByRole('button', { name: /^Agafay.*, from 700 MAD \/ person$/ }).waitFor();
+      await page.getByRole('link', { name: /^Agafay.*, from 700 MAD \/ person$/ }).waitFor();
       assert((await head(page)).title === 'Experiences and excursions in Marrakech · Cardnd', 'list title');
       await text(page, 'up close.');
       await text(page, '8 experiences departing from Marrakech');
@@ -915,17 +915,17 @@ async function mockFlowsEn(app) {
 async function mockFlows(app) {
   await flow('mock', 'list → detail → checkout → demo card step (close, reopen) → success', async (page) => {
     await page.goto(`${app}/activities`);
-    await page.getByRole('button', { name: /Agafay.*dès/ }).waitFor();
+    await page.getByRole('link', { name: /Agafay.*dès/ }).waitFor();
     const listHead = await head(page);
     assert(listHead.canonical === 'https://cardnd.com/activities', 'list canonical');
-    await page.getByRole('button', { name: /Agafay.*dès/ }).click();
+    await page.getByRole('link', { name: /Agafay.*dès/ }).click();
     await page.waitForURL(/\/activities\/details\/agafay/);
     await text(page, 'Choisissez votre formule');
     // API-ACT-16 on the demo data: the city's other experiences (four at most, Agafay left out).
     const more = page.locator('section', { has: page.getByRole('heading', { name: 'Autres expériences à Marrakech.' }) });
     await more.getByRole('button', { name: /dès/ }).first().waitFor();
     const railCards = await more.getByRole('button', { name: /dès/ }).count();
-    assert(railCards === 4 && (await more.getByRole('button', { name: /^Agafay/ }).count()) === 0, `rail: ${railCards} cards`);
+    assert(railCards === 4 && (await more.getByRole('link', { name: /^Agafay/ }).count()) === 0, `rail: ${railCards} cards`);
     const detailHead = await head(page);
     assert(detailHead.ld.includes('TouristTrip') && detailHead.ld.includes('Product'), 'detail JSON-LD');
     await page.getByRole('radio', { name: /Dromadaire et dîner-spectacle/ }).click();

@@ -146,7 +146,7 @@ await flow('switch to English in the preferences, shell in English, reload keeps
     .getByRole('button', { name: /^Experiences/ })
     .first()
     .waitFor();
-  await page.getByRole('button', { name: 'Join as a partner' }).first().waitFor();
+  await page.getByRole('link', { name: 'Join as a partner' }).first().waitFor();
   // Footer
   const footer = page.locator('footer');
   for (const text of [

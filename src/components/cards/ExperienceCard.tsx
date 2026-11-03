@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { paths } from '@/app/paths';
 import { useFormat } from '@/app/state/preferences';
 import { Icon, Pill } from '@/design-system';
@@ -15,11 +15,10 @@ interface Props {
 
 /**
  * Experience card (`.ec`): photo with category, title, duration · group · difficulty, from-price, and the
- * favourite heart (P6) beside the card button (never nested in it). Links to the canonical public URL when
+ * favourite heart (P6) beside the card link (never nested in it). Links to the canonical public URL when
  * the experience has one.
  */
 export function ExperienceCard({ experience: e, className }: Props) {
-  const navigate = useNavigate();
   const t = useT(ns.components);
   const f = useFormat();
   const money = f.money;
@@ -38,12 +37,7 @@ export function ExperienceCard({ experience: e, className }: Props) {
         : t('experience.open', { title: e.title, price, unit });
   return (
     <div className={clsx(styles.item, 'm-lift', className)}>
-      <button
-        type="button"
-        className={styles.ec}
-        onClick={() => navigate(e.path ?? paths.experience(e.id))}
-        aria-label={label}
-      >
+      <Link className={styles.ec} to={e.path ?? paths.experience(e.id)} aria-label={label}>
         <span className={styles.photo}>
           <img className="m-lift-photo" src={e.image} alt={e.imageAlt} loading="lazy" />
           {e.category && (
@@ -83,7 +77,7 @@ export function ExperienceCard({ experience: e, className }: Props) {
             </span>
           )}
         </span>
-      </button>
+      </Link>
       <FavouriteButton id={e.id} name={e.title} />
     </div>
   );

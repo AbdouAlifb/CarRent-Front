@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import type { CSSProperties } from 'react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { resultsUrl } from '@/app/paths';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { Skeleton } from '@/design-system';
@@ -15,7 +15,6 @@ const DEST_BG = ['#EAF1EC', '#F4F0E7', '#EDEFF5', '#EDF3E3', '#F3F1EF', '#E8EEF0
 
 /** «Partout où vous atterrissez.»: city tiles (the first one large); a tile opens the results in that city. */
 export function Destinations({ headingClassName }: { headingClassName?: string }) {
-  const navigate = useNavigate();
   const { search } = useVehicleSearch();
   const { data, isPending, isError, refetch } = useDestinations();
   const t = useT(messages);
@@ -43,12 +42,11 @@ export function Destinations({ headingClassName }: { headingClassName?: string }
               </div>
             ))}
           {data?.map((d, i) => (
-            <button
+            <Link
               key={d.city}
-              type="button"
+              to={resultsUrl({ ...search, city: d.city })}
               className={clsx(styles.dest, 'm-lift', i === 0 && styles.big, d.image && styles.photo)}
               style={d.image ? undefined : ({ '--dest-bg': DEST_BG[i % DEST_BG.length] } as CSSProperties)}
-              onClick={() => navigate(resultsUrl({ ...search, city: d.city }))}
             >
               {d.image && (
                 <>
@@ -67,7 +65,7 @@ export function Destinations({ headingClassName }: { headingClassName?: string }
               <span className={clsx('t-mono', styles.code)}>{d.code}</span>
               <b className="t-display">{d.city}</b>
               <span className={styles.count}>{tl.rich('city.vehicles', { count: d.vehicles })}</span>
-            </button>
+            </Link>
           ))}
         </div>
       )}

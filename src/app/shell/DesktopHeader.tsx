@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Avatar, Icon, IconButton, LogoMark } from '@/design-system';
 import { ns, useT } from '@/i18n';
 import { usePartnerStatus, useSession } from '@/services/queries';
@@ -32,10 +32,10 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
 
   return (
     <header className={clsx(styles.hd, over && styles.over, scroll.scrolled && styles.lifted)}>
-      <button type="button" className={styles.logo} onClick={() => navigate(paths.home)} aria-label={tc('brand.home')}>
+      <Link to={paths.home} className={styles.logo} aria-label={tc('brand.home')}>
         <LogoMark size={40} inverted={over} />
         <span className={clsx('t-display', styles.word)}>Cardnd</span>
-      </button>
+      </Link>
 
       <div className={styles.center}>
         {showSwitch && <UniverseSwitch universe={handle.universe} overHero={over} />}
@@ -50,13 +50,9 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
 
       <div className={styles.actions}>
         {!showSwitch && (
-          <button
-            type="button"
-            className={clsx(styles.link, styles.uniLink)}
-            onClick={() => navigate(isExp ? paths.home : paths.experiences)}
-          >
+          <Link to={isExp ? paths.home : paths.experiences} className={clsx(styles.link, styles.uniLink)}>
             {isExp ? tc('vehicles') : tc('experiences')}
-          </button>
+          </Link>
         )}
         {showSwitch &&
           (dashboard ? (
@@ -69,13 +65,9 @@ export function DesktopHeader({ handle, scroll }: { handle: ShellHandle; scroll:
               {t('agencyMode')}
             </a>
           ) : (
-            <button
-              type="button"
-              className={clsx(styles.link, styles.partnerLink)}
-              onClick={() => navigate(paths.partner)}
-            >
+            <Link to={paths.partner} className={clsx(styles.link, styles.partnerLink)}>
               {t('becomePartner')}
-            </button>
+            </Link>
           ))}
         <button
           type="button"

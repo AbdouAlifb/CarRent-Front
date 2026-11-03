@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { paths } from '@/app/paths';
 import { useMoney } from '@/app/state/preferences';
 import { ButtonLink, Icon, Pill, Skeleton } from '@/design-system';
@@ -10,7 +10,6 @@ import styles from './ExperiencesTeaser.module.css';
 
 /** Dark experiences teaser (`.xs`) with the first three experiences. Rendered only when activities are enabled. */
 export function ExperiencesTeaser({ experiences }: { experiences: ExperienceSummary[] | undefined }) {
-  const navigate = useNavigate();
   const money = useMoney();
   const t = useT(messages);
   const tk = useT(ns.components);
@@ -35,12 +34,7 @@ export function ExperiencesTeaser({ experiences }: { experiences: ExperienceSumm
         <div className={styles.cards}>
           {experiences
             ? experiences.map((e) => (
-                <button
-                  key={e.id}
-                  type="button"
-                  className={clsx(styles.card, 'm-lift')}
-                  onClick={() => navigate(paths.experience(e.id))}
-                >
+                <Link key={e.id} to={e.path ?? paths.experience(e.id)} className={clsx(styles.card, 'm-lift')}>
                   <img className="m-lift-photo" src={e.image} alt={e.imageAlt} />
                   <span className={styles.cap}>
                     <b>{e.title}</b>
@@ -53,7 +47,7 @@ export function ExperiencesTeaser({ experiences }: { experiences: ExperienceSumm
                       </span>
                     )}
                   </span>
-                </button>
+                </Link>
               ))
             : Array.from({ length: 3 }, (_, i) => (
                 <div key={i} className={styles.card}>

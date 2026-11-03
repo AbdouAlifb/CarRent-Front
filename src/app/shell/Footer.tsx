@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { z } from 'zod';
 import { Button, Logo, TextField } from '@/design-system';
 import { ns, useT, zodMessage } from '@/i18n';
@@ -11,7 +11,6 @@ import styles from './Footer.module.css';
 
 /** Site footer (`.foot`), with the newsletter and the content pages (P11). */
 export function Footer() {
-  const navigate = useNavigate();
   const t = useT(ns.shell);
   const tc = useT(ns.common);
   const { search } = useVehicleSearch();
@@ -25,56 +24,56 @@ export function Footer() {
         </div>
         <div>
           <h4>{t('footer.rent')}</h4>
-          <button type="button" onClick={() => navigate(resultsUrl({ ...search, kind: 'car' }))}>
+          <Link to={resultsUrl({ ...search, kind: 'car' })}>
             {tc('cars')}
-          </button>
-          <button type="button" onClick={() => navigate(resultsUrl({ ...search, kind: 'moto' }))}>
+          </Link>
+          <Link to={resultsUrl({ ...search, kind: 'moto' })}>
             {tc('motos')}
-          </button>
-          <button type="button" onClick={() => navigate(paths.experiences)}>
+          </Link>
+          <Link to={paths.experiences}>
             {tc('experiences')}
-          </button>
+          </Link>
         </div>
         <div>
           <h4>{t('footer.account')}</h4>
-          <button type="button" onClick={() => navigate(paths.trips)}>
+          <Link to={paths.trips}>
             {t('menu.bookings')}
-          </button>
-          <button type="button" onClick={() => navigate(paths.favourites)}>
+          </Link>
+          <Link to={paths.favourites}>
             {tc('favourites')}
-          </button>
-          <button type="button" onClick={() => navigate(paths.messages)}>
+          </Link>
+          <Link to={paths.messages}>
             {tc('messages')}
-          </button>
+          </Link>
         </div>
         <div>
           <h4>Cardnd</h4>
-          <button type="button" onClick={() => navigate(paths.partner)}>
+          <Link to={paths.partner}>
             {t('becomePartner')}
-          </button>
-          <button type="button" onClick={() => navigate(paths.about)}>
+          </Link>
+          <Link to={paths.about}>
             {t('footer.about')}
-          </button>
-          <button type="button" onClick={() => navigate(paths.faq)}>
+          </Link>
+          <Link to={paths.faq}>
             {t('footer.faq')}
-          </button>
-          <button type="button" onClick={() => navigate(paths.blog)}>
+          </Link>
+          <Link to={paths.blog}>
             {t('footer.blog')}
-          </button>
-          <button type="button" onClick={() => navigate(paths.contact)}>
+          </Link>
+          <Link to={paths.contact}>
             {t('footer.contact')}
-          </button>
+          </Link>
         </div>
       </div>
       <div className={styles.bottom}>
         <span className={styles.legal}>
           <span>{t.rich('footer.copyright', { year: new Date().getFullYear() })}</span>
-          <button type="button" onClick={() => navigate(paths.terms)}>
+          <Link to={paths.terms}>
             {t('footer.terms')}
-          </button>
-          <button type="button" onClick={() => navigate(paths.privacy)}>
+          </Link>
+          <Link to={paths.privacy}>
             {t('footer.privacy')}
-          </button>
+          </Link>
         </span>
         <span>{t('footer.prices')}</span>
       </div>

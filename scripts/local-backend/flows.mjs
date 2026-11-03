@@ -124,7 +124,7 @@ await flow('results: cars then bikes', async (page) => {
 
 await flow('vehicle page (guest): estimate, agency, rules', async (page) => {
   await page.goto(`${APP}/listings/listing-grid?${searchQs()}`);
-  await page.getByRole('button', { name: /^Voir Renault Clio/ }).click();
+  await page.getByRole('link', { name: /^Voir Renault Clio/ }).click();
   await page.waitForURL(/listing-details/);
   await expectText(page, 'Estimation');
   await expectText(page, '897');
@@ -138,7 +138,7 @@ await flow('sign-in, then vehicle → checkout (signed in) → create (payment s
   await signIn(page);
   // Days 120–123: clear of the e2e fixtures (account 50–72, payment 70 and 92, platform 90–93 from today).
   await page.goto(`${APP}/listings/listing-grid?${searchQs({ startDate: day(120), returnDate: day(123) })}`);
-  await page.getByRole('button', { name: /^Voir Dacia Jogger/ }).click();
+  await page.getByRole('link', { name: /^Voir Dacia Jogger/ }).click();
   await page.waitForURL(/listing-details/);
   await expectText(page, '1 209');
   if (await page.getByText('Estimation').count()) throw new Error('signed-in quote shown as an estimate');
@@ -180,7 +180,7 @@ await flow('results: platform blackout state (English)', async (page) => {
 
 await flow('vehicle page (bike): price steps and long-stay meter', async (page) => {
   await page.goto(`${APP}/listings/listing-grid?${searchQs({ type: 'moto' })}`);
-  await page.getByRole('button', { name: /^Voir Yamaha TMAX 560/ }).click();
+  await page.getByRole('link', { name: /^Voir Yamaha TMAX 560/ }).click();
   await page.waitForURL(/listing-details/);
   await expectText(page, 'Dès 2 jours : 805');
   // The seeded platform gives 10 % / 20 %: the meter shows (PR-04 hides it only at 0 / 0).

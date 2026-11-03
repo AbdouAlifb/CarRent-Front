@@ -3,8 +3,8 @@
 .brand { display: flex; flex-direction: column; gap: 12px; }
 .brand p { max-width: 320px; }
 .foot h4 { font-size: 13px; font-weight: 800; margin-bottom: 12px; }
-.grid > div:not(.brand) > button { display: block; border: 0; background: none; padding: 5px 0; font-size: 14px; color: var(--c-body); text-align: left; }
-.grid > div:not(.brand) > button:hover { color: var(--c-ink); }
+.grid > div:not(.brand) > :is(button, a) { display: block; text-decoration: none; border: 0; background: none; padding: 5px 0; font-size: 14px; color: var(--c-body); text-align: left; }
+.grid > div:not(.brand) > :is(button, a):hover { color: var(--c-ink); }
 .bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--c-line); font-size: 13px; color: var(--c-muted); }
 @media (--xl-nav) {
   .grid { grid-template-columns: 1fr 1fr; }
@@ -30,5 +30,5 @@
 
 /* Legal links beside the copyright. */
 .legal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
-.legal button { border: 0; background: none; padding: 0; font-size: 13px; color: var(--c-muted); text-decoration: underline; text-underline-offset: 2px; }
-.legal button:hover { color: var(--c-ink); }
+.legal :is(button, a) { border: 0; background: none; padding: 0; font-size: 13px; color: var(--c-muted); text-decoration: underline; text-underline-offset: 2px; }
+.legal :is(button, a):hover { color: var(--c-ink); }

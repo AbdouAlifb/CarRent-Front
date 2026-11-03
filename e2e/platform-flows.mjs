@@ -194,7 +194,7 @@ await flow('chat: toast and unread badge outside the messages page', async (page
   await signIn(page);
   await page.goto(`${APP}/user/user-messages?thread=${supportId}`);
   await visible(page, 'je regarde votre dossier');
-  await page.getByRole('button', { name: 'Cardnd, accueil' }).click();
+  await page.getByRole('link', { name: 'Cardnd, accueil' }).click();
   await page.waitForURL(`${APP}/`);
   await page.waitForTimeout(800);
   const chat = page.getByRole('banner').getByRole('button', { name: /^Messages/ });
@@ -308,7 +308,7 @@ await flow('footer: links and newsletter (duplicate = success)', async (page) =>
   await page.goto(`${APP}/`);
   const footer = page.locator('footer');
   for (const label of ['À propos', 'FAQ', 'Blog', 'Contact', 'Confidentialité', 'Conditions générales'])
-    await footer.getByRole('button', { name: label, exact: true }).waitFor();
+    await footer.getByRole('link', { name: label, exact: true }).waitFor();
   const email = `news.${Date.now()}@example.com`;
   await footer.getByLabel('Votre e-mail').fill('pas-un-email');
   await footer.getByRole('button', { name: 'S’inscrire' }).click();
@@ -319,7 +319,7 @@ await flow('footer: links and newsletter (duplicate = success)', async (page) =>
   await footer.getByLabel('Votre e-mail').fill(email);
   await footer.getByRole('button', { name: 'S’inscrire' }).click();
   await visible(page, 'Merci ! Vous recevrez nos offres');
-  await footer.getByRole('button', { name: 'À propos', exact: true }).click();
+  await footer.getByRole('link', { name: 'À propos', exact: true }).click();
   await page.waitForURL(`${APP}/pages/aboutUs`);
   // The backend answers 500 to an address already subscribed: the app treats it as subscribed.
 }, { expectHttp: [{ status: 500, method: 'POST', path: '/api/newsletter/add' }] });
@@ -503,7 +503,7 @@ await flow('google: the vehicle page sign-in sheet uses the same button and resu
   };
   const qs = new URLSearchParams({ city: 'Marrakech', type: 'car', startDate: d(90), returnDate: d(93), pickupTime: '10:00', returnTime: '10:00' });
   await page.goto(`${APP}/listings/listing-grid?${qs}`);
-  await page.getByRole('button', { name: /^Voir Dacia Jogger/ }).click();
+  await page.getByRole('link', { name: /^Voir Dacia Jogger/ }).click();
   await page.waitForURL(/listing-details/);
   await page.getByRole('button', { name: /Réserver/ }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: /Continuer/ }).click();

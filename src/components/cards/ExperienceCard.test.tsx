@@ -46,7 +46,7 @@ describe('ExperienceCard (API-ACT-1)', () => {
     renderCard(summary({ rating: { average: 4.5, count: 2 } }));
     expect(screen.getByText('4,5 (2)')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', {
+      screen.getByRole('link', {
         name: new RegExp(`^Balade à dos de dromadaire, dès 400${S}MAD / pers\\., noté 4,5 sur 5 \\(2 avis\\)$`),
       }),
     ).toBeInTheDocument();
@@ -55,14 +55,14 @@ describe('ExperienceCard (API-ACT-1)', () => {
   it('no rating → nothing (no invented score); the name stays «title, dès price unit»', () => {
     renderCard(summary());
     expect(screen.queryByText(/\(\d+\)$/)).toBeNull();
-    expect(screen.getByRole('button', { name: new RegExp(`^Balade à dos de dromadaire, dès 400${S}MAD / pers\\.$`) })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: new RegExp(`^Balade à dos de dromadaire, dès 400${S}MAD / pers\\.$`) })).toBeInTheDocument();
   });
 
   it('an unpriced activity shows no price, never 0', () => {
     renderCard(summary({ fromPrice: null, compareAt: 500 }));
     expect(screen.queryByText('dès', { exact: false })).toBeNull();
     expect(screen.queryByText(/0\sMAD/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Balade à dos de dromadaire' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Balade à dos de dromadaire' })).toBeInTheDocument();
   });
 
   it('English: «rated 4.5 out of 5 (1 review)»', () => {
@@ -70,7 +70,7 @@ describe('ExperienceCard (API-ACT-1)', () => {
     renderCard(summary({ rating: { average: 4.5, count: 1 } }));
     expect(screen.getByText('4.5 (1)')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /^Balade à dos de dromadaire, from 400\sMAD \/ person, rated 4\.5 out of 5 \(1 review\)$/ }),
+      screen.getByRole('link', { name: /^Balade à dos de dromadaire, from 400\sMAD \/ person, rated 4\.5 out of 5 \(1 review\)$/ }),
     ).toBeInTheDocument();
   });
 });

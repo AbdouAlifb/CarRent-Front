@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { vehicleUrl } from '@/app/paths';
 import { useFormat } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
@@ -19,7 +19,6 @@ interface Props {
 
 /** Vehicle card (`.vc`): cut-out on a soft stage, tag, favourite, specs, deposit and price for the search period. */
 export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
-  const navigate = useNavigate();
   const t = useT(ns.components);
   const tc = useT(ns.common);
   const f = useFormat();
@@ -29,11 +28,11 @@ export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
   const total = money(ppd * days);
   return (
     <article className={clsx(styles.vc, 'm-lift', inRail && styles.rail, className)}>
-      <button
-        type="button"
+      {/* A real link (crawlable, Decision 107), stretched over the card. */}
+      <Link
+        to={vehicleUrl(v.id, search)}
         className={styles.hit}
         aria-label={t('vehicle.open', { name: v.name, total, days: f.days(days) })}
-        onClick={() => navigate(vehicleUrl(v.id, search))}
       />
       {v.tag && (
         <Pill tone={v.tag.tone} className={styles.tag}>

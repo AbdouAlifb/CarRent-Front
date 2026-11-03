@@ -9,6 +9,9 @@
 }
 .tile {
   position: relative;
+  /* A link styled as the mockup's button (Decision 107): the button's own text defaults. */
+  text-decoration: none;
+  font-size: 13.3333px;
   height: 216px;
   border-radius: var(--r-tile);
   overflow: hidden;

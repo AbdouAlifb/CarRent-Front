@@ -453,7 +453,7 @@ async function httpFlows(app, carIds) {
     const alt = dialog(page);
     await alt.getByText('Ce modèle est déjà réservé').waitFor();
     await alt
-      .getByRole('button', { name: /^Voir / })
+      .getByRole('link', { name: /^Voir / })
       .first()
       .waitFor();
     await alt.getByRole('link', { name: /Tous les véhicules à Marrakech/ }).waitFor();

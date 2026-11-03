@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { useState, type CSSProperties } from 'react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { resultsUrl } from '@/app/paths';
 import { useMoney } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
@@ -46,7 +46,6 @@ function toTiles(kind: VehicleKind, cats: CategorySummary[], allMotos: string): 
 
 /** «Trouvez le bon véhicule.»: category tiles for cars or bikes; a tile opens the results filtered on it. */
 export function CategoryTiles({ headingClassName }: { headingClassName?: string }) {
-  const navigate = useNavigate();
   const money = useMoney();
   const t = useT(messages);
   const kindOptions = useKindOptions();
@@ -83,14 +82,13 @@ export function CategoryTiles({ headingClassName }: { headingClassName?: string 
               </div>
             ))}
           {tiles.map((tile, i) => (
-            <button
+            <Link
               key={tile.category}
-              type="button"
+              to={resultsUrl({ ...search, kind }, tile.category)}
               className={clsx(styles.tile, 'm-lift')}
               style={
                 { '--tile-bg': TILE_BG[tile.category] ?? TILE_FALLBACK[i % TILE_FALLBACK.length] } as CSSProperties
               }
-              onClick={() => navigate(resultsUrl({ ...search, kind }, tile.category))}
             >
               <span className={styles.arr}>
                 <Icon name="arrowRight" size={16} strokeWidth={2.2} />
@@ -102,7 +100,7 @@ export function CategoryTiles({ headingClassName }: { headingClassName?: string 
               <span className={styles.tv}>
                 <img className="m-lift-car" src={tile.image} alt="" />
               </span>
-            </button>
+            </Link>
           ))}
         </div>
       )}
