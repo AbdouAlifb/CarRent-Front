@@ -31,7 +31,7 @@ export function vehicleJsonLd(
       transmission: v.transmission.toLowerCase(),
       fuel: v.fuel.toLowerCase(),
     }),
-    category: v.category,
+    ...(v.category ? { category: v.category } : {}),
     brand: { '@type': 'Brand', name: v.name.split(' ')[0] },
     offers: {
       '@type': 'Offer',
@@ -60,7 +60,9 @@ export function vehicleJsonLd(
         name: t('jsonLd.results', { city }),
         item: (() => {
           const landing = carCityOf(city);
-          return landing ? `${SITE}${paths.carCity(landing.slug)}` : `${SITE}${paths.results}?city=${encodeURIComponent(city)}`;
+          return landing
+            ? `${SITE}${paths.carCity(landing.slug)}`
+            : `${SITE}${paths.results}?city=${encodeURIComponent(city)}`;
         })(),
       },
       { '@type': 'ListItem', position: 3, name: v.name, item: url },
