@@ -46,7 +46,8 @@ export default defineConfig(({ mode }) => {
     server: { port: 5173, strictPort: true, proxy },
     preview: { port: 4173, strictPort: true, proxy },
     build: {
-      outDir: 'dist',
+      // `build`, like the legacy CRA site: the existing DigitalOcean app serves this folder unchanged.
+      outDir: 'build',
       sourcemap: true,
       target: 'es2020',
       // The demo data source has no side effects: an http build (services/index.ts) drops it whole.

@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'e2e/.out', 'design'] },
+  { ignores: ['dist', 'build', 'coverage', 'playwright-report', 'test-results', 'e2e/.out', 'design'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.strict, jsxA11y.flatConfigs.recommended],
     files: ['**/*.{ts,tsx}'],

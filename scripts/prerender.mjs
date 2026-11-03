@@ -2,13 +2,13 @@
 /**
  * Static heads (Decision 109), run by the `build` script after `vite build`:
  *
- *   node scripts/prerender.mjs [--dist=dist] [--layout=html|dir|both]
+ *   node scripts/prerender.mjs [--dist=build] [--layout=html|dir|both]
  *
  * For every page of `src/prerender/heads.ts` (city landing pages in French and English, experiences hub, partner and
- * content pages) it copies `dist/index.html` with that page's title, description, canonical, `hreflang` (landing
+ * content pages) it copies `build/index.html` with that page's title, description, canonical, `hreflang` (landing
  * pages, Decision 112), Open Graph and JSON-LD in place of the generic `data-static-head` tags, and writes it as
- * `dist/<path>.html` (layout `html`, the default; an English page also gets `<html lang="en">`). `dir` writes
- * `dist/<path>/index.html` instead: only use it once the host is known not to redirect `/x` to `/x/` (a redirect would
+ * `build/<path>.html` (layout `html`, the default; an English page also gets `<html lang="en">`). `dir` writes
+ * `build/<path>/index.html` instead: only use it once the host is known not to redirect `/x` to `/x/` (a redirect would
  * contradict the canonical of legacy URLs such as `/pages/faq`). If the host serves neither, the catch-all still serves
  * the app, whose `<Seo>` sets the same head: nothing breaks (LAUNCH-CHECKLIST, SEO check).
  * The body is unchanged: the app renders the page. `index.html` itself is never touched (it is the catch-all of
@@ -97,7 +97,7 @@ const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slic
 
 async function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const dist = resolve(root, arg('dist') ?? 'dist');
+  const dist = resolve(root, arg('dist') ?? 'build');
   const layout = arg('layout') ?? process.env.PRERENDER_LAYOUT ?? 'html';
   globalThis.fetch = () => {
     throw new Error('prerender: no network during the build');
