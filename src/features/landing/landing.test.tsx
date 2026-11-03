@@ -2,7 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
+import { PreferencesProvider } from '@/app/state/preferences';
+import { VehicleSearchProvider } from '@/app/state/vehicleSearch';
 import { setLocale } from '@/i18n';
+import CarCityPage from './pages/CarCityPage';
 import { CAR_CITIES, EXPERIENCE_CITIES, carCityOf, type LandingCity } from './cities';
 import { carCitySeo, experienceCitySeo } from './seo';
 
@@ -11,7 +14,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('landing cities (Decision 109)', () => {
+describe('landing cities (Decision 110)', () => {
   it('maps backend spellings to their page', () => {
     expect(carCityOf('Marrakech')?.slug).toBe('marrakech');
     expect(carCityOf('Tangier')?.slug).toBe('tanger');
@@ -48,10 +51,7 @@ describe('landing cities (Decision 109)', () => {
 });
 
 describe('CarCityPage', () => {
-  const renderAt = async (url: string) => {
-    const { default: CarCityPage } = await import('./pages/CarCityPage');
-    const { VehicleSearchProvider } = await import('@/app/state/vehicleSearch');
-    const { PreferencesProvider } = await import('@/app/state/preferences');
+  const renderAt = (url: string) => {
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <PreferencesProvider>
@@ -68,7 +68,7 @@ describe('CarCityPage', () => {
   };
 
   it('renders the H1, the city texts, the questions and links to the other cities', async () => {
-    await renderAt('/location-voiture/casablanca');
+    renderAt('/location-voiture/casablanca');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Location de voiture à Casablanca');
     expect(screen.getByText(/Mohammed V \(CMN\) se trouve à Nouaceur/)).toBeInTheDocument();
     expect(screen.getByText(/^Combien coûte une location de voiture à Casablanca/)).toBeInTheDocument();
@@ -83,7 +83,7 @@ describe('CarCityPage', () => {
   });
 
   it('shows a noindex page for an unknown city', async () => {
-    await renderAt('/location-voiture/paris');
+    renderAt('/location-voiture/paris');
     expect(screen.getByText('Page introuvable')).toBeInTheDocument();
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow');
   });
