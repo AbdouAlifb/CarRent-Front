@@ -18,6 +18,7 @@ import type {
   VehicleSummary,
 } from '../../domain';
 import type { PriceTier, PricingVehicle } from '@/lib/pricing';
+import { destinationPhoto, cityKey } from './destinationPhotos';
 import { firstImage, assetUrl, VEHICLE_PLACEHOLDER } from './media';
 
 /* ── Schemas ────────────────────────────────────────────────────────────── */
@@ -439,9 +440,18 @@ export const toCities = (counts: { city: string; count: number }[]): City[] =>
     caption: translate(ns.labels, 'city.vehicles', { count }),
   }));
 
+/** Tile code by accent-free city name; an airport row («Casablanca - Aéroport Mohammed V») takes its city's code. */
+const CODES = new Map(Object.entries(AIRPORT_CODES).map(([city, code]) => [cityKey(city), code]));
+CODES.set('tangier', 'TNG');
+const tileCode = (city: string) => {
+  const base = city.split(' - ')[0] ?? city;
+  return CODES.get(cityKey(base)) ?? base.slice(0, 3).toUpperCase();
+};
+
 export const toDestinations = (counts: { city: string; count: number }[]): Destination[] =>
   counts.map(({ city, count }) => ({
     city,
     vehicles: count,
-    code: AIRPORT_CODES[city] ?? city.slice(0, 3).toUpperCase(),
+    code: tileCode(city),
+    ...destinationPhoto(city),
   }));

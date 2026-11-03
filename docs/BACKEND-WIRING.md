@@ -41,7 +41,7 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 | config.get | `GET /api/config/platform` + `GET /api/currency/rates` (fallback rates if down) |
 | cities.vehicles | `GET /api/client/cars-by-city` · `GET /api/client/bikes-by-city` |
 | cities.experiences | `GET /api/client/activities` (grouped by city) |
-| cities.destinations | `GET /api/client/cars-by-city` + airport codes |
+| cities.destinations | `GET /api/client/cars-by-city` + airport codes + city photos (`mappers/destinationPhotos.ts`, Decision 105) |
 | vehicles.search | cars `GET /api/client/available-cars` (city, dates, times, sort, category, transmission, free delivery); bikes `GET /api/client/bikes/available` + client-side filters |
 | vehicles.categories | `GET /api/categories` + city vehicles |
 | vehicles.featured | `GET /api/client/available-cars` (no dates), first 8 |

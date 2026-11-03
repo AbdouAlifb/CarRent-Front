@@ -52,6 +52,8 @@ export interface Destination {
   /** Airport code shown on the tile. */
   code: string;
   image?: string;
+  /** `srcset` of `image` (640w / 1280w). */
+  imageSrcSet?: string;
   imageAlt?: string;
 }
 

@@ -1,7 +1,14 @@
 /** Bike price steps (PR-07) and the search's blackout flag (API-VEH-5) in the vehicle mappers. */
 import { describe, expect, it } from 'vitest';
 import { dailyPrice } from '@/lib/pricing';
-import { AvailableBikesSchema, AvailableCarsSchema, tiersOf, toVehicleSummary, type VehicleRecord } from './vehicles';
+import {
+  AvailableBikesSchema,
+  AvailableCarsSchema,
+  tiersOf,
+  toDestinations,
+  toVehicleSummary,
+  type VehicleRecord,
+} from './vehicles';
 
 const bike: VehicleRecord = {
   _id: 'b1',
@@ -52,9 +59,36 @@ describe('bike price steps (PR-07)', () => {
 describe('search blackout (API-VEH-5)', () => {
   it('reads `blackout: true` from available-cars and bikes/available', () => {
     expect(
-      AvailableCarsSchema.parse({ cars: [], totalPages: 0, currentPage: 1, blackout: true, blackoutReason: 'x' }).blackout,
+      AvailableCarsSchema.parse({ cars: [], totalPages: 0, currentPage: 1, blackout: true, blackoutReason: 'x' })
+        .blackout,
     ).toBe(true);
     expect(AvailableBikesSchema.parse({ bikes: [], total: 0, blackout: true }).blackout).toBe(true);
     expect(AvailableCarsSchema.parse({ cars: [] }).blackout).toBeUndefined();
+  });
+});
+
+describe('destination tiles (home «Partout où vous atterrissez»)', () => {
+  const tiles = toDestinations(
+    ['Casablanca', 'Fès', 'Tangier', 'Casablanca - Aéroport Mohammed V', 'Tetouan', 'Laayoune', 'Khenifra'].map(
+      (city) => ({ city, count: 3 }),
+    ),
+  );
+  const by = (city: string) => tiles.find((t) => t.city === city) ?? expect.unreachable(city);
+
+  it('gives the main cities and the airports a photo in two widths, whatever the spelling', () => {
+    for (const city of ['Casablanca', 'Fès', 'Tangier', 'Tetouan', 'Casablanca - Aéroport Mohammed V']) {
+      expect(by(city).image, city).toBeTruthy();
+      expect(by(city).imageSrcSet, city).toMatch(/ 640w, .+ 1280w$/);
+    }
+    expect(by('Casablanca - Aéroport Mohammed V').image).not.toBe(by('Casablanca').image);
+  });
+
+  it('leaves a city without a photo of its own on the tinted tile', () => {
+    expect(by('Khenifra').image).toBeUndefined();
+    expect(by('Laayoune').image).toBeUndefined();
+  });
+
+  it('shows the airport code, an airport row taking its city code', () => {
+    expect(tiles.map((t) => t.code)).toEqual(['CMN', 'FEZ', 'TNG', 'CMN', 'TTU', 'EUN', 'KHE']);
   });
 });

@@ -52,7 +52,15 @@ export function Destinations({ headingClassName }: { headingClassName?: string }
             >
               {d.image && (
                 <>
-                  <img className="m-lift-photo" src={d.image} alt={d.imageAlt ?? ''} />
+                  <img
+                    className="m-lift-photo"
+                    src={d.image}
+                    srcSet={d.imageSrcSet}
+                    sizes={i === 0 ? '(max-width: 900px) 100vw, 50vw' : '(max-width: 900px) 50vw, 25vw'}
+                    alt={d.imageAlt ?? ''}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className={styles.shade} />
                 </>
               )}
