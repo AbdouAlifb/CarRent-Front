@@ -7,6 +7,7 @@ import { Alert, Button, Calendar, CalendarLegendItem, Icon, Skeleton, StepButton
 import { ns, useT } from '@/i18n';
 import { today, toISODate } from '@/lib/clock';
 import { addMinutes, billableDays, EXTRA_DAY_GRACE_MINUTES, isLateReturn, stepTime } from '@/lib/rental';
+import { tierSteps } from '@/lib/pricing';
 import type { Quote, Vehicle, VehicleSearch } from '@/services/domain';
 import { longStayMeter } from './longStay';
 import { PriceLines } from '@/components/pricing/PriceLines';
@@ -28,6 +29,8 @@ interface Props {
   minStayMessage?: string | null;
   /** Earliest pickup slot when the start day is today (AV-08). */
   earliestPickup?: string | null;
+  /** The long-stay meter: only while the platform gives a long-stay discount (PR-04, `longStayOffered`). */
+  showLongStay: boolean;
 }
 
 /** Sticky booking card (`.bk`): dates, availability calendar, hours, long-stay meter, quote and «Réserver». */
@@ -42,6 +45,7 @@ export function BookingCard({
   onBook,
   minStayMessage,
   earliestPickup,
+  showLongStay,
 }: Props) {
   const money = useMoney();
   const f = useFormat();
@@ -74,11 +78,12 @@ export function BookingCard({
         <div>
           <b className={clsx('t-display', styles.price)}>{money(ppd)}</b>
           <span className="t-muted">{t('perDay')}</span>
-          {vehicle.tierPricePerDay !== undefined && (
-            <span className={clsx('t-small', styles.tier)}>
-              {t.rich('card.tier', { count: vehicle.tierFromDays ?? 2, price: money(vehicle.tierPricePerDay) })}
+          {/* PR-07: every bike price step, «Dès N jours : X / jour». */}
+          {tierSteps(vehicle).map((step) => (
+            <span key={step.fromDays} className={clsx('t-small', styles.tier)}>
+              {t.rich('card.tier', { count: step.fromDays, price: money(step.pricePerDay) })}
             </span>
-          )}
+          ))}
         </div>
         <div className={styles.dep}>
           <span className="t-small t-muted">{t('card.deposit')}</span>
@@ -144,16 +149,18 @@ export function BookingCard({
         </Alert>
       )}
 
-      <div>
-        <div className={clsx('t-small', styles.meterHead)}>
-          <b>{t('card.longStay')}</b>
-          <span className="t-muted">{meter.label}</span>
+      {showLongStay && (
+        <div>
+          <div className={clsx('t-small', styles.meterHead)}>
+            <b>{t('card.longStay')}</b>
+            <span className="t-muted">{meter.label}</span>
+          </div>
+          <div className={styles.meter}>
+            <i style={{ '--meter': `${meter.pct}%` } as CSSProperties} />
+          </div>
+          <p className={clsx('t-small t-muted', styles.meterHint)}>{meter.hint}</p>
         </div>
-        <div className={styles.meter}>
-          <i style={{ '--meter': `${meter.pct}%` } as CSSProperties} />
-        </div>
-        <p className={clsx('t-small t-muted', styles.meterHint)}>{meter.hint}</p>
-      </div>
+      )}
 
       {quote ? (
         <PriceLines lines={quote.lines} total={quote.total} estimate={quote.isEstimate} />

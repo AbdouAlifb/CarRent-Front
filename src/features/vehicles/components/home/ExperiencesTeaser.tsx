@@ -44,12 +44,14 @@ export function ExperiencesTeaser({ experiences }: { experiences: ExperienceSumm
                   <img className="m-lift-photo" src={e.image} alt={e.imageAlt} />
                   <span className={styles.cap}>
                     <b>{e.title}</b>
-                    <span>
-                      {t.rich('teaser.from', {
-                        price: money(e.fromPrice),
-                        unit: tk(e.priceUnit === 'vehicle' ? 'experience.perVehicle' : 'experience.perPerson'),
-                      })}
-                    </span>
+                    {e.fromPrice !== null && (
+                      <span>
+                        {t.rich('teaser.from', {
+                          price: money(e.fromPrice),
+                          unit: tk(e.priceUnit === 'vehicle' ? 'experience.perVehicle' : 'experience.perPerson'),
+                        })}
+                      </span>
+                    )}
                   </span>
                 </button>
               ))

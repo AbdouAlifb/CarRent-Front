@@ -98,3 +98,25 @@
     display: flex;
   }
 }
+
+/*
+ * Gearbox control: three labels in the 234 px column. The mockup's equal thirds make «Automatique» run into
+ * «Manuelle» (a mockup bug, Decision 104); columns sized by their label and a slightly smaller type fit both.
+ */
+.gearbox {
+  grid-auto-columns: auto;
+}
+.gearbox button {
+  padding: 0 5px;
+  font-size: 12.5px;
+}
+/* The mobile sheet is wide enough for the mockup's equal thirds. */
+@media (--md) {
+  .gearbox {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .gearbox button {
+    padding: 0 8px;
+    font-size: 13.5px;
+  }
+}

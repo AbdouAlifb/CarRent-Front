@@ -96,6 +96,7 @@ async function main() {
   }
 
   await Reservation.deleteMany({ client: clientId, firstName: MARKER });
+  await model('ActivityReservation').deleteMany({ client: clientId, firstName: MARKER });
   await Rating.deleteMany({ clientId });
   if (CLEAN) {
     await Client.updateOne({ _id: clientId }, { $set: { partnerStatus: 'none' } });
@@ -186,6 +187,57 @@ async function main() {
       payment: { provider: 'stripe', status: 'canceled', amount: 690, currency: 'mad' },
     }),
   };
+  // TR-09: two experience trips on a seeded Marrakech activity (Ourika; not shifted: seats are not taken and the
+  // seeded departures cover 90 days): one held on the card
+  // (`requires_capture`, the provider has not confirmed), one charged in euros (`succeeded`, stamped amount).
+  const Activity = model('Activity');
+  const ActivitySlot = model('ActivitySlot');
+  const ourika = await Activity.findOne({ city: 'Marrakech', title: /Ourika/ }).lean();
+  if (!ourika) throw new Error('seeded Ourika experience missing: run npm run seed:local');
+  const slotOn = async (n) => {
+    const from = new Date(`${ymd(n)}T00:00:00.000Z`);
+    const slot = await ActivitySlot.findOne({ activityId: ourika._id, status: 'open', date: { $gte: from } }).sort({ date: 1 }).lean();
+    if (!slot) throw new Error('no open Ourika departure: run npm run seed:local');
+    return slot;
+  };
+  const option = ourika.options?.find((o) => o.isDefault) ?? ourika.options?.[0];
+  const experience = async (n, extra) => {
+    const slot = await slotOn(n);
+    const doc = await model('ActivityReservation').create({
+      activity: ourika._id,
+      activitySlot: slot._id,
+      confirmedAgencyId: ourika.agencyId,
+      client: clientId,
+      firstName: MARKER,
+      lastName: 'Flows',
+      email: EMAIL,
+      phoneNumber: '+212612345678',
+      paymentMethod: 'online_payment',
+      activityDetails: {
+        slotDate: slot.date,
+        slotStartTime: slot.startTime,
+        slotEndTime: slot.endTime,
+        participantCount: { adults: 2, children: 0, infants: 0 },
+        selectedOptionId: option?._id,
+        selectedOptionName: option?.title || option?.name,
+        cancellationTerms: { policy: 'flexible' },
+      },
+      totalPrice: 280,
+      platformFee: 37,
+      agencyRevenue: 243,
+      ...extra,
+    });
+    return String(doc._id);
+  };
+  ids.experienceHeld = await experience(45, {
+    status: 'pending',
+    payment: { provider: 'stripe', status: 'requires_capture', amount: 280, currency: 'mad', authorizedAt: new Date() },
+  });
+  ids.experiencePaid = await experience(55, {
+    status: 'confirmed',
+    voucher: { code: 'CRD-EX-P5PAID1', pin: '246813', qrToken: 'fixture', issuedAt: new Date() },
+    payment: { provider: 'stripe', status: 'succeeded', amount: 26.2, currency: 'eur', fxRate: 0.0936, capturedAt: new Date() },
+  });
   // A review written earlier (on a vehicle with no fixture trip): «Mes avis» lists it and deletes it.
   const tucson = await car('SEED-hyundai-tucson');
   const review = await Rating.create({

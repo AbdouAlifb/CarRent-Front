@@ -1,12 +1,13 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
-import { usePreferences } from '@/app/state/preferences';
+import { useFormat, usePreferences } from '@/app/state/preferences';
 import { Alert, Icon, Pill, Skeleton } from '@/design-system';
 import { ns, useT } from '@/i18n';
 import type { Quote, RefundTier } from '@/services/domain';
 import { PriceRow } from '@/components/pricing/PriceLines';
 import { messages } from '../../i18n';
 import { CheckoutSection } from '../CheckoutSection';
+import { todayCharge } from './charge';
 import { refundSummary } from './checkoutForm';
 import styles from './PaymentSection.module.css';
 
@@ -35,6 +36,7 @@ const bold = (c: ReactNode) => <b>{c}</b>;
  */
 export function PaymentSection({ quote, refund, couponField, error, payButton }: Props) {
   const { currency, money } = usePreferences();
+  const f = useFormat();
   const copy = MODE_COPY[quote?.paymentMode ?? 'full'];
   const t = useT(messages);
   const tp = useT(ns.payment);
@@ -51,7 +53,7 @@ export function PaymentSection({ quote, refund, couponField, error, payButton }:
         <div className={styles.modeLines}>
           <PriceRow
             label={t('mode.today')}
-            value={quote ? money(quote.payOnline) : <Skeleton width={90} height={20} />}
+            value={quote ? todayCharge(quote, currency, f) : <Skeleton width={90} height={20} />}
             valueClassName={clsx('t-display', styles.today)}
           />
           {quote && quote.payAtPickup > 0 && (

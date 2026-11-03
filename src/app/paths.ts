@@ -41,6 +41,20 @@ export const resumeCartUrl = (vehicleId: string, reservationId: string) =>
 /** Adds `?redirect=` so sign-in returns the user where they were. */
 export const withRedirect = (path: string, redirect: string) => `${path}?redirect=${encodeURIComponent(redirect)}`;
 
+/** The sign-in, sign-up and password pages (the old site's `isOnAuthPage`). */
+export const isAuthPath = (pathname: string) =>
+  [paths.login, paths.register, paths.forgotPassword, paths.resetPassword].some((p) => pathname.startsWith(p));
+
+/**
+ * AU-02 / CK-02: the sign-in page after an expired session, `?session=expired&redirect=<path+query>` (the old
+ * site's `redirectToLogin`); no `redirect` when `from` is itself an auth page.
+ */
+export function sessionExpiredUrl(from: string): string {
+  const p = new URLSearchParams({ session: 'expired' });
+  if (from && !isAuthPath(from)) p.set('redirect', from);
+  return `${paths.login}?${p}`;
+}
+
 /* ── Vehicle search in the URL ── */
 const KEYS = {
   city: 'city',

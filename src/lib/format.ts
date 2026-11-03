@@ -13,8 +13,27 @@ import type { Currency } from '@/services/domain';
  * which re-renders them when the language or the currency changes.
  */
 
-/** Indicative display rates from MAD. The real rates come from the platform config in phase 4. */
+/**
+ * Indicative rates from MAD: only the default of `formatMoney` for non-React code and tests. The interface uses
+ * the live rates (`GET /api/currency/rates`) and shows MAD when one is missing (API-FX-1), never these.
+ */
 export const DEFAULT_RATES: Record<Currency, number> = { MAD: 1, EUR: 0.092, USD: 0.1 };
+
+/** Rates as the config gives them: a missing, null or invalid rate cannot price that currency. */
+export type Rates = Partial<Record<Currency, number | null>>;
+
+const usableRate = (r: unknown): r is number => typeof r === 'number' && Number.isFinite(r) && r > 0;
+
+/**
+ * The currency prices are shown and charged in (API-FX-1, the old site's `resolveEffectiveCurrency`): MAD stays
+ * MAD; while the rates load the choice is kept; once loaded (or failed), a missing or invalid rate means MAD.
+ * The stored choice itself is not changed.
+ */
+export function effectiveCurrency(chosen: Currency, rates: Rates | null | undefined, loading = false): Currency {
+  if (chosen === 'MAD') return 'MAD';
+  if (loading) return chosen;
+  return usableRate(rates?.[chosen]) ? chosen : 'MAD';
+}
 
 const DATE_LOCALES = { fr, en: enGB } as const;
 const dateLocale = (locale: Locale) => ({ locale: DATE_LOCALES[locale] });
@@ -29,14 +48,20 @@ const groupThousands = (n: number, locale: Locale) => {
   return `${r < 0 ? '-' : ''}${group(String(Math.abs(r)), locale)}`;
 };
 
-/** fr «1 196 MAD», «110 €», «120 $»; en «1,196 MAD», «€110», «$120» (MAD after the number, as the legacy site and local usage write it). Amounts are stored in MAD. */
+/**
+ * fr «1 196 MAD», «110 €», «120 $»; en «1,196 MAD», «€110», «$120» (MAD after the number, as the legacy site and
+ * local usage write it). Amounts are stored in MAD. Without a usable rate for `currency` (missing, null, still
+ * loading) the amount is shown in MAD: the display never differs from what can be charged (legacy `formatPrice`).
+ */
 export function formatMoney(
   amountMad: number,
   currency: Currency = 'MAD',
-  rates: Record<Currency, number> = DEFAULT_RATES,
+  rates: Rates = DEFAULT_RATES,
   locale: Locale = getLocale(),
 ): string {
-  const v = groupThousands(amountMad * (rates[currency] ?? 1), locale);
+  const rate = rates[currency];
+  if (currency !== 'MAD' && !usableRate(rate)) return formatMoney(amountMad, 'MAD', rates, locale);
+  const v = groupThousands(amountMad * (currency === 'MAD' ? 1 : (rate as number)), locale);
   if (locale === 'en') {
     if (currency === 'EUR') return `€${v}`;
     if (currency === 'USD') return `$${v}`;

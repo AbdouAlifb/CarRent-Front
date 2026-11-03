@@ -42,6 +42,7 @@ export const en = translation<typeof fr>()({
   'trip.deliveryText': 'We deliver the vehicle to your location',
   'trip.free': 'Free',
   'trip.byAddress': 'Varies by address',
+  'trip.deliveryFee': '+{amount}',
   'trip.address': 'Delivery address',
   'trip.addressPlaceholder': 'E.g. Riad Dar Zitoun, Derb Sidi Bouloukat, Medina',
   'trip.addressHint': 'Include the street, the number and a landmark. Delivery is limited to {city}.',

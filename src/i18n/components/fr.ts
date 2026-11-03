@@ -10,6 +10,17 @@ export const fr = {
   'experience.perVehicle': '/ véhicule',
   'experience.from': 'dès',
   'experience.open': '{title}, dès {price} {unit}',
+  /* API-ACT-1: clients’ rating (hidden when none); no price when the server prices nothing. */
+  'experience.openRated': {
+    one: '{title}, dès {price} {unit}, noté {rating} sur 5 ({count} avis)',
+    other: '{title}, dès {price} {unit}, noté {rating} sur 5 ({count} avis)',
+  },
+  'experience.openNoPrice': '{title}',
+  'experience.openNoPriceRated': {
+    one: '{title}, noté {rating} sur 5 ({count} avis)',
+    other: '{title}, noté {rating} sur 5 ({count} avis)',
+  },
+  'experience.rating': '{rating} ({count})',
   /* Favourites */
   'favourite.add': 'Ajouter {name} aux favoris',
   'favourite.remove': 'Retirer {name} des favoris',

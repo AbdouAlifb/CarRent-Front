@@ -331,6 +331,13 @@ const bookingToTrip = (b: Booking): Trip => ({
   voucherPdf: b.status === 'confirmed',
   cancellationText:
     b.kind === 'experience' ? 'Annulation gratuite jusqu’à 24 h avant le départ, puis non remboursable.' : undefined,
+  // TR-09: an experience's card is held once authorised, charged when the provider confirms (demo: in MAD).
+  ...(b.kind === 'experience' && !!b.payment?.paymentIntentId && paidIntents.has(b.payment.paymentIntentId)
+    ? {
+        paymentStatus: b.status === 'confirmed' ? ('paid' as const) : ('preauthorised' as const),
+        charged: { amount: b.payment?.amount ?? b.total, currency: b.payment?.currency ?? 'MAD' },
+      }
+    : {}),
 });
 
 /** The demo search (also paged by `results.page`, P15). */
@@ -793,6 +800,16 @@ export function createMockApi(): Api {
         return wait({ id, status: r.status, used: false });
       },
       resendTickets: () => fail(new ApiError('Les billets du prestataire ne sont pas encore émis.', 'invalid')),
+    },
+
+    /* ── Cross-sell (API-ACT-16): the demo experiences of the city, in catalogue order (no ratings) ── */
+    crossSell: {
+      experiences: ({ city, limit = 6 }) =>
+        wait(
+          EXPERIENCES.filter((e) => !!city.trim() && e.city.toLowerCase() === city.trim().toLowerCase())
+            .slice(0, Math.min(12, Math.max(1, limit)))
+            .map(({ gallery: _g, ...e }) => e),
+        ),
     },
 
     /* ── Payments (P4): a demo card step, nothing is charged ── */

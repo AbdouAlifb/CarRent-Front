@@ -16,6 +16,7 @@
  *   CHROMIUM_PATH=/opt/pw-browsers/chromium node e2e/account-flows.mjs     # both modes
  *   MODES=mock node e2e/account-flows.mjs                                    # one mode
  *   ONLY=en- node e2e/account-flows.mjs                                      # flows whose name matches
+ *   ACCOUNT_PORTS=5320,5325 node e2e/account-flows.mjs                       # first dev-server ports tried (http,mock)
  *
  * Screenshots: e2e/.out/account/<mode>-<flow>.png. Exit code 1 when a flow fails.
  */
@@ -98,7 +99,16 @@ async function startServer(mode, preferred) {
     VITE_API_PROXY: API,
     VITE_RESULTS_PAGE_SIZE: String(mode === 'mock' ? 6 : PAGE_SIZE),
   };
-  const child = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: ROOT, env, stdio: 'ignore' });
+  // Own process group: stopping it also stops the Vite child of npx.
+  const child = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: ROOT, env, stdio: 'ignore', detached: true });
+  child.kill = () => {
+    try {
+      process.kill(-child.pid, 'SIGTERM');
+    } catch {
+      /* already stopped */
+    }
+    return true;
+  };
   const url = `http://localhost:${port}`;
   for (let i = 0; i < 60; i++) {
     try {
@@ -289,6 +299,27 @@ async function httpFlows(app) {
     must(d.suggestedFilename() === 'bon-reservation-CDN-P5E01.pdf', `file name ${d.suggestedFilename()}`);
     const file = await d.path();
     must(fs.readFileSync(file).subarray(0, 5).toString() === '%PDF-', 'a PDF');
+  });
+
+  await flow('http', 'experience-payment-labels', async (page) => {
+    // TR-09: held on the card until the provider confirms → «pré-autorisés»; charged → «payés», in the card's currency.
+    await page.goto(`${app}/user/reservationsHistory`);
+    const ourika = page.locator('article', { hasText: 'Ourika' });
+    await ourika.filter({ hasText: /· 280\sMAD pré-autorisés/ }).first().waitFor();
+    await ourika.filter({ hasText: /· 26,20\s€ payés/ }).first().waitFor();
+    must((await ourika.count()) === 2, `two experience trips, got ${await ourika.count()}`);
+  });
+
+  await flow('http', 'confirmation-cross-sell', async (page) => {
+    // API-ACT-16: «Complétez votre séjour» lists the booking city's experiences open during the stay.
+    const req = page.waitForRequest((r) => r.url().includes('/api/client/cross-sell/activities?'));
+    await page.goto(`${app}/pages/booking-success?id=${fx.ids.extend}`);
+    const q = new URL((await req).url()).searchParams;
+    must(q.get('city') === 'Marrakech' && q.get('limit') === '3', `query ${q}`);
+    must(q.get('from')?.startsWith(day(60)) && q.get('to')?.startsWith(day(63)), `stay ${q.get('from')} → ${q.get('to')}`);
+    const rail = page.locator('section', { has: page.getByRole('heading', { name: 'Complétez votre séjour.' }) });
+    await rail.getByRole('button', { name: /dès/ }).first().waitFor();
+    must((await rail.getByRole('button', { name: /dès/ }).count()) === 3, 'three experiences');
   });
 
   await flow('http', 'rate-past-trip', async (page) => {
@@ -653,6 +684,37 @@ async function englishHttpFlows(app) {
       await s.getByRole('button', { name: 'Close' }).last().click();
       await page.getByRole('tab', { name: 'Completed', exact: true }).click();
       await card(page, 'Renault Clio').getByText('Cancelled', { exact: true }).waitFor();
+    },
+    en,
+  );
+
+  await flow(
+    'http',
+    'en-experience-payment-labels',
+    async (page) => {
+      // TR-09 in English: «pre-authorised» while held, «paid» once charged (the stamped euro amount).
+      await page.goto(`${app}/user/reservationsHistory`);
+      const ourika = page.locator('article', { hasText: 'Ourika' });
+      await ourika.filter({ hasText: /· 280\sMAD pre-authorised/ }).first().waitFor();
+      await ourika.filter({ hasText: /· €26\.20 paid/ }).first().waitFor();
+      must(!/pré-autorisés|payés/.test(norm(await page.locator('main').innerText())), 'no French label');
+    },
+    en,
+  );
+
+  await flow(
+    'http',
+    'en-confirmation-cross-sell',
+    async (page) => {
+      const req = page.waitForRequest((r) => r.url().includes('/api/client/cross-sell/activities?'));
+      await page.goto(`${app}/pages/booking-success?id=${fx.ids.extend}`);
+      const q = new URL((await req).url()).searchParams;
+      must(q.get('from')?.startsWith(sd(60)) && q.get('to')?.startsWith(sd(63)), `stay ${q.get('from')} → ${q.get('to')}`);
+      const rail = page.locator('section', { has: page.getByRole('heading', { name: 'Complete your stay.' }) });
+      await rail.getByText('Experiences in Marrakech').waitFor();
+      await rail.getByRole('button', { name: /, from [\d,]+ MAD \/ (person|vehicle)$/ }).first().waitFor();
+      must((await rail.getByRole('button', { name: / from / }).count()) === 3, 'three experiences');
+      await shot(page, 'http', 'confirmation-cross-sell-desktop');
     },
     en,
   );
@@ -1050,15 +1112,17 @@ async function englishMockFlows(app) {
 
 /* ── Run ────────────────────────────────────────────────────────────────── */
 const servers = [];
+// First ports tried (the next free one is used): ACCOUNT_PORTS=5320,5325 keeps them in a given range.
+const [HTTP_FROM, MOCK_FROM] = (process.env.ACCOUNT_PORTS ?? '5290,5390').split(',').map(Number);
 try {
   if (MODES.includes('http')) {
-    const s = await startServer('http', 5290);
+    const s = await startServer('http', HTTP_FROM);
     servers.push(s);
     await httpFlows(s.url);
     await englishHttpFlows(s.url);
   }
   if (MODES.includes('mock')) {
-    const s = await startServer('mock', 5390);
+    const s = await startServer('mock', MOCK_FROM);
     servers.push(s);
     await mockFlows(s.url);
     await englishMockFlows(s.url);

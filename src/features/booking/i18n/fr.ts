@@ -46,6 +46,7 @@ export const fr = {
   'trip.deliveryText': "Nous livrons le véhicule à l'adresse",
   'trip.free': 'Gratuite',
   'trip.byAddress': 'Selon l’adresse',
+  'trip.deliveryFee': '+{amount}',
   'trip.address': 'Adresse de livraison',
   'trip.addressPlaceholder': 'Ex. Riad Dar Zitoun, Derb Sidi Bouloukat, Médina',
   'trip.addressHint': 'Incluez la rue, le numéro et un point de repère. La livraison est limitée à {city}.',

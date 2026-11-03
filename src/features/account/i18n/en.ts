@@ -37,6 +37,8 @@ export const en = translation<typeof fr>()({
   'trip.bookAgain': 'Book again',
   'trip.seeVoucher': 'View voucher',
   'trip.paid': '{day} · {amount} paid',
+  'trip.held': '{day} · {amount} pre-authorised',
+  'trip.amount': '{day} · {amount}',
   'trip.preauthorised': '{amount} pre-authorised. Charge and booking voucher as soon as an agency confirms.',
   'trip.extensionRequested': 'Return requested on {day} · {time}',
   'trip.extensionTotal': ' · new total {amount}',

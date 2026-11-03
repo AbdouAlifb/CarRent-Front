@@ -10,6 +10,9 @@
 export type Universe = 'veh' | 'exp';
 export type VehicleKind = 'car' | 'moto';
 export type Currency = 'MAD' | 'EUR' | 'USD';
+/** Any stored or unknown value as a currency, MAD by default (the old site's `coerceCurrency`, L5). */
+export const coerceCurrency = (value: unknown): Currency =>
+  value === 'EUR' || value === 'USD' || value === 'MAD' ? value : 'MAD';
 export type Language = 'fr' | 'en' | 'ar';
 /** Platform setting (GET /api/config/platform), never a client choice. */
 export type PaymentMode = 'full' | 'commission_only';
@@ -26,8 +29,11 @@ export interface PlatformConfig {
   activitiesEnabled: boolean;
   /** Long-stay discount, platform-wide (from 7 and 28 billable days: fixed server-side). */
   longStay: { weeklyPct: number; monthlyPct: number };
-  /** Indicative display rates from MAD. */
-  rates: Record<Currency, number>;
+  /**
+   * Display rates from MAD (`GET /api/currency/rates`, the rate the card is charged at). Null when the rate is
+   * missing or invalid: prices then show and are charged in MAD (API-FX-1), never at an indicative rate.
+   */
+  rates: Record<Currency, number | null>;
   /** Platform-wide minimum rental length (a floor over each vehicle's own minimum). */
   minRentalDays?: number;
 }
@@ -96,12 +102,23 @@ export interface VehicleSummary {
   tierPricePerDay?: number;
   /** Days from which `tierPricePerDay` applies (2 when not given). */
   tierFromDays?: number;
+  /**
+   * Every price step of a bike (the server's `pricingTiers`), by ascending `fromDays` (PR-07). A stay of n billable
+   * days costs the step with the highest `fromDays` ≤ n, else `pricePerDay` (`lib/pricing` `dailyPrice`).
+   */
+  tiers?: VehiclePriceTier[];
   deposit: number;
   freeDelivery: boolean;
   /** Cut-out vehicle image (transparent PNG). */
   image: string;
   tag?: VehicleTag;
   city: string;
+}
+
+/** A bike price step: `pricePerDay` (client price, commission included) from `fromDays` billable days. */
+export interface VehiclePriceTier {
+  fromDays: number;
+  pricePerDay: number;
 }
 
 export interface AgencySummary {
@@ -194,6 +211,24 @@ export interface Quote {
   longStay?: { pct: number; amount: number };
   /** True when computed in the browser (guest), false for the server quote. */
   isEstimate: boolean;
+  /** Delivery fee of a delivery quote, in MAD (0 = free); undefined when the source does not price it (PR-09). */
+  deliveryFee?: number;
+  /**
+   * The server quote's `converted` block (PR-11, Decision 45): what the card is charged online in the chosen
+   * currency, at Cardnd's rate. Only for a server quote asked in EUR or USD; MAD stays the reference everywhere else.
+   */
+  converted?: QuoteCharge;
+}
+
+/** The online charge of a quote in the presentment currency (major units, 2 decimals). */
+export interface QuoteCharge {
+  currency: Currency;
+  /** Charged online today (the `platformFee` of the block: the commission or the whole total, per mode). */
+  payOnline: number;
+  /** The whole booking total in that currency. */
+  total: number;
+  /** Effective rate from MAD (Cardnd's margin included). */
+  fxRate: number;
 }
 
 export interface RefundTier {
@@ -223,18 +258,29 @@ export interface ExperienceSummary {
   durationMinutes: number;
   groupLabel: string;
   difficulty?: string;
-  fromPrice: number;
+  /** The server's «dès» price (MAD); null when nothing is priced (no price is shown, never 0). */
+  fromPrice: number | null;
   /** Strike-through compare-at price, when the supplier has one. */
   compareAt?: number;
   priceUnit: 'person' | 'vehicle';
   /** Canonical public path `/activities/:city/:slug/:publicId` (P6/P10), when the activity has a public id. */
   path?: string;
+  /** Clients' post-trip ratings (`ratingStats`), when there is at least one (API-ACT-1). */
+  rating?: { average: number; count: number };
 }
 
 export interface ExperiencePack {
   id: string;
   label: string;
-  price: number;
+  /**
+   * The option's own price (MAD) from the server's `optionsSummary` (AC-02): per person, or the flat group
+   * total when `basis` is `per_group`; null when the server gives none (shown without a price, never 0).
+   */
+  price: number | null;
+  /** `per_group`: one flat price for the whole group (privatisation). Per person when absent. */
+  basis?: 'per_person' | 'per_group';
+  /** People a flat group price covers, when the option says. */
+  groupSize?: number;
   popular?: boolean;
   /** Price per person from 3 participants. */
   groupPrice?: number;
@@ -396,10 +442,10 @@ export interface Experience extends ExperienceSummary {
   maxGroup: number;
   childPrice: number | null;
   packs: ExperiencePack[];
+  /** The option selected first (the server's reference option `fromPriceOptionId`, else its default, AC-06…AC-10). */
+  defaultPackId?: string;
   addons: ExperienceAddon[];
   languages: string[];
-  /** Reviews, when there are any. */
-  rating?: { average: number; count: number };
   /** Public id of the canonical URL (P6/P10), when the activity has one. */
   publicId?: string;
   /** The supplier's waiver to accept at checkout. */
@@ -522,6 +568,13 @@ export interface Trip {
   voucherPdf?: boolean;
   /** Experiences: the cancellation terms of the booking, in French. */
   cancellationText?: string;
+  /**
+   * Experiences (TR-09): what the card carries, from `payment.status`: `preauthorised` (`requires_capture`,
+   * held, not charged yet) or `paid` (`succeeded`). Absent otherwise (no payment, released, failed).
+   */
+  paymentStatus?: 'preauthorised' | 'paid';
+  /** Experiences: the amount held or charged, in the currency of the card (stamped by the server). */
+  charged?: { amount: number; currency: string };
 }
 
 export interface TripExtension {
@@ -843,6 +896,8 @@ export interface VehicleResultsPage {
   items: VehicleSummary[];
   page: number;
   totalPages: number;
+  /** Platform blackout on these dates (search `blackout: true`): nothing can be booked, `items` is empty (API-VEH-5). */
+  blackout?: boolean;
 }
 
 /** A downloadable file (voucher PDF). */

@@ -54,6 +54,15 @@
 .reviews > span:first-child { color: var(--c-ochre); }
 .reviews > span:first-child svg { width: 26px; height: 26px; }
 .reviews > div { font-size: 13px; line-height: 1.5; }
+/* Clients' rating (API-ACT-1), as the vehicle page's «Avis». */
+.rated { display: flex; align-items: center; gap: 12px; }
+.rated > b { font-size: 30px; letter-spacing: -0.03em; }
+
+/* «Autres expériences à …» (API-ACT-16): the confirmation page's «Complétez votre séjour» rail. */
+.more { padding-bottom: 12px; }
+.moreTitle .moreSerif { color: #b8650a; }
+.moreGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.moreText { margin-top: 8px; }
 
 /* Booking card `.ebk`. */
 .ebk { padding: 24px; border-radius: var(--r-panel); background: #ffffff; border: 1px solid var(--c-line); box-shadow: var(--s-panel); display: flex; flex-direction: column; gap: 16px; }

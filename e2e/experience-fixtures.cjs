@@ -62,6 +62,22 @@ const ID = {
   placeDiabat: '6a6e0f600000000000000b12',
 };
 const PUBLIC_ID = 'P6TestEssaouira0';
+/*
+ * A second LOCAL test activity in Essaouira (gap fixes AC-02, AC-06…AC-10, API-ACT-1, API-ACT-16): its «dès» price
+ * is a reference option (`fromPriceOptionId`) that is not the default one, one option is a flat group price, and it
+ * carries clients' ratings (plus one seeded editorial review the card must not count). It is also what the first
+ * activity's «Autres expériences à Essaouira» rail shows, and vice versa. Display only: no booking test uses it.
+ */
+const REF = {
+  activity: '6a6e0f600000000000000002',
+  optShort: '6a6e0f600000000000000d01',
+  optSunset: '6a6e0f600000000000000e01',
+  optPrivate: '6a6e0f600000000000000f01',
+  schShort: '6a6e0f600000000000000d02',
+  schSunset: '6a6e0f600000000000000e02',
+  schPrivate: '6a6e0f600000000000000f02',
+  publicId: 'P6RefEssaouira00',
+};
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
 async function http(method, url, body) {
@@ -89,7 +105,7 @@ const categoryPlan = (infant) => ({
   ],
 });
 
-const schedule = (id, times, infant) => ({
+const schedule = (id, times, infant, pricePlan = categoryPlan(infant)) => ({
   _id: id,
   name: 'Saison',
   timezone: 'Africa/Casablanca',
@@ -100,8 +116,16 @@ const schedule = (id, times, infant) => ({
   capacity: { min: 1, max: 40 },
   capacityEnforced: true,
   cutoffMinutes: 0,
-  pricePlan: categoryPlan(infant),
+  pricePlan,
   isActive: true,
+});
+
+const adultPlan = (adultMinor) => ({
+  model: 'participant_categories',
+  categories: [
+    { key: 'adult', label: 'Adulte', ageMin: 12, ageMax: 99, priceMinor: adultMinor },
+    { key: 'child', label: 'Enfant', ageMin: 2, ageMax: 11, priceMinor: Math.round(adultMinor / 2) },
+  ],
 });
 
 async function upsertActivity() {
@@ -219,6 +243,86 @@ async function upsertActivity() {
   return report.created;
 }
 
+/** The reference-price test activity (see REF): regenerated with its departures on every run. */
+async function upsertReferenceActivity() {
+  const Activity = model('Activity');
+  const ActivitySlot = model('ActivitySlot');
+  const agency = await model('agency').findOne({ agencyName: 'Activity Agency Marrakech' });
+  const category = await model('category').findOne({ type: 'activities' });
+  const sample = await Activity.findOne({ city: 'Marrakech', status: 'active' }).lean();
+  const doc = {
+    _id: REF.activity,
+    agencyId: agency._id,
+    title: 'Balade à dos de dromadaire sur la plage (activité de test)',
+    descriptionShort: 'Activité de test locale des prix de référence.',
+    descriptionLong: 'Balade à dos de dromadaire sur la plage d’Essaouira. Activité de test locale (prix de référence, avis).',
+    city: 'Essaouira',
+    citySlug: 'essaouira',
+    slug: 'balade-dromadaire-plage-test',
+    publicId: REF.publicId,
+    categoryId: category?._id,
+    images: sample?.images ?? [],
+    durationMinutes: 120,
+    difficulty: 'easy',
+    languages: ['Français'],
+    groupSizeMin: 1,
+    groupSizeMax: 8,
+    bookingType: 'shared',
+    pricingModel: 'per_person',
+    basePricePerPerson: 150,
+    cancellationPolicy: 'flexible',
+    minAge: 0,
+    meetingPoint: { address: 'Plage d’Essaouira', instructionsFr: 'Devant le poste de secours.' },
+    status: 'active',
+    // The «dès» price is the sunset ride's (400 MAD), not the default short ride's (150 MAD).
+    fromPriceOptionId: REF.optSunset,
+    // Two clients' ratings (avg 4.5); the seeded editorial review (2/5) must not reach the card.
+    ratingStats: { avg: 4.5, total: 2, byDimension: { knowledge: 4.5, fun: 4.5, value: 4.5, communication: 4.5, accuracy: 4.5 } },
+    seededReviews: [{ authorName: 'Test', rating: 2, comment: 'Avis éditorial de test.' }],
+    options: [
+      {
+        _id: REF.optShort,
+        name: 'Balade courte',
+        title: 'Balade courte',
+        isDefault: true,
+        order: 0,
+        pricingMode: 'per_person',
+        schedules: [schedule(REF.schShort, ['10:00'], false, adultPlan(15000))],
+      },
+      {
+        _id: REF.optSunset,
+        name: 'Balade au coucher du soleil',
+        title: 'Balade au coucher du soleil',
+        order: 1,
+        pricingMode: 'per_person',
+        schedules: [schedule(REF.schSunset, ['17:30'], false, adultPlan(40000))],
+      },
+      {
+        _id: REF.optPrivate,
+        name: 'Balade privée',
+        title: 'Balade privée',
+        order: 2,
+        pricingMode: 'per_group',
+        groupPrice: 1200,
+        maxParticipants: 4,
+        schedules: [
+          schedule(REF.schPrivate, ['16:00'], false, {
+            model: 'group_tiers',
+            tiers: [{ minQty: 1, maxQty: 4, priceMinor: 120000, basis: 'per_group' }],
+            categories: [],
+          }),
+        ],
+      },
+    ],
+  };
+  await Activity.deleteOne({ _id: REF.activity });
+  const activity = await new Activity(doc).save();
+  await model('ActivityReservation').deleteMany({ activity: REF.activity });
+  await ActivitySlot.deleteMany({ activityId: REF.activity });
+  const { generateForActivityDoc } = breq('./services/slotGenerationService');
+  await generateForActivityDoc(activity.toObject(), { horizonDays: 150 });
+}
+
 async function ensureClient() {
   const reg = await http('POST', '/api/client/auth/register', {
     clientname: 'Experiences Test',
@@ -286,6 +390,7 @@ async function main() {
     return console.log(JSON.stringify({ email: EMAIL, cleaned: true }));
   }
   const slots = await upsertActivity();
+  await upsertReferenceActivity();
   console.log(
     JSON.stringify({
       activityId: ID.activity,
@@ -293,6 +398,11 @@ async function main() {
       city: 'Essaouira',
       options: { free: ID.optA, pickup: ID.optB, quad: ID.optC },
       places: { medina: ID.placeMedina, diabat: ID.placeDiabat },
+      reference: {
+        activityId: REF.activity,
+        publicId: REF.publicId,
+        options: { short: REF.optShort, sunset: REF.optSunset, private: REF.optPrivate },
+      },
       slots,
       email: EMAIL,
       password: PASSWORD,

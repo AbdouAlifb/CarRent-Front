@@ -43,6 +43,8 @@ export default function ResultsPage() {
   const days = billableDays(search.start, search.end, search.pickupTime, search.returnTime);
   const city = cityShort(search.city);
   const list = useMemo(() => results.data?.pages.flatMap((p) => p.items), [results.data]);
+  // API-VEH-5: a platform blackout on these dates (the search answers `blackout: true` and no vehicle).
+  const blackout = results.data?.pages[0]?.blackout === true;
   const countLabel = list ? resultsCountLabel(list.length, !!results.hasNextPage, t) : null;
   const seo = resultsSeo({
     search,
@@ -160,6 +162,18 @@ export default function ResultsPage() {
               }
             >
               {t('checkConnection')}
+            </EmptyState>
+          ) : blackout && list?.length === 0 ? (
+            <EmptyState
+              icon="calendar"
+              title={t('alt.blackoutTitle')}
+              actions={
+                <Button size="sm" onClick={() => overlays.open('vehicleSearch')}>
+                  {t('alt.changeDates')}
+                </Button>
+              }
+            >
+              {t.rich('alt.blackout', { city })}
             </EmptyState>
           ) : list?.length === 0 ? (
             <EmptyState

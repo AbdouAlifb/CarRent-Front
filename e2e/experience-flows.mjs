@@ -25,6 +25,7 @@
  *
  *   CHROMIUM_PATH=/opt/pw-browsers/chromium node e2e/experience-flows.mjs     # both modes
  *   MODES=mock node e2e/experience-flows.mjs                                    # one mode
+ *   HTTP_PORT=5350 MOCK_PORT=5351 node e2e/experience-flows.mjs                 # other dev-server ports
  *
  * Screenshots: e2e/.out/experiences/<mode>-<flow>.png, and the English steps e2e/.out/experiences/<mode>-en-<step>-<viewport>.png
  * (desktop and mobile, to check the layout with the English strings). Exit code 1 when a flow fails.
@@ -270,10 +271,27 @@ async function httpFlows(app, fx) {
     const listHead = await head(page);
     assert(listHead.canonical === 'https://cardnd.com/activities' && !listHead.robots, `list head: ${JSON.stringify(listHead)}`);
     assert(listHead.ld.includes('ItemList'), 'list JSON-LD ItemList');
+    // API-ACT-1: the rated test activity shows the clients' rating (4,5 from 2; not the seeded review), the other none.
+    const rated = page.getByRole('button', { name: /^Balade à dos de dromadaire.*, dès 400\sMAD \/ pers\., noté 4,5 sur 5 \(2 avis\)$/ });
+    await rated.waitFor();
+    await rated.getByText('4,5 (2)').waitFor();
+    assert(
+      !/noté/.test((await page.getByRole('button', { name: /^Médina d’Essaouira.*dès/ }).getAttribute('aria-label')) ?? ''),
+      'no rating on an unrated card',
+    );
+    const crossSell = page.waitForRequest((r) => r.url().includes('/api/client/cross-sell/activities?') && r.url().includes('city=Essaouira'));
     await page.getByRole('button', { name: /Médina d’Essaouira.*dès/ }).click();
     // Canonical public URL, one GET of the activity.
     await page.waitForURL(new RegExp(`/activities/essaouira/[^/]+/${fx.publicId}`));
     await text(page, 'Choisissez votre formule');
+    // AC-02: options on the new price plans show the server's price (they read «0 MAD / pers.» before).
+    for (const name of ['Visite guidée', 'Avec prise en charge', 'Quad en duo'])
+      await page.getByRole('radio', { name: new RegExp(`^${name}.*300\\sMAD / pers\\.$`) }).waitFor();
+    // API-ACT-16: «Autres expériences à Essaouira» from the cross-sell endpoint (the current activity left out).
+    await crossSell;
+    const more = page.locator('section', { has: page.getByRole('heading', { name: 'Autres expériences à Essaouira.' }) });
+    await more.getByRole('button', { name: /^Balade à dos de dromadaire/ }).waitFor();
+    assert((await more.getByRole('button', { name: /^Médina d’Essaouira/ }).count()) === 0, 'rail without the current activity');
     const detailHead = await head(page);
     assert(detailHead.canonical?.endsWith(`/${fx.publicId}`) && !detailHead.robots, `detail head: ${JSON.stringify(detailHead)}`);
     assert(['TouristTrip', 'Product', 'BreadcrumbList'].every((t) => detailHead.ld.includes(t)), `detail JSON-LD ${detailHead.ld}`);
@@ -393,6 +411,30 @@ async function httpFlows(app, fx) {
     await page.waitForURL(/\/activities\/booking-success\//, { timeout: 15_000 });
     assert(net.creates === 1, `one reservation, got ${net.creates}`);
     await text(page, 'Confirmation en cours');
+  });
+
+  await flow('http', 'reference option, group price, clients’ rating and the rail (AC-02, AC-06…AC-10)', async (page) => {
+    const ref = fx.reference;
+    await page.goto(`${app}/activities/details/${ref.activityId}`);
+    await page.waitForURL(new RegExp(`/activities/essaouira/[^/]+/${ref.publicId}`));
+    await text(page, 'Choisissez votre formule');
+    // The server's reference option (`fromPriceOptionId`) is selected first; «Le plus populaire» stays on the default.
+    const sunset = page.getByRole('radio', { name: /^Balade au coucher du soleil.*400\sMAD \/ pers\.$/ });
+    await sunset.waitFor();
+    assert((await sunset.getAttribute('aria-checked')) === 'true', 'reference option selected');
+    await page.getByRole('radio', { name: /^Balade courte.*Le plus populaire.*150\sMAD \/ pers\.$/ }).waitFor();
+    // A flat group price reads as the group's total, not per person.
+    await page.getByRole('radio', { name: /^Balade privée.*1\s200\sMAD \/ groupe$/ }).waitFor();
+    await page.getByText(/^400\sMAD$/).first().waitFor(); // «À partir de 400 MAD / pers.»
+    await text(page, 'Réserver · 800 MAD');
+    // «Avis»: the clients' rating.
+    await page.getByRole('img', { name: /^Note des voyageurs\s:\s4[.,]5 sur 5$/ }).waitFor();
+    await text(page, '2 avis');
+    const more = page.locator('section', { has: page.getByRole('heading', { name: 'Autres expériences à Essaouira.' }) });
+    await more.getByRole('button', { name: /^Médina d’Essaouira.*dès 300\sMAD \/ pers\.$/ }).waitFor();
+    await page.getByRole('radio', { name: /^Balade privée/ }).click();
+    await page.waitForURL(new RegExp(`pack=${ref.options.private}`));
+    await text(page, 'Réserver · 1 200 MAD');
   });
 
   await flow('http', 'favourites: heart on the card and on the detail page', async (page) => {
@@ -688,6 +730,35 @@ async function httpFlowsEn(app, fx) {
     },
     en,
   );
+
+  await flow(
+    'http',
+    'reference option, group price, clients’ rating and the rail',
+    async (page) => {
+      const ref = fx.reference;
+      await page.goto(`${app}/activities?city=Essaouira`);
+      const rated = page.getByRole('button', { name: /^Balade à dos de dromadaire.*, from 400\sMAD \/ person, rated 4\.5 out of 5 \(2 reviews\)$/ });
+      await rated.getByText('4.5 (2)').waitFor();
+      await rated.click();
+      await page.waitForURL(new RegExp(`/activities/essaouira/[^/]+/${ref.publicId}`));
+      await page.getByRole('heading', { name: 'Choose your option' }).waitFor();
+      const sunset = page.getByRole('radio', { name: /^Balade au coucher du soleil.*400\sMAD \/ person$/ });
+      await sunset.waitFor();
+      assert((await sunset.getAttribute('aria-checked')) === 'true', 'reference option selected');
+      await page.getByRole('radio', { name: /^Balade courte.*Most popular.*150\sMAD \/ person$/ }).waitFor();
+      await page.getByRole('radio', { name: /^Balade privée.*1,200\sMAD \/ group$/ }).waitFor();
+      await text(page, 'Book · 800 MAD');
+      await page.getByRole('img', { name: /^Travellers’ rating: 4\.5 out of 5$/ }).waitFor();
+      await text(page, '2 reviews');
+      const more = page.locator('section', { has: page.getByRole('heading', { name: 'More experiences in Essaouira.' }) });
+      await more.getByText('Discover other experiences offered in the same city.').waitFor();
+      await more.getByRole('button', { name: /^Médina d’Essaouira.*, from 300\sMAD \/ person$/ }).waitFor();
+      await more.getByRole('link', { name: 'All experiences' }).waitFor();
+      await noHorizontalScroll(page, 'reference detail');
+      await snap(page, 'http', 'detail-reference');
+    },
+    en,
+  );
 }
 
 async function mockFlowsEn(app) {
@@ -721,6 +792,8 @@ async function mockFlowsEn(app) {
       await text(page, '1,030 MAD / person');
       await text(page, 'Book · 2,060 MAD');
       await text(page, 'Departure 14:00');
+      const more = page.locator('section', { has: page.getByRole('heading', { name: 'More experiences in Marrakech.' }) });
+      await more.getByRole('button', { name: /, from [\d,]+ MAD \/ (person|vehicle)$/ }).first().waitFor();
       const weekdays = await page.locator('[aria-label="Date"] button small').allTextContents();
       assert(weekdays.every((w) => WEEKDAY.test(w)), `weekdays: ${weekdays}`);
       assert(EN_DAY_LABEL.test(await page.locator('[aria-label="Date"] button').first().getAttribute('aria-label')), 'day label');
@@ -848,6 +921,11 @@ async function mockFlows(app) {
     await page.getByRole('button', { name: /Agafay.*dès/ }).click();
     await page.waitForURL(/\/activities\/details\/agafay/);
     await text(page, 'Choisissez votre formule');
+    // API-ACT-16 on the demo data: the city's other experiences (four at most, Agafay left out).
+    const more = page.locator('section', { has: page.getByRole('heading', { name: 'Autres expériences à Marrakech.' }) });
+    await more.getByRole('button', { name: /dès/ }).first().waitFor();
+    const railCards = await more.getByRole('button', { name: /dès/ }).count();
+    assert(railCards === 4 && (await more.getByRole('button', { name: /^Agafay/ }).count()) === 0, `rail: ${railCards} cards`);
     const detailHead = await head(page);
     assert(detailHead.ld.includes('TouristTrip') && detailHead.ld.includes('Product'), 'detail JSON-LD');
     await page.getByRole('radio', { name: /Dromadaire et dîner-spectacle/ }).click();
@@ -910,13 +988,13 @@ const servers = [];
 try {
   if (MODES.includes('http')) {
     const fx = fixtures();
-    const s = await startServer('http', 5195);
+    const s = await startServer('http', Number(process.env.HTTP_PORT) || 5195);
     servers.push(s);
     await httpFlows(s.url, fx);
     await httpFlowsEn(s.url, fx);
   }
   if (MODES.includes('mock')) {
-    const s = await startServer('mock', 5196);
+    const s = await startServer('mock', Number(process.env.MOCK_PORT) || 5196);
     servers.push(s);
     await mockFlows(s.url);
     await mockFlowsEn(s.url);

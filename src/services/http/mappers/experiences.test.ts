@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   ActivitySchema,
   ActivityQuoteSchema,
+  defaultOption,
+  optionPrice,
   participantBounds,
   publicPath,
   toExperience,
   toExperienceQuote,
   toExperienceSlots,
+  toExperienceSummary,
   type ActivityRecord,
 } from './experiences';
 
@@ -141,5 +144,132 @@ describe('slots and quote (P6)', () => {
       pickupRequired: true,
       pickup: { covered: false, needsConfirmation: false, reason: 'outside_radius' },
     });
+  });
+});
+
+describe('option prices from the server (AC-02)', () => {
+  const plan = { model: 'participant_categories', categories: [{ key: 'adult', ageMin: 12, ageMax: 99, priceMinor: 30000 }] };
+  const priced = (over: Record<string, unknown> = {}) =>
+    activity({
+      options: [
+        { _id: 'o1', title: 'Visite', isDefault: true, pricingMode: 'per_person', schedules: [{ pricePlan: plan }] },
+        { _id: 'o2', title: 'Journée privatisée', pricingMode: 'per_group', groupPrice: 1940, maxParticipants: 6 },
+        { _id: 'o3', title: 'Sans tarif', pricingMode: 'per_person' },
+      ],
+      optionsSummary: [
+        { _id: 'o1', fromPriceMinor: 30000, priceBasis: 'per_person', groupPriceMinor: null, groupSizeIncluded: null },
+        { _id: 'o2', fromPriceMinor: 32333, priceBasis: 'per_group', groupPriceMinor: 194000, groupSizeIncluded: 6 },
+        { _id: 'o3', fromPriceMinor: null, priceBasis: 'per_person', groupPriceMinor: null, groupSizeIncluded: null },
+      ],
+      fromPriceMinor: 30000,
+      ...over,
+    });
+
+  it('reads each option row out of optionsSummary: per person, the flat group total, none (never 0)', () => {
+    const e = toExperience(priced(), '');
+    expect(e.packs.map((p) => [p.id, p.price, p.basis, p.groupSize])).toEqual([
+      ['o1', 300, 'per_person', undefined], // a price-plan option: was 0 («0 MAD / pers.»)
+      ['o2', 1940, 'per_group', 6], // the group total, not the 323 MAD divided figure
+      ['o3', null, 'per_person', undefined],
+    ]);
+    // An older payload without the summary: unknown, not 0.
+    expect(toExperience(priced({ optionsSummary: undefined }), '').packs.map((p) => p.price)).toEqual([null, null, null]);
+  });
+
+  it('ports the legacy optionPrice (activityQuote.test.ts)', () => {
+    const a = ActivitySchema.parse({
+      _id: 'x',
+      title: 'x',
+      optionsSummary: [
+        { _id: 'grp', fromPriceMinor: 5333, priceBasis: 'per_group', groupPriceMinor: 16000, groupSizeIncluded: 3 },
+        { _id: 'pp', fromPriceMinor: 60000, priceBasis: 'per_person' },
+        { _id: 'o2', fromPriceMinor: null },
+      ],
+    });
+    expect(optionPrice(a, 'grp')).toEqual({ amount: 160, basis: 'per_group', included: 3 });
+    expect(optionPrice(a, 'pp')).toEqual({ amount: 600, basis: 'per_person', included: null });
+    expect(optionPrice(a, 'o2').amount).toBeNull();
+    expect(optionPrice(a, 'nope').amount).toBeNull();
+  });
+});
+
+describe('default option and «dès» price (AC-06…AC-10, activityReferencePrice.test.tsx)', () => {
+  const balloon = (over: Record<string, unknown> = {}) =>
+    activity({
+      _id: 'balloon',
+      title: 'Vol',
+      pricingModel: 'per_person',
+      basePricePerPerson: 106,
+      fromPriceMinor: 67600,
+      fromPriceOptionId: 'flight',
+      options: [
+        { _id: 'ground', name: 'Observation', isDefault: true },
+        { _id: 'flight', name: 'Vol Standard' },
+      ],
+      optionsSummary: [
+        { _id: 'ground', fromPriceMinor: 10600, priceBasis: 'per_person' },
+        { _id: 'flight', fromPriceMinor: 67600, priceBasis: 'per_person' },
+      ],
+      ...over,
+    });
+
+  it('starts on the reference option; the popular badge stays on the default one', () => {
+    expect(defaultOption(balloon())?._id).toBe('flight');
+    const e = toExperience(balloon(), '');
+    expect(e.defaultPackId).toBe('flight');
+    expect(e.packs.find((p) => p.popular)?.id).toBe('ground');
+    expect(e.fromPrice).toBe(676); // the server's reference price, not the legacy 106 MAD
+  });
+
+  it('without a reference option (or an unknown one): the default flag, else the first', () => {
+    expect(defaultOption(balloon({ fromPriceOptionId: '' }))?._id).toBe('ground');
+    expect(defaultOption(balloon({ fromPriceOptionId: 'gone' }))?._id).toBe('ground');
+    expect(defaultOption(balloon({ fromPriceOptionId: null, options: [{ _id: 'a' }, { _id: 'b' }] }))?._id).toBe('a');
+  });
+});
+
+describe('list cards (API-ACT-1)', () => {
+  it('an unpriced activity has no price (no local fallback to basePricePerPerson)', () => {
+    const s = toExperienceSummary(activity({ basePricePerPerson: 106, fromPriceMinor: null, compareAtFromMinor: 12000 }), '');
+    expect(s).toMatchObject({ fromPrice: null, compareAt: undefined, priceUnit: 'person' });
+    expect(toExperienceSummary(activity({ fromPriceMinor: 45000, compareAtFromMinor: 50000 }), '')).toMatchObject({
+      fromPrice: 450,
+      compareAt: 500,
+    });
+  });
+
+  it('a per-group activity shows its cheapest group total (the reference option when named)', () => {
+    const transfer = (over: Record<string, unknown> = {}) =>
+      activity({
+        pricingModel: 'per_group',
+        fromPriceMinor: 3143,
+        options: [
+          { _id: 'berline', pricingMode: 'per_group', groupPrice: 160, maxParticipants: 3 },
+          { _id: 'van', pricingMode: 'per_group', groupPrice: 220, maxParticipants: 7 },
+        ],
+        optionsSummary: [
+          { _id: 'berline', fromPriceMinor: 5333, priceBasis: 'per_group', groupPriceMinor: 16000, groupSizeIncluded: 3 },
+          { _id: 'van', fromPriceMinor: 3143, priceBasis: 'per_group', groupPriceMinor: 22000, groupSizeIncluded: 7 },
+        ],
+        ...over,
+      });
+    expect(toExperienceSummary(transfer(), '')).toMatchObject({ fromPrice: 160, priceUnit: 'vehicle' });
+    expect(toExperienceSummary(transfer({ fromPriceOptionId: 'van' }), '')).toMatchObject({ fromPrice: 220, priceUnit: 'vehicle' });
+    expect(toExperienceSummary(activity({ pricingModel: 'per_group', basePricePerGroup: 500 }), '')).toMatchObject({
+      fromPrice: 500,
+      priceUnit: 'vehicle',
+    });
+  });
+
+  it('shows the clients’ rating (ratingStats), never the seeded editorial reviews', () => {
+    const rated = activity({
+      ratingStats: { avg: 4.5, total: 2 },
+      displayRating: { avg: 3.67, total: 3, realTotal: 2, seededTotal: 1 },
+    });
+    expect(toExperienceSummary(rated, '').rating).toEqual({ average: 4.5, count: 2 });
+    expect(toExperience(rated, '').rating).toEqual({ average: 4.5, count: 2 });
+    const seededOnly = activity({ ratingStats: { avg: 0, total: 0 }, displayRating: { avg: 5, total: 4 } });
+    expect(toExperienceSummary(seededOnly, '').rating).toBeUndefined();
+    expect(toExperienceSummary(activity(), '').rating).toBeUndefined();
   });
 });

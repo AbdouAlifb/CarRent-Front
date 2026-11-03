@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { paths, resultsUrl, searchToParams } from '@/app/paths';
 import { useShell } from '@/app/shell/ShellContext';
 import { StickyActionBar } from '@/app/shell/StickyActionBar';
-import { useFormat, useMoney } from '@/app/state/preferences';
+import { useFormat, useMoney, usePreferences } from '@/app/state/preferences';
 import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState, Icon, Pill, Skeleton, useToast } from '@/design-system';
@@ -17,6 +17,7 @@ import type { Vehicle, VehicleSearch } from '@/services/domain';
 import { useAvailability, usePlatformConfig, useSession, useVehicle, useVehicleQuote } from '@/services/queries';
 import { cityShort } from '../components/labels';
 import { BookingCard } from '../components/vehicle/BookingCard';
+import { longStayOffered } from '../components/vehicle/longStay';
 import { AlternativesSheet } from '../components/vehicle/reserve/AlternativesSheet';
 import {
   earliestSlotToday,
@@ -93,12 +94,14 @@ function VehicleView({
   const navigate = useNavigate();
   const toast = useToast();
   const money = useMoney();
+  const { currency } = usePreferences();
   const f = useFormat();
   const t = useT(messages);
   const session = useSession();
   const config = usePlatformConfig().data;
   const [pendingStart, setPendingStart] = useState<string | null>(null);
-  const quote = useVehicleQuote(v.id, search).data;
+  // Same key as the checkout's quote (PR-15: one number), the chosen currency included (PR-11).
+  const quote = useVehicleQuote(v.id, search, true, currency).data;
   const availabilityQ = useAvailability(v.id, search.start, search.end, {
     pickupTime: search.pickupTime,
     returnTime: search.returnTime,
@@ -246,6 +249,7 @@ function VehicleView({
             onBook={book}
             minStayMessage={minMessage}
             earliestPickup={earliestPickup}
+            showLongStay={longStayOffered(config?.longStay)}
           />
         </aside>
 

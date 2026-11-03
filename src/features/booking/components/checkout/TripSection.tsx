@@ -12,6 +12,8 @@ interface Props {
   vehicle: Vehicle;
   search: VehicleSearch;
   city: string;
+  /** Fee of the delivery quote in MAD (0 = free), undefined until it is known (PR-09). */
+  deliveryFee?: number;
   onDelivery: (delivery: boolean) => void;
   onEditDates: () => void;
   address: UseFormRegisterReturn<'address'>;
@@ -19,7 +21,16 @@ interface Props {
 }
 
 /** «1 Votre trajet»: pickup or delivery (with the address), then the dates. */
-export function TripSection({ vehicle, search, city, onDelivery, onEditDates, address, addressError }: Props) {
+export function TripSection({
+  vehicle,
+  search,
+  city,
+  deliveryFee,
+  onDelivery,
+  onEditDates,
+  address,
+  addressError,
+}: Props) {
   const t = useT(messages);
   const tc = useT(ns.common);
   const f = useFormat();
@@ -38,9 +49,19 @@ export function TripSection({ vehicle, search, city, onDelivery, onEditDates, ad
             <b>{t('trip.delivery')}</b>
             <span className="t-small t-muted">{t('trip.deliveryText')}</span>
           </span>
-          <Pill tone={vehicle.freeDelivery ? 'lime' : 'warn'}>
-            {vehicle.freeDelivery ? t('trip.free') : t('trip.byAddress')}
-          </Pill>
+          {/* PR-09: the quoted fee; the neutral label only until the delivery quote is known. */}
+          {deliveryFee === undefined ? (
+            <Pill tone={vehicle.freeDelivery ? 'lime' : 'warn'}>
+              {vehicle.freeDelivery ? t('trip.free') : t('trip.byAddress')}
+            </Pill>
+          ) : deliveryFee > 0 ? (
+            <Pill tone="warn">{t.rich('trip.deliveryFee', { amount: f.money(deliveryFee) })}</Pill>
+          ) : (
+            // A free fee reads as the summary line does: «Gratuite» under free delivery, else «Incluse».
+            <Pill tone={vehicle.freeDelivery ? 'lime' : 'mint'}>
+              {vehicle.freeDelivery ? t('trip.free') : t('trip.included')}
+            </Pill>
+          )}
         </OptionCard>
       </div>
 

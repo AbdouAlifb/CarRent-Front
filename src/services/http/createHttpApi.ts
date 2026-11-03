@@ -9,11 +9,13 @@
  */
 import { addDays, parseISO } from 'date-fns';
 import { toISODate } from '@/lib/clock';
-import { PricingError, quoteReservation, type PricingCampaign } from '@/lib/pricing';
+import { dailyPrice, PricingError, quoteReservation, type PricingCampaign } from '@/lib/pricing';
+import { billableDays } from '@/lib/rental';
 import { ApiError, type Api } from '../api';
 import { z } from 'zod';
 import type {
   Booking,
+  Currency,
   ExperienceBookingInput,
   ExperienceSelection,
   RefundTier,
@@ -26,8 +28,8 @@ import type {
 } from '../domain';
 import { getLocale, liveT, ns, translate } from '@/i18n';
 import { readSession, writeSession } from '../storage';
-import { createHttpClient, MESSAGES, showableServerText, type HttpClient } from './client';
-import { clearSession, readClient, readToken, saveSession } from './session';
+import { createHttpClient, MESSAGES, sessionExpiredError, showableServerText, type HttpClient } from './client';
+import { clearSession, expireSession, readClient, readToken, saveSession, sessionEnded, signOut } from './session';
 import {
   AUTH_MESSAGES,
   authMessage,
@@ -54,6 +56,7 @@ import {
   toBookingPayment,
   toCart,
   toQuote,
+  toQuoteCharge,
   toTrip,
   utcDay,
   fallbackRef,
@@ -219,8 +222,10 @@ export function createHttpApi(options: HttpApiOptions): Api {
   const http: HttpClient = createHttpClient({
     baseUrl,
     getToken: readToken,
-    // The old site's interceptor: a refused token means the session is over (AU-02).
-    onUnauthorized: clearSession,
+    // CK-02: once the session expired, an authed call is refused instead of going out as a guest's.
+    sessionEnded,
+    // The old site's interceptor: a refused token means the session is over (AU-02): cleared, the shell redirects.
+    onUnauthorized: expireSession,
     timeoutMs: options.timeoutMs,
     fetchImpl: options.fetchImpl,
   });
@@ -445,12 +450,22 @@ export function createHttpApi(options: HttpApiOptions): Api {
     return c && readToken() ? toUser(ClientSchema.parse(c)) : null;
   };
 
+  /**
+   * CK-02: before a booking made in the user's name. A stored token that has expired ends the session here
+   * (cleared, the shell sends the user to sign in) and the booking is refused: never sent as a guest's.
+   */
+  const assertSession = () => {
+    readToken();
+    if (sessionEnded()) throw sessionExpiredError();
+  };
+
   /* ── Vehicles helpers ───────────────────────────────────────────────── */
 
-  const effectivePrice = (v: VehicleSummary, days: number) =>
-    v.tierPricePerDay !== undefined && days >= (v.tierFromDays ?? 2) ? v.tierPricePerDay : v.pricePerDay;
-
-  async function searchVehicles(search: VehicleSearch, filters: VehicleFilters): Promise<VehicleSummary[]> {
+  /** The search with the platform blackout flag (API-VEH-5: `blackout: true` and no vehicle on these dates). */
+  async function searchVehicles(
+    search: VehicleSearch,
+    filters: VehicleFilters,
+  ): Promise<{ items: VehicleSummary[]; blackout: boolean }> {
     const { sortBy, order } = SORT[filters.sort] ?? SORT['price-asc'];
     const dates = {
       startDate: search.start,
@@ -460,37 +475,36 @@ export function createHttpApi(options: HttpApiOptions): Api {
     };
     const names = await categoryNames();
     let records: VehicleRecord[];
+    let blackout: boolean;
     if (search.kind === 'moto') {
-      records = (
-        await http.get('/api/client/bikes/available', {
-          auth: 'none',
-          query: { city: search.city, ...dates, sortBy, order },
-          schema: AvailableBikesSchema,
-        })
-      ).bikes;
+      const res = await http.get('/api/client/bikes/available', {
+        auth: 'none',
+        query: { city: search.city, ...dates, sortBy, order },
+        schema: AvailableBikesSchema,
+      });
+      records = res.bikes;
+      blackout = res.blackout === true;
     } else {
-      records = (
-        await http.get('/api/client/available-cars', {
-          auth: 'none',
-          query: {
-            city: search.city,
-            ...dates,
-            sortBy,
-            order,
-            limit: LIST_LIMIT,
-            category: filters.category !== ALL_CATEGORIES ? filters.category : undefined,
-            transmission: filters.transmission !== 'all' ? TRANSMISSION_PARAM[filters.transmission] : undefined,
-            // The backend reads `freeDelivery` (the old grid sent `delivery`: F-06).
-            freeDelivery: filters.freeDelivery ? 'true' : undefined,
-          },
-          schema: AvailableCarsSchema,
-        })
-      ).cars;
+      const res = await http.get('/api/client/available-cars', {
+        auth: 'none',
+        query: {
+          city: search.city,
+          ...dates,
+          sortBy,
+          order,
+          limit: LIST_LIMIT,
+          category: filters.category !== ALL_CATEGORIES ? filters.category : undefined,
+          transmission: filters.transmission !== 'all' ? TRANSMISSION_PARAM[filters.transmission] : undefined,
+          // The backend reads `freeDelivery` (the old grid sent `delivery`: F-06).
+          freeDelivery: filters.freeDelivery ? 'true' : undefined,
+        },
+        schema: AvailableCarsSchema,
+      });
+      records = res.cars;
+      blackout = res.blackout === true;
     }
-    const days = Math.max(
-      1,
-      Math.round((parseISO(search.end).getTime() - parseISO(search.start).getTime()) / 86_400_000),
-    );
+    // Sorted on the daily price the card shows (billable days, the bike step that applies: PR-07).
+    const days = billableDays(search.start, search.end, search.pickupTime, search.returnTime);
     let list = records
       .map(remember)
       .map((r) => toVehicleSummary(r, baseUrl, names))
@@ -501,12 +515,10 @@ export function createHttpApi(options: HttpApiOptions): Api {
           v.transmission.startsWith(transmissionLabel(TRANSMISSION_PARAM[filters.transmission])),
       )
       .filter((v) => !filters.freeDelivery || v.freeDelivery);
-    if (filters.sort === 'price-asc')
-      list = [...list].sort((a, b) => effectivePrice(a, days) - effectivePrice(b, days));
-    if (filters.sort === 'price-desc')
-      list = [...list].sort((a, b) => effectivePrice(b, days) - effectivePrice(a, days));
+    if (filters.sort === 'price-asc') list = [...list].sort((a, b) => dailyPrice(a, days) - dailyPrice(b, days));
+    if (filters.sort === 'price-desc') list = [...list].sort((a, b) => dailyPrice(b, days) - dailyPrice(a, days));
     if (filters.sort === 'deposit-asc') list = [...list].sort((a, b) => a.deposit - b.deposit);
-    return list;
+    return { items: list, blackout };
   }
 
   /** The campaign the backend would apply on the start date (listing payloads carry the one active today). */
@@ -523,7 +535,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
     return { campaign: null, pricePerDay: Number(raw.originalPricePerDay) || price };
   }
 
-  async function vehicleQuote(vehicleId: string, search: VehicleSearch) {
+  async function vehicleQuote(vehicleId: string, search: VehicleSearch, currency: Currency = 'MAD') {
     const [raw, cfg] = await Promise.all([getVehicleRaw(vehicleId), getConfigRaw()]);
     const kind = vehicleKindOf(raw);
     const mode = cfg.onlinePaymentMode === 'commission_only' ? 'commission_only' : 'full';
@@ -548,6 +560,8 @@ export function createHttpApi(options: HttpApiOptions): Api {
       pickupTime: search.pickupTime,
       returnTime: search.returnTime,
       rentalType: search.delivery ? 'delivery' : 'pickup',
+      // PR-11 (Decision 45): the server adds the online charge in this currency, at the PaymentIntent's rate.
+      currency,
     };
     if (readToken()) {
       try {
@@ -557,12 +571,15 @@ export function createHttpApi(options: HttpApiOptions): Api {
           schema: ServerQuoteSchema,
           messages: { 404: tx('vehicleGone') },
         });
+        const converted = toQuoteCharge(q.converted);
         return toQuote(
           {
             days: q.nights,
             totalPrice: q.totalPrice,
             platformFee: q.platformFee,
             deliveryFee: Number(q.deliveryFee) || 0,
+            // Only the currency asked for (a conversion failure leaves MAD only).
+            converted: converted?.currency === currency ? converted : undefined,
           },
           { ...common, isEstimate: false },
         );
@@ -882,7 +899,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
     },
 
     vehicles: {
-      search: searchVehicles,
+      search: async (search, filters) => (await searchVehicles(search, filters)).items,
       categories: async (kind, city) => {
         const [cats, records] = await Promise.all([getCategories(), getCityVehicles(kind, city)]);
         const names = await categoryNames();
@@ -1045,6 +1062,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
 
     bookings: {
       createVehicle: async (input) => {
+        assertSession();
         const raw = await getVehicleRaw(input.vehicleId);
         const kind = vehicleKindOf(raw);
         const key = bookingKey(input);
@@ -1149,6 +1167,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
 
       createExperience: async (input: ExperienceBookingInput) => {
         const sel = input.selection;
+        assertSession();
         if (!user())
           throw new ApiError(tx('experienceBooking.account'), 'unauthorized', { status: 401 });
         const a = await getActivity(sel.experienceId);
@@ -1487,7 +1506,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
         }
       },
       logout: async () => {
-        clearSession();
+        signOut(); // L1, L2 and L3 (STORAGE §2); nothing counts as expired after a sign-out
         pendingPayment = null;
         created.clear();
         threadsCache = { conversations: new Map(), messages: new Map() };
@@ -1714,6 +1733,47 @@ export function createHttpApi(options: HttpApiOptions): Api {
       },
     },
 
+    /* ── Cross-sell (API-ACT-16): experiences of a stay's city and days ── */
+    crossSell: {
+      experiences: async ({ city, from, to, limit }) => {
+        const name = city.trim();
+        if (!activitiesBuildFlag || !name) return [];
+        const cfg = await getConfigRaw().catch(() => null);
+        if (cfg?.activitiesEnabled === false) return [];
+        // Slot days are UTC days (`slotDay`): ask for the whole of the first and the last day.
+        const list = await http
+          .get('/api/client/cross-sell/activities', {
+            auth: 'none',
+            query: {
+              city: name,
+              from: from ? `${from}T00:00:00.000Z` : undefined,
+              to: to ? `${to}T23:59:59.999Z` : undefined,
+              limit: limit ? Math.min(12, Math.max(1, limit)) : undefined,
+            },
+            schema: ActivityListSchema,
+          })
+          // The backend's kill switch answers 404 (the vertical «does not exist»): no rail.
+          .catch((e: unknown) => {
+            if (e instanceof ApiError && e.code === 'not_found') return [] as ActivityRecord[];
+            throw e;
+          });
+        // The heart toggles the activity wishlist. The records are not cached for the detail page: this endpoint
+        // does not populate `categoryId` (an id only), so the category is named from the categories list.
+        for (const a of list) activityIds.add(a._id);
+        const names = new Map(
+          (list.some((a) => typeof a.categoryId === 'string')
+            ? await getCategories().catch(() => [] as CategoryRecord[])
+            : []
+          ).map((c) => [c._id, c.name] as const),
+        );
+        return list.map((a) => {
+          const id = typeof a.categoryId === 'string' ? a.categoryId : '';
+          const named = names.get(id);
+          return toExperienceSummary(named ? { ...a, categoryId: { _id: id, name: named } } : a, baseUrl);
+        });
+      },
+    },
+
     partner: {
       submit: async (lead) => {
         const type = AGENCY_TYPE[lead.type];
@@ -1792,7 +1852,9 @@ export function createHttpApi(options: HttpApiOptions): Api {
         if (pendingPayment?.paymentIntentId === paymentIntentId) pendingPayment = null;
         if (pendingExperience?.booking?.payment?.paymentIntentId === paymentIntentId) pendingExperience = null;
         const r = await http.post('/api/payments/finalize', {
-          auth: 'optional',
+          // The route is public (`back/routes/paymentRoutes.js:35`): a card already authorised is always
+          // finalized, even if the session expired meanwhile (the expiry rules apply to calls made as the user).
+          auth: 'none',
           json: { paymentIntentId },
           schema: FinalizeSchema,
           messages: {
@@ -1990,7 +2052,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
       page: async (search, filters, page) => {
         if (search.kind === 'moto') {
           // `bikes/available` has no paging: the whole list is one page.
-          return { items: await searchVehicles(search, filters), page: 1, totalPages: 1 };
+          return { ...(await searchVehicles(search, filters)), page: 1, totalPages: 1 };
         }
         const { sortBy, order } = SORT[filters.sort] ?? SORT['price-asc'];
         const [names, res] = await Promise.all([
@@ -2019,6 +2081,8 @@ export function createHttpApi(options: HttpApiOptions): Api {
           items: res.cars.map(remember).map((r) => toVehicleSummary(r, baseUrl, names)),
           page,
           totalPages: Math.max(1, Number(res.totalPages) || 1),
+          // API-VEH-5: a platform blackout on these dates (no car, `totalPages: 0`) has its own empty state.
+          blackout: res.blackout === true,
         };
       },
       activityCategory: async (id) => {
@@ -2038,24 +2102,22 @@ export function createHttpApi(options: HttpApiOptions): Api {
 
   /** A file of the API (voucher PDF): the JSON client reads text, so this one fetch reads the bytes. */
   async function downloadBlob(path: string): Promise<Blob> {
-    const token = readToken();
-    if (!token) throw new ApiError(tx('voucher.signIn'), 'unauthorized', { status: 401 });
-    const fetchImpl = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
-    let res: Response;
-    try {
-      res = await fetchImpl(`${baseUrl}${path}`, { headers: { Authorization: `Bearer ${token}` } });
-    } catch {
-      throw new ApiError(MESSAGES.network, 'network');
-    }
+    // Through the client (AU-02): an expired token or a 401 ends the session like any authed call.
+    const res = await http.blob(path, {
+      auth: 'required',
+      headers: { Accept: 'application/pdf, */*' },
+      messages: { unauthorized: tx('voucher.signIn') },
+      timeoutMs: 60_000,
+    });
     if (res.status === 409)
       throw new ApiError(tx('voucher.notReady'), 'invalid', { status: 409 });
-    if (!res.ok)
+    if (!res.blob)
       throw new ApiError(
         res.status === 404 ? tx('bookingNotFound') : tx('voucher.failed'),
         res.status === 401 || res.status === 403 ? 'unauthorized' : res.status === 404 ? 'not_found' : 'unavailable',
         { status: res.status },
       );
-    return res.blob();
+    return res.blob;
   }
 
   async function apiFavIds(): Promise<string[]> {

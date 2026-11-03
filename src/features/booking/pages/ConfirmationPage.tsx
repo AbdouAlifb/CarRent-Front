@@ -4,7 +4,6 @@ import { useSearchParams } from 'react-router';
 import { paths } from '@/app/paths';
 import { useShell } from '@/app/shell/ShellContext';
 import { useFormat, useMoney } from '@/app/state/preferences';
-import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
 import { ExperienceCard } from '@/components/cards/ExperienceCard';
 import { Button, ButtonLink, EmptyState, Icon, Pill, Skeleton, useToast } from '@/design-system';
 import { cityShort } from '@/features/vehicles/components/labels';
@@ -15,7 +14,7 @@ import { ns, useT } from '@/i18n';
 import { bookingHelpMessage } from '@/lib/support';
 import { ApiError } from '@/services';
 import type { Booking, User } from '@/services/domain';
-import { useBooking, useExperiences, usePlatformConfig, useSession } from '@/services/queries';
+import { useBooking, useCrossSellExperiences, usePlatformConfig, useSession } from '@/services/queries';
 import { Panel } from '../components/CheckoutSection';
 import { downloadBookingIcs } from '@/lib/ics';
 import { Radar, Timeline, type TimelineStep } from '../components/confirmation/ConfirmationStatus';
@@ -180,15 +179,18 @@ function ConfirmationView({ booking: b, user }: { booking: Booking; user: User |
         </aside>
       </div>
 
-      <ExperiencesRow city={city} />
+      <ExperiencesRow city={city} from={b.start} to={b.end} />
     </div>
   );
 }
 
-/** «Complétez votre séjour.»: three experiences (real data, no discount claim). Only when activities are on. */
-function ExperiencesRow({ city }: { city: string }) {
+/**
+ * «Complétez votre séjour.»: three experiences of the booking's city with a departure during the stay
+ * (API-ACT-16 cross-sell, real data, no discount claim). Only when activities are on; hidden when none.
+ */
+function ExperiencesRow({ city, from, to }: { city: string; from: string; to: string }) {
   const config = usePlatformConfig().data;
-  const experiences = useExperiences(DEFAULT_EXPERIENCE_FILTERS);
+  const experiences = useCrossSellExperiences({ city, from, to, limit: 3 }, !!config?.activitiesEnabled);
   const t = useT(messages);
   if (!config?.activitiesEnabled || experiences.isError || (experiences.isSuccess && experiences.data.length === 0))
     return null;

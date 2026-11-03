@@ -136,6 +136,18 @@ export const ActivitySchema = z
     addons: z.array(AddonSchema).nullish(),
     fromPriceMinor: n,
     compareAtFromMinor: n,
+    /** The reference option the «dès» price is computed on (`domain/activities/pricing/fromPrice.js`). */
+    fromPriceOptionId: s,
+    /** One line per bookable option (`domain/activities/publicSummary.js`): its own from-price and basis. */
+    optionsSummary: z
+      .array(
+        z
+          .object({ _id: s, fromPriceMinor: n, priceBasis: s, groupPriceMinor: n, groupSizeIncluded: n })
+          .passthrough(),
+      )
+      .nullish(),
+    /** Clients' post-trip ratings only; `displayRating` blends in the editorial seeded reviews. */
+    ratingStats: z.object({ avg: n, total: n }).passthrough().nullish(),
     displayRating: z.object({ avg: n, total: n }).passthrough().nullish(),
     minAge: n,
     waiverRequired: b,
@@ -288,10 +300,34 @@ export function sortedOptions(a: ActivityRecord) {
     .sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0));
 }
 
+/**
+ * The option selected first, legacy `defaultOption` (`activityReferencePrice.test.tsx`): the server's reference
+ * option (`fromPriceOptionId`, the one the «dès» price is computed on), else the one flagged default, else the first.
+ */
 export const defaultOption = (a: ActivityRecord) => {
   const opts = sortedOptions(a);
-  return opts.find((o) => o.isDefault) ?? opts[0];
+  const ref = a.fromPriceOptionId ? opts.find((o) => o._id === a.fromPriceOptionId) : undefined;
+  return ref ?? opts.find((o) => o.isDefault) ?? opts[0];
 };
+
+const major = (minor: number | null | undefined): number | null =>
+  minor === null || minor === undefined || !Number.isFinite(minor) ? null : minor / 100;
+
+/**
+ * What one option row shows, out of the server's `optionsSummary` (legacy `optionPrice`, AC-02): the flat group
+ * total for a privatisation (`priceBasis: 'per_group'`, with the people it covers), the per-person from-price
+ * otherwise. Null amount when the server prices nothing for it: never 0.
+ */
+export function optionPrice(
+  a: Pick<ActivityRecord, 'optionsSummary'>,
+  optionId: string | null | undefined,
+): { amount: number | null; basis: 'per_person' | 'per_group'; included: number | null } {
+  const summary = (a.optionsSummary ?? []).find((o) => !!optionId && o._id === optionId);
+  const basis = summary?.priceBasis === 'per_group' ? 'per_group' : 'per_person';
+  const amount = major(basis === 'per_group' ? summary?.groupPriceMinor : summary?.fromPriceMinor);
+  const included = Number(summary?.groupSizeIncluded) || null;
+  return { amount: amount !== null && amount > 0 ? amount : null, basis, included: basis === 'per_group' ? included : null };
+}
 
 const isPerGroup = (a: ActivityRecord) => a.pricingModel === 'per_group';
 
@@ -326,10 +362,32 @@ export function expandTiers(tiers: z.infer<typeof TierSchema>[] | null | undefin
   return out.length ? out : undefined;
 }
 
-function packPrice(o: z.infer<typeof OptionSchema>): number {
-  if (o.pricingMode === 'per_group') return Number(o.groupPrice) || 0;
-  const prices = (o.priceTiers ?? []).map((t) => Number(t.pricePerPerson)).filter((p) => p > 0);
-  return prices.length ? Math.min(...prices) : 0;
+/**
+ * The card's «dès» price and its unit. Per person: the server's `fromPriceMinor` (null when it prices nothing,
+ * no local fallback). A per-group activity shows a group total («/ véhicule»): the cheapest flat price of its
+ * options (the reference option only when the server names one), else the activity's own group price.
+ */
+function cardPrice(a: ActivityRecord): { fromPrice: number | null; unit: 'person' | 'vehicle' } {
+  const perPerson = { fromPrice: major(a.fromPriceMinor) || null, unit: 'person' as const };
+  if (!isPerGroup(a)) return perPerson;
+  const opts = sortedOptions(a);
+  if (!opts.length) {
+    const flat = Number(a.basePricePerGroup) || 0;
+    return flat > 0 ? { fromPrice: flat, unit: 'vehicle' } : perPerson;
+  }
+  const ref = a.fromPriceOptionId ? opts.filter((o) => o._id === a.fromPriceOptionId) : [];
+  const groups = (ref.length ? ref : opts)
+    .map((o) => optionPrice(a, o._id))
+    .filter((p) => p.basis === 'per_group' && p.amount !== null)
+    .map((p) => p.amount as number);
+  return groups.length ? { fromPrice: Math.min(...groups), unit: 'vehicle' } : perPerson;
+}
+
+/** Clients' ratings (`ratingStats`, as the legacy card): none until a client has rated (no seeded reviews). */
+function ratingOf(a: ActivityRecord): ExperienceSummary['rating'] {
+  const total = Number(a.ratingStats?.total) || 0;
+  const avg = Number(a.ratingStats?.avg) || 0;
+  return total > 0 && avg > 0 ? { average: Math.round(avg * 100) / 100, count: total } : undefined;
 }
 
 function sortedImages(baseUrl: string, a: ActivityRecord) {
@@ -350,16 +408,9 @@ const categoryName = (a: ActivityRecord) =>
 
 export function toExperienceSummary(a: ActivityRecord, baseUrl: string): ExperienceSummary {
   const imgs = sortedImages(baseUrl, a);
-  const perGroup = isPerGroup(a);
-  const groupPrices = sortedOptions(a)
-    .filter((o) => o.pricingMode === 'per_group' && Number(o.groupPrice) > 0)
-    .map((o) => Number(o.groupPrice));
-  const fromPrice = perGroup
-    ? groupPrices.length
-      ? Math.min(...groupPrices)
-      : Number(a.basePricePerGroup) || 0
-    : Number(a.fromPriceMinor ?? 0) / 100 || Number(a.basePricePerPerson) || 0;
-  const compareAt = a.compareAtFromMinor ? a.compareAtFromMinor / 100 : undefined;
+  const { fromPrice, unit } = cardPrice(a);
+  // The server's struck-through price is computed on the per-person figure: never beside a group total.
+  const compareAt = unit === 'person' && a.compareAtFromMinor ? a.compareAtFromMinor / 100 : undefined;
   return {
     id: a._id,
     title: a.title,
@@ -377,9 +428,10 @@ export function toExperienceSummary(a: ActivityRecord, baseUrl: string): Experie
       ? (DIFFICULTY[a.difficulty] ? label(DIFFICULTY[a.difficulty] as LabelKey) : a.difficulty)
       : undefined,
     fromPrice,
-    compareAt: compareAt && compareAt > fromPrice ? compareAt : undefined,
-    priceUnit: perGroup ? 'vehicle' : 'person',
+    compareAt: compareAt && fromPrice !== null && compareAt > fromPrice ? compareAt : undefined,
+    priceUnit: unit,
     path: publicPath(a),
+    rating: ratingOf(a),
   };
 }
 
@@ -530,10 +582,13 @@ function vehicleAllocationOf(o: OptionRecord): ExperienceVehicleAllocation | und
 /** One option as a pack, with everything the booking flow asks for it. */
 function toPack(a: ActivityRecord, o: OptionRecord, addons: { name: string; price: number }[]): ExperiencePack {
   const own = new Set((o.addons ?? []).filter((x) => !x.required).map((x) => x.name));
+  const price = optionPrice(a, o._id);
   return {
     id: o._id,
     label: optionLabel(o) || a.title,
-    price: packPrice(o),
+    price: price.amount,
+    basis: price.basis,
+    groupSize: price.included ?? undefined,
     popular: !!o.isDefault,
     description: o.description?.trim() || undefined,
     bounds: participantBounds(a, o),
@@ -588,9 +643,11 @@ export function toExperience(a: ActivityRecord, baseUrl: string): Experience {
     ? options.map((o) => toPack(a, o, chargeable))
     : [
         {
+          // No options: the activity's own price, as the server reads it (none → no price).
           id: 'default',
           label: a.title,
-          price: perGroup ? Number(a.basePricePerGroup) || 0 : Number(a.basePricePerPerson) || 0,
+          price: summary.fromPrice,
+          basis: summary.priceUnit === 'vehicle' ? 'per_group' : 'per_person',
           popular: true,
           bounds: participantBounds(a, undefined),
           infants: infantsOffered(a, undefined),
@@ -601,10 +658,6 @@ export function toExperience(a: ActivityRecord, baseUrl: string): Experience {
     label: x.name,
     price: x.price,
   }));
-  const rating =
-    a.displayRating && Number(a.displayRating.total) > 0
-      ? { average: Number(a.displayRating.avg) || 0, count: Number(a.displayRating.total) }
-      : undefined;
   return {
     ...summary,
     gallery: imgs.slice(1).map((i) => i.url),
@@ -625,9 +678,9 @@ export function toExperience(a: ActivityRecord, baseUrl: string): Experience {
     // On a price plan a child band at 0 means «free» (shown «Gratuit»); on a legacy pack 0 means «no child rate».
     childPrice: perGroup ? null : planChild !== undefined ? planChild : childPP <= 0 ? null : childPP,
     packs,
+    defaultPackId: def?._id ?? packs[0]?.id,
     addons,
     languages: a.languages ?? [],
-    rating,
     publicId: a.publicId || undefined,
     waiver: a.waiverRequired
       ? {

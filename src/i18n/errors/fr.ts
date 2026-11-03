@@ -8,6 +8,8 @@ export const fr = {
   'http.network': 'Connexion impossible. Vérifiez votre réseau, puis réessayez.',
   'http.timeout': 'Le serveur met trop de temps à répondre. Réessayez dans un instant.',
   'http.unauthorized': 'Connectez-vous pour continuer.',
+  /* The old site's wording (sessionExpiry / login): a session that expired during the visit (CK-02, AU-02) */
+  'http.sessionExpired': 'Votre session a expiré. Veuillez vous reconnecter.',
   'http.forbidden': 'Vous n’avez pas accès à cet élément.',
   'http.not_found': 'Élément introuvable.',
   'http.unavailable': 'Le service est momentanément indisponible. Réessayez dans un instant.',

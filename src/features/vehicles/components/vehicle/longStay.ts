@@ -9,6 +9,13 @@ import { messages } from '../../i18n';
 export const LONG_STAY_WEEK = 7;
 export const LONG_STAY_MONTH = 28;
 
+/**
+ * PR-04, Decision 11: the meter shows only while the platform gives a long-stay discount, i.e. the config is known
+ * and its weekly or monthly percentage is above 0 (a disabled config is mapped to 0/0).
+ */
+export const longStayOffered = (longStay: { weeklyPct: number; monthlyPct: number } | undefined): boolean =>
+  !!longStay && (longStay.weeklyPct > 0 || longStay.monthlyPct > 0);
+
 export interface LongStayMeter {
   label: string;
   /** 0–100 */

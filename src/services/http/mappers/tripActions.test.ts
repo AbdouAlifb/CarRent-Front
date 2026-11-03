@@ -88,6 +88,33 @@ describe('trip action flags (server guards)', () => {
     expect(activityCancellationText(null)).toContain('prestataire');
   });
 
+  it('experiences (TR-09): pre-authorised while held, paid once captured, with the stamped charge', () => {
+    const act = (over: Record<string, unknown>) =>
+      row({
+        supplyType: 'activity',
+        car: null,
+        activity: { _id: 'a1', title: 'Ourika', city: 'Marrakech', images: [] },
+        activityDetails: { slotDate: '2026-11-20T00:00:00.000Z', slotStartTime: '09:00' },
+        totalPrice: 560,
+        ...over,
+      });
+    expect(toTrip(act({ status: 'pending', payment: { status: 'requires_capture', amount: 560, currency: 'mad' } }), ctx)).toMatchObject({
+      paymentStatus: 'preauthorised',
+      charged: { amount: 560, currency: 'MAD' },
+    });
+    expect(toTrip(act({ payment: { status: 'succeeded', amount: 52.4, currency: 'eur' } }), ctx)).toMatchObject({
+      paymentStatus: 'paid',
+      charged: { amount: 52.4, currency: 'EUR' },
+    });
+    // Released hold, never paid, legacy cash rows: neither (the card shows the total only).
+    for (const payment of [{ status: 'canceled', amount: 560 }, { status: 'none' }, null]) {
+      const t = toTrip(act({ status: 'cancelled', payment }), ctx);
+      expect([t.paymentStatus, t.charged]).toEqual([undefined, undefined]);
+    }
+    // Vehicles keep their own lines (pre-authorised commission), untouched.
+    expect(toTrip(row({ payment: { status: 'succeeded', amount: 300, currency: 'mad' } }), ctx).paymentStatus).toBeUndefined();
+  });
+
   it('ignores the empty extension shell the server stores', () => {
     expect(tripExtension(row())).toBeUndefined();
   });

@@ -10,6 +10,16 @@ export const en = translation<typeof fr>()({
   'experience.perVehicle': '/ vehicle',
   'experience.from': 'from',
   'experience.open': '{title}, from {price} {unit}',
+  'experience.openRated': {
+    one: '{title}, from {price} {unit}, rated {rating} out of 5 ({count} review)',
+    other: '{title}, from {price} {unit}, rated {rating} out of 5 ({count} reviews)',
+  },
+  'experience.openNoPrice': '{title}',
+  'experience.openNoPriceRated': {
+    one: '{title}, rated {rating} out of 5 ({count} review)',
+    other: '{title}, rated {rating} out of 5 ({count} reviews)',
+  },
+  'experience.rating': '{rating} ({count})',
   'favourite.add': 'Add {name} to favourites',
   'favourite.remove': 'Remove {name} from favourites',
   'favourite.added': 'Added to favourites',

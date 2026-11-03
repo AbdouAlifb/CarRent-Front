@@ -1,4 +1,11 @@
-import type { ExperienceFilters, ExperienceSelection, VehicleFilters, VehicleKind, VehicleSearch } from '../domain';
+import type {
+  Currency,
+  ExperienceFilters,
+  ExperienceSelection,
+  VehicleFilters,
+  VehicleKind,
+  VehicleSearch,
+} from '../domain';
 
 /** Query keys in one place, so mutations can invalidate precisely. */
 export const qk = {
@@ -12,7 +19,7 @@ export const qk = {
   featured: (city: string) => ['vehicles', 'featured', city] as const,
   vehicle: (id: string) => ['vehicles', id] as const,
   similar: (id: string) => ['vehicles', id, 'similar'] as const,
-  quote: (id: string, s: VehicleSearch) => ['vehicles', id, 'quote', s] as const,
+  quote: (id: string, s: VehicleSearch, currency: Currency = 'MAD') => ['vehicles', id, 'quote', s, currency] as const,
   availability: (id: string, start: string, end: string, pickupTime?: string, returnTime?: string) =>
     ['vehicles', id, 'availability', start, end, pickupTime ?? '', returnTime ?? ''] as const,
   refund: (start: string, time: string) => ['refund', start, time] as const,
@@ -42,4 +49,7 @@ export const qk = {
   /* P6 */
   experienceSlots: (id: string, from: string, to: string) => ['experiences', 'one', id, 'slots', from, to] as const,
   eligibility: (id: string) => ['experiences', 'eligibility', id] as const,
+  /* Cross-sell (API-ACT-16) */
+  crossSellExperiences: (city: string, from: string, to: string, limit: number) =>
+    ['experiences', 'cross-sell', city, from, to, limit] as const,
 };

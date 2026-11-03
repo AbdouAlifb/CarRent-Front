@@ -53,8 +53,13 @@ export function TripCard({ trip, onAction, rated = 0, onDownload, downloading }:
   const pill = statusPill(trip);
   const ext = trip.extension ? EXTENSION[trip.extension.status] : null;
 
+  // Experiences (TR-09): what the card holds or was charged, in its own currency (else the total), and which.
+  const paidAmount = trip.charged ? f.charge(trip.charged.amount, trip.charged.currency) : f.money(trip.total);
   const details = !vehicle
-    ? t('trip.paid', { day: f.dayShort(trip.start), amount: f.money(trip.total) })
+    ? t(trip.paymentStatus === 'paid' ? 'trip.paid' : trip.paymentStatus === 'preauthorised' ? 'trip.held' : 'trip.amount', {
+        day: f.dayShort(trip.start),
+        amount: paidAmount,
+      })
     : upcoming
       ? `${trip.place} · ${f.dayShort(trip.start)} · ${trip.pickupTime} → ${f.dayShort(trip.end)} · ${trip.returnTime}`
       : `${trip.city} · ${f.range(trip.start, trip.end)}`;

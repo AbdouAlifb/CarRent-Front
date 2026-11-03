@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { paths, resultsUrl, searchToParams, vehicleUrl, withRedirect } from '@/app/paths';
 import { StickyActionBar } from '@/app/shell/StickyActionBar';
-import { useFormat, useMoney, usePreferences } from '@/app/state/preferences';
+import { useFormat, usePreferences } from '@/app/state/preferences';
 import { PaymentSheet, toPayError, usePaymentFlow } from '@/components/payment';
 import { Seo } from '@/components/seo/Seo';
 import { Alert, Button, ButtonLink, EmptyState, Icon, Skeleton } from '@/design-system';
@@ -24,6 +24,7 @@ import {
   toDriver,
   type CheckoutValues,
 } from '../components/checkout/checkoutForm';
+import { todayCharge } from '../components/checkout/charge';
 import { CheckoutSummary } from '../components/checkout/CheckoutSummary';
 import { couponToSend } from '../components/checkout/coupon';
 import { CouponField } from '../components/checkout/CouponField';
@@ -126,14 +127,17 @@ const bookingKey = (i: VehicleBookingInput) =>
 function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const navigate = useNavigate();
   const location = useLocation();
-  const money = useMoney();
   const f = useFormat();
   const t = useT(messages);
   const tc = useT(ns.common);
   const tp = useT(ns.payment);
   const { currency } = usePreferences();
-  const quoteQ = useVehicleQuote(vehicle.id, search);
+  const quoteQ = useVehicleQuote(vehicle.id, search, true, currency);
   const quote = quoteQ.data;
+  // PR-09: the delivery option shows the quoted fee (`rentalType=delivery`), also while pickup is chosen; when
+  // delivery is chosen this is the page's own quote (same key).
+  const deliverySearch = useMemo(() => ({ ...search, delivery: true }), [search]);
+  const deliveryFee = useVehicleQuote(vehicle.id, deliverySearch, true, currency).data?.deliveryFee;
   const refund = useRefundPolicy(search.start, search.pickupTime).data;
   const create = useCreateVehicleBooking();
   const [editing, setEditing] = useState(false);
@@ -219,7 +223,7 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
     </Alert>
   );
 
-  const today = quote ? money(quote.payOnline) : '';
+  const today = quote ? todayCharge(quote, currency, f) : '';
   const reservationId = flow.state.booking?.id;
   const returnUrl = reservationId
     ? `${window.location.origin}${paths.checkout(vehicle.id)}?${searchToParams(search, { resume: reservationId })}`
@@ -260,6 +264,7 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
             vehicle={vehicle}
             search={search}
             city={city}
+            deliveryFee={deliveryFee}
             onDelivery={(delivery) => apply({ delivery })}
             onEditDates={() => navigate(vehicleUrl(vehicle.id, search))}
             address={register('address')}

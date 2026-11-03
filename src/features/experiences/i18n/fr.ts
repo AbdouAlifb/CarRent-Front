@@ -125,6 +125,14 @@ export const fr = {
   'detail.noReviewsText': 'Les voyageurs notent l’expérience après sa date.',
   'detail.chooseDate': 'Choisissez une date',
   'detail.loading': 'Chargement de l’expérience',
+  /* AC-02: a privatisation option's flat price; API-ACT-1: the clients' rating */
+  'detail.perGroup': '/ groupe',
+  'detail.rating': 'Note des voyageurs',
+  'detail.ratingCount': { one: '{count} avis', other: '{count} avis' },
+  /* Cross-sell rail (API-ACT-16) */
+  'detail.more.title': 'Autres expériences à <serif>{city}.</serif>',
+  'detail.more.text': 'Découvrez d’autres expériences proposées dans la même ville.',
+  'detail.more.all': 'Toutes les expériences',
 
   /* Group sizes and parties (selection.ts) */
   people: { one: '{count} personne', other: '{count} personnes' },

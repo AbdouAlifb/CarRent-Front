@@ -2,7 +2,8 @@ import type { Api } from './api';
 import { createHttpApi } from './http';
 import { createMockApi } from './mock/mockApi';
 import { createChatLive, type ChatLive } from './realtime/chatSocket';
-import { readToken } from './http/session';
+import { dropExpiredSession, readToken } from './http/session';
+import { migrateLegacyStorage } from './storage';
 
 /**
  * The single data source of the app. Pages never import this directly: they use the hooks in
@@ -46,6 +47,18 @@ export const api: Api = useHttp
 export const chatLive: ChatLive | null = useHttp ? createChatLive({ url: apiBaseUrl() }) : null;
 /** The JWT the live connection authenticates with (null in the demo). */
 export const chatToken = (): string | null => (useHttp ? readToken() : null);
+
+/**
+ * Boot, before the first render (main.tsx): the old site's keys (L3 and L6 removed, L5 currency carried over,
+ * Decision 21) and a token already expired at load, dropped silently (AU-01: signed out on the same page).
+ */
+export function bootStorage(): void {
+  migrateLegacyStorage();
+  dropExpiredSession();
+}
+
+/** The session expired during the visit (CK-02, AU-02): the shell's listener (http only; the demo never expires). */
+export { onSessionExpired } from './http/session';
 
 export { ApiError } from './api';
 export type { Api } from './api';

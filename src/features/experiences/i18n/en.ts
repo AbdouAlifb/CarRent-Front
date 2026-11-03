@@ -113,6 +113,12 @@ export const en = translation<typeof fr>()({
   'detail.noReviewsText': 'Travellers rate the experience after its date.',
   'detail.chooseDate': 'Choose a date',
   'detail.loading': 'Loading the experience',
+  'detail.perGroup': '/ group',
+  'detail.rating': 'Travellers’ rating',
+  'detail.ratingCount': { one: '{count} review', other: '{count} reviews' },
+  'detail.more.title': 'More experiences in <serif>{city}.</serif>',
+  'detail.more.text': 'Discover other experiences offered in the same city.',
+  'detail.more.all': 'All experiences',
 
   people: { one: '{count} person', other: '{count} people' },
   'bounds.upTo': { one: 'Up to {count} person', other: 'Up to {count} people' },

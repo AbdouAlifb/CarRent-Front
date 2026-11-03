@@ -92,8 +92,14 @@ export function selectionParams(sel: UrlSelection): URLSearchParams {
 /** Children are priced only when the supplier sets a child price and the price is not per group. */
 export const childrenAllowed = (e: Experience): boolean => e.childPrice !== null && e.pricing !== 'per_group';
 
-/** The pack shown first: the one marked popular (the server's default option), else the first. */
-export const defaultPack = (e: Experience) => e.packs.find((p) => p.popular) ?? e.packs[0];
+/**
+ * The pack selected first: the server's reference option (`defaultPackId`, legacy `defaultOption`: the option the
+ * «dès» price is computed on), else the one marked popular (its default option), else the first.
+ */
+export const defaultPack = (e: Experience) =>
+  (e.defaultPackId ? e.packs.find((p) => p.id === e.defaultPackId) : undefined) ??
+  e.packs.find((p) => p.popular) ??
+  e.packs[0];
 
 /* ── Participants (AC-05) ── */
 

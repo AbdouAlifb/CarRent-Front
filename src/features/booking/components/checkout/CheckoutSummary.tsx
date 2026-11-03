@@ -1,11 +1,12 @@
 import clsx from 'clsx';
-import { useMoney } from '@/app/state/preferences';
+import { useFormat, useMoney, usePreferences } from '@/app/state/preferences';
 import { Alert, Button, Skeleton } from '@/design-system';
 import { ns, useT } from '@/i18n';
 import type { Quote, Vehicle } from '@/services/domain';
 import { PriceLines, PriceRow } from '@/components/pricing/PriceLines';
 import { messages } from '../../i18n';
 import { Panel } from '../CheckoutSection';
+import { todayCharge } from './charge';
 import styles from './CheckoutSummary.module.css';
 
 interface Props {
@@ -19,6 +20,8 @@ interface Props {
 /** Sticky summary (`.co-sum .cs`): vehicle, quote lines, today vs at the agency, deposit reminder. */
 export function CheckoutSummary({ vehicle: v, city, quote, quoteError, onRetry }: Props) {
   const money = useMoney();
+  const f = useFormat();
+  const { currency } = usePreferences();
   const t = useT(messages);
   const tc = useT(ns.common);
   const tk = useT(ns.components);
@@ -40,7 +43,7 @@ export function CheckoutSummary({ vehicle: v, city, quote, quoteError, onRetry }
       </div>
       {quote ? (
         <PriceLines lines={quote.lines} total={quote.total} estimate={quote.isEstimate}>
-          <PriceRow label={t('summary.today')} value={money(quote.payOnline)} />
+          <PriceRow label={t('summary.today')} value={todayCharge(quote, currency, f)} />
           <PriceRow label={t('summary.atAgency')} value={money(quote.payAtPickup)} />
         </PriceLines>
       ) : quoteError ? (

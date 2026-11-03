@@ -9,10 +9,29 @@ import { useFormat } from '@/app/state/preferences';
 import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { PriceLines } from '@/components/pricing/PriceLines';
 import { Seo } from '@/components/seo/Seo';
-import { Button, EmptyState, Icon, NumberStepper, OptionCard, Pill, Skeleton, useToast } from '@/design-system';
+import { ExperienceCard } from '@/components/cards/ExperienceCard';
+import {
+  Button,
+  ButtonLink,
+  EmptyState,
+  Icon,
+  NumberStepper,
+  OptionCard,
+  Pill,
+  Skeleton,
+  Stars,
+  useToast,
+} from '@/design-system';
 import { ns, useT } from '@/i18n';
 import type { Experience, ExperiencePack, ExperienceSelection } from '@/services/domain';
-import { useExperience, useExperienceQuote, useExperienceSlots, useSession } from '@/services/queries';
+import {
+  useCrossSellExperiences,
+  useExperience,
+  useExperienceQuote,
+  useExperienceSlots,
+  usePlatformConfig,
+  useSession,
+} from '@/services/queries';
 import { DayStrip } from '../components/DayStrip';
 import { TimeChips } from '../components/TimeChips';
 import { messages } from '../i18n';
@@ -46,18 +65,24 @@ const NO_SELECTION: ExperienceSelection = {
   addonIds: [],
 };
 
-/** Per-unit price shown on a pack card (the totals come from the quote); `units` are «/ pers.» and «/ véhicule». */
+/**
+ * Per-unit price shown on a pack card (the totals come from the quote); `units` are «/ pers.», «/ véhicule» and
+ * «/ groupe». The option's price is the server's (AC-02): null → no price. Tiers are the default option's.
+ */
 function packUnit(
   e: Experience,
   p: ExperiencePack,
   adults: number,
   participants: number,
   money: (n: number) => string,
-  units: { person: string; vehicle: string },
-): string {
-  if (e.pricing === 'tiered' && e.tiers?.length)
-    return `${money(e.tiers[Math.min(adults, e.tiers.length) - 1] ?? p.price)} ${units.person}`;
+  units: { person: string; vehicle: string; group: string },
+): string | null {
+  const tiersOf = !e.defaultPackId || p.id === e.defaultPackId;
+  const tier = e.pricing === 'tiered' && e.tiers?.length && tiersOf ? e.tiers[Math.min(adults, e.tiers.length) - 1] : undefined;
+  if (tier !== undefined) return `${money(tier)} ${units.person}`;
+  if (p.price === null) return null;
   if (e.pricing === 'per_group') return `${money(p.price)} ${units.vehicle}`;
+  if (p.basis === 'per_group') return `${money(p.price)} ${units.group}`;
   return `${money(p.groupPrice && participants >= 3 ? p.groupPrice : p.price)} ${units.person}`;
 }
 
@@ -169,8 +194,8 @@ export default function ExperienceDetailPage() {
   const limits = stepperLimits(e, pack, { adults, children, infants });
   const participants = q?.participants ?? adults + children;
   const perGroup = e.pricing === 'per_group';
-  const units = { person: tk('experience.perPerson'), vehicle: tk('experience.perVehicle') };
-  const unit = perGroup ? units.vehicle : units.person;
+  const units = { person: tk('experience.perPerson'), vehicle: tk('experience.perVehicle'), group: t('detail.perGroup') };
+  const unit = e.priceUnit === 'vehicle' ? units.vehicle : units.person;
   const adultSub = perGroup
     ? t('detail.fixedPerVehicle', { max: limits.adults.max + children })
     : unitPrice !== undefined
@@ -250,13 +275,15 @@ export default function ExperienceDetailPage() {
 
         <aside className={styles.side}>
           <div className={styles.ebk}>
-            <div>
-              <span className="t-small t-muted">{t('detail.from')}</span>
+            {e.fromPrice !== null && (
               <div>
-                <b className={clsx('t-display', styles.from)}>{money(e.fromPrice)}</b>{' '}
-                <span className="t-muted">{unit}</span>
+                <span className="t-small t-muted">{t('detail.from')}</span>
+                <div>
+                  <b className={clsx('t-display', styles.from)}>{money(e.fromPrice)}</b>{' '}
+                  <span className="t-muted">{unit}</span>
+                </div>
               </div>
-            </div>
+            )}
 
             <div>
               <span className="t-label">{t('detail.date')}</span>
@@ -361,6 +388,7 @@ export default function ExperienceDetailPage() {
             <div className={styles.packs} role="radiogroup" aria-label={t('detail.packsLabel')}>
               {e.packs.map((p) => {
                 const bounds = boundsLabel(e, p);
+                const price = packUnit(e, p, adults, participants, money, units);
                 return (
                   <OptionCard key={p.id} selected={sel?.packId === p.id} onClick={() => choosePack(p.id)}>
                     <span className={styles.packText}>
@@ -382,9 +410,7 @@ export default function ExperienceDetailPage() {
                         </Pill>
                       )}
                     </span>
-                    <b className={clsx('t-display', styles.packPrice)}>
-                      {packUnit(e, p, adults, participants, money, units)}
-                    </b>
+                    {price !== null && <b className={clsx('t-display', styles.packPrice)}>{price}</b>}
                   </OptionCard>
                 );
               })}
@@ -450,12 +476,22 @@ export default function ExperienceDetailPage() {
 
           <section className={styles.esec}>
             <h2 className="t-display">{t('detail.reviews')}</h2>
-            <EmptyState icon="star" title={t('detail.noReviews')} compact className={styles.reviews}>
-              {t('detail.noReviewsText')}
-            </EmptyState>
+            {e.rating ? (
+              <div className={styles.rated}>
+                <b className="t-display">{f.number(e.rating.average, 1)}</b>
+                <Stars value={e.rating.average} label={t('detail.rating')} />
+                <span className="t-small t-muted">{t.rich('detail.ratingCount', { count: e.rating.count })}</span>
+              </div>
+            ) : (
+              <EmptyState icon="star" title={t('detail.noReviews')} compact className={styles.reviews}>
+                {t('detail.noReviewsText')}
+              </EmptyState>
+            )}
           </section>
         </div>
       </div>
+
+      <MoreExperiences experience={e} />
 
       <StickyActionBar
         amount={q ? money(q.total) : <Skeleton width={110} height={22} radius={6} />}
@@ -471,6 +507,43 @@ export default function ExperienceDetailPage() {
         }
       />
     </div>
+  );
+}
+
+/**
+ * «Autres expériences à …» (API-ACT-16, legacy `ActivityCrossSell` on the detail page): the city's other
+ * experiences with a departure in the next two weeks, best rated first. Only when activities are on; hidden
+ * while loading, on an error and when there is none (as the legacy rail).
+ */
+function MoreExperiences({ experience: e }: { experience: Experience }) {
+  const t = useT(messages);
+  const config = usePlatformConfig().data;
+  const rail = useCrossSellExperiences({ city: e.city, limit: 5 }, !!config?.activitiesEnabled);
+  const others = (rail.data ?? []).filter((x) => x.id !== e.id).slice(0, 4);
+  if (!config?.activitiesEnabled || !others.length) return null;
+  return (
+    <section className={clsx('l-section', styles.more)} aria-labelledby="exp-more">
+      <div className="l-section-head">
+        <div>
+          <h2 id="exp-more" className={clsx('t-display t-h2', styles.moreTitle)}>
+            {t.rich('detail.more.title', {
+              city: e.city,
+              serif: (c) => <span className={clsx('t-serif', styles.moreSerif)}>{c}</span>,
+            })}
+          </h2>
+          <p className={clsx('t-small t-muted', styles.moreText)}>{t('detail.more.text')}</p>
+        </div>
+        <ButtonLink variant="ghost" size="sm" to={paths.experiences}>
+          {t('detail.more.all')}
+          <Icon name="arrowRight" size={16} strokeWidth={2.2} />
+        </ButtonLink>
+      </div>
+      <div className={styles.moreGrid}>
+        {others.map((x) => (
+          <ExperienceCard key={x.id} experience={x} />
+        ))}
+      </div>
+    </section>
   );
 }
 

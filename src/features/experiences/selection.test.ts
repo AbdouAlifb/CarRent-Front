@@ -5,6 +5,7 @@ import {
   boundsLabel,
   clampParty,
   daysFromSlots,
+  defaultPack,
   eligibilityStorageKey,
   partyLabel,
   readSelection,
@@ -97,6 +98,17 @@ describe('URL selection and legacy aliases', () => {
       time: null,
       adults: null,
     });
+  });
+
+  it('starts on the server’s reference option (AC-06…AC-10), else the popular one, else the first', () => {
+    const packs = [pack({ id: 'ground', popular: true }), pack({ id: 'flight' })];
+    expect(defaultPack(exp({ packs, defaultPackId: 'flight' }))?.id).toBe('flight');
+    expect(defaultPack(exp({ packs }))?.id).toBe('ground');
+    expect(defaultPack(exp({ packs, defaultPackId: 'gone' }))?.id).toBe('ground');
+    expect(defaultPack(exp({ packs: [pack({ id: 'a' }), pack({ id: 'b' })] }))?.id).toBe('a');
+    // The URL without a pack resolves on it too.
+    const sel = resolveSelection(exp({ packs, defaultPackId: 'flight' }), readSelection(new URLSearchParams('')), '2026-12-01');
+    expect(sel.packId).toBe('flight');
   });
 });
 

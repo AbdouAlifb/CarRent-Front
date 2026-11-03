@@ -72,6 +72,7 @@ export function ResultsFilters({ filters, onChange, onReset, countLabel, open, o
       <div>
         <h4>{t('filters.gearbox')}</h4>
         <Segmented
+          className={styles.gearbox}
           label={t('filters.gearbox')}
           options={transmissions}
           value={filters.transmission}

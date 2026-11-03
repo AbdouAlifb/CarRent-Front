@@ -9,6 +9,7 @@
  * Each flow fails on: an assertion, a console error, a page error, or an unexpected HTTP error.
  * Screenshots: e2e/.out/flows/<flow>.png. Exit code 1 when a flow fails.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,8 +50,14 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 const context = await browser.newContext({ viewport: { width: 1360, height: 900 }, locale: 'fr-FR' });
 const results = [];
 
-async function flow(name, fn, { mobile = false, expectHttp = [] } = {}) {
-  const page = await context.newPage();
+/** `storage`: localStorage values set before every load, in a context of its own (e.g. English, EUR). */
+async function flow(name, fn, { mobile = false, expectHttp = [], storage } = {}) {
+  const ctx = storage ? await browser.newContext({ viewport: { width: 1360, height: 900 }, locale: 'fr-FR' }) : context;
+  if (storage)
+    await ctx.addInitScript((s) => {
+      for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+    }, storage);
+  const page = await ctx.newPage();
   if (mobile) await page.setViewportSize({ width: 390, height: 844 });
   const problems = [];
   page.on('console', (m) => {
@@ -79,6 +86,7 @@ async function flow(name, fn, { mobile = false, expectHttp = [] } = {}) {
   } finally {
     await page.screenshot({ path: path.join(OUT, `${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`), fullPage: false }).catch(() => {});
     await page.close();
+    if (storage) await ctx.close();
   }
 }
 
@@ -140,10 +148,65 @@ await flow('sign-in, then vehicle → checkout (signed in) → create (payment s
   await page.waitForURL(/booking-detail/);
   await expectText(page, 'Plus que quelques');
   await expectText(page, 'Pré-autoriser 1 209');
+  // PR-09: the delivery card shows the quoted fee of the agency (Atlas: 150 MAD), not «Selon l’adresse».
+  await expectText(page, '+150');
+  if (await page.getByText('Selon l’adresse').count()) throw new Error('delivery fee not shown');
   await page.getByRole('checkbox', { name: /J'ai lu et j'accepte/ }).check({ force: true });
   await page.getByRole('button', { name: /Pré-autoriser 1/ }).first().click();
   await expectText(page, 'paiement en ligne n’a pas pu être initialisé', 30_000);
 });
+
+/* ── Results and pricing gaps: blackout (API-VEH-5), bike steps (PR-07), delivery fee (PR-09), EUR charge (PR-11) ── */
+
+const ENGLISH = { 'cardnd.lang': '"en"' };
+/** Inside the platform blackout of e2e/blackout-fixture.cjs (day +500 → +530). */
+const blackoutQs = (over = {}) => searchQs({ startDate: day(505), returnDate: day(508), ...over });
+
+await flow('results: platform blackout state', async (page) => {
+  execFileSync('node', ['e2e/blackout-fixture.cjs'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'inherit'] });
+  await page.goto(`${APP}/listings/listing-grid?${blackoutQs()}`);
+  await expectText(page, 'Pas de réservation sur ces dates');
+  await expectText(page, 'Cardnd ne prend pas de réservation sur cette période à Marrakech');
+  if (await page.getByText('Aucun modèle ne correspond').count()) throw new Error('blackout shown as the generic empty state');
+  await page.goto(`${APP}/listings/listing-grid?${blackoutQs({ type: 'moto' })}`);
+  await expectText(page, 'Pas de réservation sur ces dates');
+});
+
+await flow('results: platform blackout state (English)', async (page) => {
+  await page.goto(`${APP}/listings/listing-grid?${blackoutQs()}`);
+  await expectText(page, 'No bookings on these dates');
+  await expectText(page, 'Cardnd doesn’t take bookings for this period in Marrakech');
+}, { storage: ENGLISH });
+
+await flow('vehicle page (bike): price steps and long-stay meter', async (page) => {
+  await page.goto(`${APP}/listings/listing-grid?${searchQs({ type: 'moto' })}`);
+  await page.getByRole('button', { name: /^Voir Yamaha TMAX 560/ }).click();
+  await page.waitForURL(/listing-details/);
+  await expectText(page, 'Dès 2 jours : 805');
+  // The seeded platform gives 10 % / 20 %: the meter shows (PR-04 hides it only at 0 / 0).
+  await expectText(page, 'Remise longue durée');
+});
+
+await flow('vehicle page (bike): price steps (English)', async (page) => {
+  await page.goto(`${APP}/listings/listing-grid?${searchQs({ type: 'moto' })}`);
+  await page.getByRole('button', { name: /^View Yamaha TMAX 560/ }).click();
+  await page.waitForURL(/listing-details/);
+  await expectText(page, 'From 2 days: 805');
+  await expectText(page, 'Long-stay discount');
+}, { storage: ENGLISH });
+
+await flow('checkout in English and EUR: delivery fee, charge in EUR', async (page) => {
+  await page.goto(`${APP}/authentication/login?step=email`);
+  await page.getByLabel('Email *').fill(CLIENT.email);
+  await page.getByLabel('Password *').fill(CLIENT.password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith('/authentication'), { timeout: 15_000 });
+  await page.goto(`${APP}/pages/booking-detail/${await carId('Dacia', 'Jogger')}?${searchQs()}`);
+  // PR-11: the server quote asked in EUR gives the card charge, with cents (3 × 403 MAD at the local rate 0.092).
+  await expectText(page, 'Pre-authorise €111.23');
+  // PR-09: the quoted fee, shown in the chosen currency (150 MAD).
+  await expectText(page, '+€14');
+}, { storage: { ...ENGLISH, 'cardnd.currency': '"EUR"' } });
 
 await flow('experiences → detail → checkout (payment stub)', async (page) => {
   await page.goto(`${APP}/activities`);
@@ -262,6 +325,13 @@ await flow('mobile: home and vehicle page', async (page) => {
   await page.locator('button:visible', { hasText: 'Réserver' }).first().waitFor({ timeout: 15_000 });
   await expectText(page, 'Attribuée à la confirmation');
 }, { mobile: true });
+
+async function carId(brand, model) {
+  const res = await fetch(`${APP}/api/client/available-cars?city=Marrakech&limit=50`);
+  const car = (await res.json()).cars.find((c) => c.brand === brand && c.subBrand === model);
+  if (!car) throw new Error(`no ${brand} ${model} in the local fleet`);
+  return car._id;
+}
 
 async function firstCarId() {
   const res = await fetch(`${APP}/api/client/available-cars?city=Marrakech&limit=1`);

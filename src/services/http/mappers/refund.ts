@@ -14,15 +14,17 @@ const DAY = 86_400_000;
 
 export function refundTiers(start: string, pickupTime: string, now: Date): RefundTier[] {
   const [y, m, d] = start.split('-').map(Number);
-  const [h, mi] = pickupTime.split(':').map(Number);
-  const pickup = Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0);
+  // `vehiclePickupDateTime`: a missing time is 12:00, an unreadable hour or minute 0 (legacy and server alike).
+  const time = pickupTime || '12:00';
+  const [h, mi] = time.split(':').map(Number);
+  const pickup = Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1, h || 0, mi || 0);
   const lead = (pickup - now.getTime()) / DAY;
   const t = getT(ns.labels);
   // Shown as the wall-clock day and time of the pickup.
   const at = (offsetDays: number) => {
     const wall = new Date(pickup - offsetDays * DAY);
     const local = new Date(wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate());
-    return formatDayTime(local, pickupTime, t.locale);
+    return formatDayTime(local, time, t.locale);
   };
   if (lead <= 2) return [{ when: t('refund.untilStart'), outcome: t('refund.full'), tone: 'lime' }];
   if (lead <= 4)

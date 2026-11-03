@@ -48,13 +48,11 @@ export function detailSeo(e: Experience) {
   const url = `${ORIGIN}${path}`;
   const description = metaDescription(e.description, `${e.title}, ${e.place}.`);
   const images = [e.image, ...e.gallery].filter(Boolean).map(absolute);
-  const offer = {
-    '@type': 'Offer',
-    price: e.fromPrice,
-    priceCurrency: 'MAD',
-    availability: 'https://schema.org/InStock',
-    url,
-  };
+  // No offer when the server prices nothing (never a 0 MAD offer).
+  const offer =
+    e.fromPrice === null
+      ? undefined
+      : { '@type': 'Offer', price: e.fromPrice, priceCurrency: 'MAD', availability: 'https://schema.org/InStock', url };
   const rating = e.rating
     ? { '@type': 'AggregateRating', ratingValue: e.rating.average, reviewCount: e.rating.count, bestRating: 5 }
     : undefined;

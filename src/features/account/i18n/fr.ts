@@ -42,6 +42,9 @@ export const fr = {
   'trip.bookAgain': 'Réserver à nouveau',
   'trip.seeVoucher': 'Voir le bon',
   'trip.paid': '{day} · {amount} payés',
+  /* Experiences (TR-09): the card is held until the provider confirms, then charged. */
+  'trip.held': '{day} · {amount} pré-autorisés',
+  'trip.amount': '{day} · {amount}',
   'trip.preauthorised': '{amount} pré-autorisés. Débit et bon de réservation dès qu’une agence confirme.',
   'trip.extensionRequested': 'Retour demandé le {day} · {time}',
   'trip.extensionTotal': ' · nouveau total {amount}',

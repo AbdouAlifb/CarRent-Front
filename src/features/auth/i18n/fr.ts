@@ -64,7 +64,8 @@ export const fr = {
   /* Sign in */
   'login.seoTitle': 'Se connecter',
   'login.seoDescription': 'Connectez-vous à Cardnd pour gérer vos réservations, vos favoris et vos messages.',
-  'login.expired': 'Votre session a expiré. Reconnectez-vous pour continuer.',
+  // The old site's notice, word for word (login.tsx:44, AU-04).
+  'login.expired': 'Votre session a expiré. Veuillez vous reconnecter.',
   'login.success': 'Connexion réussie',
   'login.lead': 'Se',
   'login.accent': 'connecter.',

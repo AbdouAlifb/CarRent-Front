@@ -14,6 +14,7 @@ import type {
   IncludedItem,
   Vehicle,
   VehicleKind,
+  VehiclePriceTier,
   VehicleSummary,
 } from '../../domain';
 import type { PriceTier, PricingVehicle } from '@/lib/pricing';
@@ -224,6 +225,20 @@ export function tierFrom(tiers: PriceTier[] | null | undefined, pricePerDay: num
   return lower ? { price: lower.pricePerDay, days: lower.days } : undefined;
 }
 
+/**
+ * Every price step of a bike (PR-07), by ascending days, one per day count (the first wins, as the server's
+ * `reduce` keeps the first of equal days). A step priced 0 costs the base price, as on the server (`|| base`).
+ */
+export function tiersOf(tiers: PriceTier[] | null | undefined, pricePerDay: number): VehiclePriceTier[] {
+  const out: VehiclePriceTier[] = [];
+  for (const t of tiers ?? []) {
+    const fromDays = Number(t.days);
+    if (!Number.isFinite(fromDays) || out.some((o) => o.fromDays === fromDays)) continue;
+    out.push({ fromDays, pricePerDay: Number(t.pricePerDay) || pricePerDay });
+  }
+  return out.sort((a, b) => a.fromDays - b.fromDays);
+}
+
 export function vehicleImage(baseUrl: string, raw: VehicleRecord): string {
   const own = firstImage(baseUrl, raw.images);
   if (own) return own;
@@ -252,6 +267,7 @@ export function toVehicleSummary(
     pricePerDay,
     tierPricePerDay: tier?.price,
     tierFromDays: tier?.days,
+    tiers: kind === 'moto' && raw.pricingTiers?.length ? tiersOf(raw.pricingTiers, pricePerDay) : undefined,
     deposit: Number(raw.deposit) || 0,
     freeDelivery: raw.freeDelivery === true,
     image: vehicleImage(baseUrl, raw),

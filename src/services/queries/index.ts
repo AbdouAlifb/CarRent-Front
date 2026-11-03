@@ -2,8 +2,16 @@
  * Data hooks for pages. Every read is a query (cached, deduplicated), every write a mutation that
  * invalidates what it changes. Pages import from '@/services/queries' and never call `api` directly.
  */
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '../index';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
+import { api, onSessionExpired } from '../index';
 import type {
   CancelRequest,
   ContactMessage,
@@ -66,17 +74,45 @@ export function useGoogleSignIn() {
   const done = useAfterAuthChange();
   return useMutation({ mutationFn: (credential: string) => api.auth.google(credential), onSuccess: done });
 }
+/** Signed out (logout or expired session): the interface shows a guest at once, the account's data is dropped. */
+function dropAccount(qc: QueryClient) {
+  qc.setQueryData(qk.session, null);
+  qc.removeQueries({ queryKey: qk.trips });
+  qc.removeQueries({ queryKey: qk.carts });
+  qc.removeQueries({ queryKey: qk.threads });
+  qc.removeQueries({ queryKey: qk.reviews });
+  qc.removeQueries({ queryKey: qk.stats });
+  qc.removeQueries({ queryKey: qk.partnerStatus });
+  void qc.invalidateQueries({ queryKey: qk.favourites });
+}
+
 export function useLogout() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: api.auth.logout,
-    onSuccess: () => {
-      qc.setQueryData(qk.session, null);
-      qc.removeQueries({ queryKey: qk.trips });
-      qc.removeQueries({ queryKey: qk.threads });
-      void qc.invalidateQueries({ queryKey: qk.favourites });
-    },
+    onSuccess: () => dropAccount(qc),
   });
+}
+
+/**
+ * CK-02 / AU-02: the http layer ended an expired session (an expired token before an authed call, or a 401 to a
+ * request that carried it). The session query is reset and the account's data dropped (as on logout), then
+ * `onExpired` runs: the shell sends the user to sign in. Mounted once, by the shell.
+ */
+export function useSessionExpired(onExpired: () => void) {
+  const qc = useQueryClient();
+  const latest = useRef(onExpired);
+  useEffect(() => {
+    latest.current = onExpired;
+  });
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        dropAccount(qc);
+        latest.current();
+      }),
+    [qc],
+  );
 }
 export const useForgotPassword = () => useMutation({ mutationFn: (email: string) => api.auth.forgotPassword(email) });
 export const useResetPassword = () =>
@@ -97,10 +133,11 @@ export const useVehicle = (id: string) => useQuery({ queryKey: qk.vehicle(id), q
 export const useSimilarVehicles = (id: string) =>
   useQuery({ queryKey: qk.similar(id), queryFn: () => api.vehicles.similar(id) });
 /** The price of record. `enabled` is false until dates and times are valid. */
-export const useVehicleQuote = (id: string, search: VehicleSearch, enabled = true) =>
+/** `currency`: the chosen one, sent to the server quote for the online charge in it (PR-11, `Quote.converted`). */
+export const useVehicleQuote = (id: string, search: VehicleSearch, enabled = true, currency: Currency = 'MAD') =>
   useQuery({
-    queryKey: qk.quote(id, search),
-    queryFn: () => api.vehicles.quote(id, search),
+    queryKey: qk.quote(id, search, currency),
+    queryFn: () => api.vehicles.quote(id, search, currency),
     enabled,
     placeholderData: keepPreviousData,
   });
@@ -180,12 +217,14 @@ export function useCreateExperienceBooking() {
     },
   });
 }
-/** Polls while the agency has not confirmed yet. */
+/** Confirmation polling (Decision 31): every 10 s while the agency has not confirmed and the page is open (visible tab). */
+const CONFIRMATION_POLL_MS = 10_000;
 export const useBooking = (id: string) =>
   useQuery({
     queryKey: qk.booking(id),
     queryFn: () => api.bookings.get(id),
-    refetchInterval: (q) => (q.state.data?.status === 'pending' ? 2000 : false),
+    refetchInterval: (q) => (q.state.data?.status === 'pending' ? CONFIRMATION_POLL_MS : false),
+    refetchIntervalInBackground: false,
   });
 export const useTrips = (enabled = true) => useQuery({ queryKey: qk.trips, queryFn: api.bookings.trips, enabled });
 export const useCarts = (enabled = true) => useQuery({ queryKey: qk.carts, queryFn: api.bookings.carts, enabled });
@@ -418,3 +457,19 @@ export function useRequestEligibility() {
 }
 export const useResendTickets = () =>
   useMutation({ mutationFn: (bookingId: string) => api.experienceBooking.resendTickets(bookingId) });
+
+/* ── Cross-sell (API-ACT-16) ── */
+/**
+ * Experiences for a stay: the city's experiences with an open departure between `from` and `to` (`yyyy-MM-dd`,
+ * the next 14 days without them). `enabled` is false while the platform's activities switch is unknown or off.
+ */
+export const useCrossSellExperiences = (
+  q: { city: string; from?: string; to?: string; limit?: number },
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: qk.crossSellExperiences(q.city, q.from ?? '', q.to ?? '', q.limit ?? 6),
+    queryFn: () => api.crossSell.experiences(q),
+    enabled: enabled && !!q.city.trim(),
+    staleTime: 5 * 60_000,
+  });

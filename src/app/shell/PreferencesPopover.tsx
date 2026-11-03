@@ -13,7 +13,8 @@ const CURRENCIES: Currency[] = ['MAD', 'EUR', 'USD'];
 export function PreferencesPopover() {
   const t = useT(ns.shell);
   const overlays = useOverlays();
-  const { language, currency, setLanguage, setCurrency } = usePreferences();
+  // The picker shows the visitor's choice (the prices follow the effective currency, MAD when its rate is missing).
+  const { language, selectedCurrency, setLanguage, setCurrency } = usePreferences();
   return (
     <Popover open={overlays.current === 'preferences'} onClose={overlays.close} label={t('preferences')}>
       <PopoverGroup>{t('prefs.language')}</PopoverGroup>
@@ -39,8 +40,8 @@ export function PreferencesPopover() {
             key={code}
             type="button"
             role="radio"
-            aria-checked={currency === code}
-            className={clsx(currency === code && styles.on)}
+            aria-checked={selectedCurrency === code}
+            className={clsx(selectedCurrency === code && styles.on)}
             onClick={() => setCurrency(code)}
           >
             {code}

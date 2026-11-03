@@ -26,8 +26,14 @@ export interface RequestOptions<T> {
 export interface HttpClientOptions {
   /** API origin. Empty string = same origin (dev proxy). */
   baseUrl: string;
+  /** The live token, or null (none, or an expired one: reading it ends the session, see `sessionEnded`). */
   getToken: () => string | null;
-  /** A request that carried a token was refused (expired or revoked session). */
+  /**
+   * True when the user's session ended during this visit and nobody signed in since (CK-02): an authed call
+   * (`optional` or `required`) is then refused without being sent, never made as a guest's.
+   */
+  sessionEnded?: () => boolean;
+  /** A request that carried a token was refused with a 401, outside the auth endpoints (expired or revoked session). */
   onUnauthorized?: () => void;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
@@ -47,13 +53,29 @@ export interface HttpClient {
   post<T = unknown>(path: string, options?: RequestOptions<T>): Promise<T>;
   patch<T = unknown>(path: string, options?: RequestOptions<T>): Promise<T>;
   delete<T = unknown>(path: string, options?: RequestOptions<T>): Promise<T>;
+  /** A file (voucher PDF), with the same session rules: the bytes of a 2xx answer, else the status and no blob. */
+  blob(path: string, options?: Omit<RequestOptions<unknown>, 'schema' | 'json' | 'form'>): Promise<BlobResponse>;
 }
+
+export interface BlobResponse {
+  status: number;
+  blob: Blob | null;
+}
+
+/** Auth endpoints: a 401 there means wrong credentials, not an expired session (legacy `isAuthEndpoint`). */
+const AUTH_ENDPOINT_MARKERS = ['/auth/login', '/auth/register', '/auth/google', '/forgot-password', '/reset-password'];
+export const isAuthEndpoint = (path: string): boolean => AUTH_ENDPOINT_MARKERS.some((m) => path.includes(m));
+
+/** The session expired: the call is refused before it goes out (CK-02, AU-02). */
+export const sessionExpiredError = () =>
+  new ApiError(MESSAGES.sessionExpired, 'unauthorized', { status: 401, serverCode: 'SESSION_EXPIRED' });
 
 /** Default messages by error code, read in the current language at each access (`MESSAGES.network`). */
 export const MESSAGES = messageMap(ns.errors, {
   network: 'http.network',
   timeout: 'http.timeout',
   unauthorized: 'http.unauthorized',
+  sessionExpired: 'http.sessionExpired',
   forbidden: 'http.forbidden',
   not_found: 'http.not_found',
   unavailable: 'http.unavailable',
@@ -130,9 +152,12 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
     method: string,
     path: string,
     o: RequestOptions<unknown>,
+    read: 'body' | 'blob' = 'body',
   ): Promise<{ res: Response; data: unknown; token: string | null }> {
     const auth = o.auth ?? 'optional';
     const token = auth === 'none' ? null : opts.getToken();
+    // The user believed they were signed in: never send this call as a guest's (an expired token was just dropped).
+    if (auth !== 'none' && !token && opts.sessionEnded?.()) throw sessionExpiredError();
     if (auth === 'required' && !token) {
       throw new ApiError(o.messages?.unauthorized ?? MESSAGES.unauthorized, 'unauthorized', { status: 401 });
     }
@@ -163,8 +188,9 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
     } finally {
       clearTimeout(timer);
     }
-    const data = await readBody(res).catch(() => null);
-    if (res.status === 401 && token) opts.onUnauthorized?.();
+    // AU-02: a refused token ends the session (not on the auth endpoints, whose 401 is «wrong credentials»).
+    if (res.status === 401 && token && !isAuthEndpoint(path)) opts.onUnauthorized?.();
+    const data = read === 'blob' && res.ok ? null : await readBody(res).catch(() => null);
     return { res, data, token };
   }
 
@@ -196,5 +222,9 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
     post: (path, o) => request('POST', path, o),
     patch: (path, o) => request('PATCH', path, o),
     delete: (path, o) => request('DELETE', path, o),
+    blob: async (path, o = {}) => {
+      const { res } = await send('GET', path, o, 'blob');
+      return { status: res.status, blob: res.ok ? await res.blob() : null };
+    },
   };
 }

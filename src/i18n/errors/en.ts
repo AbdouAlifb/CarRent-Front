@@ -5,6 +5,7 @@ export const en = translation<typeof fr>()({
   'http.network': 'Cannot connect. Check your network, then try again.',
   'http.timeout': 'The server is taking too long to answer. Try again in a moment.',
   'http.unauthorized': 'Sign in to continue.',
+  'http.sessionExpired': 'Your session has expired. Please sign in again.',
   'http.forbidden': 'You do not have access to this item.',
   'http.not_found': 'Item not found.',
   'http.unavailable': 'The service is temporarily unavailable. Try again in a moment.',

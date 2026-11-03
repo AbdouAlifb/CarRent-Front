@@ -1,4 +1,5 @@
 import { ToastProvider } from '@/design-system';
+import { SessionExpiry } from './SessionExpiry';
 import { AppShell } from './shell/AppShell';
 import { ShellProvider } from './shell/ShellContext';
 import { ExperienceSearchProvider } from './state/experienceSearch';
@@ -15,6 +16,7 @@ export function RootLayout() {
           <OverlayProvider>
             <ToastProvider>
               <ShellProvider>
+                <SessionExpiry />
                 <AppShell />
               </ShellProvider>
             </ToastProvider>

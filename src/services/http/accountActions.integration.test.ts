@@ -25,7 +25,10 @@ const DB_URL = process.env.DB_URL ?? 'mongodb://127.0.0.1:27017/cardnd_local?rep
 interface Fixtures {
   password: string;
   clientId: string;
-  ids: Record<'cancel' | 'extend' | 'soon' | 'done' | 'cart' | 'pastCart' | 'review', string>;
+  ids: Record<
+    'cancel' | 'extend' | 'soon' | 'done' | 'cart' | 'pastCart' | 'review' | 'experienceHeld' | 'experiencePaid',
+    string
+  >;
 }
 const fixtures = (clean = false): Fixtures =>
   JSON.parse(
@@ -87,6 +90,26 @@ describe.skipIf(!LOCAL_API_URL || !BACKEND_DIR)('trip actions, reviews, partner,
     const carts = await api.bookings.carts();
     expect(carts.map((c) => c.id)).toEqual(expect.arrayContaining([fx.ids.cart, fx.ids.pastCart]));
     expect(must(carts.find((c) => c.id === fx.ids.pastCart)).start < dayFromToday(0)).toBe(true);
+  });
+
+  it('experience trips carry their payment (TR-09): held while the provider confirms, charged in the card’s currency', async () => {
+    const trips = await api.bookings.trips();
+    const by = (id: string) => must(trips.find((t) => t.id === id), id);
+    expect(by(fx.ids.experienceHeld)).toMatchObject({
+      kind: 'experience',
+      status: 'pending',
+      total: 280,
+      paymentStatus: 'preauthorised',
+      charged: { amount: 280, currency: 'MAD' },
+    });
+    expect(by(fx.ids.experiencePaid)).toMatchObject({
+      kind: 'experience',
+      status: 'confirmed',
+      paymentStatus: 'paid',
+      charged: { amount: 26.2, currency: 'EUR' },
+    });
+    // Vehicle trips keep their own lines.
+    expect(by(fx.ids.cancel).paymentStatus).toBeUndefined();
   });
 
   it('cancel: the preview figure is the refund issued; then the booking is no longer cancellable', async () => {

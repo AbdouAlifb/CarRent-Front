@@ -60,7 +60,7 @@ export const en = translation<typeof fr>()({
 
   'login.seoTitle': 'Sign in',
   'login.seoDescription': 'Sign in to Cardnd to manage your bookings, favourites and messages.',
-  'login.expired': 'Your session has expired. Sign in again to continue.',
+  'login.expired': 'Your session has expired. Please sign in again.',
   'login.success': 'Signed in',
   'login.lead': 'Sign',
   'login.accent': 'in.',

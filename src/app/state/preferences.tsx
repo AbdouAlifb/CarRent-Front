@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useQueryClient } from '@tanstack/react-query';
 import { applyDocumentLang, setLocale, useLocale, type Locale } from '@/i18n';
 import {
-  DEFAULT_RATES,
+  effectiveCurrency,
   formatCharge,
   formatDate,
   formatDayLong,
@@ -19,29 +19,41 @@ import {
   formatWeekdayDay,
   formatWeekdayShort,
 } from '@/lib/format';
-import type { Currency, Language } from '@/services/domain';
+import { coerceCurrency, type Currency, type Language } from '@/services/domain';
 import { usePlatformConfig } from '@/services/queries';
 import { readStored, writeStored } from '@/services/storage';
 
 interface Preferences {
   /** The interface language: French or English (Arabic is hidden, a stored `ar` reads as French). */
   language: Locale;
+  /**
+   * The effective currency: what prices are shown in and what the card is charged in (posted with bookings
+   * and resumes). The choice, unless its rate is missing once the rates are loaded: then MAD (API-FX-1).
+   */
   currency: Currency;
+  /** The visitor's own choice (the picker), stored under `cardnd.currency` (the old `selectedCurrency` carried over, L5). */
+  selectedCurrency: Currency;
   setLanguage: (l: Language) => void;
   setCurrency: (c: Currency) => void;
-  /** Formats an amount stored in MAD in the chosen currency and the current language. */
+  /** Formats an amount stored in MAD in the effective currency and the current language. */
   money: (amountMad: number) => string;
 }
 
 const Ctx = createContext<Preferences | null>(null);
+/** Before the rates are known (or when the call failed): only MAD can be priced. */
+const MAD_ONLY = { MAD: 1 } as const;
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   // The language lives in the i18n store (`cardnd.lang`), shared with non-React code (services, lib/format).
   const language = useLocale();
-  const [currency, setCurrencyState] = useState<Currency>(() => readStored<Currency>('currency', 'MAD'));
-  const { data: config } = usePlatformConfig();
+  const [selectedCurrency, setCurrencyState] = useState<Currency>(() =>
+    coerceCurrency(readStored<unknown>('currency', 'MAD')),
+  );
+  const { data: config, isPending: ratesLoading } = usePlatformConfig();
   const queryClient = useQueryClient();
-  const rates = config?.rates ?? DEFAULT_RATES;
+  // No indicative rates: while loading the amounts show in MAD, and a missing rate keeps MAD (API-FX-1).
+  const rates = config?.rates;
+  const currency = effectiveCurrency(selectedCurrency, rates, ratesLoading);
 
   useEffect(() => {
     applyDocumentLang(language);
@@ -60,11 +72,14 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     setCurrencyState(c);
     writeStored('currency', c);
   }, []);
-  const money = useCallback((n: number) => formatMoney(n, currency, rates, language), [currency, rates, language]);
+  const money = useCallback(
+    (n: number) => formatMoney(n, currency, rates ?? MAD_ONLY, language),
+    [currency, rates, language],
+  );
 
   const value = useMemo(
-    () => ({ language, currency, setLanguage, setCurrency, money }),
-    [language, currency, setLanguage, setCurrency, money],
+    () => ({ language, currency, selectedCurrency, setLanguage, setCurrency, money }),
+    [language, currency, selectedCurrency, setLanguage, setCurrency, money],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

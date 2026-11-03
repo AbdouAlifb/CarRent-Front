@@ -5,7 +5,6 @@
  */
 import { z } from 'zod';
 import { ns, translate } from '@/i18n';
-import { DEFAULT_RATES } from '@/lib/format';
 import type { Agency, BlogPost, ContactMessage, Currency, PartnerLead, PlatformConfig, VehicleSummary } from '../../domain';
 import { assetUrl } from './media';
 import type { PublicAgency } from './vehicles';
@@ -46,7 +45,8 @@ export const longStayOf = (c: PlatformConfigRecord | null | undefined): LongStay
 
 /**
  * `activitiesEnabled` is both the build flag (REACT_APP_ACTIVITIES_ENABLED, as on the old site) and the
- * server's. Rates: the live rates when the endpoint has them, else the indicative ones.
+ * server's. Rates: the live rates of `GET /api/currency/rates`; a missing, null or invalid one (or the call
+ * failed) is null, so that currency falls back to MAD (API-FX-1, the old site's `resolveEffectiveCurrency`).
  */
 export function toPlatformConfig(
   c: PlatformConfigRecord,
@@ -55,10 +55,10 @@ export function toPlatformConfig(
 ): PlatformConfig {
   const ls = longStayOf(c);
   const live = (cur: 'EUR' | 'USD') => {
-    const v = Number(rates?.rates?.[cur]);
-    return Number.isFinite(v) && v > 0 ? v : DEFAULT_RATES[cur];
+    const raw = rates?.rates?.[cur];
+    return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? raw : null;
   };
-  const out: Record<Currency, number> = { MAD: 1, EUR: live('EUR'), USD: live('USD') };
+  const out: Record<Currency, number | null> = { MAD: 1, EUR: live('EUR'), USD: live('USD') };
   return {
     paymentMode: c.onlinePaymentMode === 'commission_only' ? 'commission_only' : 'full',
     activitiesEnabled: buildActivitiesEnabled && c.activitiesEnabled !== false,

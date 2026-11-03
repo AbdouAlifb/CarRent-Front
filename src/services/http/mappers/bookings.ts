@@ -17,6 +17,7 @@ import type {
   PaymentMode,
   PriceLine,
   Quote,
+  QuoteCharge,
   Trip,
   TripExtension,
   TripStatus,
@@ -131,9 +132,33 @@ export const ServerQuoteSchema = z
     agencyRevenue: z.number(),
     deliveryFee: n,
     nights: z.number(),
+    /** Asked with `currency` EUR/USD: the online charge at the PaymentIntent's rate; null for MAD or a rate failure. */
+    converted: z
+      .object({
+        currency: z.string(),
+        fxRate: n,
+        fxMargin: n,
+        totalPrice: z.number(),
+        platformFee: z.number(),
+        remainingMad: n,
+      })
+      .passthrough()
+      .nullish(),
   })
   .passthrough();
 export type ServerQuote = z.infer<typeof ServerQuoteSchema>;
+
+/**
+ * The quote's `converted` block → `Quote.converted` (PR-11). Its `platformFee` is what the card is charged online
+ * (`quoteOnlineCharge`: the commission or the whole total per mode, the FX margin included); `remainingMad` is not
+ * read (the agency is paid in MAD, and under `full` it is not a remainder).
+ */
+export function toQuoteCharge(c: ServerQuote['converted']): QuoteCharge | undefined {
+  const currency = c?.currency?.toUpperCase();
+  if (!c || (currency !== 'EUR' && currency !== 'USD')) return undefined;
+  if (!Number.isFinite(c.platformFee) || !Number.isFinite(c.totalPrice)) return undefined;
+  return { currency, payOnline: c.platformFee, total: c.totalPrice, fxRate: Number(c.fxRate) || 0 };
+}
 
 const PaymentInfoSchema = z
   .object({ clientSecret: s, paymentIntentId: s, zeroFee: b, amount: n, currency: s })
@@ -197,6 +222,24 @@ function activityDay(r: ReservationRow): string {
   const slot = r.activitySlot && typeof r.activitySlot === 'object' ? r.activitySlot.date : null;
   const d = r.activityDetails?.slotDate ?? slot;
   return d ? slotDay(d) : utcDay(r.startDate);
+}
+
+/**
+ * What an experience booking's card carries (TR-09, legacy `activityPaidLabel`): held (`requires_capture`, the
+ * provider has not confirmed yet) or charged (`succeeded`), with the amount stamped in the card's currency.
+ */
+export function experiencePayment(r: ReservationRow): Pick<Trip, 'paymentStatus' | 'charged'> {
+  const st = r.payment?.status;
+  const paymentStatus = st === 'requires_capture' ? 'preauthorised' : st === 'succeeded' ? 'paid' : undefined;
+  if (!paymentStatus) return {};
+  const amount = Number(r.payment?.amount);
+  return {
+    paymentStatus,
+    charged:
+      Number.isFinite(amount) && amount > 0
+        ? { amount, currency: (r.payment?.currency || 'MAD').toUpperCase() }
+        : undefined,
+  };
 }
 
 const paidOnline = (r: ReservationRow): number => {
@@ -295,6 +338,7 @@ export function toTrip(r: ReservationRow, ctx: TripContext): Trip {
       canExtend: false,
       voucherPdf: withVoucher,
       cancellationText: activityCancellationText(r.activityDetails?.cancellationTerms),
+      ...experiencePayment(r),
     };
   }
   const v = vehicleOf(r);
@@ -427,6 +471,8 @@ export interface QuoteFigures {
   totalPrice: number;
   platformFee: number;
   deliveryFee: number;
+  /** Server quote asked in EUR/USD: the online charge in that currency (PR-11). */
+  converted?: QuoteCharge;
 }
 
 /**
@@ -488,6 +534,9 @@ export function toQuote(
     deposit: o.deposit,
     longStay: pct ? { pct, amount: discount } : undefined,
     isEstimate: o.isEstimate,
+    // PR-09: the fee of a delivery quote (matrix → agency → 0 on the server); a pickup quote does not price it.
+    deliveryFee: o.delivery ? fee : undefined,
+    converted: f.converted,
   };
 }
 

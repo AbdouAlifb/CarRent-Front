@@ -75,7 +75,11 @@ export interface Api {
     featured(city: string): Promise<VehicleSummary[]>;
     get(id: string): Promise<Vehicle>;
     similar(id: string): Promise<VehicleSummary[]>;
-    quote(vehicleId: string, search: VehicleSearch): Promise<Quote>;
+    /**
+     * `currency` (PR-11): the chosen currency, sent to the server quote, which then adds the online charge in it
+     * (`Quote.converted`); default MAD. A guest estimate is always MAD only.
+     */
+    quote(vehicleId: string, search: VehicleSearch, currency?: Currency): Promise<Quote>;
     /** Times are `HH:mm`; without them the whole days are checked. */
     availability(
       vehicleId: string,
@@ -237,6 +241,24 @@ export interface Api {
     /** `POST /api/client/activity-reservations/:id/provider-tickets/resend` (409 not issued, 429 under 60 s). */
     resendTickets(bookingId: string): Promise<void>;
   };
+
+  /*
+   * ── Cross-sell (API-ACT-16): experiences for a stay. `GET /api/client/cross-sell/activities?city&from&to&limit`:
+   * the city's active experiences with an open departure between `from` and `to` (both days included; the next
+   * 14 days without dates), best rated first, at most 12. [] when the city has none or activities are off. ──
+   */
+  crossSell: {
+    experiences(query: CrossSellQuery): Promise<ExperienceSummary[]>;
+  };
+}
+
+/** What the cross-sell rail asks for: the stay's city (as the backend stores it) and days (`yyyy-MM-dd`). */
+export interface CrossSellQuery {
+  city: string;
+  from?: string;
+  to?: string;
+  /** 6 by default (the server's), 12 at most. */
+  limit?: number;
 }
 
 export type ApiErrorCode = 'unauthorized' | 'not_found' | 'unavailable' | 'invalid' | 'network';
