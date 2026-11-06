@@ -1,5 +1,10 @@
 # Launch checklist: CarRent-Web on cardnd.com
 
+> **Historical document.** The storefront went live on 2026-11-03, switched in place: the redesign was merged into
+> `CarRent-Front` `production` and the existing App Platform app (`cardnd-storefront`) was redeployed. The separate
+> `CarRent-Web` repository, staging app and subdomain steps below were not used, and there is no staging
+> environment. Current process: [DEPLOYMENT.md](../DEPLOYMENT.md). The legacy site is on branch `legacy-web-client`.
+
 For the owner. Do the steps in order. Each step says what to set, where, and how to check it.
 
 Nothing has been pushed or deployed yet. This file was written on 2026-11-01 from:
