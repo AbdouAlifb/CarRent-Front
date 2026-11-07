@@ -38,24 +38,43 @@ feature branch ──PR──▶ master ──merge──▶ production ──ma
 
 | Setting            | Value                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------ |
-| Build command      | `npm run build` (`tsc -b && vite build && node scripts/prerender.mjs --layout=both`) |
+| Build command      | `npm run build` (`tsc -b && vite build && vite build --ssr src/entry-server.tsx && node scripts/prerender.mjs --layout=both`) |
 | Output directory   | `build`                                                                              |
-| Catch-all document | `index.html` (single-page app)                                                       |
+| Catch-all document | `index.html` (single-page app); `app.html` once the home page is prerendered (below) |
 | Node               | 22 (`engines.node: 22.x`)                                                            |
 
 Build-time variables (names only; values live in the app's settings): `VITE_DATA_SOURCE=http`,
 `REACT_APP_BASE_URL` (`https://api.cardnd.com`), `REACT_APP_GOOGLE_CLIENT_ID` (must equal the backend's
-`GOOGLE_CLIENT_ID`), `REACT_APP_META_PIXEL_ID`, `REACT_APP_ACTIVITIES_ENABLED`.
+`GOOGLE_CLIENT_ID`), `REACT_APP_META_PIXEL_ID`, `REACT_APP_ACTIVITIES_ENABLED`; `PRERENDER_HOME=1` only after the
+catch-all switch below.
 
 Never set `VITE_API_SAME_ORIGIN`, `VITE_FIXED_TODAY`, `VITE_MOCK_LATENCY`, `VITE_RESULTS_PAGE_SIZE` or
 `NODE_ENV=production` (it skips devDependencies, so `tsc`/`vite` are missing). A variable change needs a rebuild.
+
+### Prerendering the home page (one-time, owner)
+
+The landing and content pages are prerendered with their body (INVENTORY Decision 113). The home page is not by
+default: its file, `build/index.html`, is also the catch-all of every other URL, which must stay the empty app shell.
+Every build also writes `build/app.html`, a byte copy of that shell. To prerender the home page:
+
+1. App Platform → the static site's settings → **Catch-all document** `app.html` (app spec `catchall_document:
+   app.html`), deploy. Nothing visible changes (same file under another name). Check:
+   `curl -s https://cardnd.com/listings/listing-details/any-id | grep -c 'data-prerendered'` → `0`.
+2. Add the build variable `PRERENDER_HOME=1`, deploy. Check: `curl -s https://cardnd.com/ | grep -o '<h1[^>]*>'`
+   prints the home H1, and the catch-all check above still prints `0`.
+
+Never set `PRERENDER_HOME=1` while the catch-all is `index.html`: every URL of the site would serve the home page's
+HTML and canonical until the app starts.
 
 ## Deploy
 
 1. Merge `master` into `production` and push.
 2. DigitalOcean → Apps → `cardnd-storefront` → **Deploy** (owner). Prefer a quiet hour: tabs opened before a deploy
    may fail to load a page's code until reloaded.
-3. In the build log: Node 22, `✓ built in …`, then `prerender: N pages (both)`.
+3. In the build log: Node 22, `✓ built in …` (twice: the site, then the prerender's server build), then
+   `prerender: N pages (both) …`.
+4. Purge Cloudflare's cache for HTML (owner): pages cached from the previous deploy name its JS and CSS files, which
+   the new deploy removed. (A page that still loads an old file reloads itself once.)
 
 ## Verify
 
@@ -64,6 +83,7 @@ for h in cardnd.com www.cardnd.com; do curl -s https://$h/ | grep -oE '/assets/i
 curl -sI https://cardnd.com/listings/listing-details/any-id | grep -iE '^HTTP|content-type'   # 200, text/html (catch-all)
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://cardnd.com/pages/faq        # 200, no redirect
 curl -s https://cardnd.com/location-voiture/marrakech | grep -o '<link data-static-head rel="canonical"[^>]*>'
+curl -s https://cardnd.com/location-voiture/marrakech | grep -o '<h1[^>]*>Location de voiture à'   # the body is prerendered
 ```
 
 Then check the fixed behaviour on the live site. Live data is real: on bookings, stop at the card step unless the

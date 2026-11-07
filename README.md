@@ -89,7 +89,7 @@ npm run lint           # ESLint (also blocks fetch/localStorage outside src/serv
 npm run i18n:check     # no hard-coded French outside the message catalogues (CONVENTIONS §12); `-- <path>` checks one area
 npm test               # unit tests; the pricing parity table runs when CarRent-back is found (BACKEND_DIR, else ../CarRent-back)
 LOCAL_API_URL=http://127.0.0.1:5055 npm run test:api   # every Api method against the seeded LOCAL backend (skipped without LOCAL_API_URL)
-npm run build          # production build in build/ (+ prerendered static heads)
+npm run build          # production build in build/ (+ prerendered pages: head and body, INVENTORY Decision 113)
 npm run visual         # mockup vs app, every screen, desktop + mobile → e2e/.out/visual/
 ```
 
@@ -131,6 +131,11 @@ VITE_DATA_SOURCE=http npx vite --port 5300
 VITE_DATA_SOURCE=mock npx vite --port 5301
 APP_URL=http://localhost:5300 MOCK_URL=http://localhost:5301 node e2e/i18n-flows.mjs
 APP_URL=http://localhost:5300 MOCK_URL=http://localhost:5301 node e2e/content-flows.mjs   # contact form, terms PDF, support links
+
+# prerendered pages hydrate without error (first visit, stored English, stored EUR, signed in): serves build/ like
+# App Platform (/x → x/index.html, catch-all app.html) and proxies /api to the local backend
+VITE_DATA_SOURCE=http VITE_API_SAME_ORIGIN=true PRERENDER_HOME=1 npm run build
+node e2e/hydration-flows.mjs
 ```
 
 Common variables: `CHROMIUM_PATH` (when Playwright's own Chromium is not installed), `LOCAL_API_URL`

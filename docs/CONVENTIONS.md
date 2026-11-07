@@ -141,7 +141,15 @@ Mockup states are reached with `window.__dc` (see `design/README.md`).
   breadcrumbs). React 19 hoists the tags into `<head>`. `<Seo>` also removes the static head of `index.html` and of the
   prerendered pages (tags marked `data-static-head`, INVENTORY Decision 109): never add a second title, description or
   canonical elsewhere. A page whose head needs no server data can be listed in `src/prerender/heads.ts`, which
-  `scripts/prerender.mjs` turns into `build/<path>.html` and `build/<path>/index.html` at build time (no network).
+  `scripts/prerender.mjs` turns into `build/<path>.html` and `build/<path>/index.html` at build time (no network),
+  with the page itself rendered in `#root` (`src/entry-server.tsx`, Decision 113). `<Seo>` renders nothing at build
+  time: the head of a prerendered page is the one `heads.ts` computes, so both must use the same functions.
+- Prerendered pages are hydrated (`src/main.tsx`): their first render in the browser must equal the build's. In a
+  component such a page renders (shell included), never read storage, `navigator`, `window`, the clock (`today()`,
+  `Date.now()`, `new Date()`) or `Math.random()` while rendering; read them once `useHydrated()`
+  (`@/lib/hooks/useHydrated`) is true, or in an effect. Server data comes from query hooks (the build renders their
+  loading state). A date the page must show before then comes from `prerenderToday()` (`@/lib/clock`), as the
+  vehicle search does. `e2e/hydration-flows.mjs` fails on any hydration error.
 - Links: anything that opens another page is a `<Link>` (`<a href>`), never a `<button onClick={navigate}>`: Google only
   follows `<a href>` (Decision 108). Style it like the button it replaces (`text-decoration: none`, the button's font
   size). Buttons are for actions on the page.
