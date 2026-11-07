@@ -34,8 +34,8 @@ const INCLUDED: IncludedItem[] = [
   { icon: 'shieldCheck', title: 'Assurance tous risques', text: 'Franchise selon l’agence' },
   { icon: 'road', title: '200 km / jour', text: 'Kilomètres supplémentaires facturés par l’agence' },
   { icon: 'sparkle', title: 'Véhicule sanitisé', text: 'Désinfecté avant chaque location' },
-  { icon: 'clock', title: 'Annulation gratuite', text: 'Jusqu’à 48 h avant le départ' },
-  { icon: 'headset', title: 'Assistance 24/7', text: 'Par chat et WhatsApp' },
+  { icon: 'clock', title: 'Annulation', text: 'Selon la politique de remboursement affichée avant de réserver' },
+  { icon: 'headset', title: 'Assistance Cardnd', text: 'Par chat et WhatsApp' },
   { icon: 'truck', title: 'Livraison possible', text: 'À votre adresse, selon l’agence' },
 ];
 
@@ -618,7 +618,7 @@ export const SUPPORT_THREAD: Thread = {
   id: 'support',
   kind: 'support',
   name: 'Support Cardnd',
-  subtitle: 'Assistance 24/7',
+  subtitle: 'Assistance Cardnd',
   initials: 'C',
   unread: true,
   time: '09:12',

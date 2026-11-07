@@ -3,7 +3,7 @@ export const agadir = {
   'city.agadir.name': 'Agadir',
   'city.agadir.airport': 'Agadir Al Massira',
   'city.agadir.intro':
-    'Agadir, on the Atlantic coast, lives by its long beach and its mild climate all year round. A car lets you follow the coast to the surf spots of Taghazout, drive up to Paradise Valley or head south to the Souss-Massa national park. On Cardnd, verified Agadir agencies offer city cars, SUVs and people carriers, with the total price shown before you book and your card charged only on confirmation.',
+    'Agadir, on the Atlantic coast, lives by its long beach and its mild climate all year round. A car lets you follow the coast to the surf spots of Taghazout, drive up to Paradise Valley or head south to the Souss-Massa national park. On Cardnd, verified Agadir agencies offer city cars, SUVs and people carriers, with the total price shown before you book.',
   'city.agadir.airportText':
     'Agadir Al Massira airport (AGA) is about 25 km south-east of the centre. Agencies can hand the car over there when you arrive: choose delivery when you book and give the airport as the address. The delivery fee is shown before you pay; a car from the airport saves you the taxi ride to the hotels on the bay.',
   'city.agadir.around':
@@ -22,11 +22,11 @@ export const agadir = {
     'During the day and out of season, yes: the seafront has plenty of spaces, often watched by attendants. In the evening, at weekends and in summer it gets busier around Boulevard du 20 Août and the marina. Then park in a parallel street and walk the rest, or choose a hotel with parking.',
   'city.agadir.faq3.q': 'Can I drive from Agadir to Marrakech in a day?',
   'city.agadir.faq3.a':
-    'Yes. The A7 motorway links the two cities, about 250 km apart, in around three hours. It is a toll motorway with service areas. You can also return the car in Marrakech if the agency allows it: check the drop-off location when you book.',
+    'Yes. The A7 motorway links the two cities, about 250 km apart, in around three hours. It is a toll motorway with service areas. On Cardnd, the car is returned where it was picked up, so plan the drive back to Agadir.',
   'airport.agadir.intro':
     'Agadir Al Massira airport (AGA) sits on the Souss plain, about 25 km south-east of the city centre, on the road to Taroudant. It receives flights from many European cities, mostly holidaymakers chasing winter sun, surfers bound for Taghazout and Moroccan families returning for the summer. Its distance from the centre and from the resorts to the north makes a car especially useful; without one, every trip means a taxi. With Cardnd you book with verified local agencies, see the total price, service fees included, before you confirm, and drive straight to your hotel, the coast or the Anti-Atlas.',
   'airport.agadir.arrival':
-    'When booking, select delivery and give Agadir Al Massira airport as the address, with your flight number if you wish. Cardnd sends the request to verified agencies in the area; the first to confirm takes the booking and hands the car over to you at the airport. The delivery fee appears before you pay, and some agencies deliver at no charge. Your card is pre-authorised when you request and charged only on confirmation; if no agency confirms, nothing is taken. You then receive a voucher with a QR code and a PIN code. Winter holidays and summer bring many families and surfers, so if you need a people carrier or room for boards, book early.',
+    'When booking, select delivery and give Agadir Al Massira airport as the address; add your flight number to the delivery address. Cardnd sends the request to verified agencies in the area; the first to confirm takes the booking and hands the car over to you at the airport. The delivery fee appears before you pay, and some agencies deliver at no charge. You pay according to the payment terms shown when you book. You then receive a voucher with a QR code and a PIN code. Winter holidays and summer bring many families and surfers, so if you need a people carrier or room for boards, book early.',
   'airport.agadir.night':
     'Some flights land in Agadir late at night or in the early morning. Set your pickup time around your scheduled arrival, leaving time to clear passport control and collect your bags and any surfboards. The agency sees that time before accepting and only confirms if it can be there. If you are delayed, contact it using the details on your voucher.',
   'airport.agadir.road':
@@ -36,13 +36,33 @@ export const agadir = {
     'Yes, and it is convenient: the airport is east of Agadir, already in the direction of Taroudant, so you don’t need to go through the city centre. Taroudant is about 80 km from Agadir on an easy plain road, which makes it a good first stop.',
   'airport.agadir.faq2.q': 'Can the agency deliver the car to my hotel instead of the airport?',
   'airport.agadir.faq2.a':
-    'Yes, you can enter any address when you book: the airport, a hotel on the bay, a rental in Taghazout… The delivery fee is shown before you pay. If you arrive tired, taking a taxi to the hotel and receiving the car the next day can be a good option.',
+    'Yes, when the agency delivers: when you book you can enter an address in Agadir, such as the airport or a hotel on the bay. Taghazout is outside the rental city. The delivery fee is shown before you pay. If you arrive tired, taking a taxi to the hotel and receiving the car the next day can be a good option.',
   'cat.agadir.automatique':
     'In Agadir, an automatic is most helpful over long distances. The A7 to Marrakech, the coast road to Essaouira or the N1 to Tiznit are more relaxing without a clutch. In town, the many roundabouts and summer seafront traffic are easier to handle too. On the Anti-Atlas mountain roads towards Tafraoute, an automatic saves juggling gears through the bends. It is the right choice if you don’t drive a manual at home. Local agencies have fewer automatics than manuals, so book ahead, especially during the European winter holidays.',
+  'cat.agadir.automatique.lead':
+    'Automatic cars in Agadir, for the city’s avenues and roundabouts, the coast road and the A7 motorway to Marrakech.',
+  'cat.agadir.automatique.faq.q': 'Is an automatic fine on the road to Tafraoute?',
+  'cat.agadir.automatique.faq.a':
+    'Yes. The Anti-Atlas road via Aït Baha is paved but winding, with long descents: use engine braking. Fill up before you leave, as petrol stations are scarce.',
   'cat.agadir.suv4x4':
     'An SUV is useful around Agadir as soon as you leave the coast. The road from Aït Baha to Tafraoute climbs into the Anti-Atlas, and the road to Paradise Valley winds through the hinterland; ground clearance and interior space are welcome there. For surfers, an SUV takes boards and wetsuits more easily. Some beaches and coves further south, towards Mirleft, are reached by short tracks, where a 4×4 can make sense if the agency allows it. For most journeys, roads and motorways are paved: you don’t need a 4×4 for the city, Taghazout or Marrakech.',
+  'cat.agadir.suv4x4.lead':
+    'SUVs in Agadir, for surfboards, families and the Anti-Atlas roads to Tafraoute and the Ammeln valley.',
+  'cat.agadir.suv4x4.faq.q': 'Do I need a 4×4 for Souss-Massa national park?',
+  'cat.agadir.suv4x4.faq.a':
+    'Not for the main access roads, which are paved or easy tracks. Some tracks towards the coast are sandy: ask the agency whether the car is a true 4×4 and whether tracks are allowed.',
   'cat.agadir.economique':
     'An economy city car suits Agadir perfectly: the city is flat, distances are short, and a small car is easy to park along the seafront or around the marina. It uses little fuel on trips to Taghazout, Paradise Valley or Souss-Massa park. For a couple or a solo traveller mixing beach days with day trips, it is the simplest option. If several of you are travelling with surfboards or lots of luggage, a bigger model will be more comfortable.',
+  'cat.agadir.economique.lead':
+    'City cars and compacts in Agadir, easy to park on the seafront and enough for the coast road and Taroudant.',
+  'cat.agadir.economique.faq.q': 'Is a small car enough for Paradise Valley?',
+  'cat.agadir.economique.faq.a':
+    'Yes, the road is paved up to the trailhead, with a few bends. Park in the marked spaces, often with an attendant, and walk the rest of the way to the pools.',
   'cat.agadir.luxe':
     'Agadir draws upmarket stays: hotels along the bay, golf courses, a marina and conferences. A premium saloon or luxury SUV can meet you at Agadir Al Massira airport and take you comfortably to your hotel or a golf course. On the A7 to Marrakech or the coast road to Essaouira, comfort and a quiet cabin make the difference on long drives. It is also a popular option for weddings and business trips. The deposit is usually higher on these models; it is shown on each car.',
+  'cat.agadir.luxe.lead':
+    'Premium saloons and SUVs in Agadir, for a stay at a hotel on the bay, a round of golf or a comfortable drive to Marrakech.',
+  'cat.agadir.luxe.faq.q': 'How long does it take from Agadir to Marrakech?',
+  'cat.agadir.luxe.faq.a':
+    'About three hours for 250 km on the A7 toll motorway, with service areas. The car is returned where it was picked up, so plan the drive back to Agadir.',
 } as const;

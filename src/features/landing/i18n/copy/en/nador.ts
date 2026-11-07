@@ -3,7 +3,7 @@ export const nador = {
   'city.nador.name': 'Nador',
   'city.nador.airport': 'Nador-Al Aroui',
   'city.nador.intro':
-    'Nador is the main city on Morocco’s eastern Mediterranean coast, set on the shore of the Marchica lagoon and right next to Melilla. Its port at Beni Ensar links Morocco with Spain, and every summer the city fills up with Moroccans living abroad who come home for the holidays.\n\nThe region is best explored by car: the lagoon promenade, Cape Three Forks, the beaches of Saïdia to the east and the coast road towards Al Hoceima to the west. On Cardnd you pick a model and your dates, the request goes to verified local agencies, and the first one to confirm takes the booking. The total price, service fees included, is shown before you book, and a long-stay discount may apply from 7 days, which is handy for a month-long summer stay.',
+    'Nador is the main city on Morocco’s eastern Mediterranean coast, set on the shore of the Marchica lagoon and right next to Melilla. Its port at Beni Ensar links Morocco with Spain, and every summer the city fills up with Moroccans living abroad who come home for the holidays.\n\nThe region is best explored by car: the lagoon promenade, Cape Three Forks, the beaches of Saïdia to the east and the coast road towards Al Hoceima to the west. On Cardnd you pick a model and your dates, the request goes to verified local agencies, and the first one to confirm takes the booking. The total price, service fees included, is shown before you book.',
   'city.nador.airportText':
     'Nador-Al Aroui airport (NDR) lies south of the city, near Al Aroui, and handles flights from Europe in particular, especially in summer. Picking up the car when you land saves hunting for a taxi with your suitcases.\n\nWhen booking, choose delivery and give the airport as the address, with a pickup time that leaves room for passport control and luggage. The agency sees that time before accepting. Any delivery fee is shown before payment, and some agencies deliver for free. Coming in by ferry? You can also have the car delivered to Beni Ensar port.',
   'city.nador.around':
@@ -19,7 +19,7 @@ export const nador = {
     'Yes, if the agency offers it. Choose delivery when booking and enter the port as the address, with your approximate disembarkation time. The agency sees that time before accepting. In summer, allow some margin: ferry arrivals are busy and formalities can take a while.',
   'city.nador.faq2.q': 'Should I book well ahead for a summer in Nador?',
   'city.nador.faq2.a':
-    'It is a good idea. In July and August demand is high as Moroccans living abroad come home. Booking early gives you more choice of models. For a month-long stay, the long-stay discount may apply from 7 days, and the total price is shown before you book.',
+    'It is a good idea. In July and August demand is high as Moroccans living abroad come home. Booking early gives you more choice of models. The total price is shown before you book.',
   'city.nador.faq3.q': 'Which car should I choose for Al Hoceima or Saïdia?',
   'city.nador.faq3.a':
     'Both trips are on paved roads. For Saïdia, a city car is fine. For Al Hoceima, the coast road crosses the Rif with lots of bends, so a slightly more powerful car or an SUV makes the drive more pleasant, especially when fully loaded.',

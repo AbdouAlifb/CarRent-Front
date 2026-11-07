@@ -24,9 +24,9 @@ export const en = translation<typeof fr>()({
   'mileage.included': 'Mileage included: {km} km per day.',
   'mileage.unknown': 'Mileage set by the agency',
   'included.mileage': 'Extra kilometres charged by the agency',
-  'included.cancel.title': 'Free cancellation',
-  'included.cancel.text': 'Up to 48 h before departure',
-  'included.support.title': '24/7 support',
+  'included.cancel.title': 'Cancellation',
+  'included.cancel.text': 'According to the refund policy shown before you book',
+  'included.support.title': 'Cardnd support',
   'included.support.text': 'By chat and WhatsApp',
   'included.delivery.title': 'Delivery available',
   'included.delivery.free': 'Free, to your address',
@@ -100,7 +100,7 @@ export const en = translation<typeof fr>()({
   'refund.half': '50% refunded',
 
   'thread.support': 'Cardnd support',
-  'thread.supportSubtitle': '24/7 support',
+  'thread.supportSubtitle': 'Cardnd support',
   'thread.yourBooking': 'Your booking',
 
   'ics.summary': '{title} rental · Cardnd',

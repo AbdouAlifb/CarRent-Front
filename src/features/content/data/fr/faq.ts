@@ -21,7 +21,7 @@ export const FAQ: FaqContent = {
         {
           id: 'puis-je-modifier-prolonger-ou-annuler',
           q: 'Puis-je modifier, prolonger ou annuler ma réservation?',
-          a: 'Oui, vous pouvez modifier, prolonger ou annuler votre réservation, selon les termes et conditions de la société de location de voitures avec laquelle vous avez réservé. Veuillez lire attentivement les conditions avant de réserver.',
+          a: 'Vous pouvez annuler depuis « Mes voyages », selon la politique de remboursement affichée avant de réserver. Pour modifier ou prolonger, voyez avec l’agence.',
         },
         {
           id: 'est-il-sur-de-reserver-une',
@@ -31,7 +31,7 @@ export const FAQ: FaqContent = {
         {
           id: 'combien-ca-coute',
           q: 'Combien ça coûte?',
-          a: "Le prix pour louer une voiture au Maroc dépend du type de voiture, de la durée et de l'emplacement. Mais vous pouvez comparer les prix sur notre site Web et trouver la meilleure offre.",
+          a: "Le prix pour louer une voiture au Maroc dépend du type de voiture, de la durée et de l'emplacement. Sur Cardnd, vous comparez les modèles et le prix total s’affiche avant de réserver, frais de service compris.",
         },
         {
           id: 'quel-age-dois-je-avoir-pour',
@@ -46,7 +46,7 @@ export const FAQ: FaqContent = {
         {
           id: 'ou-puis-je-acheter-une-assurance',
           q: 'Où puis-je acheter une assurance supplémentaire pour réduire la franchise?',
-          a: "Pendant le processus de réservation, vous pouvez acheter une assurance supplémentaire chez nous. Vous n'aurez aucun risque personnel. Veuillez noter que cette assurance ne supprime pas ni ne réduit le dépôt de garantie qui sera retenu sur votre carte de crédit pendant la période de location.",
+          a: "Cardnd ne vend pas d’assurance. La couverture et la franchise sont celles de l’agence : demandez-lui si elle propose une option pour réduire la franchise. Une telle option ne supprime pas la caution, prise par empreinte bancaire ou en espèces selon l’agence.",
         },
         {
           id: 'qu-est-ce-que-la-renonciation',
@@ -56,7 +56,7 @@ export const FAQ: FaqContent = {
         {
           id: 'comment-puis-je-payer-ma-reservation',
           q: 'Comment puis-je payer ma réservation?',
-          a: 'Pour les paiements en ligne, nous acceptons Visa, Mastercard, American Express. Veuillez noter que le fournisseur local vous demandera de laisser un dépôt de garantie pour la voiture lorsque vous la récupérerez. Cela apparaîtra comme un petit montant (Franchise + TVA) sur la carte de crédit du conducteur principal sous forme de blocage.',
+          a: 'Selon le mode de paiement affiché au moment de réserver : il indique ce qui se règle en ligne par carte et ce qui se règle à l’agence. À la remise de la voiture, l’agence prend une caution par empreinte bancaire ou en espèces, selon l’agence.',
         },
       ],
     },
@@ -67,12 +67,12 @@ export const FAQ: FaqContent = {
         {
           id: 'quels-documents-sont-requis',
           q: 'Quels documents sont requis ?',
-          a: "Carte d'identité ou passeport, permis de conduire valide et carte bancaire au nom du conducteur (ou dépôt en espèces si l'agence l'autorise).",
+          a: "Carte d'identité ou passeport, permis de conduire valide depuis au moins 2 ans et carte bancaire au nom du conducteur (ou dépôt en espèces si l'agence l'autorise).",
         },
         {
           id: 'le-depot-de-garantie',
           q: 'Le dépôt de garantie est-il débité ?',
-          a: "Généralement, il est pré-autorisé (bloqué) et libéré après le retour si aucun dommage/contravention n'est constaté.",
+          a: "Non. Il est pris par empreinte bancaire ou en espèces, selon l’agence, et restitué après le retour si aucun dommage ni contravention n’est constaté.",
         },
         {
           id: 'kilometrage-et-carburant',
@@ -87,7 +87,7 @@ export const FAQ: FaqContent = {
         {
           id: 'annulation',
           q: 'Annulation',
-          a: "Selon la politique de l'agence (souvent gratuite jusqu'à 24–48h). Les conditions exactes s'affichent avant paiement.",
+          a: "Selon la politique de remboursement affichée avant de réserver.",
         },
         {
           id: 'conducteur-additionnel',
@@ -97,12 +97,12 @@ export const FAQ: FaqContent = {
         {
           id: 'livraison-et-reprise',
           q: 'Livraison et reprise',
-          a: "Souvent disponible (aéroport, hôtel, domicile). Indiquez l'adresse pendant la réservation pour voir disponibilités et frais.",
+          a: "Possible quand l’agence livre, dans la ville de location (aéroport, hôtel, domicile). La voiture se rend au lieu de prise en charge. Les frais de livraison s’affichent avant de réserver.",
         },
         {
           id: 'modes-de-paiement',
           q: 'Modes de paiement',
-          a: "Espèces, carte bancaire ou en ligne (selon l'agence). Frais de service affichés clairement.",
+          a: "Selon le mode de paiement affiché au moment de réserver. Les frais de service sont inclus dans le prix total affiché.",
         },
         {
           id: 'age-minimum',

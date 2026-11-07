@@ -7,6 +7,7 @@ import { VehicleSearchProvider } from '@/app/state/vehicleSearch';
 import { EnglishPages } from '@/app/EnglishPages';
 import { ToastProvider } from '@/design-system';
 import { getLocale, getT, setLocale } from '@/i18n';
+import { api } from '@/services';
 import type { VehicleSummary } from '@/services/domain';
 import CarCityPage, { EnglishCarCityPage } from './pages/CarCityPage';
 import CarSubPage, { EnglishCarSubPage } from './pages/CarSubPage';
@@ -21,6 +22,9 @@ import {
   inCategory,
   landingPath,
   legacyCategoryKey,
+  mainCity,
+  MIN_CATEGORY_CARS,
+  thinCategories,
   type LandingCity,
 } from './cities';
 import { messages } from './i18n';
@@ -128,6 +132,26 @@ describe('landing registry (Decisions 110, 114)', () => {
   });
 });
 
+describe('thin city × category pages (doorway rule)', () => {
+  const car = (category: string, transmission = 'Manuelle') => ({ category, transmission }) as VehicleSummary;
+  it('marks a category with fewer than MIN_CATEGORY_CARS cars, and nothing while the cars are unknown', () => {
+    const fes = mainCity('fes');
+    const cars = [
+      ...Array.from({ length: MIN_CATEGORY_CARS }, () => car('Economy')),
+      ...Array.from({ length: MIN_CATEGORY_CARS - 1 }, () => car('Luxury', 'Automatique')),
+    ];
+    const thin = thinCategories(fes, cars);
+    expect(thin.has('economique')).toBe(false);
+    // 7 luxury cars, all automatic: both pages thin; no SUV at all.
+    expect(thin.has('luxe')).toBe(true);
+    expect(thin.has('automatique')).toBe(true);
+    expect(thin.has('suv4x4')).toBe(true);
+    expect(thinCategories(fes, undefined).size).toBe(0);
+    // A city without category pages has none to hide.
+    expect(thinCategories(CAR_CITIES.find((c) => c.slug === 'kenitra') as LandingCity, []).size).toBe(0);
+  });
+});
+
 describe('landing heads (Decisions 110, 112, 114)', () => {
   it('builds a keyword title, a description and a self canonical per city, in French for crawlers', () => {
     const heads = CAR_CITIES.map((c) => carCitySeo(c));
@@ -177,7 +201,8 @@ describe('landing heads (Decisions 110, 112, 114)', () => {
       }
     }
     const airport = landingSeo({ kind: 'airport', city: CAR_CITIES[0] as never });
-    expect(airport.title).toBe('Location voiture aéroport Marrakech-Ménara (RAK) : livraison à l’arrivée');
+    // No delivery promise in a title (delivery depends on the agency).
+    expect(airport.title).toBe('Location voiture aéroport Marrakech-Ménara (RAK) : agences vérifiées');
     expect((airport.jsonLd[0] as { itemListElement: { name: string }[] }).itemListElement.map((i) => i.name)).toEqual([
       'Accueil',
       'Location de voiture au Maroc',
@@ -267,7 +292,7 @@ const hreflang = () =>
 const canonical = () => document.head.querySelector('link[rel="canonical"]')?.getAttribute('href');
 const jsonLdTypes = () =>
   Array.from(document.querySelectorAll('script[type="application/ld+json"]')).flatMap((s) =>
-    (JSON.parse(s.textContent ?? '[]') as { '@type': string }[]).map((o) => o['@type']),
+    ([JSON.parse(s.textContent ?? '[]')].flat() as { '@type': string }[]).map((o) => o['@type']),
   );
 const navLinks = (name: string) =>
   within(screen.getByRole('navigation', { name }))
@@ -302,7 +327,10 @@ describe('CarCityPage', () => {
     expect(screen.getByRole('link', { name: /Voir les voitures disponibles/ }).getAttribute('href')).toBe(
       '/listings/listing-grid?city=Casablanca&type=car',
     );
-    expect(jsonLdTypes()).toEqual(expect.arrayContaining(['BreadcrumbList', 'FAQPage', 'Product']));
+    await waitFor(() =>
+      expect(jsonLdTypes()).toEqual(expect.arrayContaining(['BreadcrumbList', 'FAQPage', 'ItemList'])),
+    );
+    expect(jsonLdTypes()).not.toContain('Product');
   });
 
   it('links a city without its own airport to the nearest airport page', () => {
@@ -375,7 +403,8 @@ describe('HubPage', () => {
     expect(hrefs).toContain('/location-voiture/fes/automatique');
     expect(hrefs).toContain('/location-voiture/marrakech/luxe');
     expect(screen.getByRole('heading', { name: 'Questions fréquentes' })).toBeInTheDocument();
-    expect(jsonLdTypes()).toEqual(expect.arrayContaining(['BreadcrumbList', 'FAQPage', 'ItemList', 'Product']));
+    expect(jsonLdTypes()).toEqual(expect.arrayContaining(['BreadcrumbList', 'FAQPage', 'ItemList']));
+    expect(jsonLdTypes()).not.toContain('Product');
   });
 
   it('exists in English', () => {
@@ -410,13 +439,23 @@ describe('CarSubPage', () => {
     const cards = await within(rail).findAllByRole('article');
     expect(cards.length).toBeGreaterThan(0);
     for (const card of cards) expect(card).toHaveTextContent(/Automatique/);
+    // Its own lead and its own question for this city and category.
+    expect(screen.getByText(getT(messages)('cat.marrakech.automatique.lead'))).toBeInTheDocument();
+    const question = getT(messages)('cat.marrakech.automatique.faq.q');
+    expect(document.body.textContent).toContain(question);
+    // The sibling category pages too thin to be indexed (fewer than MIN_CATEGORY_CARS cars) are not linked.
+    const { vehicles } = await api.vehicles.online('Marrakech');
+    const thin = thinCategories(mainCity('marrakech'), vehicles);
     expect(navLinks('Autres types de voiture à Marrakech')).toEqual([
-      '/location-voiture/marrakech/suv-4x4',
-      '/location-voiture/marrakech/economique',
-      '/location-voiture/marrakech/luxe',
+      ...(['suv-4x4', 'economique', 'luxe'] as const)
+        .filter((slug) => !thin.has(slug === 'suv-4x4' ? 'suv4x4' : slug))
+        .map((slug) => `/location-voiture/marrakech/${slug}`),
       '/location-voiture/marrakech',
       '/location-voiture/marrakech/aeroport-menara',
     ]);
+    // This page itself: noindex when it is thin.
+    const robots = document.head.querySelector('meta[name="robots"]')?.getAttribute('content');
+    expect(robots).toBe(thin.has('automatique') ? 'noindex, nofollow' : undefined);
   });
 
   it('renders the English category URL in English', () => {

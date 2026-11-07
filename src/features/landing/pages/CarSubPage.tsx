@@ -16,6 +16,7 @@ import {
   categoryPath,
   cityCategories,
   inCategory,
+  thinCategories,
   isMainCity,
   type LandingCategory,
   type MainCity,
@@ -83,6 +84,7 @@ function AirportView({ c, lang }: { c: MainCity; lang: Locale }) {
   const from = cars?.[0]?.pricePerDay ?? null;
   // Free delivery first: those deliver to the airport at no cost when the agency serves it.
   const shown = cars && [...cars].sort((a, b) => Number(b.freeDelivery) - Number(a.freeDelivery)).slice(0, SHOWN);
+  const thin = thinCategories(c, cars);
   const live = liveJsonLd({ name: t('airport.link', { airport }), shown: shown ?? [] });
 
   return (
@@ -138,10 +140,12 @@ function AirportView({ c, lang }: { c: MainCity; lang: Locale }) {
         title={t('airport.city.title', { city })}
         links={[
           { to: carCityPath(c, lang), label: t('car.others.link', { city }) },
-          ...cityCategories(c).map((cat) => ({
-            to: categoryPath(c, cat, lang),
-            label: t(`category.${cat.key}.link`, { city }),
-          })),
+          ...cityCategories(c)
+            .filter((cat) => !thin.has(cat.key))
+            .map((cat) => ({
+              to: categoryPath(c, cat, lang),
+              label: t(`category.${cat.key}.link`, { city }),
+            })),
         ]}
       />
       <LandingLinks
@@ -168,6 +172,8 @@ function CategoryView({ c, cat, lang }: { c: MainCity; cat: LandingCategory; lan
   const from = cars?.[0]?.pricePerDay ?? null;
   const shown = cars?.slice(0, SHOWN);
   const live = liveJsonLd({ name: t(`category.${cat.key}.link`, { city }), shown: shown ?? [] });
+  // Too few cars to be indexed (MIN_CATEGORY_CARS): known from the build-time data, then from the live data.
+  const thin = thinCategories(c, online.data?.vehicles);
 
   return (
     <div className="l-wrap m-page">
@@ -177,12 +183,13 @@ function CategoryView({ c, cat, lang }: { c: MainCity; cat: LandingCategory; lan
         path={seo.path}
         alternates={seo.alternates}
         jsonLd={seo.jsonLd}
+        noindex={thin.has(cat.key)}
       />
       <JsonLd data={live} />
       <PageHeader
         eyebrow={t('car.others.link', { city })}
         title={t.rich(`category.${cat.key}.title`, { city, serif: (x) => <span className="t-serif">{x}</span> })}
-        lead={t.rich(`category.${cat.key}.lead`, { city })}
+        lead={t(`cat.${c.slug}.${cat.key}.lead`)}
         aside={
           <div className={styles.headAside}>
             <LandingStats cars={cars?.length} from={from} loading={online.isPending} />
@@ -209,13 +216,13 @@ function CategoryView({ c, cat, lang }: { c: MainCity; cat: LandingCategory; lan
         blocks={[{ title: t(`category.${cat.key}.about`, { city }), text: t(`cat.${c.slug}.${cat.key}`) }]}
       />
 
-      <LandingFaq items={categoryFaq(cat, t)} />
+      <LandingFaq items={categoryFaq(c, cat, t)} />
 
       <LandingLinks
         title={t('category.others.title', { city })}
         links={[
           ...cityCategories(c)
-            .filter((o) => o.key !== cat.key)
+            .filter((o) => o.key !== cat.key && !thin.has(o.key))
             .map((o) => ({ to: categoryPath(c, o, lang), label: t(`category.${o.key}.link`, { city }) })),
           { to: carCityPath(c, lang), label: t('car.others.link', { city }) },
           { to: airportPath(c, lang), label: t('airport.link', { airport: airportName(c, t) }) },

@@ -267,7 +267,7 @@ await flow('chat (en): thread list, composer, typing, support rating, «New conv
   await page.waitForURL((u) => u.searchParams.get('thread') === 'support-new');
   // The draft: English name and subtitle, day label, composer, suggestions.
   await page.getByRole('log', { name: 'Conversation with Cardnd support' }).getByText('Today', { exact: true }).waitFor();
-  await visible(page, '24/7 support');
+  await visible(page, 'Cardnd support');
   const field = page.getByLabel('Your message');
   assert((await field.getAttribute('placeholder')) === 'Write a message…', 'composer placeholder');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
@@ -561,7 +561,7 @@ const HEADS = [
   [
     '/location-voiture/marrakech/aeroport-menara',
     {
-      title: 'Location voiture aéroport Marrakech-Ménara (RAK)\u00a0: livraison à l’arrivée · Cardnd',
+      title: 'Location voiture aéroport Marrakech-Ménara (RAK)\u00a0: agences vérifiées · Cardnd',
       canonical: '/location-voiture/marrakech/aeroport-menara',
       ld: ['BreadcrumbList', 'FAQPage'],
       hreflang: { fr: '/location-voiture/marrakech/aeroport-menara', en: '/en/car-rental/marrakech/airport' },

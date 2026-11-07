@@ -162,7 +162,7 @@ export const en = translation<typeof fr>()({
   'profile.agencyHint': 'Your agency dashboard',
   'profile.partnerRequested': 'Request sent · under review',
   'profile.partnerHint': 'Are you an agency? Join Cardnd',
-  'profile.supportHint': '24/7 · chat and WhatsApp',
+  'profile.supportHint': 'Chat and WhatsApp',
   'profile.unread': { zero: 'No unread messages', one: '{count} unread message', other: '{count} unread messages' },
   'profile.info': 'Personal information',
   'profile.infoHint': 'Name, phone, email',

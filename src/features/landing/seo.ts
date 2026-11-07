@@ -91,10 +91,15 @@ export const hubFaq = (t: T): FaqItem[] => [
 export function cityFaq(c: LandingCity, t: T): FaqItem[] {
   const city = cityName(c, t);
   const airport = airportName(c, t);
+  // Kénitra and Meknès have no airport of their own: their answer says to book in Rabat or Fès.
+  const airportAnswer =
+    c.slug === 'kenitra' || c.slug === 'meknes'
+      ? t(`city.${c.slug}.airportFaq.a`)
+      : t('car.faq.airport.a', { airport, code: c.airport });
   return [
     { q: t('car.faq.price.q', { city }), a: t('car.faq.price.a') },
     { q: t(`city.${c.slug}.faq1.q`), a: t(`city.${c.slug}.faq1.a`) },
-    { q: t('car.faq.airport.q', { airport }), a: t('car.faq.airport.a', { airport, code: c.airport }) },
+    { q: t('car.faq.airport.q', { airport }), a: airportAnswer },
     { q: t(`city.${c.slug}.faq2.q`), a: t(`city.${c.slug}.faq2.a`) },
     { q: t('car.faq.card.q'), a: t('car.faq.card.a') },
     { q: t(`city.${c.slug}.faq3.q`), a: t(`city.${c.slug}.faq3.a`) },
@@ -114,7 +119,9 @@ export function airportFaq(c: MainCity, t: T): FaqItem[] {
   ];
 }
 
-export const categoryFaq = (cat: LandingCategory, t: T): FaqItem[] => [
+/** A city × category page's questions: one about that category in that city, then the category's and the general. */
+export const categoryFaq = (c: MainCity, cat: LandingCategory, t: T): FaqItem[] => [
+  { q: t(`cat.${c.slug}.${cat.key}.faq.q`), a: t(`cat.${c.slug}.${cat.key}.faq.a`) },
   { q: t(`category.${cat.key}.faq1.q`), a: t(`category.${cat.key}.faq1.a`) },
   { q: t(`category.${cat.key}.faq2.q`), a: t(`category.${cat.key}.faq2.a`) },
   { q: t('car.faq.card.q'), a: t('car.faq.card.a') },
@@ -186,7 +193,7 @@ export function categorySeo(c: MainCity, cat: LandingCategory, t: T = getT(messa
         { name: t('car.others.link', { city }), path: carCityPath(c, lang) },
         { name: t(`category.${cat.key}.link`, { city }), path },
       ]),
-      faqPage(categoryFaq(cat, t)),
+      faqPage(categoryFaq(c, cat, t)),
     ],
   };
 }

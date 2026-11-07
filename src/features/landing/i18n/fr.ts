@@ -21,7 +21,7 @@ export const fr = {
   'car.eyebrow': 'Location de voiture',
   'car.title': 'Location de voiture à <serif>{city}</serif>',
   'car.lead':
-    'Des voitures d’agences vérifiées à {city}, de l’aéroport au centre-ville. Le prix total s’affiche avant de réserver et votre carte n’est débitée qu’une fois l’agence confirmée.',
+    'Des voitures d’agences vérifiées à {city}. Le prix total et les conditions de paiement s’affichent avant de réserver.',
   'car.cta': 'Voir les voitures disponibles',
   'car.from': 'dès {price} / jour',
   'car.rail.title': 'Disponibles à {city}',
@@ -34,16 +34,16 @@ export const fr = {
   'faq.title': 'Questions fréquentes',
   'car.faq.price.q': 'Combien coûte une location de voiture à {city} ?',
   'car.faq.price.a':
-    'Le prix dépend du modèle, de la saison et de la durée. Sur Cardnd, le prix total s’affiche avant de réserver, frais de service compris, et une remise longue durée peut s’appliquer dès 7 jours.',
+    'Le prix dépend du modèle, de la saison et de la durée. Sur Cardnd, le prix total s’affiche avant de réserver, frais de service compris.',
   'car.faq.airport.q': 'Peut-on récupérer la voiture à l’aéroport {airport} ?',
   'car.faq.airport.a':
     'Oui, quand l’agence livre : choisissez la livraison au moment de réserver et indiquez l’aéroport {airport} ({code}). Les frais de livraison s’affichent avant le paiement, et certaines agences livrent gratuitement.',
-  'car.faq.card.q': 'Quand ma carte est-elle débitée ?',
+  'car.faq.card.q': 'Comment se passe le paiement ?',
   'car.faq.card.a':
-    'Votre carte est pré-autorisée au moment de la demande, puis débitée seulement quand une agence vérifiée confirme la réservation. Si aucune agence ne confirme, rien n’est débité.',
+    'Selon le mode de paiement affiché au moment de réserver : il indique ce qui est pré-autorisé en ligne et ce qui se règle à l’agence. La caution est prise par empreinte bancaire ou en espèces, selon l’agence.',
   'car.faq.docs.q': 'Quels documents faut-il pour louer une voiture à {city} ?',
   'car.faq.docs.a':
-    'Une pièce d’identité ou un passeport, un permis de conduire valide et une carte bancaire au nom du conducteur. L’âge minimum est en général de 21 ans, selon le modèle et l’agence ; la caution est fixée par l’agence et affichée sur chaque voiture.',
+    'Une pièce d’identité ou un passeport, un permis de conduire valide et une carte bancaire au nom du conducteur. Le permis doit avoir au moins 2 ans. L’âge minimum est en général de 21 ans, selon le modèle et l’agence ; la caution est fixée par l’agence et affichée sur chaque voiture.',
   'car.faq.cancel.q': 'Puis-je annuler ma réservation ?',
   'car.faq.cancel.a':
     'Oui. Les conditions d’annulation et de remboursement de vos dates s’affichent avant le paiement, et vous annulez depuis « Mes voyages ».',
@@ -53,7 +53,7 @@ export const fr = {
   'car.experiences.link': 'Voir les expériences à {city}',
   'seo.car.title': 'Location de voiture à {city} : agences vérifiées, prix total affiché',
   'seo.car.description':
-    'Louez une voiture à {city} auprès d’agences vérifiées : prix total affiché, livraison à l’aéroport ou à l’hôtel, carte débitée seulement à la confirmation.',
+    'Louez une voiture à {city} auprès d’agences vérifiées : prix total affiché avant de réserver, livraison possible quand l’agence livre.',
   'crumb.home': 'Accueil',
   'exp.eyebrow': 'Expériences',
   'exp.title': 'Activités et expériences à <serif>{city}</serif>',
@@ -94,7 +94,7 @@ export const fr = {
   'hub.eyebrow': 'Location de voiture',
   'hub.title': 'Location de voiture <serif>au Maroc</serif>',
   'hub.lead':
-    'Des voitures d’agences locales vérifiées dans les grandes villes et les aéroports du Maroc. Le prix total s’affiche avant de réserver, et votre carte n’est débitée qu’une fois l’agence confirmée.',
+    'Des voitures d’agences locales vérifiées dans les grandes villes et les aéroports du Maroc. Le prix total et les conditions de paiement s’affichent avant de réserver.',
   'hub.name': 'Location de voiture au Maroc',
   'hub.cta': 'Voir les voitures disponibles',
   'hub.rail.title': 'Les moins chères en ce moment',
@@ -107,10 +107,10 @@ export const fr = {
     'Indiquez la ville et vos dates : le prix total s’affiche avant de réserver, frais de service compris, avec la caution fixée par l’agence.',
   'hub.how.2.title': '2. Une agence vérifiée confirme',
   'hub.how.2.text':
-    'Votre demande part vers les agences vérifiées. Votre carte est pré-autorisée, puis débitée seulement quand une agence accepte.',
+    'Votre demande part vers les agences vérifiées, et la première qui accepte prend la réservation. Vous payez selon le mode de paiement affiché au moment de réserver.',
   'hub.how.3.title': '3. Récupérez la voiture',
   'hub.how.3.text':
-    'Présentez votre bon (QR code et code PIN) à l’agence, ou faites-vous livrer à l’aéroport, à l’hôtel ou au riad quand l’agence livre.',
+    'Présentez votre bon (QR code et code PIN) à l’agence, ou faites-vous livrer dans la ville de location, à l’aéroport, à l’hôtel ou au riad, quand l’agence livre.',
   /* ── Airport pages ── */
   'airport.eyebrow': 'Location de voiture à l’aéroport',
   'airport.title': 'Location de voiture à l’aéroport <serif>{airport}</serif>',
@@ -145,14 +145,6 @@ export const fr = {
   'category.suv4x4.title': 'Location de SUV et 4×4 à <serif>{city}</serif>',
   'category.economique.title': 'Location de voiture économique à <serif>{city}</serif>',
   'category.luxe.title': 'Location de voiture de luxe à <serif>{city}</serif>',
-  'category.automatique.lead':
-    'Les voitures à boîte automatique d’agences vérifiées de {city}. Le prix total s’affiche avant de réserver, et votre carte n’est débitée qu’une fois l’agence confirmée.',
-  'category.suv4x4.lead':
-    'SUV et 4×4 d’agences vérifiées de {city}, pour la route comme pour la montagne. Le prix total s’affiche avant de réserver, caution comprise sur chaque fiche.',
-  'category.economique.lead':
-    'Citadines et compactes d’agences vérifiées de {city}, les moins chères en premier. Le prix total s’affiche avant de réserver, frais de service compris.',
-  'category.luxe.lead':
-    'Berlines et SUV haut de gamme d’agences vérifiées de {city}. Le prix total et la caution s’affichent avant de réserver, et la carte n’est débitée qu’à la confirmation.',
   'category.automatique.about': 'Une automatique à {city}',
   'category.suv4x4.about': 'Un SUV ou un 4×4 à {city}',
   'category.economique.about': 'Une voiture économique à {city}',
@@ -170,10 +162,10 @@ export const fr = {
     'La liste ci-dessus montre les automatiques en ligne. « Voir à mes dates » ouvre les résultats filtrés sur la boîte automatique, avec les voitures libres aux dates de votre recherche.',
   'category.suv4x4.faq1.q': 'Un SUV est-il forcément un 4×4 ?',
   'category.suv4x4.faq1.a':
-    'Non. Beaucoup de SUV n’ont que deux roues motrices, ce qui suffit pour les routes de montagne goudronnées. Si vous prévoyez des pistes, vérifiez la transmission sur la fiche de la voiture et demandez à l’agence si les pistes sont autorisées.',
+    'Non. Beaucoup de SUV n’ont que deux roues motrices, ce qui suffit pour les routes de montagne goudronnées. Si vous prévoyez des pistes, demandez à l’agence si la voiture est une vraie 4×4 et si les pistes sont autorisées.',
   'category.suv4x4.faq2.q': 'Quelle caution pour un SUV ?',
   'category.suv4x4.faq2.a':
-    'La caution est fixée par l’agence et affichée sur chaque voiture avant de réserver. Elle est en général bloquée sur la carte du conducteur, puis libérée après le retour si la voiture revient sans dommage.',
+    'La caution est fixée par l’agence et affichée sur chaque voiture avant de réserver. Elle est prise par empreinte bancaire ou en espèces, selon l’agence, puis restituée après le retour si la voiture revient sans dommage.',
   'category.economique.faq1.q': 'Une petite voiture suffit-elle pour l’autoroute ?',
   'category.economique.faq1.a':
     'Oui, une citadine ou une compacte roule sans difficulté sur autoroute. Pour de longs trajets à plusieurs avec des bagages, regardez le nombre de places et la catégorie sur la fiche de la voiture.',
@@ -182,30 +174,30 @@ export const fr = {
     'Sauf mention contraire, le kilométrage est illimité et la voiture se rend avec le même niveau de carburant qu’au départ. Les conditions de chaque agence s’affichent avant de réserver.',
   'category.luxe.faq1.q': 'Quelle caution pour une voiture de luxe ?',
   'category.luxe.faq1.a':
-    'Elle est fixée par l’agence et affichée sur chaque voiture avant de réserver ; elle est souvent plus élevée que pour une citadine. Elle est en général bloquée sur la carte du conducteur, puis libérée après le retour.',
+    'Elle est fixée par l’agence et affichée sur chaque voiture avant de réserver ; elle est souvent plus élevée que pour une citadine. Elle est prise par empreinte bancaire ou en espèces, selon l’agence, puis restituée après le retour.',
   'category.luxe.faq2.q': 'Peut-on se faire livrer une voiture de luxe à l’hôtel ?',
   'category.luxe.faq2.a':
-    'Oui, quand l’agence livre : choisissez la livraison au moment de réserver et indiquez l’adresse de l’hôtel ou du riad. Les frais de livraison s’affichent avant le paiement.',
+    'Oui, quand l’agence livre : choisissez la livraison au moment de réserver et indiquez l’adresse de l’hôtel ou du riad, dans la ville de location. Les frais de livraison s’affichent avant le paiement.',
   /* ── Head tags of the new pages ── */
   'crumb.hub': 'Location de voiture au Maroc',
   'seo.hub.title': 'Location voiture Maroc : villes, aéroports, agences vérifiées',
   'seo.hub.description':
-    'Louez une voiture au Maroc auprès d’agences vérifiées : Marrakech, Casablanca, Rabat, Tanger, Fès, Agadir et leurs aéroports. Prix total affiché, carte débitée à la confirmation.',
-  'seo.airport.title': 'Location voiture aéroport {airport} ({code}) : livraison à l’arrivée',
+    'Louez une voiture au Maroc auprès d’agences vérifiées : Marrakech, Casablanca, Rabat, Tanger, Fès, Agadir et leurs aéroports. Prix total affiché avant de réserver.',
+  'seo.airport.title': 'Location voiture aéroport {airport} ({code}) : agences vérifiées',
   'seo.airport.description':
-    'Louez une voiture à l’aéroport {airport} auprès d’agences vérifiées de {city} : livraison à l’arrivée quand l’agence livre, prix total affiché, carte débitée à la confirmation.',
+    'Louez une voiture à l’aéroport {airport} auprès d’agences vérifiées de {city} : livraison possible quand l’agence livre, prix total affiché avant de réserver.',
   'seo.category.automatique.title': 'Location voiture automatique à {city} : agences vérifiées',
   'seo.category.suv4x4.title': 'Location SUV et 4×4 à {city} : agences vérifiées',
   'seo.category.economique.title': 'Location voiture pas chère à {city} : citadines et compactes',
   'seo.category.luxe.title': 'Location voiture de luxe à {city} : berlines et SUV premium',
   'seo.category.automatique.description':
-    'Louez une voiture automatique à {city} auprès d’agences vérifiées : prix total affiché avant de réserver, livraison possible, carte débitée seulement à la confirmation.',
+    'Louez une voiture automatique à {city} auprès d’agences vérifiées : prix total affiché avant de réserver, livraison possible selon l’agence.',
   'seo.category.suv4x4.description':
-    'Louez un SUV ou un 4×4 à {city} auprès d’agences vérifiées : caution affichée sur chaque voiture, prix total avant de réserver, carte débitée à la confirmation.',
+    'Louez un SUV ou un 4×4 à {city} auprès d’agences vérifiées : caution affichée sur chaque voiture, prix total avant de réserver.',
   'seo.category.economique.description':
     'Louez une voiture économique à {city} : citadines et compactes d’agences vérifiées, les moins chères en premier, prix total affiché avant de réserver.',
   'seo.category.luxe.description':
-    'Louez une voiture de luxe à {city} auprès d’agences vérifiées : berlines et SUV haut de gamme, caution et prix total affichés, livraison à l’hôtel possible.',
+    'Louez une voiture de luxe à {city} auprès d’agences vérifiées : berlines et SUV haut de gamme, caution et prix total affichés, livraison possible selon l’agence.',
   ...hub,
   ...marrakech,
   ...casablanca,

@@ -20,6 +20,7 @@ import {
   experienceCityPath,
   hubPath,
   isMainCity,
+  thinCategories,
   type LandingCity,
 } from '../cities';
 import {
@@ -74,6 +75,7 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
   const from = cars?.[0]?.pricePerDay ?? null;
   const exp = experienceCity(c.slug) && config.data?.activitiesEnabled === true;
   const airportCity = airportCityOf(c);
+  const thin = thinCategories(c, cars);
   const more = [
     ...(airportCity
       ? [
@@ -83,11 +85,14 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
           },
         ]
       : []),
+    // Not the category pages too thin to be indexed (MIN_CATEGORY_CARS), once the city's cars are known.
     ...(isMainCity(c)
-      ? cityCategories(c).map((cat) => ({
-          to: categoryPath(c, cat, lang),
-          label: t(`category.${cat.key}.link`, { city }),
-        }))
+      ? cityCategories(c)
+          .filter((cat) => !thin.has(cat.key))
+          .map((cat) => ({
+            to: categoryPath(c, cat, lang),
+            label: t(`category.${cat.key}.link`, { city }),
+          }))
       : []),
   ];
   const live = liveJsonLd({ name: t('car.others.link', { city }), shown: featured.data ?? [] });

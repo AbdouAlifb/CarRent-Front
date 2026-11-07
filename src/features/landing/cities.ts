@@ -192,6 +192,26 @@ export function inCategory(key: CategoryKey, v: Pick<VehicleSummary, 'category' 
   return CATEGORY_NAMES[key].includes(nameKey(v.category));
 }
 
+/**
+ * Fewest cars a city × category page needs to be indexed and linked from its city's pages (doorway risk, review
+ * 2026-11-07): below it the page is mostly the same text as its siblings with a short list. It still exists (old
+ * links, search results) but is `noindex`, out of the sitemap and out of its city's category links.
+ */
+export const MIN_CATEGORY_CARS = 8;
+
+/**
+ * The categories of a city with fewer than `MIN_CATEGORY_CARS` cars in `cars` (the city's cars online, no dates).
+ * Empty while the list is unknown (loading, error, or no build-time data): every page stays as it is.
+ */
+export function thinCategories(c: LandingCity, cars: readonly VehicleSummary[] | undefined): Set<CategoryKey> {
+  if (!cars) return new Set();
+  return new Set(
+    cityCategories(c)
+      .filter((cat) => cars.filter((v) => inCategory(cat.key, v)).length < MIN_CATEGORY_CARS)
+      .map((cat) => cat.key),
+  );
+}
+
 /* ── Pages ── */
 
 export type LandingPage =

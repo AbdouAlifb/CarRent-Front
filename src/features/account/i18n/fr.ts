@@ -179,7 +179,7 @@ export const fr = {
   'profile.agencyHint': 'Votre tableau de bord agence',
   'profile.partnerRequested': 'Demande envoyée · en cours d’examen',
   'profile.partnerHint': 'Vous êtes une agence ? Rejoignez Cardnd',
-  'profile.supportHint': '24/7 · chat et WhatsApp',
+  'profile.supportHint': 'Chat et WhatsApp',
   'profile.unread': { zero: 'Aucun message non lu', one: '{count} message non lu', other: '{count} messages non lus' },
   'profile.info': 'Informations personnelles',
   'profile.infoHint': 'Nom, téléphone, e-mail',

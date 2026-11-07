@@ -13,8 +13,8 @@ export const ABOUT: AboutContent = {
   body: 'Au cœur de notre mission, nous croyons en des transactions fluides, une communication honnête et l’autonomisation des utilisateurs grâce à un large choix de véhicules adaptés à leurs besoins spécifiques, où qu’ils se trouvent.',
   features: [
     'Tarification transparente sans frais cachés',
-    'Options flexibles de prise en charge et de retour',
-    "Support client 24/7 pour votre tranquillité d'esprit",
+    'Livraison possible selon l’agence',
+    "Assistance par chat et WhatsApp",
     'Locations vérifiées et évaluées par les clients',
   ],
   howItWorks: {

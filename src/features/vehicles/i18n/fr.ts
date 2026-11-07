@@ -41,16 +41,16 @@ export const fr = {
   'hero.titleLead': 'Votre Maroc,',
   'hero.titleAccent': 'clés en main.',
   'hero.lede':
-    "Voitures et motos auprès d'agences vérifiées, de l'aéroport à la médina. Le prix final s'affiche avant de réserver, et votre carte n'est débitée qu'une fois l'agence confirmée.",
-  'hero.tick.delivery': 'Livraison à votre adresse',
-  'hero.tick.refund': "Remboursement intégral jusqu'à 48 h avant",
-  'hero.tick.support': 'Assistance 24/7',
+    'Voitures et motos auprès d’agences vérifiées, de l’aéroport à la médina. Le prix final et les conditions de paiement s’affichent avant de réserver.',
+  'hero.tick.delivery': 'Livraison possible selon l’agence',
+  'hero.tick.refund': 'Conditions d’annulation affichées avant de réserver',
+  'hero.tick.support': 'Assistance par chat et WhatsApp',
   'trust.agencies': 'Agences contrôlées par Cardnd',
-  'trust.charge': 'Débit seulement à la confirmation',
+  'trust.charge': 'Mode de paiement affiché avant de réserver',
   'trust.price': 'Prix total affiché, frais compris',
   'showcase.open': 'Voir les véhicules disponibles à {city}',
   'showcase.live': 'Disponibles maintenant · {city}',
-  'showcase.note': "<b>Carte pré-autorisée</b>, débitée seulement quand l'agence confirme",
+  'showcase.note': '<b>Mode de paiement</b> affiché au moment de réserver',
 
   /* Home: sections */
   'categories.title': 'Trouvez le bon <serif>véhicule.</serif>',
@@ -68,9 +68,9 @@ export const fr = {
   'how.1.title': 'Choisissez votre modèle',
   'how.1.text': "Le prix total s'affiche avant de réserver, frais de service compris. Pas de surprise au comptoir.",
   'how.2.title': 'Une agence vérifiée confirme',
-  'how.2.text': "Votre carte est pré-autorisée, pas débitée. Elle n'est débitée qu'au moment où l'agence accepte.",
+  'how.2.text': 'La première agence vérifiée qui accepte prend la réservation. Vous payez selon le mode de paiement affiché au moment de réserver.',
   'how.3.title': 'Présentez votre bon',
-  'how.3.text': "QR code et code PIN à l'agence, ou livraison à votre adresse. La caution est gérée par l'agence.",
+  'how.3.text': "QR code et code PIN à l'agence, ou livraison à votre adresse quand l'agence livre. La caution est gérée par l'agence.",
   'teaser.pill': 'Nouveau · Expériences',
   'teaser.title': 'Au-delà de la route, <serif>le Maroc à vivre.</serif>',
   'teaser.text':
@@ -106,7 +106,7 @@ export const fr = {
   'results.moreError': 'Les modèles suivants n’ont pas pu être chargés : réessayez.',
   'results.note.title': 'Vous réservez un modèle, pas une agence au hasard.',
   'results.note.text':
-    "Cardnd transmet votre demande aux agences vérifiées de {city}. La première qui confirme vous remet le véhicule, et votre carte n'est débitée qu'à ce moment-là.",
+    'Cardnd transmet votre demande aux agences vérifiées de {city}. La première qui confirme vous remet le véhicule. Vous payez selon le mode de paiement affiché au moment de réserver.',
   'filters.both': 'Les deux',
   'filters.close': 'Fermer les filtres',
   'filters.gearbox': 'Boîte de vitesses',
@@ -147,9 +147,9 @@ export const fr = {
   'vehicle.booking': 'Réservation',
   'seo.vehicle.title': 'Location {name} à {city}',
   'seo.vehicle.description': {
-    one: 'Louez {vehicle} à {city} auprès d’une agence vérifiée : {count} place, {transmission}, dès {price} MAD par jour. Votre carte n’est débitée qu’à la confirmation.',
+    one: 'Louez {vehicle} à {city} auprès d’une agence vérifiée : {count} place, {transmission}, dès {price} MAD par jour. Paiement selon les conditions affichées.',
     other:
-      'Louez {vehicle} à {city} auprès d’une agence vérifiée : {count} places, {transmission}, dès {price} MAD par jour. Votre carte n’est débitée qu’à la confirmation.',
+      'Louez {vehicle} à {city} auprès d’une agence vérifiée : {count} places, {transmission}, dès {price} MAD par jour. Paiement selon les conditions affichées.',
   },
   'jsonLd.description': {
     one: '{name} à louer à {city} : {count} place, {transmission}, {fuel}. Agence vérifiée attribuée à la confirmation.',

@@ -213,7 +213,7 @@ describe('live message → cached threads', () => {
     id: 'c1',
     kind: 'support',
     name: 'Support Cardnd',
-    subtitle: 'Assistance 24/7',
+    subtitle: 'Assistance Cardnd',
     initials: 'C',
     unread: false,
     unreadCount: 0,
