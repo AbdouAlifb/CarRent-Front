@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useParams } from 'react-router';
 import { cityResultsUrl } from '@/app/paths';
-import { usePreferences } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -59,7 +58,6 @@ function CarCityRoute({ lang }: { lang: Locale }) {
 
 function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
   const t = useT(messages);
-  const { currency } = usePreferences();
   const { update } = useVehicleSearch();
   const featured = useFeaturedVehicles(c.city);
   const online = useOnlineCars(c.city);
@@ -92,12 +90,7 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
         }))
       : []),
   ];
-  const live = liveJsonLd({
-    name: t('car.others.link', { city }),
-    path: seo.path,
-    shown: featured.data ?? [],
-    offer: cars && from !== null && currency === 'MAD' ? { count: cars.length, lowPrice: from } : undefined,
-  });
+  const live = liveJsonLd({ name: t('car.others.link', { city }), shown: featured.data ?? [] });
 
   return (
     <div className="l-wrap m-page">

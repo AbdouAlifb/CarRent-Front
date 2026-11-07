@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useParams } from 'react-router';
 import { cityResultsUrl } from '@/app/paths';
-import { usePreferences } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -75,7 +74,6 @@ function useFollowCity(c: MainCity) {
  */
 function AirportView({ c, lang }: { c: MainCity; lang: Locale }) {
   const t = useT(messages);
-  const { currency } = usePreferences();
   useFollowCity(c);
   const online = useOnlineCars(c.city);
   const city = cityName(c, t);
@@ -85,12 +83,7 @@ function AirportView({ c, lang }: { c: MainCity; lang: Locale }) {
   const from = cars?.[0]?.pricePerDay ?? null;
   // Free delivery first: those deliver to the airport at no cost when the agency serves it.
   const shown = cars && [...cars].sort((a, b) => Number(b.freeDelivery) - Number(a.freeDelivery)).slice(0, SHOWN);
-  const live = liveJsonLd({
-    name: t('airport.link', { airport }),
-    path: seo.path,
-    shown: shown ?? [],
-    offer: cars && from !== null && currency === 'MAD' ? { count: cars.length, lowPrice: from } : undefined,
-  });
+  const live = liveJsonLd({ name: t('airport.link', { airport }), shown: shown ?? [] });
 
   return (
     <div className="l-wrap m-page">
@@ -167,7 +160,6 @@ function AirportView({ c, lang }: { c: MainCity; lang: Locale }) {
  */
 function CategoryView({ c, cat, lang }: { c: MainCity; cat: LandingCategory; lang: Locale }) {
   const t = useT(messages);
-  const { currency } = usePreferences();
   useFollowCity(c);
   const online = useOnlineCars(c.city);
   const city = cityName(c, t);
@@ -175,12 +167,7 @@ function CategoryView({ c, cat, lang }: { c: MainCity; cat: LandingCategory; lan
   const cars = online.data?.vehicles.filter((v) => inCategory(cat.key, v));
   const from = cars?.[0]?.pricePerDay ?? null;
   const shown = cars?.slice(0, SHOWN);
-  const live = liveJsonLd({
-    name: t(`category.${cat.key}.link`, { city }),
-    path: seo.path,
-    shown: shown ?? [],
-    offer: cars && from !== null && currency === 'MAD' ? { count: cars.length, lowPrice: from } : undefined,
-  });
+  const live = liveJsonLd({ name: t(`category.${cat.key}.link`, { city }), shown: shown ?? [] });
 
   return (
     <div className="l-wrap m-page">

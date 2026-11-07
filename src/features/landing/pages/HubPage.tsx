@@ -1,5 +1,4 @@
 import { paths } from '@/app/paths';
-import { usePreferences } from '@/app/state/preferences';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Seo } from '@/components/seo/Seo';
@@ -47,19 +46,13 @@ export function EnglishHubPage() {
 
 function HubView({ lang }: { lang: Locale }) {
   const t = useT(messages);
-  const { currency } = usePreferences();
   const online = useOnlineCars(null);
   const seo = hubSeo(t, lang);
   const cars = online.data?.vehicles;
   const from = cars?.[0]?.pricePerDay ?? null;
   const shown = cars?.slice(0, RAIL);
   const mains = CAR_CITIES.filter(isMainCity);
-  const live = liveJsonLd({
-    name: t('hub.name'),
-    path: seo.path,
-    shown: shown ?? [],
-    offer: cars && from !== null && currency === 'MAD' ? { count: cars.length, lowPrice: from } : undefined,
-  });
+  const live = liveJsonLd({ name: t('hub.name'), shown: shown ?? [] });
 
   return (
     <div className="l-wrap m-page">

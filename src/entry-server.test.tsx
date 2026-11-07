@@ -63,7 +63,7 @@ describe('build-time data (Decision 115)', () => {
     expect(JSON.parse(JSON.stringify(data))).toEqual(data);
   }, 30_000);
 
-  it('renders the cars, the live numbers and JSON-LD equal to the visible values', async () => {
+  it('renders the cars, the live numbers and an ItemList of exactly the cars shown', async () => {
     const { data } = await prefetch('/location-voiture/marrakech');
     const online = data?.queries.find((q) => q.queryKey[1] === 'online')?.state.data as {
       vehicles: { name: string; pricePerDay: number }[];
@@ -75,10 +75,10 @@ describe('build-time data (Decision 115)', () => {
     expect(body).toMatch(new RegExp(`dès ${cheapest}\\u00a0MAD`));
     const ld = jsonLd(body);
     const list = ld.find((o) => o['@type'] === 'ItemList') as { itemListElement: { name: string }[] };
+    expect(list.itemListElement.length).toBeGreaterThan(0);
     for (const { name } of list.itemListElement) expect(body).toContain(`>${name}</h3>`);
-    expect(ld.find((o) => o['@type'] === 'Product')).toMatchObject({
-      offers: { lowPrice: cheapest, offerCount: online.vehicles.length, priceCurrency: 'MAD' },
-    });
+    // A landing page lists cars: no Product/AggregateOffer (Decision 115).
+    expect(JSON.stringify(ld)).not.toMatch(/"Product"|AggregateOffer/);
   }, 30_000);
 
   it('renders the hub with the country’s cars', async () => {
@@ -95,7 +95,8 @@ describe('build-time data (Decision 115)', () => {
     expect(data?.queries.map((q) => q.queryHash)).toEqual(['["config"]', '["vehicles","featured","Marrakech"]']);
     const { body } = await html('/location-voiture/marrakech', 'fr', data);
     expect(body).not.toMatch(/\d+ voitures/);
-    expect(jsonLd(body).some((o) => o['@type'] === 'Product')).toBe(false);
+    // The featured cars were fetched: their ItemList is there.
+    expect(jsonLd(body).some((o) => o['@type'] === 'ItemList')).toBe(true);
   }, 30_000);
 
   it('fetches only public queries without dates or session', () => {

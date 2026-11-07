@@ -5,9 +5,10 @@
  * FAQPage, built from the questions the page shows). `lang` is the language of the page's URL (Decision 112): the
  * canonical is that URL, and `alternates` lists both versions for `hreflang`.
  *
- * The live JSON-LD (ItemList of the cars shown, AggregateOffer of the visible «N voitures · dès X») is rendered by the
- * page in its body (`liveJsonLd`, `<JsonLd>`) from the data it shows: the build-time data in the prerendered HTML
- * (Decision 115), then the live data in the browser; never in the static head.
+ * The live JSON-LD (ItemList of the cars shown) is rendered by the page in its body (`liveJsonLd`, `<JsonLd>`) from
+ * the data it shows: the build-time data in the prerendered HTML (Decision 115), then the live data in the browser;
+ * never in the static head. No Product/AggregateOffer: Google's product snippets are for a page about one product, not
+ * a list of cars.
  */
 import { paths } from '@/app/paths';
 import { getT, type Locale, type Translate } from '@/i18n';
@@ -234,21 +235,15 @@ export function experienceCitySeo(c: LandingCity, t: T = getT(messages), lang: L
 interface LiveInput {
   /** The page's subject («Location de voiture à Marrakech»). */
   name: string;
-  path: string;
   /** The cards shown on the page. */
   shown: readonly VehicleSummary[];
-  /** The visible «N voitures · dès X», when shown in MAD: an AggregateOffer with exactly these numbers. */
-  offer?: { count: number; lowPrice: number };
 }
 
-/**
- * ItemList of the cars shown and, when the page shows «N voitures · dès X MAD», a Product with that AggregateOffer
- * (lowPrice, offerCount, MAD), so the markup always equals the visible text (Google's rule for offers).
- */
-export function liveJsonLd({ name, path, shown, offer }: LiveInput): object[] {
-  const out: object[] = [];
-  if (shown.length)
-    out.push({
+/** ItemList of the cars shown on the page (nothing when there is none). */
+export function liveJsonLd({ name, shown }: LiveInput): object[] {
+  if (!shown.length) return [];
+  return [
+    {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
       name,
@@ -259,20 +254,6 @@ export function liveJsonLd({ name, path, shown, offer }: LiveInput): object[] {
         name: v.name,
         url: `${ORIGIN}${paths.vehicle(v.id)}`,
       })),
-    });
-  if (offer && offer.count > 0 && offer.lowPrice > 0)
-    out.push({
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name,
-      url: `${ORIGIN}${path}`,
-      offers: {
-        '@type': 'AggregateOffer',
-        // Whole MAD, as `f.money` shows it («dès 288 MAD» for 287.5).
-        lowPrice: Math.round(offer.lowPrice),
-        offerCount: offer.count,
-        priceCurrency: 'MAD',
-      },
-    });
-  return out;
+    },
+  ];
 }

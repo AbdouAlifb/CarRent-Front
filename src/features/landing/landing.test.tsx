@@ -221,27 +221,17 @@ describe('landing heads (Decisions 110, 112, 114)', () => {
     });
   });
 
-  it('marks up the cars shown and the visible «N voitures · dès X» only', () => {
+  it('marks up the cars shown as an ItemList, never as a Product offer', () => {
     const shown = [
       { id: 'a', name: 'Dacia Logan', pricePerDay: 287.5 },
       { id: 'b', name: 'Kia Picanto', pricePerDay: 300 },
     ] as VehicleSummary[];
-    const [list, product] = liveJsonLd({
-      name: 'Location de voiture à Marrakech',
-      path: '/location-voiture/marrakech',
-      shown,
-      offer: { count: 45, lowPrice: 287.5 },
-    }) as [Record<string, unknown>, { offers: Record<string, unknown> }];
-    expect(list).toMatchObject({ '@type': 'ItemList', numberOfItems: 2 });
-    expect(JSON.stringify(list)).toContain('https://cardnd.com/listings/listing-details/b');
-    expect(product.offers).toEqual({
-      '@type': 'AggregateOffer',
-      lowPrice: 288,
-      offerCount: 45,
-      priceCurrency: 'MAD',
-    });
-    expect(liveJsonLd({ name: 'x', path: '/x', shown: [] })).toEqual([]);
-    expect(liveJsonLd({ name: 'x', path: '/x', shown: [], offer: { count: 0, lowPrice: 0 } })).toEqual([]);
+    const ld = liveJsonLd({ name: 'Location de voiture à Marrakech', shown });
+    expect(ld).toHaveLength(1);
+    expect(ld[0]).toMatchObject({ '@type': 'ItemList', numberOfItems: 2 });
+    expect(JSON.stringify(ld)).toContain('https://cardnd.com/listings/listing-details/b');
+    expect(JSON.stringify(ld)).not.toMatch(/Product|AggregateOffer/);
+    expect(liveJsonLd({ name: 'x', shown: [] })).toEqual([]);
   });
 });
 

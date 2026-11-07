@@ -145,8 +145,8 @@ Mockup states are reached with `window.__dc` (see `design/README.md`).
   itself rendered in `#root` (`src/entry-server.tsx`, Decision 113). `<Seo>` renders nothing at build time: the head
   of a prerendered page is the one `heads.ts` computes, so both must use the same functions. Never a live number
   (price, count) in a title or description: the build-time data can be days old. JSON-LD built from live data
-  (ItemList, AggregateOffer) goes in the page body with `<JsonLd>` (`@/components/seo/JsonLd`), so the prerendered
-  HTML carries it with the values it shows.
+  (ItemList) goes in the page body with `<JsonLd>` (`@/components/seo/JsonLd`), so the prerendered HTML carries it
+  with the values it shows.
 - Prerendered pages are hydrated (`src/main.tsx`): their first render in the browser must equal the build's. In a
   component such a page renders (shell included), never read storage, `navigator`, `window`, the clock (`today()`,
   `Date.now()`, `new Date()`) or `Math.random()` while rendering; read them once `useHydrated()`
@@ -164,10 +164,11 @@ Mockup states are reached with `window.__dc` (see `design/README.md`).
   unique per page: never the same text with the name swapped; Decisions 110, 114) and an English slug (`en`): every
   landing page also exists at `/en/…`, shown in English without storing the language, with reciprocal `hreflang`
   (`<Seo alternates>`, static heads, sitemap; Decision 112). No other page gets an English URL or `hreflang`. Their
-  FAQPage and BreadcrumbList come from `seo.ts` (static head and page share the same questions); ItemList and
-  AggregateOffer are added in the browser from the data shown (`liveJsonLd`), never with a number the page does not
-  show. Landing pages render the same on the server and in the browser: no dates, storage or `window` in render, links
-  to the results without dates (`cityResultsUrl`). The sitemap is written by the build from the static heads.
+  FAQPage and BreadcrumbList come from `seo.ts` (static head and page share the same questions); the ItemList of the
+  cars shown comes from the data the page shows (`liveJsonLd`). No Product/AggregateOffer on a page that lists cars
+  (Google's product snippets are for one product). Landing pages render the same on the server and in the browser:
+  no dates, storage or `window` in render, links to the results without dates (`cityResultsUrl`). The sitemap is
+  written by the build from the static heads.
 - Meta Pixel: `track(event, params, eventId?)` from `@/services/analytics` (no-op outside cardnd.com).
   PageView is automatic. Events: Search (vehicle search submit), ViewContent (vehicle loaded),
   InitiateCheckout (valid «Pré-autoriser»), Purchase (card authorised or zero-fee booking; value = server

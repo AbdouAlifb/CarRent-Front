@@ -672,29 +672,29 @@ await flow('seo: titles, canonical, robots and JSON-LD (http)', async (page) => 
   assert(!sitemap.includes('/listings/listing-grid/suv-44'), 'static sitemap: no old category URL');
 }, { expectHttp: [{ status: 404 }] });
 
-await flow('seo: landing pages show live numbers and mark them up (http)', async (page) => {
-  // Hub: «N voitures · N agences vérifiées · dès X / jour», the same N and X in the AggregateOffer (Decision 114).
+await flow('seo: landing pages show live numbers and mark up their cars (http)', async (page) => {
+  // «N voitures · N agences vérifiées · dès X / jour» and an ItemList of the cars shown; no Product/AggregateOffer
+  // (a landing page lists cars, it is not one product: Decision 115).
   for (const url of ['/location-voiture-maroc', '/location-voiture/marrakech']) {
     await page.goto(`${APP}${url}`);
     await page.getByRole('heading', { level: 1 }).waitFor();
     const stats = page.getByText(/^\d+ voitures? · /);
     await stats.waitFor();
     const text = (await stats.textContent()) ?? '';
-    const m = /^(\d+) voitures? · (?:\d+ agences? vérifiées? · )?dès (\d[\d\u202f\u00a0 ]*?)\s?MAD/.exec(text);
-    assert(m, `stats ${url}: ${text}`);
-    await page.waitForFunction(() =>
-      [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => s.textContent.includes('AggregateOffer')),
-    );
-    const offer = await page.evaluate(() =>
-      [...document.querySelectorAll('script[type="application/ld+json"]')]
-        .flatMap((s) => [JSON.parse(s.textContent)].flat())
-        .find((o) => o['@type'] === 'Product').offers,
-    );
-    assert(offer.offerCount === Number(m[1]), `offerCount ${url}: ${JSON.stringify(offer)} vs ${text}`);
-    assert(offer.lowPrice === Number(m[2].replace(/\D/g, '')), `lowPrice ${url}: ${JSON.stringify(offer)} vs ${text}`);
-    assert(offer.priceCurrency === 'MAD', `currency ${url}`);
-    // The cars shown are links to their pages.
+    assert(/^(\d+) voitures? · (?:\d+ agences? vérifiées? · )?dès (\d[\d\u202f\u00a0 ]*?)\s?MAD/.test(text), `stats ${url}: ${text}`);
+    // The cars shown are links to their pages, and the ItemList names exactly those links.
     await page.locator('main article a[href^="/listings/listing-details/"]').first().waitFor();
+    const ld = await page.evaluate(() =>
+      [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => [JSON.parse(s.textContent)].flat()),
+    );
+    assert(!ld.some((o) => o['@type'] === 'Product' || JSON.stringify(o).includes('AggregateOffer')), `no offer markup ${url}`);
+    const list = ld.find((o) => o['@type'] === 'ItemList');
+    assert(list && list.numberOfItems === list.itemListElement.length, `ItemList ${url}: ${JSON.stringify(list)}`);
+    const shown = await page.$$eval('main article a[href^="/listings/listing-details/"]', (as) =>
+      as.map((a) => new URL(a.href).pathname),
+    );
+    for (const item of list.itemListElement)
+      assert(shown.includes(new URL(item.url).pathname), `ItemList ${url}: ${item.url} is not a card of the page`);
   }
   // Old sitemap category URL, bare → the Marrakech category page (client redirect).
   await page.goto(`${APP}/listings/listing-grid/economy`);

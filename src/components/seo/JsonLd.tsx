@@ -1,5 +1,5 @@
 /**
- * Structured data built from the data a page shows (the landing pages' ItemList and AggregateOffer, Decision 114):
+ * Structured data built from the data a page shows (the landing pages' ItemList of the cars shown, Decisions 114, 115):
  * rendered in place, in the page itself, both at build time from the build-time data (Decision 115) and in the
  * browser, so the prerendered HTML carries the same values as its visible cars and prices and the browser keeps it
  * up to date when the live data arrives. `<Seo>`'s JSON-LD only exists once the page runs (Decision 113), so it holds
