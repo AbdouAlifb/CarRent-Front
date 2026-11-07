@@ -119,7 +119,7 @@ export const en = translation<typeof fr>()({
   'airport.road.title': 'Leaving the airport',
   'airport.prepare.title': 'What to have ready before you land',
   'airport.prepare.text':
-    'Keep your passport or ID card, your driving licence and the bank card in the driver’s name to hand: the agency needs them to hand over the car and for the deposit. Your booking voucher, with its QR code and PIN code, is in “My trips”. When you book, pick a realistic pickup time after landing.',
+    'Keep your passport or ID card, your driving licence and the bank card in the driver’s name to hand: the agency needs them to hand over the car; the deposit is taken by card imprint or in cash, depending on the agency. Your booking voucher, with its QR code and PIN code, is in “My trips”. When you book, pick a realistic pickup time after landing.',
   'airport.faq.fee.q': 'Is delivery to {airport} airport charged?',
   'airport.faq.fee.a':
     'It depends on the agency. Choose delivery and give the airport when you book: the delivery fee is shown before you pay, and some agencies deliver for free.',
@@ -162,7 +162,7 @@ export const en = translation<typeof fr>()({
     'Yes, a city car or a compact handles the motorway without trouble. For long drives with several people and luggage, check the number of seats and the category on the car’s page.',
   'category.economique.faq2.q': 'Are mileage and fuel included?',
   'category.economique.faq2.a':
-    'Unless stated otherwise, mileage is unlimited and the car goes back with the same fuel level as at pickup. Each agency’s terms are shown before you book.',
+    'The mileage included is shown on each car; unless stated otherwise, the car goes back with the same fuel level as at pickup. Each agency’s terms are shown before you book.',
   'category.luxe.faq1.q': 'What deposit is there for a luxury car?',
   'category.luxe.faq1.a':
     'It is set by the agency and shown on each car before you book; it is often higher than for a city car. It is taken by card imprint or in cash, depending on the agency, then returned after the rental.',

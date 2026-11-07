@@ -16,7 +16,7 @@ export const FAQ: FaqContent = {
         {
           id: 'puis-je-modifier-prolonger-ou-annuler',
           q: 'Can I change, extend or cancel my booking?',
-          a: 'You can cancel from “My trips”, according to the refund policy shown before you book. To change or extend, talk to the agency.',
+          a: 'You can cancel from “My trips”, according to the refund policy shown before you book. To extend, send a request from “My trips”; to change, contact support.',
         },
         {
           id: 'est-il-sur-de-reserver-une',
@@ -72,7 +72,7 @@ export const FAQ: FaqContent = {
         {
           id: 'kilometrage-et-carburant',
           q: 'Mileage and fuel',
-          a: 'Unless otherwise stated: unlimited mileage and return with the same fuel level.',
+          a: 'The mileage included is shown on each car; unless otherwise stated, return with the same fuel level.',
         },
         {
           id: 'assurance-et-franchise',

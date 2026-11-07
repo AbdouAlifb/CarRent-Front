@@ -126,7 +126,7 @@ export const fr = {
   'airport.road.title': 'En quittant l’aéroport',
   'airport.prepare.title': 'À préparer avant d’atterrir',
   'airport.prepare.text':
-    'Gardez à portée de main votre passeport ou votre carte d’identité, votre permis de conduire et la carte bancaire au nom du conducteur : l’agence en a besoin pour vous remettre la voiture et pour la caution. Votre bon de réservation, avec son QR code et son code PIN, se trouve dans « Mes voyages ». Au moment de réserver, choisissez une heure de prise en charge réaliste après l’atterrissage.',
+    'Gardez à portée de main votre passeport ou votre carte d’identité, votre permis de conduire et la carte bancaire au nom du conducteur : l’agence en a besoin pour vous remettre la voiture ; la caution est prise par empreinte bancaire ou en espèces, selon l’agence. Votre bon de réservation, avec son QR code et son code PIN, se trouve dans « Mes voyages ». Au moment de réserver, choisissez une heure de prise en charge réaliste après l’atterrissage.',
   'airport.faq.fee.q': 'La livraison à l’aéroport {airport} est-elle payante ?',
   'airport.faq.fee.a':
     'Cela dépend de l’agence. Choisissez la livraison et indiquez l’aéroport au moment de réserver : les frais de livraison s’affichent avant le paiement, et certaines agences livrent gratuitement.',
@@ -171,7 +171,7 @@ export const fr = {
     'Oui, une citadine ou une compacte roule sans difficulté sur autoroute. Pour de longs trajets à plusieurs avec des bagages, regardez le nombre de places et la catégorie sur la fiche de la voiture.',
   'category.economique.faq2.q': 'Le kilométrage et le carburant sont-ils compris ?',
   'category.economique.faq2.a':
-    'Sauf mention contraire, le kilométrage est illimité et la voiture se rend avec le même niveau de carburant qu’au départ. Les conditions de chaque agence s’affichent avant de réserver.',
+    'Le kilométrage inclus est indiqué sur chaque voiture ; sauf mention contraire, la voiture se rend avec le même niveau de carburant qu’au départ. Les conditions de chaque agence s’affichent avant de réserver.',
   'category.luxe.faq1.q': 'Quelle caution pour une voiture de luxe ?',
   'category.luxe.faq1.a':
     'Elle est fixée par l’agence et affichée sur chaque voiture avant de réserver ; elle est souvent plus élevée que pour une citadine. Elle est prise par empreinte bancaire ou en espèces, selon l’agence, puis restituée après le retour.',

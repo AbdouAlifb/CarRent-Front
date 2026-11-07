@@ -21,7 +21,7 @@ export const FAQ: FaqContent = {
         {
           id: 'puis-je-modifier-prolonger-ou-annuler',
           q: 'Puis-je modifier, prolonger ou annuler ma réservation?',
-          a: 'Vous pouvez annuler depuis « Mes voyages », selon la politique de remboursement affichée avant de réserver. Pour modifier ou prolonger, voyez avec l’agence.',
+          a: 'Vous pouvez annuler depuis « Mes voyages », selon la politique de remboursement affichée avant de réserver. Pour prolonger, faites une demande depuis « Mes voyages » ; pour modifier, contactez l’assistance.',
         },
         {
           id: 'est-il-sur-de-reserver-une',
@@ -77,7 +77,7 @@ export const FAQ: FaqContent = {
         {
           id: 'kilometrage-et-carburant',
           q: 'Kilométrage et carburant',
-          a: 'Sauf mention contraire : kilométrage illimité et restitution avec le même niveau de carburant.',
+          a: 'Le kilométrage inclus est indiqué sur chaque voiture ; sauf mention contraire, restitution avec le même niveau de carburant.',
         },
         {
           id: 'assurance-et-franchise',
