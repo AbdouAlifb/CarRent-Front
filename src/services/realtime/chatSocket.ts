@@ -12,6 +12,7 @@
  * The server accepts a socket without a valid token (unauthenticated) and only says so when a room is
  * refused (`chat:join_denied {reason:'unauthenticated'}`): such a connection does not count as live.
  */
+import type { io as connect } from 'socket.io-client';
 import type { Message } from '../domain';
 import { MessageSchema, toMessage } from '../http/mappers/messages';
 
@@ -87,9 +88,11 @@ const defaultFactory: SocketFactory = (url, options) => {
   const pending: ((s: SocketLike) => unknown)[] = [];
   const run = (op: (s: SocketLike) => unknown) => (socket ? op(socket) : pending.push(op));
   void import('socket.io-client').then(
-    ({ io }) => {
-      if (closed) return;
-      const s: SocketLike = io(url, options);
+    // `undefined` when another `vite:preloadError` listener handled the failure (Vite then resolves the import
+    // with nothing): no live connection, the messages keep polling.
+    (m: { io: typeof connect } | undefined) => {
+      if (!m || closed) return;
+      const s: SocketLike = m.io(url, options);
       socket = s;
       for (const op of pending.splice(0)) op(s);
     },

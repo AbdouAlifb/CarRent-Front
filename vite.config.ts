@@ -89,7 +89,19 @@ export default defineConfig(({ mode, isSsrBuild }) => {
           // deletes it: it lists source file names).
           manifest: true,
           // The demo data source has no side effects: an http build (services/index.ts) drops it whole.
-          rollupOptions: { treeshake: { moduleSideEffects: (id) => !id.includes('/src/services/mock/') } },
+          rollupOptions: {
+            treeshake: { moduleSideEffects: (id) => !id.includes('/src/services/mock/') },
+            output: {
+              // The live chat client (loaded on the first chat connection) under a known name: the chunk-reload
+              // guard (src/app/preloadRecovery.ts) leaves its failure to the chat's own fallback (polling).
+              manualChunks: (id) =>
+                /node_modules\/(socket\.io-client|socket\.io-parser|engine\.io-client|engine\.io-parser|@socket\.io\/component-emitter)\//.test(
+                  id,
+                )
+                  ? 'chat-client'
+                  : undefined,
+            },
+          },
         },
     css: { modules: { localsConvention: 'camelCaseOnly' } },
     test: {
