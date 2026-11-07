@@ -29,9 +29,10 @@
  * (platform config, categories, the cars of its city or of the country) are fetched through the app's `Api` from
  * `REACT_APP_BASE_URL`: GET only, 5 s per call, 60 s for the whole build. Whatever fails or comes too late, the page
  * renders without that data (its loading state, as in the browser before its data arrives) and the build goes on;
- * the summary prints how many pages have their data. No network while a page renders. A page that does not render
- * (redirect, unknown slug, route or render error) fails the build. `build/.vite/` (the manifest, which lists source
- * file names) is deleted once used.
+ * the summary prints how many pages have their data. The home page is prerendered without data: its car images would
+ * then download with the hero image, its LCP (lab: 4.0 → 6.1 s). No network while a page renders. A page that does
+ * not render (redirect, unknown slug, route or render error) fails the build. `build/.vite/` (the manifest, which
+ * lists source file names) is deleted once used.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -234,11 +235,13 @@ async function main() {
   const homePage = homeHead();
 
   const stats = { pages: 0, withData: 0, partial: 0, failed: new Map() };
-  const page = async (head) => {
+  const page = async (head, { withData = true } = {}) => {
     const locale = head.locale ?? 'fr';
     loaded.clear();
-    const { data, wanted, failed } = await network.while(() => prefetch(head.path, locale));
-    stats.pages++;
+    const { data, wanted, failed } = withData
+      ? await network.while(() => prefetch(head.path, locale))
+      : { data: null, wanted: [], failed: [] };
+    if (withData) stats.pages++;
     if (wanted.length && !failed.length) stats.withData++;
     else if (data) stats.partial++;
     for (const key of failed) stats.failed.set(key, (stats.failed.get(key) ?? 0) + 1);
@@ -269,7 +272,7 @@ async function main() {
     count++;
   }
   if (home) {
-    write('index.html', await page(homePage));
+    write('index.html', await page(homePage, { withData: false }));
     count++;
   }
   rmSync(join(dist, '.vite'), { recursive: true, force: true });
