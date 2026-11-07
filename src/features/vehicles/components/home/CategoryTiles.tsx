@@ -98,7 +98,8 @@ export function CategoryTiles({ headingClassName }: { headingClassName?: string 
                 <span>{t.rich('categories.from', { price: money(tile.fromPrice) })}</span>
               </span>
               <span className={styles.tv}>
-                <img className="m-lift-car" src={tile.image} alt="" />
+                {/* Lazy: below the hero, and no build-time preload competing with the hero image (LCP). */}
+                <img className="m-lift-car" src={tile.image} alt="" loading="lazy" />
               </span>
             </Link>
           ))}

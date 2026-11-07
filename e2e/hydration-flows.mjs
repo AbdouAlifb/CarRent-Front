@@ -16,7 +16,8 @@
  * prerendered one (hydrated pages), more than one `<title>` or canonical once the page is running, or a link that
  * does not navigate inside the app (the page must be interactive: no full reload).
  *
- *   VITE_DATA_SOURCE=http VITE_API_SAME_ORIGIN=true PRERENDER_HOME=1 npm run build    # the home page too
+ *   # the home page too, and build-time data (Decision 115) from the local backend:
+ *   VITE_DATA_SOURCE=http VITE_API_SAME_ORIGIN=true REACT_APP_BASE_URL=http://127.0.0.1:5055 PRERENDER_HOME=1 npm run build
  *   . /srv/projects/cardnd/.work/e2e/browser-env.sh
  *   CHROMIUM_PATH=/opt/pw-browsers/chromium node e2e/hydration-flows.mjs [--dist=build]
  *
@@ -132,7 +133,7 @@ const decode = (s) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Every page file with a body: its path, language, prerendered H1 and English twin (hreflang). */
+/** Every page file with a body: its path, language, prerendered H1, English twin (hreflang), build-time data. */
 function prerenderedPages() {
   const pages = new Map();
   const walk = (dir) => {
@@ -149,6 +150,8 @@ function prerenderedPages() {
           lang: /<html lang="([a-z]+)"/.exec(html)?.[1] ?? 'fr',
           h1: decode(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(root)?.[1] ?? ''),
           en: /hreflang="en" href="https:\/\/cardnd\.com([^"]+)"/.exec(html)?.[1] ?? null,
+          // Decision 115: the page was rendered with build-time data (cars, prices, live JSON-LD).
+          data: html.includes('<script type="application/json" id="__CARDND_QUERY__">'),
         });
       }
     }
@@ -160,7 +163,9 @@ function prerenderedPages() {
 const pages = prerenderedPages();
 if (!pages.length) throw new Error(`no prerendered page in ${DIST}`);
 const byPath = new Map(pages.map((p) => [p.path, p]));
-console.log(`${pages.length} prerendered pages in ${DIST} (catch-all ${CATCHALL}), states ${STATES.join(', ')}`);
+console.log(
+  `${pages.length} prerendered pages in ${DIST} (${pages.filter((p) => p.data).length} with build-time data, catch-all ${CATCHALL}), states ${STATES.join(', ')}`,
+);
 
 /* ── Checks ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -242,11 +247,16 @@ async function check(state, page, { mobile = false } = {}) {
       titles: document.querySelectorAll('title').length,
       canonicals: document.querySelectorAll('link[rel="canonical"]').length,
       staticHead: document.querySelectorAll('[data-static-head]').length,
+      // Live JSON-LD (`<JsonLd>`) once, never also in `<Seo>`'s or the static head's.
+      itemLists: [...document.querySelectorAll('script[type="application/ld+json"]')].filter((s) =>
+        /"@type":"ItemList"/.test(s.textContent ?? ''),
+      ).length,
     }));
     assert(!got.errors.length, `hydration errors: ${got.errors.join(' | ')}`);
     assert(got.boot === want.boot, `boot ${got.boot}, expected ${want.boot}`);
     assert(got.titles === 1 && got.canonicals <= 1, `${got.titles} titles, ${got.canonicals} canonicals`);
     assert(got.staticHead === 0, `${got.staticHead} static head tags left once running`);
+    assert(got.itemLists <= 1, `${got.itemLists} ItemList JSON-LD scripts`);
     const h1 = decode(await tab.locator('main h1').first().innerText({ timeout: 10_000 }));
     if (want.h1 !== null) assert(h1 === want.h1, `H1 «${h1}», expected «${want.h1}»`);
     else assert(h1.length > 0, 'no H1');

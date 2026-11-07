@@ -4,6 +4,7 @@ import { cityResultsUrl } from '@/app/paths';
 import { usePreferences } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { Seo } from '@/components/seo/Seo';
 import { ButtonLink, Icon } from '@/design-system';
 import { useT, type Locale } from '@/i18n';
@@ -105,8 +106,9 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
         description={seo.description}
         path={seo.path}
         alternates={seo.alternates}
-        jsonLd={[...seo.jsonLd, ...live]}
+        jsonLd={seo.jsonLd}
       />
+      <JsonLd data={live} />
       <PageHeader
         eyebrow={t('car.eyebrow')}
         title={t.rich('car.title', { city, serif: (x) => <span className="t-serif">{x}</span> })}

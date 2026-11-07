@@ -61,7 +61,8 @@ export function HeroShowcase({ live, ariaLabel, slides = [], note, onOpen }: Pro
         {(rotating ? slides : slides.slice(0, 1)).map((s, i) => (
           <span key={s.id} className={clsx(styles.slide, rotating && SLIDE[i])}>
             <span className={clsx(styles.stage, s.fit === 'cover' && styles.cover)}>
-              <img src={s.image} alt={s.imageAlt} />
+              {/* The next slides only show after 4 s: no build-time preload competing with the hero image. */}
+              <img src={s.image} alt={s.imageAlt} loading={i === 0 ? undefined : 'lazy'} />
             </span>
             <span className={styles.info}>
               <span className={styles.top}>

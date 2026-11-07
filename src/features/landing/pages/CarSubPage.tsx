@@ -4,6 +4,7 @@ import { cityResultsUrl } from '@/app/paths';
 import { usePreferences } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { Seo } from '@/components/seo/Seo';
 import { ButtonLink, Icon } from '@/design-system';
 import { useT, type Locale } from '@/i18n';
@@ -98,8 +99,9 @@ function AirportView({ c, lang }: { c: MainCity; lang: Locale }) {
         description={seo.description}
         path={seo.path}
         alternates={seo.alternates}
-        jsonLd={[...seo.jsonLd, ...live]}
+        jsonLd={seo.jsonLd}
       />
+      <JsonLd data={live} />
       <PageHeader
         eyebrow={t('airport.eyebrow')}
         title={t.rich('airport.title', { airport, serif: (x) => <span className="t-serif">{x}</span> })}
@@ -187,8 +189,9 @@ function CategoryView({ c, cat, lang }: { c: MainCity; cat: LandingCategory; lan
         description={seo.description}
         path={seo.path}
         alternates={seo.alternates}
-        jsonLd={[...seo.jsonLd, ...live]}
+        jsonLd={seo.jsonLd}
       />
+      <JsonLd data={live} />
       <PageHeader
         eyebrow={t('car.others.link', { city })}
         title={t.rich(`category.${cat.key}.title`, { city, serif: (x) => <span className="t-serif">{x}</span> })}

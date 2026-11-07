@@ -13,8 +13,15 @@ interface PrerenderModule {
   routeAssets(manifest: object, modules: Iterable<string>, entry?: string): Assets;
   withBody(
     html: string,
-    page: { path: string; body: string; universe: string; locale?: string; assets?: Assets },
+    page: { path: string; body: string; universe: string; locale?: string; assets?: Assets; data?: object | null },
   ): string;
+  buildNetwork(
+    realFetch: (input: unknown, init?: RequestInit) => Promise<unknown>,
+    options?: { callMs?: number; budgetMs?: number; now?: () => number },
+  ): {
+    fetch: (input: unknown, init?: RequestInit) => Promise<unknown>;
+    while<T>(task: () => Promise<T>): Promise<T>;
+  };
 }
 // The prerender is a Node script (scripts/prerender.mjs); its rendering is pure.
 const SCRIPT = '../../scripts/prerender.mjs';
@@ -96,5 +103,58 @@ describe('page document with its body', () => {
       universe: 'veh',
     });
     expect(html).toContain("<p>$&amp; $' $1</p>");
+  });
+
+  it('embeds the build-time data right after #root, as JSON that no `</script>` can end', async () => {
+    const { renderPage, withBody } = await load();
+    const data = {
+      mutations: [],
+      queries: [{ queryKey: ['vehicles', 'online', ''], state: { data: '</script><b>' } }],
+    };
+    const html = withBody(renderPage(TEMPLATE, head), { path: head.path, body: '<div></div>', universe: 'veh', data });
+    const embedded = '<script type="application/json" id="__CARDND_QUERY__">';
+    expect(html).toContain(`<div id="root" data-prerendered="${head.path}"><div></div></div>${embedded}`);
+    const start = html.indexOf(embedded) + embedded.length;
+    const json = html.slice(start, html.indexOf('</script>', start));
+    expect(json).not.toContain('<');
+    expect(JSON.parse(json)).toEqual(data);
+    // No data, no element.
+    const bare = withBody(renderPage(TEMPLATE, head), { path: head.path, body: '<div></div>', universe: 'veh' });
+    expect(bare).not.toContain('__CARDND_QUERY__');
+  });
+});
+
+describe('network of the build (build-time data)', () => {
+  const CONFIG_URL = 'https://api.cardnd.com/api/config/platform';
+
+  it('is closed while pages render, open for a page’s data', async () => {
+    const net = (await load()).buildNetwork(() => Promise.resolve('ok'));
+    expect(() => net.fetch(CONFIG_URL)).toThrow(/no network/);
+    await expect(net.while(() => net.fetch(CONFIG_URL))).resolves.toBe('ok');
+    expect(() => net.fetch(CONFIG_URL)).toThrow(/no network/);
+  });
+
+  it('sends GET only, each call with a timeout', async () => {
+    const seen: RequestInit[] = [];
+    const net = (await load()).buildNetwork((_input, init) => {
+      seen.push(init ?? {});
+      return Promise.resolve('ok');
+    });
+    await net.while(async () => {
+      await expect(net.fetch(CONFIG_URL, { method: 'POST' })).rejects.toThrow(/GET only/);
+      await net.fetch(CONFIG_URL);
+    });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('sends nothing once the build’s time budget is spent', async () => {
+    let t = 0;
+    const net = (await load()).buildNetwork(() => Promise.resolve('ok'), { budgetMs: 60_000, now: () => t });
+    await net.while(async () => {
+      await expect(net.fetch(CONFIG_URL)).resolves.toBe('ok');
+      t = 60_000;
+      await expect(net.fetch(CONFIG_URL)).rejects.toThrow(/budget/);
+    });
   });
 });

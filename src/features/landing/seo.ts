@@ -5,8 +5,9 @@
  * FAQPage, built from the questions the page shows). `lang` is the language of the page's URL (Decision 112): the
  * canonical is that URL, and `alternates` lists both versions for `hreflang`.
  *
- * The live JSON-LD (ItemList of the cars shown, AggregateOffer of the visible «N voitures · dès X») is added by the
- * page in the browser only once its data is loaded (`liveJsonLd`): never in the static head, never stale.
+ * The live JSON-LD (ItemList of the cars shown, AggregateOffer of the visible «N voitures · dès X») is rendered by the
+ * page in its body (`liveJsonLd`, `<JsonLd>`) from the data it shows: the build-time data in the prerendered HTML
+ * (Decision 115), then the live data in the browser; never in the static head.
  */
 import { paths } from '@/app/paths';
 import { getT, type Locale, type Translate } from '@/i18n';
@@ -228,7 +229,7 @@ export function experienceCitySeo(c: LandingCity, t: T = getT(messages), lang: L
   };
 }
 
-/* ── Live structured data (browser only, from the data the page shows) ── */
+/* ── Live structured data (in the page body, from the data the page shows) ── */
 
 interface LiveInput {
   /** The page's subject («Location de voiture à Marrakech»). */

@@ -13,6 +13,8 @@
  * - the page itself in `#root`, rendered by `src/entry-server.tsx` with the app's routes, and marked
  *   `data-prerendered="<path>"` (`src/main.tsx` hydrates it; it renders on the client when the marker is absent or
  *   names another URL);
+ * - its build-time data (Decision 115) right after `#root`: `<script type="application/json" id="__CARDND_QUERY__">`,
+ *   the query cache the page was rendered with (`src/app/buildData.ts`);
  * - the stylesheets and JS chunks of the page's routes (`<link rel="stylesheet">`, `modulepreload`), from the client
  *   build's manifest, after the entry's own: the page is styled at first paint and its code loads in parallel.
  * It writes it as `build/<path>.html` (layout `html`, the default) and/or `build/<path>/index.html` (`dir`; App
@@ -23,10 +25,13 @@
  * `build/app.html`, a byte copy of the empty shell, is always written, and the home page is prerendered into
  * `index.html` only with `--home` (or `PRERENDER_HOME=1`), once the host's catch-all document is `app.html`.
  *
- * No network: `fetch` is disabled while pages render (no build-time API data yet, F-12): data-dependent parts are
- * in their loading state, exactly as the browser's first render. A page that does not render (redirect, unknown
- * slug, route or render error) fails the build. `build/.vite/` (the manifest, which lists source file names) is
- * deleted once used.
+ * Build-time data (Decision 115, amends F-12): before each page is rendered, the public queries its first render uses
+ * (platform config, categories, the cars of its city or of the country) are fetched through the app's `Api` from
+ * `REACT_APP_BASE_URL`: GET only, 5 s per call, 60 s for the whole build. Whatever fails or comes too late, the page
+ * renders without that data (its loading state, as in the browser before its data arrives) and the build goes on;
+ * the summary prints how many pages have their data. No network while a page renders. A page that does not render
+ * (redirect, unknown slug, route or render error) fails the build. `build/.vite/` (the manifest, which lists source
+ * file names) is deleted once used.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -141,11 +146,12 @@ const ROOT_TAG = '<div id="root"></div>';
 const LEADING_LINKS = /^(?:<link\b[^>]*>)+/;
 
 /**
- * Pure: a page document (`renderPage`'s output) with the rendered page in `#root`, `<html lang data-universe>` of the
- * page, and in the head: the resource hints React wrote before the page (they belong to the head, and are not part
- * of the tree the browser hydrates), then the route's stylesheets and chunks.
+ * Pure: a page document (`renderPage`'s output) with the rendered page in `#root`, its build-time data (`data`, a
+ * dehydrated query cache, or null) right after it, `<html lang data-universe>` of the page, and in the head: the
+ * resource hints React wrote before the page (they belong to the head, and are not part of the tree the browser
+ * hydrates), then the route's stylesheets and chunks.
  */
-export function withBody(html, { path, body, universe, locale = 'fr', assets = { css: [], js: [] } }) {
+export function withBody(html, { path, body, universe, locale = 'fr', assets = { css: [], js: [] }, data = null }) {
   if (!html.includes(ROOT_TAG)) throw new Error(`the template has no ${ROOT_TAG}`);
   if (!/<html\b[^>]*>/.test(html)) throw new Error('the template has no <html> tag');
   if (!html.includes('</head>')) throw new Error('the template has no </head>');
@@ -156,10 +162,45 @@ export function withBody(html, { path, body, universe, locale = 'fr', assets = {
     ...assets.css.map((href) => `    <link rel="stylesheet" crossorigin href="${attr(href)}">\n`),
     ...assets.js.map((href) => `    <link rel="modulepreload" crossorigin href="${attr(href)}">\n`),
   ].join('');
+  const embedded = data ? `<script type="application/json" id="${BUILD_DATA_ID}">${json(data)}</script>` : '';
   return html
     .replace(/<html\b[^>]*>/, `<html lang="${attr(locale)}" data-universe="${attr(universe)}">`)
     .replace('</head>', () => `${links}  </head>`)
-    .replace(ROOT_TAG, () => `<div id="root" data-prerendered="${attr(path)}">${page}</div>`);
+    .replace(ROOT_TAG, () => `<div id="root" data-prerendered="${attr(path)}">${page}</div>${embedded}`);
+}
+
+/** `src/app/buildData.ts`. */
+export const BUILD_DATA_ID = '__CARDND_QUERY__';
+
+/**
+ * The build's `fetch` (Decision 115): closed while pages render; while open (a page's build-time data), GET only,
+ * each call aborted after `callMs` and none sent once `budgetMs` of the build have passed since the first one.
+ */
+export function buildNetwork(realFetch, { callMs = 5_000, budgetMs = 60_000, now = Date.now } = {}) {
+  let open = false;
+  let deadline = null;
+  const fetch = (input, init = {}) => {
+    if (!open) throw new Error('prerender: no network while a page renders');
+    const method = String(init.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    if (method !== 'GET')
+      return Promise.reject(new Error(`prerender: ${method} refused (build-time data is GET only)`));
+    deadline ??= now() + budgetMs;
+    const left = deadline - now();
+    if (left <= 0) return Promise.reject(new Error('prerender: the build-time data time budget is spent'));
+    const timeout = AbortSignal.timeout(Math.min(callMs, left));
+    return realFetch(input, { ...init, signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout });
+  };
+  return {
+    fetch,
+    async while(task) {
+      open = true;
+      try {
+        return await task();
+      } finally {
+        open = false;
+      }
+    },
+  };
 }
 
 /* ── CLI ────────────────────────────────────────────────────────────────── */
@@ -181,29 +222,36 @@ async function main() {
   const manifestFile = join(dist, '.vite/manifest.json');
   if (!existsSync(ssr)) throw new Error(`${ssr} is missing: run \`vite build --ssr src/entry-server.tsx\` first`);
   if (!existsSync(manifestFile)) throw new Error(`${manifestFile} is missing: the client build needs build.manifest`);
-  globalThis.fetch = () => {
-    throw new Error('prerender: no network during the build');
-  };
+  const network = buildNetwork(globalThis.fetch.bind(globalThis));
+  globalThis.fetch = network.fetch;
   const loaded = new Set();
   globalThis.__cardndRouteModule = (id) => loaded.add(id);
-  const { staticHeads, homeHead, render } = await import(pathToFileURL(ssr).href);
+  const { staticHeads, homeHead, prefetch, render } = await import(pathToFileURL(ssr).href);
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
   const template = readFileSync(join(dist, 'index.html'), 'utf8');
   // Before any page is rendered: each render sets the page language of the shared store.
   const heads = staticHeads().filter((h) => h.path !== '/');
   const homePage = homeHead();
 
+  const stats = { pages: 0, withData: 0, partial: 0, failed: new Map() };
   const page = async (head) => {
+    const locale = head.locale ?? 'fr';
     loaded.clear();
-    const { prelude, universe } = await render(head.path, head.locale ?? 'fr');
+    const { data, wanted, failed } = await network.while(() => prefetch(head.path, locale));
+    stats.pages++;
+    if (wanted.length && !failed.length) stats.withData++;
+    else if (data) stats.partial++;
+    for (const key of failed) stats.failed.set(key, (stats.failed.get(key) ?? 0) + 1);
+    const { prelude, universe } = await render(head.path, locale, data);
     const body = await streamText(prelude);
     if (!body.trim()) throw new Error(`${head.path}: rendered nothing`);
     return withBody(renderPage(template, head), {
       path: head.path,
       body,
       universe,
-      locale: head.locale ?? 'fr',
+      locale,
       assets: routeAssets(manifest, loaded),
+      data,
     });
   };
   const write = (file, html) => {
@@ -227,6 +275,10 @@ async function main() {
   rmSync(join(dist, '.vite'), { recursive: true, force: true });
   console.log(
     `prerender: ${count} pages (${layout}) → ${dist}; home ${home ? 'prerendered in index.html' : 'not prerendered (index.html is the empty shell)'}; app.html = empty shell`,
+  );
+  const missing = [...stats.failed].map(([key, n]) => `${key} ×${n}`).join(', ');
+  console.log(
+    `prerender: build-time data on ${stats.withData}/${stats.pages} pages${stats.partial ? ` (${stats.partial} partial)` : ''}${missing ? `; not fetched: ${missing}` : ''}`,
   );
 }
 

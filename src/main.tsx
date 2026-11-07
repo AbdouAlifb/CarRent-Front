@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import '@/design-system/global.css';
 import { App } from '@/app/App';
+import { hydrateBuildData, readBuildData } from '@/app/buildData';
 import { createClientRouter } from '@/app/clientRouter';
 import { installPreloadRecovery } from '@/app/preloadRecovery';
 import { createQueryClient } from '@/app/queryClient';
@@ -42,9 +43,13 @@ applyDocumentLang(getLocale());
 
 async function start(container: HTMLElement) {
   const router = await createClientRouter(routes, { preload: prerendered });
+  const queryClient = createQueryClient();
+  // The page's build-time data (Decision 115): the first render equals the HTML, then every query refetches.
+  const data = hydrate ? readBuildData() : null;
+  if (data) hydrateBuildData(queryClient, data);
   const app = (
     <StrictMode>
-      <App router={router} queryClient={createQueryClient()} />
+      <App router={router} queryClient={queryClient} />
     </StrictMode>
   );
   window.__cardndBoot = hydrate ? 'hydrate' : 'render';
