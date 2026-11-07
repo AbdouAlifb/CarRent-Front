@@ -17,6 +17,7 @@ import type {
   VehiclePriceTier,
   VehicleSummary,
 } from '../../domain';
+import { categoryKey } from '../../domain';
 import type { PriceTier, PricingVehicle } from '@/lib/pricing';
 import { destinationPhoto, cityKey } from './destinationPhotos';
 import { firstImage, assetUrl, VEHICLE_PLACEHOLDER } from './media';
@@ -389,7 +390,7 @@ export function toCategorySummaries(
 ): CategorySummary[] {
   const out: CategorySummary[] = [];
   for (const cat of categories) {
-    const inCat = vehicles.filter((v) => v.category === cat.name);
+    const inCat = vehicles.filter((v) => categoryKey(v.category) === categoryKey(cat.name));
     if (!inCat.length) continue;
     const withPhoto = inCat.find((v) => v.image && v.image !== VEHICLE_PLACEHOLDER);
     out.push({

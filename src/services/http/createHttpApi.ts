@@ -124,7 +124,7 @@ import {
   type ConversationRecord,
   type MessageRecord,
 } from './mappers/messages';
-import { ALL_CATEGORIES, SUPPORT_DRAFT_ID } from '../domain';
+import { ALL_CATEGORIES, categoryKey, SUPPORT_DRAFT_ID } from '../domain';
 import {
   AgencyRulesSchema,
   AvailabilitySchema,
@@ -508,7 +508,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
     let list = records
       .map(remember)
       .map((r) => toVehicleSummary(r, baseUrl, names))
-      .filter((v) => filters.category === ALL_CATEGORIES || v.category === filters.category)
+      .filter((v) => filters.category === ALL_CATEGORIES || categoryKey(v.category) === categoryKey(filters.category))
       .filter(
         (v) =>
           filters.transmission === 'all' ||
