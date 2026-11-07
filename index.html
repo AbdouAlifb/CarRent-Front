@@ -7,6 +7,12 @@
     <!-- The API (REACT_APP_BASE_URL in production): its connection opens while the page's code loads. -->
     <link rel="preconnect" href="https://api.cardnd.com" crossorigin />
     <!--
+      The fonts of every page's H1 (Inter 800, Instrument Serif italic): fetched with the page instead of after the CSS,
+      so they swap in together and early; one arriving before the other could re-wrap the H1 twice (layout shift).
+    -->
+    <link rel="preload" href="/src/assets/fonts/inter-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <!--
       Head for crawlers and link previews that run no JavaScript (WhatsApp, Facebook…). Every page's <Seo> removes
       the `data-static-head` tags and renders its own (Decision 109). No canonical here: this file is also the
       catch-all document of every URL. scripts/prerender.mjs writes page-specific copies of it.

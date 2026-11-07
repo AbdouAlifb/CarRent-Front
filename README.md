@@ -133,9 +133,12 @@ APP_URL=http://localhost:5300 MOCK_URL=http://localhost:5301 node e2e/i18n-flows
 APP_URL=http://localhost:5300 MOCK_URL=http://localhost:5301 node e2e/content-flows.mjs   # contact form, terms PDF, support links
 
 # prerendered pages hydrate without error (first visit, stored English, stored EUR, signed in): serves build/ like
-# App Platform (/x → x/index.html, catch-all app.html) and proxies /api to the local backend
-VITE_DATA_SOURCE=http VITE_API_SAME_ORIGIN=true PRERENDER_HOME=1 npm run build
+# App Platform (/x → x/index.html, catch-all app.html) and proxies /api to the local backend; the build reads its
+# build-time data (cars, prices) from the local backend too
+VITE_DATA_SOURCE=http VITE_API_SAME_ORIGIN=true REACT_APP_BASE_URL=http://127.0.0.1:5055 PRERENDER_HOME=1 npm run build
 node e2e/hydration-flows.mjs
+# same build: layout shift of every car landing page on a throttled phone (fails above CLS 0.1)
+node e2e/cls-flows.mjs
 ```
 
 Common variables: `CHROMIUM_PATH` (when Playwright's own Chromium is not installed), `LOCAL_API_URL`
