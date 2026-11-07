@@ -173,7 +173,7 @@ await flow('switch to English in the preferences, shell in English, reload keeps
   await menu.getByRole('menuitem', { name: /Support/ }).waitFor();
   await page.keyboard.press('Escape');
   // Head tags follow the language; the canonical URL does not change.
-  assert(/Cardnd · Car and motorbike rental/.test(await page.title()), `title: ${await page.title()}`);
+  assert(/^Car rental Morocco: verified agencies, motorbikes/.test(await page.title()), `title: ${await page.title()}`);
   assert(
     (await page.locator('meta[property="og:locale"]').last().getAttribute('content')) === 'en_GB',
     'og:locale en_GB',
@@ -191,7 +191,7 @@ await flow('switch to English in the preferences, shell in English, reload keeps
   assert((await htmlLang(page)) === 'fr', 'html lang fr after switching back');
   assert((await storedLang(page)) === '"fr"', `cardnd.lang = ${await storedLang(page)}`);
   await page.locator('footer').getByText('Votre compte', { exact: true }).waitFor();
-  assert(/Location de voitures, motos et expériences/.test(await page.title()), `title: ${await page.title()}`);
+  assert(/^Location voiture Maroc\u00a0: agences vérifiées, motos/.test(await page.title()), `title: ${await page.title()}`);
 });
 
 await flow(

@@ -129,6 +129,9 @@ export const useVehicleCategories = (kind: VehicleKind, city: string) =>
   useQuery({ queryKey: qk.categories(kind, city), queryFn: () => api.vehicles.categories(kind, city) });
 export const useFeaturedVehicles = (city: string) =>
   useQuery({ queryKey: qk.featured(city), queryFn: () => api.vehicles.featured(city) });
+/** Landing pages (Decision 114): the cars online in a city (`null`: the country), no dates. */
+export const useOnlineCars = (city: string | null) =>
+  useQuery({ queryKey: qk.online(city), queryFn: () => api.vehicles.online(city) });
 export const useVehicle = (id: string) => useQuery({ queryKey: qk.vehicle(id), queryFn: () => api.vehicles.get(id) });
 export const useSimilarVehicles = (id: string) =>
   useQuery({ queryKey: qk.similar(id), queryFn: () => api.vehicles.similar(id) });

@@ -96,7 +96,10 @@ describe('results paging labels and head', () => {
       '/location-voiture/tanger',
     );
     expect(resultsSeo({ search: { ...search, city: 'Essaouira' }, category: 'Toutes', more: false }).path).toBe(
-      '/listings/listing-grid?city=Essaouira',
+      '/location-voiture/essaouira',
+    );
+    expect(resultsSeo({ search: { ...search, city: 'Ouarzazate' }, category: 'Toutes', more: false }).path).toBe(
+      '/listings/listing-grid?city=Ouarzazate',
     );
     expect(resultsSeo({ search, category: 'Luxe', more: false }).path).toBe('/listings/listing-grid?city=Marrakech');
     expect(seo.jsonLd).toMatchObject({ '@type': 'ItemList', numberOfItems: 2 });
@@ -105,9 +108,28 @@ describe('results paging labels and head', () => {
     expect(moto.title).toBe('Location de motos à Marrakech · Scooter');
     expect(moto.path).toBe('/listings/listing-grid?city=Marrakech&type=moto');
     expect(moto.jsonLd).toBeUndefined();
-    expect(resultsSeo({ search, category: 'Luxe', slug: 'luxury', more: false }).path).toBe(
-      '/listings/listing-grid/luxury',
+    // Old category URLs (Decision 114): their city × category page, else the city's own canonical; French labels.
+    expect(resultsSeo({ search, category: 'Luxury', slug: 'luxury', more: false }).path).toBe(
+      '/location-voiture/marrakech/luxe',
     );
+    const eco = resultsSeo({
+      search: { ...search, city: 'Tangier' },
+      category: 'Economy ',
+      slug: 'economy',
+      more: false,
+    });
+    expect(eco.path).toBe('/location-voiture/tanger/economique');
+    expect(eco.title).toBe('Location de voitures à Tangier · Économique');
+    expect(resultsSeo({ search, category: 'Standard', slug: 'standard', more: false }).path).toBe(
+      '/location-voiture/marrakech',
+    );
+    expect(
+      resultsSeo({ search: { ...search, city: 'Ouarzazate' }, category: 'SUV / 4×4', slug: 'suv-44', more: false })
+        .path,
+    ).toBe('/listings/listing-grid?city=Ouarzazate');
+    expect(
+      resultsSeo({ search: { ...search, kind: 'moto' }, category: 'Scooter', slug: 'scooter', more: false }).path,
+    ).toBe('/listings/listing-grid/scooter');
   });
 });
 

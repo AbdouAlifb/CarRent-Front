@@ -400,6 +400,14 @@ export function createMockApi(): Api {
             .slice(0, 8)
             .map(summary),
         ),
+      /* Landing pages (Decision 114): every demo car, cheapest first (demo data is one city). */
+      online: (city) => {
+        const cars = VEHICLES.filter((v) => v.kind === 'car').sort((a, b) => a.pricePerDay - b.pricePerDay);
+        return wait({
+          vehicles: cars.map((v) => ({ ...summary(v), city: city ?? v.city })),
+          agencies: new Set(cars.map((v) => v.agency.id)).size,
+        });
+      },
       get: (id) => {
         const v = VEHICLES.find((x) => x.id === id);
         return v

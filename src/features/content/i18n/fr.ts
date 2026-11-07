@@ -4,9 +4,9 @@
  */
 export const fr = {
   /* Head tags and breadcrumbs */
-  'seo.home.title': 'Cardnd · Location de voitures, motos et expériences au Maroc',
+  'seo.home.title': 'Location voiture Maroc : agences vérifiées, motos et expériences · Cardnd',
   'seo.home.description':
-    'Louez une voiture, une moto ou réservez une expérience auprès d’agences vérifiées au Maroc. Prix total affiché, paiement sécurisé.',
+    'Location de voiture au Maroc auprès d’agences locales vérifiées, à Marrakech, Casablanca, Agadir, Tanger et dans leurs aéroports. Motos et expériences aussi. Prix total affiché.',
   'breadcrumb.home': 'Accueil',
 
   /* About */

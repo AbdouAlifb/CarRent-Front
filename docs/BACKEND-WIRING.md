@@ -45,6 +45,7 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 | vehicles.search | cars `GET /api/client/available-cars` (city, dates, times, sort, category, transmission, free delivery); bikes `GET /api/client/bikes/available` + client-side filters |
 | vehicles.categories | `GET /api/categories` + city vehicles |
 | vehicles.featured | `GET /api/client/available-cars` (no dates), first 8 |
+| vehicles.online | city: the same `GET /api/client/available-cars?city=` list as `featured` (memoised, no extra request), all of it; country (`null`): `GET /api/client/cars-by-city`. Cheapest first, distinct `agencyId` count (landing pages, Decision 114) |
 | vehicles.get | `GET /api/client/cars/:id` or `/bikes/:id` + `GET /api/client/agencies/:id` + `GET /api/agency-rules/public/:agencyId` |
 | vehicles.similar | city vehicles, sorted by price distance |
 | vehicles.quote | signed in: `POST /api/reservations/quote`; guest: `lib/pricing` estimate (`Quote.isEstimate`, «Estimation» badge) |

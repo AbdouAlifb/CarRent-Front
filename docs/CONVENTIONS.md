@@ -153,10 +153,16 @@ Mockup states are reached with `window.__dc` (see `design/README.md`).
 - Links: anything that opens another page is a `<Link>` (`<a href>`), never a `<button onClick={navigate}>`: Google only
   follows `<a href>` (Decision 108). Style it like the button it replaces (`text-decoration: none`, the button's font
   size). Buttons are for actions on the page.
-- City landing pages: the registry `src/features/landing/cities.ts` is the only list (routes, sitemap, prerender, home
-  tiles, results canonical). A new city needs its texts in both landing catalogues (Decision 110) and an English slug
-  (`en`): every landing page also exists at `/en/…`, shown in English without storing the language, with reciprocal
-  `hreflang` (`<Seo alternates>`, static heads, sitemap; Decision 112). No other page gets an English URL or `hreflang`.
+- Landing pages: the registry `src/features/landing/cities.ts` (`LANDING_PAGES`: hub, cities, airports, city ×
+  category; `EXPERIENCE_CITIES`) is the only list (routes, static heads, sitemap, home tiles, results canonical). A new
+  city or page needs real inventory (no empty pages), its texts in both landing catalogues (`i18n/copy/{fr,en}/<city>.ts`,
+  unique per page: never the same text with the name swapped; Decisions 110, 114) and an English slug (`en`): every
+  landing page also exists at `/en/…`, shown in English without storing the language, with reciprocal `hreflang`
+  (`<Seo alternates>`, static heads, sitemap; Decision 112). No other page gets an English URL or `hreflang`. Their
+  FAQPage and BreadcrumbList come from `seo.ts` (static head and page share the same questions); ItemList and
+  AggregateOffer are added in the browser from the data shown (`liveJsonLd`), never with a number the page does not
+  show. Landing pages render the same on the server and in the browser: no dates, storage or `window` in render, links
+  to the results without dates (`cityResultsUrl`). The sitemap is written by the build from the static heads.
 - Meta Pixel: `track(event, params, eventId?)` from `@/services/analytics` (no-op outside cardnd.com).
   PageView is automatic. Events: Search (vehicle search submit), ViewContent (vehicle loaded),
   InitiateCheckout (valid «Pré-autoriser»), Purchase (card authorised or zero-fee booking; value = server

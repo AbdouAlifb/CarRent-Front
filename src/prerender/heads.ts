@@ -13,9 +13,9 @@ import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
 import { getT, LOCALES } from '@/i18n';
 import { messages as content } from '@/features/content/i18n';
 import { listSeo } from '@/features/experiences/seo';
-import { CAR_CITIES, EXPERIENCE_CITIES, type Alternates } from '@/features/landing/cities';
+import { EXPERIENCE_CITIES, LANDING_PAGES, type Alternates } from '@/features/landing/cities';
 import { messages as landing } from '@/features/landing/i18n';
-import { carCitySeo, experienceCitySeo } from '@/features/landing/seo';
+import { experienceCitySeo, landingSeo } from '@/features/landing/seo';
 import { messages as partner } from '@/features/partner/i18n';
 
 export interface StaticHead {
@@ -45,9 +45,10 @@ export function staticHeads(): StaticHead[] {
   });
   const exp = listSeo(DEFAULT_EXPERIENCE_FILTERS.city, null, undefined);
   return [
+    // Every car landing page (hub, cities, airports, city × category; Decision 114), French then English.
     ...LOCALES.flatMap((locale) =>
-      CAR_CITIES.map((c) => {
-        const h = carCitySeo(c, getT(landing, locale), locale);
+      LANDING_PAGES.map((p) => {
+        const h = landingSeo(p, getT(landing, locale), locale);
         return { ...h, title: full(h.title), locale };
       }),
     ),

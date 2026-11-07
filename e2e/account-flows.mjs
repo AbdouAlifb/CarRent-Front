@@ -465,14 +465,20 @@ async function resultsAndUrls(mode, app) {
     await page.goto(`${app}/listings/listing-grid/suv-44?city=Marrakech&transmission=Automatic`);
     await page.getByRole('group', { name: 'Catégories' }).getByRole('button', { name: /SUV \/ 4×4/, pressed: true }).waitFor();
     await page.getByRole('heading', { name: /modèle/ }).waitFor();
+    // The old category URL canonicalises to its city × category page (Decision 114); with a query it stays the results.
     must(
-      (await page.locator('link[rel=canonical]').getAttribute('href')) === 'https://cardnd.com/listings/listing-grid/suv-44',
+      (await page.locator('link[rel=canonical]').getAttribute('href')) ===
+        'https://cardnd.com/location-voiture/marrakech/suv-4x4',
       'slug canonical',
     );
     await page.goto(`${app}/listings/listing-grid/economy?city=Marrakech`);
     await page.getByRole('group', { name: 'Catégories' }).getByRole('button', { name: /Économique/, pressed: true }).waitFor();
     await page.goto(`${app}/listings/listing-grid/standard?city=Marrakech`);
     await page.getByRole('group', { name: 'Catégories' }).getByRole('button', { name: /Toutes/, pressed: true }).waitFor();
+    // Bare old sitemap URL → the Marrakech category page (Decision 114).
+    await page.goto(`${app}/listings/listing-grid/luxury`);
+    await page.waitForURL(/\/location-voiture\/marrakech\/luxe$/);
+    await page.getByRole('heading', { level: 1, name: /Location de voiture de luxe à Marrakech/ }).waitFor();
     // Redirects.
     await page.goto(`${app}/index`);
     await page.waitForURL(`${app}/`);

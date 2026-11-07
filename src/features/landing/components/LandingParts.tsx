@@ -1,9 +1,13 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Icon } from '@/design-system';
-import { useT } from '@/i18n';
+import { useFormat } from '@/app/state/preferences';
+import { VehicleCard } from '@/components/cards/VehicleCard';
+import { Button, EmptyState, Icon, Pill, Rail, Skeleton } from '@/design-system';
+import { ns, useT } from '@/i18n';
+import type { VehicleSummary } from '@/services/domain';
 import { messages } from '../i18n';
+import type { FaqItem } from '../seo';
 import styles from './Landing.module.css';
 
 /** A titled section of a landing page. */
@@ -27,22 +31,24 @@ export function LandingSection({
   );
 }
 
-/** The city texts, one card per heading. */
+/** The page texts, one card per heading; a text holds one or more paragraphs (separated by a blank line). */
 export function LandingCopy({ blocks }: { blocks: { title: string; text: string }[] }) {
   return (
     <section className={clsx(styles.section, styles.copy)}>
       {blocks.map((b) => (
         <article key={b.title}>
           <h2 className="t-display">{b.title}</h2>
-          <p>{b.text}</p>
+          {b.text.split('\n\n').map((p) => (
+            <p key={p}>{p}</p>
+          ))}
         </article>
       ))}
     </section>
   );
 }
 
-/** Visible questions and answers (native <details>, readable without JavaScript; no FAQPage markup, Decision 110). */
-export function LandingFaq({ items }: { items: { q: string; a: string }[] }) {
+/** Visible questions and answers (native <details>, readable without JavaScript), marked up as FAQPage by the page. */
+export function LandingFaq({ items }: { items: FaqItem[] }) {
   const t = useT(messages);
   return (
     <LandingSection title={t('faq.title')}>
@@ -74,5 +80,108 @@ export function LandingLinks({ title, links }: { title: string; links: { to: str
         ))}
       </nav>
     </LandingSection>
+  );
+}
+
+/** Link cards (hub: cities, airports, categories): a name and a short caption. */
+export function LandingTiles({
+  title,
+  tiles,
+}: {
+  title: string;
+  tiles: { to: string; label: string; caption?: string; links?: { to: string; label: string }[] }[];
+}) {
+  return (
+    <LandingSection title={title}>
+      <div className={styles.tiles}>
+        {tiles.map((tile) => (
+          <div key={tile.to} className={styles.tile}>
+            <Link to={tile.to} className={styles.tileMain}>
+              <b>{tile.label}</b>
+              {tile.caption && <span className="t-mono">{tile.caption}</span>}
+              <Icon name="arrowRight" size={16} strokeWidth={2.2} />
+            </Link>
+            {tile.links && (
+              <nav className={styles.tileLinks} aria-label={tile.label}>
+                {tile.links.map((l) => (
+                  <Link key={l.to} to={l.to}>
+                    {l.label}
+                  </Link>
+                ))}
+              </nav>
+            )}
+          </div>
+        ))}
+      </div>
+    </LandingSection>
+  );
+}
+
+/**
+ * The live «N voitures · N agences vérifiées · dès X / jour» of a page (only the parts it has). A sized placeholder
+ * while loading (no layout shift); nothing when there is no car.
+ */
+export function LandingStats({
+  cars,
+  agencies,
+  from,
+  loading,
+}: {
+  cars?: number;
+  agencies?: number;
+  from?: number | null;
+  loading: boolean;
+}) {
+  const t = useT(messages);
+  const f = useFormat();
+  if (loading) return <Skeleton width={260} height={34} radius={999} />;
+  if (!cars) return null;
+  return (
+    <Pill tone="lime">
+      {t.rich('stats.cars', { count: cars })}
+      {agencies ? <> · {t.rich('stats.agencies', { count: agencies })}</> : null}
+      {from ? <> · {t.rich('car.from', { price: f.money(from) })}</> : null}
+    </Pill>
+  );
+}
+
+/** Cars of a page: a rail, with skeletons, an empty state and an error state with retry. */
+export function LandingCars({
+  list,
+  isError,
+  onRetry,
+  empty,
+}: {
+  list: readonly VehicleSummary[] | undefined;
+  isError: boolean;
+  onRetry: () => void;
+  empty: ReactNode;
+}) {
+  const t = useT(messages);
+  const tc = useT(ns.common);
+  if (isError)
+    return (
+      <EmptyState
+        icon="alert"
+        title={t('car.rail.error')}
+        compact
+        actions={
+          <Button size="sm" onClick={onRetry}>
+            {tc('retry')}
+          </Button>
+        }
+      />
+    );
+  if (list && list.length === 0) return <EmptyState icon="car" title={empty} compact />;
+  return (
+    <Rail>
+      {list
+        ? list.map((v) => <VehicleCard key={v.id} vehicle={v} inRail />)
+        : Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className={styles.cardSk}>
+              <Skeleton height="100%" radius={26} />
+            </div>
+          ))}
+    </Rail>
   );
 }

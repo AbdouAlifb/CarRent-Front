@@ -18,7 +18,13 @@ export default function BlogPage() {
   const { data: posts, isPending, isError, refetch } = useBlogPosts();
   return (
     <div className="l-wrap m-page">
-      <Seo title={t('blog.seoTitle')} description={t('blog.seoDescription')} path={paths.blog} />
+      {/* Not indexed until it has posts (Decision 114): an empty blog is a thin page. */}
+      <Seo
+        title={t('blog.seoTitle')}
+        description={t('blog.seoDescription')}
+        path={paths.blog}
+        noindex={!posts?.length}
+      />
       <PageHeader
         eyebrow={t('blog.seoTitle')}
         title={t.rich('blog.title', { serif: (chunks) => <span className="t-serif">{chunks}</span> })}

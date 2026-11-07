@@ -9,9 +9,10 @@ import { ns, useT, type Locale } from '@/i18n';
 import { useExperiences } from '@/services/queries';
 import { carCityPath, experienceCity, type LandingCity } from '../cities';
 import { LandingCopy, LandingFaq, LandingLinks, LandingSection } from '../components/LandingParts';
+import { LandingNotFound } from '../components/LandingNotFound';
 import styles from '../components/Landing.module.css';
 import { messages } from '../i18n';
-import { cityName, experienceCitySeo } from '../seo';
+import { cityName, experienceCitySeo, experienceFaq } from '../seo';
 
 /**
  * «Activités et expériences à {ville}» (Decision 110): the experiences of a city with its texts and questions.
@@ -30,23 +31,7 @@ export function EnglishExperienceCityPage() {
 function ExperienceCityRoute({ lang }: { lang: Locale }) {
   const { citySlug } = useParams();
   const c = experienceCity(citySlug, lang);
-  return c ? <ExperienceCityView c={c} lang={lang} /> : <UnknownCity />;
-}
-
-/** An unknown slug: «Page introuvable», never indexed (no data query). */
-function UnknownCity() {
-  const tc = useT(ns.common);
-  const ts = useT(ns.shell);
-  return (
-    <div className="l-wrap m-page">
-      <Seo title={ts('title.notFound')} noindex />
-      <EmptyState
-        icon="pin"
-        title={ts('title.notFound')}
-        actions={<ButtonLink to={paths.home}>{tc('backHome')}</ButtonLink>}
-      />
-    </div>
-  );
+  return c ? <ExperienceCityView c={c} lang={lang} /> : <LandingNotFound />;
 }
 
 function ExperienceCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
@@ -111,14 +96,7 @@ function ExperienceCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
         ]}
       />
 
-      <LandingFaq
-        items={[
-          { q: t('exp.faq.card.q'), a: t('exp.faq.card.a') },
-          { q: t('exp.faq.pickup.q'), a: t('exp.faq.pickup.a') },
-          { q: t('exp.faq.voucher.q'), a: t('exp.faq.voucher.a') },
-          { q: t('exp.faq.cancel.q'), a: t('exp.faq.cancel.a') },
-        ]}
-      />
+      <LandingFaq items={experienceFaq(t)} />
 
       <LandingLinks
         title={t('exp.car.title')}
