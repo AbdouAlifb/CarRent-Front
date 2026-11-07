@@ -75,9 +75,13 @@ export function applyDocumentLang(locale: Locale): void {
   if (typeof document !== 'undefined') document.documentElement.lang = locale;
 }
 
-/** The current language; the component re-renders when it changes. */
+/**
+ * The current language; the component re-renders when it changes. At build time and while the browser hydrates a
+ * prerendered page, it is the page's own language (`setPageLocale` from the URL, before rendering) or French: the
+ * stored choice is never part of the prerendered HTML (`src/main.tsx` hydrates only when the two agree).
+ */
 export function useLocale(): Locale {
-  return useSyncExternalStore(subscribeLocale, getLocale, () => DEFAULT_LOCALE);
+  return useSyncExternalStore(subscribeLocale, getLocale, () => page ?? DEFAULT_LOCALE);
 }
 
 /** Tests only: forget the in-memory value so the next read comes from storage again. */

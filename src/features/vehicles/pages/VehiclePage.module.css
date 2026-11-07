@@ -14,7 +14,9 @@
 .specs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .spec { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: #ffffff; border: 1px solid var(--c-line); font-size: 13.5px; font-weight: 700; }
 
-.state { padding-top: 34px; }
+/* Error and «no longer available» states: as tall as the screen, like the skeleton they replace, so the footer does not
+   jump into view (CLS). */
+.state { padding-top: 34px; min-height: 100vh; }
 
 .galSk { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 10px; height: 460px; }
 .galSkSide { display: grid; grid-template-rows: 1fr 1fr; gap: 10px; }

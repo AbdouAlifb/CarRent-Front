@@ -35,9 +35,9 @@
 /* Texts: two columns of articles on desktop. */
 .copy {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
+  align-items: start;
 }
 .copy article {
   padding: 26px;
@@ -124,9 +124,58 @@
   background: var(--c-soft);
 }
 
+/* Link cards (hub): a name and a caption, optionally a row of sub-links. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.tile {
+  border-radius: 20px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  display: flex;
+  flex-direction: column;
+}
+.tileMain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  color: var(--c-ink);
+  text-decoration: none;
+  font-size: 15px;
+}
+.tileMain b {
+  font-weight: 800;
+}
+.tileMain span {
+  color: var(--c-muted);
+  font-size: 12.5px;
+}
+.tileMain svg {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.tileMain:hover {
+  background: var(--c-soft);
+  border-radius: 20px;
+}
+.tileLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 0 18px 16px;
+}
+.tileLinks a {
+  color: var(--c-body);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
 @media (--lg) {
   .copy {
-    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (--sm) {

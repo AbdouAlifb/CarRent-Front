@@ -50,8 +50,9 @@ const wait = <T>(value: T): Promise<T> =>
   new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), LATENCY));
 const fail = (error: ApiError): Promise<never> => new Promise((_, reject) => setTimeout(() => reject(error), LATENCY));
 
-const PAYMENT_MODE =
-  new URLSearchParams(window.location.search).get('mode') === 'commission_only' ? 'commission_only' : 'full';
+/** Demo switches of the page URL (`?mode=`, `?as=`, `?partner=`); none at build time (`src/entry-server.tsx`). */
+const DEMO_QUERY = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
+const PAYMENT_MODE = DEMO_QUERY.get('mode') === 'commission_only' ? 'commission_only' : 'full';
 const LONG_STAY = { weeklyPct: 10, monthlyPct: 20 };
 
 const summary = (v: Vehicle): VehicleSummary => {
@@ -78,7 +79,7 @@ const offDates = (id: string): string[] => {
 const rel = (days: number) => toISODate(addDays(today(), days));
 
 /* ── Mutable demo state ── */
-const startsSignedOut = new URLSearchParams(window.location.search).get('as') === 'guest';
+const startsSignedOut = DEMO_QUERY.get('as') === 'guest';
 let user: User | null = startsSignedOut ? null : DEMO_USER;
 const favourites = new Set<string>(['stepway', 'troc']);
 const bookings: Booking[] = [];
@@ -109,7 +110,7 @@ const reviews: Review[] = [
     comment: 'Véhicule impeccable, remis à l’heure à l’aéroport. Je recommande.',
   },
 ];
-const PARTNER = new URLSearchParams(window.location.search).get('partner') === 'approved' ? 'approved' : 'none';
+const PARTNER = DEMO_QUERY.get('partner') === 'approved' ? 'approved' : 'none';
 
 const requireUser = (): User => {
   if (!user) throw new ApiError('Connectez-vous pour continuer.', 'unauthorized');
@@ -399,6 +400,14 @@ export function createMockApi(): Api {
             .slice(0, 8)
             .map(summary),
         ),
+      /* Landing pages (Decision 114): every demo car, cheapest first (demo data is one city). */
+      online: (city) => {
+        const cars = VEHICLES.filter((v) => v.kind === 'car').sort((a, b) => a.pricePerDay - b.pricePerDay);
+        return wait({
+          vehicles: cars.map((v) => ({ ...summary(v), city: city ?? v.city })),
+          agencies: new Set(cars.map((v) => v.agency.id)).size,
+        });
+      },
       get: (id) => {
         const v = VEHICLES.find((x) => x.id === id);
         return v

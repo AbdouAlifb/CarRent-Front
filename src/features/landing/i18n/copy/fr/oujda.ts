@@ -1,0 +1,26 @@
+/** Oujda : textes de la page ville (français ; rédigés à partir de faits publics, à relire par le propriétaire). */
+export const oujda = {
+  'city.oujda.name': 'Oujda',
+  'city.oujda.airport': 'Oujda-Angads',
+  'city.oujda.intro':
+    'Capitale de l’Oriental, Oujda est la grande ville de l’est du Maroc, à quelques kilomètres de la frontière algérienne. On y vient pour sa médina et ses souks, pour rejoindre la plage de Saïdia, ou comme point de départ vers les monts des Beni Snassen et la vallée de la Moulouya. Les distances sont grandes dans la région : une voiture de location vous rend vraiment autonome.\n\nAvec Cardnd, vous choisissez un modèle proposé par des agences locales vérifiées par Cardnd. La demande part vers les agences et la première qui confirme prend la réservation. Le prix total, frais de service compris, est visible avant de réserver, et vous payez selon le mode de paiement affiché au moment de réserver.',
+  'city.oujda.airportText':
+    'L’aéroport Oujda-Angads (OUD) est situé au nord de la ville, sur la route qui mène vers Saïdia et la côte. Il accueille des vols intérieurs et des liaisons avec l’Europe, très utilisées l’été par la diaspora originaire de l’Oriental.\n\nPour partir directement de l’aéroport, sélectionnez la livraison lors de la réservation et indiquez l’aéroport comme lieu de prise en charge. Les frais sont affichés avant le paiement, et certaines agences livrent sans frais. L’agence voit l’heure que vous avez choisie avant d’accepter : en cas d’arrivée tardive, indiquez une heure réaliste après l’atterrissage. Sur Cardnd, la voiture se rend au lieu de prise en charge.',
+  'city.oujda.around':
+    'Saïdia, à environ 60 km au nord par Ahfir, ou 85 km par Berkane, offre une longue plage de sable sur la Méditerranée, très animée en juillet et août. Par Berkane, la plaine d’agrumes ouvre l’accès aux monts des Beni Snassen : gorges du Zegzel, grotte du Chameau et petites routes de montagne.\n\nÀ l’ouest, l’embouchure de la Moulouya est un site naturel apprécié des amateurs d’oiseaux. Plus loin, Nador et sa lagune de Marchica se rejoignent facilement par la route. Pour les longs trajets, l’autoroute A2 relie Oujda à Fès, puis à Rabat.',
+  'city.oujda.driving':
+    'Oujda est une ville étendue et assez plate, avec de grands boulevards qui rendent la conduite plus simple que dans d’autres grandes villes du pays. La circulation se densifie aux heures de pointe, le matin et en fin de journée, ainsi qu’autour du centre et de la médina.\n\nLa médina se découvre à pied : laissez la voiture à proximité, par exemple du côté de Bab Sidi Abdelouahab, et poursuivez en marchant dans les souks.\n\nLes places avec gardien sont courantes ; prévoyez de la monnaie. Les contrôles de police sont fréquents sur les routes de la région, notamment près de la frontière : gardez vos papiers et ceux du véhicule à portée de main.',
+  'city.oujda.itineraries':
+    'Journée à la mer : route vers Saïdia par Berkane, matinée à la plage, déjeuner de poisson, puis détour par l’embouchure de la Moulouya avant de rentrer à Oujda en fin de journée.\n\nBeni Snassen en une journée : depuis Berkane, montez vers les gorges du Zegzel, arrêtez-vous à la grotte du Chameau et profitez des points de vue sur la plaine. Les routes sont étroites et sinueuses ; roulez tranquillement.\n\nTrois jours entre l’Oriental et le Rif : Oujda, Saïdia pour la première nuit, puis la côte vers Nador et la lagune de Marchica. Si vous continuez vers l’intérieur, reprenez l’autoroute A2 en direction de Taza et Fès, à environ 340 km d’Oujda.',
+  'city.oujda.tips':
+    'Le climat de l’Oriental est contrasté : étés chauds et secs, hivers frais, parfois froids le matin. La côte de Saïdia est surtout fréquentée en été ; réservez tôt pour cette période.\n\nUne citadine convient à la ville et aux trajets vers la côte. Pour les longues distances sur l’A2, une berline ou un SUV offre plus de confort. L’autoroute est à péage ; prévoyez de quoi payer. Faites le plein avant de vous éloigner des villes.\n\nLa frontière algérienne est fermée : aucune excursion n’est possible de ce côté. Le kilométrage inclus est indiqué sur chaque voiture ; sauf mention contraire, la voiture se rend avec le même niveau de carburant.',
+  'city.oujda.faq1.q': 'Combien de temps faut-il pour aller d’Oujda à Saïdia ?',
+  'city.oujda.faq1.a':
+    'Saïdia est à environ 60 km au nord d’Oujda par Ahfir, ou 85 km par Berkane, sur des routes sans difficulté particulière. C’est une excursion facile à la journée. En juillet et août, partez tôt : l’arrivée sur la station et le stationnement près de la plage sont plus chargés.',
+  'city.oujda.faq2.q': 'Peut-on rejoindre Fès en voiture depuis Oujda ?',
+  'city.oujda.faq2.a':
+    'Oui, par l’autoroute A2, qui relie Oujda à Fès via Taza, sur environ 340 km. C’est une autoroute à péage, confortable pour les longs trajets. Sur Cardnd, la voiture se rend au lieu de prise en charge : prévoyez le retour à Oujda.',
+  'city.oujda.faq3.q': 'Quelle voiture choisir pour les Beni Snassen ?',
+  'city.oujda.faq3.a':
+    'Les routes des Beni Snassen et des gorges du Zegzel sont goudronnées mais étroites et sinueuses. Une citadine suffit si vous roulez prudemment ; un modèle un peu plus puissant ou un SUV rend les montées plus agréables, surtout à plusieurs avec des bagages.',
+} as const;

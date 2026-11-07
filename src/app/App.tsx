@@ -1,14 +1,12 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider } from 'react-router';
-import { router } from './router';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { RouterProvider, type DataRouter } from 'react-router';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
-  },
-});
-
-export function App() {
+/**
+ * The app in the browser. The router and the query client are created by `src/main.tsx` (after the code of a
+ * prerendered page is loaded), never when a module loads: `src/entry-server.tsx` renders the same routes with a
+ * static router at build time.
+ */
+export function App({ router, queryClient }: { router: DataRouter; queryClient: QueryClient }) {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />

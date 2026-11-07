@@ -113,9 +113,11 @@
   --s-sheet: 0 40px 100px -30px rgba(10, 24, 17, 0.6);
   --s-pop: 0 30px 70px -24px rgba(14, 26, 20, 0.48);
 
-  /* Type */
-  --f-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  /* Type (the `… Fallback …` families: metric-matched local fonts while the web fonts load, global.css) */
+  --f-sans: 'Inter', 'Inter Fallback Arial', 'Inter Fallback Roboto', 'Inter Fallback DejaVu', ui-sans-serif, system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+  --f-serif: 'Instrument Serif', 'Instrument Serif Fallback Times', 'Instrument Serif Fallback DejaVu', Georgia,
+    'Times New Roman', serif;
   --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Motion */

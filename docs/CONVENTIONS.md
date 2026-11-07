@@ -141,14 +141,34 @@ Mockup states are reached with `window.__dc` (see `design/README.md`).
   breadcrumbs). React 19 hoists the tags into `<head>`. `<Seo>` also removes the static head of `index.html` and of the
   prerendered pages (tags marked `data-static-head`, INVENTORY Decision 109): never add a second title, description or
   canonical elsewhere. A page whose head needs no server data can be listed in `src/prerender/heads.ts`, which
-  `scripts/prerender.mjs` turns into `build/<path>.html` and `build/<path>/index.html` at build time (no network).
+  `scripts/prerender.mjs` turns into `build/<path>.html` and `build/<path>/index.html` at build time, with the page
+  itself rendered in `#root` (`src/entry-server.tsx`, Decision 113). `<Seo>` renders nothing at build time: the head
+  of a prerendered page is the one `heads.ts` computes, so both must use the same functions. Never a live number
+  (price, count) in a title or description: the build-time data can be days old. JSON-LD built from live data
+  (ItemList) goes in the page body with `<JsonLd>` (`@/components/seo/JsonLd`), so the prerendered HTML carries it
+  with the values it shows.
+- Prerendered pages are hydrated (`src/main.tsx`): their first render in the browser must equal the build's. In a
+  component such a page renders (shell included), never read storage, `navigator`, `window`, the clock (`today()`,
+  `Date.now()`, `new Date()`) or `Math.random()` while rendering; read them once `useHydrated()`
+  (`@/lib/hooks/useHydrated`) is true, or in an effect. Server data comes from query hooks: the build fetches the
+  public ones the page's first render uses (keys allowed in `BUILD_QUERIES`, `src/entry-server.tsx`, Decision 115)
+  and embeds them for the browser's first render; the others render their loading state. A date the page must show
+  before then comes from `prerenderToday()` (`@/lib/clock`), as the vehicle search does. `e2e/hydration-flows.mjs`
+  fails on any hydration error.
 - Links: anything that opens another page is a `<Link>` (`<a href>`), never a `<button onClick={navigate}>`: Google only
   follows `<a href>` (Decision 108). Style it like the button it replaces (`text-decoration: none`, the button's font
   size). Buttons are for actions on the page.
-- City landing pages: the registry `src/features/landing/cities.ts` is the only list (routes, sitemap, prerender, home
-  tiles, results canonical). A new city needs its texts in both landing catalogues (Decision 110) and an English slug
-  (`en`): every landing page also exists at `/en/…`, shown in English without storing the language, with reciprocal
-  `hreflang` (`<Seo alternates>`, static heads, sitemap; Decision 112). No other page gets an English URL or `hreflang`.
+- Landing pages: the registry `src/features/landing/cities.ts` (`LANDING_PAGES`: hub, cities, airports, city ×
+  category; `EXPERIENCE_CITIES`) is the only list (routes, static heads, sitemap, home tiles, results canonical). A new
+  city or page needs real inventory (no empty pages), its texts in both landing catalogues (`i18n/copy/{fr,en}/<city>.ts`,
+  unique per page: never the same text with the name swapped; Decisions 110, 114) and an English slug (`en`): every
+  landing page also exists at `/en/…`, shown in English without storing the language, with reciprocal `hreflang`
+  (`<Seo alternates>`, static heads, sitemap; Decision 112). No other page gets an English URL or `hreflang`. Their
+  FAQPage and BreadcrumbList come from `seo.ts` (static head and page share the same questions); the ItemList of the
+  cars shown comes from the data the page shows (`liveJsonLd`). No Product/AggregateOffer on a page that lists cars
+  (Google's product snippets are for one product). Landing pages render the same on the server and in the browser:
+  no dates, storage or `window` in render, links to the results without dates (`cityResultsUrl`). The sitemap is
+  written by the build from the static heads.
 - Meta Pixel: `track(event, params, eventId?)` from `@/services/analytics` (no-op outside cardnd.com).
   PageView is automatic. Events: Search (vehicle search submit), ViewContent (vehicle loaded),
   InitiateCheckout (valid «Pré-autoriser»), Purchase (card authorised or zero-fee booking; value = server

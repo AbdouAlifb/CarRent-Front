@@ -50,7 +50,7 @@ describe.skipIf(!LOCAL_API_URL)('English messages and labels (local backend)', (
     expect(autos.length).toBeGreaterThan(0);
     expect(autos.every((v) => v.transmission === 'Automatic')).toBe(true);
     const v = await api.vehicles.get(autos[0]?.id ?? '');
-    expect(v.included.map((i) => i.title)).toContain('Free cancellation');
-    expect(v.included.map((i) => i.title)).toContain('24/7 support');
+    expect(v.included.map((i) => i.title)).toContain('Cancellation');
+    expect(v.included.map((i) => i.title)).toContain('Cardnd support');
   });
 });

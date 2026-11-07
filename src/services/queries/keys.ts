@@ -17,6 +17,7 @@ export const qk = {
   vehicleSearch: (s: VehicleSearch, f: VehicleFilters) => ['vehicles', 'search', s, f] as const,
   categories: (kind: VehicleKind, city: string) => ['vehicles', 'categories', kind, city] as const,
   featured: (city: string) => ['vehicles', 'featured', city] as const,
+  online: (city: string | null) => ['vehicles', 'online', city ?? ''] as const,
   vehicle: (id: string) => ['vehicles', id] as const,
   similar: (id: string) => ['vehicles', id, 'similar'] as const,
   quote: (id: string, s: VehicleSearch, currency: Currency = 'MAD') => ['vehicles', id, 'quote', s, currency] as const,

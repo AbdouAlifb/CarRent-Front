@@ -956,6 +956,27 @@ export function createHttpApi(options: HttpApiOptions): Api {
         return res.blackout === true ? { available: false, blackout: true } : { available: res.available === true };
       },
       refundPolicy: async (start, pickupTime): Promise<RefundTier[]> => refundTiers(start, pickupTime, new Date()),
+      /*
+       * Landing pages (Decision 114): a city's cars come from the same memoised `available-cars?city=` list as
+       * `featured` and `categories` (no extra request); the country's from the public `cars-by-city`.
+       */
+      online: async (city) => {
+        const [names, records] = await Promise.all([
+          categoryNames(),
+          city === null
+            ? http
+                .get('/api/client/cars-by-city', { auth: 'none', schema: CarsByCitySchema })
+                .then((res) => res.citiesWithCars.flatMap((c) => c.cars).map(remember))
+            : getCityVehicles('car', city),
+        ]);
+        const unique = [...new Map(records.map((r) => [r._id, r])).values()];
+        return {
+          vehicles: unique
+            .map((r) => toVehicleSummary(r, baseUrl, names))
+            .sort((a, b) => a.pricePerDay - b.pricePerDay),
+          agencies: new Set(unique.map((r) => idOf(r.agencyId)).filter(Boolean)).size,
+        };
+      },
     },
 
     agencies: {

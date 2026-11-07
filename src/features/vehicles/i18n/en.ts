@@ -33,20 +33,20 @@ export const en = translation<typeof fr>()({
   'calendar.restart': 'Tap a date to start again',
 
   'hero.imageAlt': 'Track in the Ourika valley facing the snow-capped peaks of the High Atlas',
-  'hero.tag': 'Verified agencies in 20 Moroccan cities',
+  'hero.tag': 'Car rental in Morocco, verified agencies',
   'hero.titleLead': 'Your Morocco,',
   'hero.titleAccent': 'keys in hand.',
   'hero.lede':
-    'Cars and motorbikes from verified agencies, from the airport to the medina. The final price is shown before you book, and your card is only charged once the agency confirms.',
-  'hero.tick.delivery': 'Delivery to your address',
-  'hero.tick.refund': 'Full refund up to 48 h before',
-  'hero.tick.support': '24/7 support',
+    'Cars and motorbikes from verified agencies, from the airport to the medina. The final price and the payment terms are shown before you book.',
+  'hero.tick.delivery': 'Delivery available depending on the agency',
+  'hero.tick.refund': 'Cancellation terms shown before you book',
+  'hero.tick.support': 'Support by chat and WhatsApp',
   'trust.agencies': 'Agencies vetted by Cardnd',
-  'trust.charge': 'Charged only on confirmation',
+  'trust.charge': 'Payment terms shown before you book',
   'trust.price': 'Total price shown, fees included',
   'showcase.open': 'See the vehicles available in {city}',
   'showcase.live': 'Available now · {city}',
-  'showcase.note': '<b>Card pre-authorised</b>, charged only when the agency confirms',
+  'showcase.note': '<b>Payment terms</b> shown when you book',
 
   'categories.title': 'Find the right <serif>vehicle.</serif>',
   'categories.error': 'Couldn’t load the categories',
@@ -63,10 +63,10 @@ export const en = translation<typeof fr>()({
   'how.1.title': 'Choose your model',
   'how.1.text': 'The total price is shown before you book, service fee included. No surprises at the counter.',
   'how.2.title': 'A verified agency confirms',
-  'how.2.text': 'Your card is pre-authorised, not charged. It is only charged when the agency accepts.',
+  'how.2.text': 'The first verified agency to accept takes the booking. You pay according to the payment terms shown when you book.',
   'how.3.title': 'Show your voucher',
   'how.3.text':
-    'QR code and PIN code at the agency, or delivery to your address. The deposit is handled by the agency.',
+    'QR code and PIN code at the agency, or delivery to your address when the agency delivers. The deposit is handled by the agency.',
   'teaser.pill': 'New · Experiences',
   'teaser.title': 'Beyond the road, <serif>Morocco to experience.</serif>',
   'teaser.text': 'Agafay desert, Ourika valley, Toubkal… Experiences led by local guides, bookable in a few minutes.',
@@ -99,7 +99,7 @@ export const en = translation<typeof fr>()({
   'results.moreError': 'The next models couldn’t be loaded: try again.',
   'results.note.title': 'You book a model, not a random agency.',
   'results.note.text':
-    'Cardnd sends your request to verified agencies in {city}. The first one to confirm hands you the vehicle, and your card is only charged at that moment.',
+    'Cardnd sends your request to verified agencies in {city}. The first one to confirm hands you the vehicle. You pay according to the payment terms shown when you book.',
   'filters.both': 'Both',
   'filters.close': 'Close the filters',
   'filters.gearbox': 'Gearbox',
@@ -121,6 +121,11 @@ export const en = translation<typeof fr>()({
     'Vehicles available in {city}: total price shown before you book, verified rental agencies, secure payment.',
   'seo.results.descriptionCount':
     '{models} available in {city}: total price shown before you book, verified rental agencies, secure payment.',
+  'seo.category.economy': 'Economy',
+  'seo.category.luxury': 'Luxury',
+  'seo.category.suv': 'SUV / 4×4',
+  'seo.category.luxurySuv': 'Luxury SUV',
+  'seo.category.van': 'Van / MPV',
 
   'vehicle.gone.title': 'This vehicle is no longer available',
   'vehicle.gone.cta': 'See available vehicles',
@@ -133,9 +138,9 @@ export const en = translation<typeof fr>()({
   'vehicle.booking': 'Booking',
   'seo.vehicle.title': '{name} rental in {city}',
   'seo.vehicle.description': {
-    one: 'Rent {vehicle} in {city} from a verified agency: {count} seat, {transmission}, from {price} MAD per day. Your card is only charged on confirmation.',
+    one: 'Rent {vehicle} in {city} from a verified agency: {count} seat, {transmission}, from {price} MAD per day. Payment as shown when you book.',
     other:
-      'Rent {vehicle} in {city} from a verified agency: {count} seats, {transmission}, from {price} MAD per day. Your card is only charged on confirmation.',
+      'Rent {vehicle} in {city} from a verified agency: {count} seats, {transmission}, from {price} MAD per day. Payment as shown when you book.',
   },
   'jsonLd.description': {
     one: '{name} for rent in {city}: {count} seat, {transmission}, {fuel}. Verified agency assigned on confirmation.',

@@ -3,6 +3,11 @@
 interface ImportMetaEnv {
   readonly VITE_DATA_SOURCE?: 'mock' | 'http';
   readonly VITE_FIXED_TODAY?: string;
+  /**
+   * The day of the build (`yyyy-MM-dd`, UTC; set by vite.config.ts, `CARDND_BUILD_DAY` overrides it): the «today» of
+   * the prerendered pages, also used by the browser while it hydrates them (`lib/clock`, `prerenderToday`).
+   */
+  readonly CARDND_BUILD_DAY: string;
   readonly VITE_MOCK_LATENCY?: string;
   /** Backend the dev / preview server proxies /api, /uploads, /static and /socket.io to. */
   readonly VITE_API_PROXY?: string;

@@ -1,12 +1,31 @@
 import { paths } from '@/app/paths';
-import { getT, type Translate } from '@/i18n';
+import { getT, type PlainKeyOf, type Translate } from '@/i18n';
 import { ALL_CATEGORIES, type VehicleSearch, type VehicleSummary } from '@/services/domain';
 import { messages } from '../../i18n';
-import { carCityOf } from '@/features/landing/cities';
+import {
+  carCityOf,
+  categoryPath,
+  cityCategories,
+  isMainCity,
+  landingCategory,
+  legacyCategoryKey,
+} from '@/features/landing/cities';
+import { categorySlug } from './resultsParams';
 import { cityShort } from '../labels';
 
 const ORIGIN = 'https://cardnd.com';
 type T = Translate<typeof messages.catalogues.fr>;
+
+/** The server's English category names, labelled in the current language in the title (« Economy » → « Économique »). */
+const CATEGORY_LABELS: Record<string, PlainKeyOf<typeof messages>> = {
+  // i18n-ignore-start: server category names (as `categorySlug`), matched
+  economy: 'seo.category.economy',
+  luxury: 'seo.category.luxury',
+  'suv-4x4': 'seo.category.suv',
+  'luxury-suv': 'seo.category.luxurySuv',
+  'van-mpv': 'seo.category.van',
+  // i18n-ignore-end
+};
 
 /** «14 modèles», or «Plus de 20 modèles» while more pages remain on the server (en «14 models», «More than 20 models»). */
 export const resultsCountLabel = (loaded: number, more: boolean, t: T = getT(messages)): string =>
@@ -15,7 +34,7 @@ export const resultsCountLabel = (loaded: number, more: boolean, t: T = getT(mes
 interface ResultsSeoInput {
   search: VehicleSearch;
   category: string;
-  /** Path slug of an old category URL (`/listings/listing-grid/<slug>`), kept as the canonical. */
+  /** Path slug of an old category URL (`/listings/listing-grid/<slug>`): canonical = its city × category page, if any. */
   slug?: string;
   list?: VehicleSummary[];
   more: boolean;
@@ -31,22 +50,36 @@ interface ResultsSeoInput {
 export function resultsSeo({ search, category, slug, list, more, t = getT(messages) }: ResultsSeoInput) {
   const city = cityShort(search.city);
   const moto = search.kind === 'moto';
+  const label = CATEGORY_LABELS[categorySlug(category)];
   const title =
     category !== ALL_CATEGORIES
-      ? t(moto ? 'seo.results.motoCategory' : 'seo.results.carCategory', { city, category })
+      ? t(moto ? 'seo.results.motoCategory' : 'seo.results.carCategory', {
+          city,
+          category: label ? t(label) : category.trim(),
+        })
       : t(moto ? 'seo.results.moto' : 'seo.results.car', { city });
   const count = list ? resultsCountLabel(list.length, more, t) : null;
   const description = count
     ? t('seo.results.descriptionCount', { models: count, city })
     : t('seo.results.description', { city });
   const query = new URLSearchParams({ city: search.city, ...(search.kind === 'moto' ? { type: 'moto' } : {}) });
+  const cityPage = !moto ? carCityOf(search.city) : undefined;
+  // An old car category URL (`/listings/listing-grid/<slug>`) points to its city × category page when there is one
+  // (Decision 114); any other car slug to the city's own canonical, below.
+  const key = slug && !moto ? legacyCategoryKey(slug) : undefined;
+  const categoryPage =
+    key && cityPage && isMainCity(cityPage) && cityCategories(cityPage).some((c) => c.key === key)
+      ? categoryPath(cityPage, landingCategory(key), 'fr')
+      : undefined;
   // A city with a landing page (cars, no category) points there (Decision 110); other searches keep the results URL.
-  const landing = !slug && !moto && category === ALL_CATEGORIES ? carCityOf(search.city) : undefined;
-  const path = landing
-    ? paths.carCity(landing.slug)
-    : slug
+  const landing = !moto && (category === ALL_CATEGORIES || slug) ? cityPage : undefined;
+  const path =
+    categoryPage ??
+    (moto && slug
       ? `${paths.results}/${encodeURIComponent(slug)}`
-      : `${paths.results}?${query}`;
+      : landing
+        ? paths.carCity(landing.slug)
+        : `${paths.results}?${query}`);
   const jsonLd = list?.length
     ? {
         '@context': 'https://schema.org',

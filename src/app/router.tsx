@@ -1,8 +1,8 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import type { RouteObject } from 'react-router';
 import { ActivitiesGuard } from './ActivitiesGuard';
 import { EnglishPages } from './EnglishPages';
 import { LegacyExperienceQuery } from './LegacyExperienceQuery';
-import { redirectTo, redirectToAlias } from './legacyUrls';
+import { legacyCategoryRedirect, redirectTo, redirectToAlias } from './legacyUrls';
 import { RouteError } from './RouteError';
 import { RootLayout } from './RootLayout';
 import { paths } from './paths';
@@ -62,6 +62,8 @@ export const routes: RouteObject[] = [
       },
       {
         path: `${paths.results}/:categorySlug?`,
+        // Old category URLs (Decision 114): bare `economy`, `luxury`, `suv-44` → the Marrakech category page.
+        loader: legacyCategoryRedirect,
         lazy: page(() => import('@/features/vehicles/pages/ResultsPage')),
         handle: shell({
           universe: VEH,
@@ -339,7 +341,18 @@ export const routes: RouteObject[] = [
       {
         path: '/location-voiture/:citySlug',
         lazy: page(() => import('@/features/landing/pages/CarCityPage')),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner' }, parent: paths.carHub }),
+      },
+      /* ── National hub, airport and city × category pages (Decision 114) ── */
+      {
+        path: paths.carHub,
+        lazy: page(() => import('@/features/landing/pages/HubPage')),
         handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner' }, parent: paths.home }),
+      },
+      {
+        path: '/location-voiture/:citySlug/:pageSlug',
+        lazy: page(() => import('@/features/landing/pages/CarSubPage')),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner' }, parent: paths.carHub }),
       },
       /* ── Their English URLs, shown in English (Decision 112) ── */
       {
@@ -350,7 +363,19 @@ export const routes: RouteObject[] = [
             lazy: page(() =>
               import('@/features/landing/pages/CarCityPage').then((m) => ({ default: m.EnglishCarCityPage })),
             ),
+            handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner' }, parent: paths.carHubEn }),
+          },
+          {
+            path: paths.carHubEn,
+            lazy: page(() => import('@/features/landing/pages/HubPage').then((m) => ({ default: m.EnglishHubPage }))),
             handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner' }, parent: paths.home }),
+          },
+          {
+            path: '/en/car-rental/:citySlug/:pageSlug',
+            lazy: page(() =>
+              import('@/features/landing/pages/CarSubPage').then((m) => ({ default: m.EnglishCarSubPage })),
+            ),
+            handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner' }, parent: paths.carHubEn }),
           },
           {
             element: <ActivitiesGuard />,
@@ -384,5 +409,3 @@ export const routes: RouteObject[] = [
     ],
   },
 ];
-
-export const router = createBrowserRouter(routes);

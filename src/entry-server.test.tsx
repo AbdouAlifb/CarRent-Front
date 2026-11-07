@@ -1,0 +1,137 @@
+// @vitest-environment node
+/**
+ * The build-time render (`src/entry-server.tsx`): the landing and content pages' HTML holds what crawlers need
+ * (H1, copy, FAQ, internal links) in the page's language, without head tags (they come from `heads.ts`).
+ */
+import type { DehydratedState } from '@tanstack/react-query';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { api } from '@/services';
+import { isBuildQuery, isJsonSafe, prefetch, render } from './entry-server';
+
+async function html(path: string, locale: 'fr' | 'en' = 'fr', data: DehydratedState | null = null) {
+  const { prelude, universe } = await render(path, locale, data);
+  const chunks: Buffer[] = [];
+  for await (const chunk of prelude) chunks.push(Buffer.from(chunk));
+  // Without the markers React puts between adjacent text nodes («14<!-- --> voitures»).
+  return { body: Buffer.concat(chunks).toString('utf8').replaceAll('<!-- -->', ''), universe };
+}
+
+/** The JSON-LD objects of a body (`<JsonLd>`: one object or a list per script). */
+const jsonLd = (body: string): Record<string, unknown>[] =>
+  [...body.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].flatMap((m) => {
+    const v = JSON.parse(m[1] ?? 'null') as Record<string, unknown> | Record<string, unknown>[];
+    return Array.isArray(v) ? v : [v];
+  });
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('prerendered page bodies', () => {
+  it('renders a city landing page with its H1, FAQ and links to the other cities, in French', async () => {
+    const { body, universe } = await html('/location-voiture/marrakech');
+    expect(universe).toBe('veh');
+    expect(body).toMatch(/<h1[^>]*>Location de voiture à <span[^>]*>Marrakech<\/span><\/h1>/);
+    expect(body).toContain('Questions fréquentes');
+    expect(body).toContain('href="/location-voiture/casablanca"');
+    expect(body).not.toMatch(/<title|rel="canonical"|application\/ld\+json/);
+    // In order, without out-of-order Suspense segments revealed by scripts.
+    expect(body).not.toMatch(/<script|<template/);
+  }, 30_000);
+
+  it('renders an English landing page in English, with an English shell', async () => {
+    const { body } = await html('/en/car-rental/marrakech', 'en');
+    expect(body).toMatch(/<h1[^>]*>Car rental in <span[^>]*>Marrakech<\/span><\/h1>/);
+    expect(body).toContain('Frequently asked questions');
+    expect(body).not.toContain('Questions fréquentes');
+  }, 30_000);
+
+  it('renders the experiences city page in the experiences universe', async () => {
+    expect((await html('/activites/marrakech')).universe).toBe('exp');
+  }, 30_000);
+
+  it('refuses a URL that redirects', async () => {
+    await expect(html('/index')).rejects.toThrow(/redirect/);
+  }, 30_000);
+});
+
+describe('build-time data (Decision 115)', () => {
+  it('fetches the public queries of the page’s first render, JSON-safe, with the cars of its city', async () => {
+    const { data, wanted, failed } = await prefetch('/location-voiture/marrakech');
+    expect(wanted).toEqual(['["config"]', '["vehicles","featured","Marrakech"]', '["vehicles","online","Marrakech"]']);
+    expect(failed).toEqual([]);
+    expect(data?.queries.map((q) => q.queryHash)).toEqual(wanted);
+    // What the browser reads: plain JSON, no session or dated search.
+    expect(JSON.parse(JSON.stringify(data))).toEqual(data);
+  }, 30_000);
+
+  it('renders the cars, the live numbers and an ItemList of exactly the cars shown', async () => {
+    const { data } = await prefetch('/location-voiture/marrakech');
+    const online = data?.queries.find((q) => q.queryKey[1] === 'online')?.state.data as {
+      vehicles: { name: string; pricePerDay: number }[];
+      agencies: number;
+    };
+    const { body } = await html('/location-voiture/marrakech', 'fr', data);
+    const cheapest = Math.round(online.vehicles[0]?.pricePerDay ?? 0);
+    expect(body).toContain(`${online.vehicles.length} voitures`);
+    expect(body).toMatch(new RegExp(`dès ${cheapest}\\u00a0MAD`));
+    const ld = jsonLd(body);
+    const list = ld.find((o) => o['@type'] === 'ItemList') as { itemListElement: { name: string }[] };
+    expect(list.itemListElement.length).toBeGreaterThan(0);
+    for (const { name } of list.itemListElement) expect(body).toContain(`>${name}</h3>`);
+    // A landing page lists cars: no Product/AggregateOffer (Decision 115).
+    expect(JSON.stringify(ld)).not.toMatch(/"Product"|AggregateOffer/);
+  }, 30_000);
+
+  it('renders the hub with the country’s cars', async () => {
+    const { data, failed } = await prefetch('/location-voiture-maroc');
+    expect(failed).toEqual([]);
+    expect(data?.queries.map((q) => q.queryHash)).toContain('["vehicles","online",""]');
+    expect((await html('/location-voiture-maroc', 'fr', data)).body).toMatch(/\d+ voitures/);
+  }, 30_000);
+
+  it('leaves out a query that fails: that part renders in its loading state, the build goes on', async () => {
+    vi.spyOn(api.vehicles, 'online').mockRejectedValue(new Error('timeout'));
+    const { data, failed } = await prefetch('/location-voiture/marrakech');
+    expect(failed).toEqual(['["vehicles","online","Marrakech"]']);
+    expect(data?.queries.map((q) => q.queryHash)).toEqual(['["config"]', '["vehicles","featured","Marrakech"]']);
+    const { body } = await html('/location-voiture/marrakech', 'fr', data);
+    expect(body).not.toMatch(/\d+ voitures/);
+    // The featured cars were fetched: their ItemList is there.
+    expect(jsonLd(body).some((o) => o['@type'] === 'ItemList')).toBe(true);
+  }, 30_000);
+
+  it('fetches only public queries without dates or session', () => {
+    expect(isBuildQuery(['config'])).toBe(true);
+    expect(isBuildQuery(['vehicles', 'online', ''])).toBe(true);
+    expect(isBuildQuery(['vehicles', 'featured', 'Agadir'])).toBe(true);
+    expect(isBuildQuery(['vehicles', 'categories', 'car', 'Agadir'])).toBe(true);
+    expect(isBuildQuery(['session'])).toBe(false);
+    expect(isBuildQuery(['favourites', 'ids'])).toBe(false);
+    expect(isBuildQuery(['vehicles', 'search', {}, {}])).toBe(false);
+    expect(isBuildQuery(['vehicles', 'abc123'])).toBe(false);
+  });
+
+  it('renders a city × category page with too few cars as noindex, from its build-time data', async () => {
+    const real = await api.vehicles.online('Marrakech');
+    const luxury = real.vehicles.slice(0, 3).map((v) => ({ ...v, category: 'Luxury' }));
+    const base = real.vehicles[0];
+    if (!base) throw new Error('the demo data has no car');
+    const economy = Array.from({ length: 8 }, (_, i) => ({ ...base, id: `e${i}`, category: 'Economy' }));
+    const fleet = { ...real, vehicles: [...luxury, ...economy] };
+    vi.spyOn(api.vehicles, 'online').mockResolvedValue(fleet);
+    const thin = await prefetch('/location-voiture/marrakech/luxe');
+    expect((await render('/location-voiture/marrakech/luxe', 'fr', thin.data)).noindex).toBe(true);
+    const fine = await prefetch('/location-voiture/marrakech/economique');
+    expect((await render('/location-voiture/marrakech/economique', 'fr', fine.data)).noindex).toBe(false);
+    // Without build-time data nothing changes: indexable.
+    expect((await render('/location-voiture/marrakech/luxe')).noindex).toBe(false);
+  }, 30_000);
+
+  it('keeps JSON-safe data only', () => {
+    expect(isJsonSafe({ a: [1, 'x', null, true, { b: undefined }] })).toBe(true);
+    expect(isJsonSafe({ at: new Date() })).toBe(false);
+    expect(isJsonSafe(new Map())).toBe(false);
+    expect(isJsonSafe([undefined])).toBe(false);
+    expect(isJsonSafe({ n: Number.NaN })).toBe(false);
+    expect(isJsonSafe({ f: () => 1 })).toBe(false);
+  });
+});

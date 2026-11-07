@@ -15,7 +15,7 @@ Vitest, Playwright (plain Node scripts in `e2e/`). Node 22 (`engines.node`).
 1. `docs/CONVENTIONS.md`: binding. Folder layout, pages, shell, styles, forms, SEO and analytics, translations (§12),
    parallel editing in shared files (§11), checks (§9).
 2. `docs/INVENTORY.md`: every use case of the legacy site (235 rows) → the new file that does it, and §5, the
-   numbered decisions (1–112). If you change a behaviour, update its row; a product choice gets a new decision.
+   numbered decisions (1–117). If you change a behaviour, update its row; a product choice gets a new decision.
 3. `docs/BACKEND-WIRING.md`: which endpoint each `Api` method calls and how responses are mapped.
 4. `DEPLOYMENT.md`: how a change reaches production. `docs/ROADMAP.md`: what is done and left.
    `docs/LAUNCH-CHECKLIST.md` is the historical go-live plan (still the reference for CSP, cache and SEO checks).

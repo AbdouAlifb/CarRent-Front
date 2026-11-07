@@ -28,9 +28,9 @@ export const fr = {
   'mileage.included': 'Kilométrage inclus : {km} km par jour.',
   'mileage.unknown': 'Kilométrage selon l’agence',
   'included.mileage': 'Kilomètres supplémentaires facturés par l’agence',
-  'included.cancel.title': 'Annulation gratuite',
-  'included.cancel.text': 'Jusqu’à 48 h avant le départ',
-  'included.support.title': 'Assistance 24/7',
+  'included.cancel.title': 'Annulation',
+  'included.cancel.text': 'Selon la politique de remboursement affichée avant de réserver',
+  'included.support.title': 'Assistance Cardnd',
   'included.support.text': 'Par chat et WhatsApp',
   'included.delivery.title': 'Livraison possible',
   'included.delivery.free': 'Gratuite, à votre adresse',
@@ -112,7 +112,7 @@ export const fr = {
 
   /* Chat threads */
   'thread.support': 'Support Cardnd',
-  'thread.supportSubtitle': 'Assistance 24/7',
+  'thread.supportSubtitle': 'Assistance Cardnd',
   'thread.yourBooking': 'Votre réservation',
 
   /* Calendar file and support message */

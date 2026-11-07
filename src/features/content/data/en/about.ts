@@ -9,8 +9,8 @@ export const ABOUT: AboutContent = {
   body: 'At our core, we believe in seamless transactions, honest communication, and empowering users with a broad selection of vehicles tailored to their specific needs, wherever they may be.',
   features: [
     'Transparent pricing with no hidden fees',
-    'Flexible pickup and drop-off options',
-    '24/7 customer support for peace of mind',
+    'Delivery available depending on the agency',
+    'Support by chat and WhatsApp',
     'Customer-reviewed and verified rentals',
   ],
   howItWorks: {

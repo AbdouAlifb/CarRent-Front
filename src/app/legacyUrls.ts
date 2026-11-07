@@ -4,6 +4,7 @@
  * (`/activities?city=&date=&categoryId=` from e-mails and cross-sell links).
  */
 import { redirect, type LoaderFunctionArgs } from 'react-router';
+import { categoryPath, landingCategory, legacyCategoryKey, mainCity } from '@/features/landing/cities';
 
 /** Loader redirecting to `to`, the query string kept. */
 export const redirectTo =
@@ -21,4 +22,17 @@ export function redirectToAlias({ request }: LoaderFunctionArgs) {
   url.searchParams.delete('redirectTo');
   if (!url.searchParams.has('redirect')) url.searchParams.set('redirect', legacy);
   return redirect(`${url.pathname}?${url.searchParams}`);
+}
+
+/**
+ * The old sitemap's category URLs (`/listings/listing-grid/<economy|luxury|suv-44>`, Decision 114), opened bare (no
+ * query: search engines, old bookmarks), go to the Marrakech category page; the old site's grid was Marrakech's.
+ * With a query (a search link) or any other slug (`standard`, `sport`, `van-mpv`…) the results page shows as before,
+ * its canonical pointing to the city's page (`resultsSeo`).
+ */
+export function legacyCategoryRedirect({ request, params }: LoaderFunctionArgs) {
+  const slug = params.categorySlug;
+  if (!slug || new URL(request.url).search) return null;
+  const key = legacyCategoryKey(slug);
+  return key ? redirect(categoryPath(mainCity('marrakech'), landingCategory(key), 'fr')) : null;
 }

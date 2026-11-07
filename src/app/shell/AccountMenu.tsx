@@ -133,7 +133,7 @@ export function AccountMenu() {
           {t('becomePartner')}
         </Item>
       )}
-      <Item icon="headset" onClick={() => go(paths.contact)} aside={<span className={styles.aside}>24/7</span>}>
+      <Item icon="headset" onClick={() => go(paths.contact)}>
         {t('menu.support')}
       </Item>
       {user && (

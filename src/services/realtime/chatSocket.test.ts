@@ -3,6 +3,10 @@ import type { Thread } from '../domain';
 import { createChatLive, type ChatEvent, type SocketFactory, type SocketLike, type SocketOptions } from './chatSocket';
 import { applyLiveMessage } from './useChatLive';
 
+// The real factory loads socket.io-client on the first connection (not in the entry chunk).
+const io = vi.hoisted(() => vi.fn());
+vi.mock('socket.io-client', () => ({ io }));
+
 /** In-memory stand-in for a socket.io-client Socket: records emits, lets the test fire server events. */
 class FakeSocket implements SocketLike {
   emitted: [string, unknown][] = [];
@@ -209,7 +213,7 @@ describe('live message → cached threads', () => {
     id: 'c1',
     kind: 'support',
     name: 'Support Cardnd',
-    subtitle: 'Assistance 24/7',
+    subtitle: 'Assistance Cardnd',
     initials: 'C',
     unread: false,
     unreadCount: 0,
@@ -253,5 +257,37 @@ describe('live message → cached threads', () => {
     expect(applyLiveMessage([thread()], event({ threadId: 'zz' }), false).reconcile).toBe(true);
     expect(applyLiveMessage(undefined, event(), false).reconcile).toBe(true);
     expect(applyLiveMessage([thread()], event({ author: 'bot' }), false).reconcile).toBe(true);
+  });
+});
+
+describe('the default socket (socket.io-client loaded with the first connection)', () => {
+  const blank: SocketOptions = { path: '', auth: { token: '' }, transports: [] };
+
+  it('connects once the client is loaded, with its listeners and rooms, as with an immediate socket', async () => {
+    io.mockReset();
+    const s = new FakeSocket('', blank);
+    io.mockReturnValue(s);
+    const live = createChatLive({ url: 'http://api.test' });
+    live.start({ userId: 'u1', token: 't1' });
+    live.join('c1');
+    expect(io).not.toHaveBeenCalled();
+    await vi.waitFor(() =>
+      expect(io).toHaveBeenCalledWith('http://api.test', expect.objectContaining({ auth: { token: 't1' } })),
+    );
+    s.fire('connect');
+    expect(s.emitted.map(([e]) => e)).toEqual(['register', 'chat:join']);
+    expect(live.isLive()).toBe(true);
+    live.stop();
+    expect(s.disconnected).toBe(true);
+  });
+
+  it('never connects when stopped before the client is loaded', async () => {
+    io.mockReset();
+    const live = createChatLive({ url: 'http://api.test' });
+    live.start({ userId: 'u1', token: 't1' });
+    live.stop();
+    // The factory's own `import()` of the same module settles first.
+    await import('socket.io-client');
+    expect(io).not.toHaveBeenCalled();
   });
 });

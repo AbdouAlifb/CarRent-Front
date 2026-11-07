@@ -43,12 +43,17 @@ const Ctx = createContext<Preferences | null>(null);
 /** Before the rates are known (or when the call failed): only MAD can be priced. */
 const MAD_ONLY = { MAD: 1 } as const;
 
+/**
+ * The visitor's stored currency choice (MAD when none). A prerendered page shows MAD: `src/main.tsx` hydrates it
+ * only when this is MAD.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export const storedCurrency = (): Currency => coerceCurrency(readStored<unknown>('currency', 'MAD'));
+
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   // The language lives in the i18n store (`cardnd.lang`), shared with non-React code (services, lib/format).
   const language = useLocale();
-  const [selectedCurrency, setCurrencyState] = useState<Currency>(() =>
-    coerceCurrency(readStored<unknown>('currency', 'MAD')),
-  );
+  const [selectedCurrency, setCurrencyState] = useState<Currency>(storedCurrency);
   const { data: config, isPending: ratesLoading } = usePlatformConfig();
   const queryClient = useQueryClient();
   // No indicative rates: while loading the amounts show in MAD, and a missing rate keeps MAD (API-FX-1).

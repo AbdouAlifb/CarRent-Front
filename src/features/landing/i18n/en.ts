@@ -1,11 +1,25 @@
 import { translation } from '@/i18n';
 import type { fr } from './fr';
+import { agadir } from './copy/en/agadir';
+import { casablanca } from './copy/en/casablanca';
+import { dakhla } from './copy/en/dakhla';
+import { essaouira } from './copy/en/essaouira';
+import { fes } from './copy/en/fes';
+import { hub } from './copy/en/hub';
+import { kenitra } from './copy/en/kenitra';
+import { marrakech } from './copy/en/marrakech';
+import { meknes } from './copy/en/meknes';
+import { nador } from './copy/en/nador';
+import { oujda } from './copy/en/oujda';
+import { rabat } from './copy/en/rabat';
+import { tanger } from './copy/en/tanger';
+import { tetouan } from './copy/en/tetouan';
 
 export const en = translation<typeof fr>()({
   'car.eyebrow': 'Car rental',
   'car.title': 'Car rental in <serif>{city}</serif>',
   'car.lead':
-    'Cars from verified agencies in {city}, from the airport to the city centre. The total price is shown before you book, and your card is only charged once the agency confirms.',
+    'Cars from verified agencies in {city}. The total price and the payment terms are shown before you book.',
   'car.cta': 'See available cars',
   'car.from': 'from {price} / day',
   'car.rail.title': 'Available in {city}',
@@ -17,16 +31,16 @@ export const en = translation<typeof fr>()({
   'faq.title': 'Frequently asked questions',
   'car.faq.price.q': 'How much does car rental cost in {city}?',
   'car.faq.price.a':
-    'The price depends on the model, the season and the length of the rental. On Cardnd the total price, service fee included, is shown before you book, and a long-stay discount can apply from 7 days.',
+    'The price depends on the model, the season and the length of the rental. On Cardnd the total price, service fee included, is shown before you book.',
   'car.faq.airport.q': 'Can I pick up the car at {airport} airport?',
   'car.faq.airport.a':
     'Yes, when the agency delivers: choose delivery when you book and give {airport} airport ({code}) as the address. The delivery fee is shown before you pay, and some agencies deliver for free.',
-  'car.faq.card.q': 'When is my card charged?',
+  'car.faq.card.q': 'How does payment work?',
   'car.faq.card.a':
-    'Your card is pre-authorised when you send the request, then charged only when a verified agency confirms the booking. If no agency confirms, nothing is charged.',
+    'According to the payment terms shown when you book: they say what is pre-authorised online and what you pay at the agency. The deposit is taken by card imprint or in cash, depending on the agency.',
   'car.faq.docs.q': 'Which documents do I need to rent a car in {city}?',
   'car.faq.docs.a':
-    'An ID card or passport, a valid driving licence and a bank card in the driver’s name. The minimum age is usually 21, depending on the model and the agency; the deposit is set by the agency and shown on each car.',
+    'An ID card or passport, a valid driving licence and a bank card in the driver’s name. The licence must be at least 2 years old. The minimum age is usually 21, depending on the model and the agency; the deposit is set by the agency and shown on each car.',
   'car.faq.cancel.q': 'Can I cancel my booking?',
   'car.faq.cancel.a':
     'Yes. The cancellation and refund terms for your dates are shown before you pay, and you cancel from “My trips”.',
@@ -36,7 +50,7 @@ export const en = translation<typeof fr>()({
   'car.experiences.link': 'See experiences in {city}',
   'seo.car.title': 'Car rental in {city}: verified agencies, total price shown',
   'seo.car.description':
-    'Rent a car in {city} from verified agencies: total price shown before you book, delivery to the airport or your hotel, card charged on confirmation.',
+    'Rent a car in {city} from verified agencies: total price shown before you book, delivery available when the agency delivers.',
   'crumb.home': 'Home',
   'exp.eyebrow': 'Experiences',
   'exp.title': 'Things to do and experiences in <serif>{city}</serif>',
@@ -64,56 +78,128 @@ export const en = translation<typeof fr>()({
   'seo.exp.title': 'Things to do in {city}: day trips and experiences to book',
   'seo.exp.description':
     'Book activities and day trips in {city} with verified providers: price shown before you book, card charged only on confirmation.',
-  'city.marrakech.name': 'Marrakech',
-  'city.marrakech.airport': 'Marrakech Menara',
-  'city.marrakech.intro':
-    'Marrakech is easy to explore by car once you leave the city walls: the palm grove, the Agafay desert, the Ourika valley and the Atlas road are all less than an hour away. On Cardnd, verified local agencies offer city cars for town, SUVs for the mountains and people carriers for families. You choose your dates, the total price is shown before you book, and the first agency to accept your request wins the booking. In the medina traffic is slow and parking scarce: leave the car in a guarded car park in Gueliz or near the gates, then carry on on foot.',
-  'city.marrakech.airportText':
-    'Marrakech Menara airport (RAK) is about 6 km from the centre. Many agencies deliver the car there when your flight lands: choose delivery when you book and give the airport as the address. The delivery fee is shown before you pay, and some agencies deliver for free. The car can usually be returned at the same place, depending on the agency.',
-  'city.marrakech.around':
-    'From Marrakech the A7 motorway runs to Casablanca (about 240 km) and Agadir (about 250 km). Essaouira and its Atlantic coast are about 190 km away, around three hours. To the south, the Tizi n’Tichka pass crosses the High Atlas to Ouarzazate: a superb mountain road to drive by day, without rushing. The Ourika valley and Imlil, at the foot of Toubkal, make easy day trips.',
-  'city.marrakech.expIntro':
-    'Marrakech is the gateway to some of Morocco’s best experiences: dinners and rides in the Agafay desert, trips into the High Atlas and the Ourika valley, guided tours of the medina, sunrise balloon flights and cooking classes. On Cardnd every experience is run by a verified provider, with its departures, its options and the price shown before you book. Your card is pre-authorised, then charged only when the provider confirms.',
-  'city.marrakech.expAround':
-    'Day trips from Marrakech range from the Agafay desert, about forty kilometres away, to the Berber villages of Imlil and the Ourika valley at the foot of the High Atlas peaks. Further afield, Essaouira and its seaside medina, or the Ouzoud waterfalls, can also be done in a day. To go at your own pace, you can also rent a car in Marrakech.',
-  'city.casablanca.name': 'Casablanca',
-  'city.casablanca.airport': 'Mohammed V',
-  'city.casablanca.intro':
-    'Casablanca is Morocco’s largest city and the main arrival point for international flights. A car makes it easy to go from the Ain Diab corniche to the Hassan II mosque, then on to the beaches and the rest of the country by motorway. On Cardnd, verified Casablanca agencies offer budget city cars, saloons and SUVs, with the total price shown before you book. At rush hour the centre is busy: allow extra time and use guarded car parks.',
-  'city.casablanca.airportText':
-    'Mohammed V airport (CMN) is in Nouaceur, about 30 km south of the city centre. Most travellers pick up their car there: ask for airport delivery when you book, and the agency hands the car over on arrival, within its opening hours. The delivery fee is shown before you pay. If your flight lands late, set the pickup time to match: the agency sees it before accepting.',
-  'city.casablanca.around':
-    'Motorways link Casablanca to Rabat (about 90 km, one hour), Marrakech (about 240 km) and El Jadida (about 100 km), whose Portuguese city is worth the detour. Mohammedia and its beaches are some thirty kilometres north. A rental car from Casablanca is often the start of a road trip: Rabat and Fez to the north, Marrakech and the desert to the south.',
-  'city.rabat.name': 'Rabat',
-  'city.rabat.airport': 'Rabat-Salé',
-  'city.rabat.intro':
-    'Rabat, the capital, is easy to get around by car: wide avenues, lighter traffic than Casablanca and car parks outside the medina. Visit the Kasbah of the Udayas, the Hassan Tower and the Mohammed V mausoleum, then follow the ocean to the beaches of Temara or Bouznika. On Cardnd, verified Rabat agencies offer city cars, saloons and SUVs, with the total price shown before you book and your card charged only on confirmation.',
-  'city.rabat.airportText':
-    'Rabat-Salé airport (RBA) is about ten kilometres from central Rabat. Agencies can deliver the car there when you arrive: choose delivery when you book and give the airport as the address. The delivery fee is shown before you pay. Many travellers also fly into Casablanca airport, about an hour and a half’s drive away.',
-  'city.rabat.around':
-    'From Rabat, motorways lead to Casablanca (about 90 km), Meknes (about 140 km) and Fez (about 200 km). Kenitra and the Mamora forest are some forty kilometres north. Rabat is a good base for a tour of the imperial cities: Meknes, the Roman ruins of Volubilis, then Fez.',
-  'city.tanger.name': 'Tangier',
-  'city.tanger.airport': 'Tangier Ibn Battouta',
-  'city.tanger.intro':
-    'Tangier, at Morocco’s northern tip, looks across the Strait of Gibraltar to Spain. A car lets you enjoy the surroundings: Cape Spartel and the Caves of Hercules, the Atlantic coast down to Asilah, or the Rif mountains towards Chefchaouen. On Cardnd, verified Tangier agencies offer city cars and SUVs, with the total price shown before you book. Around the medina and the port the streets are narrow: leave the car in a car park and walk on.',
-  'city.tanger.airportText':
-    'Tangier Ibn Battouta airport (TNG) is about 15 km from the city centre. Agencies can hand the car over there when you arrive: choose delivery when you book and give the airport as the address. The delivery fee is shown before you pay. If you arrive by ferry, give the port as the delivery address; the agency confirms whether it can meet you there.',
-  'city.tanger.around':
-    'Asilah and its whitewashed ramparts are about 45 km south. Tetouan is an hour’s drive, and Chefchaouen, the blue city, about two and a half hours. The A1 motorway runs south to Rabat (about 250 km) and Casablanca. The port of Tanger Med, some forty kilometres east, links Morocco to Spain.',
-  'city.fes.name': 'Fez',
-  'city.fes.airport': 'Fez-Saïss',
-  'city.fes.intro':
-    'Fez is home to one of the largest medinas in the world, Fez el-Bali, which you explore only on foot. A car is mostly for the region: Meknes, Volubilis, Ifrane and the cedar forests of the Middle Atlas. On Cardnd, verified Fez agencies offer city cars and SUVs, with the total price shown before you book. To visit the medina, park in a guarded car park near one of the gates, such as Bab Boujloud, and walk in.',
-  'city.fes.airportText':
-    'Fez-Saïss airport (FEZ) is about 15 km south of the city. Agencies can deliver the car there when you arrive: choose delivery when you book and give the airport as the address. The delivery fee is shown before you pay, and the agency sees the pickup time you choose before it accepts.',
-  'city.fes.around':
-    'Meknes is about 60 km away by motorway, and the Roman ruins of Volubilis some thirty kilometres further. To the south, Ifrane and Azrou open the roads of the Middle Atlas, with its cedars and Barbary macaques. Fez is also a stop on the way to the desert: the road to Merzouga crosses the Middle and High Atlas, a long day’s drive.',
-  'city.agadir.name': 'Agadir',
-  'city.agadir.airport': 'Agadir Al Massira',
-  'city.agadir.intro':
-    'Agadir, on the Atlantic coast, lives by its long beach and its mild climate all year round. A car lets you follow the coast to the surf spots of Taghazout, drive up to Paradise Valley or head south to the Souss-Massa national park. On Cardnd, verified Agadir agencies offer city cars, SUVs and people carriers, with the total price shown before you book and your card charged only on confirmation.',
-  'city.agadir.airportText':
-    'Agadir Al Massira airport (AGA) is about 25 km south-east of the centre. Agencies can hand the car over there when you arrive: choose delivery when you book and give the airport as the address. The delivery fee is shown before you pay; a car from the airport saves you the taxi ride to the hotels on the bay.',
-  'city.agadir.around':
-    'Taghazout is some twenty kilometres north, Essaouira about 170 km along the coast road. Taroudant, nicknamed little Marrakech, is about 80 km east, and Tiznit about 90 km south. Marrakech is about three hours away on the A7 motorway.',
+  'stats.cars': { one: '{count} car', other: '{count} cars' },
+  'stats.agencies': { one: '{count} verified agency', other: '{count} verified agencies' },
+  'car.driving.title': 'Driving and parking in {city}',
+  'car.itineraries.title': 'Road-trip ideas from {city}',
+  'car.tips.title': 'Good to know in {city}',
+  'car.more.title': 'Airport and car types',
+  'car.hub.link': 'Car rental in Morocco: every city',
+  'hub.eyebrow': 'Car rental',
+  'hub.title': 'Car rental <serif>in Morocco</serif>',
+  'hub.lead':
+    'Cars from verified local agencies in Morocco’s main cities and airports. The total price and the payment terms are shown before you book.',
+  'hub.name': 'Car rental in Morocco',
+  'hub.cta': 'See available cars',
+  'hub.rail.title': 'Cheapest right now',
+  'hub.cities.title': 'Rent a car by city',
+  'hub.airports.title': 'Rent a car at the airport',
+  'hub.categories.title': 'By type of car',
+  'hub.rail.empty': 'No car is online right now. Search with your dates.',
+  'hub.how.1.title': '1. Choose your car',
+  'hub.how.1.text':
+    'Enter the city and your dates: the total price is shown before you book, service fee included, with the deposit set by the agency.',
+  'hub.how.2.title': '2. A verified agency confirms',
+  'hub.how.2.text':
+    'Your request goes to verified agencies, and the first one to accept takes the booking. You pay according to the payment terms shown when you book.',
+  'hub.how.3.title': '3. Collect the car',
+  'hub.how.3.text':
+    'Show your voucher (QR code and PIN code) at the agency, or have the car delivered within the rental city, to the airport, your hotel or riad, when the agency delivers.',
+  'airport.eyebrow': 'Airport car rental',
+  'airport.title': 'Car rental at <serif>{airport}</serif> airport',
+  'airport.lead':
+    'Cars from verified agencies in {city}, delivered to {airport} airport ({code}) when the agency delivers. The total price and the delivery fee are shown before you book.',
+  'airport.name': '{airport} airport',
+  'airport.link': 'Car rental at {airport} airport',
+  'airport.rail.title': 'Cars online in {city}',
+  'airport.rail.hint': 'Airport delivery depends on each agency: you see it when you book.',
+  'airport.intro.title': 'Renting a car at {airport} airport',
+  'airport.arrival.title': 'Your car when you land',
+  'airport.night.title': 'Late-night or early-morning flight',
+  'airport.road.title': 'Leaving the airport',
+  'airport.prepare.title': 'What to have ready before you land',
+  'airport.prepare.text':
+    'Keep your passport or ID card, your driving licence and the bank card in the driver’s name to hand: the agency needs them to hand over the car; the deposit is taken by card imprint or in cash, depending on the agency. Your booking voucher, with its QR code and PIN code, is in “My trips”. When you book, pick a realistic pickup time after landing.',
+  'airport.faq.fee.q': 'Is delivery to {airport} airport charged?',
+  'airport.faq.fee.a':
+    'It depends on the agency. Choose delivery and give the airport when you book: the delivery fee is shown before you pay, and some agencies deliver for free.',
+  'airport.others.title': 'Car rental at other airports',
+  'airport.city.title': 'Around {city}',
+  'category.automatique.name': 'Automatic car',
+  'category.suv4x4.name': 'SUV and 4×4',
+  'category.economique.name': 'Economy car',
+  'category.luxe.name': 'Luxury car',
+  'category.automatique.link': 'Automatic car in {city}',
+  'category.suv4x4.link': 'SUV and 4×4 in {city}',
+  'category.economique.link': 'Economy car in {city}',
+  'category.luxe.link': 'Luxury car in {city}',
+  'category.automatique.title': 'Automatic car rental in <serif>{city}</serif>',
+  'category.suv4x4.title': 'SUV and 4×4 rental in <serif>{city}</serif>',
+  'category.economique.title': 'Economy car rental in <serif>{city}</serif>',
+  'category.luxe.title': 'Luxury car rental in <serif>{city}</serif>',
+  'category.automatique.about': 'An automatic in {city}',
+  'category.suv4x4.about': 'An SUV or 4×4 in {city}',
+  'category.economique.about': 'An economy car in {city}',
+  'category.luxe.about': 'A luxury car in {city}',
+  'category.list.title': 'Online in {city}',
+  'category.list.empty': 'No car of this type is online in {city} right now. Search with your dates to see every car.',
+  'category.cta': 'See for my dates',
+  'category.others.title': 'Other car types in {city}',
+  'category.automatique.faq1.q': 'Do I need a special licence for an automatic?',
+  'category.automatique.faq1.a':
+    'No: a valid car driving licence is enough, whether the gearbox is manual or automatic. The documents are the same: ID card or passport, licence and a bank card in the driver’s name.',
+  'category.automatique.faq2.q': 'How do I see the automatics free on my dates?',
+  'category.automatique.faq2.a':
+    'The list above shows the automatics online. “See for my dates” opens the results filtered on automatic gearboxes, with the cars free on your search dates.',
+  'category.suv4x4.faq1.q': 'Is every SUV a 4×4?',
+  'category.suv4x4.faq1.a':
+    'No. Many SUVs are two-wheel drive, which is fine on tarmac mountain roads. If you plan to drive on tracks, ask the agency whether the car is a true 4×4 and whether tracks are allowed.',
+  'category.suv4x4.faq2.q': 'What deposit is there for an SUV?',
+  'category.suv4x4.faq2.a':
+    'The deposit is set by the agency and shown on each car before you book. It is taken by card imprint or in cash, depending on the agency, then returned after the rental if the car comes back undamaged.',
+  'category.economique.faq1.q': 'Is a small car fine on the motorway?',
+  'category.economique.faq1.a':
+    'Yes, a city car or a compact handles the motorway without trouble. For long drives with several people and luggage, check the number of seats and the category on the car’s page.',
+  'category.economique.faq2.q': 'Are mileage and fuel included?',
+  'category.economique.faq2.a':
+    'The mileage included is shown on each car; unless stated otherwise, the car goes back with the same fuel level as at pickup. Each agency’s terms are shown before you book.',
+  'category.luxe.faq1.q': 'What deposit is there for a luxury car?',
+  'category.luxe.faq1.a':
+    'It is set by the agency and shown on each car before you book; it is often higher than for a city car. It is taken by card imprint or in cash, depending on the agency, then returned after the rental.',
+  'category.luxe.faq2.q': 'Can a luxury car be delivered to my hotel?',
+  'category.luxe.faq2.a':
+    'Yes, when the agency delivers: choose delivery when you book and give the address of the hotel or riad, within the rental city. The delivery fee is shown before you pay.',
+  'crumb.hub': 'Car rental in Morocco',
+  'seo.hub.title': 'Car rental Morocco: cities, airports, verified agencies',
+  'seo.hub.description':
+    'Rent a car in Morocco from verified agencies: Marrakech, Casablanca, Rabat, Tangier, Fez, Agadir and their airports. Total price shown before you book.',
+  'seo.airport.title': 'Car rental at {airport} airport ({code}): verified agencies',
+  'seo.airport.description':
+    'Rent a car at {airport} airport from verified agencies in {city}: delivery available when the agency delivers, total price shown before you book.',
+  'seo.category.automatique.title': 'Automatic car rental in {city}: verified agencies',
+  'seo.category.suv4x4.title': 'SUV and 4×4 rental in {city}: verified agencies',
+  'seo.category.economique.title': 'Cheap car rental in {city}: city cars and compacts',
+  'seo.category.luxe.title': 'Luxury car rental in {city}: premium saloons and SUVs',
+  'seo.category.automatique.description':
+    'Rent an automatic car in {city} from verified agencies: total price shown before you book, delivery available depending on the agency.',
+  'seo.category.suv4x4.description':
+    'Rent an SUV or 4×4 in {city} from verified agencies: deposit shown on each car, total price before you book.',
+  'seo.category.economique.description':
+    'Rent an economy car in {city}: city cars and compacts from verified agencies, cheapest first, total price shown before you book.',
+  'seo.category.luxe.description':
+    'Rent a luxury car in {city} from verified agencies: premium saloons and SUVs, deposit and total price shown, delivery available depending on the agency.',
+  ...hub,
+  ...marrakech,
+  ...casablanca,
+  ...rabat,
+  ...tanger,
+  ...fes,
+  ...agadir,
+  ...kenitra,
+  ...nador,
+  ...meknes,
+  ...essaouira,
+  ...tetouan,
+  ...oujda,
+  ...dakhla,
 });

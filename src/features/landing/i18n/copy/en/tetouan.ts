@@ -1,0 +1,26 @@
+/** Tetouan: city page texts (English; drafted from public facts, owner to review). */
+export const tetouan = {
+  'city.tetouan.name': 'Tetouan',
+  'city.tetouan.airport': 'Tetouan-Sania Ramel',
+  'city.tetouan.intro':
+    'Set against the Rif mountains and facing the Mediterranean, Tetouan is a natural base for exploring northern Morocco by car. Its white medina, a UNESCO World Heritage site, is best explored on foot; almost everything else is easier with your own wheels: the beaches of Martil, M’diq and Cabo Negro, the coast road to Oued Laou, and the blue town of Chefchaouen.\n\nOn Cardnd you book a model from local agencies verified by Cardnd. Your request goes out to the agencies and the first one to confirm takes the booking. The total price, service fees included, is shown before you book, and you pay according to the payment terms shown when you book. Handy in summer, when the coast fills up and you’ll want to move around.',
+  'city.tetouan.airportText':
+    'Tetouan-Sania Ramel airport (TTU) lies on the edge of town, on the sea side, a short distance from the centre and the road to Martil. It is a small airport, busiest in summer with flights from Europe and Moroccans living abroad coming home for the holidays.\n\nTo get your car as soon as you land, choose delivery when you book and enter the airport as the address. Delivery fees are shown before payment, and some agencies deliver for free. The agency sees the pickup time you chose before accepting, so match it to your landing time with a little margin. On Cardnd, the car is returned where it was picked up.',
+  'city.tetouan.around':
+    'Chefchaouen, about 60 km south along a mountain road, is the favourite day trip: blue lanes, Outa el Hammam square and trailheads into Talassemtane National Park. To the north, the coast runs through Martil, Cabo Negro, M’diq and Fnideq, with lively beaches in summer.\n\nTangier is about 60 km west, good for a day of medina, Cape Spartel and the Caves of Hercules. Heading east, the coast road passes Oued Laou and reaches small, quieter coves, with the first slopes of the Rif dropping down to the sea.',
+  'city.tetouan.driving':
+    'Tetouan is built on a slope: steep streets, tight junctions and heavy traffic in the centre, around Hassan II square and the Ensanche, the old Spanish-era town. The medina is pedestrian, so park on its edge and walk in through one of the gates, such as Bab Okla.\n\nIn summer the coast’s population soars. The Tetouan–Martil road and the road to M’diq and Fnideq often jam in the late afternoon and at weekends, when everyone heads back from the beach. Drive early in the morning where you can.\n\nFor parking, use guarded car parks and spaces watched by an attendant, common across Morocco; keep some small change. Don’t leave anything visible inside the car.',
+  'city.tetouan.itineraries':
+    'Chefchaouen day trip: leave in the morning on the Rif road, about 60 km of bends through the hills. Explore the blue town, have lunch on Outa el Hammam square, then take a short walk to the Ras el Ma spring before driving back in daylight.\n\nMediterranean coast loop: morning coffee in Martil, beach time at Cabo Negro and M’diq with its fishing harbour, then on to Fnideq. Come back along the same coast road in the late afternoon, ahead of the traffic.\n\nTwo or three days in the western Rif: Tetouan, then Oued Laou along the coast road, a night in Chefchaouen, a hike in Talassemtane National Park, and back via Tangier to join the A5 motorway towards Rabat if your trip continues.',
+  'city.tetouan.tips':
+    'Summer is hot and very busy on the coast, so book early for July and August. Winter is mild but wet, and the mountain roads to Chefchaouen can be slippery: drive carefully and avoid driving at night.\n\nA small car is fine for the town and the coast. For the Rif, something with a bit more power makes the climbs more comfortable. Fill up in town before heading into the mountains, where filling stations are further apart.\n\nFnideq is close to the Ceuta border: a rental car generally cannot be taken into Ceuta. The mileage included is shown on each car; unless stated otherwise, the car goes back with the same fuel level.',
+  'city.tetouan.faq1.q': 'Can I drive from Tetouan to Chefchaouen?',
+  'city.tetouan.faq1.a':
+    'Yes. Chefchaouen is about 60 km south, along a winding mountain road through the Rif. It makes an easy day trip. Set off early, park outside the medina and avoid driving back after dark, especially in winter when the road can be wet.',
+  'city.tetouan.faq2.q': 'Do I need a car to enjoy the beaches near Tetouan?',
+  'city.tetouan.faq2.a':
+    'It helps a lot. Martil, Cabo Negro, M’diq and the coves towards Oued Laou are spread along the coast, and a car lets you hop between them at your own pace. In summer, head out in the morning and come back before late afternoon, when the coast road gets busy.',
+  'city.tetouan.faq3.q': 'Can the car be delivered to Martil or M’diq?',
+  'city.tetouan.faq3.a':
+    'No: delivery is only within Tetouan, when the agency delivers. Have the car delivered in Tetouan (hotel, bus station or airport), then drive to the coast. On Cardnd, the car is returned where it was picked up.',
+} as const;

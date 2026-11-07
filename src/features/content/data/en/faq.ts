@@ -16,7 +16,7 @@ export const FAQ: FaqContent = {
         {
           id: 'puis-je-modifier-prolonger-ou-annuler',
           q: 'Can I change, extend or cancel my booking?',
-          a: 'Yes, you can change, extend, or cancel your booking, according to the car rental company’s terms and conditions you booked with. Please read the terms carefully before booking.',
+          a: 'You can cancel from “My trips”, according to the refund policy shown before you book. To extend, send a request from “My trips”; to change, contact support.',
         },
         {
           id: 'est-il-sur-de-reserver-une',
@@ -26,7 +26,7 @@ export const FAQ: FaqContent = {
         {
           id: 'combien-ca-coute',
           q: 'How much?',
-          a: 'The price to rent a car in Morocco depends on the car type, duration, and location. But you can compare prices on our website and find the best offer.',
+          a: 'The price to rent a car in Morocco depends on the car type, duration, and location. On Cardnd you can compare models, and the total price, service fee included, is shown before you book.',
         },
         {
           id: 'quel-age-dois-je-avoir-pour',
@@ -41,7 +41,7 @@ export const FAQ: FaqContent = {
         {
           id: 'ou-puis-je-acheter-une-assurance',
           q: 'Where can I buy additional insurance to reduce the excess?',
-          a: 'During the booking process, you can buy additional insurance from us. You will have no personal risk. Please note that this insurance does not remove or reduce the security deposit that will be held on your credit card during the rental period.',
+          a: 'Cardnd does not sell insurance. The cover and the excess are the agency’s: ask it whether it offers an option to reduce the excess. Such an option does not remove the deposit, which is taken by card imprint or in cash depending on the agency.',
         },
         {
           id: 'qu-est-ce-que-la-renonciation',
@@ -51,7 +51,7 @@ export const FAQ: FaqContent = {
         {
           id: 'comment-puis-je-payer-ma-reservation',
           q: 'How do I pay for my booking?',
-          a: 'For online payments, we accept Visa, Mastercard, American Express. Please note that the local supplier will ask you to leave a security deposit for the car when you pick it up. This will show as a small amount (Excess + VAT) on the primary driver’s credit card as a block.',
+          a: 'According to the payment terms shown when you book: they say what is paid online by card and what is paid at the agency. When you collect the car, the agency takes a deposit by card imprint or in cash, depending on the agency.',
         },
       ],
     },
@@ -62,17 +62,17 @@ export const FAQ: FaqContent = {
         {
           id: 'quels-documents-sont-requis',
           q: 'What documents are required?',
-          a: "ID card or passport, valid driver's license, and credit card in the driver's name (or cash deposit if the agency allows it).",
+          a: "ID card or passport, a valid driver's license held for at least 2 years, and credit card in the driver's name (or cash deposit if the agency allows it).",
         },
         {
           id: 'le-depot-de-garantie',
           q: 'Is the security deposit charged?',
-          a: 'Generally, it is pre-authorized (blocked) and released after return if no damage/violation is found.',
+          a: 'No. It is taken by card imprint or in cash, depending on the agency, and returned after the rental if no damage or fine is found.',
         },
         {
           id: 'kilometrage-et-carburant',
           q: 'Mileage and fuel',
-          a: 'Unless otherwise stated: unlimited mileage and return with the same fuel level.',
+          a: 'The mileage included is shown on each car; unless otherwise stated, return with the same fuel level.',
         },
         {
           id: 'assurance-et-franchise',
@@ -82,7 +82,7 @@ export const FAQ: FaqContent = {
         {
           id: 'annulation',
           q: 'Cancellation',
-          a: "According to the agency's policy (often free up to 24–48h). Exact conditions are displayed before payment.",
+          a: "According to the refund policy shown before you book.",
         },
         {
           id: 'conducteur-additionnel',
@@ -92,12 +92,12 @@ export const FAQ: FaqContent = {
         {
           id: 'livraison-et-reprise',
           q: 'Delivery and pickup',
-          a: 'Often available (airport, hotel, home). Indicate the address during booking to see availability and fees.',
+          a: 'Available when the agency delivers, within the rental city (airport, hotel, home). The car is returned where it was picked up. The delivery fee is shown before you book.',
         },
         {
           id: 'modes-de-paiement',
           q: 'Payment methods',
-          a: 'Cash, credit card, or online (depending on the agency). Service fees clearly displayed.',
+          a: 'According to the payment terms shown when you book. The service fee is included in the total price shown.',
         },
         {
           id: 'age-minimum',

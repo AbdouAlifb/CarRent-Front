@@ -12,7 +12,7 @@
  * The server accepts a socket without a valid token (unauthenticated) and only says so when a room is
  * refused (`chat:join_denied {reason:'unauthenticated'}`): such a connection does not count as live.
  */
-import { io } from 'socket.io-client';
+import type { io as connect } from 'socket.io-client';
 import type { Message } from '../domain';
 import { MessageSchema, toMessage } from '../http/mappers/messages';
 
@@ -76,7 +76,37 @@ export interface ChatLiveOptions {
   typingTtlMs?: number;
 }
 
-const defaultFactory: SocketFactory = (url, options) => io(url, options);
+/**
+ * socket.io-client is loaded with the first connection (only signed-in visitors chat), not with the app's entry
+ * chunk that every page loads (Perf, T-20261107-seo-plan). Until it is there, listeners and emits wait in order (the
+ * connection is created and they are attached in the same task, as before); a disconnect first cancels it. If the
+ * chunk cannot load, there is no live connection: the messages keep polling, as when the socket is refused.
+ */
+const defaultFactory: SocketFactory = (url, options) => {
+  let socket: SocketLike | null = null;
+  let closed = false;
+  const pending: ((s: SocketLike) => unknown)[] = [];
+  const run = (op: (s: SocketLike) => unknown) => (socket ? op(socket) : pending.push(op));
+  void import('socket.io-client').then(
+    // `undefined` when another `vite:preloadError` listener handled the failure (Vite then resolves the import
+    // with nothing): no live connection, the messages keep polling.
+    (m: { io: typeof connect } | undefined) => {
+      if (!m || closed) return;
+      const s: SocketLike = m.io(url, options);
+      socket = s;
+      for (const op of pending.splice(0)) op(s);
+    },
+    () => undefined,
+  );
+  return {
+    on: (event, listener) => run((s) => s.on(event, listener)),
+    emit: (event, ...args) => run((s) => s.emit(event, ...args)),
+    disconnect: () => {
+      closed = true;
+      return socket?.disconnect();
+    },
+  };
+};
 
 interface RawMessageEvent {
   message?: unknown;

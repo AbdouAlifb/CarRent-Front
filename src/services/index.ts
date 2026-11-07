@@ -15,10 +15,11 @@ import { migrateLegacyStorage } from './storage';
  * In dev (`npm run dev`), Vite proxies /api, /uploads, /static and /socket.io to VITE_API_PROXY
  * (default http://127.0.0.1:5055, the local backend): the base URL is then empty (same origin, no
  * CORS). A build uses REACT_APP_BASE_URL as the API origin, or the same origin when built with
- * VITE_API_SAME_ORIGIN=true (e.g. to test a build with `vite preview`, which proxies too).
+ * VITE_API_SAME_ORIGIN=true (e.g. to test a build with `vite preview`, which proxies too). The build-time render
+ * (`src/entry-server.tsx`, Node, where a relative URL has no origin) always uses REACT_APP_BASE_URL.
  */
 export function apiBaseUrl(env: ImportMetaEnv = import.meta.env): string {
-  if (env.DEV || env.VITE_API_SAME_ORIGIN === 'true') return '';
+  if (env.DEV || (env.VITE_API_SAME_ORIGIN === 'true' && !env.SSR)) return '';
   return (env.REACT_APP_BASE_URL ?? '').replace(/\/$/, '');
 }
 

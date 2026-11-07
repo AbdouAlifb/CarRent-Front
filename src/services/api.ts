@@ -37,6 +37,7 @@ import type {
   Message,
   MessagePage,
   PartnerLead,
+  OnlineCars,
   PaymentConfig,
   PaymentFinalizeResult,
   PlatformConfig,
@@ -89,6 +90,11 @@ export interface Api {
       returnTime?: string,
     ): Promise<AvailabilityResult>;
     refundPolicy(start: string, pickupTime: string): Promise<RefundTier[]>;
+    /*
+     * Landing pages (Decision 114): every car online in a city (`null`: the whole country), without dates, one card
+     * per model, cheapest first, with the number of agencies offering them.
+     */
+    online(city: string | null): Promise<OnlineCars>;
   };
   agencies: {
     get(slug: string): Promise<Agency>;

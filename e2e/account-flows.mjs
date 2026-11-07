@@ -465,14 +465,20 @@ async function resultsAndUrls(mode, app) {
     await page.goto(`${app}/listings/listing-grid/suv-44?city=Marrakech&transmission=Automatic`);
     await page.getByRole('group', { name: 'Catégories' }).getByRole('button', { name: /SUV \/ 4×4/, pressed: true }).waitFor();
     await page.getByRole('heading', { name: /modèle/ }).waitFor();
+    // The old category URL canonicalises to its city × category page (Decision 114); with a query it stays the results.
     must(
-      (await page.locator('link[rel=canonical]').getAttribute('href')) === 'https://cardnd.com/listings/listing-grid/suv-44',
+      (await page.locator('link[rel=canonical]').getAttribute('href')) ===
+        'https://cardnd.com/location-voiture/marrakech/suv-4x4',
       'slug canonical',
     );
     await page.goto(`${app}/listings/listing-grid/economy?city=Marrakech`);
     await page.getByRole('group', { name: 'Catégories' }).getByRole('button', { name: /Économique/, pressed: true }).waitFor();
     await page.goto(`${app}/listings/listing-grid/standard?city=Marrakech`);
     await page.getByRole('group', { name: 'Catégories' }).getByRole('button', { name: /Toutes/, pressed: true }).waitFor();
+    // Bare old sitemap URL → the Marrakech category page (Decision 114).
+    await page.goto(`${app}/listings/listing-grid/luxury`);
+    await page.waitForURL(/\/location-voiture\/marrakech\/luxe$/);
+    await page.getByRole('heading', { level: 1, name: /Location de voiture de luxe à Marrakech/ }).waitFor();
     // Redirects.
     await page.goto(`${app}/index`);
     await page.waitForURL(`${app}/`);
@@ -863,7 +869,7 @@ async function englishHttpFlows(app) {
       await page.getByRole('button', { name: /^Language and currency\s*English · MAD/ }).waitFor();
       await page.getByRole('button', { name: /^Security\s*Password and sign-in/ }).waitFor();
       await page.getByRole('link', { name: /^Join as a partner\s*Are you an agency\? Join Cardnd/ }).waitFor();
-      await page.getByRole('link', { name: /^Support\s*24\/7 · chat and WhatsApp/ }).waitFor();
+      await page.getByRole('link', { name: /^Support\s*Chat and WhatsApp/ }).waitFor();
       await page.getByRole('button', { name: new RegExp(`^Sign out\\s*Signed in as ${EN_EMAIL.replace(/\./g, '\\.')}`) }).waitFor();
       await shot(page, 'http', 'profile-desktop');
       // «Personal information»: labels, validation in English, an unsupported photo, then a save.

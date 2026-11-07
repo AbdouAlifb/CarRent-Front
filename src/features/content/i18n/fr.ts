@@ -4,9 +4,9 @@
  */
 export const fr = {
   /* Head tags and breadcrumbs */
-  'seo.home.title': 'Cardnd · Location de voitures, motos et expériences au Maroc',
+  'seo.home.title': 'Location voiture Maroc : agences vérifiées, motos et expériences · Cardnd',
   'seo.home.description':
-    'Louez une voiture, une moto ou réservez une expérience auprès d’agences vérifiées au Maroc. Prix total affiché, paiement sécurisé.',
+    'Location de voiture au Maroc auprès d’agences locales vérifiées, à Marrakech, Casablanca, Agadir, Tanger et dans leurs aéroports. Motos et expériences aussi. Prix total affiché.',
   'breadcrumb.home': 'Accueil',
 
   /* About */
@@ -38,19 +38,19 @@ export const fr = {
   'related.terms': 'Les règles de réservation, de paiement et d’annulation.',
   'related.privacy': 'Comment nous traitons vos données personnelles.',
   'legal.question': 'Une question sur ce texte ?',
-  'legal.support': 'Notre assistance vous répond 24 h/24, 7 j/7.',
+  'legal.support': 'Écrivez à notre assistance par le chat ou sur WhatsApp.',
   'legal.frenchOnly': 'Ce document n’est disponible qu’en français. La version française fait foi.',
 
   /* Contact page */
   'contact.seoTitle': 'Contact et assistance',
   'contact.seoDescription':
-    'Une question sur une réservation, un paiement ou votre compte ? Écrivez au support Cardnd, disponible 7 jours sur 7.',
-  'contact.eyebrow': 'Assistance · 24 h/24, 7 j/7',
+    'Une question sur une réservation, un paiement ou votre compte ? Écrivez au support Cardnd par le chat, WhatsApp ou e-mail.',
+  'contact.eyebrow': 'Assistance',
   'contact.title': 'Contactez <serif>l’assistance.</serif>',
   'contact.lead':
-    'Une question sur une réservation, une livraison ou un changement d’horaire ? Notre équipe vous répond à toute heure, tous les jours.',
+    'Une question sur une réservation, une livraison ou un changement d’horaire ? Écrivez-nous : notre équipe vous répond dès que possible.',
   'contact.channels': 'Nos canaux de contact',
-  'contact.allDay': '24 h/24',
+  'contact.allDay': 'Par écrit',
   'contact.chat.title': 'Chat dans l’application',
   'contact.chat.text': 'Écrivez-nous depuis Messages : vos échanges restent liés à votre compte et à vos réservations.',
   'contact.chat.action': 'Ouvrir le chat',
@@ -62,14 +62,14 @@ export const fr = {
   'contact.whatsapp.action': 'Ouvrir WhatsApp',
   'contact.email.title': 'Assistance e-mail',
   'contact.email.text': 'Pour toute question ou suivi de dossier. Vous pouvez aussi utiliser le formulaire ci-dessous.',
-  'contact.email.badge': 'Réponse sous 24h',
+  'contact.email.badge': 'Réponse par e-mail',
   'contact.form.eyebrow': 'Formulaire',
   'contact.form.title': 'Écrivez-<serif>nous.</serif>',
   'contact.form.lead': 'Décrivez votre demande : nous vous répondons par e-mail.',
   'contact.hours.title': 'Horaires de l’assistance',
   'contact.hours.week': 'Lundi – dimanche',
   'contact.hours.holidays': 'Jours fériés',
-  'contact.hours.allDay': '24 h/24',
+  'contact.hours.allDay': 'Réponse dès que possible',
   'contact.faqLink': 'Votre question est peut-être déjà dans les <b>questions fréquentes</b>.',
 
   /* Contact form */
@@ -118,9 +118,9 @@ export const fr = {
   'faq.count': { one: '{count} question', other: '{count} questions' },
   'faq.note':
     'Ces réponses sont données à titre général. Les conditions précises d’une location (remboursement, caution, kilométrage, livraison…) sont celles affichées sur la page du véhicule et dans nos <terms>conditions générales</terms>.',
-  'faq.help.eyebrow': 'Assistance 24/7',
+  'faq.help.eyebrow': 'Assistance',
   'faq.help.title': 'Vous ne trouvez pas votre réponse ?',
-  'faq.help.text': 'Notre équipe répond à toute heure, par le chat de l’application et sur WhatsApp.',
+  'faq.help.text': 'Notre équipe vous répond par le chat de l’application et sur WhatsApp.',
   'faq.help.other': 'Autres moyens de contact',
 
   /* Blog */
