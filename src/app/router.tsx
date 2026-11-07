@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import type { RouteObject } from 'react-router';
 import { ActivitiesGuard } from './ActivitiesGuard';
 import { EnglishPages } from './EnglishPages';
 import { LegacyExperienceQuery } from './LegacyExperienceQuery';
@@ -384,5 +384,3 @@ export const routes: RouteObject[] = [
     ],
   },
 ];
-
-export const router = createBrowserRouter(routes);

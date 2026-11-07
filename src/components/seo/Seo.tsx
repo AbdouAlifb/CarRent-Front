@@ -15,9 +15,13 @@
  * - Static head (Decision 109): `index.html` and the prerendered pages (`scripts/prerender.mjs`) carry head tags
  *   marked `data-static-head` for crawlers and link previews that run no JavaScript. The first `<Seo>` removes them,
  *   so the document never holds two titles, descriptions or canonicals: React's tags are the only ones left.
+ * - Prerendered pages (`src/entry-server.tsx`): `<Seo>` renders nothing at build time and while the browser hydrates
+ *   (the head comes from `src/prerender/heads.ts`, which uses the same functions), then its tags replace the static
+ *   ones. Its JSON-LD `<script>` is not hoisted into the head, so rendering it at build time would duplicate it.
  */
 import { useLayoutEffect } from 'react';
 import { ns, useLocale, useT, type Locale } from '@/i18n';
+import { useHydrated } from '@/lib/hooks/useHydrated';
 import { DEFAULT_SHARE_IMAGE, removeStaticHead } from './staticHead';
 
 const ORIGIN = 'https://cardnd.com';
@@ -41,9 +45,11 @@ export function Seo({ title, description, path, image, noindex, exactTitle, json
   const fullTitle = exactTitle ? title : `${title} · Cardnd`;
   const url = path ? `${ORIGIN}${path}` : undefined;
   const shareImage = image || DEFAULT_SHARE_IMAGE;
+  const hydrated = useHydrated();
   useLayoutEffect(() => {
-    if (typeof document !== 'undefined') removeStaticHead();
-  }, []);
+    if (hydrated) removeStaticHead();
+  }, [hydrated]);
+  if (!hydrated) return null;
   return (
     <>
       <title>{fullTitle}</title>

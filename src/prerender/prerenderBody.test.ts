@@ -1,0 +1,100 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { StaticHead } from './heads';
+
+interface Assets {
+  css: string[];
+  js: string[];
+}
+interface PrerenderModule {
+  renderPage(template: string, head: StaticHead): string;
+  routeAssets(manifest: object, modules: Iterable<string>, entry?: string): Assets;
+  withBody(
+    html: string,
+    page: { path: string; body: string; universe: string; locale?: string; assets?: Assets },
+  ): string;
+}
+// The prerender is a Node script (scripts/prerender.mjs); its rendering is pure.
+const SCRIPT = '../../scripts/prerender.mjs';
+const load = () => import(/* @vite-ignore */ SCRIPT) as Promise<PrerenderModule>;
+const TEMPLATE = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
+
+/** A client build manifest: the entry, a shared chunk it imports, a page importing a shared chunk of its own. */
+const MANIFEST = {
+  'index.html': { file: 'assets/index-A.js', css: ['assets/index-A.css'], imports: ['_vendor-V.js'] },
+  '_vendor-V.js': { file: 'assets/vendor-V.js' },
+  '_Card-C.js': { file: 'assets/Card-C.js', css: ['assets/Card-C.css'], imports: ['_vendor-V.js'] },
+  'src/features/landing/pages/CarCityPage.tsx': {
+    file: 'assets/CarCityPage-P.js',
+    css: ['assets/CarCityPage-P.css'],
+    imports: ['_Card-C.js', '_vendor-V.js'],
+  },
+  'src/features/content/pages/FaqPage.tsx': { file: 'assets/FaqPage-F.js', imports: ['_Card-C.js'] },
+};
+
+describe('route assets of a prerendered page', () => {
+  it('lists the page chunk and its imports, dependencies first, without what the entry already loads', async () => {
+    const { routeAssets } = await load();
+    expect(routeAssets(MANIFEST, ['src/features/landing/pages/CarCityPage.tsx'])).toEqual({
+      css: ['/assets/Card-C.css', '/assets/CarCityPage-P.css'],
+      js: ['/assets/Card-C.js', '/assets/CarCityPage-P.js'],
+    });
+  });
+
+  it('lists a chunk shared by two modules once', async () => {
+    const { routeAssets } = await load();
+    const assets = routeAssets(MANIFEST, [
+      'src/features/landing/pages/CarCityPage.tsx',
+      'src/features/content/pages/FaqPage.tsx',
+    ]);
+    expect(assets.js).toEqual(['/assets/Card-C.js', '/assets/CarCityPage-P.js', '/assets/FaqPage-F.js']);
+  });
+
+  it('fails on a module the client build does not know', async () => {
+    const { routeAssets } = await load();
+    expect(() => routeAssets(MANIFEST, ['src/nope.tsx'])).toThrow(/no chunk/);
+  });
+});
+
+describe('page document with its body', () => {
+  const head: StaticHead = {
+    path: '/en/car-rental/marrakech',
+    title: 'Car rental in Marrakech · Cardnd',
+    description: 'Cars from verified agencies.',
+    locale: 'en',
+  };
+
+  it('puts the page in a marked #root, sets <html lang data-universe> and links the route files in the head', async () => {
+    const { renderPage, withBody } = await load();
+    const html = withBody(renderPage(TEMPLATE, head), {
+      path: head.path,
+      body: '<link rel="preload" as="image" href="/assets/hero.jpg" fetchPriority="high"/><div><h1>Car rental</h1></div>',
+      universe: 'exp',
+      locale: 'en',
+      assets: { css: ['/assets/Card-C.css'], js: ['/assets/Card-C.js'] },
+    });
+    expect(html).toContain('<html lang="en" data-universe="exp">');
+    expect(html).toContain(
+      '<div id="root" data-prerendered="/en/car-rental/marrakech"><div><h1>Car rental</h1></div></div>',
+    );
+    const headPart = html.slice(0, html.indexOf('</head>'));
+    // React's resource hint moves to the head (it is not part of the hydrated tree), then the route's files.
+    expect(headPart).toContain('<link rel="preload" as="image" href="/assets/hero.jpg" fetchPriority="high"/>');
+    expect(headPart.indexOf('Card-C.css')).toBeGreaterThan(headPart.indexOf('hero.jpg'));
+    expect(headPart).toContain('<link rel="stylesheet" crossorigin href="/assets/Card-C.css">');
+    expect(headPart).toContain('<link rel="modulepreload" crossorigin href="/assets/Card-C.js">');
+    expect(html.match(/<title/g)).toHaveLength(1);
+  });
+
+  it('keeps `$` sequences of the page text as they are', async () => {
+    const { renderPage, withBody } = await load();
+    const html = withBody(renderPage(TEMPLATE, head), {
+      path: head.path,
+      body: "<p>$&amp; $' $1</p>",
+      universe: 'veh',
+    });
+    expect(html).toContain("<p>$&amp; $' $1</p>");
+  });
+});

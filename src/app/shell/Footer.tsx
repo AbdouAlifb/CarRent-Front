@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 import { z } from 'zod';
 import { Button, Logo, TextField } from '@/design-system';
 import { ns, useT, zodMessage } from '@/i18n';
+import { prerenderToday, today } from '@/lib/clock';
+import { useHydrated } from '@/lib/hooks/useHydrated';
 import { useNewsletterSignup } from '@/services/queries';
 import { paths, resultsUrl } from '../paths';
 import { useVehicleSearch } from '../state/vehicleSearch';
@@ -14,6 +16,8 @@ export function Footer() {
   const t = useT(ns.shell);
   const tc = useT(ns.common);
   const { search } = useVehicleSearch();
+  // The build's year in a prerendered page until hydrated (a page built in December, read in January).
+  const year = (useHydrated() ? today() : prerenderToday()).getFullYear();
   return (
     <footer className={`l-wrap ${styles.foot}`}>
       <div className={styles.grid}>
@@ -67,7 +71,7 @@ export function Footer() {
       </div>
       <div className={styles.bottom}>
         <span className={styles.legal}>
-          <span>{t.rich('footer.copyright', { year: new Date().getFullYear() })}</span>
+          <span>{t.rich('footer.copyright', { year })}</span>
           <Link to={paths.terms}>
             {t('footer.terms')}
           </Link>
