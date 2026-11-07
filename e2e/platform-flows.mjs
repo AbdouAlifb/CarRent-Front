@@ -267,7 +267,8 @@ await flow('chat (en): thread list, composer, typing, support rating, «New conv
   await page.waitForURL((u) => u.searchParams.get('thread') === 'support-new');
   // The draft: English name and subtitle, day label, composer, suggestions.
   await page.getByRole('log', { name: 'Conversation with Cardnd support' }).getByText('Today', { exact: true }).waitFor();
-  await visible(page, 'Cardnd support');
+  // The draft's subtitle (the support's name; the bar title with the same text is hidden on desktop).
+  await page.getByText('Cardnd support', { exact: true }).filter({ visible: true }).first().waitFor();
   const field = page.getByLabel('Your message');
   assert((await field.getAttribute('placeholder')) === 'Write a message…', 'composer placeholder');
   await page.getByRole('button', { name: 'Send', exact: true }).click();

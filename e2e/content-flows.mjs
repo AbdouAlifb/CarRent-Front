@@ -241,7 +241,7 @@ await flow('about and FAQ: legacy texts, FAQ JSON-LD', async (page) => {
   await page.waitForURL(`${APP}/pages/faq`);
   await page.getByRole('heading', { level: 2, name: 'Réservation et location au Maroc' }).waitFor();
   await page.getByRole('button', { name: 'Modes de paiement' }).click();
-  await visible(page, 'Espèces, carte bancaire ou en ligne (selon l\'agence).');
+  await visible(page, 'Selon le mode de paiement affiché au moment de réserver.');
   const ld = await page.evaluate(() =>
     [...document.querySelectorAll('script[type="application/ld+json"]')]
       .flatMap((s) => [JSON.parse(s.textContent)].flat())
