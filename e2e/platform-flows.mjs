@@ -614,7 +614,7 @@ async function checkHeads(page, base, { mock = false } = {}) {
     mock && url.startsWith('/pages/agency/')
       ? ['/pages/agency/atlas-cars-marrakech', { ...want, canonical: '/pages/agency/atlas-cars-marrakech' }]
       : mock && url === '/blog'
-        ? [url, { ...want, noindex: false, ready: 'main article' }]
+        ? [url, { ...want, noindex: false, ready: 'main a[href^="/blog/blog-details/"]' }]
         : [url, want],
   );
   for (const [url, want] of heads) {
@@ -680,7 +680,7 @@ await flow('seo: landing pages show live numbers and mark them up (http)', async
     const stats = page.getByText(/^\d+ voitures? · /);
     await stats.waitFor();
     const text = (await stats.textContent()) ?? '';
-    const m = /^(\d+) voitures? · (?:\d+ agences? vérifiées? · )?dès ([\d\s\u202f\u00a0]+) MAD/.exec(text);
+    const m = /^(\d+) voitures? · (?:\d+ agences? vérifiées? · )?dès (\d[\d\u202f\u00a0 ]*?)\s?MAD/.exec(text);
     assert(m, `stats ${url}: ${text}`);
     await page.waitForFunction(() =>
       [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => s.textContent.includes('AggregateOffer')),
