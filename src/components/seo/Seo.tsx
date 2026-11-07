@@ -18,10 +18,13 @@
  * - Prerendered pages (`src/entry-server.tsx`): `<Seo>` renders nothing at build time and while the browser hydrates
  *   (the head comes from `src/prerender/heads.ts`, which uses the same functions), then its tags replace the static
  *   ones. Its JSON-LD `<script>` is not hoisted into the head, so rendering it at build time would duplicate it.
+ *   What only the rendered page knows (`noindex` decided from the build-time data: thin category pages) is reported
+ *   to the build through `SeoReport` (`src/entry-server.tsx`), which adds it to the static head.
  */
-import { useLayoutEffect } from 'react';
+import { useContext, useLayoutEffect } from 'react';
 import { ns, useLocale, useT, type Locale } from '@/i18n';
 import { useHydrated } from '@/lib/hooks/useHydrated';
+import { SeoReport } from './seoReport';
 import { DEFAULT_SHARE_IMAGE, removeStaticHead } from './staticHead';
 
 const ORIGIN = 'https://cardnd.com';
@@ -46,6 +49,8 @@ export function Seo({ title, description, path, image, noindex, exactTitle, json
   const url = path ? `${ORIGIN}${path}` : undefined;
   const shareImage = image || DEFAULT_SHARE_IMAGE;
   const hydrated = useHydrated();
+  const report = useContext(SeoReport);
+  if (report && !hydrated) report({ noindex: !!noindex });
   useLayoutEffect(() => {
     if (hydrated) removeStaticHead();
   }, [hydrated]);

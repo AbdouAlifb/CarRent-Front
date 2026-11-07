@@ -9,7 +9,8 @@
  * - the home page (the results page is not listed: without a query it canonicalises to a city landing page);
  * - every page of `src/prerender/heads.ts` (loaded through Vite, like `prerender.mjs`): the landing pages of
  *   `src/features/landing/cities.ts` (hub, cities, airports, city × category, experiences) in French and English with
- *   their `hreflang` alternates (Decision 112), `/activities`, `/join-us` and the content pages;
+ *   their `hreflang` alternates (Decision 112), `/activities`, `/join-us` and the content pages; not the pages the
+ *   prerender marked `noindex` next to the sitemap (`indexable`: thin city × category pages, Decision 115);
  * - from the public API: every public car and motorbike (`GET /api/client/cars`, `/api/client/bikes`) and every
  *   published experience (`GET /api/client/activities/sitemap`, canonical `/activities/:city/:slug/:publicId`) when
  *   experiences are on; blog posts only once the backend serves `/api/blogs`.
@@ -19,8 +20,8 @@
  * Never fails the build because of the API: without an API origin, or when it is unreachable or slow (10 s per call,
  * 30 s in all), the sitemap holds the static and landing pages only and the script exits 0 with a warning.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_SITE = 'https://cardnd.com';
@@ -56,7 +57,7 @@ const xmlEscape = (s) =>
  * the static and landing pages have none (a build date on every deploy would make Google ignore `lastmod` site-wide).
  * @param {{ site?: string, pages?: { path: string, alternates?: { fr: string, en: string }, activities?: boolean }[],
  *   cars?: object[], bikes?: object[], activities?: object[], blogs?: object[], activitiesEnabled?: boolean }} input
- *   `pages`: the static heads (`staticHeads()`).
+ *   `pages`: the static heads (`staticHeads()`) the build prerendered as indexable.
  */
 export function buildSitemap(input) {
   const site = (input.site ?? DEFAULT_SITE).replace(/\/$/, '');
@@ -189,6 +190,18 @@ async function fromApi(api) {
   };
 }
 
+/**
+ * Is a page of the static heads indexable in the build next to the sitemap (`dist`)? A page the prerender marked
+ * `noindex` (a city × category page with too few cars in the build-time data, Decision 115) is left out. A page with
+ * no prerendered file (sitemap written on its own, outside a build) counts as indexable.
+ */
+export function indexable(dist, path) {
+  const clean = path.replace(/^\/+|\/+$/g, '');
+  const file = [join(dist, `${clean}.html`), join(dist, clean, 'index.html')].find((f) => existsSync(f));
+  if (!file) return true;
+  return !/<meta\b[^>]*name="robots"[^>]*content="noindex/.test(readFileSync(file, 'utf8'));
+}
+
 /** The static heads, computed by the app's own code (Vite SSR module loader, no network). */
 async function loadPages(root) {
   const { createServer } = await import('vite');
@@ -211,7 +224,7 @@ async function main() {
   const api = (arg('api') ?? process.env.SITEMAP_API_URL ?? process.env.REACT_APP_BASE_URL ?? '').replace(/\/$/, '');
   const site = arg('site') ?? process.env.SITEMAP_SITE_URL ?? DEFAULT_SITE;
   const out = resolve(root, arg('out') ?? process.env.SITEMAP_OUT ?? 'public/sitemap.xml');
-  const pages = await loadPages(root);
+  const pages = (await loadPages(root)).filter((p) => indexable(dirname(out), p.path));
   let data = {};
   if (!api) console.warn('generate-sitemap: no API origin (--api, SITEMAP_API_URL or REACT_APP_BASE_URL): static pages only.');
   else

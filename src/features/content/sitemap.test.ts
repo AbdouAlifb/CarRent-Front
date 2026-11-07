@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LANDING_PAGES, landingPath } from '@/features/landing/cities';
 import { staticHeads } from '@/prerender/heads';
@@ -13,6 +16,7 @@ interface SitemapModule {
   buildSitemap(input: Record<string, unknown>): Entry[];
   toXml(entries: Entry[]): string;
   pageWeight(path: string): { changefreq: string; priority: number };
+  indexable(dist: string, path: string): boolean;
 }
 
 // The generator is a Node script (scripts/generate-sitemap.mjs); its builder is pure. The CLI feeds it the static
@@ -122,5 +126,20 @@ describe('sitemap builder (P10, Decision 114)', () => {
     const doc = new DOMParser().parseFromString(xml, 'application/xml');
     expect(doc.getElementsByTagName('parsererror')).toHaveLength(0);
     expect(doc.getElementsByTagName('url')).toHaveLength(2);
+  });
+
+  it('leaves out a page the prerender marked noindex (thin city × category page)', async () => {
+    const { indexable } = await load();
+    const dist = mkdtempSync(join(tmpdir(), 'sitemap-'));
+    mkdirSync(join(dist, 'location-voiture/fes'), { recursive: true });
+    writeFileSync(
+      join(dist, 'location-voiture/fes/luxe.html'),
+      '<head><meta data-static-head name="robots" content="noindex, nofollow" /></head>',
+    );
+    writeFileSync(join(dist, 'location-voiture/fes.html'), '<head><title>Fès</title></head>');
+    expect(indexable(dist, '/location-voiture/fes/luxe')).toBe(false);
+    expect(indexable(dist, '/location-voiture/fes')).toBe(true);
+    // Not prerendered here (sitemap written on its own): listed.
+    expect(indexable(dist, '/pages/faq')).toBe(true);
   });
 });

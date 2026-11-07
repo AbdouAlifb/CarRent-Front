@@ -46,12 +46,16 @@ const text = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 /** JSON inside <script>: no `</script>` can close it early. */
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 
-/** Pure: the head tags of one page, each marked `data-static-head` so `<Seo>` replaces them. */
+/**
+ * Pure: the head tags of one page, each marked `data-static-head` so `<Seo>` replaces them. `head.noindex`: the page
+ * rendered `<Seo noindex>` with its build-time data (a city × category page with too few cars).
+ */
 export function headTags(head) {
   const url = `${SITE}${head.path}`;
   const tags = [
     `<title data-static-head>${text(head.title)}</title>`,
     `<meta data-static-head name="description" content="${attr(head.description)}" />`,
+    ...(head.noindex ? ['<meta data-static-head name="robots" content="noindex, nofollow" />'] : []),
     `<link data-static-head rel="canonical" href="${attr(url)}" />`,
     // Landing pages (Decision 112): reciprocal hreflang, French as x-default.
     ...(head.alternates
@@ -245,10 +249,10 @@ async function main() {
     if (wanted.length && !failed.length) stats.withData++;
     else if (data) stats.partial++;
     for (const key of failed) stats.failed.set(key, (stats.failed.get(key) ?? 0) + 1);
-    const { prelude, universe } = await render(head.path, locale, data);
+    const { prelude, universe, noindex } = await render(head.path, locale, data);
     const body = await streamText(prelude);
     if (!body.trim()) throw new Error(`${head.path}: rendered nothing`);
-    return withBody(renderPage(template, head), {
+    return withBody(renderPage(template, { ...head, noindex }), {
       path: head.path,
       body,
       universe,

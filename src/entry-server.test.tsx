@@ -110,6 +110,22 @@ describe('build-time data (Decision 115)', () => {
     expect(isBuildQuery(['vehicles', 'abc123'])).toBe(false);
   });
 
+  it('renders a city × category page with too few cars as noindex, from its build-time data', async () => {
+    const real = await api.vehicles.online('Marrakech');
+    const luxury = real.vehicles.slice(0, 3).map((v) => ({ ...v, category: 'Luxury' }));
+    const base = real.vehicles[0];
+    if (!base) throw new Error('the demo data has no car');
+    const economy = Array.from({ length: 8 }, (_, i) => ({ ...base, id: `e${i}`, category: 'Economy' }));
+    const fleet = { ...real, vehicles: [...luxury, ...economy] };
+    vi.spyOn(api.vehicles, 'online').mockResolvedValue(fleet);
+    const thin = await prefetch('/location-voiture/marrakech/luxe');
+    expect((await render('/location-voiture/marrakech/luxe', 'fr', thin.data)).noindex).toBe(true);
+    const fine = await prefetch('/location-voiture/marrakech/economique');
+    expect((await render('/location-voiture/marrakech/economique', 'fr', fine.data)).noindex).toBe(false);
+    // Without build-time data nothing changes: indexable.
+    expect((await render('/location-voiture/marrakech/luxe')).noindex).toBe(false);
+  }, 30_000);
+
   it('keeps JSON-safe data only', () => {
     expect(isJsonSafe({ a: [1, 'x', null, true, { b: undefined }] })).toBe(true);
     expect(isJsonSafe({ at: new Date() })).toBe(false);

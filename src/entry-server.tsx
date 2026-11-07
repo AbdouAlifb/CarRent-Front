@@ -30,6 +30,7 @@ import { hydrateBuildData } from '@/app/buildData';
 import { createQueryClient } from '@/app/queryClient';
 import { routes } from '@/app/router';
 import type { ShellHandle } from '@/app/shell/shellConfig';
+import { SeoReport, type SeoHeadReport } from '@/components/seo/seoReport';
 import { setPageLocale, type Locale } from '@/i18n';
 
 export { staticHeads } from '@/prerender/heads';
@@ -45,6 +46,11 @@ export interface RenderedPage {
   prelude: PrerenderToNodeStreamResult['prelude'];
   /** `data-universe` of `<html>`, as the shell sets it in the browser. */
   universe: ShellHandle['universe'];
+  /**
+   * The page's `<Seo noindex>`, as rendered with its build-time data (a city × category page with too few cars): the
+   * static head then says `noindex` too, and the sitemap leaves the page out.
+   */
+  noindex: boolean;
 }
 
 export interface PageData {
@@ -102,13 +108,20 @@ async function route(path: string, locale: Locale): Promise<PageRoute> {
   return { context, router: createStaticRouter(handler.dataRoutes, context) };
 }
 
-async function renderTree(path: string, { context, router }: PageRoute, client: QueryClient) {
+async function renderTree(
+  path: string,
+  { context, router }: PageRoute,
+  client: QueryClient,
+  report: ((head: SeoHeadReport) => void) | null = null,
+) {
   const errors: unknown[] = [];
   const { prelude } = await prerenderToNodeStream(
     <StrictMode>
-      <QueryClientProvider client={client}>
-        <StaticRouterProvider router={router} context={context} hydrate={false} />
-      </QueryClientProvider>
+      <SeoReport.Provider value={report}>
+        <QueryClientProvider client={client}>
+          <StaticRouterProvider router={router} context={context} hydrate={false} />
+        </QueryClientProvider>
+      </SeoReport.Provider>
     </StrictMode>,
     {
       onError: (error) => void errors.push(error),
@@ -169,12 +182,15 @@ export async function render(
   const page = await route(path, locale);
   const client = createQueryClient();
   if (data) hydrateBuildData(client, data);
-  const prelude = await renderTree(path, page, client);
+  let noindex = false;
+  const prelude = await renderTree(path, page, client, (head) => {
+    noindex ||= head.noindex;
+  });
 
   let universe: ShellHandle['universe'] = 'veh';
   for (const match of page.context.matches) {
     const shell = (match.route.handle as { shell?: ShellHandle } | undefined)?.shell;
     if (shell) universe = shell.universe;
   }
-  return { prelude, universe };
+  return { prelude, universe, noindex };
 }

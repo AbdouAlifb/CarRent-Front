@@ -9,7 +9,7 @@ interface Assets {
   js: string[];
 }
 interface PrerenderModule {
-  renderPage(template: string, head: StaticHead): string;
+  renderPage(template: string, head: StaticHead & { noindex?: boolean }): string;
   routeAssets(manifest: object, modules: Iterable<string>, entry?: string): Assets;
   withBody(
     html: string,
@@ -72,6 +72,13 @@ describe('page document with its body', () => {
     description: 'Cars from verified agencies.',
     locale: 'en',
   };
+
+  it('says noindex in the static head of a page rendered as noindex (thin category page)', async () => {
+    const { renderPage } = await load();
+    const html = renderPage(TEMPLATE, { ...head, noindex: true });
+    expect(html).toContain('<meta data-static-head name="robots" content="noindex, nofollow" />');
+    expect(renderPage(TEMPLATE, head)).not.toContain('name="robots"');
+  });
 
   it('puts the page in a marked #root, sets <html lang data-universe> and links the route files in the head', async () => {
     const { renderPage, withBody } = await load();
