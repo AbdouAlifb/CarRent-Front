@@ -22,13 +22,14 @@ const load = () => import(/* @vite-ignore */ SCRIPT) as Promise<SitemapModule>;
 const pages = () => staticHeads().map((h) => ({ path: h.path, alternates: h.alternates, activities: h.activities }));
 
 describe('sitemap builder (P10, Decision 114)', () => {
-  it('lists the home, the results, every static head and every landing page in French and English', async () => {
+  it('lists the home, every static head and every landing page in French and English', async () => {
     const { buildSitemap } = await load();
-    const entries = buildSitemap({ today: '2026-11-01', pages: pages() });
+    const entries = buildSitemap({ pages: pages() });
     const locs = entries.map((e) => e.loc);
     expect(locs[0]).toBe('https://cardnd.com/');
     expect(new Set(locs).size).toBe(locs.length);
-    expect(locs).toContain('https://cardnd.com/listings/listing-grid');
+    // The results page without a query canonicalises to a landing page: not listed.
+    expect(locs).not.toContain('https://cardnd.com/listings/listing-grid');
     expect(locs).toContain('https://cardnd.com/pages/faq');
     expect(locs).toContain('https://cardnd.com/activities');
     expect(locs).toContain('https://cardnd.com/activites/marrakech');
@@ -43,7 +44,8 @@ describe('sitemap builder (P10, Decision 114)', () => {
     expect(locs.some((l) => /listing-grid\/./.test(l))).toBe(false);
     expect(locs.some((l) => l.includes('?'))).toBe(false);
     expect(locs.some((l) => l.includes('/blog'))).toBe(false);
-    for (const e of entries) expect(e.lastmod).toBe('2026-11-01');
+    // No real date for a static or landing page: no lastmod (never the build day).
+    for (const e of entries) expect(e.lastmod).toBeUndefined();
     // hreflang alternates on the landing pages, both versions pointing to the same pair.
     const fes = entries.find((e) => e.loc === 'https://cardnd.com/en/car-rental/fez');
     expect(fes?.alternates).toEqual({
@@ -68,7 +70,6 @@ describe('sitemap builder (P10, Decision 114)', () => {
     const { buildSitemap } = await load();
     const entries = buildSitemap({
       site: 'https://example.test/',
-      today: '2026-11-01',
       cars: [{ _id: 'c1', updatedAt: '2026-10-02T10:00:00Z' }, { _id: 'c1' }],
       bikes: [{ _id: 'b1' }],
       activities: [
@@ -79,6 +80,9 @@ describe('sitemap builder (P10, Decision 114)', () => {
     const locs = entries.map((e) => e.loc);
     expect(locs.filter((l) => l.endsWith('/listing-details/c1'))).toHaveLength(1);
     expect(entries.find((e) => e.loc.endsWith('/listing-details/c1'))?.lastmod).toBe('2026-10-02');
+    // Real record dates only: a bike without one has no lastmod.
+    expect(entries.find((e) => e.loc.endsWith('/listing-details/b1'))?.lastmod).toBeUndefined();
+    expect(entries.find((e) => e.loc.endsWith('/P1'))?.lastmod).toBe('2026-09-01');
     expect(locs).toContain('https://example.test/listings/listing-details/b1');
     expect(locs).toContain('https://example.test/activities/marrakech/vallee-ourika/P1');
     expect(locs.some((l) => l.endsWith('/P2'))).toBe(false);

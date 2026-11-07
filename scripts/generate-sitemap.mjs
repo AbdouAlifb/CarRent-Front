@@ -6,7 +6,7 @@
  *   (or SITEMAP_OUT / SITEMAP_API_URL, else REACT_APP_BASE_URL / SITEMAP_SITE_URL)
  *
  * Content:
- * - the home and the results page;
+ * - the home page (the results page is not listed: without a query it canonicalises to a city landing page);
  * - every page of `src/prerender/heads.ts` (loaded through Vite, like `prerender.mjs`): the landing pages of
  *   `src/features/landing/cities.ts` (hub, cities, airports, city × category, experiences) in French and English with
  *   their `hreflang` alternates (Decision 112), `/activities`, `/join-us` and the content pages;
@@ -27,11 +27,8 @@ export const DEFAULT_SITE = 'https://cardnd.com';
 const CALL_TIMEOUT_MS = 10_000;
 const TOTAL_TIMEOUT_MS = 30_000;
 
-/** Pages that have no static head (the home is the catch-all `index.html`; the results depend on the search). */
-export const STATIC_PAGES = [
-  { path: '/', changefreq: 'daily', priority: 1 },
-  { path: '/listings/listing-grid', changefreq: 'daily', priority: 0.6 },
-];
+/** Pages that have no static head (the home is the catch-all `index.html`). */
+export const STATIC_PAGES = [{ path: '/', changefreq: 'daily', priority: 1 }];
 
 /** Weight of a page of the static heads, from its URL. */
 export function pageWeight(path) {
@@ -55,14 +52,14 @@ const xmlEscape = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
 /**
- * Pure: the URL entries of the sitemap.
+ * Pure: the URL entries of the sitemap. `lastmod` only from a real date of the record (vehicles, experiences, posts):
+ * the static and landing pages have none (a build date on every deploy would make Google ignore `lastmod` site-wide).
  * @param {{ site?: string, pages?: { path: string, alternates?: { fr: string, en: string }, activities?: boolean }[],
- *   cars?: object[], bikes?: object[], activities?: object[], blogs?: object[], activitiesEnabled?: boolean,
- *   today?: string }} input  `pages`: the static heads (`staticHeads()`).
+ *   cars?: object[], bikes?: object[], activities?: object[], blogs?: object[], activitiesEnabled?: boolean }} input
+ *   `pages`: the static heads (`staticHeads()`).
  */
 export function buildSitemap(input) {
   const site = (input.site ?? DEFAULT_SITE).replace(/\/$/, '');
-  const today = input.today ?? new Date().toISOString().slice(0, 10);
   const activitiesOn = input.activitiesEnabled !== false;
   const seen = new Set();
   const out = [];
@@ -72,7 +69,7 @@ export function buildSitemap(input) {
     seen.add(loc);
     out.push({
       loc,
-      lastmod: extra.lastmod ?? today,
+      lastmod: extra.lastmod,
       changefreq: extra.changefreq,
       priority: extra.priority,
       alternates: extra.alternates && { fr: `${site}${extra.alternates.fr}`, en: `${site}${extra.alternates.en}` },
