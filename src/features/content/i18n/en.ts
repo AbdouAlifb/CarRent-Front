@@ -2,9 +2,9 @@ import { translation } from '@/i18n';
 import type { fr } from './fr';
 
 export const en = translation<typeof fr>()({
-  'seo.home.title': 'Cardnd · Car and motorbike rental and experiences in Morocco',
+  'seo.home.title': 'Car rental Morocco: verified agencies, motorbikes and experiences · Cardnd',
   'seo.home.description':
-    'Rent a car or a motorbike, or book an experience, with verified agencies in Morocco. Total price shown, secure payment.',
+    'Car rental in Morocco from verified local agencies in Marrakech, Casablanca, Agadir, Tangier and at their airports. Motorbikes and experiences too. Total price shown.',
   'breadcrumb.home': 'Home',
 
   'about.seoTitle': 'About Cardnd',

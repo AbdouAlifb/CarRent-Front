@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { paths } from '@/app/paths';
-import { CAR_CITIES } from '@/features/landing/cities';
+import { LANDING_PAGES, landingPath } from '@/features/landing/cities';
 import { staticHeads, type StaticHead } from './heads';
 
 interface PrerenderModule {
@@ -20,10 +20,22 @@ describe('static heads (Decision 109)', () => {
     const heads = staticHeads();
     const list = heads.map((h) => h.path);
     expect(new Set(list).size).toBe(list.length);
-    for (const c of CAR_CITIES) expect(list).toContain(paths.carCity(c.slug));
-    for (const c of CAR_CITIES) expect(list).toContain(paths.carCityEn(c.en));
+    for (const p of LANDING_PAGES) {
+      expect(list).toContain(landingPath(p, 'fr'));
+      expect(list).toContain(landingPath(p, 'en'));
+    }
+    expect(list).toEqual(
+      expect.arrayContaining([
+        paths.carHub,
+        paths.carHubEn,
+        '/location-voiture/casablanca/aeroport-mohammed-v',
+        '/en/car-rental/tangier/airport',
+        '/location-voiture/fes/suv-4x4',
+        '/location-voiture/kenitra',
+      ]),
+    );
     expect(list).toContain('/en/experiences/marrakech');
-    expect(list.filter((p) => p.startsWith('/en/'))).toHaveLength(CAR_CITIES.length + 1);
+    expect(list.filter((p) => p.startsWith('/en/'))).toHaveLength(LANDING_PAGES.length + 1);
     expect(list).toEqual(
       expect.arrayContaining([paths.experienceCity('marrakech'), paths.experiences, paths.faq, paths.about]),
     );
@@ -31,7 +43,10 @@ describe('static heads (Decision 109)', () => {
     for (const h of heads) {
       expect(h.title).toMatch(/ · Cardnd$/);
       expect(h.description.length).toBeGreaterThan(40);
+      expect(h.description.length).toBeLessThanOrEqual(200);
     }
+    // Every head title is its own (no two pages compete for one title).
+    expect(new Set(heads.map((h) => h.title)).size).toBe(heads.length);
   });
 
   it('replaces the generic head of index.html with one title, description and canonical', async () => {
@@ -47,6 +62,9 @@ describe('static heads (Decision 109)', () => {
     );
     expect(html).toContain('Location de voiture à Marrakech');
     expect(html).toContain('"@type":"BreadcrumbList"');
+    // The visible questions, marked up (Decision 114); live offers are never in the static head.
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).not.toContain('AggregateOffer');
     // The rest of the template (icons, the app's entry) is kept.
     expect(html).toContain('rel="apple-touch-icon"');
     expect(html).toContain('<div id="root"></div>');

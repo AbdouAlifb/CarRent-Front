@@ -1,24 +1,44 @@
 import { useEffect } from 'react';
 import { useParams } from 'react-router';
-import { paths, resultsUrl } from '@/app/paths';
-import { useFormat } from '@/app/state/preferences';
+import { cityResultsUrl } from '@/app/paths';
+import { usePreferences } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
-import { VehicleCard } from '@/components/cards/VehicleCard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Seo } from '@/components/seo/Seo';
-import { Button, ButtonLink, EmptyState, Icon, Pill, Rail, Skeleton } from '@/design-system';
-import { ns, useT, type Locale } from '@/i18n';
-import { useFeaturedVehicles, usePlatformConfig, useVehicleCategories } from '@/services/queries';
-import { CAR_CITIES, carCity, carCityPath, experienceCity, experienceCityPath, type LandingCity } from '../cities';
-import { LandingCopy, LandingFaq, LandingLinks, LandingSection } from '../components/LandingParts';
+import { ButtonLink, Icon } from '@/design-system';
+import { useT, type Locale } from '@/i18n';
+import { useFeaturedVehicles, useOnlineCars, usePlatformConfig } from '@/services/queries';
+import {
+  airportCityOf,
+  airportPath,
+  CAR_CITIES,
+  carCity,
+  carCityPath,
+  categoryPath,
+  cityCategories,
+  experienceCity,
+  experienceCityPath,
+  hubPath,
+  isMainCity,
+  type LandingCity,
+} from '../cities';
+import {
+  LandingCars,
+  LandingCopy,
+  LandingFaq,
+  LandingLinks,
+  LandingSection,
+  LandingStats,
+} from '../components/LandingParts';
+import { LandingNotFound } from '../components/LandingNotFound';
 import styles from '../components/Landing.module.css';
 import { messages } from '../i18n';
-import { carCitySeo, cityName } from '../seo';
+import { airportName, carCitySeo, cityFaq, cityName, liveJsonLd } from '../seo';
 
 /**
- * «Location de voiture à {ville}» (Decision 110): a new indexable URL per city of the registry, with the city's
- * texts, the cars online there (live), questions and links to the other cities. The vehicle search follows the
- * page's city, so the cards and «Voir les voitures disponibles» open that city.
+ * «Location de voiture à {ville}» (Decisions 110, 114): a new indexable URL per city of the registry, with the city's
+ * texts, its live numbers and cars (no dates), questions, and links to its airport and category pages, the hub and
+ * the other cities. The vehicle search follows the page's city.
  */
 export default function CarCityPage() {
   return <CarCityRoute lang="fr" />;
@@ -33,32 +53,15 @@ export function EnglishCarCityPage() {
 function CarCityRoute({ lang }: { lang: Locale }) {
   const { citySlug } = useParams();
   const c = carCity(citySlug, lang);
-  return c ? <CarCityView c={c} lang={lang} /> : <UnknownCity />;
-}
-
-/** An unknown slug: «Page introuvable», never indexed (no data query). */
-function UnknownCity() {
-  const tc = useT(ns.common);
-  const ts = useT(ns.shell);
-  return (
-    <div className="l-wrap m-page">
-      <Seo title={ts('title.notFound')} noindex />
-      <EmptyState
-        icon="pin"
-        title={ts('title.notFound')}
-        actions={<ButtonLink to={paths.home}>{tc('backHome')}</ButtonLink>}
-      />
-    </div>
-  );
+  return c ? <CarCityView c={c} lang={lang} /> : <LandingNotFound />;
 }
 
 function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
   const t = useT(messages);
-  const tc = useT(ns.common);
-  const f = useFormat();
-  const { search, update } = useVehicleSearch();
-  const vehicles = useFeaturedVehicles(c.city);
-  const categories = useVehicleCategories('car', c.city);
+  const { currency } = usePreferences();
+  const { update } = useVehicleSearch();
+  const featured = useFeaturedVehicles(c.city);
+  const online = useOnlineCars(c.city);
   const config = usePlatformConfig();
 
   useEffect(() => {
@@ -66,14 +69,34 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
   }, [c, update]);
 
   const city = cityName(c, t);
-  const airport = t(`city.${c.slug}.airport`);
+  const airport = airportName(c, t);
   const seo = carCitySeo(c, t, lang);
-  const list = vehicles.data;
-  // «dès»: the lowest category «dès» price of the city (the home tiles' server prices, display only).
-  const prices = (categories.data ?? []).map((x) => x.fromPrice).filter((p) => p > 0);
-  const from = prices.length ? Math.min(...prices) : null;
-  const searchHere = resultsUrl({ ...search, city: c.city, kind: 'car' });
+  const cars = online.data?.vehicles;
+  const from = cars?.[0]?.pricePerDay ?? null;
   const exp = experienceCity(c.slug) && config.data?.activitiesEnabled === true;
+  const airportCity = airportCityOf(c);
+  const more = [
+    ...(airportCity
+      ? [
+          {
+            to: airportPath(airportCity, lang),
+            label: t('airport.link', { airport: airportName(airportCity, t) }),
+          },
+        ]
+      : []),
+    ...(isMainCity(c)
+      ? cityCategories(c).map((cat) => ({
+          to: categoryPath(c, cat, lang),
+          label: t(`category.${cat.key}.link`, { city }),
+        }))
+      : []),
+  ];
+  const live = liveJsonLd({
+    name: t('car.others.link', { city }),
+    path: seo.path,
+    shown: featured.data ?? [],
+    offer: cars && from !== null && currency === 'MAD' ? { count: cars.length, lowPrice: from } : undefined,
+  });
 
   return (
     <div className="l-wrap m-page">
@@ -82,7 +105,7 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
         description={seo.description}
         path={seo.path}
         alternates={seo.alternates}
-        jsonLd={seo.jsonLd}
+        jsonLd={[...seo.jsonLd, ...live]}
       />
       <PageHeader
         eyebrow={t('car.eyebrow')}
@@ -90,8 +113,8 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
         lead={t.rich('car.lead', { city })}
         aside={
           <div className={styles.headAside}>
-            {from !== null && <Pill tone="lime">{t.rich('car.from', { price: f.money(from) })}</Pill>}
-            <ButtonLink to={searchHere}>
+            <LandingStats cars={cars?.length} agencies={online.data?.agencies} from={from} loading={online.isPending} />
+            <ButtonLink to={cityResultsUrl(c.city)}>
               {t('car.cta')}
               <Icon name="arrowRight" size={17} strokeWidth={2.2} />
             </ButtonLink>
@@ -100,49 +123,28 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
       />
 
       <LandingSection title={t.rich('car.rail.title', { city })}>
-        {vehicles.isError ? (
-          <EmptyState
-            icon="alert"
-            title={t('car.rail.error')}
-            compact
-            actions={
-              <Button size="sm" onClick={() => void vehicles.refetch()}>
-                {tc('retry')}
-              </Button>
-            }
-          />
-        ) : list && list.length === 0 ? (
-          <EmptyState icon="car" title={t.rich('car.rail.empty', { city })} compact />
-        ) : (
-          <Rail>
-            {list
-              ? list.map((v) => <VehicleCard key={v.id} vehicle={v} inRail />)
-              : Array.from({ length: 4 }, (_, i) => (
-                  <div key={i} className={styles.cardSk}>
-                    <Skeleton height="100%" radius={26} />
-                  </div>
-                ))}
-          </Rail>
-        )}
+        <LandingCars
+          list={featured.data}
+          isError={featured.isError}
+          onRetry={() => void featured.refetch()}
+          empty={t.rich('car.rail.empty', { city })}
+        />
       </LandingSection>
 
       <LandingCopy
         blocks={[
           { title: t('car.about.title', { city }), text: t(`city.${c.slug}.intro`) },
           { title: t('car.airport.title', { airport }), text: t(`city.${c.slug}.airportText`) },
+          { title: t('car.driving.title', { city }), text: t(`city.${c.slug}.driving`) },
           { title: t('car.around.title', { city }), text: t(`city.${c.slug}.around`) },
+          { title: t('car.itineraries.title', { city }), text: t(`city.${c.slug}.itineraries`) },
+          { title: t('car.tips.title', { city }), text: t(`city.${c.slug}.tips`) },
         ]}
       />
 
-      <LandingFaq
-        items={[
-          { q: t('car.faq.price.q', { city }), a: t('car.faq.price.a') },
-          { q: t('car.faq.airport.q', { airport }), a: t('car.faq.airport.a', { airport, code: c.airport }) },
-          { q: t('car.faq.card.q'), a: t('car.faq.card.a') },
-          { q: t('car.faq.docs.q', { city }), a: t('car.faq.docs.a') },
-          { q: t('car.faq.cancel.q'), a: t('car.faq.cancel.a') },
-        ]}
-      />
+      {more.length > 0 && <LandingLinks title={t('car.more.title')} links={more} />}
+
+      <LandingFaq items={cityFaq(c, t)} />
 
       {exp && (
         <LandingLinks
@@ -152,10 +154,13 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
       )}
       <LandingLinks
         title={t('car.others.title')}
-        links={CAR_CITIES.filter((o) => o.slug !== c.slug).map((o) => ({
-          to: carCityPath(o, lang),
-          label: t('car.others.link', { city: cityName(o, t) }),
-        }))}
+        links={[
+          ...CAR_CITIES.filter((o) => o.slug !== c.slug).map((o) => ({
+            to: carCityPath(o, lang),
+            label: t('car.others.link', { city: cityName(o, t) }),
+          })),
+          { to: hubPath(lang), label: t('car.hub.link') },
+        ]}
       />
     </div>
   );

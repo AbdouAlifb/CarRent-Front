@@ -38,6 +38,13 @@ export const paths = {
   /* Their English versions (Decision 112): the only English URLs of the site. */
   carCityEn: (slug: string) => `/en/car-rental/${encodeURIComponent(slug)}`,
   experienceCityEn: (slug: string) => `/en/experiences/${encodeURIComponent(slug)}`,
+  /* National hub, airport and city × category pages (Decision 114). */
+  carHub: '/location-voiture-maroc',
+  carHubEn: '/en/car-rental/morocco',
+  carCityPage: (city: string, page: string) =>
+    `/location-voiture/${encodeURIComponent(city)}/${encodeURIComponent(page)}`,
+  carCityPageEn: (city: string, page: string) =>
+    `/en/car-rental/${encodeURIComponent(city)}/${encodeURIComponent(page)}`,
 } as const;
 
 /** «Reprendre» an unpaid cart: the checkout resumes the payment of that reservation (booking feature). */
@@ -118,3 +125,14 @@ export function paramsToSearch(params: URLSearchParams): Partial<VehicleSearch> 
 export const resultsUrl = (s: VehicleSearch, category?: string) =>
   `${paths.results}?${searchToParams(s, category && category !== ALL_CATEGORIES ? { category } : {})}`;
 export const vehicleUrl = (id: string, s: VehicleSearch) => `${paths.vehicle(id)}?${searchToParams(s)}`;
+
+/**
+ * Cars of a city in the results, without dates (the results page takes the visitor's search dates): landing page
+ * links, identical on the server and in the browser. `categorySlug`: `/listings/listing-grid/<slug>`.
+ */
+export function cityResultsUrl(city: string, filter: { categorySlug?: string; transmission?: 'auto' } = {}): string {
+  const p = new URLSearchParams({ [KEYS.city]: city, [KEYS.kind]: 'car' });
+  if (filter.transmission) p.set('transmission', filter.transmission);
+  const base = filter.categorySlug ? `${paths.results}/${encodeURIComponent(filter.categorySlug)}` : paths.results;
+  return `${base}?${p}`;
+}

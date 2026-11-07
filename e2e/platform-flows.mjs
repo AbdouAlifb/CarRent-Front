@@ -521,13 +521,20 @@ await flow('google: script blocked → mockup button explains', async (page, con
 /* ── P10: heads (http) ─────────────────────────────────────────────────── */
 
 const HEADS = [
-  ['/', { title: 'Cardnd · Location de voitures, motos et expériences au Maroc', canonical: '/', ld: ['Organization', 'WebSite'] }],
+  [
+    '/',
+    {
+      title: 'Location voiture Maroc\u00a0: agences vérifiées, motos et expériences · Cardnd',
+      canonical: '/',
+      ld: ['Organization', 'WebSite'],
+    },
+  ],
   [
     '/location-voiture/marrakech',
     {
       title: 'Location de voiture à Marrakech\u00a0: agences vérifiées, prix total affiché · Cardnd',
       canonical: '/location-voiture/marrakech',
-      ld: ['BreadcrumbList'],
+      ld: ['BreadcrumbList', 'FAQPage'],
       hreflang: { fr: '/location-voiture/marrakech', en: '/en/car-rental/marrakech' },
     },
   ],
@@ -536,18 +543,58 @@ const HEADS = [
     {
       title: 'Car rental in Tangier: verified agencies, total price shown · Cardnd',
       canonical: '/en/car-rental/tangier',
-      ld: ['BreadcrumbList'],
+      ld: ['BreadcrumbList', 'FAQPage'],
       hreflang: { fr: '/location-voiture/tanger', en: '/en/car-rental/tangier' },
       lang: 'en',
     },
   ],
+  /* National hub, airport, city × category and new city pages (Decision 114). */
+  [
+    '/location-voiture-maroc',
+    {
+      title: 'Location voiture Maroc\u00a0: villes, aéroports, agences vérifiées · Cardnd',
+      canonical: '/location-voiture-maroc',
+      ld: ['BreadcrumbList', 'FAQPage'],
+      hreflang: { fr: '/location-voiture-maroc', en: '/en/car-rental/morocco' },
+    },
+  ],
+  [
+    '/location-voiture/marrakech/aeroport-menara',
+    {
+      title: 'Location voiture aéroport Marrakech-Ménara (RAK)\u00a0: livraison à l’arrivée · Cardnd',
+      canonical: '/location-voiture/marrakech/aeroport-menara',
+      ld: ['BreadcrumbList', 'FAQPage'],
+      hreflang: { fr: '/location-voiture/marrakech/aeroport-menara', en: '/en/car-rental/marrakech/airport' },
+    },
+  ],
+  [
+    '/en/car-rental/casablanca/automatic',
+    {
+      title: 'Automatic car rental in Casablanca: verified agencies · Cardnd',
+      canonical: '/en/car-rental/casablanca/automatic',
+      ld: ['BreadcrumbList', 'FAQPage'],
+      hreflang: { fr: '/location-voiture/casablanca/automatique', en: '/en/car-rental/casablanca/automatic' },
+      lang: 'en',
+    },
+  ],
+  [
+    '/location-voiture/kenitra',
+    {
+      title: 'Location de voiture à Kénitra\u00a0: agences vérifiées, prix total affiché · Cardnd',
+      canonical: '/location-voiture/kenitra',
+      ld: ['BreadcrumbList', 'FAQPage'],
+      hreflang: { fr: '/location-voiture/kenitra', en: '/en/car-rental/kenitra' },
+    },
+  ],
+  ['/location-voiture/marrakech/aeroport', { title: 'Page introuvable · Cardnd', noindex: true }],
   ['/location-voiture/paris', { title: 'Page introuvable · Cardnd', noindex: true }],
   ['/pages/aboutUs', { title: 'À propos de Cardnd · Cardnd', canonical: '/pages/aboutUs', ld: ['BreadcrumbList'] }],
   ['/pages/faq', { title: 'Questions fréquentes · Cardnd', canonical: '/pages/faq', ld: ['FAQPage'] }],
   ['/pages/privacy-policy', { title: 'Politique de confidentialité · Cardnd', canonical: '/pages/privacy-policy' }],
   ['/pages/terms-condition', { title: 'Conditions générales · Cardnd', canonical: '/pages/terms-condition' }],
   ['/contact-us', { title: 'Contact et assistance · Cardnd', canonical: '/contact-us' }],
-  ['/blog', { title: 'Le journal Cardnd · Cardnd', canonical: '/blog' }],
+  // Not indexed while it has no post (Decision 114): the local backend serves none; the demo data has some.
+  ['/blog', { title: 'Le journal Cardnd · Cardnd', canonical: '/blog', noindex: true }],
   ['/blog/blog-details/inconnu', { title: 'Article introuvable · Cardnd', noindex: true }],
   [
     '/pages/agency/Atlas%20Cars%20Marrakech',
@@ -566,7 +613,9 @@ async function checkHeads(page, base, { mock = false } = {}) {
     // The demo agency is reached by its slug.
     mock && url.startsWith('/pages/agency/')
       ? ['/pages/agency/atlas-cars-marrakech', { ...want, canonical: '/pages/agency/atlas-cars-marrakech' }]
-      : [url, want],
+      : mock && url === '/blog'
+        ? [url, { ...want, noindex: false, ready: 'main article' }]
+        : [url, want],
   );
   for (const [url, want] of heads) {
     await page.goto(`${base}${url}`);
@@ -580,6 +629,8 @@ async function checkHeads(page, base, { mock = false } = {}) {
         { timeout: 10_000 },
       )
       .catch(() => {});
+    // Pages whose head follows their data (the blog's noindex) are read once the data is shown.
+    if (want.ready) await page.locator(want.ready).first().waitFor();
     const head = await page.evaluate(() => ({
       title: document.title,
       descriptions: [...document.querySelectorAll('meta[name="description"]')].map((m) => m.content),
@@ -616,8 +667,40 @@ await flow('seo: titles, canonical, robots and JSON-LD (http)', async (page) => 
   const robots = await (await page.request.get(`${APP}/robots.txt`)).text();
   assert(/Disallow: \/user\//.test(robots) && /Sitemap: https:\/\/cardnd\.com\/sitemap\.xml/.test(robots), 'robots.txt');
   const sitemap = await (await page.request.get(`${APP}/sitemap.xml`)).text();
-  assert(sitemap.includes('<loc>https://cardnd.com/listings/listing-grid/suv-44</loc>'), 'static sitemap');
+  assert(sitemap.includes('<loc>https://cardnd.com/location-voiture-maroc</loc>'), 'static sitemap: hub');
+  assert(sitemap.includes('hreflang="en" href="https://cardnd.com/en/car-rental/marrakech/airport"'), 'sitemap hreflang');
+  assert(!sitemap.includes('/listings/listing-grid/suv-44'), 'static sitemap: no old category URL');
 }, { expectHttp: [{ status: 404 }] });
+
+await flow('seo: landing pages show live numbers and mark them up (http)', async (page) => {
+  // Hub: «N voitures · N agences vérifiées · dès X / jour», the same N and X in the AggregateOffer (Decision 114).
+  for (const url of ['/location-voiture-maroc', '/location-voiture/marrakech']) {
+    await page.goto(`${APP}${url}`);
+    await page.getByRole('heading', { level: 1 }).waitFor();
+    const stats = page.getByText(/^\d+ voitures? · /);
+    await stats.waitFor();
+    const text = (await stats.textContent()) ?? '';
+    const m = /^(\d+) voitures? · (?:\d+ agences? vérifiées? · )?dès ([\d\s\u202f\u00a0]+) MAD/.exec(text);
+    assert(m, `stats ${url}: ${text}`);
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => s.textContent.includes('AggregateOffer')),
+    );
+    const offer = await page.evaluate(() =>
+      [...document.querySelectorAll('script[type="application/ld+json"]')]
+        .flatMap((s) => [JSON.parse(s.textContent)].flat())
+        .find((o) => o['@type'] === 'Product').offers,
+    );
+    assert(offer.offerCount === Number(m[1]), `offerCount ${url}: ${JSON.stringify(offer)} vs ${text}`);
+    assert(offer.lowPrice === Number(m[2].replace(/\D/g, '')), `lowPrice ${url}: ${JSON.stringify(offer)} vs ${text}`);
+    assert(offer.priceCurrency === 'MAD', `currency ${url}`);
+    // The cars shown are links to their pages.
+    await page.locator('main article a[href^="/listings/listing-details/"]').first().waitFor();
+  }
+  // Old sitemap category URL, bare → the Marrakech category page (client redirect).
+  await page.goto(`${APP}/listings/listing-grid/economy`);
+  await page.waitForURL(/\/location-voiture\/marrakech\/economique$/);
+  await page.getByRole('heading', { level: 1, name: /Location de voiture économique à Marrakech/ }).waitFor();
+});
 
 /* ── Mock mode ─────────────────────────────────────────────────────────── */
 

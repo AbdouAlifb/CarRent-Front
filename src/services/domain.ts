@@ -65,6 +65,14 @@ export interface CategorySummary {
   image: string;
 }
 
+/** The cars online in a city, or in the whole country, without dates (landing pages, Decision 114). */
+export interface OnlineCars {
+  /** One card per model, cheapest first. */
+  vehicles: VehicleSummary[];
+  /** Distinct agencies offering them. */
+  agencies: number;
+}
+
 /* ── Vehicles ── */
 
 export interface VehicleSearch {

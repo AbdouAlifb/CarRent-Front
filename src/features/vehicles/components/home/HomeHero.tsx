@@ -40,15 +40,16 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
         </div>
         <div className={styles.grid}>
           <div className={styles.copy}>
-            <div className={clsx(styles.tag, 'm-rise')}>
+            {/* The page's H1 targets the head term (Decision 114); the brand line keeps its look as a paragraph. */}
+            <h1 className={clsx(styles.tag, 'm-rise')}>
               <span className={clsx(styles.tagDot, 'm-live')} />
               {t('hero.tag')}
-            </div>
-            <h1 className="t-display t-h1 m-rise m-d1">
+            </h1>
+            <p className="t-display t-h1 m-rise m-d1">
               {t('hero.titleLead')}
               <br />
               <span className="t-serif">{t('hero.titleAccent')}</span>
-            </h1>
+            </p>
             <p className={clsx(styles.lede, 'm-rise m-d2')}>{t('hero.lede')}</p>
             <div className={clsx(styles.ticks, 'm-rise m-d3')}>
               <span>

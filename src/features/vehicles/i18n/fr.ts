@@ -37,7 +37,7 @@ export const fr = {
 
   /* Home: hero */
   'hero.imageAlt': "Piste de la vallée de l'Ourika face aux sommets enneigés du Haut Atlas",
-  'hero.tag': 'Agences vérifiées dans 20 villes du Maroc',
+  'hero.tag': 'Location de voiture au Maroc, agences vérifiées',
   'hero.titleLead': 'Votre Maroc,',
   'hero.titleAccent': 'clés en main.',
   'hero.lede':
@@ -128,6 +128,12 @@ export const fr = {
     'Véhicules disponibles à {city} : prix total affiché avant de réserver, agences de location vérifiées, paiement sécurisé.',
   'seo.results.descriptionCount':
     '{models} disponibles à {city} : prix total affiché avant de réserver, agences de location vérifiées, paiement sécurisé.',
+  /* Labels of the server's English category names in the results title (Decision 114). */
+  'seo.category.economy': 'Économique',
+  'seo.category.luxury': 'Luxe',
+  'seo.category.suv': 'SUV / 4×4',
+  'seo.category.luxurySuv': 'SUV de luxe',
+  'seo.category.van': 'Van / Monospace',
 
   /* Vehicle page */
   'vehicle.gone.title': 'Ce véhicule n’est plus disponible',

@@ -33,7 +33,7 @@ export const en = translation<typeof fr>()({
   'calendar.restart': 'Tap a date to start again',
 
   'hero.imageAlt': 'Track in the Ourika valley facing the snow-capped peaks of the High Atlas',
-  'hero.tag': 'Verified agencies in 20 Moroccan cities',
+  'hero.tag': 'Car rental in Morocco, verified agencies',
   'hero.titleLead': 'Your Morocco,',
   'hero.titleAccent': 'keys in hand.',
   'hero.lede':
@@ -121,6 +121,11 @@ export const en = translation<typeof fr>()({
     'Vehicles available in {city}: total price shown before you book, verified rental agencies, secure payment.',
   'seo.results.descriptionCount':
     '{models} available in {city}: total price shown before you book, verified rental agencies, secure payment.',
+  'seo.category.economy': 'Economy',
+  'seo.category.luxury': 'Luxury',
+  'seo.category.suv': 'SUV / 4×4',
+  'seo.category.luxurySuv': 'Luxury SUV',
+  'seo.category.van': 'Van / MPV',
 
   'vehicle.gone.title': 'This vehicle is no longer available',
   'vehicle.gone.cta': 'See available vehicles',
