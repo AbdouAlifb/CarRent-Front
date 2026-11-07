@@ -3,10 +3,10 @@
 | Phase | What | Status |
 |---|---|---|
 | 1 | Front end on demo data: design system, shell, every page, matched to the mockup | **done** (`d9a8826` … `b07b3c2`, 30–31 Oct) |
-| 2 | Owner test, feedback round | open: not recorded in the repo. Do it on the staging site ([LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) step 6) |
+| 2 | Owner test, feedback round | open: not recorded in the repo. There is no staging site: test locally or with `npm run dev:prod-readonly` |
 | 3 | Use-case inventory: every behaviour of the current site, mapped to the new app (keep / server does it / drop), owner sign-off | **done** ([INVENTORY.md](INVENTORY.md), `c48b8bc`: 235 rows, 86 decisions); owner sign-off open (§ What is left) |
 | 4 | Wire the backend: `services/http` implements `Api` with the real endpoints; Stripe, Google sign-in, chat socket, pixel, SEO | **done** (packages below; [BACKEND-WIRING.md](BACKEND-WIRING.md)) |
-| 5 | Launch on a subdomain, then switch cardnd.com; rollback = switch back | not started: [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) |
+| 5 | Launch on a subdomain, then switch cardnd.com; rollback = switch back | **done** 2026-11-03, switched in place on the existing App Platform app (no subdomain step); deploys now follow [DEPLOYMENT.md](../DEPLOYMENT.md) |
 
 ## Packages (INVENTORY §4)
 
@@ -39,8 +39,8 @@ for radius / area pickups (Decision 79).
 
 1. **Build work is done.** Every package P1–P15 is done, including P12 (English) and P14 (content port: the placeholders of
    INVENTORY Appendix C are gone; the legal text still needs the owner's sign-off).
-2. **Launch:** [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) (GitHub, Stripe test run, backend CORS and Google origins,
-   DigitalOcean staging, CSP, checks, sitemap, cutover, rollback).
+2. **Launch:** done on 2026-11-03 ([DEPLOYMENT.md](../DEPLOYMENT.md)). [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) is the
+   historical plan; its CSP (§5), post-switch (§9) and cache (§11) items remain useful references.
 3. **Owner sign-offs:** the legal text (P14), the support contacts (INVENTORY Decision 27), the decisions of §4 below,
    and INVENTORY Decisions 39–104 (made while the owner was away). List: [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) step 12.
 

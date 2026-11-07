@@ -1,12 +1,14 @@
-# CarRent-Web — rules for Claude Code
+# CarRent-Front (Cardnd storefront) — rules for Claude Code
 
-The new public storefront of Cardnd (cars, motorbikes and experiences in Morocco). It replaces `CarRent-Front`,
-which becomes the **legacy** storefront. Same URLs, same `localStorage` keys, same backend (`CarRent-back`), new code.
-Status: built, wired to the real backend and tested; **not deployed yet**. The owner tests it, then it goes to
-production following `docs/LAUNCH-CHECKLIST.md`.
+The public storefront of Cardnd (cars, motorbikes and experiences in Morocco), live on `cardnd.com` since
+2026-11-03. It was built as the redesign «CarRent-Web» and replaced the legacy CRA site in this repository.
+Same URLs, same `localStorage` keys, same backend (`CarRent-back`), new code. The legacy site is frozen on branch
+`legacy-web-client` (rollback reference only, never develop on it).
+Branches: work on a branch from `master`, merge to `master`, then `master` → `production`; production is
+deployed by hand on DigitalOcean App Platform. There is no staging environment. See `DEPLOYMENT.md`.
 
 Stack: Vite 7, React 19, TypeScript strict, React Router 7, TanStack Query 5, zod 4, react-hook-form, CSS Modules,
-Vitest, Playwright (plain Node scripts in `e2e/`). Node 20.19 or newer.
+Vitest, Playwright (plain Node scripts in `e2e/`). Node 22 (`engines.node`).
 
 ## Read before changing anything
 
@@ -15,7 +17,8 @@ Vitest, Playwright (plain Node scripts in `e2e/`). Node 20.19 or newer.
 2. `docs/INVENTORY.md`: every use case of the legacy site (235 rows) → the new file that does it, and §5, the
    numbered decisions (1–112). If you change a behaviour, update its row; a product choice gets a new decision.
 3. `docs/BACKEND-WIRING.md`: which endpoint each `Api` method calls and how responses are mapped.
-4. `docs/LAUNCH-CHECKLIST.md`: the go-live steps (owner actions). `docs/ROADMAP.md`: what is done and left.
+4. `DEPLOYMENT.md`: how a change reaches production. `docs/ROADMAP.md`: what is done and left.
+   `docs/LAUNCH-CHECKLIST.md` is the historical go-live plan (still the reference for CSP, cache and SEO checks).
 5. `docs/legacy-audit/`: how the legacy site behaves (LOGIC, API, STORAGE, ROUTES), with legacy file references.
 6. The workspace rules in `../CLAUDE.md` and the specs in `../specs/` also apply (French UI, never touch the
    production database, read before editing, update the spec of a module whose logic you change).
