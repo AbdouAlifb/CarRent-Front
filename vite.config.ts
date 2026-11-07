@@ -48,7 +48,8 @@ export default defineConfig(({ mode }) => {
     build: {
       // `build`, like the legacy CRA site: the existing DigitalOcean app serves this folder unchanged.
       outDir: 'build',
-      sourcemap: true,
+      // No source maps in the deployed site: they would publish the readable source (SEC-39).
+      sourcemap: false,
       target: 'es2020',
       // The demo data source has no side effects: an http build (services/index.ts) drops it whole.
       rollupOptions: { treeshake: { moduleSideEffects: (id) => !id.includes('/src/services/mock/') } },
