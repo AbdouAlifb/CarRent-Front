@@ -5,6 +5,7 @@ import { Button, IconButton, LogoMark, Pill } from '@/design-system';
 import { ns, useT } from '@/i18n';
 import type { PaymentMode } from '@/services/domain';
 import { useAcceptMarketing, usePlatformConfig, useSession } from '@/services/queries';
+import { useHydrated } from '@/lib/hooks/useHydrated';
 import { paths } from '../../paths';
 import { PromoDialog } from './PromoDialog';
 import {
@@ -25,6 +26,7 @@ import styles from './Promos.module.css';
 /**
  * The shell's promotional layers (P11): app banner on phones, and on the home page the online-payment
  * announcement then the marketing-consent question (never both at once). None for automated browsers.
+ * Decided once the page is hydrated (user agent, storage, clock): a prerendered page renders none of them.
  */
 export function Promos({ banner }: { banner: boolean }) {
   const { pathname } = useLocation();
@@ -32,7 +34,9 @@ export function Promos({ banner }: { banner: boolean }) {
   const [open, setOpen] = useState<'payment' | 'consent' | null>(null);
   const { data: user } = useSession();
   const { data: config } = usePlatformConfig();
-  const bot = automated();
+  const hydrated = useHydrated();
+  // Not decided yet (build time, hydration): counted as automated, nothing shown.
+  const bot = !hydrated || automated();
 
   // Announcement: home, after 1.5 s, at most 3 times (counted when shown).
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { today, toISODate } from '@/lib/clock';
+import { prerenderToday, today, toISODate } from '@/lib/clock';
+import { useHydrated } from '@/lib/hooks/useHydrated';
 import { billableDays } from '@/lib/rental';
 import type { VehicleSearch } from '@/services/domain';
 import { readStored, writeStored } from '@/services/storage';
@@ -19,14 +20,37 @@ function isValid(s: VehicleSearch) {
   return s.start >= toISODate(today()) && s.end > s.start;
 }
 
-/** The current vehicle search, shared by the header pill, the search sheet, results, vehicle page and checkout. */
+/** The visitor's search: the stored one while still valid, else today's default. */
+function initialSearch(): VehicleSearch {
+  const stored = readStored<VehicleSearch | null>('vehicleSearch', null);
+  return stored && isValid(stored) ? stored : defaultVehicleSearch();
+}
+
+/**
+ * The current vehicle search, shared by the header pill, the search sheet, results, vehicle page and checkout.
+ *
+ * A prerendered page is rendered at build time, and hydrated, with the build day's default search (`settled: false`):
+ * the visitor's own search replaces it in the render that follows hydration, or is the base of an earlier `update`
+ * (a page that applies its URL on mount). It is stored only once settled. Everywhere else it is the visitor's from
+ * the start.
+ */
 export function VehicleSearchProvider({ children }: { children: ReactNode }) {
-  const [search, setSearch] = useState<VehicleSearch>(() => {
-    const stored = readStored<VehicleSearch | null>('vehicleSearch', null);
-    return stored && isValid(stored) ? stored : defaultVehicleSearch();
-  });
-  useEffect(() => writeStored('vehicleSearch', search), [search]);
-  const update = useCallback((patch: Partial<VehicleSearch>) => setSearch((s) => ({ ...s, ...patch })), []);
+  const hydrated = useHydrated();
+  const [{ search, settled }, setState] = useState(() =>
+    hydrated
+      ? { search: initialSearch(), settled: true }
+      : { search: defaultVehicleSearch(prerenderToday()), settled: false },
+  );
+  // Hydrated: the visitor's search, before anything renders with the build day's one again.
+  if (hydrated && !settled) setState({ search: initialSearch(), settled: true });
+  useEffect(() => {
+    if (settled) writeStored('vehicleSearch', search);
+  }, [search, settled]);
+  const update = useCallback(
+    (patch: Partial<VehicleSearch>) =>
+      setState((s) => ({ search: { ...(s.settled ? s.search : initialSearch()), ...patch }, settled: true })),
+    [],
+  );
   const days = billableDays(search.start, search.end, search.pickupTime, search.returnTime);
   const value = useMemo(() => ({ search, update, days }), [search, update, days]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
