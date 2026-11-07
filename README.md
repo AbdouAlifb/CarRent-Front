@@ -1,7 +1,8 @@
-# Cardnd web (CarRent-Web)
+# Cardnd storefront (CarRent-Front)
 
-The new Cardnd storefront: car and motorbike rental and experiences in Morocco.
-A clean rebuild of `CarRent-Front` in the validated «Route Vive» design, on the same URLs.
+The Cardnd storefront: car and motorbike rental and experiences in Morocco, live on `cardnd.com` since 2026-11-03.
+Built as the redesign «CarRent-Web», a clean rebuild of the legacy storefront in the validated «Route Vive» design,
+on the same URLs. The legacy CRA site is frozen on branch `legacy-web-client` (rollback reference only).
 
 - Vite 7 · React 19 · TypeScript (strict) · React Router 7 · TanStack Query · CSS Modules
 - react-hook-form + zod for forms · Stripe.js (card step) · socket.io-client (live chat)
@@ -27,13 +28,13 @@ Packages P1–P15 are listed in [docs/INVENTORY.md](docs/INVENTORY.md) §4; phas
 | Content port: legal text, contact form, support contacts | P14 | done (legal text awaits owner sign-off) |
 | English translations | P12 | done (wording to review: INVENTORY Decision 100) |
 | Inventory audit and gap fixes (session expiry, storage keys, currency, pricing details, experience prices, cross-sell) | — | done: every legacy use case in [docs/INVENTORY.md](docs/INVENTORY.md) is DONE, DROP, DECIDED or SERVER |
-| Launch on cardnd.com | phase 5 | not started: [docs/LAUNCH-CHECKLIST.md](docs/LAUNCH-CHECKLIST.md) |
+| Launch on cardnd.com | phase 5 | done 2026-11-03, in place on the existing App Platform app: [DEPLOYMENT.md](DEPLOYMENT.md) |
 
 Details of the wiring: [docs/BACKEND-WIRING.md](docs/BACKEND-WIRING.md).
 
 ## Run it
 
-Node 20.19 or newer (22 recommended).
+Node 22 (`engines.node`).
 
 ```bash
 npm install
@@ -88,7 +89,7 @@ npm run lint           # ESLint (also blocks fetch/localStorage outside src/serv
 npm run i18n:check     # no hard-coded French outside the message catalogues (CONVENTIONS §12); `-- <path>` checks one area
 npm test               # unit tests; the pricing parity table runs when CarRent-back is found (BACKEND_DIR, else ../CarRent-back)
 LOCAL_API_URL=http://127.0.0.1:5055 npm run test:api   # every Api method against the seeded LOCAL backend (skipped without LOCAL_API_URL)
-npm run build          # production build in dist/
+npm run build          # production build in build/ (+ prerendered static heads)
 npm run visual         # mockup vs app, every screen, desktop + mobile → e2e/.out/visual/
 ```
 
@@ -142,12 +143,5 @@ The design reference (mockup, screenshots, spec) is in [design/](design/README.m
 
 ## Deploy
 
-Step by step, with the checks: [docs/LAUNCH-CHECKLIST.md](docs/LAUNCH-CHECKLIST.md). In short:
-
-- `npm run build` produces a static site in `dist/`. It is a single-page app: every unknown path must serve
-  `index.html` (App Platform: `catchall_document: index.html`).
-- Build-time variables: `VITE_DATA_SOURCE=http`, `REACT_APP_BASE_URL` (API origin), `REACT_APP_GOOGLE_CLIENT_ID`,
-  `REACT_APP_META_PIXEL_ID`, `REACT_APP_ACTIVITIES_ENABLED`. The `REACT_APP_*` names are those of the current site.
-  Never set `VITE_API_SAME_ORIGIN` or `VITE_FIXED_TODAY` on a deployed build.
-- The sitemap is not part of the build: `node scripts/generate-sitemap.mjs --api=<API origin>` writes
-  `public/sitemap.xml`; commit it, then deploy.
+[DEPLOYMENT.md](DEPLOYMENT.md): branches, checks, build variables, the manual App Platform deploy, verification and
+rollback.

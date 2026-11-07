@@ -141,7 +141,7 @@ Mockup states are reached with `window.__dc` (see `design/README.md`).
   breadcrumbs). React 19 hoists the tags into `<head>`. `<Seo>` also removes the static head of `index.html` and of the
   prerendered pages (tags marked `data-static-head`, INVENTORY Decision 109): never add a second title, description or
   canonical elsewhere. A page whose head needs no server data can be listed in `src/prerender/heads.ts`, which
-  `scripts/prerender.mjs` turns into `dist/<path>.html` at build time (no network).
+  `scripts/prerender.mjs` turns into `build/<path>.html` and `build/<path>/index.html` at build time (no network).
 - Links: anything that opens another page is a `<Link>` (`<a href>`), never a `<button onClick={navigate}>`: Google only
   follows `<a href>` (Decision 108). Style it like the button it replaces (`text-decoration: none`, the button's font
   size). Buttons are for actions on the page.
