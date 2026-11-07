@@ -38,7 +38,7 @@ feature branch ──PR──▶ master ──merge──▶ production ──ma
 
 | Setting            | Value                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------ |
-| Build command      | `npm run build` (`tsc -b && vite build && vite build --ssr src/entry-server.tsx && node scripts/prerender.mjs --layout=both`) |
+| Build command      | `npm run build` (`tsc -b && vite build && vite build --ssr src/entry-server.tsx && node scripts/prerender.mjs --layout=both && node scripts/generate-sitemap.mjs --out=build/sitemap.xml`) |
 | Output directory   | `build`                                                                              |
 | Catch-all document | `index.html` (single-page app); `app.html` once the home page is prerendered (below) |
 | Node               | 22 (`engines.node: 22.x`)                                                            |
@@ -46,7 +46,9 @@ feature branch ──PR──▶ master ──merge──▶ production ──ma
 Build-time variables (names only; values live in the app's settings): `VITE_DATA_SOURCE=http`,
 `REACT_APP_BASE_URL` (`https://api.cardnd.com`), `REACT_APP_GOOGLE_CLIENT_ID` (must equal the backend's
 `GOOGLE_CLIENT_ID`), `REACT_APP_META_PIXEL_ID`, `REACT_APP_ACTIVITIES_ENABLED`; `PRERENDER_HOME=1` only after the
-catch-all switch below.
+catch-all switch below. The build reads the public API at `REACT_APP_BASE_URL` (GET only): the prerendered pages'
+cars and prices (INVENTORY Decision 115) and the sitemap. When the API is slow or down the build still succeeds, with
+those pages in their loading state (the browser then loads the data as before).
 
 Never set `VITE_API_SAME_ORIGIN`, `VITE_FIXED_TODAY`, `VITE_MOCK_LATENCY`, `VITE_RESULTS_PAGE_SIZE` or
 `NODE_ENV=production` (it skips devDependencies, so `tsc`/`vite` are missing). A variable change needs a rebuild.
@@ -72,7 +74,8 @@ HTML and canonical until the app starts.
 2. DigitalOcean → Apps → `cardnd-storefront` → **Deploy** (owner). Prefer a quiet hour: tabs opened before a deploy
    may fail to load a page's code until reloaded.
 3. In the build log: Node 22, `✓ built in …` (twice: the site, then the prerender's server build), then
-   `prerender: N pages (both) …`.
+   `prerender: N pages (both) …` and `prerender: build-time data on N/N pages` (fewer: the API did not answer for
+   some pages; they still work, without cars in their HTML until the next deploy).
 4. Purge Cloudflare's cache for HTML (owner): pages cached from the previous deploy name its JS and CSS files, which
    the new deploy removed. (A page that still loads an old file reloads itself once.)
 
@@ -84,6 +87,7 @@ curl -sI https://cardnd.com/listings/listing-details/any-id | grep -iE '^HTTP|co
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://cardnd.com/pages/faq        # 200, no redirect
 curl -s https://cardnd.com/location-voiture/marrakech | grep -o '<link data-static-head rel="canonical"[^>]*>'
 curl -s https://cardnd.com/location-voiture/marrakech | grep -o '<h1[^>]*>Location de voiture à'   # the body is prerendered
+curl -s https://cardnd.com/location-voiture/marrakech | grep -c '__CARDND_QUERY__'               # 1: build-time data
 ```
 
 Then check the fixed behaviour on the live site. Live data is real: on bookings, stop at the card step unless the
