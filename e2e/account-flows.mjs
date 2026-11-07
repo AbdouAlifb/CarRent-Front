@@ -869,7 +869,7 @@ async function englishHttpFlows(app) {
       await page.getByRole('button', { name: /^Language and currency\s*English · MAD/ }).waitFor();
       await page.getByRole('button', { name: /^Security\s*Password and sign-in/ }).waitFor();
       await page.getByRole('link', { name: /^Join as a partner\s*Are you an agency\? Join Cardnd/ }).waitFor();
-      await page.getByRole('link', { name: /^Support\s*24\/7 · chat and WhatsApp/ }).waitFor();
+      await page.getByRole('link', { name: /^Support\s*Chat and WhatsApp/ }).waitFor();
       await page.getByRole('button', { name: new RegExp(`^Sign out\\s*Signed in as ${EN_EMAIL.replace(/\./g, '\\.')}`) }).waitFor();
       await shot(page, 'http', 'profile-desktop');
       // «Personal information»: labels, validation in English, an unsupported photo, then a save.
