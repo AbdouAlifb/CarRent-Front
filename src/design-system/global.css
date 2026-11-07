@@ -15,6 +15,24 @@
 @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('../assets/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
 @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2'); }
 
+/*
+ * Fallbacks with the web fonts' metrics (Perf, T-20261107-seo-plan): until Inter and Instrument Serif arrive
+ * (`font-display: swap`), text is drawn in a local font scaled to the same average width, ascent and descent, so a
+ * heading keeps its line breaks and the page does not move when the font swaps in (it moved the landing pages' H1 and
+ * the /activities hero). One family per local font (its own metrics), in `--f-sans` / `--f-serif` after the web
+ * font; a family whose local font is missing is skipped. Regular faces are matched to Inter 400 (body copy), bold
+ * ones to Inter 800 (headings), on the site's own French copy. Same Latin range as the web fonts' files: any other
+ * character falls back as before. Arial: Windows, macOS, iOS; Roboto: Android; DejaVu: Linux.
+ */
+@font-face { font-family: 'Inter Fallback Arial'; font-weight: 100 549; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); size-adjust: 106.68%; ascent-override: 90.81%; descent-override: 22.61%; line-gap-override: 0%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Fallback Arial'; font-weight: 550 1000; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); size-adjust: 103.91%; ascent-override: 93.23%; descent-override: 23.21%; line-gap-override: 0%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Fallback Roboto'; font-weight: 100 549; src: local('Roboto'), local('Roboto-Regular'); size-adjust: 107.53%; ascent-override: 90.09%; descent-override: 22.43%; line-gap-override: 0%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Fallback Roboto'; font-weight: 550 1000; src: local('Roboto Bold'), local('Roboto-Bold'); size-adjust: 109.97%; ascent-override: 88.09%; descent-override: 21.93%; line-gap-override: 0%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Fallback DejaVu'; font-weight: 100 549; src: local('DejaVu Sans'), local('DejaVuSans'); size-adjust: 93.63%; ascent-override: 103.47%; descent-override: 25.76%; line-gap-override: 0%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Fallback DejaVu'; font-weight: 550 1000; src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold'); size-adjust: 87.15%; ascent-override: 111.16%; descent-override: 27.68%; line-gap-override: 0%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Serif Fallback Times'; font-style: italic; src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'); size-adjust: 86.12%; ascent-override: 114.95%; descent-override: 36%; line-gap-override: 0%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Serif Fallback DejaVu'; src: local('DejaVu Serif'), local('DejaVuSerif'); size-adjust: 69.2%; ascent-override: 143.05%; descent-override: 44.79%; line-gap-override: 0%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 /* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
