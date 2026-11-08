@@ -64,6 +64,11 @@ describe('legacy results URLs (P15)', () => {
     expect(categoryFromUrl('car', null, 'economy')).toBe('Économique');
     expect(categoryFromUrl('car', 'Cabriolet', undefined)).toBe('Cabriolet');
     expect(categoryFromUrl('moto', null, undefined)).toBe('Toutes');
+    // Production stores «Economy » (trailing space): any spelling of the URL selects the server's name.
+    const prod = ['Toutes', 'Economy ', 'Luxury'];
+    expect(categoryFromUrl('car', 'Economy', undefined, prod)).toBe('Economy ');
+    expect(categoryFromUrl('car', ' economy ', undefined, prod)).toBe('Economy ');
+    expect(categoryFromSlug('economy', prod)).toBe('Economy ');
   });
 });
 

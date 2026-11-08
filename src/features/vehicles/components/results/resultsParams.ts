@@ -1,5 +1,5 @@
 import type { PlainKeyOf } from '@/i18n';
-import { ALL_CATEGORIES, type VehicleFilters, type VehicleKind } from '@/services/domain';
+import { ALL_CATEGORIES, categoryKey, type VehicleFilters, type VehicleKind } from '@/services/domain';
 import type { messages } from '../../i18n';
 
 /**
@@ -66,7 +66,7 @@ export function categoryFromSlug(slug: string, names: readonly string[]): string
   const direct = names.find((n) => categorySlug(n) === want || serverSlug(n) === want);
   if (direct) return direct;
   for (const alias of SLUG_ALIASES[want] ?? []) {
-    const hit = names.find((n) => n.toLowerCase() === alias.toLowerCase());
+    const hit = names.find((n) => categoryKey(n) === categoryKey(alias));
     if (hit) return hit;
   }
   return ALL_CATEGORIES;
@@ -74,7 +74,8 @@ export function categoryFromSlug(slug: string, names: readonly string[]): string
 
 /**
  * The category of the URL: `?category=` first (any name: categories come from the server), then the path slug.
- * `names` are the categories known for this kind (server list when loaded, else the static chips).
+ * `names` are the categories known for this kind (server list when loaded, else the static chips). The known name
+ * is returned as the server spells it (case and surrounding spaces ignored): `?category=Economy` selects «Economy ».
  */
 export function categoryFromUrl(
   kind: VehicleKind,
@@ -83,7 +84,7 @@ export function categoryFromUrl(
   names: readonly string[] = RESULT_CATEGORIES[kind],
 ): string {
   const p = param?.trim();
-  if (p) return names.find((n) => n.toLowerCase() === p.toLowerCase()) ?? p;
+  if (p) return names.find((n) => categoryKey(n) === categoryKey(p)) ?? p;
   if (slug) return categoryFromSlug(slug, names);
   return ALL_CATEGORIES;
 }
