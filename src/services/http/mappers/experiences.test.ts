@@ -261,6 +261,32 @@ describe('list cards (API-ACT-1)', () => {
     });
   });
 
+  it('an activity marked per person whose options are all per group shows the group total (live transfer, 2026-11-08)', () => {
+    const transfer = activity({
+      pricingModel: 'per_person',
+      fromPriceMinor: 3286,
+      options: [
+        { _id: 'in', title: 'RAK → hôtel' },
+        { _id: 'out', title: 'Hôtel → RAK' },
+      ],
+      optionsSummary: [
+        { _id: 'in', fromPriceMinor: 3286, priceBasis: 'per_group', groupPriceMinor: 15800, groupSizeIncluded: null },
+        { _id: 'out', fromPriceMinor: 4000, priceBasis: 'per_group', groupPriceMinor: 15800, groupSizeIncluded: null },
+      ],
+    });
+    expect(toExperienceSummary(transfer, '')).toMatchObject({ fromPrice: 158, priceUnit: 'vehicle' });
+    // Mixed options keep the per-person figure.
+    const mixed = activity({
+      fromPriceMinor: 9000,
+      options: [{ _id: 'g', title: 'Privé' }, { _id: 'p', title: 'Partagé' }],
+      optionsSummary: [
+        { _id: 'g', fromPriceMinor: 15000, priceBasis: 'per_group', groupPriceMinor: 60000 },
+        { _id: 'p', fromPriceMinor: 9000, priceBasis: 'per_person', groupPriceMinor: null },
+      ],
+    });
+    expect(toExperienceSummary(mixed, '')).toMatchObject({ fromPrice: 90, priceUnit: 'person' });
+  });
+
   it('shows the clients’ rating (ratingStats), never the seeded editorial reviews', () => {
     const rated = activity({
       ratingStats: { avg: 4.5, total: 2 },
