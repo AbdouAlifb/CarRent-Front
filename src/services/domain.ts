@@ -24,6 +24,12 @@ export type Tone = 'lime' | 'mint' | 'ink' | 'white' | 'warn' | 'saffron' | 'san
  */
 export const ALL_CATEGORIES = 'Toutes'; // i18n-ignore: filter value kept from phase 1 (state and URLs), not a label
 
+/**
+ * Comparison key of a category name: case and surrounding spaces ignored. Server names are stored as typed
+ * (production has «Economy », with a trailing space), and URLs may carry another spelling.
+ */
+export const categoryKey = (name: string): string => name.trim().toLowerCase();
+
 export interface PlatformConfig {
   paymentMode: PaymentMode;
   activitiesEnabled: boolean;
