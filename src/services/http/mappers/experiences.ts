@@ -369,7 +369,11 @@ export function expandTiers(tiers: z.infer<typeof TierSchema>[] | null | undefin
  */
 function cardPrice(a: ActivityRecord): { fromPrice: number | null; unit: 'person' | 'vehicle' } {
   const perPerson = { fromPrice: major(a.fromPriceMinor) || null, unit: 'person' as const };
-  if (!isPerGroup(a)) return perPerson;
+  // Also when the activity says «per person» but every bookable option is priced per group (the live private
+  // transfer: 158 MAD for 1–4) — its divided from-price («dès 33 MAD / personne») is a price nobody pays.
+  const summaries = a.optionsSummary ?? [];
+  const allGroupOptions = summaries.length > 0 && summaries.every((s) => s.priceBasis === 'per_group');
+  if (!isPerGroup(a) && !allGroupOptions) return perPerson;
   const opts = sortedOptions(a);
   if (!opts.length) {
     const flat = Number(a.basePricePerGroup) || 0;
