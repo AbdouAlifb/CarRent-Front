@@ -8,8 +8,19 @@ interface Assets {
   css: string[];
   js: string[];
 }
+interface DetailReport {
+  head: {
+    noindex: boolean;
+    title: string;
+    description: string;
+    path?: string;
+    image?: string;
+    jsonLd?: object | object[];
+  } | null;
+  noindex: boolean;
+}
 interface PrerenderModule {
-  renderPage(template: string, head: StaticHead & { noindex?: boolean }): string;
+  renderPage(template: string, head: StaticHead & { noindex?: boolean; image?: string }): string;
   routeAssets(manifest: object, modules: Iterable<string>, entry?: string): Assets;
   withBody(
     html: string,
@@ -17,11 +28,21 @@ interface PrerenderModule {
   ): string;
   buildNetwork(
     realFetch: (input: unknown, init?: RequestInit) => Promise<unknown>,
-    options?: { callMs?: number; budgetMs?: number; now?: () => number },
+    options?: {
+      callMs?: number;
+      budgetMs?: number;
+      perMinute?: number;
+      now?: () => number;
+      sleep?: (ms: number) => Promise<void>;
+    },
   ): {
     fetch: (input: unknown, init?: RequestInit) => Promise<unknown>;
     while<T>(task: () => Promise<T>): Promise<T>;
+    phase(ms: number): void;
+    readonly calls: number;
   };
+  detailHead(path: string, rendered: DetailReport): { head?: StaticHead & { image?: string }; skip?: string };
+  pool<T, R>(items: T[], size: number, task: (item: T, i: number) => Promise<R>): Promise<R[]>;
 }
 // The prerender is a Node script (scripts/prerender.mjs); its rendering is pure.
 const SCRIPT = '../../scripts/prerender.mjs';
@@ -163,5 +184,110 @@ describe('network of the build (build-time data)', () => {
       t = 60_000;
       await expect(net.fetch(CONFIG_URL)).rejects.toThrow(/budget/);
     });
+  });
+
+  it('sends at most `perMinute` calls in any minute, the next ones waiting their turn', async () => {
+    let t = 0;
+    const waits: number[] = [];
+    const net = (await load()).buildNetwork(() => Promise.resolve('ok'), {
+      budgetMs: 600_000,
+      perMinute: 2,
+      now: () => t,
+      // The clock moves by the wait: no real time passes.
+      sleep: (ms) => {
+        waits.push(ms);
+        t += ms;
+        return Promise.resolve();
+      },
+    });
+    await net.while(async () => {
+      await net.fetch(CONFIG_URL);
+      t = 10_000;
+      await net.fetch(CONFIG_URL);
+      await net.fetch(CONFIG_URL);
+    });
+    expect(waits).toEqual([50_000]);
+    expect(t).toBe(60_000);
+    expect(net.calls).toBe(3);
+  });
+
+  it('gives the vehicle and experience pages a budget of their own', async () => {
+    let t = 0;
+    const net = (await load()).buildNetwork(() => Promise.resolve('ok'), { budgetMs: 60_000, now: () => t });
+    await net.while(async () => {
+      await net.fetch(CONFIG_URL);
+      t = 60_000;
+      await expect(net.fetch(CONFIG_URL)).rejects.toThrow(/budget/);
+      net.phase(120_000);
+      await expect(net.fetch(CONFIG_URL)).resolves.toBe('ok');
+      t = 179_999;
+      await expect(net.fetch(CONFIG_URL)).resolves.toBe('ok');
+      t = 180_000;
+      await expect(net.fetch(CONFIG_URL)).rejects.toThrow(/budget/);
+    });
+  });
+});
+
+describe('vehicle and experience pages (Decision 118)', () => {
+  const path = '/listings/listing-details/6a1b';
+  const reported = {
+    noindex: false,
+    title: 'Location Dacia Logan à Rabat · Cardnd',
+    description: 'Dacia Logan 2024 à Rabat : 5 places, manuelle, dès 250 MAD par jour.',
+    path,
+    image: 'https://api.cardnd.com/uploads/logan.png',
+    jsonLd: [{ '@type': 'Product', name: 'Dacia Logan 2024' }, { '@type': 'BreadcrumbList' }],
+  };
+
+  it('takes the head the page’s <Seo> reported: title, description, canonical, share image, JSON-LD', async () => {
+    const { detailHead, renderPage } = await load();
+    const { head, skip } = detailHead(path, { head: reported, noindex: false });
+    expect(skip).toBeUndefined();
+    if (!head) throw new Error('no head');
+    const html = renderPage(TEMPLATE, head);
+    expect(html).toContain('<title data-static-head>Location Dacia Logan à Rabat · Cardnd</title>');
+    expect(html).toContain(`<link data-static-head rel="canonical" href="https://cardnd.com${path}" />`);
+    expect(html).toContain(
+      '<meta data-static-head property="og:image" content="https://api.cardnd.com/uploads/logan.png" />',
+    );
+    expect(html).not.toContain('name="robots"');
+    const ld = /<script data-static-head type="application\/ld\+json">(.*?)<\/script>/.exec(html)?.[1] ?? 'null';
+    expect(JSON.parse(ld)).toEqual(reported.jsonLd);
+    // One JSON-LD object stays an object; a same-site image is made absolute.
+    const single = detailHead(path, {
+      head: { ...reported, image: '/uploads/x.png', jsonLd: { '@type': 'TouristTrip' } },
+      noindex: false,
+    });
+    const one = renderPage(TEMPLATE, single.head ?? head);
+    expect(one).toContain('<script data-static-head type="application/ld+json">{"@type":"TouristTrip"}</script>');
+    expect(one).toContain('content="https://cardnd.com/uploads/x.png"');
+  });
+
+  it('writes no page without data, for a gone or failed record, or for another canonical', async () => {
+    const { detailHead } = await load();
+    expect(detailHead(path, { head: null, noindex: false }).skip).toBe('no data');
+    expect(detailHead(path, { head: { ...reported, noindex: true, path: undefined }, noindex: true }).skip).toBe(
+      'noindex',
+    );
+    expect(
+      detailHead(path, { head: { ...reported, path: '/listings/listing-details/other' }, noindex: false }).skip,
+    ).toBe('canonical /listings/listing-details/other');
+  });
+
+  it('fetches a few pages at a time, results in order', async () => {
+    const { pool } = await load();
+    let running = 0;
+    let most = 0;
+    const out = await pool([1, 2, 3, 4, 5, 6, 7], 3, async (n) => {
+      running++;
+      most = Math.max(most, running);
+      // Later items finish sooner (fewer turns), so the results must come back by position, not by completion.
+      for (let turn = 0; turn < 8 - n; turn++) await Promise.resolve();
+      running--;
+      return n * 10;
+    });
+    expect(out).toEqual([10, 20, 30, 40, 50, 60, 70]);
+    expect(most).toBe(3);
+    expect(await pool([], 3, async () => 1)).toEqual([]);
   });
 });

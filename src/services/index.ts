@@ -32,6 +32,9 @@ const useHttp =
   import.meta.env.VITE_DATA_SOURCE === 'http' ||
   (import.meta.env.VITE_DATA_SOURCE !== 'mock' && !!import.meta.env.REACT_APP_BASE_URL);
 
+/** Which data source this build uses (the build-time render reads its API's catalogue only with `http`). */
+export const dataSource: 'http' | 'mock' = useHttp ? 'http' : 'mock';
+
 export const api: Api = useHttp
   ? createHttpApi({
       baseUrl: apiBaseUrl(),

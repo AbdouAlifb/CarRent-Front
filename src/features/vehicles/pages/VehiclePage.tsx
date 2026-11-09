@@ -9,7 +9,8 @@ import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState, Icon, Pill, Skeleton, useToast } from '@/design-system';
 import { ns, useT } from '@/i18n';
-import { today, toISODate } from '@/lib/clock';
+import { prerenderToday, today, toISODate } from '@/lib/clock';
+import { useHydrated } from '@/lib/hooks/useHydrated';
 import { billableDays } from '@/lib/rental';
 import { ApiError } from '@/services';
 import { track } from '@/services/analytics';
@@ -111,12 +112,17 @@ function VehicleView({
   const availability = availabilityQ.data;
   // '' = taken on these dates, first booked day unknown (the backend does not say which).
   const conflict = availability && !availability.available ? (availability.conflict ?? '') : undefined;
-  const city = cityShort(search.city);
+  // Where the car is, not the search's city (a direct visit has the default search, Marrakech): the page and its
+  // head name the car's city (Decision 118).
+  const carCity = v.city || search.city;
+  const city = cityShort(carCity);
   const days = quote?.days ?? billableDays(search.start, search.end, search.pickupTime, search.returnTime);
   const minDays = minStayDays(config?.minRentalDays, v.minDays);
   const minMessage = pendingStart ? null : minStayMessage(days, minDays, t);
   const now = today();
-  const earliestPickup = search.start === toISODate(now) ? earliestSlotToday(now) : null;
+  // The build day until hydrated, as the search (prerendered page, Decision 118).
+  const shownToday = useHydrated() ? now : prerenderToday();
+  const earliestPickup = search.start === toISODate(shownToday) ? earliestSlotToday(shownToday) : null;
   const checkoutUrl = `${paths.checkout(v.id)}?${searchToParams(search)}`;
 
   // ViewContent once per vehicle shown (P9).
@@ -199,9 +205,9 @@ function VehicleView({
         jsonLd={vehicleJsonLd(v, city, absoluteUrl, t)}
       />
       <nav className={styles.crumb} aria-label={t('vehicle.crumb')}>
-        <Link to={resultsUrl(search)}>{t.rich('vehicle.crumbResults', { city })}</Link>
+        <Link to={resultsUrl({ ...search, city: carCity })}>{t.rich('vehicle.crumbResults', { city })}</Link>
         <span aria-hidden="true">/</span>
-        <Link to={resultsUrl(search, v.category)}>{v.category}</Link>
+        <Link to={resultsUrl({ ...search, city: carCity }, v.category)}>{v.category}</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{v.name}</span>
       </nav>
@@ -306,10 +312,10 @@ function VehicleView({
   );
 }
 
-/** Image URLs for the head tags: absolute (API images may be same-origin paths). */
+/** Image URLs for the head tags: absolute (API images may be same-origin paths; the build has no window). */
 function absoluteUrl(src: string): string {
   try {
-    return new URL(src, window.location.origin).href;
+    return new URL(src, typeof window === 'undefined' ? 'https://cardnd.com' : window.location.origin).href;
   } catch {
     return src;
   }

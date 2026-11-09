@@ -98,6 +98,7 @@ export const fr = {
   /* Detail */
   'detail.shellTitle': 'Expérience',
   'detail.crumb': 'Fil d’Ariane',
+  'detail.photoAlt': '{title}, photo {n}',
   'detail.departure': 'Départ {time}',
   'detail.from': 'À partir de',
   'detail.date': 'Date',

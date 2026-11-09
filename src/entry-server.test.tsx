@@ -107,7 +107,15 @@ describe('build-time data (Decision 115)', () => {
     expect(isBuildQuery(['session'])).toBe(false);
     expect(isBuildQuery(['favourites', 'ids'])).toBe(false);
     expect(isBuildQuery(['vehicles', 'search', {}, {}])).toBe(false);
-    expect(isBuildQuery(['vehicles', 'abc123'])).toBe(false);
+    // One vehicle, its similar models and one experience (Decision 118); never a dated or session query of theirs.
+    expect(isBuildQuery(['vehicles', 'abc123'])).toBe(true);
+    expect(isBuildQuery(['vehicles', 'abc123', 'similar'])).toBe(true);
+    expect(isBuildQuery(['experiences', 'one', 'pub1'])).toBe(true);
+    expect(isBuildQuery(['vehicles', 'abc123', 'quote', {}, 'MAD'])).toBe(false);
+    expect(isBuildQuery(['vehicles', 'abc123', 'availability', '2026-12-01', '2026-12-06', '', ''])).toBe(false);
+    expect(isBuildQuery(['experiences', 'one', 'pub1', 'slots', '2026-12-01', '2026-12-05'])).toBe(false);
+    expect(isBuildQuery(['experiences', { city: 'Marrakech' }])).toBe(false);
+    expect(isBuildQuery(['refund', '2026-12-01', '10:00'])).toBe(false);
   });
 
   it('renders a city × category page with too few cars as noindex, from its build-time data', async () => {
@@ -134,4 +142,54 @@ describe('build-time data (Decision 115)', () => {
     expect(isJsonSafe({ n: Number.NaN })).toBe(false);
     expect(isJsonSafe({ f: () => 1 })).toBe(false);
   });
+});
+
+describe('vehicle and experience pages (Decision 118)', () => {
+  it('fetches the vehicle and its similar models, renders the page and reports its head', async () => {
+    const path = '/listings/listing-details/clio';
+    const { data, wanted, failed } = await prefetch(path);
+    // The similar models are found by the second render (the first one only shows the skeleton).
+    expect(wanted).toEqual(['["config"]', '["vehicles","clio"]', '["vehicles","clio","similar"]']);
+    expect(failed).toEqual([]);
+    expect(data?.queries.map((q) => q.queryHash)).toEqual(wanted);
+    const { prelude, head, noindex } = await render(path, 'fr', data);
+    const chunks: Buffer[] = [];
+    for await (const chunk of prelude) chunks.push(Buffer.from(chunk));
+    const body = Buffer.concat(chunks).toString('utf8').replaceAll('<!-- -->', '');
+    const v = await api.vehicles.get('clio');
+    expect(noindex).toBe(false);
+    expect(body).toMatch(/<h1 class="t-display">Renault Clio/);
+    // The LCP image: React's preload hint first (moved to the head by the prerender), the image itself in the page.
+    expect(body).toMatch(/^<link rel="preload"[^>]*as="image"[^>]*fetchPriority="high"/);
+    expect(body).toContain(`alt="${v.name}"`);
+    expect(body).toContain(`${Math.round(v.pricePerDay)}\u00a0MAD`);
+    for (const rule of v.rules) expect(body).toContain(rule.replaceAll("'", '&#x27;'));
+    // The vehicle's own city, whatever the default search's.
+    expect(head?.title).toBe(`Location Renault Clio à ${v.city} · Cardnd`);
+    expect(head?.path).toBe(path);
+    const ld = [head?.jsonLd].flat() as Record<string, unknown>[];
+    expect(ld.map((o) => o['@type'])).toEqual(['Product', 'BreadcrumbList']);
+    expect((ld[0]?.offers as { price: string }).price).toBe(String(Math.round(v.pricePerDay)));
+  }, 30_000);
+
+  it('reports no head for a vehicle the API does not return: the page is not written', async () => {
+    const path = '/listings/listing-details/gone';
+    const { data, failed } = await prefetch(path);
+    expect(failed).toEqual(['["vehicles","gone"]']);
+    expect((await render(path, 'fr', data)).head).toBeNull();
+  }, 30_000);
+
+  it('fetches the experience only, and renders its programme with its head', async () => {
+    const e = await api.experiences.get('agafay');
+    const path = `/activities/details/${e.id}`;
+    const { data, failed } = await prefetch(path);
+    expect(failed).toEqual([]);
+    expect(data?.queries.map((q) => q.queryHash)).toEqual(['["config"]', `["experiences","one","${e.id}"]`]);
+    const { head } = await render(path, 'fr', data);
+    const { body } = await html(path, 'fr', data);
+    expect(body).toContain(`>${e.title}</h1>`);
+    expect(body).toMatch(/fetchPriority="high"/);
+    expect(head?.title).toBe(`${e.title} · ${e.city} · Cardnd`);
+    expect(([head?.jsonLd].flat() as Record<string, unknown>[])[0]?.['@type']).toBe('TouristTrip');
+  }, 30_000);
 });

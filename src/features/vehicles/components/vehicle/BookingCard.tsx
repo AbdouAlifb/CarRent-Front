@@ -5,7 +5,8 @@ import { useOverlays } from '@/app/state/overlays';
 import { useFormat, useMoney } from '@/app/state/preferences';
 import { Alert, Button, Calendar, CalendarLegendItem, Icon, Skeleton, StepButton } from '@/design-system';
 import { ns, useT } from '@/i18n';
-import { today, toISODate } from '@/lib/clock';
+import { prerenderToday, today, toISODate } from '@/lib/clock';
+import { useHydrated } from '@/lib/hooks/useHydrated';
 import { addMinutes, billableDays, EXTRA_DAY_GRACE_MINUTES, isLateReturn, stepTime } from '@/lib/rental';
 import { tierSteps } from '@/lib/pricing';
 import type { Quote, Vehicle, VehicleSearch } from '@/services/domain';
@@ -54,7 +55,8 @@ export function BookingCard({
   const overlays = useOverlays();
   const start = pendingStart ?? search.start;
   const unavailable = new Set(vehicle.unavailable);
-  const minDay = toISODate(today());
+  // The build day until hydrated (a prerendered vehicle page shows the build day's search, Decision 118).
+  const minDay = toISODate(useHydrated() ? today() : prerenderToday());
 
   const pick = (day: Date) => {
     const iso = toISODate(day);

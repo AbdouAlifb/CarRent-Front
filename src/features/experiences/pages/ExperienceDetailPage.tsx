@@ -220,13 +220,20 @@ export default function ExperienceDetailPage() {
         <div className={styles.top}>
           <div className={styles.gal}>
             <div className={styles.galMain}>
-              <img src={gallery[0]} alt={e.imageAlt} />
+              {/* The page's LCP image: preloaded from the head of a prerendered page (Decision 118). */}
+              <img src={gallery[0]} alt={e.imageAlt} fetchPriority="high" />
               <FavouriteButton id={e.id} name={e.title} className={styles.fav} />
             </div>
             <div className={styles.galSide}>
-              {gallery.slice(1).map((src) => (
+              {gallery.slice(1).map((src, i) => (
                 <div key={src}>
-                  <img src={src} alt="" loading="lazy" />
+                  <img
+                    src={src}
+                    alt={t('detail.photoAlt', { title: e.title, n: i + 2 })}
+                    loading="lazy"
+                    width={400}
+                    height={300}
+                  />
                 </div>
               ))}
             </div>
