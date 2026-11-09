@@ -30,6 +30,7 @@ const PORT = Number(process.env.CLS_PORT ?? 5330);
 const MAX_CLS = Number(process.env.MAX_CLS ?? 0.1);
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
 const DETAIL_SAMPLE = Number(process.env.DETAIL_SAMPLE ?? 3);
+const CATCHALL = fs.existsSync(path.join(DIST, 'app.html')) ? 'app.html' : 'index.html';
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
