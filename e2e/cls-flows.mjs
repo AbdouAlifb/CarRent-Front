@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 /**
- * Layout shift of the car landing pages (hub, city, airport, city × category; Decisions 114–116), measured as a phone
- * on a slow network would see them: the build served as App Platform serves it (gzip, `/x` → `x/index.html` or
- * `x.html`, else the catch-all), /api, /uploads and /static proxied to the LOCAL backend, 412 × 823 @2.625, 150 ms
- * RTT, 1.6 Mbps down, 4× CPU (Lighthouse's mobile conditions), browser cache off. A page fails when its CLS over the
- * load plus 4 s (fonts swapping in, hydration, live data refetched) is above 0.1.
+ * Layout shift of the car landing pages (hub, city, airport, city × category; Decisions 114–116) and of a sample of
+ * the vehicle and experience pages (Decision 118), measured as a phone on a slow network would see them: the build
+ * served as App Platform serves it (gzip, `/x` → `x/index.html` or `x.html`, else the catch-all), /api, /uploads and
+ * /static proxied to the LOCAL backend, 412 × 823 @2.625, 150 ms RTT, 1.6 Mbps down, 4× CPU (Lighthouse's mobile
+ * conditions), browser cache off. A page fails when its CLS over the load plus 4 s (fonts swapping in, hydration,
+ * live data refetched) is above 0.1.
  *
  *   VITE_DATA_SOURCE=http VITE_API_SAME_ORIGIN=true REACT_APP_BASE_URL=http://127.0.0.1:5055 npm run build
  *   . /srv/projects/cardnd/.work/e2e/browser-env.sh
  *   node e2e/cls-flows.mjs [--dist=build]
  *
- * Env: LOCAL_API_URL (http://127.0.0.1:5055), CLS_PORT (5330), MAX_CLS (0.1), ONLY (regexp on the path).
- * Exit code 1 when a page shifts more.
+ * Env: LOCAL_API_URL (http://127.0.0.1:5055), CLS_PORT (5330), MAX_CLS (0.1), ONLY (regexp on the path),
+ * DETAIL_SAMPLE (vehicle and experience pages of each kind, 3). Exit code 1 when a page shifts more.
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -28,6 +29,7 @@ if (!/^(127\.0\.0\.1|localhost)$/.test(API.hostname)) throw new Error('CLS flows
 const PORT = Number(process.env.CLS_PORT ?? 5330);
 const MAX_CLS = Number(process.env.MAX_CLS ?? 0.1);
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
+const DETAIL_SAMPLE = Number(process.env.DETAIL_SAMPLE ?? 3);
 const CATCHALL = fs.existsSync(path.join(DIST, 'app.html')) ? 'app.html' : 'index.html';
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -80,26 +82,38 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((ok) => server.listen(PORT, '127.0.0.1', ok));
 
-/** Every prerendered car landing page of the build (French and English). */
-function landingPages() {
-  const found = new Set();
+/** Every prerendered car landing page of the build (French and English), and a sample of the detail pages. */
+function measuredPages() {
+  const landing = new Set();
+  const detail = { vehicle: [], experience: [] };
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const f = path.join(dir, e.name);
       if (e.isDirectory()) walk(f);
       else if (e.name.endsWith('.html')) {
         const marker = /<div id="root" data-prerendered="([^"]+)">/.exec(fs.readFileSync(f, 'utf8'));
-        if (marker && /^\/(location-voiture|en\/car-rental)(\/|-maroc|$)/.test(marker[1])) found.add(marker[1]);
+        const p = marker?.[1];
+        if (!p) continue;
+        if (/^\/(location-voiture|en\/car-rental)(\/|-maroc|$)/.test(p)) landing.add(p);
+        else if (/^\/listings\/listing-details\/[^/]+$/.test(p)) detail.vehicle.push(p);
+        else if (/^\/activities\/[^/]+\/[^/]+\/[^/]+$/.test(p)) detail.experience.push(p);
       }
     }
   };
   walk(DIST);
-  return [...found].sort().filter((p) => !ONLY || ONLY.test(p));
+  const sample = (list) => {
+    const sorted = [...new Set(list)].sort();
+    const n = Math.min(DETAIL_SAMPLE, sorted.length);
+    return Array.from({ length: n }, (_, i) => sorted[Math.floor((i * sorted.length) / n)]);
+  };
+  return [...[...landing].sort(), ...sample(detail.vehicle), ...sample(detail.experience)].filter(
+    (p) => !ONLY || ONLY.test(p),
+  );
 }
 
-const pages = landingPages();
+const pages = measuredPages();
 if (!pages.length) throw new Error(`no landing page in ${DIST}`);
-console.log(`${pages.length} landing pages in ${DIST}, CLS ≤ ${MAX_CLS}`);
+console.log(`${pages.length} pages in ${DIST}, CLS ≤ ${MAX_CLS}`);
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const results = [];
 try {
@@ -160,5 +174,5 @@ try {
   server.close();
 }
 const failed = results.filter((r) => !r.ok).length;
-console.log(`\n${results.length - failed}/${results.length} landing pages with CLS ≤ ${MAX_CLS}`);
+console.log(`\n${results.length - failed}/${results.length} pages with CLS ≤ ${MAX_CLS}`);
 process.exit(failed ? 1 : 0);

@@ -232,10 +232,14 @@ export function createHttpApi(options: HttpApiOptions): Api {
 
   /* ── Caches ─────────────────────────────────────────────────────────── */
   const configRaw = memo<PlatformConfigRecord>();
+  // With the config: one call per minute at most (every page of a build reads the config, Decision 118).
+  const ratesRaw = memo<z.infer<typeof RatesSchema>>();
   const categories = memo<CategoryRecord[]>(5 * TTL);
   const vehicleRaw = memo<VehicleRecord>();
   const cityVehicles = memo<VehicleRecord[]>();
   const agencies = memo<PublicAgency | null>(5 * TTL);
+  // One agency's rules serve all its cars (the build prerenders every vehicle page, Decision 118).
+  const agencyRules = memo<z.infer<typeof AgencyRulesSchema>>(5 * TTL);
   const activities = memo<ActivityRecord>();
   const activityLists = memo<ActivityRecord[]>();
   const slots = memo<SlotRecord[]>(30_000);
@@ -862,7 +866,9 @@ export function createHttpApi(options: HttpApiOptions): Api {
       get: async () => {
         const [cfg, rates] = await Promise.all([
           getConfigRaw(),
-          http.get('/api/currency/rates', { auth: 'none', schema: RatesSchema }).catch(() => null),
+          ratesRaw
+            .get('rates', () => http.get('/api/currency/rates', { auth: 'none', schema: RatesSchema }))
+            .catch(() => null),
         ]);
         return toPlatformConfig(cfg, rates, activitiesBuildFlag);
       },
@@ -920,8 +926,10 @@ export function createHttpApi(options: HttpApiOptions): Api {
         const [agency, rules, names] = await Promise.all([
           getAgency(agencyId).catch(() => null),
           agencyId
-            ? http
-                .get(`/api/agency-rules/public/${agencyId}`, { auth: 'none', schema: AgencyRulesSchema })
+            ? agencyRules
+                .get(agencyId, () =>
+                  http.get(`/api/agency-rules/public/${agencyId}`, { auth: 'none', schema: AgencyRulesSchema }),
+                )
                 .catch(() => [])
             : Promise.resolve([]),
           categoryNames(),

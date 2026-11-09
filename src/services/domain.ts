@@ -189,6 +189,8 @@ export interface Vehicle extends VehicleSummary {
   rules: string[];
   /** Days already booked (ISO dates). */
   unavailable: string[];
+  /** The other search cities the agency lists the car in (it shows in their results), as the API writes them. */
+  displayCities: string[];
 }
 
 /**

@@ -34,12 +34,13 @@ export function VehicleGallery({ vehicle }: { vehicle: Vehicle }) {
           </span>
         </div>
         <span className={styles.floor} aria-hidden="true" />
-        <img className={styles.car} src={vehicle.image} alt={vehicle.name} />
+        {/* The page's LCP image: preloaded from the head of a prerendered page (React's hint, Decision 118). */}
+        <img className={styles.car} src={vehicle.image} alt={vehicle.name} fetchPriority="high" />
       </div>
       <div className={styles.side}>
         {vehicle.gallery.slice(0, 2).map((src, i) => (
           <div key={src}>
-            <img src={src} alt={SIDE_ALTS[i] ? t(SIDE_ALTS[i]) : ''} loading="lazy" />
+            <img src={src} alt={SIDE_ALTS[i] ? t(SIDE_ALTS[i]) : ''} loading="lazy" width={400} height={300} />
           </div>
         ))}
       </div>

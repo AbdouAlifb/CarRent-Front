@@ -1,20 +1,26 @@
 #!/usr/bin/env node
 /**
- * Hydration of the prerendered pages (T-20261107-seo-plan): every page `scripts/prerender.mjs` wrote with a body
- * (`#root[data-prerendered]`), served as DigitalOcean App Platform serves `build/` (`/x` → `x/index.html` or `x.html`
- * without a redirect, any other path → the catch-all), with /api, /uploads, /static and /socket.io proxied to the
- * LOCAL backend. For each page, in four states:
+ * Hydration of the prerendered pages (T-20261107-seo-plan, Decision 118): every page `scripts/prerender.mjs` wrote
+ * with a body (`#root[data-prerendered]`), served as DigitalOcean App Platform serves `build/` (`/x` →
+ * `x/index.html` or `x.html` without a redirect, any other path → the catch-all), with /api, /uploads, /static and
+ * /socket.io proxied to the LOCAL backend. Every landing and content page, and a sample of the vehicle and
+ * experience pages (`DETAIL_SAMPLE` of each, default 3), in these states:
  *
- *   fresh   — a first visit: hydrated (`window.__cardndBoot === 'hydrate'`);
+ *   fresh   — a first visit: hydrated (`window.__cardndBoot === 'hydrate'`), desktop and phone;
  *   en      — `cardnd.lang = "en"`: hydrated on the English pages; the French pages render on the client in English
  *             (the H1 is the English twin's, when the page has one);
  *   eur     — `cardnd.currency = "EUR"`: rendered on the client (the prerendered HTML is in MAD);
- *   signed  — signed in (the seeded client, through the sign-in page): hydrated.
+ *   signed  — signed in (the seeded client, through the sign-in page): hydrated (session and favourites after);
+ *   search  — vehicle and experience pages: a stored vehicle search (Rabat, other dates): hydrated, then the stored
+ *             search is the page's (`VehicleSearchProvider`);
+ *   query   — vehicle and experience pages opened with a query the page reads (a results link's dates, an
+ *             experience's party): rendered on the client (`canHydrate`).
  *
  * Each check fails on: a hydration error (`window.__hydrationErrors`, a console message about hydration or a
  * server/client mismatch), any console error or page error, the wrong boot mode, a visible H1 different from the
  * prerendered one (hydrated pages), more than one `<title>` or canonical once the page is running, or a link that
- * does not navigate inside the app (the page must be interactive: no full reload).
+ * does not navigate inside the app (the page must be interactive: no full reload). A vehicle or experience page
+ * also needs JSON-LD and its own share image in its file's static head, and its canonical once running.
  *
  *   # the home page too, and build-time data (Decision 115) from the local backend:
  *   VITE_DATA_SOURCE=http VITE_API_SAME_ORIGIN=true REACT_APP_BASE_URL=http://127.0.0.1:5055 PRERENDER_HOME=1 npm run build
@@ -22,7 +28,7 @@
  *   CHROMIUM_PATH=/opt/pw-browsers/chromium node e2e/hydration-flows.mjs [--dist=build]
  *
  * Env: LOCAL_API_URL (http://127.0.0.1:5055), HYDRATION_PORT (5320), CATCHALL (app.html when the build has it, else
- * index.html), STATES (fresh,en,eur,signed), ONLY (regexp on «state page»). Also a phone viewport for `fresh`.
+ * index.html), STATES (fresh,en,eur,signed,search,query), ONLY (regexp on «state page»), DETAIL_SAMPLE (3).
  * Screenshots of failures: e2e/.out/hydration/. Exit code 1 when a check fails.
  */
 import fs from 'node:fs';
@@ -43,7 +49,11 @@ if (!/^(127\.0\.0\.1|localhost)$/.test(API.hostname))
 const PORT = Number(process.env.HYDRATION_PORT ?? 5320);
 const APP = `http://127.0.0.1:${PORT}`;
 const CATCHALL = process.env.CATCHALL ?? (fs.existsSync(path.join(DIST, 'app.html')) ? 'app.html' : 'index.html');
-const STATES = (process.env.STATES ?? 'fresh,en,eur,signed').split(',');
+const STATES = (process.env.STATES ?? 'fresh,en,eur,signed,search,query').split(',');
+const DETAIL_SAMPLE = Number(process.env.DETAIL_SAMPLE ?? 3);
+/** Vehicle and experience pages (Decision 118), and the states only they are checked in. */
+const DETAIL = /^\/(listings\/listing-details\/[^/]+|activities\/[^/]+\/[^/]+\/[^/]+)$/;
+const DETAIL_STATES = new Set(['search', 'query']);
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
 const CLIENT = { email: 'client@cardnd.test', password: 'Client12345' };
 
@@ -152,19 +162,34 @@ function prerenderedPages() {
           en: /hreflang="en" href="https:\/\/cardnd\.com([^"]+)"/.exec(html)?.[1] ?? null,
           // Decision 115: the page was rendered with build-time data (cars, prices, live JSON-LD).
           data: html.includes('<script type="application/json" id="__CARDND_QUERY__">'),
+          detail: DETAIL.test(marker[1]) ? (marker[1].startsWith('/listings/') ? 'vehicle' : 'experience') : null,
+          // Decision 118: the head a crawler reads (JSON-LD, the record's share image).
+          headLd: /<script data-static-head type="application\/ld\+json">/.test(html.slice(0, marker.index)),
+          headImage: !/property="og:image" content="https:\/\/cardnd\.com\/og-cardnd\.jpg"/.test(html),
         });
       }
     }
   };
   walk(DIST);
-  return [...pages.values()].sort((a, b) => a.path.localeCompare(b.path));
+  // Every landing and content page; vehicle and experience pages: a sample of each, spread over the list.
+  const all = [...pages.values()].sort((a, b) => a.path.localeCompare(b.path));
+  const sample = (kind) => {
+    const list = all.filter((p) => p.detail === kind);
+    const n = Math.min(DETAIL_SAMPLE, list.length);
+    return Array.from({ length: n }, (_, i) => list[Math.floor((i * list.length) / n)]);
+  };
+  const counts = {
+    vehicle: all.filter((p) => p.detail === 'vehicle').length,
+    experience: all.filter((p) => p.detail === 'experience').length,
+  };
+  return { pages: [...all.filter((p) => !p.detail), ...sample('vehicle'), ...sample('experience')], counts, all };
 }
 
-const pages = prerenderedPages();
+const { pages, counts, all } = prerenderedPages();
 if (!pages.length) throw new Error(`no prerendered page in ${DIST}`);
-const byPath = new Map(pages.map((p) => [p.path, p]));
+const byPath = new Map(all.map((p) => [p.path, p]));
 console.log(
-  `${pages.length} prerendered pages in ${DIST} (${pages.filter((p) => p.data).length} with build-time data, catch-all ${CATCHALL}), states ${STATES.join(', ')}`,
+  `${all.length} prerendered pages in ${DIST} (${all.filter((p) => p.data).length} with build-time data, ${counts.vehicle} vehicle and ${counts.experience} experience pages, ${DETAIL_SAMPLE} of each checked; catch-all ${CATCHALL}), states ${STATES.join(', ')}`,
 );
 
 /* ── Checks ──────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -193,16 +218,38 @@ async function signedInStorage() {
   return state;
 }
 
+const iso = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const inDays = (n) => iso(new Date(Date.now() + n * 86_400_000));
+/** A visitor's own search: another city and other dates than the build day's default. */
+const STORED_SEARCH = {
+  city: 'Rabat',
+  kind: 'car',
+  start: inDays(40),
+  end: inDays(44),
+  pickupTime: '11:00',
+  returnTime: '11:00',
+  delivery: false,
+};
+
 const STATE_SETUP = {
   fresh: { storage: {} },
   en: { storage: { 'cardnd.lang': '"en"' } },
   eur: { storage: { 'cardnd.currency': '"EUR"' } },
   signed: { storage: {}, signed: true },
+  search: { storage: { 'cardnd.vehicleSearch': JSON.stringify(STORED_SEARCH) } },
+  query: { storage: {} },
 };
+
+/** The query of a link that opens the page in a chosen state (`query`): a results link's dates, a party. */
+const stateQuery = (page) =>
+  page.detail === 'vehicle'
+    ? `?city=Rabat&type=car&startDate=${inDays(30)}&returnDate=${inDays(33)}&pickupTime=10:00&returnTime=10:00`
+    : '?adults=2';
 
 /** The boot mode and H1 the page must show in a state. */
 function expected(page, state) {
-  if (state === 'eur') return { boot: 'render', h1: page.h1 };
+  if (state === 'eur' || state === 'query') return { boot: 'render', h1: page.h1 };
   if (state === 'en' && page.lang !== 'en') {
     const twin = page.en && page.en !== page.path ? byPath.get(page.en) : null;
     return { boot: 'render', h1: twin?.h1 ?? null };
@@ -216,6 +263,7 @@ let signedState = null;
 async function check(state, page, { mobile = false } = {}) {
   const name = `${state}${mobile ? ' (phone)' : ''} ${page.path}`;
   if (ONLY && !ONLY.test(name)) return;
+  if (DETAIL_STATES.has(state) && !page.detail) return;
   if (STATE_SETUP[state].signed && !signedState) signedState = await signedInStorage();
   const context = await browser.newContext({
     locale: 'fr-FR',
@@ -237,7 +285,7 @@ async function check(state, page, { mobile = false } = {}) {
   const started = Date.now();
   try {
     const want = expected(page, state);
-    await tab.goto(`${APP}${page.path}`, { waitUntil: 'load' });
+    await tab.goto(`${APP}${page.path}${state === 'query' ? stateQuery(page) : ''}`, { waitUntil: 'load' });
     await tab.waitForFunction(() => window.__cardndBoot, null, { timeout: 15_000 });
     await tab.waitForLoadState('networkidle').catch(() => {});
     await tab.waitForTimeout(500);
@@ -247,10 +295,12 @@ async function check(state, page, { mobile = false } = {}) {
       titles: document.querySelectorAll('title').length,
       canonicals: document.querySelectorAll('link[rel="canonical"]').length,
       staticHead: document.querySelectorAll('[data-static-head]').length,
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? null,
       // Live JSON-LD (`<JsonLd>`) once, never also in `<Seo>`'s or the static head's.
       itemLists: [...document.querySelectorAll('script[type="application/ld+json"]')].filter((s) =>
         /"@type":"ItemList"/.test(s.textContent ?? ''),
       ).length,
+      search: localStorage.getItem('cardnd.vehicleSearch'),
     }));
     assert(!got.errors.length, `hydration errors: ${got.errors.join(' | ')}`);
     assert(got.boot === want.boot, `boot ${got.boot}, expected ${want.boot}`);
@@ -260,6 +310,16 @@ async function check(state, page, { mobile = false } = {}) {
     const h1 = decode(await tab.locator('main h1').first().innerText({ timeout: 10_000 }));
     if (want.h1 !== null) assert(h1 === want.h1, `H1 «${h1}», expected «${want.h1}»`);
     else assert(h1.length > 0, 'no H1');
+    if (page.detail) {
+      // Decision 118: what a crawler reads in the file, and the page's own head once it runs.
+      assert(page.headLd, 'no JSON-LD in the static head');
+      assert(page.headImage, 'the static head shares the site image, not the record’s');
+      assert(got.canonical === `https://cardnd.com${page.path}`, `canonical ${got.canonical}`);
+    }
+    if (state === 'search') {
+      const kept = JSON.parse(got.search ?? 'null');
+      assert(kept?.start === STORED_SEARCH.start, `stored search replaced: ${got.search}`);
+    }
 
     // Interactive: a link of the page navigates inside the app (no document load).
     await tab.evaluate(() => {

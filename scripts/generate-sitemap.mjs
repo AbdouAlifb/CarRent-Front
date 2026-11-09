@@ -18,15 +18,15 @@
  * city × category pages (Decision 114).
  *
  * Never fails the build because of the API: without an API origin, or when it is unreachable or slow (10 s per call,
- * 30 s in all), the sitemap holds the static and landing pages only and the script exits 0 with a warning.
+ * 30 s in all, `catalogue.mjs`), the sitemap holds the static and landing pages only and the script exits 0 with a
+ * warning.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { detailPages, fetchCatalogue } from './catalogue.mjs';
 
 export const DEFAULT_SITE = 'https://cardnd.com';
-const CALL_TIMEOUT_MS = 10_000;
-const TOTAL_TIMEOUT_MS = 30_000;
 
 /** Pages that have no static head (the home is the catch-all `index.html`). */
 export const STATIC_PAGES = [{ path: '/', changefreq: 'daily', priority: 1 }];
@@ -81,24 +81,8 @@ export function buildSitemap(input) {
   for (const p of input.pages ?? [])
     if (!p.activities || activitiesOn) add(p.path, { ...pageWeight(p.path), alternates: p.alternates });
 
-  for (const v of [...(input.cars ?? []), ...(input.bikes ?? [])]) {
-    if (!v?._id) continue;
-    add(`/listings/listing-details/${encodeURIComponent(v._id)}`, {
-      lastmod: day(v.updatedAt) ?? day(v.createdAt),
-      changefreq: 'weekly',
-      priority: 0.6,
-    });
-  }
-  if (activitiesOn) {
-    for (const a of input.activities ?? []) {
-      if (!a?.publicId || !a.slug || !a.citySlug) continue;
-      add(`/activities/${encodeURIComponent(a.citySlug)}/${encodeURIComponent(a.slug)}/${encodeURIComponent(a.publicId)}`, {
-        lastmod: day(a.updatedAt),
-        changefreq: 'weekly',
-        priority: 0.6,
-      });
-    }
-  }
+  for (const p of detailPages({ ...input, activitiesEnabled: activitiesOn }))
+    add(p.path, { lastmod: day(p.updatedAt) ?? day(p.createdAt), changefreq: 'weekly', priority: 0.6 });
   const posts = (input.blogs ?? []).filter((b) => b?._id);
   if (posts.length) {
     add('/blog', { changefreq: 'weekly', priority: 0.5 });
@@ -139,57 +123,6 @@ export function toXml(entries) {
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 
-async function getJson(api, path, signal, { optional = false } = {}) {
-  const res = await fetch(`${api}${path}`, {
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.any([signal, AbortSignal.timeout(CALL_TIMEOUT_MS)]),
-  });
-  if (!res.ok) {
-    if (optional) return null;
-    throw new Error(`${path} → HTTP ${res.status}`);
-  }
-  const type = res.headers.get('content-type') ?? '';
-  if (!type.includes('json')) {
-    if (optional) return null;
-    throw new Error(`${path} → not JSON (${type})`);
-  }
-  return res.json();
-}
-
-/** Every page of a `{<key>:[], totalPages}` list. */
-async function allPages(api, path, key, signal) {
-  const items = [];
-  for (let page = 1; page <= 200; page++) {
-    const sep = path.includes('?') ? '&' : '?';
-    const body = await getJson(api, `${path}${sep}page=${page}&limit=100`, signal);
-    const list = Array.isArray(body) ? body : (body?.[key] ?? []);
-    items.push(...list);
-    const total = Number(body?.totalPages) || 1;
-    if (Array.isArray(body) || page >= total || list.length === 0) break;
-  }
-  return items;
-}
-
-/** What the API gives the sitemap; throws when it can't be read. */
-async function fromApi(api) {
-  const signal = AbortSignal.timeout(TOTAL_TIMEOUT_MS);
-  const config = await getJson(api, '/api/config/platform', signal, { optional: true });
-  const activitiesEnabled = config?.activitiesEnabled !== false;
-  const [cars, bikes, activities, blogs] = await Promise.all([
-    allPages(api, '/api/client/cars', 'cars', signal),
-    allPages(api, '/api/client/bikes', 'bikes', signal).catch(() => []),
-    activitiesEnabled ? getJson(api, '/api/client/activities/sitemap', signal, { optional: true }) : null,
-    getJson(api, '/api/blogs', signal, { optional: true }).catch(() => null),
-  ]);
-  return {
-    cars,
-    bikes,
-    activities: Array.isArray(activities) ? activities : [],
-    blogs: Array.isArray(blogs) ? blogs : [],
-    activitiesEnabled,
-  };
-}
-
 /**
  * Is a page of the static heads indexable in the build next to the sitemap (`dist`)? A page the prerender marked
  * `noindex` (a city × category page with too few cars in the build-time data, Decision 115) is left out. A page with
@@ -226,9 +159,10 @@ async function main() {
   const out = resolve(root, arg('out') ?? process.env.SITEMAP_OUT ?? 'public/sitemap.xml');
   const pages = (await loadPages(root)).filter((p) => indexable(dirname(out), p.path));
   let data = {};
-  if (!api) console.warn('generate-sitemap: no API origin (--api, SITEMAP_API_URL or REACT_APP_BASE_URL): static pages only.');
+  if (!api)
+    console.warn('generate-sitemap: no API origin (--api, SITEMAP_API_URL or REACT_APP_BASE_URL): static pages only.');
   else
-    data = await fromApi(api).catch((e) => {
+    data = await fetchCatalogue(api).catch((e) => {
       console.warn(`generate-sitemap: API unreachable (${e.message}): static pages only.`);
       return {};
     });

@@ -86,6 +86,7 @@ export const en = translation<typeof fr>()({
 
   'detail.shellTitle': 'Experience',
   'detail.crumb': 'Breadcrumb',
+  'detail.photoAlt': '{title}, photo {n}',
   'detail.departure': 'Departure {time}',
   'detail.from': 'From',
   'detail.date': 'Date',

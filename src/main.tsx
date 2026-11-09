@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import '@/design-system/global.css';
 import { App } from '@/app/App';
+import { canHydrate } from '@/app/bootMode';
 import { hydrateBuildData, readBuildData } from '@/app/buildData';
 import { createClientRouter } from '@/app/clientRouter';
 import { installPreloadRecovery } from '@/app/preloadRecovery';
@@ -31,13 +32,21 @@ if (!root) throw new Error('#root is missing from index.html');
 /*
  * A page prerendered at build time (`scripts/prerender.mjs`): `#root` holds its HTML and names its URL, and
  * `<html lang>` is its language. Only that very URL is hydrated (`index.html`, the catch-all of every other URL,
- * holds no page), and only when the visitor's stored language and currency are the ones the HTML was rendered
- * with; otherwise the page is rendered on the client as everywhere else (the HTML stays on screen until then).
+ * holds no page), and only when the browser's first render equals that HTML (`canHydrate`: the visitor's language
+ * and currency are the page's, no query parameter the page reads); otherwise the page is rendered on the client as
+ * everywhere else (the HTML stays on screen until then).
  */
 const prerendered = root.dataset.prerendered === window.location.pathname && root.firstElementChild !== null;
 // The `/en/…` pages are English for this page view (EnglishPages), from their first render.
 if (prerendered && document.documentElement.lang === 'en') setPageLocale('en', { silent: true });
-const hydrate = prerendered && getLocale() === document.documentElement.lang && storedCurrency() === 'MAD';
+const hydrate =
+  prerendered &&
+  canHydrate({
+    search: window.location.search,
+    pageLang: document.documentElement.lang,
+    locale: getLocale(),
+    currency: storedCurrency(),
+  });
 // The stored language (P12) before the first paint: `<html lang>` is right from the start.
 applyDocumentLang(getLocale());
 

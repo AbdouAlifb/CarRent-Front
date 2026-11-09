@@ -9,13 +9,14 @@ import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { Seo } from '@/components/seo/Seo';
 import { Button, ButtonLink, EmptyState, Icon, Pill, Skeleton, useToast } from '@/design-system';
 import { ns, useT } from '@/i18n';
-import { today, toISODate } from '@/lib/clock';
+import { prerenderToday, today, toISODate } from '@/lib/clock';
+import { useHydrated } from '@/lib/hooks/useHydrated';
 import { billableDays } from '@/lib/rental';
 import { ApiError } from '@/services';
 import { track } from '@/services/analytics';
 import type { Vehicle, VehicleSearch } from '@/services/domain';
 import { useAvailability, usePlatformConfig, useSession, useVehicle, useVehicleQuote } from '@/services/queries';
-import { cityShort } from '../components/labels';
+import { cityShort, listedCity } from '../components/labels';
 import { BookingCard } from '../components/vehicle/BookingCard';
 import { longStayOffered } from '../components/vehicle/longStay';
 import { AlternativesSheet } from '../components/vehicle/reserve/AlternativesSheet';
@@ -102,21 +103,34 @@ function VehicleView({
   const session = useSession();
   const config = usePlatformConfig().data;
   const [pendingStart, setPendingStart] = useState<string | null>(null);
+  // Not while a prerendered page hydrates: its search is still the build day's, replaced by the visitor's right
+  // after (Decision 118); a quote or availability for those dates would be a wasted call (or a 400 in the past).
+  const hydrated = useHydrated();
   // Same key as the checkout's quote (PR-15: one number), the chosen currency included (PR-11).
-  const quote = useVehicleQuote(v.id, search, true, currency).data;
-  const availabilityQ = useAvailability(v.id, search.start, search.end, {
-    pickupTime: search.pickupTime,
-    returnTime: search.returnTime,
-  });
+  const quote = useVehicleQuote(v.id, search, hydrated, currency).data;
+  const availabilityQ = useAvailability(
+    v.id,
+    search.start,
+    search.end,
+    { pickupTime: search.pickupTime, returnTime: search.returnTime },
+    hydrated,
+  );
   const availability = availabilityQ.data;
   // '' = taken on these dates, first booked day unknown (the backend does not say which).
   const conflict = availability && !availability.available ? (availability.conflict ?? '') : undefined;
-  const city = cityShort(search.city);
+  // The visitor's search city when the car is listed there, else the car's own (a direct visit has the default
+  // search, Marrakech): the page, its reserve sheets and the checkout name the same city. The head names the car's
+  // own city, whatever the visitor's search (the same for every visitor, as the prerendered head, Decision 118).
+  const carCity = listedCity(v, search.city);
+  const city = cityShort(carCity);
+  const ownCity = cityShort(v.city || search.city);
   const days = quote?.days ?? billableDays(search.start, search.end, search.pickupTime, search.returnTime);
   const minDays = minStayDays(config?.minRentalDays, v.minDays);
   const minMessage = pendingStart ? null : minStayMessage(days, minDays, t);
   const now = today();
-  const earliestPickup = search.start === toISODate(now) ? earliestSlotToday(now) : null;
+  // The build day until hydrated, as the search (prerendered page, Decision 118).
+  const shownToday = hydrated ? now : prerenderToday();
+  const earliestPickup = search.start === toISODate(shownToday) ? earliestSlotToday(shownToday) : null;
   const checkoutUrl = `${paths.checkout(v.id)}?${searchToParams(search)}`;
 
   // ViewContent once per vehicle shown (P9).
@@ -186,22 +200,22 @@ function VehicleView({
   return (
     <div className="l-wrap m-page">
       <Seo
-        title={t('seo.vehicle.title', { name: v.name, city })}
+        title={t('seo.vehicle.title', { name: v.name, city: ownCity })}
         description={t('seo.vehicle.description', {
           vehicle: v.year ? `${v.name} ${v.year}` : v.name,
-          city,
+          city: ownCity,
           count: v.seats,
           transmission: v.transmission.toLowerCase(),
           price: Math.round(v.pricePerDay),
         })}
         path={paths.vehicle(v.id)}
         image={absoluteUrl(v.image)}
-        jsonLd={vehicleJsonLd(v, city, absoluteUrl, t)}
+        jsonLd={vehicleJsonLd(v, ownCity, absoluteUrl, t)}
       />
       <nav className={styles.crumb} aria-label={t('vehicle.crumb')}>
-        <Link to={resultsUrl(search)}>{t.rich('vehicle.crumbResults', { city })}</Link>
+        <Link to={resultsUrl({ ...search, city: carCity })}>{t.rich('vehicle.crumbResults', { city })}</Link>
         <span aria-hidden="true">/</span>
-        <Link to={resultsUrl(search, v.category)}>{v.category}</Link>
+        <Link to={resultsUrl({ ...search, city: carCity }, v.category)}>{v.category}</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{v.name}</span>
       </nav>
@@ -260,7 +274,8 @@ function VehicleView({
           <AgencySection city={city} />
           <PoliciesSection vehicle={v} search={search} />
           <ReviewsSection vehicle={v} city={city} />
-          <SimilarSection vehicleId={v.id} city={city} />
+          {/* The similar models come from the car's own city's list. */}
+          <SimilarSection vehicleId={v.id} city={ownCity} />
         </div>
       </div>
 
@@ -306,10 +321,10 @@ function VehicleView({
   );
 }
 
-/** Image URLs for the head tags: absolute (API images may be same-origin paths). */
+/** Image URLs for the head tags: absolute (API images may be same-origin paths; the build has no window). */
 function absoluteUrl(src: string): string {
   try {
-    return new URL(src, window.location.origin).href;
+    return new URL(src, typeof window === 'undefined' ? 'https://cardnd.com' : window.location.origin).href;
   } catch {
     return src;
   }

@@ -143,17 +143,24 @@ Mockup states are reached with `window.__dc` (see `design/README.md`).
   canonical elsewhere. A page whose head needs no server data can be listed in `src/prerender/heads.ts`, which
   `scripts/prerender.mjs` turns into `build/<path>.html` and `build/<path>/index.html` at build time, with the page
   itself rendered in `#root` (`src/entry-server.tsx`, Decision 113). `<Seo>` renders nothing at build time: the head
-  of a prerendered page is the one `heads.ts` computes, so both must use the same functions. Never a live number
-  (price, count) in a title or description: the build-time data can be days old. JSON-LD built from live data
-  (ItemList) goes in the page body with `<JsonLd>` (`@/components/seo/JsonLd`), so the prerendered HTML carries it
-  with the values it shows.
+  of a prerendered page is the one `heads.ts` computes, so both must use the same functions. The vehicle and
+  experience pages (Decision 118) are not in `heads.ts`: the build lists them from the API's catalogue
+  (`scripts/catalogue.mjs`, shared with the sitemap) and writes, as their static head, exactly what their `<Seo>`
+  reports while rendering with the build-time data (`SeoReport`); a page that renders no indexable head of its own
+  URL (record gone, failed load) is not written. Never a live number (price, count) in a landing title or description:
+  the build-time data can be days old (the vehicle page's description keeps its daily price, as before). JSON-LD built
+  from live data (ItemList) goes in the page body with `<JsonLd>` (`@/components/seo/JsonLd`), so the prerendered
+  HTML carries it with the values it shows.
 - Prerendered pages are hydrated (`src/main.tsx`): their first render in the browser must equal the build's. In a
-  component such a page renders (shell included), never read storage, `navigator`, `window`, the clock (`today()`,
-  `Date.now()`, `new Date()`) or `Math.random()` while rendering; read them once `useHydrated()`
-  (`@/lib/hooks/useHydrated`) is true, or in an effect. Server data comes from query hooks: the build fetches the
-  public ones the page's first render uses (keys allowed in `BUILD_QUERIES`, `src/entry-server.tsx`, Decision 115)
-  and embeds them for the browser's first render; the others render their loading state. A date the page must show
-  before then comes from `prerenderToday()` (`@/lib/clock`), as the vehicle search does. `e2e/hydration-flows.mjs`
+  component such a page renders (shell included), never read storage, `navigator`, `window`, `document`, the clock
+  (`today()`, `Date.now()`, `new Date()`) or `Math.random()` while rendering; read them once `useHydrated()`
+  (`@/lib/hooks/useHydrated`) is true, or in an effect (a portal into `document.body`, like `StickyActionBar`,
+  renders once hydrated). Server data comes from query hooks: the build fetches the public ones the page's renders
+  use (keys allowed in `BUILD_QUERIES`, `src/entry-server.tsx`, Decisions 115, 118: never a session, quote,
+  availability, departures or dated search) and embeds them for the browser's first render; the others render their
+  loading state. A date the page must show before then comes from `prerenderToday()` (`@/lib/clock`), as the vehicle
+  search and the vehicle page's calendar do. A URL query the page reads at its first render is fine: `canHydrate`
+  (`src/app/bootMode.ts`) renders such a visit on the client (campaign tags excepted). `e2e/hydration-flows.mjs`
   fails on any hydration error.
 - Links: anything that opens another page is a `<Link>` (`<a href>`), never a `<button onClick={navigate}>`: Google only
   follows `<a href>` (Decision 108). Style it like the button it replaces (`text-decoration: none`, the button's font

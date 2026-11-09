@@ -47,8 +47,9 @@ Build-time variables (names only; values live in the app's settings): `VITE_DATA
 `REACT_APP_BASE_URL` (`https://api.cardnd.com`), `REACT_APP_GOOGLE_CLIENT_ID` (must equal the backend's
 `GOOGLE_CLIENT_ID`), `REACT_APP_META_PIXEL_ID`, `REACT_APP_ACTIVITIES_ENABLED`; `PRERENDER_HOME=1` only after the
 catch-all switch below. The build reads the public API at `REACT_APP_BASE_URL` (GET only): the prerendered pages'
-cars and prices (INVENTORY Decision 115) and the sitemap. When the API is slow or down the build still succeeds, with
-those pages in their loading state (the browser then loads the data as before).
+cars and prices (INVENTORY Decision 115), the list of vehicles and experiences whose pages it prerenders with their
+data (Decision 118) and the sitemap. When the API is slow or down the build still succeeds, with those pages in
+their loading state or, for vehicles and experiences, not prerendered (the browser then loads the data as before).
 
 Never set `VITE_API_SAME_ORIGIN`, `VITE_FIXED_TODAY`, `VITE_MOCK_LATENCY`, `VITE_RESULTS_PAGE_SIZE` or
 `NODE_ENV=production` (it skips devDependencies, so `tsc`/`vite` are missing). A variable change needs a rebuild.
@@ -74,8 +75,10 @@ HTML and canonical until the app starts.
 2. DigitalOcean → Apps → `cardnd-storefront` → **Deploy** (owner). Prefer a quiet hour: tabs opened before a deploy
    may fail to load a page's code until reloaded.
 3. In the build log: Node 22, `✓ built in …` (twice: the site, then the prerender's server build), then
-   `prerender: N pages (both) …` and `prerender: build-time data on N/N pages` (fewer: the API did not answer for
-   some pages; they still work, without cars in their HTML until the next deploy).
+   `prerender: N pages (both) … in N s`, `prerender: build-time data on N/N pages` (fewer: the API did not answer for
+   some pages; they still work, without cars in their HTML until the next deploy) and `prerender: vehicle pages N/N,
+   experience pages N/N` (a page not written is rendered in the browser, as before; «no vehicle or experience page»:
+   the catalogue could not be read).
 4. Purge Cloudflare's cache for HTML (owner): pages cached from the previous deploy name its JS and CSS files, which
    the new deploy removed. (A page that still loads an old file reloads itself once.)
 
@@ -88,6 +91,8 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://cardnd.com/page
 curl -s https://cardnd.com/location-voiture/marrakech | grep -o '<link data-static-head rel="canonical"[^>]*>'
 curl -s https://cardnd.com/location-voiture/marrakech | grep -o '<h1[^>]*>Location de voiture à'   # the body is prerendered
 curl -s https://cardnd.com/location-voiture/marrakech | grep -c '__CARDND_QUERY__'               # 1: build-time data
+v=$(curl -s https://cardnd.com/sitemap.xml | grep -oE '/listings/listing-details/[a-f0-9]+' | head -1)
+curl -s "https://cardnd.com$v" | grep -oE '<h1[^>]*>|"@type":"Product"|<link data-static-head rel="canonical"[^>]*>'  # vehicle page prerendered
 ```
 
 Then check the fixed behaviour on the live site. Live data is real: on bookings, stop at the card step unless the

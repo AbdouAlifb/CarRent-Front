@@ -308,9 +308,12 @@ const cityKey = (city: string) => city.normalize('NFD').replace(/\p{M}/gu, '').t
 /** Other spellings of a backend city («Tanger», «Fès», «Fez», «Tétouan»). */
 const ALIASES: Record<string, CitySlug> = { tanger: 'tanger', tangier: 'tanger', fes: 'fes', fez: 'fes' };
 
-/** The car landing page of a search city («Marrakech», «Tangier», «Fès»…), if it has one. */
+/**
+ * The car landing page of a search city («Marrakech», «Tangier», «Fès», «Casablanca - Aéroport Mohammed V»…), if it
+ * has one. The pickup point after « – » or the API's « - » is dropped.
+ */
 export function carCityOf(city: string): LandingCity | undefined {
-  const key = cityKey(city.split(' – ')[0] ?? city);
+  const key = cityKey(city.split(/\s[–-]\s/)[0] ?? city);
   const slug = ALIASES[key] ?? key;
   return carCity(slug);
 }

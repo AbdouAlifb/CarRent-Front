@@ -379,6 +379,7 @@ export function toVehicle(
     rules: sentences,
     // No public endpoint lists the booked days of a model: the availability check covers it.
     unavailable: [],
+    displayCities: (raw.displayCities ?? []).filter((c) => c.trim() !== ''),
   };
 }
 
