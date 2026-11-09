@@ -3,8 +3,11 @@ import { getT, ns, useT, type Translate } from '@/i18n';
 import type { VehicleKind } from '@/services/domain';
 import { messages } from '../i18n';
 
-/** «Marrakech – Aéroport» → «Marrakech» (headings use the city without the pickup point). */
-export const cityShort = (city: string): string => city.split(' – ')[0] ?? city;
+/**
+ * «Marrakech – Aéroport» or «Casablanca - Aéroport Mohammed V» (the API's hyphen) → the city (headings use the
+ * city without the pickup point).
+ */
+export const cityShort = (city: string): string => city.split(/\s[–-]\s/)[0] ?? city;
 
 /** «Voitures» / «Motos» in the current language. */
 export const kindLabel = (

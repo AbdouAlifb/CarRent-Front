@@ -45,6 +45,9 @@ describe('landing registry (Decisions 110, 114)', () => {
     expect(carCityOf('Kénitra')?.slug).toBe('kenitra');
     expect(carCityOf('Meknes')?.slug).toBe('meknes');
     expect(carCityOf('Tétouan')?.slug).toBe('tetouan');
+    // Airport rows, with the en dash of the demo data or the API's hyphen.
+    expect(carCityOf('Marrakech – Aéroport')?.slug).toBe('marrakech');
+    expect(carCityOf('Casablanca - Aéroport Mohammed V')?.slug).toBe('casablanca');
     // Too little inventory for a page (4 cars, 1 agency on 2026-11-07).
     expect(carCityOf('Ouarzazate')).toBeUndefined();
     expect(carCityOf('Laayoune')).toBeUndefined();
