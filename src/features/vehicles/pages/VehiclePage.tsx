@@ -103,12 +103,18 @@ function VehicleView({
   const session = useSession();
   const config = usePlatformConfig().data;
   const [pendingStart, setPendingStart] = useState<string | null>(null);
+  // Not while a prerendered page hydrates: its search is still the build day's, replaced by the visitor's right
+  // after (Decision 118); a quote or availability for those dates would be a wasted call (or a 400 in the past).
+  const hydrated = useHydrated();
   // Same key as the checkout's quote (PR-15: one number), the chosen currency included (PR-11).
-  const quote = useVehicleQuote(v.id, search, true, currency).data;
-  const availabilityQ = useAvailability(v.id, search.start, search.end, {
-    pickupTime: search.pickupTime,
-    returnTime: search.returnTime,
-  });
+  const quote = useVehicleQuote(v.id, search, hydrated, currency).data;
+  const availabilityQ = useAvailability(
+    v.id,
+    search.start,
+    search.end,
+    { pickupTime: search.pickupTime, returnTime: search.returnTime },
+    hydrated,
+  );
   const availability = availabilityQ.data;
   // '' = taken on these dates, first booked day unknown (the backend does not say which).
   const conflict = availability && !availability.available ? (availability.conflict ?? '') : undefined;
@@ -123,7 +129,7 @@ function VehicleView({
   const minMessage = pendingStart ? null : minStayMessage(days, minDays, t);
   const now = today();
   // The build day until hydrated, as the search (prerendered page, Decision 118).
-  const shownToday = useHydrated() ? now : prerenderToday();
+  const shownToday = hydrated ? now : prerenderToday();
   const earliestPickup = search.start === toISODate(shownToday) ? earliestSlotToday(shownToday) : null;
   const checkoutUrl = `${paths.checkout(v.id)}?${searchToParams(search)}`;
 
