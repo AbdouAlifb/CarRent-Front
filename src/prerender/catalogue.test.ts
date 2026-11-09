@@ -89,6 +89,19 @@ describe('vehicle and experience pages of the catalogue (Decision 118)', () => {
     expect(calls.some((c) => c.url.includes('/activities/'))).toBe(false);
   });
 
+  it('keeps the cars when an optional call times out or fails on the network', async () => {
+    const { fetchCatalogue } = await load();
+    const fetch = (url: string) => {
+      const { pathname } = new URL(url);
+      if (pathname === '/api/client/cars') return Promise.resolve(json({ cars: [{ _id: 'c1' }], totalPages: 1 }));
+      if (pathname === '/api/client/bikes') return Promise.resolve(json({ bikes: [], totalPages: 1 }));
+      return Promise.reject(new DOMException('The operation timed out.', 'TimeoutError'));
+    };
+    const catalogue = await fetchCatalogue('https://api.example', { fetch });
+    expect(catalogue.cars).toEqual([{ _id: 'c1' }]);
+    expect(catalogue.activities).toEqual([]);
+  });
+
   it('fails when the cars cannot be read (the caller goes on without these pages)', async () => {
     const { fetchCatalogue } = await load();
     const fetch = () => Promise.resolve(new Response('down', { status: 503 }));

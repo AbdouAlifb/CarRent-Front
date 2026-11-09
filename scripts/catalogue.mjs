@@ -75,12 +75,15 @@ async function allPages(fetch, api, path, key, signal) {
  */
 export async function fetchCatalogue(api, { fetch = globalThis.fetch } = {}) {
   const signal = AbortSignal.timeout(TOTAL_TIMEOUT_MS);
-  const config = await getJson(fetch, api, '/api/config/platform', signal, { optional: true });
+  // Optional calls: a timeout or network error counts as no answer (never drops the cars).
+  const config = await getJson(fetch, api, '/api/config/platform', signal, { optional: true }).catch(() => null);
   const activitiesEnabled = config?.activitiesEnabled !== false;
   const [cars, bikes, activities, blogs] = await Promise.all([
     allPages(fetch, api, '/api/client/cars', 'cars', signal),
     allPages(fetch, api, '/api/client/bikes', 'bikes', signal).catch(() => []),
-    activitiesEnabled ? getJson(fetch, api, '/api/client/activities/sitemap', signal, { optional: true }) : null,
+    activitiesEnabled
+      ? getJson(fetch, api, '/api/client/activities/sitemap', signal, { optional: true }).catch(() => null)
+      : null,
     getJson(fetch, api, '/api/blogs', signal, { optional: true }).catch(() => null),
   ]);
   return {
