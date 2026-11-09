@@ -171,6 +171,7 @@ export const VEHICLES: Vehicle[] = ROWS.map(
         rating: { average: 4.8, count: 126 },
       },
       mileage: '200 km / jour',
+      displayCities: [],
       minDays: 1,
       rating: undefined,
       included: INCLUDED,

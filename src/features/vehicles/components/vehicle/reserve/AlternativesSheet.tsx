@@ -6,7 +6,7 @@ import { ns, useT } from '@/i18n';
 import { ALL_CATEGORIES, type Vehicle, type VehicleFilters, type VehicleSearch } from '@/services/domain';
 import { useVehicleSearchResults } from '@/services/queries';
 import { messages } from '../../../i18n';
-import { cityShort } from '../../labels';
+import { cityShort, listedCity } from '../../labels';
 import styles from './ReserveSheets.module.css';
 
 const ALL: VehicleFilters = { category: ALL_CATEGORIES, transmission: 'all', freeDelivery: false, sort: 'price-asc' };
@@ -23,7 +23,9 @@ interface Props {
  * The model is taken on these dates (AV-02): the other models of the city that the server lists as
  * available for the same dates and times (API-VEH-18), and a link to all the results.
  */
-export function AlternativesSheet({ vehicle, search, blackout, onClose }: Props) {
+export function AlternativesSheet({ vehicle, search: visitorSearch, blackout, onClose }: Props) {
+  // The city the vehicle page names (`listedCity`): its other models there, and its results.
+  const search = { ...visitorSearch, city: listedCity(vehicle, visitorSearch.city) };
   const city = cityShort(search.city);
   const t = useT(messages);
   const f = useFormat();

@@ -16,7 +16,7 @@ import { ApiError } from '@/services';
 import { track } from '@/services/analytics';
 import type { Vehicle, VehicleSearch } from '@/services/domain';
 import { useAvailability, usePlatformConfig, useSession, useVehicle, useVehicleQuote } from '@/services/queries';
-import { cityShort } from '../components/labels';
+import { cityShort, listedCity } from '../components/labels';
 import { BookingCard } from '../components/vehicle/BookingCard';
 import { longStayOffered } from '../components/vehicle/longStay';
 import { AlternativesSheet } from '../components/vehicle/reserve/AlternativesSheet';
@@ -112,10 +112,12 @@ function VehicleView({
   const availability = availabilityQ.data;
   // '' = taken on these dates, first booked day unknown (the backend does not say which).
   const conflict = availability && !availability.available ? (availability.conflict ?? '') : undefined;
-  // Where the car is, not the search's city (a direct visit has the default search, Marrakech): the page and its
-  // head name the car's city (Decision 118).
-  const carCity = v.city || search.city;
+  // The visitor's search city when the car is listed there, else the car's own (a direct visit has the default
+  // search, Marrakech): the page, its reserve sheets and the checkout name the same city. The head names the car's
+  // own city, whatever the visitor's search (the same for every visitor, as the prerendered head, Decision 118).
+  const carCity = listedCity(v, search.city);
   const city = cityShort(carCity);
+  const ownCity = cityShort(v.city || search.city);
   const days = quote?.days ?? billableDays(search.start, search.end, search.pickupTime, search.returnTime);
   const minDays = minStayDays(config?.minRentalDays, v.minDays);
   const minMessage = pendingStart ? null : minStayMessage(days, minDays, t);
@@ -192,17 +194,17 @@ function VehicleView({
   return (
     <div className="l-wrap m-page">
       <Seo
-        title={t('seo.vehicle.title', { name: v.name, city })}
+        title={t('seo.vehicle.title', { name: v.name, city: ownCity })}
         description={t('seo.vehicle.description', {
           vehicle: v.year ? `${v.name} ${v.year}` : v.name,
-          city,
+          city: ownCity,
           count: v.seats,
           transmission: v.transmission.toLowerCase(),
           price: Math.round(v.pricePerDay),
         })}
         path={paths.vehicle(v.id)}
         image={absoluteUrl(v.image)}
-        jsonLd={vehicleJsonLd(v, city, absoluteUrl, t)}
+        jsonLd={vehicleJsonLd(v, ownCity, absoluteUrl, t)}
       />
       <nav className={styles.crumb} aria-label={t('vehicle.crumb')}>
         <Link to={resultsUrl({ ...search, city: carCity })}>{t.rich('vehicle.crumbResults', { city })}</Link>
@@ -266,7 +268,8 @@ function VehicleView({
           <AgencySection city={city} />
           <PoliciesSection vehicle={v} search={search} />
           <ReviewsSection vehicle={v} city={city} />
-          <SimilarSection vehicleId={v.id} city={city} />
+          {/* The similar models come from the car's own city's list. */}
+          <SimilarSection vehicleId={v.id} city={ownCity} />
         </div>
       </div>
 

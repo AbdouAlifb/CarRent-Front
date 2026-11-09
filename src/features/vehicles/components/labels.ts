@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { getT, ns, useT, type Translate } from '@/i18n';
-import type { VehicleKind } from '@/services/domain';
+import type { Vehicle, VehicleKind } from '@/services/domain';
 import { messages } from '../i18n';
 
 /**
@@ -8,6 +8,19 @@ import { messages } from '../i18n';
  * city without the pickup point).
  */
 export const cityShort = (city: string): string => city.split(/\s[–-]\s/)[0] ?? city;
+
+const cityMatchKey = (city: string) => city.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+/**
+ * The city a vehicle page, its reserve sheets and its checkout name (Decision 118): the visitor's search city when
+ * the car is listed there (its own city or one of its `displayCities`, accents and case aside), else the car's own
+ * city (a direct visit has the default search's Marrakech). The head always names the car's own city.
+ */
+export function listedCity(vehicle: Pick<Vehicle, 'city' | 'displayCities'>, searchCity: string): string {
+  const wanted = cityMatchKey(searchCity);
+  const listed = [vehicle.city, ...vehicle.displayCities].some((c) => c && cityMatchKey(c) === wanted);
+  return listed || !vehicle.city ? searchCity : vehicle.city;
+}
 
 /** «Voitures» / «Motos» in the current language. */
 export const kindLabel = (

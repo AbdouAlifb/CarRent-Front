@@ -9,7 +9,7 @@ import { useFormat, usePreferences } from '@/app/state/preferences';
 import { PaymentSheet, toPayError, usePaymentFlow } from '@/components/payment';
 import { Seo } from '@/components/seo/Seo';
 import { Alert, Button, ButtonLink, EmptyState, Icon, Skeleton } from '@/design-system';
-import { cityShort } from '@/features/vehicles/components/labels';
+import { cityShort, listedCity } from '@/features/vehicles/components/labels';
 import { SignInSheet } from '@/features/vehicles/components/vehicle/reserve/SignInSheet';
 import { useUrlVehicleSearch } from '@/features/vehicles/components/vehicle/useUrlVehicleSearch';
 import { ns, useT } from '@/i18n';
@@ -143,7 +143,8 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const [editing, setEditing] = useState(false);
   const [signIn, setSignIn] = useState(false);
   const [coupon, setCoupon] = useState<CouponCheck | null>(null);
-  const city = cityShort(search.city);
+  // The city the vehicle page named (`listedCity`, Decision 118).
+  const city = cityShort(listedCity(vehicle, search.city));
   const here = location.pathname + location.search;
 
   const flow = usePaymentFlow({
