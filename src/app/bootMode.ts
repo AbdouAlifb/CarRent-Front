@@ -1,5 +1,11 @@
-/** Query parameters that change nothing a page renders: campaign tags and ad click ids. */
-const INERT_PARAM = /^(utm_[a-z_]+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|ttclid|twclid|li_fat_id|_gl)$/i;
+/**
+ * Query parameters that change nothing a page renders: campaign tags, ad and click ids (Google Ads `gclid`,
+ * `gad_source`, `gad_campaignid`, `gbraid`, `wbraid`, `dclid`; Merchant Center `srsltid`; Meta `fbclid`; Microsoft
+ * `msclkid`; TikTok `ttclid`; X `twclid`; LinkedIn `li_fat_id`; Yandex `yclid`; Mailchimp `mc_cid`, `mc_eid`;
+ * Instagram `igshid`; Google Analytics cross-domain `_ga`, `_gl`).
+ */
+const INERT_PARAM =
+  /^(utm_[a-z_]+|gclid|gad_source|gad_campaignid|gbraid|wbraid|dclid|srsltid|fbclid|msclkid|ttclid|twclid|li_fat_id|yclid|mc_cid|mc_eid|igshid|_ga|_gl)$/i;
 
 /**
  * Whether the browser can hydrate a prerendered page (Decisions 113, 115, 118), already known to be the HTML of
