@@ -1,0 +1,30 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["XTF3D562X5.com.openlluna.cardnd"],
+        "components": [
+          { "/": "/", "comment": "home" },
+          { "/": "/listings/listing-details/*", "comment": "vehicle page" },
+          { "/": "/listings/listing-grid", "comment": "car results" },
+          { "/": "/listings/listing-grid/*", "comment": "car results by category" },
+          { "/": "/location-voiture-maroc", "comment": "national hub (opens home)" },
+          { "/": "/location-voiture/*", "comment": "city, airport and city x category pages" },
+          { "/": "/en/car-rental/*", "comment": "English city pages and hub" },
+          { "/": "/activities", "comment": "experiences catalogue" },
+          { "/": "/activities/details/*", "comment": "experience page" },
+          { "/": "/activities/*/*/*", "comment": "experience page, city/slug/id" },
+          { "/": "/activites/*", "comment": "experience city page" },
+          { "/": "/en/experiences/*", "comment": "English experience city page" },
+          { "/": "/user/reservationsHistory", "comment": "trips" },
+          { "/": "/user/reservations", "comment": "trips (legacy URL)" },
+          { "/": "/user/user-wishlist", "comment": "favourites" },
+          { "/": "/user/user-profile/profile", "comment": "profile" },
+          { "/": "/user/user-messages", "comment": "messages" },
+          { "/": "/join-us", "comment": "partner page" },
+          { "/": "/pages/faq", "comment": "FAQ" }
+        ]
+      }
+    ]
+  }
+}

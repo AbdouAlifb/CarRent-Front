@@ -88,10 +88,37 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://cardnd.com/page
 curl -s https://cardnd.com/location-voiture/marrakech | grep -o '<link data-static-head rel="canonical"[^>]*>'
 curl -s https://cardnd.com/location-voiture/marrakech | grep -o '<h1[^>]*>Location de voiture à'   # the body is prerendered
 curl -s https://cardnd.com/location-voiture/marrakech | grep -c '__CARDND_QUERY__'               # 1: build-time data
+for h in cardnd.com www.cardnd.com; do                                                          # app links (below)
+  curl -sI https://$h/.well-known/apple-app-site-association | grep -iE '^HTTP|content-type'    # 200, no redirect, JSON
+  curl -s https://$h/.well-known/assetlinks.json | grep -c REPLACE_WITH                         # 0 once the SHA-256 is in
+done
 ```
 
 Then check the fixed behaviour on the live site. Live data is real: on bookings, stop at the card step unless the
 owner says otherwise.
+
+## App links (`public/.well-known/`)
+
+The mobile app (2.0.19+) opens cardnd.com / www.cardnd.com links: iOS Universal Links read
+`/.well-known/apple-app-site-association`, Android App Links read `/.well-known/assetlinks.json`. Vite copies `public/`
+(dot folders included) into `build/`, and App Platform serves a real file before the catch-all. Until they are
+deployed both URLs return the catch-all `index.html`, and the app's links simply open the browser.
+
+- **Paths**: the AASA `components` are the paths the app claims; they must stay identical to the mobile app's
+  `lib/universalLinks.ts` `LINKED_PATHS` and `app.json` `android.intentFilters` (mobile repo). Checkout, payment
+  return, booking confirmation and auth pages are not claimed on purpose: a 3-D Secure return must stay on the site.
+  Adding a path here without the app knowing it opens the app on its home screen.
+- **`assetlinks.json`**: `sha256_cert_fingerprints` holds a placeholder. The owner pastes the **App signing key**
+  SHA-256 from Play Console → Cardnd → Test and release → App integrity → App signing (not the upload key; the upload
+  key's may be added as a second entry for internal builds). Android verifies once at install: devices that installed
+  2.0.19 before the real fingerprint was live re-verify only on update/reinstall (or `adb shell pm verify-app-links
+  --re-verify com.openlluna.cardnd`).
+- **Content type**: App Platform static sites cannot set response headers. `assetlinks.json` is served as JSON by its
+  extension; the extensionless AASA gets the platform's default type. Apple's CDN fetches the file for the device and
+  is known to accept it, but to be safe set a Cloudflare **Transform Rule → Modify response header** (owner):
+  `http.request.uri.path eq "/.well-known/apple-app-site-association"` → set `Content-Type: application/json`.
+  Purge `/.well-known/*` from Cloudflare's cache after changing either file. Apple's CDN refreshes its copy within
+  about a day: check `https://app-site-association.cdn-apple.com/a/v1/cardnd.com`.
 
 ## Rollback
 
