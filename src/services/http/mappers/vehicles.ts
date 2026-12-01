@@ -43,6 +43,7 @@ export const VehicleRecordSchema = z
     agencyId: anyId,
     city: s,
     displayCities: z.array(z.string()).nullish(),
+    canonicalId: s,
     // cars: names; bikes: populated brand / sub-brand objects (or ObjectId strings on raw documents)
     brand: z.union([z.string(), BrandSchema]).nullish(),
     subBrand: z.union([z.string(), SubBrandSchema]).nullish(),
@@ -380,6 +381,7 @@ export function toVehicle(
     // No public endpoint lists the booked days of a model: the availability check covers it.
     unavailable: [],
     displayCities: (raw.displayCities ?? []).filter((c) => c.trim() !== ''),
+    canonicalId: raw.canonicalId || raw._id,
   };
 }
 

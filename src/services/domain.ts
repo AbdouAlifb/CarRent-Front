@@ -191,6 +191,11 @@ export interface Vehicle extends VehicleSummary {
   unavailable: string[];
   /** The other search cities the agency lists the car in (it shows in their results), as the API writes them. */
   displayCities: string[];
+  /**
+   * The unit whose page stands for this model in this city (the one in the sitemap): the page's canonical. The API's
+   * `canonicalId`, else the vehicle itself.
+   */
+  canonicalId: string;
 }
 
 /**

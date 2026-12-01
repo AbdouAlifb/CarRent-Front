@@ -208,7 +208,7 @@ function VehicleView({
           transmission: v.transmission.toLowerCase(),
           price: Math.round(v.pricePerDay),
         })}
-        path={paths.vehicle(v.id)}
+        path={paths.vehicle(v.canonicalId)}
         image={absoluteUrl(v.image)}
         jsonLd={vehicleJsonLd(v, ownCity, absoluteUrl, t)}
       />

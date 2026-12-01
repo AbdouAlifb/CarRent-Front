@@ -16,7 +16,8 @@ export function vehicleJsonLd(
   absolute: (src: string) => string,
   t: Translate<typeof messages.catalogues.fr> = getT(messages),
 ): object[] {
-  const url = `${SITE}${paths.vehicle(v.id)}`;
+  // The model's page in this city (its other units point there): the same URL as the canonical.
+  const url = `${SITE}${paths.vehicle(v.canonicalId)}`;
   const images = [v.image, ...v.gallery].filter(Boolean).map(absolute);
   const price = String(Math.round(v.pricePerDay));
   const product: Record<string, unknown> = {

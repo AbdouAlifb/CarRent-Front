@@ -179,6 +179,20 @@ describe('vehicle and experience pages (Decision 118)', () => {
     expect((await render(path, 'fr', data)).head).toBeNull();
   }, 30_000);
 
+  it('another unit of the same model points its canonical and offer to the model’s page: not written', async () => {
+    const clio = await api.vehicles.get('clio');
+    vi.spyOn(api.vehicles, 'get').mockImplementation(async (id) =>
+      id === 'clio-2' ? { ...clio, id: 'clio-2', canonicalId: 'clio' } : clio,
+    );
+    const path = '/listings/listing-details/clio-2';
+    const { data, failed } = await prefetch(path);
+    expect(failed).toEqual([]);
+    const { head } = await render(path, 'fr', data);
+    expect(head?.path).toBe('/listings/listing-details/clio');
+    const [product] = [head?.jsonLd].flat() as { offers?: { url: string } }[];
+    expect(product?.offers?.url).toBe('https://cardnd.com/listings/listing-details/clio');
+  }, 30_000);
+
   it('fetches the experience only, and renders its programme with its head', async () => {
     const e = await api.experiences.get('agafay');
     const path = `/activities/details/${e.id}`;
