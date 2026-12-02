@@ -902,6 +902,49 @@ export interface VehicleResultsPage {
   blackout?: boolean;
 }
 
+/*
+ * ── Agency subscription pay page (agency pack 9.2): what `GET /api/billing/pay/:token` answers, mapped.
+ * The signed link in the agency's e-mail is the only credential (no session). No id, e-mail or Stripe id. ──
+ */
+export type AgencyPayInterval = 'month' | 'year';
+
+export interface AgencyPayPlan {
+  key: string;
+  name: string;
+  description: string;
+  features: string[];
+  /** Includes the Cardnd bookings (marketplace) option. */
+  marketplace: boolean;
+  /** MAD amounts the cards show (Stripe charges the plan's own price; null = not sold on that interval). */
+  prices: Record<AgencyPayInterval, number | null>;
+  intervals: AgencyPayInterval[];
+}
+
+export interface AgencyPayView {
+  agencyName: string;
+  agencyCity: string;
+  /** Resolved subscription status (`trialing`, `active`, `past_due`, `grace`, `expired`, `canceled`, `none`…). */
+  status: string;
+  /** `full`, `read_only` or `locked`. */
+  access: string;
+  trialEndsAt: string | null;
+  readOnlyEndsAt: string | null;
+  currentPeriodEnd: string | null;
+  selectedPlan: string | null;
+  selectedInterval: AgencyPayInterval | null;
+  plans: AgencyPayPlan[];
+  /** Nothing to buy: paid, exempt, or a Stripe subscription running. */
+  subscribed: boolean;
+  /** A Stripe subscription in payment trouble: the card can be updated. */
+  canUpdateCard: boolean;
+  trialDaysLeft: number;
+  /** Per plan: paying it now ends the trial (else the first charge waits for the trial's end). */
+  endsTrialNow: Record<string, boolean>;
+  /** A bank-transfer period: from this date a card payment renews it. */
+  renewableFrom: string | null;
+  serverTime: string | null;
+}
+
 /** A downloadable file (voucher PDF). */
 export interface DownloadFile {
   blob: Blob;

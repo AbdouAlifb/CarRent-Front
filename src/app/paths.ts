@@ -20,6 +20,9 @@ export const paths = {
   forgotPassword: '/authentication/forgot-password',
   resetPassword: '/authentication/reset-password',
   partner: '/join-us',
+  /* Agency subscription pay page (agency pack 9.2, D18): the e-mailed pay link `?t=<token>`, and Stripe's return. */
+  agencyPay: '/agence/abonnement',
+  agencyPayThanks: '/agence/abonnement/merci',
   experiences: '/activities',
   experience: (id: string) => `/activities/details/${encodeURIComponent(id)}`,
   experienceCheckout: (id: string) => `/activities/checkout/${encodeURIComponent(id)}`,

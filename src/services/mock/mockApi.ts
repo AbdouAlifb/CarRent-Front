@@ -812,6 +812,39 @@ export function createMockApi(): Api {
         ),
     },
 
+    /*
+     * ── Agency subscription pay page (agency pack 9.2): demo link states by token — `expired`, `invalid`,
+     * `paid`, `card`, anything else = a trial with 12 days left. Nothing is charged: checkout opens the thanks page. ──
+     */
+    agencyPay: {
+      view: (token) => {
+        if (token === 'invalid') return Promise.reject(new ApiError('Lien invalide.', 'not_found', { status: 404, serverCode: 'INVALID_LINK' }));
+        if (token === 'expired') return Promise.reject(new ApiError('Lien expiré.', 'invalid', { status: 410, serverCode: 'LINK_EXPIRED' }));
+        const plan = (key: string, name: string, marketplace: boolean, month: number, year: number) => ({
+          key, name, description: '', features: [], marketplace, prices: { month, year }, intervals: ['month', 'year'] as const,
+        });
+        const plans = [
+          plan('essentiel', 'Gestion Essentiel', false, 149, 1490),
+          plan('essentiel_resa', 'Gestion Essentiel + Réservations Cardnd', true, 199, 1990),
+          plan('complete', 'Gestion Complète', false, 249, 2490),
+          plan('complete_resa', 'Gestion Complète + Réservations Cardnd', true, 299, 2990),
+        ].map((p) => ({ ...p, intervals: [...p.intervals] }));
+        const trial = token !== 'paid' && token !== 'card';
+        return wait({
+          agencyName: 'Atlas Cars', agencyCity: 'Marrakech',
+          status: trial ? 'trialing' : token === 'card' ? 'past_due' : 'active', access: 'full',
+          trialEndsAt: trial ? new Date(Date.now() + 12 * 86400000).toISOString() : null,
+          readOnlyEndsAt: null, currentPeriodEnd: trial ? null : new Date(Date.now() + 20 * 86400000).toISOString(),
+          selectedPlan: 'essentiel', selectedInterval: 'month' as const, plans,
+          subscribed: !trial, canUpdateCard: token === 'card', trialDaysLeft: trial ? 12 : 0,
+          endsTrialNow: Object.fromEntries(plans.map((p) => [p.key, false])), renewableFrom: null, serverTime: new Date().toISOString(),
+        });
+      },
+      checkout: () => wait(`${window.location.origin}/agence/abonnement/merci?session_id=demo`),
+      portal: () => wait(`${window.location.origin}/agence/abonnement/merci`),
+      resend: () => wait('at***@atlas.ma'),
+    },
+
     /* ── Payments (P4): a demo card step, nothing is charged ── */
     payments: {
       config: () => wait({ provider: 'demo' as const, publishableKey: null, configured: true }),

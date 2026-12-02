@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import type { AgencyPayPlan } from '@/services/domain';
+import { hasBookingsSwitch, initialChoice, intervalFor, optionExtra, payMode, planFamilies, planOf, trialNote } from './logic';
+
+const plan = (key: string, marketplace: boolean, month: number | null, year: number | null): AgencyPayPlan => ({
+  key, name: key, description: '', features: [], marketplace, prices: { month, year },
+  intervals: [...(month !== null ? ['month' as const] : []), ...(year !== null ? ['year' as const] : [])],
+});
+/** Element `i`, or a failed test (strict index access). */
+const at = <T,>(a: T[], i: number): T => {
+  const v = a[i];
+  if (v === undefined) throw new Error(`no element ${i}`);
+  return v;
+};
+const CATALOGUE = [
+  plan('essentiel', false, 149, 1490), plan('essentiel_resa', true, 199, 1990),
+  plan('complete', false, 249, 2490), plan('complete_resa', true, 299, 2990),
+];
+
+describe('agency pay page rules', () => {
+  it('groups each plan with its Cardnd bookings option, in catalogue order', () => {
+    const f = planFamilies(CATALOGUE);
+    expect(f.map((x) => x.key)).toEqual(['essentiel', 'complete']);
+    expect(at(f, 0).base?.key).toBe('essentiel');
+    expect(at(f, 0).withBookings?.key).toBe('essentiel_resa');
+    expect(hasBookingsSwitch(at(f, 0))).toBe(true);
+    expect(planOf(at(f, 1), true)?.key).toBe('complete_resa');
+    expect(planOf(at(f, 1), false)?.key).toBe('complete');
+  });
+
+  it('a plan without a pair stands alone, with no switch', () => {
+    const f = planFamilies([plan('gestion', false, 99, null), plan('resa', true, 199, null)]);
+    expect(f.map((x) => x.key)).toEqual(['gestion', 'resa']);
+    expect(hasBookingsSwitch(at(f, 1))).toBe(false);
+    expect(planOf(at(f, 1), true)?.key).toBe('resa');
+  });
+
+  it('opens on the plan and interval picked at sign-up; falls back when not sold', () => {
+    expect(initialChoice({ plans: CATALOGUE, selectedPlan: 'complete_resa', selectedInterval: 'year' }))
+      .toEqual({ family: 'complete', bookings: true, interval: 'year' });
+    expect(initialChoice({ plans: CATALOGUE, selectedPlan: null, selectedInterval: null }))
+      .toEqual({ family: 'essentiel', bookings: false, interval: 'month' });
+    const yearly = [plan('x', false, null, 1000)];
+    expect(initialChoice({ plans: yearly, selectedPlan: 'x', selectedInterval: 'month' })?.interval).toBe('year');
+    expect(initialChoice({ plans: [], selectedPlan: null, selectedInterval: null })).toBeNull();
+    expect(intervalFor(at(yearly, 0), 'month')).toBe('year');
+  });
+
+  it('the option price is the catalogue difference (display only)', () => {
+    const ess = at(planFamilies(CATALOGUE), 0);
+    expect(optionExtra(ess, 'month')).toBe(50);
+    expect(optionExtra(ess, 'year')).toBe(500);
+    expect(optionExtra(at(planFamilies([plan('a', false, 10, null)]), 0), 'month')).toBeNull();
+  });
+
+  it('mode: card trouble first, then renewal window, paid, else pay', () => {
+    const base = { subscribed: false, canUpdateCard: false, renewableFrom: null, serverTime: '2026-12-10T10:00:00Z' };
+    expect(payMode(base)).toBe('pay');
+    expect(payMode({ ...base, subscribed: true, canUpdateCard: true })).toBe('card');
+    expect(payMode({ ...base, subscribed: true })).toBe('done');
+    expect(payMode({ ...base, subscribed: true, renewableFrom: '2026-12-09T00:00:00Z' })).toBe('renew');
+    expect(payMode({ ...base, subscribed: true, renewableFrom: '2026-12-20T00:00:00Z' })).toBe('done');
+  });
+
+  it('trial note: kept (first charge at the trial end) unless the server says the plan ends it now', () => {
+    expect(trialNote({ trialDaysLeft: 12, endsTrialNow: { essentiel: false } }, 'essentiel')).toBe('kept');
+    expect(trialNote({ trialDaysLeft: 12, endsTrialNow: { essentiel: true } }, 'essentiel')).toBe('endsNow');
+    expect(trialNote({ trialDaysLeft: 0, endsTrialNow: {} }, 'essentiel')).toBe('none');
+  });
+});
+
+describe('redirect guard', () => {
+  it('only Stripe over https, or this site', async () => {
+    const { isAllowedRedirect } = await import('./logic');
+    const here = 'https://cardnd.com';
+    expect(isAllowedRedirect('https://checkout.stripe.com/c/pay/cs_1', here)).toBe(true);
+    expect(isAllowedRedirect('https://billing.stripe.com/p/session/1', here)).toBe(true);
+    expect(isAllowedRedirect('https://cardnd.com/agence/abonnement/merci', here)).toBe(true);
+    expect(isAllowedRedirect('http://checkout.stripe.com/x', here)).toBe(false);
+    expect(isAllowedRedirect('https://stripe.com.evil.ma/x', here)).toBe(false);
+    expect(isAllowedRedirect('javascript:alert(1)', here)).toBe(false);
+    expect(isAllowedRedirect('not a url', here)).toBe(false);
+  });
+});

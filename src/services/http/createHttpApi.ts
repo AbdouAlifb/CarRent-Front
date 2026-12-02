@@ -151,6 +151,7 @@ import {
   type VehicleRecord,
 } from './mappers/vehicles';
 import { refundTiers } from './mappers/refund';
+import { createAgencyPayApi } from './mappers/agencyPay';
 import {
   COUPON_MESSAGES,
   CouponCheckSchema,
@@ -1773,6 +1774,9 @@ export function createHttpApi(options: HttpApiOptions): Api {
         });
       },
     },
+
+    /* ── Agency subscription pay page (agency pack 9.2): mappers/agencyPay.ts ── */
+    agencyPay: createAgencyPayApi(http),
 
     partner: {
       submit: async (lead) => {

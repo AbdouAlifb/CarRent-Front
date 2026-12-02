@@ -13,6 +13,7 @@ export const en = translation<typeof fr>()({
   'title.register': 'Sign up',
   'title.password': 'Password',
   'title.partner': 'Join as a partner',
+  'title.agencyPay': 'Agency subscription',
   'title.experienceBooked': 'Experience booked',
   'title.about': 'About',
   'title.faq': 'FAQ',

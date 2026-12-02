@@ -24,6 +24,7 @@ import type {
   ExperienceFilters,
   ExperienceSelection,
   PartnerLead,
+  AgencyPayInterval,
   ProfileUpdate,
   VehicleBookingInput,
   VehicleFilters,
@@ -307,6 +308,14 @@ export function useMarkThreadRead() {
   });
 }
 export const useSubmitPartnerLead = () => useMutation({ mutationFn: (lead: PartnerLead) => api.partner.submit(lead) });
+
+/* ── Agency subscription pay page (agency pack 9.2): the e-mailed link's token is the credential ── */
+export const useAgencyPayView = (token: string) =>
+  useQuery({ queryKey: qk.agencyPay(token), queryFn: () => api.agencyPay.view(token), enabled: !!token, retry: false, staleTime: 0 });
+export const useAgencyPayCheckout = () =>
+  useMutation({ mutationFn: (v: { token: string; planKey: string; interval: AgencyPayInterval }) => api.agencyPay.checkout(v.token, v.planKey, v.interval) });
+export const useAgencyPayPortal = () => useMutation({ mutationFn: (token: string) => api.agencyPay.portal(token) });
+export const useAgencyPayResend = () => useMutation({ mutationFn: (token: string) => api.agencyPay.resend(token) });
 export const useNewsletterSignup = () =>
   useMutation({ mutationFn: (email: string) => api.newsletter.subscribe(email) });
 /** Contact form (P14): `POST /api/send-email`. */

@@ -30,6 +30,7 @@ export const qk = {
   experienceQuote: (s: ExperienceSelection) => ['experiences', 'quote', s] as const,
   booking: (id: string) => ['bookings', id] as const,
   agency: (slug: string) => ['agencies', slug] as const,
+  agencyPay: (token: string) => ['agencyPay', token] as const,
   blog: ['blog'] as const,
   blogPost: (id: string) => ['blog', id] as const,
   trips: ['trips'] as const,

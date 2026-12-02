@@ -1,4 +1,6 @@
 import type {
+  AgencyPayInterval,
+  AgencyPayView,
   Agency,
   AvailabilityResult,
   BlogPost,
@@ -249,6 +251,22 @@ export interface Api {
    */
   crossSell: {
     experiences(query: CrossSellQuery): Promise<ExperienceSummary[]>;
+  };
+
+  /*
+   * ── Agency subscription pay page (agency pack 9.2): `/api/billing/pay/:token`, public, the signed link is the
+   * credential. Errors: 404 `INVALID_LINK` → `not_found`; 410 `LINK_EXPIRED` → `invalid` with serverCode
+   * `LINK_EXPIRED` (the page offers a new link); 409 `ALREADY_SUBSCRIBED`, 503 `BILLING_NOT_CONFIGURED`, 502. ──
+   */
+  agencyPay: {
+    /** `GET /api/billing/pay/:token`. */
+    view(token: string): Promise<AgencyPayView>;
+    /** `POST /api/billing/pay/:token/checkout {planKey, interval}` → the Stripe Checkout URL to open. */
+    checkout(token: string, planKey: string, interval: AgencyPayInterval): Promise<string>;
+    /** `POST /api/billing/pay/:token/portal` → the Stripe page that updates the card. */
+    portal(token: string): Promise<string>;
+    /** `POST /api/billing/pay/:token/resend` (a valid or recently expired link) → the masked address it went to. */
+    resend(token: string): Promise<string>;
   };
 }
 

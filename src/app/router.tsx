@@ -205,6 +205,18 @@ export const routes: RouteObject[] = [
         }),
       },
 
+      /* ── Agency subscription pay page (agency pack 9.2): reached from an e-mailed link, no session ── */
+      {
+        path: paths.agencyPay,
+        lazy: page(() => import('@/features/agencyPay/pages/AgencyPayPage')),
+        handle: shell({ universe: VEH, center: 'none', top: { kind: 'inner', title: 'title.agencyPay' }, bottomNav: false }),
+      },
+      {
+        path: paths.agencyPayThanks,
+        lazy: page(() => import('@/features/agencyPay/pages/AgencyPayThanksPage')),
+        handle: shell({ universe: VEH, center: 'none', top: { kind: 'inner', title: 'title.agencyPay' }, bottomNav: false }),
+      },
+
       /* ── Partner ── */
       {
         path: paths.partner,
