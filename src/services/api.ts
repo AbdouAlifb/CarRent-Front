@@ -272,8 +272,11 @@ export interface Api {
     view(token: string): Promise<ContractSignTeaser>;
     /** `POST /open {token, code}` → the contract, or the receipt once signed. */
     open(token: string, code: string): Promise<ContractSignOpen>;
-    /** `POST /sign` multipart `{token, code, consent, points, signature}`. */
-    sign(token: string, code: string, signature: Blob, points: number): Promise<ContractSignResult>;
+    /**
+     * `POST /sign` multipart `{token, code, consent, consentText, lang, points, signature}`. `consentText` is the exact
+     * sentence the customer ticked and `lang` the page's language: both are kept in the signature's evidence.
+     */
+    sign(token: string, code: string, signature: Blob, points: number, consent: { text: string; lang: string }): Promise<ContractSignResult>;
   };
 
   agencyPay: {
@@ -307,6 +310,8 @@ export interface ApiErrorDetails {
   serverCode?: string;
   /** Reservation created before the payment step failed (kept: retried, never duplicated). */
   reservationId?: string;
+  /** Contract signing page: codes left before the link locks, as the server counts them (`WRONG_CODE`). */
+  attemptsLeft?: number;
 }
 
 /** Errors the UI knows how to show. Message is user-facing French. */

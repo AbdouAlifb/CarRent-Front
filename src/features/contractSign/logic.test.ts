@@ -39,6 +39,10 @@ describe('contract signing page logic', () => {
     expect(idLabelKey('')).toBe('f.id');
     expect(errorScreen('LINK_LOCKED')).toBe('locked');
     expect(errorScreen('WRONG_CODE')).toBeNull();
+    // Feature off on the server, or any 404: the invalid-link screen (no « Réessayer »).
+    expect(errorScreen('NOT_FOUND')).toBe('invalid');
+    expect(errorScreen('', 404)).toBe('invalid');
+    expect(errorScreen('LINK_CLOSED')).toBe('closed');
   });
 
   it('keeps the plate in its written order', () => {

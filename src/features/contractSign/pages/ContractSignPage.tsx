@@ -3,6 +3,7 @@ import { useLocation } from 'react-router';
 import { Seo } from '@/components/seo/Seo';
 import { Alert, Button, Checkbox, EmptyState, Segmented, Skeleton, TextField } from '@/design-system';
 import { useLocale } from '@/i18n';
+import { ApiError } from '@/services/api';
 import type { ContractSignOpen, ContractSignTeaser, ContractSnapshot } from '@/services/domain';
 import { signErrorCode } from '@/services/http/mappers/contractSign';
 import { useContractSign, useContractSignOpen, useContractSignView } from '@/services/queries';
@@ -23,7 +24,7 @@ import {
 } from '../logic';
 import styles from './ContractSignPage.module.css';
 
-type Screen = 'invalid' | 'expired' | 'cancelled' | 'locked';
+type Screen = 'invalid' | 'expired' | 'cancelled' | 'closed' | 'locked';
 
 /**
  * Remote contract signing (agency pack Phase 5): `/contrat/signer#t=<token>`, opened from the WhatsApp link the agency
@@ -51,7 +52,7 @@ export default function ContractSignPage() {
       </div>
     );
   } else if (view.isError) {
-    const screen = errorScreen(signErrorCode(view.error));
+    const screen = errorScreen(signErrorCode(view.error), view.error instanceof ApiError ? view.error.details.status : undefined);
     body = screen ? <ErrorScreen t={t} screen={screen} /> : <ErrorScreen t={t} onRetry={() => view.refetch()} />;
   } else {
     const state = view.data.state;
@@ -61,8 +62,8 @@ export default function ContractSignPage() {
           {t('inPerson.body')}
         </EmptyState>
       );
-    } else if (state === 'pending' || state === 'signed') body = <Flow t={t} token={token} teaser={view.data} />;
-    else body = <ErrorScreen t={t} screen={state === 'expired' || state === 'locked' || state === 'cancelled' ? state : 'invalid'} />;
+    } else if (state === 'pending' || state === 'signed') body = <Flow t={t} lang={lang} token={token} teaser={view.data} />;
+    else body = <ErrorScreen t={t} screen={state === 'expired' || state === 'locked' || state === 'cancelled' || state === 'closed' ? state : 'invalid'} />;
   }
 
   return (
@@ -96,7 +97,7 @@ function ErrorScreen({ t, screen, onRetry }: { t: SignT; screen?: Screen; onRetr
   );
 }
 
-function Flow({ t, token, teaser }: { t: SignT; token: string; teaser: ContractSignTeaser }) {
+function Flow({ t, lang, token, teaser }: { t: SignT; lang: SignLang; token: string; teaser: ContractSignTeaser }) {
   const [code, setCode] = useState('');
   const [attemptsLeft, setAttemptsLeft] = useState(teaser.attemptsLeft);
   const [opened, setOpened] = useState<ContractSignOpen | null>(null);
@@ -117,21 +118,24 @@ function Flow({ t, token, teaser }: { t: SignT; token: string; teaser: ContractS
         onError: (e) => {
           const c = signErrorCode(e);
           if (c === 'WRONG_CODE') {
-            const left = Math.max(0, attemptsLeft - 1);
+            // The server counts the attempts (the lock is on the rental): its number, else one less than shown.
+            const server = e instanceof ApiError ? e.details.attemptsLeft : undefined;
+            const left = typeof server === 'number' ? server : Math.max(0, attemptsLeft - 1);
             setAttemptsLeft(left);
             setCodeError(t('code.wrong', { count: left }));
-          } else setScreen(errorScreen(c) ?? null);
+          } else setScreen(errorScreen(c, e instanceof ApiError ? e.details.status : undefined) ?? null);
         },
       },
     );
   };
 
   if (screen) return <ErrorScreen t={t} screen={screen} />;
-  if (opened?.state === 'signed' && opened.snapshot) return <Receipt t={t} receipt={opened} agency={teaser.agencyName} />;
+  if (opened?.state === 'signed' && opened.snapshot) return <Receipt t={t} lang={lang} receipt={opened} agency={teaser.agencyName} />;
   if (opened?.snapshot) {
     return (
       <SignStep
         t={t}
+        lang={lang}
         token={token}
         code={code}
         opened={opened}
@@ -195,6 +199,7 @@ function Flow({ t, token, teaser }: { t: SignT; token: string; teaser: ContractS
 
 function SignStep({
   t,
+  lang,
   token,
   code,
   opened,
@@ -203,6 +208,7 @@ function SignStep({
   onScreen,
 }: {
   t: SignT;
+  lang: SignLang;
   token: string;
   code: string;
   opened: ContractSignOpen;
@@ -226,12 +232,13 @@ function SignStep({
     if (!blob) return setError(t('sign.error'));
     setError('');
     sign.mutate(
-      { token, code, signature: blob, points: drawn },
+      // The exact sentence ticked and the page's language go into the signature's evidence.
+      { token, code, signature: blob, points: drawn, consent: { text: t('sign.consent'), lang } },
       {
         onSuccess: onSigned,
         onError: (e) => {
           const c = signErrorCode(e);
-          const screen = errorScreen(c);
+          const screen = errorScreen(c, e instanceof ApiError ? e.details.status : undefined);
           if (screen) onScreen(screen);
           else if (c === 'CONTRACT_CHANGED') setError(t('changed'));
           else if (c === 'ALREADY_SIGNED') onSigned();
@@ -244,7 +251,7 @@ function SignStep({
 
   return (
     <div className={styles.card}>
-      <Contract t={t} snapshot={snapshot} />
+      <Contract t={t} lang={lang} snapshot={snapshot} />
       {changed ? (
         <Alert tone="warn">{t('changed')}</Alert>
       ) : (
@@ -276,14 +283,14 @@ function SignStep({
   );
 }
 
-function Receipt({ t, receipt, agency }: { t: SignT; receipt: ContractSignOpen; agency: string }) {
+function Receipt({ t, lang, receipt, agency }: { t: SignT; lang: SignLang; receipt: ContractSignOpen; agency: string }) {
   const when = moroccoMoment(receipt.signedAt);
   return (
     <div className={`${styles.card} ${styles.printable}`}>
       <Alert tone="ok">
         <strong>{t('done.title')}</strong> · {t('done.body', { agency })}
       </Alert>
-      <Contract t={t} snapshot={receipt.snapshot as ContractSnapshot} />
+      <Contract t={t} lang={lang} snapshot={receipt.snapshot as ContractSnapshot} />
       <section className={styles.section}>
         {receipt.signatureImage && <img className={styles.signature} src={receipt.signatureImage} alt={t('sign.title')} />}
         {when.date && <p className={styles.strong}>{t('done.when', { date: when.date, time: when.time })}</p>}
@@ -316,7 +323,7 @@ function Row({ label, value, ltr }: { label: string; value: string; ltr?: boolea
   );
 }
 
-function Contract({ t, snapshot: s }: { t: SignT; snapshot: ContractSnapshot }) {
+function Contract({ t, lang, snapshot: s }: { t: SignT; lang: SignLang; snapshot: ContractSnapshot }) {
   const money = (v: number) => `${amount(v)} ${t('currency')}`;
   const caution = cautionKey(s.caution.type);
   const fuel = s.departure ? fuelKey(s.departure.fuel) : null;
@@ -391,7 +398,7 @@ function Contract({ t, snapshot: s }: { t: SignT; snapshot: ContractSnapshot }) 
           {s.departure.diagram && (
             <img
               className={styles.diagram}
-              src={/^https?:/.test(s.departure.diagram) ? s.departure.diagram : `/api/uploads/${s.departure.diagram.replace(/^\/?(api\/)?(uploads\/)?/, '')}`}
+              src={s.departure.diagram}
               alt={t('f.diagram')}
             />
           )}
@@ -399,7 +406,11 @@ function Contract({ t, snapshot: s }: { t: SignT; snapshot: ContractSnapshot }) 
       )}
 
       <Block title={t('section.terms')}>
-        <p className={styles.terms}>{t('terms.text')}</p>
+        {/* The server's own text: exactly what is hashed and signed (never a translated copy). */}
+        {lang !== 'fr' && <p className={styles.small}>{t('terms.original')}</p>}
+        <p className={styles.terms} lang="fr" dir="ltr">
+          {s.terms}
+        </p>
       </Block>
     </article>
   );

@@ -5,10 +5,11 @@
  */
 import { z } from 'zod';
 import { ApiError, type Api } from '../../api';
+import { assetUrl } from './media';
 import type { ContractSignKind, ContractSignOpen, ContractSignState, ContractSignTeaser, ContractSnapshot } from '../../domain';
-import type { HttpClient } from '../client';
+import { MESSAGES, type HttpClient } from '../client';
 
-const STATES: ContractSignState[] = ['pending', 'signed', 'signed_in_person', 'expired', 'locked', 'cancelled', 'invalid'];
+const STATES: ContractSignState[] = ['pending', 'signed', 'signed_in_person', 'expired', 'locked', 'cancelled', 'closed', 'invalid'];
 const s = z.string().nullish();
 const n = z.number().nullish();
 const kindOf = (v: unknown): ContractSignKind => (v === 'departure' ? 'departure' : 'terms');
@@ -71,7 +72,8 @@ export function mapContractSignTeaser(r: z.infer<typeof TeaserSchema>): Contract
   };
 }
 
-export function mapContractSnapshot(r: z.infer<typeof SnapshotSchema>): ContractSnapshot {
+/** `baseUrl`: the API origin — the damage diagram is a stored upload path, served by the API, not by this site. */
+export function mapContractSnapshot(r: z.infer<typeof SnapshotSchema>, baseUrl = ''): ContractSnapshot {
   const num = (v: number | null | undefined) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
   return {
     kind: kindOf(r.kind),
@@ -110,17 +112,17 @@ export function mapContractSnapshot(r: z.infer<typeof SnapshotSchema>): Contract
           kilometers: typeof r.departure.kilometers === 'number' ? r.departure.kilometers : null,
           fuel: r.departure.fuel || '',
           comments: r.departure.comments || '',
-          diagram: r.departure.diagram || '',
+          diagram: assetUrl(baseUrl, r.departure.diagram),
         }
       : null,
   };
 }
 
-export function mapContractSignOpen(r: z.infer<typeof OpenSchema>): ContractSignOpen {
+export function mapContractSignOpen(r: z.infer<typeof OpenSchema>, baseUrl = ''): ContractSignOpen {
   return {
     state: r.state === 'signed' ? 'signed' : 'pending',
     kind: kindOf(r.kind),
-    snapshot: r.snapshot ? mapContractSnapshot(r.snapshot) : null,
+    snapshot: r.snapshot ? mapContractSnapshot(r.snapshot, baseUrl) : null,
     changed: r.changed === true,
     expiresAt: r.expiresAt ?? null,
     signedAt: r.signedAt ?? null,
@@ -136,13 +138,29 @@ const BASE = '/api/public/rental-sign';
 export function createContractSignApi(http: HttpClient): Api['contractSign'] {
   return {
     view: async (token) => mapContractSignTeaser((await http.post(`${BASE}/view`, { auth: 'none', json: { token }, schema: wrap(TeaserSchema) })).data),
-    open: async (token, code) =>
-      mapContractSignOpen((await http.post(`${BASE}/open`, { auth: 'none', json: { token, code }, schema: wrap(OpenSchema) })).data),
-    sign: async (token, code, signature, points) => {
+    open: async (token, code) => {
+      // Raw: a wrong code's answer carries `attemptsLeft`, which the page shows as the server counts it.
+      const r = await http.raw('POST', `${BASE}/open`, { auth: 'none', json: { token, code } });
+      const body = (r.body ?? {}) as { code?: string; message?: string; attemptsLeft?: number; data?: unknown };
+      if (r.status < 200 || r.status >= 300) {
+        const kind = r.status === 401 ? 'unauthorized' : r.status === 404 ? 'not_found' : 'invalid';
+        throw new ApiError(body.message || MESSAGES.badResponse, kind, {
+          status: r.status,
+          serverCode: body.code,
+          attemptsLeft: typeof body.attemptsLeft === 'number' ? body.attemptsLeft : undefined,
+        });
+      }
+      const parsed = OpenSchema.safeParse(body.data);
+      if (!parsed.success) throw new ApiError(MESSAGES.badResponse, 'unavailable', { status: r.status, serverCode: 'BAD_RESPONSE' });
+      return mapContractSignOpen(parsed.data, http.baseUrl);
+    },
+    sign: async (token, code, signature, points, consent) => {
       const form = new FormData();
       form.append('token', token);
       form.append('code', code);
       form.append('consent', 'true');
+      form.append('consentText', consent.text);
+      form.append('lang', consent.lang);
       form.append('points', String(Math.round(points)));
       form.append('signature', signature, 'signature.png');
       const r = (await http.post(`${BASE}/sign`, { auth: 'none', form, schema: wrap(SignSchema) })).data;

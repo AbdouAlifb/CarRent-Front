@@ -66,9 +66,13 @@ export function initialLang(siteLocale: string, browserLanguages: readonly strin
   return siteLocale === 'en' ? 'en' : 'fr';
 }
 
-/** The error screen of a server code, or null when the page handles it in place. */
-export function errorScreen(code: string): 'invalid' | 'expired' | 'cancelled' | 'locked' | null {
-  if (code === 'INVALID_LINK') return 'invalid';
+/**
+ * The error screen of a server code, or null when the page handles it in place. `NOT_FOUND` (the feature switched off
+ * on the server) and any 404 read as an invalid link: no « Réessayer » would help.
+ */
+export function errorScreen(code: string, status?: number): 'invalid' | 'expired' | 'cancelled' | 'closed' | 'locked' | null {
+  if (code === 'INVALID_LINK' || code === 'NOT_FOUND' || status === 404) return 'invalid';
+  if (code === 'LINK_CLOSED') return 'closed';
   if (code === 'LINK_EXPIRED') return 'expired';
   if (code === 'LINK_CANCELLED') return 'cancelled';
   if (code === 'LINK_LOCKED') return 'locked';

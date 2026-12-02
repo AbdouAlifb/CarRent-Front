@@ -946,7 +946,7 @@ export interface AgencyPayView {
 }
 
 /* ── Remote contract signing (agency pack Phase 5): `/contrat/signer#t=<token>` ── */
-export type ContractSignState = 'pending' | 'signed' | 'signed_in_person' | 'expired' | 'locked' | 'cancelled' | 'invalid';
+export type ContractSignState = 'pending' | 'signed' | 'signed_in_person' | 'expired' | 'locked' | 'cancelled' | 'closed' | 'invalid';
 /** `terms`: conditions before the handover (the departure state is signed in person); `departure`: the full contract. */
 export type ContractSignKind = 'terms' | 'departure';
 

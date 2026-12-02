@@ -878,7 +878,7 @@ export function createMockApi(): Api {
           });
         },
         open: (token: string, code: string) => {
-          if (code.replace(/\s/g, '') !== '4567') return refuse('Code incorrect', 'unauthorized', 401, 'WRONG_CODE');
+          if (code.replace(/\s/g, '') !== '4567') return Promise.reject(new ApiError('Code incorrect', 'unauthorized', { status: 401, serverCode: 'WRONG_CODE', attemptsLeft: 4 }));
           const signed = token === 'signed';
           return wait({
             state: signed ? ('signed' as const) : ('pending' as const), kind: kindOf(token), snapshot: snapshot(kindOf(token)),

@@ -321,7 +321,10 @@ export const useContractSignView = (token: string) =>
   useQuery({ queryKey: qk.contractSign(token), queryFn: () => api.contractSign.view(token), enabled: !!token, retry: false, staleTime: 0 });
 export const useContractSignOpen = () => useMutation({ mutationFn: (v: { token: string; code: string }) => api.contractSign.open(v.token, v.code) });
 export const useContractSign = () =>
-  useMutation({ mutationFn: (v: { token: string; code: string; signature: Blob; points: number }) => api.contractSign.sign(v.token, v.code, v.signature, v.points) });
+  useMutation({
+    mutationFn: (v: { token: string; code: string; signature: Blob; points: number; consent: { text: string; lang: string } }) =>
+      api.contractSign.sign(v.token, v.code, v.signature, v.points, v.consent),
+  });
 export const useNewsletterSignup = () =>
   useMutation({ mutationFn: (email: string) => api.newsletter.subscribe(email) });
 /** Contact form (P14): `POST /api/send-email`. */
