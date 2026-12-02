@@ -55,6 +55,9 @@ import type {
   VehicleKind,
   VehicleSearch,
   VehicleSummary,
+  ContractSignOpen,
+  ContractSignResult,
+  ContractSignTeaser,
 } from './domain';
 
 /**
@@ -258,6 +261,21 @@ export interface Api {
    * credential. Errors: 404 `INVALID_LINK` → `not_found`; 410 `LINK_EXPIRED` → `invalid` with serverCode
    * `LINK_EXPIRED` (the page offers a new link); 409 `ALREADY_SUBSCRIBED`, 503 `BILLING_NOT_CONFIGURED`, 502. ──
    */
+  /*
+   * ── Remote contract signing (agency pack Phase 5): `/api/public/rental-sign/*`, public. The token (from the page's
+   * URL fragment) and the customer's code always travel in POST bodies, never in a URL. Errors: 404 `INVALID_LINK`,
+   * 401 `WRONG_CODE`, 423 `LINK_LOCKED`, 410 `LINK_EXPIRED` / `LINK_CANCELLED`, 409 `ALREADY_SIGNED` /
+   * `CONTRACT_CHANGED`, 400 `CONSENT_REQUIRED` / `EMPTY_SIGNATURE` / `NO_SIGNATURE`. ──
+   */
+  contractSign: {
+    /** `POST /view {token}` → the link before the code. */
+    view(token: string): Promise<ContractSignTeaser>;
+    /** `POST /open {token, code}` → the contract, or the receipt once signed. */
+    open(token: string, code: string): Promise<ContractSignOpen>;
+    /** `POST /sign` multipart `{token, code, consent, points, signature}`. */
+    sign(token: string, code: string, signature: Blob, points: number): Promise<ContractSignResult>;
+  };
+
   agencyPay: {
     /** `GET /api/billing/pay/:token`. */
     view(token: string): Promise<AgencyPayView>;

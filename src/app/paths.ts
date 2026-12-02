@@ -23,6 +23,8 @@ export const paths = {
   /* Agency subscription pay page (agency pack 9.2, D18): the e-mailed pay link `?t=<token>`, and Stripe's return. */
   agencyPay: '/agence/abonnement',
   agencyPayThanks: '/agence/abonnement/merci',
+  /* Remote contract signing (agency pack Phase 5): the WhatsApp link `#t=<token>` (fragment, never sent to a server). */
+  contractSign: '/contrat/signer',
   experiences: '/activities',
   experience: (id: string) => `/activities/details/${encodeURIComponent(id)}`,
   experienceCheckout: (id: string) => `/activities/checkout/${encodeURIComponent(id)}`,

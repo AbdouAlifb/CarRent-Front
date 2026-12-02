@@ -845,6 +845,54 @@ export function createMockApi(): Api {
       resend: () => wait('at***@atlas.ma'),
     },
 
+    /*
+     * ── Remote contract signing (agency pack Phase 5): demo link states by token — `expired`, `invalid`, `locked`,
+     * `signed` (receipt), `changed`, `departure`; anything else = a terms contract to sign. The code is « 4567 ». ──
+     */
+    contractSign: (() => {
+      const refuse = (message: string, code: 'not_found' | 'invalid' | 'unauthorized', status: number, serverCode: string) =>
+        Promise.reject(new ApiError(message, code, { status, serverCode }));
+      const snapshot = (kind: 'terms' | 'departure') => ({
+        kind,
+        contractNumber: '2026-0042',
+        issuedOn: '2026-12-02',
+        agency: { name: 'Atlas Cars', address: '12 av. Hassan II, Agadir', phone: '0528 00 00 00', ice: '001234567000089', rc: '4521' },
+        driver: { firstName: 'Nadia', lastName: 'Bennani', idType: 'cin', idNumber: '••••4567', licenceNumber: '••••8812', birthDate: '1991-04-12' },
+        secondDriver: null,
+        vehicle: { type: 'car' as const, label: 'Dacia Logan', plate: '24680-ب-1' },
+        rental: { start: '2026-12-05', end: '2026-12-08', pickupTime: '10:00', returnTime: '10:00', days: 3 },
+        price: { perDay: 300, rental: 900, extras: [{ label: 'Siège bébé', amount: 60 }], total: 960 },
+        caution: { type: 'cheque', label: 'Chèque', amount: 5000 },
+        terms: "J'ai lu et j'accepte les conditions générales de location.",
+        departure: kind === 'departure' ? { kilometers: 40250, fuel: '3/4', comments: 'Rayure aile arrière gauche', diagram: '' } : null,
+      });
+      const kindOf = (token: string) => (token === 'departure' ? 'departure' : 'terms') as 'terms' | 'departure';
+      return {
+        view: (token: string) => {
+          if (token === 'invalid') return refuse('Lien invalide', 'not_found', 404, 'INVALID_LINK');
+          const state = (['expired', 'locked', 'signed'] as const).find((x) => x === token) ?? 'pending';
+          return wait({
+            state, kind: kindOf(token), expiresAt: new Date(Date.now() + 2 * 86400000).toISOString(), agencyName: 'Atlas Cars',
+            agencyCity: 'Agadir', vehicleType: 'car' as const, vehicleLabel: 'Dacia Logan', plate: '24680-ب-1', start: '2026-12-05',
+            end: '2026-12-08', contractNumber: '2026-0042', attemptsLeft: 5,
+          });
+        },
+        open: (token: string, code: string) => {
+          if (code.replace(/\s/g, '') !== '4567') return refuse('Code incorrect', 'unauthorized', 401, 'WRONG_CODE');
+          const signed = token === 'signed';
+          return wait({
+            state: signed ? ('signed' as const) : ('pending' as const), kind: kindOf(token), snapshot: snapshot(kindOf(token)),
+            changed: token === 'changed', expiresAt: new Date(Date.now() + 2 * 86400000).toISOString(),
+            signedAt: signed ? new Date().toISOString() : null, evidenceHash: signed ? 'a3f1c09e'.repeat(8) : '', signatureImage: '',
+          });
+        },
+        sign: (token: string) =>
+          token === 'changed'
+            ? refuse("L'agence a modifié le contrat : elle doit vous renvoyer un lien.", 'invalid', 409, 'CONTRACT_CHANGED')
+            : wait({ kind: kindOf(token), signedAt: new Date().toISOString(), evidenceHash: 'a3f1c09e'.repeat(8) }),
+      };
+    })(),
+
     /* ── Payments (P4): a demo card step, nothing is charged ── */
     payments: {
       config: () => wait({ provider: 'demo' as const, publishableKey: null, configured: true }),

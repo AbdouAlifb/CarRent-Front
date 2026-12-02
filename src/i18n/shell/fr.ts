@@ -13,6 +13,7 @@ export const fr = {
   'title.password': 'Mot de passe',
   'title.partner': 'Devenir partenaire',
   'title.agencyPay': 'Abonnement agence',
+  'title.contractSign': 'Signature du contrat',
   'title.experienceBooked': 'Expérience réservée',
   'title.about': 'À propos',
   'title.faq': 'Questions fréquentes',

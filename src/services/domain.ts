@@ -945,6 +945,65 @@ export interface AgencyPayView {
   serverTime: string | null;
 }
 
+/* ── Remote contract signing (agency pack Phase 5): `/contrat/signer#t=<token>` ── */
+export type ContractSignState = 'pending' | 'signed' | 'signed_in_person' | 'expired' | 'locked' | 'cancelled' | 'invalid';
+/** `terms`: conditions before the handover (the departure state is signed in person); `departure`: the full contract. */
+export type ContractSignKind = 'terms' | 'departure';
+
+/** What the page shows before the code: no personal data. */
+export interface ContractSignTeaser {
+  state: ContractSignState;
+  kind: ContractSignKind;
+  expiresAt: string | null;
+  agencyName: string;
+  agencyCity: string;
+  vehicleType: 'car' | 'bike';
+  vehicleLabel: string;
+  plate: string;
+  /** `yyyy-mm-dd`. */
+  start: string;
+  end: string;
+  contractNumber: string;
+  attemptsLeft: number;
+}
+
+/** The contract as the server built it (the exact snapshot that is hashed and frozen with the signature). */
+export interface ContractSnapshot {
+  kind: ContractSignKind;
+  contractNumber: string;
+  issuedOn: string;
+  agency: { name: string; address: string; phone: string; ice: string; rc: string };
+  driver: { firstName: string; lastName: string; idType: string; idNumber: string; licenceNumber: string; birthDate: string };
+  secondDriver: { firstName: string; lastName: string; idNumber: string } | null;
+  vehicle: { type: 'car' | 'bike'; label: string; plate: string };
+  rental: { start: string; end: string; pickupTime: string; returnTime: string; days: number };
+  price: { perDay: number; rental: number; extras: { label: string; amount: number }[]; total: number };
+  caution: { type: string; label: string; amount: number };
+  /** French, as printed on the paper contract. */
+  terms: string;
+  departure: { kilometers: number | null; fuel: string; comments: string; diagram: string } | null;
+}
+
+export interface ContractSignOpen {
+  state: 'pending' | 'signed';
+  kind: ContractSignKind;
+  snapshot: ContractSnapshot | null;
+  /** The agency modified the contract since the link: it cannot be signed. */
+  changed: boolean;
+  expiresAt: string | null;
+  /** Receipt only. */
+  signedAt: string | null;
+  evidenceHash: string;
+  /** Receipt only: the signature as a `data:` URI ('' when unavailable). */
+  signatureImage: string;
+}
+
+export interface ContractSignResult {
+  kind: ContractSignKind;
+  signedAt: string;
+  evidenceHash: string;
+}
+
 /** A downloadable file (voucher PDF). */
 export interface DownloadFile {
   blob: Blob;

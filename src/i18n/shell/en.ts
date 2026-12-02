@@ -14,6 +14,7 @@ export const en = translation<typeof fr>()({
   'title.password': 'Password',
   'title.partner': 'Join as a partner',
   'title.agencyPay': 'Agency subscription',
+  'title.contractSign': 'Contract signature',
   'title.experienceBooked': 'Experience booked',
   'title.about': 'About',
   'title.faq': 'FAQ',

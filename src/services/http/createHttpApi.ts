@@ -152,6 +152,7 @@ import {
 } from './mappers/vehicles';
 import { refundTiers } from './mappers/refund';
 import { createAgencyPayApi } from './mappers/agencyPay';
+import { createContractSignApi } from './mappers/contractSign';
 import {
   COUPON_MESSAGES,
   CouponCheckSchema,
@@ -1777,6 +1778,8 @@ export function createHttpApi(options: HttpApiOptions): Api {
 
     /* ── Agency subscription pay page (agency pack 9.2): mappers/agencyPay.ts ── */
     agencyPay: createAgencyPayApi(http),
+    /* ── Remote contract signing (agency pack Phase 5): mappers/contractSign.ts ── */
+    contractSign: createContractSignApi(http),
 
     partner: {
       submit: async (lead) => {

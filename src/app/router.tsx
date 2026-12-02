@@ -217,6 +217,13 @@ export const routes: RouteObject[] = [
         handle: shell({ universe: VEH, center: 'none', top: { kind: 'inner', title: 'title.agencyPay' }, bottomNav: false }),
       },
 
+      /* ── Remote contract signing (agency pack Phase 5): reached from a WhatsApp link, no session ── */
+      {
+        path: paths.contractSign,
+        lazy: page(() => import('@/features/contractSign/pages/ContractSignPage')),
+        handle: shell({ universe: VEH, center: 'none', top: { kind: 'inner', title: 'title.contractSign' }, bottomNav: false }),
+      },
+
       /* ── Partner ── */
       {
         path: paths.partner,
