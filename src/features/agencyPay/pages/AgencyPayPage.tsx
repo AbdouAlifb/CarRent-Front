@@ -43,7 +43,6 @@ export default function AgencyPayPage() {
   const token = params.get('t') ?? '';
   const canceled = params.get('canceled') === '1';
   const view = useAgencyPayView(token);
-  const { data: demand } = useAgencyPayDemand(token);
 
   return (
     <div className={`l-wrap m-page ${styles.page}`}>
@@ -139,6 +138,8 @@ function PayContent({ view, token, canceled }: { view: AgencyPayView; token: str
   const [choice, setChoice] = useState<PayChoice | null>(() => initialChoice(view));
   const checkout = useAgencyPayCheckout();
   const portal = useAgencyPayPortal();
+  // Agency pack 10.2: fetched only once the link is valid (the figure belongs to a working pay page).
+  const { data: demand } = useAgencyPayDemand(token);
   const mode = payMode(view);
 
   const go = (url: string) => {

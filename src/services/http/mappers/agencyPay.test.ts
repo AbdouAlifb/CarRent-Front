@@ -50,7 +50,8 @@ describe('agency pack 10.2: the demand figure', () => {
   it('the line says « confirmées », never « payées », in both languages', async () => {
     const { fr } = await import('@/features/agencyPay/i18n/fr');
     const { en } = await import('@/features/agencyPay/i18n/en');
-    expect(fr['demand.line']).toBe('Plus de {count} réservations confirmées à {city} le mois dernier');
+    expect(fr['demand.line']).toBe('Au moins {count} réservations confirmées à {city} le mois dernier');
+    expect(en['demand.line']).toBe('At least {count} confirmed bookings in {city} last month');
     expect(`${fr['demand.line']} ${en['demand.line']}`).not.toMatch(/pay|paid|payé/i);
   });
 });
