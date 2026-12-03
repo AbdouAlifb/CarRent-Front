@@ -95,3 +95,15 @@ describe('agency pack 8.1: the server family decides the grouping', () => {
     expect(initialChoice({ plans, selectedPlan: 'starter_plus', selectedInterval: 'year' })).toEqual({ family: 'essentiel', bookings: true, interval: 'year' });
   });
 });
+
+describe('D9 (owner 2026-12-03): prices are TTC', () => {
+  it('every price string says TTC / incl. VAT, never HT', async () => {
+    const { fr } = await import('./i18n/fr');
+    const { en } = await import('./i18n/en');
+    const priced = (m: Record<string, string>) => Object.entries(m).filter(([k, v]) => (k.startsWith('price.') || k.startsWith('bookings.extra.')) && v.includes('{amount}'));
+    expect(priced(fr).length).toBe(4);
+    for (const [, v] of priced(fr)) expect(v).toMatch(/TTC/);
+    for (const [, v] of priced(en)) expect(v).toMatch(/incl\. VAT/);
+    expect(JSON.stringify([fr, en])).not.toMatch(/(^|[^A-Za-z])HT([^A-Za-z]|$)/);
+  });
+});
