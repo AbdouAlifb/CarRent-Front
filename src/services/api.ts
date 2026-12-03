@@ -1,6 +1,6 @@
 import type {
   AgencyPayInterval,
-  AgencyPayView,
+  AgencyPayView, AgencyDemandFigure,
   Agency,
   AvailabilityResult,
   BlogPost,
@@ -288,6 +288,8 @@ export interface Api {
     portal(token: string): Promise<string>;
     /** `POST /api/billing/pay/:token/resend` (a valid or recently expired link) → the masked address it went to. */
     resend(token: string): Promise<string>;
+    /** `GET /api/billing/pay/:token/demand` → the agency-safe demand figure of the agency's city (agency pack 10.2). */
+    demand(token: string): Promise<AgencyDemandFigure>;
   };
 }
 

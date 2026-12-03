@@ -817,6 +817,8 @@ export function createMockApi(): Api {
      * `paid`, `card`, anything else = a trial with 12 days left. Nothing is charged: checkout opens the thanks page. ──
      */
     agencyPay: {
+      // Agency pack 10.2: the demo link « demand » shows the figure; every other demo link has it hidden.
+      demand: (token) => wait(token === 'demand' ? { show: true, bucket: 40, city: 'Marrakech', month: '2026-11' } : { show: false, city: null, month: '2026-11' }),
       view: (token) => {
         if (token === 'invalid') return Promise.reject(new ApiError('Lien invalide.', 'not_found', { status: 404, serverCode: 'INVALID_LINK' }));
         if (token === 'expired') return Promise.reject(new ApiError('Lien expiré.', 'invalid', { status: 410, serverCode: 'LINK_EXPIRED' }));

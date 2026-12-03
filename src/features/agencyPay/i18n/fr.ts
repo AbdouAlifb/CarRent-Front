@@ -4,6 +4,8 @@ export const fr = {
   'seoDescription': "Choisissez votre formule Cardnd et réglez votre abonnement agence par carte.",
   'title': "Abonnement de l’agence <name>{agency}</name>",
   'city': "{city}",
+  // Agency pack 10.2: « confirmées », never « payées » (council 2026-12-03).
+  'demand.line': "Plus de {count} réservations confirmées à {city} le mois dernier",
   'status.trial': { one: "Essai gratuit : {count} jour restant, jusqu’au {date}.", other: "Essai gratuit : {count} jours restants, jusqu’au {date}." },
   'status.trialEnded': "Votre essai gratuit est terminé.",
   'status.readOnly': "Votre compte est en consultation seule jusqu’au {date}. Choisissez une formule pour retrouver toutes les fonctions.",

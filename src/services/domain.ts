@@ -922,6 +922,19 @@ export interface AgencyPayPlan {
   intervals: AgencyPayInterval[];
 }
 
+/**
+ * Agency pack 10.2: « Plus de N réservations confirmées à <ville> le mois dernier » — the agency's own city, one
+ * bucketed total across agencies, hidden (`show: false`) below the thresholds or while the server keeps it off.
+ */
+export interface AgencyDemandFigure {
+  show: boolean;
+  /** « Plus de N »: N floored to 10 (below 100) or 50. */
+  bucket?: number;
+  city: string | null;
+  /** `YYYY-MM`, the last full month. */
+  month: string;
+}
+
 export interface AgencyPayView {
   agencyName: string;
   agencyCity: string;

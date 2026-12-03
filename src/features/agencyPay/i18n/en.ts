@@ -6,6 +6,7 @@ export const en = translation<typeof fr>()({
   'seoDescription': "Choose your Cardnd plan and pay your agency subscription by card.",
   'title': "Subscription for <name>{agency}</name>",
   'city': "{city}",
+  'demand.line': "More than {count} confirmed bookings in {city} last month",
   'status.trial': { one: "Free trial: {count} day left, until {date}.", other: "Free trial: {count} days left, until {date}." },
   'status.trialEnded': "Your free trial has ended.",
   'status.readOnly': "Your account is read-only until {date}. Choose a plan to get every feature back.",

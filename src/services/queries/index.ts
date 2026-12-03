@@ -316,6 +316,9 @@ export const useAgencyPayCheckout = () =>
   useMutation({ mutationFn: (v: { token: string; planKey: string; interval: AgencyPayInterval }) => api.agencyPay.checkout(v.token, v.planKey, v.interval) });
 export const useAgencyPayPortal = () => useMutation({ mutationFn: (token: string) => api.agencyPay.portal(token) });
 export const useAgencyPayResend = () => useMutation({ mutationFn: (token: string) => api.agencyPay.resend(token) });
+/** Agency pack 10.2: the demand figure (hidden on any failure; cached a while, it changes once a month). */
+export const useAgencyPayDemand = (token: string) =>
+  useQuery({ queryKey: [...qk.agencyPay(token), 'demand'], queryFn: () => api.agencyPay.demand(token), enabled: !!token, retry: false, staleTime: 60 * 60 * 1000 });
 /* ── Remote contract signing (agency pack Phase 5): the link's token + the customer's code are the credentials ── */
 export const useContractSignView = (token: string) =>
   useQuery({ queryKey: qk.contractSign(token), queryFn: () => api.contractSign.view(token), enabled: !!token, retry: false, staleTime: 0 });

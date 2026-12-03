@@ -131,3 +131,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Agency pack 10.2: the city's demand line under the agency name. */
+.demand {
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--rv-ink, inherit);
+}

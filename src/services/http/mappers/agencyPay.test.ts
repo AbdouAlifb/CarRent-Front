@@ -37,3 +37,20 @@ describe('pay page mapper', () => {
     expect(v).toMatchObject({ status: 'none', access: 'locked', plans: [], selectedInterval: null, endsTrialNow: {} });
   });
 });
+
+describe('agency pack 10.2: the demand figure', () => {
+  it('shows only a server « show » with a bucket and a city; anything else is hidden', async () => {
+    const { mapDemandFigure } = await import('./agencyPay');
+    expect(mapDemandFigure({ data: { show: true, bucket: 40, city: 'Marrakech', month: '2026-11' } })).toEqual({ show: true, bucket: 40, city: 'Marrakech', month: '2026-11' });
+    expect(mapDemandFigure({ data: { show: false, city: 'Agadir', month: '2026-11' } })).toEqual({ show: false, city: null, month: '2026-11' });
+    expect(mapDemandFigure({ data: { show: true, bucket: 0, city: 'Rabat' } }).show).toBe(false);
+    expect(mapDemandFigure(null).show).toBe(false);
+  });
+
+  it('the line says « confirmées », never « payées », in both languages', async () => {
+    const { fr } = await import('@/features/agencyPay/i18n/fr');
+    const { en } = await import('@/features/agencyPay/i18n/en');
+    expect(fr['demand.line']).toBe('Plus de {count} réservations confirmées à {city} le mois dernier');
+    expect(`${fr['demand.line']} ${en['demand.line']}`).not.toMatch(/pay|paid|payé/i);
+  });
+});

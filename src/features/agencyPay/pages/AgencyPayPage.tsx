@@ -6,7 +6,7 @@ import { Alert, Button, EmptyState, OptionCard, Segmented, Skeleton, Toggle } fr
 import { useT } from '@/i18n';
 import type { AgencyPayInterval, AgencyPayView } from '@/services/domain';
 import { payErrorCode } from '@/services/http/mappers/agencyPay';
-import { useAgencyPayCheckout, useAgencyPayPortal, useAgencyPayResend, useAgencyPayView } from '@/services/queries';
+import { useAgencyPayCheckout, useAgencyPayDemand, useAgencyPayPortal, useAgencyPayResend, useAgencyPayView } from '@/services/queries';
 import { messages } from '../i18n';
 import {
   hasBookingsSwitch,
@@ -43,6 +43,7 @@ export default function AgencyPayPage() {
   const token = params.get('t') ?? '';
   const canceled = params.get('canceled') === '1';
   const view = useAgencyPayView(token);
+  const { data: demand } = useAgencyPayDemand(token);
 
   return (
     <div className={`l-wrap m-page ${styles.page}`}>
@@ -174,6 +175,10 @@ function PayContent({ view, token, canceled }: { view: AgencyPayView; token: str
       <header className={styles.head}>
         <h1 className="t-h2">{t.rich('title', { agency: view.agencyName, name: (c) => <span className={styles.name}>{c}</span> })}</h1>
         {view.agencyCity && <p className="t-muted">{t('city', { city: view.agencyCity })}</p>}
+        {/* Agency pack 10.2: the city's demand, only when the server shows it (hidden otherwise: nothing here). */}
+        {demand && demand.show && demand.bucket ? (
+          <p className={styles.demand} data-testid="agency-pay-demand">{t('demand.line', { count: demand.bucket, city: demand.city || '' })}</p>
+        ) : null}
       </header>
       <StatusLine view={view} />
       {canceled && <Alert tone="warn">{t('canceled')}</Alert>}

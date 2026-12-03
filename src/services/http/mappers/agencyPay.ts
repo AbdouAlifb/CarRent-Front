@@ -7,7 +7,7 @@
 import { z } from 'zod';
 import { getLocale } from '@/i18n';
 import { ApiError, type Api } from '../../api';
-import type { AgencyPayInterval, AgencyPayPlan, AgencyPayView } from '../../domain';
+import type { AgencyDemandFigure, AgencyPayInterval, AgencyPayPlan, AgencyPayView } from '../../domain';
 import type { HttpClient } from '../client';
 
 const Localized = z.record(z.string(), z.string().nullish()).nullish();
@@ -89,6 +89,8 @@ export function mapAgencyPayView(r: ViewRecord, locale: string = getLocale()): A
 
 const UrlSchema = z.object({ url: z.string().url() });
 const ResendSchema = z.object({ email: z.string().nullish() });
+// Agency pack 10.2. Anything unexpected → hidden (never a broken line on the page).
+const DemandSchema = z.object({ data: z.object({ show: z.boolean(), bucket: z.number().nullish(), city: z.string().nullish(), month: z.string().nullish() }).partial() }).partial();
 
 const path = (token: string, tail = '') => `/api/billing/pay/${encodeURIComponent(token)}${tail}`;
 
@@ -103,9 +105,18 @@ export function createAgencyPayApi(http: HttpClient): Api['agencyPay'] {
       const r = await http.post(path(token, '/resend'), { auth: 'none', json: {}, schema: ResendSchema });
       return r.email || '';
     },
+    demand: async (token) => mapDemandFigure(await http.get(path(token, '/demand'), { auth: 'none', schema: DemandSchema })),
   };
 }
 
 /** The server code of a pay-page error (`INVALID_LINK`, `LINK_EXPIRED`, `ALREADY_SUBSCRIBED`…), or ''. */
 export const payErrorCode = (e: unknown): string =>
   e instanceof ApiError ? e.details.serverCode || (e.details.status === 410 ? 'LINK_EXPIRED' : e.details.status === 404 ? 'INVALID_LINK' : '') : '';
+
+/** Agency pack 10.2: the server's answer → a figure to show, or hidden (also for any malformed answer). */
+export function mapDemandFigure(raw: z.infer<typeof DemandSchema> | null | undefined): AgencyDemandFigure {
+  const d = raw && raw.data;
+  const bucket = d && typeof d.bucket === 'number' && d.bucket > 0 ? d.bucket : 0;
+  if (!d || d.show !== true || !bucket || !d.city) return { show: false, city: null, month: (d && d.month) || '' };
+  return { show: true, bucket, city: d.city, month: d.month || '' };
+}
