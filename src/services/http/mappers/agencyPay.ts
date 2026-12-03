@@ -22,6 +22,7 @@ const PlanSchema = z.object({
   descriptions: Localized,
   features: LocalizedList,
   marketplace: z.boolean().nullish(),
+  family: z.string().nullish(),
   displayPrices: z.object({ month: Price, year: Price }).partial().nullish(),
   intervals: z.array(z.string()).nullish(),
 });
@@ -59,6 +60,7 @@ export function mapAgencyPayPlan(p: PlanRecord, locale: string = getLocale()): A
     description: pick(p.descriptions, locale),
     features: [...features],
     marketplace: p.marketplace === true,
+    family: p.family || null,
     prices: { month: p.displayPrices?.month ?? null, year: p.displayPrices?.year ?? null },
     intervals: (p.intervals || []).filter(isInterval),
   };

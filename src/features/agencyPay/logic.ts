@@ -16,6 +16,9 @@ export interface PlanFamily {
 }
 
 const familyKey = (key: string) => (key.endsWith(BOOKINGS_SUFFIX) ? key.slice(0, -BOOKINGS_SUFFIX.length) : key);
+/** Agency pack 8.1: the server's `family` decides; the `_resa` naming rule only for an older catalogue without it. */
+const groupOf = (plan: AgencyPayPlan) => plan.family || familyKey(plan.key);
+const isOption = (plan: AgencyPayPlan) => (plan.family ? plan.marketplace : plan.key.endsWith(BOOKINGS_SUFFIX));
 
 /**
  * Groups `essentiel` + `essentiel_resa` into one family (the option is a switch, Phase 8.1), in catalogue order.
@@ -25,14 +28,17 @@ export function planFamilies(plans: AgencyPayPlan[]): PlanFamily[] {
   const families: PlanFamily[] = [];
   const byKey = new Map<string, PlanFamily>();
   for (const plan of plans) {
-    const key = familyKey(plan.key);
+    const key = groupOf(plan);
     let family = byKey.get(key);
     if (!family) {
       family = { key, base: null, withBookings: null };
       byKey.set(key, family);
       families.push(family);
     }
-    if (plan.key.endsWith(BOOKINGS_SUFFIX) || (plan.marketplace && plan.key === key && !family.base)) {
+    if (plan.family) {
+      if (plan.marketplace) family.withBookings = family.withBookings ?? plan;
+      else family.base = family.base ?? plan;
+    } else if (plan.key.endsWith(BOOKINGS_SUFFIX) || (plan.marketplace && plan.key === key && !family.base)) {
       if (plan.key.endsWith(BOOKINGS_SUFFIX)) family.withBookings = plan;
       else family.base = plan;
     } else {
@@ -59,10 +65,12 @@ export interface PayChoice {
 export function initialChoice(view: Pick<AgencyPayView, 'plans' | 'selectedPlan' | 'selectedInterval'>): PayChoice | null {
   const families = planFamilies(view.plans);
   if (!families.length) return null;
-  const picked = view.selectedPlan ? families.find((f) => f.key === familyKey(view.selectedPlan as string)) : undefined;
+  const selected = view.selectedPlan ? view.plans.find((p) => p.key === view.selectedPlan) : undefined;
+  const selectedGroup = selected ? groupOf(selected) : view.selectedPlan ? familyKey(view.selectedPlan) : null;
+  const picked = selectedGroup ? families.find((f) => f.key === selectedGroup) : undefined;
   const family = picked ?? families[0];
   if (!family) return null;
-  const bookings = !!view.selectedPlan && view.selectedPlan.endsWith(BOOKINGS_SUFFIX) && !!family.withBookings;
+  const bookings = !!view.selectedPlan && (selected ? isOption(selected) : view.selectedPlan.endsWith(BOOKINGS_SUFFIX)) && !!family.withBookings;
   const plan = planOf(family, bookings);
   const wanted = view.selectedInterval ?? 'month';
   const interval = plan && plan.intervals.includes(wanted) ? wanted : (plan?.intervals[0] ?? 'month');

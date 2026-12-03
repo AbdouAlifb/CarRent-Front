@@ -3,7 +3,7 @@ import type { AgencyPayPlan } from '@/services/domain';
 import { hasBookingsSwitch, initialChoice, intervalFor, optionExtra, payMode, planFamilies, planOf, trialNote } from './logic';
 
 const plan = (key: string, marketplace: boolean, month: number | null, year: number | null): AgencyPayPlan => ({
-  key, name: key, description: '', features: [], marketplace, prices: { month, year },
+  key, name: key, description: '', features: [], marketplace, family: null, prices: { month, year },
   intervals: [...(month !== null ? ['month' as const] : []), ...(year !== null ? ['year' as const] : [])],
 });
 /** Element `i`, or a failed test (strict index access). */
@@ -80,5 +80,18 @@ describe('redirect guard', () => {
     expect(isAllowedRedirect('https://stripe.com.evil.ma/x', here)).toBe(false);
     expect(isAllowedRedirect('javascript:alert(1)', here)).toBe(false);
     expect(isAllowedRedirect('not a url', here)).toBe(false);
+  });
+});
+
+describe('agency pack 8.1: the server family decides the grouping', () => {
+  const p = (key: string, family: string | null, marketplace: boolean): AgencyPayPlan => ({
+    key, name: key, description: '', features: [], marketplace, family, prices: { month: 1, year: 10 }, intervals: ['month', 'year'],
+  });
+  it('groups by `family` whatever the keys, and opens on the picked plan with the switch on', () => {
+    const plans = [p('starter', 'essentiel', false), p('starter_plus', 'essentiel', true), p('pro', 'complete', false)];
+    const families = planFamilies(plans);
+    expect(families.map((f) => f.key)).toEqual(['essentiel', 'complete']);
+    expect(families[0]?.withBookings?.key).toBe('starter_plus');
+    expect(initialChoice({ plans, selectedPlan: 'starter_plus', selectedInterval: 'year' })).toEqual({ family: 'essentiel', bookings: true, interval: 'year' });
   });
 });

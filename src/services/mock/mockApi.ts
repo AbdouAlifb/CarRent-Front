@@ -821,7 +821,7 @@ export function createMockApi(): Api {
         if (token === 'invalid') return Promise.reject(new ApiError('Lien invalide.', 'not_found', { status: 404, serverCode: 'INVALID_LINK' }));
         if (token === 'expired') return Promise.reject(new ApiError('Lien expiré.', 'invalid', { status: 410, serverCode: 'LINK_EXPIRED' }));
         const plan = (key: string, name: string, marketplace: boolean, month: number, year: number) => ({
-          key, name, description: '', features: [], marketplace, prices: { month, year }, intervals: ['month', 'year'] as const,
+          key, name, description: '', features: [], marketplace, family: key.replace(/_resa$/, ''), prices: { month, year }, intervals: ['month', 'year'] as const,
         });
         const plans = [
           plan('essentiel', 'Gestion Essentiel', false, 149, 1490),

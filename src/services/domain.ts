@@ -915,6 +915,8 @@ export interface AgencyPayPlan {
   features: string[];
   /** Includes the Cardnd bookings (marketplace) option. */
   marketplace: boolean;
+  /** Agency pack 8.1: the management plan this row belongs to (server `family`); null on an older catalogue. */
+  family: string | null;
   /** MAD amounts the cards show (Stripe charges the plan's own price; null = not sold on that interval). */
   prices: Record<AgencyPayInterval, number | null>;
   intervals: AgencyPayInterval[];

@@ -24,7 +24,7 @@ describe('pay page mapper', () => {
     });
     expect(fr.plans.at(0)).toEqual({
       key: 'essentiel', name: 'Gestion Essentiel', description: 'Pour démarrer', features: ['Contrats', 'Clients'],
-      marketplace: false, prices: { month: 149, year: 1490 }, intervals: ['month', 'year'],
+      marketplace: false, family: null, prices: { month: 149, year: 1490 }, intervals: ['month', 'year'],
     });
     const en = mapAgencyPayView(AgencyPayViewSchema.parse(RAW), 'en');
     expect(en.plans.at(0)?.name).toBe('Essential');
