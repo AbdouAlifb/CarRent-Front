@@ -29,10 +29,11 @@ describe('agency pay page rules', () => {
   });
 
   it('a plan without a pair stands alone, with no switch', () => {
-    const f = planFamilies([plan('gestion', false, 99, null), plan('resa', true, 199, null)]);
-    expect(f.map((x) => x.key)).toEqual(['gestion', 'resa']);
+    // Agreed plans without their pair: Essentiel without its option, the Complète option without its base.
+    const f = planFamilies([plan('essentiel', false, 149, null), plan('complete_resa', true, 299, null)]);
+    expect(f.map((x) => x.key)).toEqual(['essentiel', 'complete']); // a family named after its base key
     expect(hasBookingsSwitch(at(f, 1))).toBe(false);
-    expect(planOf(at(f, 1), true)?.key).toBe('resa');
+    expect(planOf(at(f, 1), true)?.key).toBe('complete_resa');
   });
 
   it('opens on the plan and interval picked at sign-up; falls back when not sold', () => {
@@ -88,6 +89,7 @@ describe('agency pack 8.1: the server family decides the grouping', () => {
     key, name: key, description: '', features: [], marketplace, family, prices: { month: 1, year: 10 }, intervals: ['month', 'year'],
   });
   it('groups by `family` whatever the keys, and opens on the picked plan with the switch on', () => {
+    // Deliberately NOT the agreed keys (starter / starter_plus / pro): the point is that only `family` groups.
     const plans = [p('starter', 'essentiel', false), p('starter_plus', 'essentiel', true), p('pro', 'complete', false)];
     const families = planFamilies(plans);
     expect(families.map((f) => f.key)).toEqual(['essentiel', 'complete']);
