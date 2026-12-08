@@ -24,6 +24,7 @@ import type {
   ExperienceFilters,
   ExperienceSelection,
   PartnerLead,
+  AgencyPayInterval,
   ProfileUpdate,
   VehicleBookingInput,
   VehicleFilters,
@@ -310,6 +311,26 @@ export function useMarkThreadRead() {
   });
 }
 export const useSubmitPartnerLead = () => useMutation({ mutationFn: (lead: PartnerLead) => api.partner.submit(lead) });
+
+/* ── Agency subscription pay page (agency pack 9.2): the e-mailed link's token is the credential ── */
+export const useAgencyPayView = (token: string) =>
+  useQuery({ queryKey: qk.agencyPay(token), queryFn: () => api.agencyPay.view(token), enabled: !!token, retry: false, staleTime: 0 });
+export const useAgencyPayCheckout = () =>
+  useMutation({ mutationFn: (v: { token: string; planKey: string; interval: AgencyPayInterval }) => api.agencyPay.checkout(v.token, v.planKey, v.interval) });
+export const useAgencyPayPortal = () => useMutation({ mutationFn: (token: string) => api.agencyPay.portal(token) });
+export const useAgencyPayResend = () => useMutation({ mutationFn: (token: string) => api.agencyPay.resend(token) });
+/** Agency pack 10.2: the demand figure (hidden on any failure; cached a while, it changes once a month). */
+export const useAgencyPayDemand = (token: string) =>
+  useQuery({ queryKey: [...qk.agencyPay(token), 'demand'], queryFn: () => api.agencyPay.demand(token), enabled: !!token, retry: false, staleTime: 60 * 60 * 1000 });
+/* ── Remote contract signing (agency pack Phase 5): the link's token + the customer's code are the credentials ── */
+export const useContractSignView = (token: string) =>
+  useQuery({ queryKey: qk.contractSign(token), queryFn: () => api.contractSign.view(token), enabled: !!token, retry: false, staleTime: 0 });
+export const useContractSignOpen = () => useMutation({ mutationFn: (v: { token: string; code: string }) => api.contractSign.open(v.token, v.code) });
+export const useContractSign = () =>
+  useMutation({
+    mutationFn: (v: { token: string; code: string; signature: Blob; points: number; consent: { text: string; lang: string } }) =>
+      api.contractSign.sign(v.token, v.code, v.signature, v.points, v.consent),
+  });
 export const useNewsletterSignup = () =>
   useMutation({ mutationFn: (email: string) => api.newsletter.subscribe(email) });
 /** Contact form (P14): `POST /api/send-email`. */
