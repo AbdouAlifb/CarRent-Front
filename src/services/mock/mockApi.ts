@@ -821,6 +821,89 @@ export function createMockApi(): Api {
         ),
     },
 
+    /*
+     * ── Agency subscription pay page (agency pack 9.2): demo link states by token — `expired`, `invalid`,
+     * `paid`, `card`, anything else = a trial with 12 days left. Nothing is charged: checkout opens the thanks page. ──
+     */
+    agencyPay: {
+      // Agency pack 10.2: the demo link « demand » shows the figure; every other demo link has it hidden.
+      demand: (token) => wait(token === 'demand' ? { show: true, bucket: 40, city: 'Marrakech', month: '2026-11' } : { show: false, city: null, month: '2026-11' }),
+      view: (token) => {
+        if (token === 'invalid') return Promise.reject(new ApiError('Lien invalide.', 'not_found', { status: 404, serverCode: 'INVALID_LINK' }));
+        if (token === 'expired') return Promise.reject(new ApiError('Lien expiré.', 'invalid', { status: 410, serverCode: 'LINK_EXPIRED' }));
+        const plan = (key: string, name: string, marketplace: boolean, month: number, year: number) => ({
+          key, name, description: '', features: [], marketplace, family: key.replace(/_resa$/, ''), prices: { month, year }, intervals: ['month', 'year'] as const,
+        });
+        const plans = [
+          plan('essentiel', 'Gestion Essentiel', false, 149, 1490),
+          plan('essentiel_resa', 'Gestion Essentiel + Réservations Cardnd', true, 199, 1990),
+          plan('complete', 'Gestion Complète', false, 249, 2490),
+          plan('complete_resa', 'Gestion Complète + Réservations Cardnd', true, 299, 2990),
+        ].map((p) => ({ ...p, intervals: [...p.intervals] }));
+        const trial = token !== 'paid' && token !== 'card';
+        return wait({
+          agencyName: 'Atlas Cars', agencyCity: 'Marrakech',
+          status: trial ? 'trialing' : token === 'card' ? 'past_due' : 'active', access: 'full',
+          trialEndsAt: trial ? new Date(Date.now() + 12 * 86400000).toISOString() : null,
+          readOnlyEndsAt: null, currentPeriodEnd: trial ? null : new Date(Date.now() + 20 * 86400000).toISOString(),
+          selectedPlan: 'essentiel', selectedInterval: 'month' as const, plans,
+          subscribed: !trial, canUpdateCard: token === 'card', trialDaysLeft: trial ? 12 : 0,
+          endsTrialNow: Object.fromEntries(plans.map((p) => [p.key, false])), renewableFrom: null, serverTime: new Date().toISOString(),
+        });
+      },
+      checkout: () => wait(`${window.location.origin}/agence/abonnement/merci?session_id=demo`),
+      portal: () => wait(`${window.location.origin}/agence/abonnement/merci`),
+      resend: () => wait('at***@atlas.ma'),
+    },
+
+    /*
+     * ── Remote contract signing (agency pack Phase 5): demo link states by token — `expired`, `invalid`, `locked`,
+     * `signed` (receipt), `changed`, `departure`; anything else = a terms contract to sign. The code is « 4567 ». ──
+     */
+    contractSign: (() => {
+      const refuse = (message: string, code: 'not_found' | 'invalid' | 'unauthorized', status: number, serverCode: string) =>
+        Promise.reject(new ApiError(message, code, { status, serverCode }));
+      const snapshot = (kind: 'terms' | 'departure') => ({
+        kind,
+        contractNumber: '2026-0042',
+        issuedOn: '2026-12-02',
+        agency: { name: 'Atlas Cars', address: '12 av. Hassan II, Agadir', phone: '0528 00 00 00', ice: '001234567000089', rc: '4521' },
+        driver: { firstName: 'Nadia', lastName: 'Bennani', idType: 'cin', idNumber: '••••4567', licenceNumber: '••••8812', birthDate: '1991-04-12' },
+        secondDriver: null,
+        vehicle: { type: 'car' as const, label: 'Dacia Logan', plate: '24680-ب-1' },
+        rental: { start: '2026-12-05', end: '2026-12-08', pickupTime: '10:00', returnTime: '10:00', days: 3 },
+        price: { perDay: 300, rental: 900, extras: [{ label: 'Siège bébé', amount: 60 }], total: 960 },
+        caution: { type: 'cheque', label: 'Chèque', amount: 5000 },
+        terms: "J'ai lu et j'accepte les conditions générales de location.",
+        departure: kind === 'departure' ? { kilometers: 40250, fuel: '3/4', comments: 'Rayure aile arrière gauche', diagram: '' } : null,
+      });
+      const kindOf = (token: string) => (token === 'departure' ? 'departure' : 'terms') as 'terms' | 'departure';
+      return {
+        view: (token: string) => {
+          if (token === 'invalid') return refuse('Lien invalide', 'not_found', 404, 'INVALID_LINK');
+          const state = (['expired', 'locked', 'signed'] as const).find((x) => x === token) ?? 'pending';
+          return wait({
+            state, kind: kindOf(token), expiresAt: new Date(Date.now() + 2 * 86400000).toISOString(), agencyName: 'Atlas Cars',
+            agencyCity: 'Agadir', vehicleType: 'car' as const, vehicleLabel: 'Dacia Logan', plate: '24680-ب-1', start: '2026-12-05',
+            end: '2026-12-08', contractNumber: '2026-0042', attemptsLeft: 5,
+          });
+        },
+        open: (token: string, code: string) => {
+          if (code.replace(/\s/g, '') !== '4567') return Promise.reject(new ApiError('Code incorrect', 'unauthorized', { status: 401, serverCode: 'WRONG_CODE', attemptsLeft: 4 }));
+          const signed = token === 'signed';
+          return wait({
+            state: signed ? ('signed' as const) : ('pending' as const), kind: kindOf(token), snapshot: snapshot(kindOf(token)),
+            changed: token === 'changed', expiresAt: new Date(Date.now() + 2 * 86400000).toISOString(),
+            signedAt: signed ? new Date().toISOString() : null, evidenceHash: signed ? 'a3f1c09e'.repeat(8) : '', signatureImage: '',
+          });
+        },
+        sign: (token: string) =>
+          token === 'changed'
+            ? refuse("L'agence a modifié le contrat : elle doit vous renvoyer un lien.", 'invalid', 409, 'CONTRACT_CHANGED')
+            : wait({ kind: kindOf(token), signedAt: new Date().toISOString(), evidenceHash: 'a3f1c09e'.repeat(8) }),
+      };
+    })(),
+
     /* ── Payments (P4): a demo card step, nothing is charged ── */
     payments: {
       config: () => wait({ provider: 'demo' as const, publishableKey: null, configured: true }),

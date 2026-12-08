@@ -207,6 +207,26 @@ export const routes: RouteObject[] = [
         }),
       },
 
+      /* ── Agency subscription pay page (agency pack 9.2): reached from an e-mailed link, no session ── */
+      {
+        path: paths.agencyPay,
+        lazy: page(() => import('@/features/agencyPay/pages/AgencyPayPage')),
+        handle: shell({ universe: VEH, center: 'none', top: { kind: 'inner', title: 'title.agencyPay' }, bottomNav: false }),
+      },
+      {
+        path: paths.agencyPayThanks,
+        lazy: page(() => import('@/features/agencyPay/pages/AgencyPayThanksPage')),
+        handle: shell({ universe: VEH, center: 'none', top: { kind: 'inner', title: 'title.agencyPay' }, bottomNav: false }),
+      },
+
+      /* ── Remote contract signing (agency pack Phase 5): reached from a WhatsApp link, no session ── */
+      {
+        path: paths.contractSign,
+        lazy: page(() => import('@/features/contractSign/pages/ContractSignPage')),
+        // Standalone (m22): a contract page, not a storefront page: no header, footer, newsletter or promos.
+        handle: shell({ universe: VEH, center: 'none', top: { kind: 'inner', title: 'title.contractSign' }, bottomNav: false, footer: false, chrome: false }),
+      },
+
       /* ── Partner ── */
       {
         path: paths.partner,

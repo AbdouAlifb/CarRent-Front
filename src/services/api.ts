@@ -1,4 +1,6 @@
 import type {
+  AgencyPayInterval,
+  AgencyPayView, AgencyDemandFigure,
   Agency,
   AvailabilityResult,
   BlogPost,
@@ -54,6 +56,9 @@ import type {
   VehicleKind,
   VehicleSearch,
   VehicleSummary,
+  ContractSignOpen,
+  ContractSignResult,
+  ContractSignTeaser,
 } from './domain';
 
 /**
@@ -256,6 +261,42 @@ export interface Api {
   crossSell: {
     experiences(query: CrossSellQuery): Promise<ExperienceSummary[]>;
   };
+
+  /*
+   * ── Agency subscription pay page (agency pack 9.2): `/api/billing/pay/:token`, public, the signed link is the
+   * credential. Errors: 404 `INVALID_LINK` → `not_found`; 410 `LINK_EXPIRED` → `invalid` with serverCode
+   * `LINK_EXPIRED` (the page offers a new link); 409 `ALREADY_SUBSCRIBED`, 503 `BILLING_NOT_CONFIGURED`, 502. ──
+   */
+  /*
+   * ── Remote contract signing (agency pack Phase 5): `/api/public/rental-sign/*`, public. The token (from the page's
+   * URL fragment) and the customer's code always travel in POST bodies, never in a URL. Errors: 404 `INVALID_LINK`,
+   * 401 `WRONG_CODE`, 423 `LINK_LOCKED`, 410 `LINK_EXPIRED` / `LINK_CANCELLED`, 409 `ALREADY_SIGNED` /
+   * `CONTRACT_CHANGED`, 400 `CONSENT_REQUIRED` / `EMPTY_SIGNATURE` / `NO_SIGNATURE`. ──
+   */
+  contractSign: {
+    /** `POST /view {token}` → the link before the code. */
+    view(token: string): Promise<ContractSignTeaser>;
+    /** `POST /open {token, code}` → the contract, or the receipt once signed. */
+    open(token: string, code: string): Promise<ContractSignOpen>;
+    /**
+     * `POST /sign` multipart `{token, code, consent, consentText, lang, points, signature}`. `consentText` is the exact
+     * sentence the customer ticked and `lang` the page's language: both are kept in the signature's evidence.
+     */
+    sign(token: string, code: string, signature: Blob, points: number, consent: { text: string; lang: string }): Promise<ContractSignResult>;
+  };
+
+  agencyPay: {
+    /** `GET /api/billing/pay/:token`. */
+    view(token: string): Promise<AgencyPayView>;
+    /** `POST /api/billing/pay/:token/checkout {planKey, interval}` → the Stripe Checkout URL to open. */
+    checkout(token: string, planKey: string, interval: AgencyPayInterval): Promise<string>;
+    /** `POST /api/billing/pay/:token/portal` → the Stripe page that updates the card. */
+    portal(token: string): Promise<string>;
+    /** `POST /api/billing/pay/:token/resend` (a valid or recently expired link) → the masked address it went to. */
+    resend(token: string): Promise<string>;
+    /** `GET /api/billing/pay/:token/demand` → the agency-safe demand figure of the agency's city (agency pack 10.2). */
+    demand(token: string): Promise<AgencyDemandFigure>;
+  };
 }
 
 /** What the cross-sell rail asks for: the stay's city (as the backend stores it) and days (`yyyy-MM-dd`). */
@@ -277,6 +318,8 @@ export interface ApiErrorDetails {
   serverCode?: string;
   /** Reservation created before the payment step failed (kept: retried, never duplicated). */
   reservationId?: string;
+  /** Contract signing page: codes left before the link locks, as the server counts them (`WRONG_CODE`). */
+  attemptsLeft?: number;
 }
 
 /** Errors the UI knows how to show. Message is user-facing French. */

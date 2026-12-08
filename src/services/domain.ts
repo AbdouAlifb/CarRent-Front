@@ -918,6 +918,123 @@ export interface VehicleResultsPage {
   blackout?: boolean;
 }
 
+/*
+ * ── Agency subscription pay page (agency pack 9.2): what `GET /api/billing/pay/:token` answers, mapped.
+ * The signed link in the agency's e-mail is the only credential (no session). No id, e-mail or Stripe id. ──
+ */
+export type AgencyPayInterval = 'month' | 'year';
+
+export interface AgencyPayPlan {
+  key: string;
+  name: string;
+  description: string;
+  features: string[];
+  /** Includes the Cardnd bookings (marketplace) option. */
+  marketplace: boolean;
+  /** Agency pack 8.1: the management plan this row belongs to (server `family`); null on an older catalogue. */
+  family: string | null;
+  /** MAD amounts the cards show (Stripe charges the plan's own price; null = not sold on that interval). */
+  prices: Record<AgencyPayInterval, number | null>;
+  intervals: AgencyPayInterval[];
+}
+
+/**
+ * Agency pack 10.2: « Plus de N réservations confirmées à <ville> le mois dernier » — the agency's own city, one
+ * bucketed total across agencies, hidden (`show: false`) below the thresholds or while the server keeps it off.
+ */
+export interface AgencyDemandFigure {
+  show: boolean;
+  /** « Plus de N »: N floored to 10 (below 100) or 50. */
+  bucket?: number;
+  city: string | null;
+  /** `YYYY-MM`, the last full month. */
+  month: string;
+}
+
+export interface AgencyPayView {
+  agencyName: string;
+  agencyCity: string;
+  /** Resolved subscription status (`trialing`, `active`, `past_due`, `grace`, `expired`, `canceled`, `none`…). */
+  status: string;
+  /** `full`, `read_only` or `locked`. */
+  access: string;
+  trialEndsAt: string | null;
+  readOnlyEndsAt: string | null;
+  currentPeriodEnd: string | null;
+  selectedPlan: string | null;
+  selectedInterval: AgencyPayInterval | null;
+  plans: AgencyPayPlan[];
+  /** Nothing to buy: paid, exempt, or a Stripe subscription running. */
+  subscribed: boolean;
+  /** A Stripe subscription in payment trouble: the card can be updated. */
+  canUpdateCard: boolean;
+  trialDaysLeft: number;
+  /** Per plan: paying it now ends the trial (else the first charge waits for the trial's end). */
+  endsTrialNow: Record<string, boolean>;
+  /** A bank-transfer period: from this date a card payment renews it. */
+  renewableFrom: string | null;
+  serverTime: string | null;
+}
+
+/* ── Remote contract signing (agency pack Phase 5): `/contrat/signer#t=<token>` ── */
+export type ContractSignState = 'pending' | 'signed' | 'signed_in_person' | 'expired' | 'locked' | 'cancelled' | 'closed' | 'invalid';
+/** `terms`: conditions before the handover (the departure state is signed in person); `departure`: the full contract. */
+export type ContractSignKind = 'terms' | 'departure';
+
+/** What the page shows before the code: no personal data. */
+export interface ContractSignTeaser {
+  state: ContractSignState;
+  kind: ContractSignKind;
+  expiresAt: string | null;
+  agencyName: string;
+  agencyCity: string;
+  vehicleType: 'car' | 'bike';
+  vehicleLabel: string;
+  plate: string;
+  /** `yyyy-mm-dd`. */
+  start: string;
+  end: string;
+  contractNumber: string;
+  attemptsLeft: number;
+}
+
+/** The contract as the server built it (the exact snapshot that is hashed and frozen with the signature). */
+export interface ContractSnapshot {
+  kind: ContractSignKind;
+  contractNumber: string;
+  issuedOn: string;
+  agency: { name: string; address: string; phone: string; ice: string; rc: string };
+  driver: { firstName: string; lastName: string; idType: string; idNumber: string; licenceNumber: string; birthDate: string };
+  secondDriver: { firstName: string; lastName: string; idNumber: string } | null;
+  vehicle: { type: 'car' | 'bike'; label: string; plate: string };
+  rental: { start: string; end: string; pickupTime: string; returnTime: string; days: number };
+  price: { perDay: number; rental: number; extras: { label: string; amount: number }[]; total: number };
+  caution: { type: string; label: string; amount: number };
+  /** French, as printed on the paper contract. */
+  terms: string;
+  departure: { kilometers: number | null; fuel: string; comments: string; diagram: string } | null;
+}
+
+export interface ContractSignOpen {
+  state: 'pending' | 'signed';
+  kind: ContractSignKind;
+  snapshot: ContractSnapshot | null;
+  /** The agency modified the contract since the link: it cannot be signed. */
+  changed: boolean;
+  expiresAt: string | null;
+  /** Receipt only. */
+  signedAt: string | null;
+  evidenceHash: string;
+  /** Receipt only: the signature as a `data:` URI ('' when unavailable). */
+  signatureImage: string;
+}
+
+export interface ContractSignResult {
+  kind: ContractSignKind;
+  signedAt: string;
+  evidenceHash: string;
+}
+
 /** A downloadable file (voucher PDF). */
 export interface DownloadFile {
   blob: Blob;

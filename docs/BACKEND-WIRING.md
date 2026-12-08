@@ -97,6 +97,8 @@ Pages never call `fetch` or storage; `services/storage.ts` gained raw-key and se
 | trips.toRate | `GET /api/stats/client/reservations` + `GET /api/ratings/client` (legacy home prompt) |
 | reviews.list / remove | `GET /api/ratings/client` · `DELETE /api/ratings/:id` |
 | account.partnerStatus | `GET /api/client/auth/partner/status` |
+| agencyPay.view / checkout / portal / resend | `GET /api/billing/pay/:token` · `POST …/:token/checkout {planKey, interval}` → `{url}` · `POST …/:token/portal` → `{url}` · `POST …/:token/resend` → `{email}` (public, `auth: 'none'`; 404 `INVALID_LINK`, 410 `LINK_EXPIRED`, 409 `ALREADY_SUBSCRIBED`, 503 `BILLING_NOT_CONFIGURED`; mapper `mappers/agencyPay.ts`) |
+| contractSign.view / open / sign | `POST /api/public/rental-sign/view {token}` · `POST …/open {token, code}` · `POST …/sign` multipart `{token, code, consent, points, signature}` (public, `auth: 'none'`; the token comes from the page's URL fragment and only travels in POST bodies; 404 `INVALID_LINK`, 401 `WRONG_CODE`, 423 `LINK_LOCKED`, 410 `LINK_EXPIRED`/`LINK_CANCELLED`, 409 `ALREADY_SIGNED`/`CONTRACT_CHANGED`; mapper `mappers/contractSign.ts`) |
 | results.page | cars `GET /api/client/available-cars?page&limit` (20, `VITE_RESULTS_PAGE_SIZE` in tests); bikes: one page |
 | results.activityCategory | `GET /api/categories` (name of an activity category id) |
 
