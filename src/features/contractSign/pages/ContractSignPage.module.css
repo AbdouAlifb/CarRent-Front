@@ -6,8 +6,16 @@
 
 .langs {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 12px;
   margin-bottom: 14px;
+}
+
+/* The page stands alone (no storefront header): the brand mark sits at the start of the language row. */
+.logo {
+  margin-inline-end: auto;
+  flex-shrink: 0;
 }
 
 .card {

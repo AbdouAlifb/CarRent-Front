@@ -12,6 +12,7 @@ import { MobileTopBar } from './MobileTopBar';
 import { PageFallback } from './PageFallback';
 import { PreferencesPopover } from './PreferencesPopover';
 import { useShellOverrides } from './ShellContext';
+import { shellParts } from './shellConfig';
 import { useScrollState } from './useScrollState';
 import { useShellHandle } from './useShellHandle';
 import { usePageViews } from './usePageViews';
@@ -27,12 +28,25 @@ export function AppShell() {
   usePageViews();
   useLiveChat();
   const overrides = useShellOverrides();
-  const bottomNav = (handle.bottomNav ?? true) && !overrides.hideBottomNav;
-  const footer = handle.footer ?? true;
+  const { chrome, footer, bottomNav } = shellParts(handle, overrides.hideBottomNav);
 
   useEffect(() => {
     document.documentElement.dataset.universe = handle.universe;
   }, [handle.universe]);
+
+  // A standalone page (contract signing): the page alone, no storefront around it.
+  if (!chrome) {
+    return (
+      <div className={clsx(styles.app, styles.bare)}>
+        <main id="main" tabIndex={-1} className={styles.main}>
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
+        </main>
+        <ScrollRestoration />
+      </div>
+    );
+  }
 
   return (
     <div className={clsx(styles.app, handle.hero && styles.hero, !bottomNav && styles.noBottomNav)}>

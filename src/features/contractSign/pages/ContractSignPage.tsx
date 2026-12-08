@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { Seo } from '@/components/seo/Seo';
-import { Alert, Button, Checkbox, EmptyState, Segmented, Skeleton, TextField } from '@/design-system';
+import { Alert, Button, Checkbox, EmptyState, LogoMark, Segmented, Skeleton, TextField } from '@/design-system';
 import { useLocale } from '@/i18n';
 import { ApiError } from '@/services/api';
 import type { ContractSignOpen, ContractSignTeaser, ContractSnapshot } from '@/services/domain';
@@ -70,6 +70,7 @@ export default function ContractSignPage() {
     <div className={`l-wrap m-page ${styles.page}`} dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
       <Seo title={t('seoTitle')} description={t('seoDescription')} noindex />
       <div className={styles.langs}>
+        <LogoMark size={36} className={styles.logo} />
         <Segmented
           label={t('lang.label')}
           value={lang}

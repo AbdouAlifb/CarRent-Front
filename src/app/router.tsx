@@ -221,7 +221,8 @@ export const routes: RouteObject[] = [
       {
         path: paths.contractSign,
         lazy: page(() => import('@/features/contractSign/pages/ContractSignPage')),
-        handle: shell({ universe: VEH, center: 'none', top: { kind: 'inner', title: 'title.contractSign' }, bottomNav: false }),
+        // Standalone (m22): a contract page, not a storefront page: no header, footer, newsletter or promos.
+        handle: shell({ universe: VEH, center: 'none', top: { kind: 'inner', title: 'title.contractSign' }, bottomNav: false, footer: false, chrome: false }),
       },
 
       /* ── Partner ── */

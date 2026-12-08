@@ -31,6 +31,21 @@ export interface ShellHandle {
   footer?: boolean;
   /** Where «Retour» goes when there is no in-app history. */
   parent?: string;
+  /**
+   * Storefront chrome (default true). `false` = a standalone page: no header, top bar, footer, bottom bar,
+   * search sheets or promotional layers (the remote contract signing page, opened from a WhatsApp link).
+   */
+  chrome?: boolean;
 }
 
 export const DEFAULT_HANDLE: ShellHandle = { universe: 'veh', center: 'pill', top: { kind: 'inner' } };
+
+/** Which shell parts a route shows. A standalone page (`chrome: false`) shows none of them. */
+export function shellParts(handle: ShellHandle, hideBottomNav = false): { chrome: boolean; footer: boolean; bottomNav: boolean } {
+  const chrome = handle.chrome ?? true;
+  return {
+    chrome,
+    footer: chrome && (handle.footer ?? true),
+    bottomNav: chrome && (handle.bottomNav ?? true) && !hideBottomNav,
+  };
+}
