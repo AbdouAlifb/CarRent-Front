@@ -66,11 +66,12 @@ export const en = translation<typeof fr>()({
   'reasons.blacklist.title': 'Shared blacklist',
   'reasons.blacklist.text': 'Spot customers reported by other agencies before you hand over the keys.',
   'reasons.bookings.title': 'Cardnd customers on top',
+  'why.more': 'All features and prices',
   'reasons.bookings.text':
     'Turn on the «Réservations Cardnd» option to also receive requests from our customers, paid online.',
   'faq.price.q': 'How much does it cost?',
   'faq.price.a':
-    'The first 30 days are free, with no card and no commitment. Then you choose the Gestion Essentiel or Gestion Complète plan: prices are shown in the app.',
+    'The first 30 days are free, with no card and no commitment. Then: Gestion Essentiel at {essentiel} MAD a month, Gestion Complète at {complete} MAD a month (VAT included), and {option} MAD more a month with the Réservations Cardnd option.',
   'faq.computer.q': 'Do I need a computer?',
   'faq.computer.a':
     'No: everything happens in the app, on iPhone and Android. If you want, you can also request access to the web dashboard from the app (Agence → Mon agence).',
@@ -87,4 +88,123 @@ export const en = translation<typeof fr>()({
   'cta.title': 'Ready to <accent>get started?</accent>',
   'cta.text': 'Download Cardnd, tap «Vous êtes une agence ?» and create your agency in minutes.',
   'cta.help': 'A question? <link>Contact us</link>',
+  'soft.seoTitle': 'Management software for car rental agencies in Morocco',
+  'soft.seoDescription':
+    'Run your rental agency from your phone: contracts, deposits, vehicle check sheets, fleet, papers and Excel exports. 30-day free trial, no card needed.',
+  'soft.appName': 'Cardnd for rental agencies',
+  'soft.crumbHome': 'Home',
+  'soft.crumb': 'Software for rental agencies',
+
+  'soft.hero.eyebrow': 'Car rental software · Morocco',
+  'soft.hero.title': 'Management software for <accent>rental agencies.</accent>',
+  'soft.hero.lead':
+    'Counter contracts, deposits, payments, vehicle check sheets, fleet and vehicle papers: the Cardnd app runs your whole agency, on iPhone and Android. No computer needed.',
+  'soft.hero.trial': '30-day free trial',
+  'soft.hero.noCard': 'No card needed',
+  'soft.hero.vehicles': 'Excel exports of your data',
+  'soft.hero.guide': 'See the sign-up guide',
+  'soft.hero.shotAlt': 'The «Today» screen of the Cardnd app for agencies',
+
+  'soft.features.eyebrow': 'Features',
+  'soft.features.lead': 'Your whole agency,',
+  'soft.features.accent': 'in a single app.',
+  'soft.feature.counter.title': 'Contracts and payments',
+  'soft.feature.counter.text':
+    'Create a counter rental in a few steps: customer, vehicle, dates, price, advance and deposit. Track what is paid, what is still due and the deposits you hold.',
+  'soft.feature.counter.alt': 'A rental in the app: payments, balance due and deposit',
+  'soft.feature.checkin.title': 'Check sheets and damage',
+  'soft.feature.checkin.text':
+    'At handover and return, mark the vehicle’s condition on a diagram: scratches, damage and notes stay in the rental’s file.',
+  'soft.feature.checkin.alt': 'Vehicle diagram to mark scratches and damage',
+  'soft.feature.fleet.title': 'Your fleet at a glance',
+  'soft.feature.fleet.text':
+    'Cars and motorbikes, available, rented out or in maintenance, with their daily price. Add a vehicle by picking the model, year and plate.',
+  'soft.feature.fleet.alt': 'The «Mon parc» screen: vehicles available, rented out and in maintenance',
+  'soft.feature.papers.title': 'Vehicle papers',
+  'soft.feature.papers.text':
+    'Insurance, roadworthiness test, road tax and registration: every due date is tracked, and expired papers are flagged in time.',
+  'soft.feature.papers.alt': 'A vehicle’s papers with their expiry dates',
+  'soft.feature.calendar.title': 'Rental calendar',
+  'soft.feature.calendar.text':
+    'By week, two weeks or month: see at a glance which vehicle is rented out, booked or in maintenance.',
+  'soft.feature.calendar.alt': 'The vehicle calendar over one week',
+  'soft.feature.exports.title': 'Your data in Excel',
+  'soft.feature.exports.text':
+    'Export rentals, payments, customers, fleet and expenses to Excel or CSV, then send the file by WhatsApp, by email or to your accountant.',
+  'soft.feature.exports.alt': 'The «Exports» screen: Excel or CSV, by period',
+
+  'soft.contract.eyebrow': 'Rental contract',
+  'soft.contract.lead': 'The car rental contract,',
+  'soft.contract.accent': 'with no paper and no computer.',
+  'soft.contract.text':
+    'Each counter rental creates its contract in the app: the customer and their licence, the vehicle, the dates, the price, the advance, the deposit and the check sheet. Share the contract as a PDF from your phone (print, WhatsApp, email): the rental stays in your history, with its payments.',
+
+  'soft.extras.eyebrow': 'And also',
+  'soft.extras.lead': 'Built for',
+  'soft.extras.accent': 'agencies in Morocco.',
+  'soft.extra.customers.title': 'Customer file',
+  'soft.extra.customers.text': 'Every customer with their contact details and rental history.',
+  'soft.extra.blacklist.title': 'Shared blacklist',
+  'soft.extra.blacklist.text':
+    'Before you hand over the keys, see whether other Cardnd agencies have reported a customer.',
+  'soft.extra.reminders.title': 'Return and payment reminders',
+  'soft.extra.reminders.text': 'The app reminds you of upcoming returns and balances to collect.',
+  'soft.extra.expenses.title': 'Expenses and statistics',
+  'soft.extra.expenses.text':
+    'Record each vehicle’s expenses and track what your agency takes in (Gestion Complète plan).',
+  'soft.extra.web.title': 'Web dashboard',
+  'soft.extra.web.text': 'Prefer a big screen? Request your web dashboard access from the app.',
+  'soft.extra.bookings.title': 'Cardnd customers on top',
+  'soft.extra.bookings.text':
+    'With the Réservations Cardnd option, also receive bookings from cardnd.com customers.',
+
+  'soft.pricing.eyebrow': 'Pricing',
+  'soft.pricing.lead': 'Simple prices,',
+  'soft.pricing.accent': 'no commitment.',
+  'soft.plan.essentiel.name': 'Gestion Essentiel',
+  'soft.plan.essentiel.text': 'The essentials to run your counter rentals.',
+  'soft.plan.complete.name': 'Gestion Complète',
+  'soft.plan.complete.text': 'Your whole agency, expenses and statistics included.',
+  'soft.plan.price': '{amount} MAD',
+  'soft.plan.per': 'a month, VAT incl.',
+  'soft.plan.withOption': '{plan} + Réservations Cardnd',
+  'soft.planFeature.contracts': 'Counter contracts and rentals',
+  'soft.planFeature.payments': 'Payments, deposits and balances',
+  'soft.planFeature.customers': 'Customer file',
+  'soft.planFeature.blacklist': 'Blacklist shared between agencies',
+  'soft.planFeature.reminders': 'Return and payment reminders',
+  'soft.planFeature.documents': 'Documents and vehicle check sheets',
+  'soft.planFeature.exports': 'Excel exports of your data',
+  'soft.planFeature.everything': 'Everything in Gestion Essentiel',
+  'soft.planFeature.expenses': 'Expenses and cost tracking',
+  'soft.planFeature.stats': 'Agency statistics',
+  'soft.pricing.option':
+    'Réservations Cardnd option: {amount} MAD more a month (VAT incl.), to also receive bookings from Cardnd customers.',
+  'soft.pricing.yearly': 'Yearly payment: pay 10 months, get 12. Prices include 20% VAT.',
+  'soft.pricing.trial':
+    '30 days free, no card needed. Nothing is charged when the trial ends: you pay for your plan online, through the link sent to you by email.',
+  'soft.pricing.who':
+    'For rental agencies established in Morocco: sign-up asks for your ICE and trade register numbers.',
+
+  'soft.faq.eyebrow': 'Frequently asked questions',
+  'soft.faq.lead': 'Good to',
+  'soft.faq.accent': 'know.',
+  'soft.faq.who.q': 'Who can use Cardnd?',
+  'soft.faq.who.a':
+    'Car and motorbike rental agencies established in Morocco. At sign-up, the app asks for your ICE (15 digits), your trade register number and its city.',
+  'soft.faq.computer.q': 'Do I need a computer?',
+  'soft.faq.computer.a':
+    'No: everything happens in the app, on iPhone and Android. If you prefer a big screen, request access to the web dashboard from the app (Agence → Mon agence).',
+  'soft.faq.trial.q': 'What happens after the 30-day trial?',
+  'soft.faq.trial.a':
+    'Nothing is charged: the trial needs no card. To carry on, you pay for your plan online, through the link sent to you by email. Without payment, your space becomes read-only, then closes; your data is kept.',
+  'soft.faq.export.q': 'Can I get my data out?',
+  'soft.faq.export.a':
+    'Yes. Export your rentals, payments, customers, fleet and expenses to Excel or CSV from the app, even when your space is read-only.',
+  'soft.faq.contract.q': 'Can I make my rental contracts on my phone?',
+  'soft.faq.contract.a':
+    'Yes. Each counter rental creates its contract (customer, vehicle, dates, price, advance, deposit and check sheet), which you share as a PDF from your phone.',
+  'soft.faq.bookings.q': 'How do I receive bookings from Cardnd customers?',
+  'soft.faq.bookings.a':
+    'Turn on «Recevoir les réservations Cardnd» on your plan, then, in the app: sign the agreement, have your bank details (RIB) verified and turn on online payments.',
 });

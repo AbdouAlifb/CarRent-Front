@@ -59,8 +59,8 @@ export function Promos({ banner }: { banner: boolean }) {
 
   return (
     <>
-      {/* Not on «Devenir partenaire»: the page is itself the app's download page, for agencies (Decision 125). */}
-      {banner && !bot && pathname !== paths.partner && <AppBanner />}
+      {/* Not on the agency pages: they are themselves the app's download pages, for agencies (Decisions 125, 126). */}
+      {banner && !bot && pathname !== paths.partner && pathname !== paths.agencySoftware && <AppBanner />}
       {open === 'payment' && config && (
         <PaymentAnnouncement mode={config.paymentMode} onClose={() => setOpen(null)} />
       )}

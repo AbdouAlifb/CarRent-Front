@@ -32,3 +32,60 @@ export const REASONS: { id: 'counter' | 'fleet' | 'blacklist' | 'bookings'; icon
 ];
 
 export const FAQ = ['price', 'computer', 'account', 'bookings', 'vehicles'] as const;
+
+/* ── «Logiciel de gestion pour agence de location» (`/logiciel-location-voiture`, Decision 126) ── */
+
+/**
+ * The app's features, one card each with its screen. Only what is live in production for every agency: no team roles,
+ * import, fines, invoices, remote signing or ID scan (agency-pack flags, off). Add a card the day a flag goes on.
+ */
+export const FEATURES: {
+  id: 'counter' | 'checkin' | 'fleet' | 'papers' | 'calendar' | 'exports';
+  image: string;
+}[] = [
+  { id: 'counter', image: `${SHOT}/logiciel-encaissements.webp` },
+  { id: 'checkin', image: `${SHOT}/logiciel-etat-des-lieux.webp` },
+  { id: 'fleet', image: `${SHOT}/logiciel-parc.webp` },
+  { id: 'papers', image: `${SHOT}/logiciel-papiers.webp` },
+  { id: 'calendar', image: `${SHOT}/logiciel-calendrier.webp` },
+  { id: 'exports', image: `${SHOT}/logiciel-exports.webp` },
+];
+
+/** Shorter items, without a screen. */
+export const EXTRAS: { id: 'customers' | 'blacklist' | 'reminders' | 'expenses' | 'web' | 'bookings'; icon: IconName }[] = [
+  { id: 'customers', icon: 'users' },
+  { id: 'blacklist', icon: 'shieldCheck' },
+  { id: 'reminders', icon: 'bell' },
+  { id: 'expenses', icon: 'creditCard' },
+  { id: 'web', icon: 'globe' },
+  { id: 'bookings', icon: 'bolt' },
+];
+
+/**
+ * The plans and their monthly price in MAD, VAT included (TTC), as agreed by the owner and seeded in Stripe:
+ * `CarRent-back/domain/billing/agreedPlans.js` (SEED_VERSION 3). Yearly = 10 × monthly; the «Réservations Cardnd»
+ * option adds `OPTION_MONTHLY`. If the seed changes, change these numbers, the plan texts and the JSON-LD with it.
+ */
+type PlanFeature =
+  | 'contracts'
+  | 'payments'
+  | 'customers'
+  | 'blacklist'
+  | 'reminders'
+  | 'documents'
+  | 'exports'
+  | 'everything'
+  | 'expenses'
+  | 'stats';
+/* Complète's «Équipe et accès par rôle» is left out while team roles are off in production. */
+export const PLANS: { id: 'essentiel' | 'complete'; monthly: number; features: PlanFeature[] }[] = [
+  {
+    id: 'essentiel',
+    monthly: 149,
+    features: ['contracts', 'payments', 'customers', 'blacklist', 'reminders', 'documents', 'exports'],
+  },
+  { id: 'complete', monthly: 249, features: ['everything', 'expenses', 'stats'] },
+];
+export const OPTION_MONTHLY = 50;
+
+export const SOFTWARE_FAQ = ['who', 'computer', 'trial', 'export', 'contract', 'bookings'] as const;

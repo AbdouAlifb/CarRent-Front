@@ -20,6 +20,8 @@ export const paths = {
   forgotPassword: '/authentication/forgot-password',
   resetPassword: '/authentication/reset-password',
   partner: '/join-us',
+  /* The agency app's features and prices, for search engines (Decision 126): linked from the footer and /join-us only. */
+  agencySoftware: '/logiciel-location-voiture',
   /* Agency subscription pay page (agency pack 9.2, D18): the e-mailed pay link `?t=<token>`, and Stripe's return. */
   agencyPay: '/agence/abonnement',
   agencyPayThanks: '/agence/abonnement/merci',

@@ -75,6 +75,14 @@ describe('PartnerPage (Decision 125: agencies go to the app)', () => {
     expect(within(first).getByText(/Vous êtes une agence \?/)).toBeInTheDocument();
   });
 
+  it('links to the software page (features and prices, Decision 126)', () => {
+    renderPage();
+    expect(screen.getByRole('link', { name: /Toutes les fonctionnalités et les tarifs/ })).toHaveAttribute(
+      'href',
+      '/logiciel-location-voiture',
+    );
+  });
+
   it('keeps a contact link for questions', () => {
     renderPage();
     expect(screen.getByRole('link', { name: 'Contactez-nous' })).toHaveAttribute('href', '/contact-us');
