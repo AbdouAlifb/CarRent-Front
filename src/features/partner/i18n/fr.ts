@@ -1,38 +1,32 @@
-/** «Devenir partenaire» (join-us page): hero, steps, reasons, form, FAQ. */
+/** «Devenir partenaire» (join-us page): the agency app (store badges), the guide, reasons, FAQ (Decision 125). */
 export const fr = {
-  seoTitle: 'Devenir partenaire : louez votre flotte sur Cardnd',
+  seoTitle: 'Devenir partenaire : gérez votre agence avec l’app Cardnd',
   seoDescription:
-    'Agence de location de voitures ou de motos au Maroc ? Rejoignez Cardnd : des clients vérifiés, des réservations payées en ligne et un tableau de bord agence.',
+    'Agence de location de voitures ou de motos au Maroc ? Téléchargez l’application Cardnd : contrats, cautions, parc et clients au même endroit. Essai gratuit de 30 jours, sans carte bancaire.',
 
   /* Hero */
   'hero.eyebrow': 'Agences de location · Maroc',
-  'hero.title': 'Il est facile de <accent>commencer sur Cardnd.</accent>',
+  'hero.title': 'Votre agence, <accent>dans votre poche.</accent>',
   'hero.lead':
-    'Recevez des demandes de clients déjà pré-autorisées, acceptez celles qui vous conviennent et remettez le véhicule sur présentation du bon.',
-  'hero.start': 'Commencer',
-  'hero.how': 'Comment ça marche',
+    'Contrats, cautions, encaissements, parc et clients : gérez toute votre agence depuis l’application Cardnd, et recevez en plus les réservations de nos clients.',
+  'hero.trial': 'Essai gratuit de 30 jours',
+  'hero.noCard': 'Sans carte bancaire',
   'hero.vehicles': 'Voitures et motos',
-  'hero.cities': '{count} villes au Maroc',
-  'hero.answer': 'Réponse sous 2 jours ouvrés',
+  'hero.guide': 'Voir le guide pas à pas',
+  'hero.shotAlt': 'L’écran « Aujourd’hui » de l’application Cardnd pour les agences',
 
-  /* Sample request (illustration) */
-  'sample.label': 'Exemple de demande reçue par une agence',
-  'sample.new': 'Nouvelle demande',
-  'sample.ago': 'il y a 2 min',
-  'sample.similar': '{name} · ou similaire',
-  'sample.forAgency': 'Pour votre agence',
-  'sample.card': 'Carte du client',
-  'sample.held': 'Pré-autorisée',
-  'sample.pass': 'Laisser passer',
-  'sample.passed': 'La demande reste ouverte pour les autres agences de la ville.',
-  'sample.accept': 'Accepter',
-  'sample.accepted': 'Acceptée : le client est débité et reçoit son bon QR.',
-  'sample.first': 'La première agence qui accepte obtient la réservation',
+  /* Store badges */
+  'store.appStore.small': 'Télécharger dans l’',
+  'store.appStore.name': 'App Store',
+  'store.appStore.label': 'Télécharger Cardnd dans l’App Store',
+  'store.googlePlay.small': 'Disponible sur',
+  'store.googlePlay.name': 'Google Play',
+  'store.googlePlay.label': 'Télécharger Cardnd sur Google Play',
 
   /* Sections */
-  'how.eyebrow': 'En 3 étapes',
-  'how.lead': 'Comment',
-  'how.accent': 'ça marche.',
+  'how.eyebrow': 'Guide pas à pas',
+  'how.lead': 'Devenez agence Cardnd',
+  'how.accent': 'en quelques minutes.',
   'why.eyebrow': 'Pourquoi Cardnd',
   'why.lead': 'Pensé pour les',
   'why.accent': 'agences.',
@@ -40,73 +34,60 @@ export const fr = {
   'faq.lead': 'Avant de',
   'faq.accent': 'vous lancer.',
   step: 'Étape {number}',
-  'steps.signup.title': 'Inscrivez-vous',
-  'steps.signup.text':
-    'Indiquez les informations de votre agence (nom, localisation). Notre équipe examinera ensuite votre demande.',
-  'steps.cars.title': 'Ajoutez vos voitures',
-  'steps.cars.text': 'Après validation, renseignez la marque, le prix et les règles applicables pour chaque véhicule.',
-  'steps.finish.title': 'Finalisez',
-  'steps.finish.text': 'Une fois publiées, vos annonces peuvent commencer à recevoir et gérer des réservations.',
-  'reasons.held.title': 'Demandes pré-autorisées',
-  'reasons.held.text':
-    'La carte du client est bloquée avant que la demande vous arrive, puis débitée quand vous acceptez.',
-  'reasons.choose.title': 'Vous choisissez',
-  'reasons.choose.text':
-    'Acceptez les demandes qui vous conviennent. La première agence qui accepte obtient la réservation.',
-  'reasons.handover.title': 'Remise sécurisée',
-  'reasons.handover.text': 'Le client présente son bon QR et son code PIN au moment de la prise en charge.',
-  'reasons.price.title': 'Votre prix, votre caution',
-  'reasons.price.text':
-    'Vous fixez votre tarif et gérez la caution. Les frais de service Cardnd sont ajoutés au prix affiché au client.',
-  'faq.price.q': 'Qui fixe le prix de location ?',
+  'steps.download.title': 'Téléchargez l’application',
+  'steps.download.text':
+    'Installez Cardnd depuis l’App Store ou Google Play, puis touchez « Vous êtes une agence ? » en bas de l’écran.',
+  'steps.download.alt': 'Écran d’inscription avec le lien « Vous êtes une agence ? »',
+  'steps.account.title': 'Créez votre compte',
+  'steps.account.text':
+    'Entrez votre e-mail et le code de vérification reçu. Déjà client Cardnd ? Connectez-vous : le même compte sert pour l’agence.',
+  'steps.account.alt': 'Écran « Espace agence » : créer un compte ou se connecter',
+  'steps.agency.title': 'Décrivez votre agence',
+  'steps.agency.text':
+    'Nom, type (voitures, motos ou les deux), nombre de véhicules, ville et adresse, puis votre ICE et votre registre de commerce.',
+  'steps.agency.alt': 'Fiche « Votre agence » : ville, zone, adresse et contact',
+  'steps.plan.title': 'Choisissez votre formule',
+  'steps.plan.text':
+    'Gestion Essentiel ou Gestion Complète, avec ou sans les réservations Cardnd. Touchez « Créer mon agence » : 30 jours gratuits, sans engagement.',
+  'steps.plan.alt': 'Choix de la formule et essai gratuit de 30 jours',
+  'steps.fleet.title': 'Ajoutez vos véhicules',
+  'steps.fleet.text':
+    'Dans « Mon parc », choisissez le modèle, l’année, la ville et les plaques. Vos voitures et motos sont prêtes à être louées.',
+  'steps.fleet.alt': 'Récapitulatif d’ajout d’une voiture au parc',
+  'steps.manage.title': 'Gérez tout au quotidien',
+  'steps.manage.text':
+    'Locations au comptoir, calendrier, remise du véhicule, clients, dépenses et exports : toute votre agence dans l’onglet « Agence ».',
+  'steps.manage.alt': 'L’onglet « Agence » et ses modules',
+  'reasons.counter.title': 'Contrats et encaissements',
+  'reasons.counter.text':
+    'Créez vos locations au comptoir et suivez avances, soldes à encaisser et cautions au même endroit.',
+  'reasons.fleet.title': 'Un parc toujours à jour',
+  'reasons.fleet.text':
+    'Le statut de chaque véhicule, et ses papiers à renouveler (assurance, visite technique) signalés à temps.',
+  'reasons.blacklist.title': 'Liste noire partagée',
+  'reasons.blacklist.text': 'Repérez les clients signalés par d’autres agences avant de leur remettre les clés.',
+  'reasons.bookings.title': 'Les clients Cardnd en plus',
+  'reasons.bookings.text':
+    'Activez l’option « Réservations Cardnd » pour recevoir aussi les demandes de nos clients, payées en ligne.',
+  'faq.price.q': 'Combien ça coûte ?',
   'faq.price.a':
-    'Vous fixez votre tarif journalier pour chaque véhicule. Les frais de service Cardnd sont ajoutés au prix affiché au client : votre part reste celle que vous avez définie.',
-  'faq.dispatch.q': 'Comment les réservations sont-elles attribuées ?',
-  'faq.dispatch.a':
-    'Chaque demande est envoyée aux agences vérifiées disponibles dans la ville. La première agence qui accepte obtient la réservation ; si vous laissez passer, les autres agences peuvent l’accepter.',
-  'faq.charge.q': 'Quand le client est-il débité ?',
-  'faq.charge.a':
-    'Sa carte est pré-autorisée au moment de la demande, puis débitée lorsque votre agence accepte. Si aucune agence n’accepte, la pré-autorisation est libérée.',
-  'faq.deposit.q': 'Qui gère la caution ?',
-  'faq.deposit.a': 'Votre agence, au moment de la prise en charge : empreinte bancaire ou espèces, selon vos règles.',
-  'faq.review.q': 'Combien de temps pour être validé ?',
-  'faq.review.a':
-    'Un chargé de partenariat examine votre dossier et vous contacte sous 2 jours ouvrés. Vous pourrez ensuite ajouter vos véhicules.',
+    'Les 30 premiers jours sont gratuits, sans carte bancaire ni engagement. Ensuite, vous choisissez la formule Gestion Essentiel ou Gestion Complète : les tarifs sont affichés dans l’application.',
+  'faq.computer.q': 'Faut-il un ordinateur ?',
+  'faq.computer.a':
+    'Non : tout se fait depuis l’application, sur iPhone comme sur Android. Si vous le souhaitez, demandez aussi l’accès au tableau de bord web depuis l’application (Agence → Mon agence).',
+  'faq.account.q': 'J’ai déjà un compte client Cardnd. Que faire ?',
+  'faq.account.a':
+    'Touchez « Vous êtes une agence ? », puis connectez-vous avec votre compte : il sert aussi pour votre agence.',
+  'faq.bookings.q': 'Comment recevoir les réservations des clients Cardnd ?',
+  'faq.bookings.a':
+    'Activez l’option « Recevoir les réservations Cardnd » sur votre formule, puis, dans l’application : signez la convention, faites vérifier votre RIB et activez les paiements en ligne.',
+  'faq.vehicles.q': 'Puis-je ajouter des motos ?',
+  'faq.vehicles.a':
+    'Oui. Choisissez « voitures », « motos » ou les deux en créant votre agence, puis ajoutez chaque véhicule depuis « Mon parc ».',
 
-  /* Form */
-  'form.eyebrow': 'Rejoignez notre réseau',
-  'form.title': 'Parlez-nous de <accent>votre agence.</accent>',
-  'form.lead': 'Un chargé de partenariat examine votre dossier et vous contacte sous 2 jours ouvrés.',
-  'form.fromAccount': '{email} · demande envoyée depuis votre compte',
-  'form.signIn': 'Connectez-vous pour envoyer votre demande.',
-  'form.company': 'Nom commercial de l’agence *',
-  'form.companyPlaceholder': 'Nom de votre agence',
-  'form.manager': 'Nom du directeur de l’agence *',
-  'form.managerPlaceholder': 'Prénom et nom',
-  'form.email': 'E-mail *',
-  'form.emailPlaceholder': 'vous@agence.ma',
-  'form.phoneMain': 'Téléphone (principal) *',
-  'form.phoneExtra': 'Téléphone supplémentaire',
-  'form.phoneRemove': 'Retirer ce numéro',
-  'form.phoneAdd': '+ Ajouter un numéro',
-  'form.fleet': 'Taille de votre flotte *',
-  'form.fleetPlaceholder': 'Nombre de véhicules',
-  'form.type': 'Type d’agence *',
-  'form.typeLabel': 'Type d’agence',
-  'form.city': 'Ville *',
-  'form.address': 'Adresse complète *',
-  'form.addressPlaceholder': 'Entrez l’adresse',
-  'form.photo': 'Photo du responsable',
-  'form.optional': '(facultatif)',
-  'form.submit': 'Envoyer ma demande',
-  'error.company': 'Indiquez le nom commercial de l’agence.',
-  'error.manager': 'Indiquez le nom du directeur de l’agence.',
-  'error.email': 'Saisissez une adresse e-mail valide.',
-  'error.phoneRequired': 'Indiquez un numéro de téléphone.',
-  'error.phoneFormat': 'Numéro à 9 chiffres, par exemple 6 12 34 56 78.',
-  'error.fleet': 'Indiquez un nombre (1 ou plus).',
-  'error.address': 'Indiquez l’adresse complète.',
-  'sent.title': 'Merci ! Nous avons bien reçu vos informations.',
-  'sent.text':
-    'Votre demande a été envoyée avec succès. Un chargé de partenariat examinera votre dossier et vous contactera sous 2 jours ouvrés.',
+  /* Closing band */
+  'cta.title': 'Prêt à vous <accent>lancer ?</accent>',
+  'cta.text':
+    'Téléchargez Cardnd, touchez « Vous êtes une agence ? » et créez votre agence en quelques minutes.',
+  'cta.help': 'Une question ? <link>Contactez-nous</link>',
 } as const;

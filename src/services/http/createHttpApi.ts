@@ -2141,6 +2141,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
     // Through the client (AU-02): an expired token or a 401 ends the session like any authed call.
     const res = await http.blob(path, {
       auth: 'required',
+      // i18n-ignore: MIME type, not text («application» is also a word of the French catalogues)
       headers: { Accept: 'application/pdf, */*' },
       messages: { unauthorized: tx('voucher.signIn') },
       timeoutMs: 60_000,
