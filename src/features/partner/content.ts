@@ -1,55 +1,34 @@
 import type { IconName } from '@/design-system';
-import type { PartnerLead } from '@/services/domain';
-
-/** Cities an agency can register in (legacy «Devenir partenaire» form): names as the backend stores them. */
-// i18n-ignore-start: city names are sent to the server as they are (proper nouns, same in English)
-export const PARTNER_CITIES = [
-  'Marrakech',
-  'Casablanca',
-  'Rabat',
-  'Agadir',
-  'Fès',
-  'Tanger',
-  'Nador',
-  'Kénitra',
-  'Essaouira',
-  'Dakhla',
-  'Tétouan',
-  'Salé',
-  'Témara',
-  'Laâyoune',
-  'Oujda',
-  'Khénifra',
-] as const;
-// i18n-ignore-end
 
 /**
- * Agency types the backend accepts (`agencyType` enum `cars|bikes|both`): «Activités» stays hidden until the
- * server takes it (Decision 23); motos are sent as `bikes` by the http layer.
+ * «Devenir partenaire» sends agencies to the mobile app (Decision 125): agencies sign up and run their agency in
+ * the app (self-serve, 30-day trial), so the page shows the store badges and a step-by-step guide with real screens.
+ * Texts are in ./i18n: each item names its keys (`steps.<id>.title`, `steps.<id>.text`…).
  */
-export const PARTNER_TYPES = ['cars', 'motos'] as const satisfies readonly PartnerLead['type'][];
 
-export const MAX_PHONES = 3;
+/** Screenshots of the app (Android, demo agency on the local stack), in `public/assets/img/partner/`. */
+const SHOT = '/assets/img/partner';
 
-/* Texts are in ./i18n: each item names its keys (`steps.<id>.title`, `steps.<id>.text`…). */
+export const HERO_SHOT = `${SHOT}/app-aujourdhui.webp`;
 
-export const STEPS: { id: 'signup' | 'cars' | 'finish'; icon: IconName; stroke: number }[] = [
-  { id: 'signup', icon: 'user', stroke: 1.9 },
-  { id: 'cars', icon: 'car', stroke: 1.9 },
-  { id: 'finish', icon: 'check', stroke: 2.4 },
+/** Screenshots are 540 × 1200 (the phone's 9:20). */
+export const SHOT_WIDTH = 540;
+export const SHOT_HEIGHT = 1200;
+
+export const STEPS: { id: 'download' | 'account' | 'agency' | 'plan' | 'fleet' | 'manage'; image: string }[] = [
+  { id: 'download', image: `${SHOT}/app-1-entree.webp` },
+  { id: 'account', image: `${SHOT}/app-2-compte.webp` },
+  { id: 'agency', image: `${SHOT}/app-3-agence.webp` },
+  { id: 'plan', image: `${SHOT}/app-4-formule.webp` },
+  { id: 'fleet', image: `${SHOT}/app-5-parc.webp` },
+  { id: 'manage', image: `${SHOT}/app-6-agence.webp` },
 ];
 
-export const REASONS: { id: 'held' | 'choose' | 'handover' | 'price'; icon: IconName }[] = [
-  { id: 'held', icon: 'lock' },
-  { id: 'choose', icon: 'bolt' },
-  { id: 'handover', icon: 'qr' },
-  { id: 'price', icon: 'creditCard' },
+export const REASONS: { id: 'counter' | 'fleet' | 'blacklist' | 'bookings'; icon: IconName }[] = [
+  { id: 'counter', icon: 'creditCard' },
+  { id: 'fleet', icon: 'car' },
+  { id: 'blacklist', icon: 'shieldCheck' },
+  { id: 'bookings', icon: 'bolt' },
 ];
 
-export const FAQ = ['price', 'dispatch', 'charge', 'deposit', 'review'] as const;
-
-/**
- * The hero's sample request is an illustration of what an agency receives. Its agency share is an
- * example figure (the services expose no agency-side amount).
- */
-export const SAMPLE_AGENCY_SHARE = 1040;
+export const FAQ = ['price', 'computer', 'account', 'bookings', 'vehicles'] as const;

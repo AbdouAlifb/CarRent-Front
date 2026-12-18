@@ -319,9 +319,10 @@ await flow(
     await page.locator('article').filter({ hasText: /€\d/ }).first().waitFor();
 
     await page.goto(`${MOCK}/join-us`);
-    await page.getByRole('heading', { level: 1, name: /It’s easy to get started on Cardnd/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: /Your agency, in your pocket/ }).waitFor();
     await page.getByText('Step 1').waitFor();
-    await page.getByRole('button', { name: 'Who sets the rental price?' }).waitFor();
+    await page.getByRole('button', { name: 'How much does it cost?' }).waitFor();
+    await page.getByRole('link', { name: 'Get Cardnd on Google Play' }).first().waitFor();
 
     // The demo agency (reached by its slug): verified pill, «Partner since November 2026»-style date, fleet count.
     await page.goto(`${MOCK}/pages/agency/atlas-cars-marrakech`);

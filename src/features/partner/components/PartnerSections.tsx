@@ -1,7 +1,8 @@
 import { Icon } from '@/design-system';
 import { useT } from '@/i18n';
-import { REASONS, STEPS } from '../content';
+import { REASONS, SHOT_HEIGHT, SHOT_WIDTH, STEPS } from '../content';
 import { messages } from '../i18n';
+import { PhoneShot } from './PhoneShot';
 import styles from './PartnerSections.module.css';
 
 /** Section title (`.sec-hd`): eyebrow, then «Lead *accent*». */
@@ -28,16 +29,20 @@ export function SectionHead({
   );
 }
 
-/** «En 3 étapes» (`.pt-steps`). */
+/** The guide: one card per step, with the app screen it happens on (a swipeable rail on phones). */
 export function PartnerSteps() {
   const t = useT(messages);
   return (
     <ol className={styles.steps}>
       {STEPS.map((s, i) => (
         <li key={s.id} className={styles.step}>
-          <span className={styles.stepIcon}>
-            <Icon name={s.icon} size={22} strokeWidth={s.stroke} />
-          </span>
+          <PhoneShot
+            className={styles.shot}
+            src={s.image}
+            alt={t(`steps.${s.id}.alt`)}
+            width={SHOT_WIDTH}
+            height={SHOT_HEIGHT}
+          />
           <span className={styles.stepNo}>{t.rich('step', { number: i + 1 })}</span>
           <b className="t-display t-h3">{t(`steps.${s.id}.title`)}</b>
           <p className="t-small t-muted">{t(`steps.${s.id}.text`)}</p>
