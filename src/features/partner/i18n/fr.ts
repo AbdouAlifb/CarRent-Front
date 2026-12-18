@@ -67,11 +67,12 @@ export const fr = {
   'reasons.blacklist.title': 'Liste noire partagée',
   'reasons.blacklist.text': 'Repérez les clients signalés par d’autres agences avant de leur remettre les clés.',
   'reasons.bookings.title': 'Les clients Cardnd en plus',
+  'why.more': 'Toutes les fonctionnalités et les tarifs',
   'reasons.bookings.text':
     'Activez l’option « Réservations Cardnd » pour recevoir aussi les demandes de nos clients, payées en ligne.',
   'faq.price.q': 'Combien ça coûte ?',
   'faq.price.a':
-    'Les 30 premiers jours sont gratuits, sans carte bancaire ni engagement. Ensuite, vous choisissez la formule Gestion Essentiel ou Gestion Complète : les tarifs sont affichés dans l’application.',
+    'Les 30 premiers jours sont gratuits, sans carte bancaire ni engagement. Ensuite : Gestion Essentiel à {essentiel} MAD TTC par mois, Gestion Complète à {complete} MAD TTC par mois, et {option} MAD de plus par mois avec l’option Réservations Cardnd.',
   'faq.computer.q': 'Faut-il un ordinateur ?',
   'faq.computer.a':
     'Non : tout se fait depuis l’application, sur iPhone comme sur Android. Si vous le souhaitez, demandez aussi l’accès au tableau de bord web depuis l’application (Agence → Mon agence).',
@@ -90,4 +91,125 @@ export const fr = {
   'cta.text':
     'Téléchargez Cardnd, touchez « Vous êtes une agence ? » et créez votre agence en quelques minutes.',
   'cta.help': 'Une question ? <link>Contactez-nous</link>',
+  /* ── «Logiciel de gestion pour agence de location» (/logiciel-location-voiture, Decision 126) ── */
+  'soft.seoTitle': 'Logiciel de gestion pour agence de location de voitures au Maroc',
+  'soft.seoDescription':
+    'Gérez votre agence de location depuis votre téléphone : contrats, cautions, état des lieux, parc, papiers et exports Excel. Essai gratuit de 30 jours, sans carte.',
+  'soft.appName': 'Cardnd pour les agences de location',
+  'soft.crumbHome': 'Accueil',
+  'soft.crumb': 'Logiciel pour agences de location',
+
+  'soft.hero.eyebrow': 'Logiciel de location de voitures · Maroc',
+  'soft.hero.title': 'Logiciel de gestion pour <accent>agence de location.</accent>',
+  'soft.hero.lead':
+    'Contrats au comptoir, cautions, encaissements, état des lieux, parc et papiers des véhicules : l’application Cardnd gère toute votre agence, sur iPhone comme sur Android. Sans ordinateur.',
+  'soft.hero.trial': 'Essai gratuit de 30 jours',
+  'soft.hero.noCard': 'Sans carte bancaire',
+  'soft.hero.vehicles': 'Exports Excel de vos données',
+  'soft.hero.guide': 'Voir le guide d’inscription',
+  'soft.hero.shotAlt': 'L’écran « Aujourd’hui » de l’application Cardnd pour les agences',
+
+  'soft.features.eyebrow': 'Fonctionnalités',
+  'soft.features.lead': 'Toute votre agence,',
+  'soft.features.accent': 'dans une seule application.',
+  'soft.feature.counter.title': 'Contrats et encaissements',
+  'soft.feature.counter.text':
+    'Créez une location au comptoir en quelques étapes : client, véhicule, dates, prix, avance et caution. Suivez ce qui est payé, ce qui reste à encaisser et les cautions détenues.',
+  'soft.feature.counter.alt': 'Une location dans l’application : paiements, reste à payer et caution',
+  'soft.feature.checkin.title': 'État des lieux et dommages',
+  'soft.feature.checkin.text':
+    'À la remise et au retour du véhicule, notez son état sur un schéma : rayures, dommages et remarques restent dans le dossier de la location.',
+  'soft.feature.checkin.alt': 'Schéma du véhicule pour noter rayures et dommages',
+  'soft.feature.fleet.title': 'Votre parc en un coup d’œil',
+  'soft.feature.fleet.text':
+    'Voitures et motos, disponibles, louées ou en entretien, avec leur prix par jour. Ajoutez un véhicule en choisissant le modèle, l’année et la plaque.',
+  'soft.feature.fleet.alt': 'L’écran « Mon parc » : véhicules disponibles, loués et en entretien',
+  'soft.feature.papers.title': 'Papiers des véhicules',
+  'soft.feature.papers.text':
+    'Assurance, visite technique, vignette et carte grise : chaque échéance est suivie, et les papiers expirés sont signalés à temps.',
+  'soft.feature.papers.alt': 'Les papiers d’un véhicule avec leur date d’expiration',
+  'soft.feature.calendar.title': 'Calendrier des locations',
+  'soft.feature.calendar.text':
+    'Par semaine, deux semaines ou mois : voyez d’un coup d’œil quel véhicule est loué, réservé ou en entretien.',
+  'soft.feature.calendar.alt': 'Le calendrier des véhicules sur une semaine',
+  'soft.feature.exports.title': 'Vos données en Excel',
+  'soft.feature.exports.text':
+    'Exportez locations, encaissements, clients, parc et dépenses en Excel ou CSV, puis envoyez le fichier par WhatsApp, par e-mail ou à votre comptable.',
+  'soft.feature.exports.alt': 'L’écran « Exports » : Excel ou CSV, par période',
+
+  'soft.contract.eyebrow': 'Contrat de location',
+  'soft.contract.lead': 'Le contrat de location de voiture,',
+  'soft.contract.accent': 'sans papier ni ordinateur.',
+  'soft.contract.text':
+    'Chaque location au comptoir crée son contrat dans l’application : le client et son permis, le véhicule, les dates, le prix, l’avance, la caution et l’état des lieux. Partagez le contrat en PDF depuis le téléphone (impression, WhatsApp, e-mail) : la location reste dans votre historique, avec ses paiements.',
+
+  'soft.extras.eyebrow': 'Et aussi',
+  'soft.extras.lead': 'Pensé pour les',
+  'soft.extras.accent': 'agences au Maroc.',
+  'soft.extra.customers.title': 'Fichier clients',
+  'soft.extra.customers.text': 'Chaque client avec ses coordonnées et l’historique de ses locations.',
+  'soft.extra.blacklist.title': 'Liste noire partagée',
+  'soft.extra.blacklist.text':
+    'Avant de remettre les clés, voyez si un client a été signalé par d’autres agences Cardnd.',
+  'soft.extra.reminders.title': 'Rappels de retour et de paiement',
+  'soft.extra.reminders.text': 'L’application vous rappelle les retours prévus et les soldes à encaisser.',
+  'soft.extra.expenses.title': 'Dépenses et statistiques',
+  'soft.extra.expenses.text':
+    'Notez les dépenses de chaque véhicule et suivez ce qu’encaisse votre agence (formule Gestion Complète).',
+  'soft.extra.web.title': 'Tableau de bord web',
+  'soft.extra.web.text':
+    'Vous préférez un grand écran ? Demandez votre accès au tableau de bord web depuis l’application.',
+  'soft.extra.bookings.title': 'Les clients Cardnd en plus',
+  'soft.extra.bookings.text':
+    'Avec l’option Réservations Cardnd, recevez aussi les réservations des clients de cardnd.com.',
+
+  'soft.pricing.eyebrow': 'Tarifs',
+  'soft.pricing.lead': 'Des tarifs simples,',
+  'soft.pricing.accent': 'sans engagement.',
+  'soft.plan.essentiel.name': 'Gestion Essentiel',
+  'soft.plan.essentiel.text': 'L’essentiel pour gérer vos locations au comptoir.',
+  'soft.plan.complete.name': 'Gestion Complète',
+  'soft.plan.complete.text': 'Toute la gestion de l’agence, dépenses et statistiques comprises.',
+  'soft.plan.price': '{amount} MAD',
+  'soft.plan.per': 'TTC par mois',
+  'soft.plan.withOption': '{plan} + Réservations Cardnd',
+  'soft.planFeature.contracts': 'Contrats et locations au comptoir',
+  'soft.planFeature.payments': 'Encaissements, cautions et soldes',
+  'soft.planFeature.customers': 'Fichier clients',
+  'soft.planFeature.blacklist': 'Liste noire partagée entre agences',
+  'soft.planFeature.reminders': 'Rappels de retour et de paiement',
+  'soft.planFeature.documents': 'Documents et états des lieux',
+  'soft.planFeature.exports': 'Exports Excel de vos données',
+  'soft.planFeature.everything': 'Tout Gestion Essentiel',
+  'soft.planFeature.expenses': 'Dépenses et suivi des coûts',
+  'soft.planFeature.stats': 'Statistiques de l’agence',
+  'soft.pricing.option':
+    'Option Réservations Cardnd : {amount} MAD TTC de plus par mois, pour recevoir aussi les réservations des clients Cardnd.',
+  'soft.pricing.yearly': 'Paiement annuel : 10 mois payés pour 12. Prix TTC, TVA de 20 % incluse.',
+  'soft.pricing.trial':
+    '30 jours gratuits, sans carte bancaire. À la fin de l’essai, rien n’est prélevé automatiquement : vous réglez votre formule en ligne, par le lien reçu par e-mail.',
+  'soft.pricing.who':
+    'Pour les agences de location établies au Maroc : l’inscription demande votre ICE et votre registre de commerce.',
+
+  'soft.faq.eyebrow': 'Questions fréquentes',
+  'soft.faq.lead': 'Bon à',
+  'soft.faq.accent': 'savoir.',
+  'soft.faq.who.q': 'Qui peut utiliser Cardnd ?',
+  'soft.faq.who.a':
+    'Les agences de location de voitures et de motos établies au Maroc. À l’inscription, l’application demande votre ICE (15 chiffres), votre registre de commerce et sa ville.',
+  'soft.faq.computer.q': 'Faut-il un ordinateur ?',
+  'soft.faq.computer.a':
+    'Non : tout se fait depuis l’application, sur iPhone comme sur Android. Si vous préférez un grand écran, demandez l’accès au tableau de bord web depuis l’application (Agence → Mon agence).',
+  'soft.faq.trial.q': 'Que se passe-t-il après les 30 jours d’essai ?',
+  'soft.faq.trial.a':
+    'Rien n’est prélevé : l’essai se fait sans carte bancaire. Pour continuer, vous réglez votre formule en ligne, par le lien reçu par e-mail. Sans paiement, votre espace passe en consultation seule, puis se ferme ; vos données sont conservées.',
+  'soft.faq.export.q': 'Puis-je récupérer mes données ?',
+  'soft.faq.export.a':
+    'Oui. Exportez vos locations, encaissements, clients, parc et dépenses en Excel ou CSV depuis l’application, y compris quand votre espace est en consultation seule.',
+  'soft.faq.contract.q': 'Puis-je faire mes contrats de location sur téléphone ?',
+  'soft.faq.contract.a':
+    'Oui. Chaque location au comptoir crée son contrat (client, véhicule, dates, prix, avance, caution et état des lieux), que vous partagez en PDF depuis le téléphone.',
+  'soft.faq.bookings.q': 'Comment recevoir les réservations des clients Cardnd ?',
+  'soft.faq.bookings.a':
+    'Activez l’option « Recevoir les réservations Cardnd » sur votre formule, puis, dans l’application : signez la convention, faites vérifier votre RIB et activez les paiements en ligne.',
 } as const;

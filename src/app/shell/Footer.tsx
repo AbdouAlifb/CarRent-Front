@@ -55,6 +55,9 @@ export function Footer() {
           <Link to={paths.partner}>
             {t('becomePartner')}
           </Link>
+          <Link to={paths.agencySoftware}>
+            {t('footer.software')}
+          </Link>
           <Link to={paths.about}>
             {t('footer.about')}
           </Link>

@@ -1,22 +1,22 @@
 import clsx from 'clsx';
 import { useId, useState } from 'react';
 import { Icon } from '@/design-system';
-import { useT } from '@/i18n';
-import { FAQ } from '../content';
-import { messages } from '../i18n';
+import type { FaqItem } from '../seo';
 import styles from './PartnerFaq.module.css';
 
-/** Accordion (`.faq`): one answer open at a time, the first one open on arrival. */
-export function PartnerFaq() {
-  const t = useT(messages);
+/**
+ * Accordion (`.faq`): one answer open at a time, the first one open on arrival. `items` come from `../seo`
+ * (`partnerFaq`, `softwareFaq`), the same list as the page's FAQPage markup.
+ */
+export function PartnerFaq({ items }: { items: FaqItem[] }) {
   const [open, setOpen] = useState(0);
   const base = useId();
   return (
     <div className={styles.faq}>
-      {FAQ.map((item, i) => {
+      {items.map((item, i) => {
         const on = open === i;
         return (
-          <div key={item} className={clsx(styles.item, on && styles.on)}>
+          <div key={item.q} className={clsx(styles.item, on && styles.on)}>
             <h3>
               <button
                 type="button"
@@ -24,13 +24,13 @@ export function PartnerFaq() {
                 aria-controls={`${base}-${i}`}
                 onClick={() => setOpen(on ? -1 : i)}
               >
-                {t(`faq.${item}.q`)}
+                {item.q}
                 <Icon name="chevronRight" size={18} strokeWidth={2.2} />
               </button>
             </h3>
             {on && (
               <p id={`${base}-${i}`} className={styles.answer}>
-                {t(`faq.${item}.a`)}
+                {item.a}
               </p>
             )}
           </div>

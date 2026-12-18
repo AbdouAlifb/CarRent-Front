@@ -6,6 +6,8 @@ import { messages } from '../i18n';
 import styles from './StoreBadges.module.css';
 
 type Store = 'appStore' | 'googlePlay';
+/** The page the badge is on, for the Pixel `source`: `join_us_hero`, `agency_software_footer`… */
+export type BadgePage = 'join_us' | 'agency_software';
 
 /* Logos from the legacy site's store badges (`public/assets/img/icons/app-store.svg`, `google-play.svg`). */
 const APPLE =
@@ -22,7 +24,15 @@ const STORES: { id: Store; href: string; logo: string; viewBox: string }[] = [
  * «Télécharger dans l'App Store» / «Disponible sur Google Play». A click is the page's conversion: Meta Pixel
  * `Lead` (the agency form that used to send it is gone, Decision 125).
  */
-export function StoreBadges({ source, className }: { source: 'hero' | 'guide' | 'footer'; className?: string }) {
+export function StoreBadges({
+  page = 'join_us',
+  source,
+  className,
+}: {
+  page?: BadgePage;
+  source: 'hero' | 'guide' | 'footer';
+  className?: string;
+}) {
   const t = useT(messages);
   return (
     <div className={clsx(styles.badges, className)}>
@@ -35,7 +45,7 @@ export function StoreBadges({ source, className }: { source: 'hero' | 'guide' | 
           rel="noopener noreferrer"
           aria-label={t(`store.${s.id}.label`)}
           onClick={() =>
-            track('Lead', { lead_type: 'agency', source: `join_us_${source}`, content_name: s.id })
+            track('Lead', { lead_type: 'agency', source: `${page}_${source}`, content_name: s.id })
           }
         >
           <svg className={styles.logo} viewBox={s.viewBox} aria-hidden="true" focusable="false">

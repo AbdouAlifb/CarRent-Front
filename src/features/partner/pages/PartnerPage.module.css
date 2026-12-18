@@ -1,2 +1,4 @@
 /* A little air between the fixed header and the section title when scrolled to. */
 .anchor { scroll-margin-top: 20px; }
+.more { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-weight: 700; font-size: 15px; color: var(--c-primary); text-decoration: none; }
+.more:hover { text-decoration: underline; }

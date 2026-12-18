@@ -233,6 +233,12 @@ export const routes: RouteObject[] = [
         lazy: page(() => import('@/features/partner/pages/PartnerPage')),
         handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.partner' } }),
       },
+      /* The agency app's features and prices (Decision 126): no tab, no nav entry, linked from the footer and /join-us. */
+      {
+        path: paths.agencySoftware,
+        lazy: page(() => import('@/features/partner/pages/SoftwarePage')),
+        handle: shell({ universe: VEH, center: 'pill', top: { kind: 'inner', title: 'title.software' } }),
+      },
 
       /* ── Experiences (behind the platform kill switch) ── */
       {
