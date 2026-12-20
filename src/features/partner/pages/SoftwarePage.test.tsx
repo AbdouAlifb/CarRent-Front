@@ -58,13 +58,16 @@ describe('SoftwarePage (Decision 126: agency software page for search engines)',
       expect(text).not.toMatch(off);
   });
 
-  it('shows the prices (MAD TTC), the option, the trial terms and who can sign up', () => {
+  it('shows the prices (MAD, no tax line), the option, the trial terms and who can sign up', () => {
     renderPage();
     const pricing = screen.getByRole('heading', { name: /Des tarifs simples/ }).closest('section');
     if (!pricing) throw new Error('pricing');
     for (const p of PLANS) expect(within(pricing).getByText(`${p.monthly} MAD`)).toBeInTheDocument();
-    expect(within(pricing).getByText(new RegExp(`${OPTION_MONTHLY} MAD TTC de plus par mois`))).toBeInTheDocument();
-    expect(within(pricing).getByText(/rien n’est prélevé automatiquement/)).toBeInTheDocument();
+    expect(within(pricing).getByText(new RegExp(`${OPTION_MONTHLY} MAD de plus par mois`))).toBeInTheDocument();
+    // 2026-12-20: 15-day trial; a saved card is charged at the trial end, cancel before = nothing taken.
+    expect(within(pricing).getByText(/15 jours gratuits/)).toBeInTheDocument();
+    expect(within(pricing).getByText(/prélevé automatiquement à la fin de l’essai ; résiliez avant/)).toBeInTheDocument();
+    expect(pricing.textContent).not.toMatch(/TTC|TVA/);
     expect(within(pricing).getByText(/ICE et votre registre de commerce/)).toBeInTheDocument();
   });
 
@@ -117,7 +120,8 @@ describe('agency pages: heads and structured data', () => {
     const faq = byType(h.jsonLd, 'FAQPage');
     const text = JSON.stringify(faq);
     expect(text).not.toMatch(/affichés dans l’application/);
-    for (const p of PLANS) expect(text).toContain(`${p.monthly} MAD TTC`);
+    for (const p of PLANS) expect(text).toContain(`${p.monthly} MAD par mois`);
+    expect(text).not.toMatch(/TTC|30 premiers jours/);
   });
 
   it('both agency pages are prerendered with their JSON-LD', () => {
