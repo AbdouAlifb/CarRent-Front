@@ -4,14 +4,14 @@ import type { fr } from './fr';
 export const en = translation<typeof fr>()({
   seoTitle: 'Become a partner: run your agency with the Cardnd app',
   seoDescription:
-    'A car or motorbike rental agency in Morocco? Download the Cardnd app: contracts, deposits, fleet and customers in one place. 15-day free trial, no card needed.',
+    'A car or motorbike rental agency in Morocco? Download the Cardnd app: contracts, deposits, fleet and customers in one place. 15-day free trial: nothing is charged before it ends.',
 
   'hero.eyebrow': 'Rental agencies · Morocco',
   'hero.title': 'Your agency, <accent>in your pocket.</accent>',
   'hero.lead':
     'Contracts, deposits, payments, fleet and customers: run your whole agency from the Cardnd app, and receive bookings from our customers on top.',
   'hero.trial': '15-day free trial',
-  'hero.noCard': 'No card needed',
+  'hero.noCard': 'Nothing charged during the trial',
   'hero.vehicles': 'Cars and motorbikes',
   'hero.guide': 'See the step-by-step guide',
   'hero.shotAlt': 'The «Today» screen of the Cardnd app for agencies',
@@ -71,7 +71,7 @@ export const en = translation<typeof fr>()({
     'Turn on the «Réservations Cardnd» option to also receive requests from our customers, paid online.',
   'faq.price.q': 'How much does it cost?',
   'faq.price.a':
-    'The first 15 days are free, with no card and no commitment. Then: Gestion Essentiel at {essentiel} MAD a month, Gestion Complète at {complete} MAD a month, and {option} MAD more a month with the Réservations Cardnd option.',
+    'The first 15 days are free with no commitment: you save a card when you sign up (0 MAD), nothing is charged before the trial ends and you can cancel before at no cost. Then: Gestion Essentiel at {essentiel} MAD a month, Gestion Complète at {complete} MAD a month, and {option} MAD more a month with the Réservations Cardnd option.',
   'faq.computer.q': 'Do I need a computer?',
   'faq.computer.a':
     'No: everything happens in the app, on iPhone and Android. If you want, you can also request access to the web dashboard from the app (Agence → Mon agence).',
@@ -90,7 +90,7 @@ export const en = translation<typeof fr>()({
   'cta.help': 'A question? <link>Contact us</link>',
   'soft.seoTitle': 'Management software for car rental agencies in Morocco',
   'soft.seoDescription':
-    'Run your rental agency from your phone: contracts, deposits, vehicle check sheets, fleet, papers and Excel exports. 15-day free trial, no card needed.',
+    'Run your rental agency from your phone: contracts, deposits, vehicle check sheets, fleet, papers and Excel exports. 15-day free trial, no commitment.',
   'soft.appName': 'Cardnd for rental agencies',
   'soft.crumbHome': 'Home',
   'soft.crumb': 'Software for rental agencies',
@@ -100,7 +100,7 @@ export const en = translation<typeof fr>()({
   'soft.hero.lead':
     'Counter contracts, deposits, payments, vehicle check sheets, fleet and vehicle papers: the Cardnd app runs your whole agency, on iPhone and Android. No computer needed.',
   'soft.hero.trial': '15-day free trial',
-  'soft.hero.noCard': 'No card needed',
+  'soft.hero.noCard': 'Nothing charged during the trial',
   'soft.hero.vehicles': 'Excel exports of your data',
   'soft.hero.guide': 'See the sign-up guide',
   'soft.hero.shotAlt': 'The «Today» screen of the Cardnd app for agencies',
@@ -182,7 +182,7 @@ export const en = translation<typeof fr>()({
     'Réservations Cardnd option: {amount} MAD more a month, to also receive bookings from Cardnd customers.',
   'soft.pricing.yearly': 'Yearly payment: pay 10 months, get 12.',
   'soft.pricing.trial':
-    '15 days free, no card needed. To carry on, you pay for your plan online, through the link sent to you by email. If you save a card, the payment is taken automatically when the trial ends; cancel before and nothing is charged.',
+    '15 days free. You save a card when you sign up (0 MAD); the payment is taken automatically when the trial ends. Cancel before and nothing is charged.',
   'soft.pricing.who':
     'For rental agencies established in Morocco: sign-up asks for your ICE and trade register numbers.',
 
@@ -197,7 +197,7 @@ export const en = translation<typeof fr>()({
     'No: everything happens in the app, on iPhone and Android. If you prefer a big screen, request access to the web dashboard from the app (Agence → Mon agence).',
   'soft.faq.trial.q': 'What happens after the 15-day trial?',
   'soft.faq.trial.a':
-    'Without a saved card, nothing is charged: to carry on, you pay for your plan online, through the link sent to you by email. If you saved a card, the first payment is taken automatically when the trial ends, unless you cancel before from your Subscription page. Without payment, your space becomes read-only, then closes; your data is kept.',
+    'You save a card when you sign up (0 MAD). The first payment is taken automatically when the trial ends, unless you cancel before from your Subscription page: then nothing is charged. If your card is declined, you carry on with the trial and pay later through the link sent by email. Without payment, your space becomes read-only, then closes; your data is kept.',
   'soft.faq.export.q': 'Can I get my data out?',
   'soft.faq.export.a':
     'Yes. Export your rentals, payments, customers, fleet and expenses to Excel or CSV from the app, even when your space is read-only.',

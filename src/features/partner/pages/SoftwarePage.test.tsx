@@ -66,7 +66,7 @@ describe('SoftwarePage (Decision 126: agency software page for search engines)',
     expect(within(pricing).getByText(new RegExp(`${OPTION_MONTHLY} MAD de plus par mois`))).toBeInTheDocument();
     // 2026-12-20: 15-day trial; a saved card is charged at the trial end, cancel before = nothing taken.
     expect(within(pricing).getByText(/15 jours gratuits/)).toBeInTheDocument();
-    expect(within(pricing).getByText(/prélevé automatiquement à la fin de l’essai ; résiliez avant/)).toBeInTheDocument();
+    expect(within(pricing).getByText(/Vous enregistrez une carte à l’inscription \(0 MAD\).*Résiliez avant et rien n’est prélevé/)).toBeInTheDocument();
     expect(pricing.textContent).not.toMatch(/TTC|TVA/);
     expect(within(pricing).getByText(/ICE et votre registre de commerce/)).toBeInTheDocument();
   });

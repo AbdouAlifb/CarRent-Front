@@ -2,7 +2,7 @@
 export const fr = {
   seoTitle: 'Devenir partenaire : gérez votre agence avec l’app Cardnd',
   seoDescription:
-    'Agence de location de voitures ou de motos au Maroc ? Téléchargez l’application Cardnd : contrats, cautions, parc et clients au même endroit. Essai gratuit de 15 jours, sans carte bancaire.',
+    'Agence de location de voitures ou de motos au Maroc ? Téléchargez l’application Cardnd : contrats, cautions, parc et clients au même endroit. Essai gratuit de 15 jours : rien n’est prélevé avant la fin de l’essai.',
 
   /* Hero */
   'hero.eyebrow': 'Agences de location · Maroc',
@@ -10,7 +10,7 @@ export const fr = {
   'hero.lead':
     'Contrats, cautions, encaissements, parc et clients : gérez toute votre agence depuis l’application Cardnd, et recevez en plus les réservations de nos clients.',
   'hero.trial': 'Essai gratuit de 15 jours',
-  'hero.noCard': 'Sans carte bancaire',
+  'hero.noCard': 'Aucun prélèvement pendant l’essai',
   'hero.vehicles': 'Voitures et motos',
   'hero.guide': 'Voir le guide pas à pas',
   'hero.shotAlt': 'L’écran « Aujourd’hui » de l’application Cardnd pour les agences',
@@ -72,7 +72,7 @@ export const fr = {
     'Activez l’option « Réservations Cardnd » pour recevoir aussi les demandes de nos clients, payées en ligne.',
   'faq.price.q': 'Combien ça coûte ?',
   'faq.price.a':
-    'Les 15 premiers jours sont gratuits, sans carte bancaire ni engagement. Ensuite : Gestion Essentiel à {essentiel} MAD par mois, Gestion Complète à {complete} MAD par mois, et {option} MAD de plus par mois avec l’option Réservations Cardnd.',
+    'Les 15 premiers jours sont gratuits et sans engagement : vous enregistrez une carte bancaire à l’inscription (0 MAD), rien n’est prélevé avant la fin de l’essai et vous pouvez résilier avant sans frais. Ensuite : Gestion Essentiel à {essentiel} MAD par mois, Gestion Complète à {complete} MAD par mois, et {option} MAD de plus par mois avec l’option Réservations Cardnd.',
   'faq.computer.q': 'Faut-il un ordinateur ?',
   'faq.computer.a':
     'Non : tout se fait depuis l’application, sur iPhone comme sur Android. Si vous le souhaitez, demandez aussi l’accès au tableau de bord web depuis l’application (Agence → Mon agence).',
@@ -94,7 +94,7 @@ export const fr = {
   /* ── «Logiciel de gestion pour agence de location» (/logiciel-location-voiture, Decision 126) ── */
   'soft.seoTitle': 'Logiciel de gestion pour agence de location de voitures au Maroc',
   'soft.seoDescription':
-    'Gérez votre agence de location depuis votre téléphone : contrats, cautions, état des lieux, parc, papiers et exports Excel. Essai gratuit de 15 jours, sans carte.',
+    'Gérez votre agence de location depuis votre téléphone : contrats, cautions, état des lieux, parc, papiers et exports Excel. Essai gratuit de 15 jours, sans engagement.',
   'soft.appName': 'Cardnd pour les agences de location',
   'soft.crumbHome': 'Accueil',
   'soft.crumb': 'Logiciel pour agences de location',
@@ -104,7 +104,7 @@ export const fr = {
   'soft.hero.lead':
     'Contrats au comptoir, cautions, encaissements, état des lieux, parc et papiers des véhicules : l’application Cardnd gère toute votre agence, sur iPhone comme sur Android. Sans ordinateur.',
   'soft.hero.trial': 'Essai gratuit de 15 jours',
-  'soft.hero.noCard': 'Sans carte bancaire',
+  'soft.hero.noCard': 'Aucun prélèvement pendant l’essai',
   'soft.hero.vehicles': 'Exports Excel de vos données',
   'soft.hero.guide': 'Voir le guide d’inscription',
   'soft.hero.shotAlt': 'L’écran « Aujourd’hui » de l’application Cardnd pour les agences',
@@ -187,7 +187,7 @@ export const fr = {
     'Option Réservations Cardnd : {amount} MAD de plus par mois, pour recevoir aussi les réservations des clients Cardnd.',
   'soft.pricing.yearly': 'Paiement annuel : 10 mois payés pour 12.',
   'soft.pricing.trial':
-    '15 jours gratuits, sans carte bancaire. Pour continuer, vous réglez votre formule en ligne, par le lien reçu par e-mail. Si vous enregistrez une carte, le paiement est prélevé automatiquement à la fin de l’essai ; résiliez avant et rien n’est prélevé.',
+    '15 jours gratuits. Vous enregistrez une carte à l’inscription (0 MAD) ; le paiement est prélevé automatiquement à la fin de l’essai. Résiliez avant et rien n’est prélevé.',
   'soft.pricing.who':
     'Pour les agences de location établies au Maroc : l’inscription demande votre ICE et votre registre de commerce.',
 
@@ -202,7 +202,7 @@ export const fr = {
     'Non : tout se fait depuis l’application, sur iPhone comme sur Android. Si vous préférez un grand écran, demandez l’accès au tableau de bord web depuis l’application (Agence → Mon agence).',
   'soft.faq.trial.q': 'Que se passe-t-il après les 15 jours d’essai ?',
   'soft.faq.trial.a':
-    'Sans carte enregistrée, rien n’est prélevé : pour continuer, vous réglez votre formule en ligne, par le lien reçu par e-mail. Si vous avez enregistré une carte, le premier paiement est prélevé automatiquement à la fin de l’essai, sauf si vous résiliez avant depuis votre espace Abonnement. Sans paiement, votre espace passe en consultation seule, puis se ferme ; vos données sont conservées.',
+    'À l’inscription, vous enregistrez une carte bancaire (0 MAD). Le premier paiement est prélevé automatiquement à la fin de l’essai, sauf si vous résiliez avant depuis votre espace Abonnement : rien n’est alors prélevé. Si votre carte est refusée, vous continuez l’essai et réglez ensuite par le lien reçu par e-mail. Sans paiement, votre espace passe en consultation seule, puis se ferme ; vos données sont conservées.',
   'soft.faq.export.q': 'Puis-je récupérer mes données ?',
   'soft.faq.export.a':
     'Oui. Exportez vos locations, encaissements, clients, parc et dépenses en Excel ou CSV depuis l’application, y compris quand votre espace est en consultation seule.',
