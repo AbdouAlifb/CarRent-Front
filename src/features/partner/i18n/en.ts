@@ -4,7 +4,7 @@ import type { fr } from './fr';
 export const en = translation<typeof fr>()({
   seoTitle: 'Become a partner: run your agency with the Cardnd app',
   seoDescription:
-    'A car or motorbike rental agency in Morocco? Download the Cardnd app: contracts, deposits, fleet and customers in one place. 15-day free trial: nothing is charged before it ends.',
+    'A car or motorbike rental agency in Morocco? Download the Cardnd app: contracts, deposits, fleet and customers in one place. 15-day free trial, no commitment.',
 
   'hero.eyebrow': 'Rental agencies · Morocco',
   'hero.title': 'Your agency, <accent>in your pocket.</accent>',

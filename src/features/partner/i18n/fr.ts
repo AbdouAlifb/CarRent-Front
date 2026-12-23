@@ -2,7 +2,7 @@
 export const fr = {
   seoTitle: 'Devenir partenaire : gérez votre agence avec l’app Cardnd',
   seoDescription:
-    'Agence de location de voitures ou de motos au Maroc ? Téléchargez l’application Cardnd : contrats, cautions, parc et clients au même endroit. Essai gratuit de 15 jours : rien n’est prélevé avant la fin de l’essai.',
+    'Agence de location de voitures ou de motos au Maroc ? Téléchargez l’application Cardnd : contrats, cautions, parc et clients au même endroit. Essai gratuit de 15 jours, sans engagement.',
 
   /* Hero */
   'hero.eyebrow': 'Agences de location · Maroc',
