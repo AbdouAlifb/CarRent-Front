@@ -8,7 +8,7 @@ import { createClientRouter } from '@/app/clientRouter';
 import { installPreloadRecovery } from '@/app/preloadRecovery';
 import { createQueryClient } from '@/app/queryClient';
 import { routes } from '@/app/router';
-import { storedCurrency } from '@/app/state/preferences';
+import { initialCurrency } from '@/app/state/preferences';
 import { applyDocumentLang, getLocale, setPageLocale } from '@/i18n';
 import { bootStorage } from '@/services';
 
@@ -45,7 +45,7 @@ const hydrate =
     search: window.location.search,
     pageLang: document.documentElement.lang,
     locale: getLocale(),
-    currency: storedCurrency(),
+    currency: initialCurrency(),
   });
 // The stored language (P12) before the first paint: `<html lang>` is right from the start.
 applyDocumentLang(getLocale());

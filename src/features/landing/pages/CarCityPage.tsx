@@ -30,6 +30,7 @@ import {
   LandingLinks,
   LandingSection,
   LandingStats,
+  TravellersBlock,
 } from '../components/LandingParts';
 import { LandingNotFound } from '../components/LandingNotFound';
 import styles from '../components/Landing.module.css';
@@ -130,6 +131,13 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
           empty={t.rich('car.rail.empty', { city })}
         />
       </LandingSection>
+
+      <TravellersBlock
+        city={city}
+        airport={airportCity ? airportName(airportCity, t) : undefined}
+        cars={cars}
+        config={config.data}
+      />
 
       <LandingCopy
         blocks={[

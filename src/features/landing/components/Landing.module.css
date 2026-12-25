@@ -54,6 +54,16 @@
   letter-spacing: -0.025em;
   font-weight: 800;
 }
+.copy h3 {
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+/* « Vous venez de France ou d’Europe ? »: three cards a row on wide screens. */
+.travel {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .copy p {
   font-size: 15px;
   line-height: 1.65;
@@ -177,6 +187,9 @@
   .copy {
     grid-template-columns: minmax(0, 1fr);
   }
+  .travel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (--sm) {
   .section {
@@ -184,6 +197,9 @@
   }
   .copy article {
     padding: 20px;
+  }
+  .travel {
+    grid-template-columns: minmax(0, 1fr);
   }
   .cardSk {
     flex: 0 0 82%;

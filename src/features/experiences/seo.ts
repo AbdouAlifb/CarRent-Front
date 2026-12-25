@@ -43,6 +43,19 @@ export function listSeo(city: string, category: string | null, items: Experience
   return { title, description, jsonLd };
 }
 
+/** Accents and case aside («Fès» = «fes»). */
+const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+/** «{titre} · {ville}», unless the title already names the city («Marrakech : Agafay…» stays as it is). */
+export function detailTitle(title: string, city: string | null | undefined): string {
+  if (!city || fold(title).includes(fold(city))) return title;
+  return `${title} · ${city}`;
+}
+
 export function detailSeo(e: Experience) {
   const path = detailPath(e);
   const url = `${ORIGIN}${path}`;
@@ -89,7 +102,7 @@ export function detailSeo(e: Experience) {
     ],
   };
   return {
-    title: e.city ? `${e.title} · ${e.city}` : e.title,
+    title: detailTitle(e.title, e.city),
     description,
     path,
     image: images[0],
