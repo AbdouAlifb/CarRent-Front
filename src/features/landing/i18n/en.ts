@@ -18,8 +18,7 @@ import { tetouan } from './copy/en/tetouan';
 export const en = translation<typeof fr>()({
   'car.eyebrow': 'Car rental',
   'car.title': 'Car rental in <serif>{city}</serif>',
-  'car.lead':
-    'Cars from verified agencies in {city}. The total price and the payment terms are shown before you book.',
+  'car.lead': 'Cars from verified agencies in {city}. The total price and the payment terms are shown before you book.',
   'car.cta': 'See available cars',
   'car.from': 'from {price} / day',
   'car.rail.title': 'Available in {city}',
@@ -46,6 +45,33 @@ export const en = translation<typeof fr>()({
     'Yes. The cancellation and refund terms for your dates are shown before you pay, and you cancel from “My trips”.',
   'car.others.title': 'Car rental in other cities',
   'car.others.link': 'Car rental in {city}',
+  // "Travelling from France or Europe?" (Decision 128): live facts only, see `travellers.ts`.
+  'travel.title': 'Travelling from France or Europe?',
+  'travel.lead': 'What to know before booking a car in {city} from abroad.',
+  'travel.price.title': 'Price',
+  'travel.price.text':
+    'From {mad} a day, that is {eur}. You can pay in euros: choose EUR under “Language and currency” and your card is charged in euros, the amount shown before payment.',
+  'travel.price.textMad': 'From {mad} a day. The total price is shown before you book.',
+  'travel.length.title': 'Rental length',
+  'travel.length.text': 'Rentals from {days} days. Enter your dates to see the available cars and the total price.',
+  'travel.pay.title': 'Payment',
+  'travel.pay.commission_only':
+    'Online, by card: Cardnd’s share (service fee), first pre-authorised, then charged when the agency accepts your request. At the agency: the rest of the rental, then the deposit. Both amounts are shown before you pay.',
+  'travel.pay.full':
+    'Online, by card: the rental price, first pre-authorised, then charged when the agency accepts your request. At the agency: the deposit.',
+  'travel.deposit.title': 'Deposit',
+  'travel.deposit.text':
+    'Set by the agency and shown on every car: usually {mad} in {city}, that is {eur}. Taken as a card hold or in cash depending on the agency, and returned when the car comes back undamaged.',
+  'travel.deposit.textMad':
+    'Set by the agency and shown on every car: usually {mad} in {city}. Taken as a card hold or in cash depending on the agency, and returned when the car comes back undamaged.',
+  'travel.deposit.textNone':
+    'Set by the agency and shown on every car before you book. Taken as a card hold or in cash depending on the agency, and returned when the car comes back undamaged.',
+  'travel.docs.title': 'Documents',
+  'travel.docs.text':
+    'A driving licence held for at least 2 years, your passport or ID card, and a bank card in the driver’s name. The minimum age is usually 21, depending on the model and the agency.',
+  'travel.airport.title': 'Arriving at the airport',
+  'travel.airport.text':
+    'Cardnd has no desk at {airport}: when the agency delivers, it hands you the car there. Choose delivery when you book; the fee is shown before payment, and some agencies deliver for free.',
   'car.experiences.title': 'Things to do in {city}',
   'car.experiences.link': 'See experiences in {city}',
   'seo.car.title': 'Car rental in {city}: verified agencies, total price shown',

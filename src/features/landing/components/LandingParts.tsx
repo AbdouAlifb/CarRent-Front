@@ -5,9 +5,10 @@ import { useFormat } from '@/app/state/preferences';
 import { VehicleCard } from '@/components/cards/VehicleCard';
 import { Button, EmptyState, Icon, Pill, Rail, Skeleton } from '@/design-system';
 import { ns, useT } from '@/i18n';
-import type { VehicleSummary } from '@/services/domain';
+import type { PlatformConfig, VehicleSummary } from '@/services/domain';
 import { messages } from '../i18n';
 import type { FaqItem } from '../seo';
+import { travellerFacts } from '../travellers';
 import styles from './Landing.module.css';
 
 /** A titled section of a landing page. */
@@ -183,5 +184,64 @@ export function LandingCars({
             </div>
           ))}
     </Rail>
+  );
+}
+
+/**
+ * « Vous venez de France ou d’Europe ? » (Decision 128), on the city and airport pages: price with its euro
+ * equivalent, minimum length, what is paid online and at the agency, the typical deposit, documents and the airport
+ * hand-over. Live facts only (`travellerFacts`); a fact without its data is left out. Amounts are MAD with « ≈ € »
+ * whatever the visitor's currency, so the prerendered HTML and the first render are the same.
+ */
+export function TravellersBlock({
+  city,
+  airport,
+  cars,
+  config,
+}: {
+  city: string;
+  /** The airport the city is served by; no airport card without it. */
+  airport?: string;
+  cars: readonly VehicleSummary[] | undefined;
+  config: PlatformConfig | undefined;
+}) {
+  const t = useT(messages);
+  const { locale } = useFormat();
+  const f = travellerFacts(cars, config, locale);
+  const blocks: { title: string; text: string }[] = [];
+  if (f.fromMad)
+    blocks.push({
+      title: t('travel.price.title'),
+      text: f.fromEur
+        ? t('travel.price.text', { mad: f.fromMad, eur: f.fromEur })
+        : t('travel.price.textMad', { mad: f.fromMad }),
+    });
+  if (f.minDays) blocks.push({ title: t('travel.length.title'), text: t('travel.length.text', { days: f.minDays }) });
+  if (f.paymentMode) blocks.push({ title: t('travel.pay.title'), text: t(`travel.pay.${f.paymentMode}`) });
+  blocks.push({
+    title: t('travel.deposit.title'),
+    text: !f.depositMad
+      ? t('travel.deposit.textNone')
+      : f.depositEur
+        ? t('travel.deposit.text', { mad: f.depositMad, eur: f.depositEur, city })
+        : t('travel.deposit.textMad', { mad: f.depositMad, city }),
+  });
+  blocks.push({ title: t('travel.docs.title'), text: t('travel.docs.text') });
+  if (airport) blocks.push({ title: t('travel.airport.title'), text: t('travel.airport.text', { airport }) });
+
+  return (
+    <LandingSection
+      title={t('travel.title')}
+      aside={<span className="t-small t-muted">{t('travel.lead', { city })}</span>}
+    >
+      <div className={clsx(styles.copy, styles.travel)}>
+        {blocks.map((b) => (
+          <article key={b.title}>
+            <h3 className="t-display">{b.title}</h3>
+            <p>{b.text}</p>
+          </article>
+        ))}
+      </div>
+    </LandingSection>
   );
 }
