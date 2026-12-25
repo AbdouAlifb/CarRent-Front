@@ -2,6 +2,7 @@
  * The only place that touches browser storage. Every read and write is guarded:
  * storage can be missing (private mode) or full, and the app must keep working.
  */
+import { currencyFromQuery } from '@/lib/currencyDetect';
 import { coerceCurrency } from './domain';
 
 const PREFIX = 'cardnd.';
@@ -71,6 +72,16 @@ export function migrateLegacyStorage(): void {
   if (readRaw(PREFIX + CURRENCY_KEY) !== null) return;
   const legacy = readRaw(LEGACY_CURRENCY_KEY);
   if (legacy !== null) writeStored(CURRENCY_KEY, coerceCurrency(legacy.trim()));
+}
+
+/**
+ * Boot, after `migrateLegacyStorage`: a link that names a currency (`?currency=EUR`, `?devise=EUR`; the France ads,
+ * Decision 127) sets the visitor's choice, as the picker would, so it lasts across pages and visits. It wins over a
+ * stored choice; an unknown value changes nothing.
+ */
+export function applyCurrencyQuery(search: string): void {
+  const fromLink = currencyFromQuery(search);
+  if (fromLink) writeStored(CURRENCY_KEY, fromLink);
 }
 
 /** Per-tab raw keys (sessionStorage, no prefix): legacy flags such as `rating_modal_shown_<clientId>` (S3). */

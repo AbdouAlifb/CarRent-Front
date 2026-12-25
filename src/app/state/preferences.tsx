@@ -19,6 +19,7 @@ import {
   formatWeekdayDay,
   formatWeekdayShort,
 } from '@/lib/format';
+import { browserSignals, detectCurrency } from '@/lib/currencyDetect';
 import { coerceCurrency, type Currency, type Language } from '@/services/domain';
 import { usePlatformConfig } from '@/services/queries';
 import { readStored, writeStored } from '@/services/storage';
@@ -44,16 +45,21 @@ const Ctx = createContext<Preferences | null>(null);
 const MAD_ONLY = { MAD: 1 } as const;
 
 /**
- * The visitor's stored currency choice (MAD when none). A prerendered page shows MAD: `src/main.tsx` hydrates it
+ * The currency the visitor starts in: their stored choice (the picker, or a link's `?currency=`, Decision 127),
+ * else the one their browser's time zone points to (eurozone → EUR, United States → USD, else MAD; robots MAD).
+ * The detected default is not stored: only a choice is. A prerendered page shows MAD: `src/main.tsx` hydrates it
  * only when this is MAD.
  */
 // eslint-disable-next-line react-refresh/only-export-components
-export const storedCurrency = (): Currency => coerceCurrency(readStored<unknown>('currency', 'MAD'));
+export const initialCurrency = (): Currency => {
+  const stored = readStored<unknown>('currency', null);
+  return stored === null ? detectCurrency(browserSignals()) : coerceCurrency(stored);
+};
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   // The language lives in the i18n store (`cardnd.lang`), shared with non-React code (services, lib/format).
   const language = useLocale();
-  const [selectedCurrency, setCurrencyState] = useState<Currency>(storedCurrency);
+  const [selectedCurrency, setCurrencyState] = useState<Currency>(initialCurrency);
   const { data: config, isPending: ratesLoading } = usePlatformConfig();
   const queryClient = useQueryClient();
   // No indicative rates: while loading the amounts show in MAD, and a missing rate keeps MAD (API-FX-1).

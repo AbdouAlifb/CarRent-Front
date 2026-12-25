@@ -2,7 +2,7 @@ import type { IconName } from '@/design-system';
 
 /**
  * «Devenir partenaire» sends agencies to the mobile app (Decision 125): agencies sign up and run their agency in
- * the app (self-serve, 30-day trial), so the page shows the store badges and a step-by-step guide with real screens.
+ * the app (self-serve, 15-day trial since 2026-12-20), so the page shows the store badges and a step-by-step guide with real screens.
  * Texts are in ./i18n: each item names its keys (`steps.<id>.title`, `steps.<id>.text`…).
  */
 
@@ -62,7 +62,7 @@ export const EXTRAS: { id: 'customers' | 'blacklist' | 'reminders' | 'expenses' 
 ];
 
 /**
- * The plans and their monthly price in MAD, VAT included (TTC), as agreed by the owner and seeded in Stripe:
+ * The plans and their monthly price in MAD (no tax added since 2026-12-19: Cardnd is run by VCTRUM INC., Canada), as agreed by the owner and seeded in Stripe:
  * `CarRent-back/domain/billing/agreedPlans.js` (SEED_VERSION 3). Yearly = 10 × monthly; the «Réservations Cardnd»
  * option adds `OPTION_MONTHLY`. If the seed changes, change these numbers, the plan texts and the JSON-LD with it.
  */

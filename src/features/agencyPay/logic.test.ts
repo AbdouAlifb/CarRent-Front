@@ -98,14 +98,14 @@ describe('agency pack 8.1: the server family decides the grouping', () => {
   });
 });
 
-describe('D9 (owner 2026-12-03): prices are TTC', () => {
-  it('every price string says TTC / incl. VAT, never HT', async () => {
+describe('2026-12-19 (owner): no tax on agency subscriptions for now (VCTRUM INC., Canada)', () => {
+  it('price strings carry the amount alone: no TTC / VAT / HT', async () => {
     const { fr } = await import('./i18n/fr');
     const { en } = await import('./i18n/en');
     const priced = (m: object) => Object.entries(m as Record<string, string>).filter(([k, v]) => (k.startsWith('price.') || k.startsWith('bookings.extra.')) && v.includes('{amount}'));
     expect(priced(fr).length).toBe(4);
-    for (const [, v] of priced(fr)) expect(v).toMatch(/TTC/);
-    for (const [, v] of priced(en)) expect(v).toMatch(/incl\. VAT/);
+    for (const [, v] of priced(fr)) expect(v).not.toMatch(/TTC|TVA/);
+    for (const [, v] of priced(en)) expect(v).not.toMatch(/VAT/);
     expect(JSON.stringify([fr, en])).not.toMatch(/(^|[^A-Za-z])HT([^A-Za-z]|$)/);
   });
 });

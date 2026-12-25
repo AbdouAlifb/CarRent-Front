@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { Seo } from '@/components/seo/Seo';
 import { ButtonLink, Icon } from '@/design-system';
 import { useT, type Locale } from '@/i18n';
-import { useOnlineCars } from '@/services/queries';
+import { useOnlineCars, usePlatformConfig } from '@/services/queries';
 import {
   airportPath,
   CAR_CITIES,
@@ -28,6 +28,7 @@ import {
   LandingLinks,
   LandingSection,
   LandingStats,
+  TravellersBlock,
 } from '../components/LandingParts';
 import { LandingNotFound } from '../components/LandingNotFound';
 import styles from '../components/Landing.module.css';
@@ -77,6 +78,7 @@ function AirportView({ c, lang }: { c: MainCity; lang: Locale }) {
   const t = useT(messages);
   useFollowCity(c);
   const online = useOnlineCars(c.city);
+  const config = usePlatformConfig();
   const city = cityName(c, t);
   const airport = airportName(c, t);
   const seo = airportSeo(c, t, lang);
@@ -123,6 +125,8 @@ function AirportView({ c, lang }: { c: MainCity; lang: Locale }) {
           empty={t.rich('car.rail.empty', { city })}
         />
       </LandingSection>
+
+      <TravellersBlock city={city} airport={airport} cars={cars} config={config.data} />
 
       <LandingCopy
         blocks={[

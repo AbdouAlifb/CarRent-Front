@@ -5,7 +5,7 @@
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlatformConfig } from '@/services/domain';
 import { bootStorage } from '@/services';
 import { qk } from '@/services/queries';
@@ -68,5 +68,56 @@ describe('effective currency', () => {
     localStorage.setItem('selectedCurrency', 'USD');
     bootStorage();
     expect(show({ MAD: 1, EUR: 0.0915, USD: 0.1 })).toBe('USD|USD|120 $');
+  });
+});
+
+describe('first visit (Decision 127)', () => {
+  const rates = { MAD: 1, EUR: 0.0915, USD: 0.1 };
+  // Intl separates with narrow / non-breaking spaces.
+  const plain = (s: string | null) => s?.replace(/[\u00a0\u202f]/g, ' ');
+  function browserIn(timeZone: string) {
+    Object.defineProperty(window.navigator, 'webdriver', { value: false, configurable: true });
+    const real = Intl.DateTimeFormat.prototype.resolvedOptions;
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockImplementation(function (this: Intl.DateTimeFormat) {
+      return { ...real.call(this), timeZone };
+    });
+  }
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Object.defineProperty(window.navigator, 'webdriver', { value: true, configurable: true });
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('a browser in France starts in EUR, and nothing is stored until the visitor picks', () => {
+    browserIn('Europe/Paris');
+    expect(plain(show(rates))).toBe('EUR|EUR|109 €');
+    expect(localStorage.getItem('cardnd.currency')).toBeNull();
+  });
+
+  it('a browser in Morocco starts in MAD', () => {
+    browserIn('Africa/Casablanca');
+    expect(plain(show(rates))).toBe('MAD|MAD|1 196 MAD');
+  });
+
+  it('a stored choice beats the time zone', () => {
+    browserIn('Europe/Paris');
+    localStorage.setItem('cardnd.currency', '"MAD"');
+    expect(plain(show(rates))).toBe('MAD|MAD|1 196 MAD');
+  });
+
+  it('?currency=EUR on the landing URL is stored as the choice, over an earlier one', () => {
+    localStorage.setItem('cardnd.currency', '"MAD"');
+    window.history.replaceState(null, '', '/?utm_source=meta&currency=EUR');
+    bootStorage();
+    expect(localStorage.getItem('cardnd.currency')).toBe('"EUR"');
+    expect(plain(show(rates))).toBe('EUR|EUR|109 €');
+  });
+
+  it('an unknown ?currency= changes nothing', () => {
+    localStorage.setItem('cardnd.currency', '"USD"');
+    window.history.replaceState(null, '', '/?currency=GBP');
+    bootStorage();
+    expect(plain(show(rates))).toBe('USD|USD|120 $');
   });
 });

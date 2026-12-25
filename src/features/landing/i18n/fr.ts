@@ -49,6 +49,34 @@ export const fr = {
     'Oui. Les conditions d’annulation et de remboursement de vos dates s’affichent avant le paiement, et vous annulez depuis « Mes voyages ».',
   'car.others.title': 'Location de voiture dans d’autres villes',
   'car.others.link': 'Location de voiture à {city}',
+  // « Vous venez de France ou d’Europe ? » (Decision 128): live facts only, see `travellers.ts`.
+  'travel.title': 'Vous venez de France ou d’Europe ?',
+  'travel.lead': 'L’essentiel avant de réserver une voiture à {city} depuis l’étranger.',
+  'travel.price.title': 'Prix',
+  'travel.price.text':
+    'Dès {mad} par jour, soit {eur}. Vous pouvez payer en euros : choisissez EUR dans « Langue et devise », la carte est alors débitée en euros, au montant affiché avant le paiement.',
+  'travel.price.textMad': 'Dès {mad} par jour. Le prix total s’affiche avant de réserver.',
+  'travel.length.title': 'Durée',
+  'travel.length.text':
+    'Location à partir de {days} jours. Indiquez vos dates pour voir les voitures libres et le prix total.',
+  'travel.pay.title': 'Paiement',
+  'travel.pay.commission_only':
+    'En ligne, par carte : la part Cardnd (frais de service), d’abord pré-autorisée puis débitée quand l’agence accepte votre demande. À l’agence : le reste de la location, puis la caution. Les deux montants s’affichent avant de payer.',
+  'travel.pay.full':
+    'En ligne, par carte : le prix de la location, d’abord pré-autorisé puis débité quand l’agence accepte votre demande. À l’agence : la caution.',
+  'travel.deposit.title': 'Caution',
+  'travel.deposit.text':
+    'Fixée par l’agence et affichée sur chaque voiture : {mad} en général à {city}, soit {eur}. Prise par empreinte bancaire ou en espèces selon l’agence, et restituée au retour si la voiture revient sans dommage.',
+  'travel.deposit.textMad':
+    'Fixée par l’agence et affichée sur chaque voiture : {mad} en général à {city}. Prise par empreinte bancaire ou en espèces selon l’agence, et restituée au retour si la voiture revient sans dommage.',
+  'travel.deposit.textNone':
+    'Fixée par l’agence et affichée sur chaque voiture avant de réserver. Prise par empreinte bancaire ou en espèces selon l’agence, et restituée au retour si la voiture revient sans dommage.',
+  'travel.docs.title': 'Documents',
+  'travel.docs.text':
+    'Un permis de conduire valide depuis au moins 2 ans, votre passeport ou votre carte d’identité et une carte bancaire au nom du conducteur. L’âge minimum est en général de 21 ans, selon le modèle et l’agence.',
+  'travel.airport.title': 'Arrivée à l’aéroport',
+  'travel.airport.text':
+    'Cardnd n’a pas de comptoir à l’aéroport {airport} : quand l’agence livre, elle vous y remet la voiture. Choisissez la livraison en réservant ; les frais s’affichent avant le paiement, et certaines agences livrent gratuitement.',
   'car.experiences.title': 'À faire à {city}',
   'car.experiences.link': 'Voir les expériences à {city}',
   'seo.car.title': 'Location de voiture à {city} : agences vérifiées, prix total affiché',

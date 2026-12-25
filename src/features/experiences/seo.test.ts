@@ -1,5 +1,6 @@
+import { describe, expect, it } from 'vitest';
 import { EXPERIENCES } from '@/services/mock/fixtures';
-import { detailSeo } from './seo';
+import { detailSeo, detailTitle } from './seo';
 
 const types = (jsonLd: object[]) => jsonLd.map((o) => (o as { '@type': string })['@type']);
 
@@ -21,5 +22,16 @@ describe('detailSeo JSON-LD', () => {
   it('keeps the Product when only a rating is known', () => {
     const { jsonLd } = detailSeo({ ...base, fromPrice: null, rating: { average: 4.8, count: 12 } });
     expect(types(jsonLd)).toEqual(['TouristTrip', 'Product', 'BreadcrumbList']);
+  });
+});
+
+describe('experience page title (audit 2026-12-25)', () => {
+  it('adds the city only when the title does not already name it', () => {
+    expect(detailTitle('Agafay : quad, dromadaire et dîner', 'Marrakech')).toBe(
+      'Agafay : quad, dromadaire et dîner · Marrakech',
+    );
+    expect(detailTitle('Marrakech : Agafay en quad', 'Marrakech')).toBe('Marrakech : Agafay en quad');
+    expect(detailTitle('Excursion depuis FES vers le Sahara', 'Fès')).toBe('Excursion depuis FES vers le Sahara');
+    expect(detailTitle('Toubkal en 2 jours', null)).toBe('Toubkal en 2 jours');
   });
 });

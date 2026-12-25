@@ -36,7 +36,7 @@ export const partnerFaq = (t: T): FaqItem[] =>
         : t(`faq.${id}.a`),
   }));
 
-/** Monthly price of a plan (MAD TTC), from `PLANS`. */
+/** Monthly price of a plan (MAD), from `PLANS`. */
 function monthly(id: (typeof PLANS)[number]['id']): number {
   const plan = PLANS.find((p) => p.id === id);
   if (!plan) throw new Error(`plan ${id}`);
