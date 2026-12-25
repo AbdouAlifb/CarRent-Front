@@ -2,7 +2,7 @@
 .box { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 30px 34px; border-radius: var(--r-panel); background: #0f4d32; color: #ffffff; margin-top: 56px; overflow: hidden; position: relative; }
 .text { position: relative; z-index: 1; }
 .eyebrow { color: #c6f16d; }
-.title { font-size: 28px; letter-spacing: -0.03em; margin-top: 8px; font-weight: 800; }
+.title { font-size: 28px; letter-spacing: -0.02em; margin-top: 8px; font-weight: 700; }
 .lead { color: rgba(255, 255, 255, 0.8); margin-top: 6px; max-width: 460px; font-size: 15px; line-height: 1.6; }
 .car { position: absolute; right: 220px; bottom: -14px; width: 250px; opacity: 0.95; }
 .cta { position: relative; z-index: 1; }

@@ -15,7 +15,7 @@ export const TERMS: LegalDocument = {
   title: 'Politiques Client B2C',
   subtitle:
     "Conditions Générales d'Utilisation, Politique de Confidentialité, Consentement Marketing et Politique d'Annulation",
-  updated: 'Dernière mise à jour : Mars 2026 — Version 1.3',
+  updated: 'Dernière mise à jour : Mars 2026, version 1.3',
   audience: 'Audience : Clients B2C',
   tocTitle: 'Sommaire',
   pdf: {
@@ -24,7 +24,7 @@ export const TERMS: LegalDocument = {
     label: 'Télécharger le PDF',
   },
   toc: [
-    { id: 'doc-a', label: 'Document A — CGU', part: true },
+    { id: 'doc-a', label: 'Document A : CGU', part: true },
     { id: 'art-1', num: '1', label: 'Ce que fait CarDND' },
     { id: 'art-2', num: '2', label: 'Votre compte' },
     { id: 'art-3', num: '3', label: 'Réservation & paiement' },
@@ -33,14 +33,14 @@ export const TERMS: LegalDocument = {
     { id: 'art-6', num: '6', label: 'Responsabilités' },
     { id: 'art-7', num: '7', label: 'Notifications système' },
     { id: 'art-8', num: '8', label: 'Évolution de la plateforme' },
-    { id: 'doc-b', label: 'Document B — Confidentialité', part: true },
+    { id: 'doc-b', label: 'Document B : Confidentialité', part: true },
     { id: 'art-9', num: '9', label: 'Données collectées' },
     { id: 'art-10', num: '10', label: 'Utilisation des données' },
     { id: 'art-11', num: '11', label: 'Hébergement & sécurité' },
     { id: 'art-12', num: '12', label: 'Vos droits' },
     { id: 'art-13', num: '13', label: 'Droit applicable' },
-    { id: 'doc-c', label: 'Document C — Consentement', part: true },
-    { id: 'annexe-a', label: 'Annexe A — Annulations', part: true },
+    { id: 'doc-c', label: 'Document C : Consentement', part: true },
+    { id: 'annexe-a', label: 'Annexe A : Annulations', part: true },
   ],
   parts: [
     {
@@ -434,7 +434,7 @@ export const TERMS: LegalDocument = {
             },
             {
               type: 'callout',
-              text: 'Contact : **privacy@cardnd.com** — Délai de réponse indicatif : 30 jours. Vous pouvez également adresser une réclamation à la CNDP.',
+              text: 'Contact : **privacy@cardnd.com**. Délai de réponse indicatif : 30 jours. Vous pouvez également adresser une réclamation à la CNDP.',
             },
           ],
         },
@@ -455,7 +455,7 @@ export const TERMS: LegalDocument = {
       id: 'doc-c',
       badge: 'C',
       title: 'Consentement aux communications commerciales',
-      subtitle: 'Case séparée, pré-décochée — opt-in uniquement',
+      subtitle: 'Case séparée, pré-décochée, opt-in uniquement',
       sections: [
         {
           blocks: [
@@ -516,7 +516,7 @@ export const TERMS: LegalDocument = {
     {
       id: 'annexe-a',
       badge: 'A1',
-      title: "Annexe A — Politiques d'Annulation par catégorie",
+      title: "Annexe A : Politiques d'Annulation par catégorie",
       subtitle: 'La politique applicable est affichée au checkout avant confirmation de la réservation',
       sections: [
         {
@@ -566,7 +566,7 @@ export const TERMS: LegalDocument = {
           blocks: [
             {
               type: 'pending',
-              text: "Politique à définir au lancement du service — sera complétée lors de l'ajout de la catégorie Bien-être & Spa à la plateforme.",
+              text: "Politique à définir au lancement du service. Elle sera complétée lors de l'ajout de la catégorie Bien-être & Spa à la plateforme.",
             },
           ],
         },
@@ -576,7 +576,7 @@ export const TERMS: LegalDocument = {
           blocks: [
             {
               type: 'pending',
-              text: "Politique à définir au lancement du service — sera complétée lors de l'ajout de la catégorie Voyages & Séjours. Tiendra compte des délais propres au secteur (hôtels, billets, packages).",
+              text: "Politique à définir au lancement du service. Elle sera complétée lors de l'ajout de la catégorie Voyages & Séjours. Tiendra compte des délais propres au secteur (hôtels, billets, packages).",
             },
           ],
         },
@@ -584,7 +584,7 @@ export const TERMS: LegalDocument = {
     },
   ],
   footnote:
-    "Ce document présente les conditions d'utilisation de CarDND Version 1.3 — Mars 2026. Il ne remplace pas le contrat de location spécifique conclu entre vous et le prestataire pour une réservation donnée. Pour toute question : **support@cardnd.com**",
+    "Ce document présente les conditions d'utilisation de CarDND Version 1.3, Mars 2026. Il ne remplace pas le contrat de location spécifique conclu entre vous et le prestataire pour une réservation donnée. Pour toute question : **support@cardnd.com**",
 };
 
 /**
@@ -595,11 +595,11 @@ export const PRIVACY: LegalDocument = {
   badge: 'Document public · Conformité Loi 09-08',
   title: 'Politique de Confidentialité',
   subtitle:
-    'Comment Cardnd collecte, utilise et protège vos données personnelles — y compris vos paiements par carte, traités par Stripe et jamais stockés sur nos serveurs.',
+    'Comment Cardnd collecte, utilise et protège vos données personnelles, y compris vos paiements par carte, traités par Stripe et jamais stockés sur nos serveurs.',
   updated: 'Dernière mise à jour : 5 août 2026',
   audience: 'Clients & visiteurs Cardnd',
   tocTitle: 'Sommaire',
-  chip: { label: 'Paiement sécurisé — Stripe, PCI-DSS Niveau 1', href: '#section-7' },
+  chip: { label: 'Paiement sécurisé : Stripe, PCI-DSS Niveau 1', href: '#section-7' },
   parts: [
     {
       sections: [
@@ -625,7 +625,7 @@ export const PRIVACY: LegalDocument = {
                 'Compte & profil : nom, e-mail, téléphone, empreinte du mot de passe, langue, ville.',
                 'Identité & conduite : carte d’identité/passeport, permis de conduire (présentés à l’agence lors du retrait).',
                 'Réservation & location : véhicule choisi, dates/heures, lieux de retrait/retour, options, prix, dépôt.',
-                'Paiements : données de transaction (montant, devise, statut, identifiants de paiement Stripe) ; les données de carte sont saisies et traitées directement par Stripe — nous ne conservons jamais le numéro de carte complet ni le cryptogramme CVC (voir la section 7).',
+                'Paiements : données de transaction (montant, devise, statut, identifiants de paiement Stripe) ; les données de carte sont saisies et traitées directement par Stripe : nous ne conservons jamais le numéro de carte complet ni le cryptogramme CVC (voir la section 7).',
                 'Communications : messages, tickets de support, avis/évaluations.',
                 'Appareil & analytics : adresse IP, appareil/navigateur, version de l’app, événements d’usage, pages de provenance (ex. Google Analytics, Meta Pixel).',
                 'Localisation (optionnelle) : ville choisie ou géolocalisation approximative basée sur l’IP pour améliorer la recherche.',
@@ -707,7 +707,7 @@ export const PRIVACY: LegalDocument = {
           blocks: [
             {
               type: 'intro',
-              text: 'Cardnd propose le paiement en ligne sécurisé par carte bancaire. Les paiements sont traités par Stripe, prestataire de services de paiement certifié PCI-DSS Niveau 1 — le plus haut niveau de certification de l’industrie des cartes de paiement. Cardnd n’héberge, ne traite et ne conserve jamais le numéro complet de votre carte.',
+              text: 'Cardnd propose le paiement en ligne sécurisé par carte bancaire. Les paiements sont traités par Stripe, prestataire de services de paiement certifié PCI-DSS Niveau 1, le plus haut niveau de certification de l’industrie des cartes de paiement. Cardnd n’héberge, ne traite et ne conserve jamais le numéro complet de votre carte.',
             },
             {
               type: 'sub',
@@ -732,10 +732,10 @@ export const PRIVACY: LegalDocument = {
                 {
                   type: 'list',
                   items: [
-                    'Les informations de votre carte (numéro, date d’expiration, cryptogramme CVC) sont saisies dans un champ de paiement chiffré et hébergé par Stripe — Stripe Elements sur le site web, Stripe PaymentSheet dans l’application mobile.',
+                    'Les informations de votre carte (numéro, date d’expiration, cryptogramme CVC) sont saisies dans un champ de paiement chiffré et hébergé par Stripe : Stripe Elements sur le site web, Stripe PaymentSheet dans l’application mobile.',
                     'Ces informations sont transmises directement à Stripe et ne transitent jamais par les serveurs de Cardnd.',
                     'Cardnd ne stocke JAMAIS : le numéro de carte complet (PAN), le cryptogramme visuel (CVC/CVV), ni votre code confidentiel.',
-                    'Cardnd conserve uniquement : l’identifiant de transaction Stripe (PaymentIntent), l’identifiant du débit, le montant, la devise, le taux de change appliqué, le statut du paiement, les horodatages et, le cas échéant, l’identifiant du remboursement — le tout rattaché à votre réservation.',
+                    'Cardnd conserve uniquement : l’identifiant de transaction Stripe (PaymentIntent), l’identifiant du débit, le montant, la devise, le taux de change appliqué, le statut du paiement, les horodatages et, le cas échéant, l’identifiant du remboursement, le tout rattaché à votre réservation.',
                     'Toutes les communications sont chiffrées en transit (TLS/HTTPS).',
                     'L’authentification forte 3-D Secure, lorsqu’elle est demandée, est réalisée par votre banque : Cardnd n’a jamais accès à vos identifiants bancaires.',
                   ],
@@ -811,7 +811,7 @@ export const PRIVACY: LegalDocument = {
                   type: 'list',
                   items: [
                     'Transmis à Stripe : le montant, la devise, la référence de la réservation, votre nom, votre adresse e-mail et les données techniques nécessaires aux contrôles anti-fraude.',
-                    'Transmis à l’agence de location : la confirmation que la réservation est payée en ligne et, le cas échéant, le solde à régler sur place — JAMAIS vos données bancaires.',
+                    'Transmis à l’agence de location : la confirmation que la réservation est payée en ligne et, le cas échéant, le solde à régler sur place, JAMAIS vos données bancaires.',
                     'Le traitement des paiements implique un transfert de données en dehors du Maroc, notamment vers l’Union européenne, les États-Unis et le Canada, encadré par les garanties contractuelles et techniques appropriées (voir la section 8).',
                   ],
                 },

@@ -1,11 +1,11 @@
-.free { margin-top: 16px; padding: 16px; border-radius: 20px; border: 1px solid var(--c-line); background: #ffffff; display: flex; flex-direction: column; gap: 12px; }
+.free { margin-top: 16px; padding: 16px; border-radius: 12px; border: 1px solid var(--c-line); background: #ffffff; display: flex; flex-direction: column; gap: 12px; }
 .free label { font-size: 14px; line-height: 1.45; }
 .form { display: flex; flex-direction: column; gap: 10px; padding-left: 36px; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 700; }
 .status { display: flex; flex-direction: column; gap: 10px; padding-left: 36px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .actions:empty { display: none; }
-.link { color: var(--c-link); font-weight: 800; }
+.link { color: var(--c-link); font-weight: 700; }
 .err { font-size: 12.5px; font-weight: 600; color: var(--c-danger-fg); }
 
 @media (--sm) {

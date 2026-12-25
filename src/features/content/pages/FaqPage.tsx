@@ -63,9 +63,6 @@ export default function FaqPage() {
           {groups.map((g) => (
             <section key={g.id} id={g.id} aria-labelledby={`${g.id}-t`} className={styles.group}>
               <h2 id={`${g.id}-t`} tabIndex={-1} className={clsx('t-display', styles.groupTitle)}>
-                <span className={styles.groupIcon}>
-                  <Icon name={iconOf(g.id)} size={20} />
-                </span>
                 {g.title}
               </h2>
               <FaqAccordion items={g.items} openId={openId} onToggle={toggle} />
@@ -88,9 +85,6 @@ export default function FaqPage() {
             <span className={clsx('t-label', styles.topicsLabel)}>{t('faq.topics')}</span>
             {groups.map((g) => (
               <a key={g.id} href={`#${g.id}`} className={styles.topic} onClick={(e) => scrollToSection(e, g.id)}>
-                <span className={styles.topicIcon}>
-                  <Icon name={iconOf(g.id)} size={18} />
-                </span>
                 <span className={styles.topicText}>
                   <b>{g.title}</b>
                   <small>{t.rich('faq.count', { count: g.items.length })}</small>
@@ -101,9 +95,6 @@ export default function FaqPage() {
           </nav>
 
           <div className={styles.help}>
-            <span className={styles.helpIcon}>
-              <Icon name="headset" size={22} />
-            </span>
             <span className={clsx('t-eyebrow', styles.helpEyebrow)}>{t('faq.help.eyebrow')}</span>
             <h2 className={clsx('t-display', styles.helpTitle)}>{t('faq.help.title')}</h2>
             <p className={styles.helpText}>{t('faq.help.text')}</p>

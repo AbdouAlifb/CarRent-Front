@@ -7,36 +7,34 @@
   gap: 40px;
   align-items: center;
   margin-top: 6px;
-  padding: 40px;
-  border-radius: var(--r-panel);
-  background: var(--c-surface);
-  border: 1px solid var(--c-line);
+  padding: 32px 0 0;
+  border-top: 1px solid var(--c-line);
 }
 .introText { display: flex; flex-direction: column; gap: 10px; }
 .body { font-size: 16px; line-height: 1.6; color: var(--c-body); max-width: 560px; margin-top: 4px; }
 
-.features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.features li { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 22px; background: var(--c-soft); color: var(--c-ink); font-size: 15.5px; font-weight: 600; line-height: 1.4; }
-.featureIcon { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 12px; background: var(--c-surface); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
+.features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.features li { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--c-line); color: var(--c-ink); font-size: 16px; font-weight: 500; line-height: 1.4; }
+.features li:last-child { border-bottom: 0; }
+.featureIcon { flex: 0 0 auto; color: var(--c-primary); display: flex; }
 
 /* ── Why choose us: `.pt-why` ── */
-.why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.why > div { padding: 22px; border-radius: 24px; background: var(--c-soft); display: flex; flex-direction: column; gap: 8px; }
-.why b { font-size: 15.5px; }
-.why p { font-size: 13.5px; line-height: 1.55; color: var(--c-body); }
+.why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.why > div { padding-top: 20px; border-top: 1px solid var(--c-line-strong); display: flex; flex-direction: column; gap: 8px; }
+.why b { font-size: 17px; font-weight: 600; }
+.why p { font-size: 14.5px; line-height: 1.55; color: var(--c-body); }
 .whyIcon { color: var(--c-primary); display: flex; }
 
 /* ── How it works: `.steps3` / `.st3` ── */
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.step { padding: 26px; border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-line); }
-.stepN { width: 44px; height: 44px; border-radius: 14px; background: var(--c-ink); color: var(--c-accent); display: flex; align-items: center; justify-content: center; font-weight: 800; margin-bottom: 18px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.step { padding-top: 20px; border-top: 1px solid var(--c-line-strong); }
+.stepN { display: block; font-size: 14px; font-weight: 600; color: var(--c-muted); margin-bottom: 10px; }
 .step p { margin-top: 8px; font-size: 14.5px; line-height: 1.6; color: var(--c-body); }
 
 /* ── Link to the FAQ (the legacy page's FAQ block) ── */
-.faqLink { display: flex; align-items: center; gap: 18px; padding: 24px 26px; border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-line); color: var(--c-ink); text-decoration: none; }
-.faqIcon { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 16px; background: var(--c-tint); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
+.faqLink { display: flex; align-items: center; gap: 18px; padding: 24px 0; border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); color: var(--c-ink); text-decoration: none; }
 .faqText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.faqText h2 { font-size: 22px; line-height: 1.2; letter-spacing: -0.025em; font-weight: 800; }
+.faqText h2 { font-size: 20px; line-height: 1.2; letter-spacing: -0.015em; font-weight: 600; }
 .faqText span { font-size: 14.5px; line-height: 1.55; color: var(--c-body); }
 .faqChev { color: var(--c-muted); }
 
@@ -53,11 +51,9 @@
   background: var(--c-primary);
   color: #ffffff;
 }
-.cta::after { content: ''; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, rgba(198, 241, 109, 0.22), rgba(198, 241, 109, 0)); pointer-events: none; }
 .ctaMain { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; }
-.ctaEyebrow { color: var(--c-accent); }
+.ctaEyebrow { color: rgba(255, 255, 255, 0.72); }
 .ctaTitle { color: #ffffff; }
-.ctaTitle :global(.t-serif) { color: var(--c-accent); }
 .ctaText { font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, 0.82); max-width: 520px; }
 .ctaSide {
   position: relative;
@@ -66,14 +62,12 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  padding: 24px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0 0 0 32px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
 }
 .ctaSide b { font-size: 19px; letter-spacing: -0.02em; line-height: 1.2; }
 .ctaSide p { font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.78); margin-bottom: 4px; }
-.ctaSideIcon { width: 44px; height: 44px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); color: var(--c-accent); display: flex; align-items: center; justify-content: center; }
+.ctaSideIcon { color: var(--c-accent); display: flex; }
 
 @media (--lg) {
   .intro { grid-template-columns: minmax(0, 1fr); gap: 26px; }
@@ -81,17 +75,14 @@
 }
 
 @media (--sm) {
-  .intro { padding: 22px 18px; border-radius: var(--r-card); gap: 22px; margin-top: 0; }
+  .intro { padding: 22px 0 0; gap: 22px; margin-top: 0; }
   .body { font-size: 15px; }
-  .why { grid-template-columns: minmax(0, 1fr); }
-  .features li { padding: 14px; gap: 12px; border-radius: 20px; font-size: 15px; }
-  .faqLink { padding: 18px; gap: 14px; border-radius: 24px; align-items: flex-start; }
-  .faqIcon { flex-basis: 44px; width: 44px; height: 44px; border-radius: 14px; }
+  .why { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .features li { font-size: 15px; }
+  .faqLink { padding: 18px 0; gap: 14px; }
   .faqText h2 { font-size: 19px; }
-  .steps { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .step { padding: 22px; }
-  .stepN { margin-bottom: 14px; }
-  .cta { padding: 28px 20px; border-radius: 30px; gap: 22px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .cta { padding: 28px 20px; border-radius: 16px; gap: 22px; }
   .ctaMain :global(button) { width: 100%; }
-  .ctaSide { padding: 20px; border-radius: 22px; }
+  .ctaSide { padding: 20px 0 0; border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.2); }
 }

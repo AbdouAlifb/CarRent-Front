@@ -1,4 +1,4 @@
-.av { width: 44px; height: 44px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex: 0 0 44px; }
+.av { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex: 0 0 44px; }
 .support { background: #0f4d32; color: #c6f16d; }
 .agency { background: #c6f16d; color: #0e1a14; }
 .small { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; font-size: 11px; }

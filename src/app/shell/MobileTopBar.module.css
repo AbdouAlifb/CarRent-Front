@@ -2,7 +2,7 @@
 .over { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: #ffffff; }
 .logo { display: flex; align-items: center; border: 0; background: none; padding: 0; color: inherit; flex: 0 0 auto; }
 .switch { flex: 1; min-width: 0; display: flex; justify-content: center; }
-.title { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .centered { text-align: center; }
 .spacer { width: 42px; flex: 0 0 42px; }
 @media (--sm) {

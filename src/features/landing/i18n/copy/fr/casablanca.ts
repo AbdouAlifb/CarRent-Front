@@ -55,7 +55,7 @@ export const casablanca = {
     'Une petite citadine est parfaite pour Casablanca. Elle se faufile dans les embouteillages, se gare plus facilement dans les rues du Maârif, du centre ou près de la corniche, et consomme peu dans les bouchons. Pour les sorties à la journée vers Mohammedia, Azemmour ou El Jadida, elle suffit largement. C’est aussi le choix économique pour un séjour d’affaires où l’on circule surtout entre bureaux et hôtels. Le kilométrage inclus est indiqué sur chaque voiture ; sauf mention contraire, la voiture se rend avec le même niveau de carburant.',
   'cat.casablanca.economique.lead':
     'Citadines et compactes à Casablanca, faciles à garer au Maârif ou sur la corniche, et économes sur l’autoroute vers Rabat ou El Jadida.',
-  'cat.casablanca.economique.faq.q': 'Une petite voiture suffit-elle pour Casablanca–Rabat ?',
+  'cat.casablanca.economique.faq.q': 'Une petite voiture suffit-elle pour Casablanca-Rabat ?',
   'cat.casablanca.economique.faq.a':
     'Oui. L’autoroute A1 relie les deux villes en une heure environ ; elle est à péage. Une citadine y roule sans difficulté, à condition de ne pas être trop chargée.',
   'cat.casablanca.luxe':

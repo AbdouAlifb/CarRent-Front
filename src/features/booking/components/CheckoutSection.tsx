@@ -2,12 +2,12 @@ import clsx from 'clsx';
 import { useId, type HTMLAttributes, type ReactNode } from 'react';
 import styles from './CheckoutSection.module.css';
 
-/** White 30 px panel (`.cs`) used by the checkout and confirmation pages. */
+/** White bordered panel (`.cs`) used by the checkout and confirmation pages. */
 export function Panel({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={clsx(styles.cs, className)} {...rest} />;
 }
 
-/** A numbered checkout step: «1 Votre trajet», «2 Conducteur principal», «3 Paiement». */
+/** A numbered checkout step, flat under a rule (Decision 130): «1 Votre trajet», «2 Conducteur principal», «3 Paiement». */
 export function CheckoutSection({
   n,
   title,
@@ -21,7 +21,7 @@ export function CheckoutSection({
 }) {
   const id = useId();
   return (
-    <section className={clsx(styles.cs, className)} aria-labelledby={id}>
+    <section className={clsx(styles.step, className)} aria-labelledby={id}>
       <div className={styles.head}>
         <span className={styles.n} aria-hidden="true">
           {n}

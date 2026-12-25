@@ -15,7 +15,7 @@
 
 .expEyebrow { color: #8f4a04; }
 .expTitle { margin-top: 8px; }
-.expTitle .expSerif { color: #b8650a; }
+.expTitle .expSerif { color: inherit; }
 .egrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 
 .state { padding-top: 34px; }

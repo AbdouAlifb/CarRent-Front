@@ -1,46 +1,45 @@
 /*
- * Route Vive design tokens.
- * Two universes share one product: vehicles (forest + lime, cool off-white) and experiences
- * (ink + saffron, warm cream). The universe is set by `data-universe` on <html>; every token follows.
- * Values are the exact values of the validated mockup.
+ * Design tokens.
+ * Two universes share one product and one white canvas: vehicles (forest green, neutral greys) and
+ * experiences (ink + saffron, warm greys). The universe is set by `data-universe` on <html>; every token follows.
+ * Decision 130 (premium polish): white pages, neutral greys, small radii, one soft shadow. These values
+ * deliberately differ from the mockup in design/.
  */
 :root,
 [data-universe='veh'] {
   /* Surfaces and text */
-  --c-bg: #f7f9f6;
+  --c-bg: #ffffff;
   --c-surface: #ffffff;
-  --c-surface-alt: #fafbf9;
-  --c-ink: #0e1a14;
-  --c-ink-2: #33413a;
-  --c-body: #4d5a53;
-  --c-muted: #5c6962;
-  --c-faint: #9aa59e;
-  --c-line: #e4e9e3;
-  --c-line-soft: #eef2ec;
-  --c-line-strong: #d2dbd5;
-  --c-line-dot: #b9c7bd;
-  --c-soft: #f2f5f1;
-  --c-hover: #f2f5f1;
-  --c-tint: #edf3e3;
-  --c-tint-2: #f5f9f1;
+  --c-surface-alt: #f7f7f7;
+  --c-ink: #1a1a1a;
+  --c-ink-2: #333333;
+  --c-body: #484848;
+  --c-muted: #6a6a6a;
+  --c-faint: #9b9b9b;
+  --c-line: #e5e5e5;
+  --c-line-soft: #efefef;
+  --c-line-strong: #d4d4d4;
+  --c-line-dot: #c2c2c2;
+  --c-soft: #f5f5f5;
+  --c-hover: #f5f5f5;
+  --c-tint: #eef3e8;
+  --c-tint-2: #f7f7f7;
 
   /* Brand */
   --c-primary: #0f4d32;
   --c-primary-hover: #0a2e1f;
-  --c-primary-shadow: rgba(15, 77, 50, 0.8);
+  --c-primary-shadow: rgba(15, 77, 50, 0);
   --c-on-primary: #ffffff;
   --c-accent: #c6f16d;
   --c-accent-hover: #b8e85a;
   --c-on-accent: #0e1a14;
   --c-link: #0f4d32;
   --c-eyebrow: #0f4d32;
-  --c-serif: #0f4d32;
-  --c-hero-serif: #c6f16d;
   --c-focus: #0f4d32;
   --c-focus-ring: rgba(15, 77, 50, 0.12);
-  --c-chip-on: #0e1a14;
-  --c-chip-count: #f2f5f1;
-  --c-chip-count-fg: #4d5a53;
+  --c-chip-on: #1a1a1a;
+  --c-chip-count: #f0f0f0;
+  --c-chip-count-fg: #484848;
 
   /* Status */
   --c-danger: #e2483d;
@@ -52,52 +51,54 @@
   --c-ok-fg: #0f4d32;
   --c-success: #1f9d55;
   --c-discount: #1f7a44;
-  --c-disabled: #c3ccc6;
+  --c-disabled: #c8c8c8;
   --c-saffron: #f2a23a;
   --c-saffron-hover: #e8952a;
   --c-sand: #f4eadb;
   --c-ochre: #8f4a04;
 
   /* Glass and overlays */
-  --g-header: rgba(247, 249, 246, 0.86);
-  --g-topbar: rgba(247, 249, 246, 0.9);
-  --g-bar: rgba(255, 255, 255, 0.96);
-  --c-switch: #eaefe8;
-  --c-scrim: rgba(10, 24, 17, 0.44);
+  --g-header: rgba(255, 255, 255, 0.94);
+  --g-topbar: rgba(255, 255, 255, 0.94);
+  --g-bar: rgba(255, 255, 255, 0.97);
+  --c-switch: #f0f0f0;
+  --c-scrim: rgba(0, 0, 0, 0.45);
 
   /* Universe-specific pieces */
   --c-fab: #0f4d32;
   --c-fab-icon: #c6f16d;
-  --s-fab: 0 12px 24px -10px rgba(15, 77, 50, 0.75);
-  --c-nav: #5c6962;
+  --s-fab: 0 6px 16px rgba(0, 0, 0, 0.18);
+  --c-nav: #6a6a6a;
   --c-nav-on: #0f4d32;
-  --c-opt-on-bg: #f5f9f1;
-  --s-opt-on: 0 0 0 4px rgba(15, 77, 50, 0.08);
+  --c-opt-on-bg: #ffffff;
+  --s-opt-on: none;
   --c-opt-dot: #c6f16d;
   --c-hero: #0a2e1f;
   --g-hero-side: linear-gradient(90deg, rgba(7, 33, 22, 0.92) 0%, rgba(7, 33, 22, 0.72) 36%, rgba(7, 33, 22, 0.18) 64%, rgba(7, 33, 22, 0.05) 100%);
   --g-hero-side-m: linear-gradient(180deg, rgba(7, 33, 22, 0.55) 0%, rgba(7, 33, 22, 0.35) 40%, rgba(7, 33, 22, 0.85) 100%);
   --g-hero-foot: linear-gradient(0deg, rgba(7, 33, 22, 0.6), rgba(7, 33, 22, 0));
-  --g-stage: radial-gradient(120% 100% at 50% 15%, #ffffff 0%, #eef3ec 58%, #e1eae2 100%);
+  --g-stage: #f4f4f4;
   --c-pulse: rgba(31, 157, 85, 0.55);
 
   /* Radii */
   --r-pill: 999px;
-  --r-hero: 36px;
-  --r-sheet: 32px;
-  --r-panel: 30px;
-  --r-card: 28px;
-  --r-tile: 26px;
-  --r-opt: 20px;
-  --r-field: 16px;
-  --r-seg: 12px;
-  --r-check: 8px;
+  /* Buttons: a soft rectangle; pills stay for the search bar, chips and switches. */
+  --r-btn: 10px;
+  --r-hero: 20px;
+  --r-sheet: 20px;
+  --r-panel: 16px;
+  --r-card: 14px;
+  --r-tile: 12px;
+  --r-opt: 12px;
+  --r-field: 10px;
+  --r-seg: 8px;
+  --r-check: 5px;
 
   /* Sizes */
-  --h-btn: 52px;
-  --h-btn-sm: 42px;
+  --h-btn: 48px;
+  --h-btn-sm: 40px;
   --h-icon-btn: 44px;
-  --h-chip: 42px;
+  --h-chip: 40px;
   --h-header: 84px;
   --h-topbar: 64px;
   --h-bottom-nav: 72px;
@@ -105,19 +106,17 @@
   /* Layout */
   --wrap: 1320px;
   --gutter: 40px;
-  --section: 88px;
+  --section: 72px;
 
   /* Elevation */
-  --s-card-hover: 0 2px 4px rgba(14, 26, 20, 0.05), 0 28px 50px -24px rgba(14, 26, 20, 0.32);
-  --s-panel: 0 30px 60px -40px rgba(14, 26, 20, 0.45);
-  --s-sheet: 0 40px 100px -30px rgba(10, 24, 17, 0.6);
-  --s-pop: 0 30px 70px -24px rgba(14, 26, 20, 0.48);
+  --s-card-hover: 0 6px 20px rgba(0, 0, 0, 0.1);
+  --s-panel: 0 6px 16px rgba(0, 0, 0, 0.1);
+  --s-sheet: 0 24px 60px -16px rgba(0, 0, 0, 0.35);
+  --s-pop: 0 8px 28px rgba(0, 0, 0, 0.14);
 
   /* Type (the `… Fallback …` families: metric-matched local fonts while the web fonts load, global.css) */
   --f-sans: 'Inter', 'Inter Fallback Arial', 'Inter Fallback Roboto', 'Inter Fallback DejaVu', ui-sans-serif, system-ui,
     -apple-system, 'Segoe UI', sans-serif;
-  --f-serif: 'Instrument Serif', 'Instrument Serif Fallback Times', 'Instrument Serif Fallback DejaVu', Georgia,
-    'Times New Roman', serif;
   --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Motion */
@@ -126,55 +125,53 @@
 }
 
 [data-universe='exp'] {
-  --c-bg: #fbf6ee;
-  --c-ink: #1e140a;
-  --c-ink-2: #5a4632;
-  --c-body: #5a4632;
-  --c-muted: #6e5a44;
-  --c-faint: #9a8a78;
-  --c-line: #eadcc6;
-  --c-line-soft: #f1e6d6;
-  --c-line-strong: #d8c7ae;
-  --c-soft: #f4eadb;
-  --c-hover: #fbf6ee;
-  --c-tint: #f4eadb;
-  --c-tint-2: #fbf6ee;
+  --c-bg: #ffffff;
+  --c-ink: #1c1712;
+  --c-ink-2: #3a332b;
+  --c-body: #4f473e;
+  --c-muted: #6e665c;
+  --c-faint: #9c948a;
+  --c-line: #e8e4dd;
+  --c-line-soft: #f1eee8;
+  --c-line-strong: #d6d0c6;
+  --c-soft: #f6f4ef;
+  --c-hover: #f6f4ef;
+  --c-tint: #f6efe2;
+  --c-tint-2: #f6f4ef;
 
-  --c-primary: #1e140a;
+  --c-primary: #1c1712;
   --c-primary-hover: #000000;
-  --c-primary-shadow: rgba(30, 20, 10, 0.8);
+  --c-primary-shadow: rgba(30, 20, 10, 0);
   --c-accent: #f2a23a;
   --c-accent-hover: #e8952a;
   --c-on-accent: #1e140a;
   --c-link: #8f4a04;
   --c-eyebrow: #8f4a04;
-  --c-serif: #b8650a;
-  --c-hero-serif: #f2a23a;
   --c-focus: #b8650a;
   --c-focus-ring: rgba(184, 101, 10, 0.14);
-  --c-chip-on: #1e140a;
-  --c-chip-count: #f4eadb;
-  --c-chip-count-fg: #6e5a44;
+  --c-chip-on: #1c1712;
+  --c-chip-count: #f1eee8;
+  --c-chip-count-fg: #4f473e;
 
-  --g-header: rgba(251, 246, 238, 0.88);
-  --g-topbar: rgba(251, 246, 238, 0.92);
-  --g-bar: rgba(255, 253, 249, 0.96);
-  --c-switch: #f4eadb;
+  --g-header: rgba(255, 255, 255, 0.94);
+  --g-topbar: rgba(255, 255, 255, 0.94);
+  --g-bar: rgba(255, 255, 255, 0.97);
+  --c-switch: #f1eee8;
 
-  --c-fab: #1e140a;
+  --c-fab: #1c1712;
   --c-fab-icon: #f2a23a;
-  --s-fab: 0 12px 24px -10px rgba(30, 20, 10, 0.75);
-  --c-nav: #6e5a44;
-  --c-nav-on: #1e140a;
+  --s-fab: 0 6px 16px rgba(0, 0, 0, 0.18);
+  --c-nav: #6e665c;
+  --c-nav-on: #1c1712;
   --c-opt-on-bg: #ffffff;
-  --s-opt-on: 0 20px 40px -30px rgba(30, 20, 10, 0.6);
+  --s-opt-on: none;
   --c-opt-dot: #f2a23a;
   --c-hero: #1e140a;
   --g-hero-side: linear-gradient(90deg, rgba(30, 20, 10, 0.9) 0%, rgba(30, 20, 10, 0.66) 38%, rgba(30, 20, 10, 0.14) 68%, rgba(30, 20, 10, 0.04) 100%);
   --g-hero-side-m: linear-gradient(180deg, rgba(30, 20, 10, 0.5) 0%, rgba(30, 20, 10, 0.3) 40%, rgba(30, 20, 10, 0.86) 100%);
   --g-hero-foot: linear-gradient(0deg, rgba(30, 20, 10, 0.55), rgba(30, 20, 10, 0));
   --c-pulse: rgba(242, 162, 58, 0.6);
-  --s-panel: 0 30px 60px -40px rgba(30, 20, 10, 0.5);
+  --s-panel: 0 6px 16px rgba(0, 0, 0, 0.1);
 }
 
 @media (--sm) {

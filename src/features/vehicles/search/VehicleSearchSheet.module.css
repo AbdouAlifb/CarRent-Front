@@ -4,27 +4,27 @@
 .c { grid-area: c; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 
 .cities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.city { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--c-line); background: #ffffff; text-align: left; color: var(--c-ink); transition: border-color 0.2s, background-color 0.2s; }
+.city { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--c-line); background: #ffffff; text-align: left; color: var(--c-ink); transition: border-color 0.2s, background-color 0.2s; }
 .city:hover { border-color: var(--c-ink); }
 .cityOn { border: 2px solid var(--c-primary); background: var(--c-tint-2); padding: 9px 11px; }
-.pin { width: 34px; height: 34px; border-radius: 11px; background: #f2f5f1; display: flex; align-items: center; justify-content: center; flex: 0 0 34px; color: #0f4d32; }
+.pin { width: 34px; height: 34px; border-radius: 8px; background: var(--c-soft); display: flex; align-items: center; justify-content: center; flex: 0 0 34px; color: #0f4d32; }
 .cityOn .pin { background: #0f4d32; color: #c6f16d; }
 .cityText { min-width: 0; }
 .cityText b { display: block; font-size: 13.5px; line-height: 1.25; }
 .cityText span { display: block; font-size: 11.5px; color: var(--c-muted); }
 
 .hrs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.hrBox { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 10px 14px; border-radius: 16px; border: 1px solid var(--c-line); }
+.hrBox { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 10px 14px; border-radius: 10px; border: 1px solid var(--c-line); }
 .hrBox small { display: block; font-size: 11px; font-weight: 700; color: var(--c-muted); }
 .hrBox b { font-size: 17px; letter-spacing: -0.01em; }
 .st { display: flex; gap: 6px; }
 
-.grace { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; margin-top: 10px; }
+.grace { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 10px; font-size: 13.5px; line-height: 1.5; margin-top: 10px; }
 .grace svg { margin-top: 1px; }
 .graceOk { background: #edf3e3; color: #0f4d32; }
 .graceWarn { background: #fff4e5; color: #8a4b00; }
 
-.delivery { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 18px; background: #f2f5f1; }
+.delivery { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--c-soft); }
 .delivery b { font-size: 14.5px; }
 .delivery span { display: block; }
 

@@ -2,10 +2,10 @@
 .photo { width: var(--size, 72px); height: var(--size, 72px); border-radius: 50%; object-fit: cover; flex: 0 0 auto; background: var(--c-soft); }
 .name { font-size: 24px; letter-spacing: -0.02em; font-weight: 700; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: 8px; }
-.stats > div { padding: 14px; border-radius: 18px; background: var(--c-soft); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.stats > div { padding: 14px; border-radius: 12px; background: var(--c-soft); display: flex; flex-direction: column; align-items: center; gap: 2px; }
 /* Tabular figures and a fixed minimum width: counters never resize the tiles. */
 .statValue { font-size: 26px; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; min-width: 2ch; }
-.guestAvatar { width: 72px; height: 72px; border-radius: 50%; background: #e4e9e3; color: var(--c-muted); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.guestAvatar { width: 72px; height: 72px; border-radius: 50%; background: var(--c-line); color: var(--c-muted); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .guestText { max-width: 280px; }
 .firstAction { margin-top: 6px; }
 

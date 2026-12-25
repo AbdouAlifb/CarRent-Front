@@ -138,7 +138,7 @@ export function LandingStats({
   if (loading) return <Skeleton width={260} height={34} radius={999} />;
   if (!cars) return null;
   return (
-    <Pill tone="lime">
+    <Pill tone="mint">
       {t.rich('stats.cars', { count: cars })}
       {agencies ? <> · {t.rich('stats.agencies', { count: agencies })}</> : null}
       {from ? <> · {t.rich('car.from', { price: f.money(from) })}</> : null}

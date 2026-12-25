@@ -1,9 +1,9 @@
-.opt { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r-opt); border: 2px solid var(--c-line); background: #ffffff; text-align: left; color: var(--c-ink); transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s; }
-.opt:hover { border-color: #b9c7bd; }
-.on { border-color: var(--c-primary); background: var(--c-opt-on-bg); box-shadow: var(--s-opt-on); }
-.dot { width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%; border: 2px solid #b9c7bd; transition: border 0.25s, background-color 0.25s; }
+.opt { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r-opt); border: 1px solid var(--c-line-strong); background: #ffffff; text-align: left; color: var(--c-ink); transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s; }
+.opt:hover { border-color: var(--c-ink); }
+.on, .on:hover { border-color: var(--c-primary); background: var(--c-opt-on-bg); box-shadow: inset 0 0 0 1px var(--c-primary); }
+.dot { width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%; border: 2px solid var(--c-line-dot); transition: border 0.25s, background-color 0.25s; }
 .on .dot { border: 7px solid var(--c-primary); background: var(--c-opt-dot); }
-.sm { padding: 11px 14px; border-width: 1.5px; border-radius: 14px; font-size: 13.5px; font-weight: 600; gap: 12px; }
+.sm { padding: 11px 14px; border-width: 1.5px; border-radius: 10px; font-size: 13.5px; font-weight: 600; gap: 12px; }
 .sm .dot { width: 18px; height: 18px; flex-basis: 18px; }
 .sm.on .dot { border-width: 6px; }
-.sm.on { box-shadow: none; }
+.sm.on { box-shadow: inset 0 0 0 0.5px var(--c-primary); }

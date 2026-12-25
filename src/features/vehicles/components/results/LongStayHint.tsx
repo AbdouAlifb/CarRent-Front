@@ -15,7 +15,7 @@ export function LongStayHint({ onSevenDays }: { onSevenDays: () => void }) {
         <b>{t('longStay.title')}</b>
         <span>{t('longStay.text')}</span>
       </div>
-      <Button variant="lime" size="sm" className={styles.btn} onClick={onSevenDays}>
+      <Button size="sm" className={styles.btn} onClick={onSevenDays}>
         {t('longStay.cta')}
       </Button>
     </div>

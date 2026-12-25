@@ -180,7 +180,7 @@ await flow(
 await flow('terms: legacy text, contents, anchors and the PDF download', async (page) => {
   await page.goto(`${APP}/pages/terms-condition`);
   await page.getByRole('heading', { level: 1, name: 'Politiques Client B2C' }).waitFor();
-  await visible(page, 'Dernière mise à jour : Mars 2026 — Version 1.3');
+  await visible(page, 'Dernière mise à jour : Mars 2026, version 1.3');
   await page.getByRole('heading', { name: 'Conditions Générales d\'Utilisation Client' }).waitFor();
   // The PDF: same URL and file name as the legacy site, served by the app.
   const link = page.getByRole('link', { name: 'Télécharger le PDF' }).first();
@@ -192,9 +192,9 @@ await flow('terms: legacy text, contents, anchors and the PDF download', async (
   const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
   assert(download.suggestedFilename() === 'CarDND-Politiques-Client-B2C.pdf', `download ${download.suggestedFilename()}`);
   // Contents → annex; the URL takes the legacy anchor.
-  await page.getByRole('navigation', { name: 'Sommaire' }).getByRole('link', { name: 'Annexe A — Annulations' }).click();
+  await page.getByRole('navigation', { name: 'Sommaire' }).getByRole('link', { name: 'Annexe A : Annulations' }).click();
   await page.waitForFunction(() => window.location.hash === '#annexe-a');
-  await page.getByRole('heading', { name: /Annexe A — Politiques d'Annulation/ }).waitFor();
+  await page.getByRole('heading', { name: /Annexe A : Politiques d'Annulation/ }).waitFor();
   await visible(page, 'Remboursement : 1 750 − 525 =');
   // The logo the backend's sign-up and password e-mails load from the site (Decision 92).
   const logo = await page.request.get(`${APP}/assets/img/logo-smalln.png`);
@@ -225,7 +225,7 @@ await flow('privacy: legacy sections, payment shortcut to §7, Stripe link', asy
   await page.getByRole('heading', { level: 1, name: 'Politique de Confidentialité' }).waitFor();
   const toc = page.getByRole('navigation', { name: 'Sommaire' }).getByRole('link');
   assert((await toc.count()) === 15, `15 contents entries, got ${await toc.count()}`);
-  await page.getByRole('link', { name: 'Paiement sécurisé — Stripe, PCI-DSS Niveau 1' }).click();
+  await page.getByRole('link', { name: 'Paiement sécurisé : Stripe, PCI-DSS Niveau 1' }).click();
   await page.waitForFunction(() => window.location.hash === '#section-7');
   await page.getByRole('heading', { name: '7.3 Comment se déroule le paiement : pré-autorisation, puis débit' }).waitFor();
   const stripe = await page.locator('#section-7 a[href="https://stripe.com/privacy"]').count();
