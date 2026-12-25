@@ -54,24 +54,27 @@ h1, h2, h3, h4, p { margin: 0; }
 :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
 
 /* ── Type roles ── */
-.t-display { font-family: var(--f-sans); letter-spacing: -0.025em; }
-.t-serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
+/*
+ * Decision 130: plain sans headings. The italic serif accent (`t-serif`) is kept for the two hero titles only
+ * (`t-h1`); everywhere else the accent word reads as the rest of its heading. Labels are sentence case.
+ */
+.t-display { font-family: var(--f-sans); letter-spacing: -0.015em; }
+.t-serif { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; color: inherit; font-size: 1em; }
 .t-mono { font-family: var(--f-mono); }
-.t-h1 { font-size: clamp(44px, 6.4vw, 86px); line-height: 0.96; letter-spacing: -0.045em; font-weight: 800; text-wrap: balance; }
-.t-h1 .t-serif { font-size: 1.12em; letter-spacing: -0.02em; color: var(--c-hero-serif); }
-.t-h2 { font-size: clamp(30px, 3.6vw, 48px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 800; text-wrap: balance; }
-.t-h2 .t-serif { font-size: 1.12em; color: var(--c-serif); letter-spacing: -0.01em; }
-.t-h3 { font-size: 22px; line-height: 1.15; letter-spacing: -0.025em; font-weight: 700; }
-.t-lead { margin-top: 10px; font-size: 16px; line-height: 1.6; color: var(--c-body); max-width: 620px; }
-.t-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-eyebrow); }
+.t-h1 { font-size: clamp(40px, 5.2vw, 68px); line-height: 1; letter-spacing: -0.035em; font-weight: 700; text-wrap: balance; }
+.t-h1 .t-serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; font-size: 1.1em; letter-spacing: -0.02em; color: var(--c-hero-serif); }
+.t-h2 { font-size: clamp(24px, 2.5vw, 32px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; text-wrap: balance; }
+.t-h3 { font-size: 20px; line-height: 1.2; letter-spacing: -0.015em; font-weight: 600; }
+.t-lead { margin-top: 8px; font-size: 16px; line-height: 1.55; color: var(--c-muted); max-width: 620px; }
+.t-eyebrow { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--c-muted); }
 .t-small { font-size: 13px; line-height: 1.5; }
 .t-muted { color: var(--c-muted); }
-.t-label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted); margin-bottom: 12px; display: block; }
+.t-label { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--c-ink); margin-bottom: 12px; display: block; }
 
 /* ── Layout helpers ── */
 .l-wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 .l-section { padding-top: var(--section); }
-.l-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; flex-wrap: wrap; }
+.l-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
 .l-row { display: flex; align-items: center; gap: 10px; }
 .l-spread { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .l-col { display: flex; flex-direction: column; }
@@ -120,13 +123,11 @@ h1, h2, h3, h4, p { margin: 0; }
 .m-live { animation: rv-pulse 1.9s infinite; }
 .m-live-s { animation: rv-pulse-s 1.8s infinite; }
 
-/* Card hover lift: add `m-lift` on the card, `m-lift-car` on a car image, `m-lift-photo` on a photo. */
-.m-lift { transition: transform 0.4s var(--e-out), box-shadow 0.4s; }
-.m-lift:hover { transform: translateY(-5px); box-shadow: var(--s-card-hover); }
-.m-lift .m-lift-car { transition: transform 0.7s var(--e-out); }
-.m-lift:hover .m-lift-car { transform: translateX(10px) scale(1.035); }
-.m-lift .m-lift-photo { transition: transform 1s var(--e-out); }
-.m-lift:hover .m-lift-photo { transform: scale(1.06); }
+/* Card hover: no lift and no shadow (Decision 130); only the picture moves, slightly. `m-lift` on the card, `m-lift-car` on a car image, `m-lift-photo` on a photo. */
+.m-lift .m-lift-car { transition: transform 0.5s var(--e-out); }
+.m-lift:hover .m-lift-car { transform: scale(1.03); }
+.m-lift .m-lift-photo { transition: transform 0.7s var(--e-out); }
+.m-lift:hover .m-lift-photo { transform: scale(1.03); }
 @media (--sm) {
   .m-lift:hover .m-lift-car { transform: none; }
 }

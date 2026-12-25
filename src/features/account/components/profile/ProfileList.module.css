@@ -3,8 +3,8 @@
 .row { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 0; background: transparent; text-align: left; font-size: 15px; font-weight: 600; color: var(--c-ink); text-decoration: none; transition: background-color 0.15s; }
 .row:hover { background: var(--c-bg); }
 .row + .row { border-top: 1px solid var(--c-line-soft); }
-.icon { width: 40px; height: 40px; border-radius: 13px; background: var(--c-soft); color: var(--c-primary); display: flex; align-items: center; justify-content: center; flex: 0 0 40px; }
+.icon { width: 40px; height: 40px; border-radius: 8px; background: var(--c-soft); color: var(--c-primary); display: flex; align-items: center; justify-content: center; flex: 0 0 40px; }
 .danger { background: var(--c-danger-bg); color: var(--c-danger-fg); }
 .text { flex: 1; min-width: 0; }
 .text small { display: block; font-size: 12.5px; color: var(--c-muted); font-weight: 500; margin-top: 1px; }
-.count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; line-height: 1.2; background: var(--c-danger); color: #ffffff; }
+.count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; line-height: 1.2; background: var(--c-danger); color: #ffffff; }

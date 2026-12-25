@@ -1,6 +1,6 @@
 .body { display: flex; flex-direction: column; gap: 14px; }
 .body :global(.t-label) { margin-bottom: 0; }
-.dates { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-radius: 18px; border: 1px solid var(--c-line); overflow: hidden; }
+.dates { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-radius: 12px; border: 1px solid var(--c-line); overflow: hidden; }
 .dates div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; }
 .dates div + div { border-left: 1px solid var(--c-line-soft); }
 .dates span { font-size: 12px; color: var(--c-muted); }

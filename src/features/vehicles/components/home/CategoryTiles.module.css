@@ -19,7 +19,7 @@
   padding: 20px;
   text-align: left;
   color: var(--c-ink);
-  background: var(--tile-bg);
+  background: var(--c-soft);
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -101,7 +101,7 @@
     height: auto;
     min-height: 0;
     padding: 10px 8px 12px;
-    border-radius: 20px;
+    border-radius: 12px;
     align-items: center;
     text-align: center;
   }

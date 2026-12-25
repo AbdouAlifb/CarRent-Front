@@ -19,8 +19,8 @@
 .h2 {
   font-size: clamp(24px, 2.6vw, 32px);
   line-height: 1.1;
-  letter-spacing: -0.035em;
-  font-weight: 800;
+  letter-spacing: -0.025em;
+  font-weight: 700;
 }
 .cardSk {
   flex: 0 0 300px;
@@ -52,13 +52,13 @@
   font-size: 20px;
   line-height: 1.2;
   letter-spacing: -0.025em;
-  font-weight: 800;
+  font-weight: 700;
 }
 .copy h3 {
   font-size: 18px;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  font-weight: 800;
+  font-weight: 700;
 }
 /* « Vous venez de France ou d’Europe ? »: three cards a row on wide screens. */
 .travel {
@@ -78,7 +78,7 @@
   max-width: 860px;
 }
 .faq details {
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--c-soft);
   padding: 0 22px;
 }
@@ -141,7 +141,7 @@
   gap: 12px;
 }
 .tile {
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--c-surface);
   border: 1px solid var(--c-line);
   display: flex;
@@ -157,7 +157,7 @@
   font-size: 15px;
 }
 .tileMain b {
-  font-weight: 800;
+  font-weight: 700;
 }
 .tileMain span {
   color: var(--c-muted);
@@ -169,7 +169,7 @@
 }
 .tileMain:hover {
   background: var(--c-soft);
-  border-radius: 20px;
+  border-radius: 12px;
 }
 .tileLinks {
   display: flex;

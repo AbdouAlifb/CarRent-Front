@@ -1,5 +1,5 @@
 .faq { display: flex; flex-direction: column; gap: 10px; }
-.item { border-radius: 22px; background: #ffffff; border: 1px solid var(--c-line); overflow: hidden; }
+.item { border-radius: 14px; background: #ffffff; border: 1px solid var(--c-line); overflow: hidden; }
 .item h3 { font: inherit; }
 .item button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; border: 0; background: transparent; text-align: left; font-size: 15.5px; font-weight: 700; color: var(--c-ink); }
 .item button svg { transition: transform 0.3s; }

@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { vehicleUrl } from '@/app/paths';
 import { useFormat } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
-import { Icon, Pill } from '@/design-system';
+import { Pill } from '@/design-system';
 import { ns, useT } from '@/i18n';
 import type { VehicleSummary } from '@/services/domain';
 import { FavouriteButton } from '../favourites/FavouriteButton';
@@ -17,10 +17,9 @@ interface Props {
   className?: string;
 }
 
-/** Vehicle card (`.vc`): cut-out on a soft stage, tag, favourite, specs, deposit and price for the search period. */
+/** Vehicle card (`.vc`): cut-out on a neutral tile, tag, favourite, then specs, deposit and price for the search period as plain text. */
 export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
   const t = useT(ns.components);
-  const tc = useT(ns.common);
   const f = useFormat();
   const money = f.money;
   const { search, days } = useVehicleSearch();
@@ -50,19 +49,13 @@ export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
             {v.category} · {v.transmission} · {v.fuel}
           </div>
         </div>
-        <div className={styles.pills}>
-          <Pill tone="mint">{t.rich('vehicle.deposit', { amount: money(v.deposit) })}</Pill>
-          {v.freeDelivery && <Pill tone="lime">{t('vehicle.freeDelivery')}</Pill>}
+        <div className={styles.facts}>
+          <span>{t.rich('vehicle.deposit', { amount: money(v.deposit) })}</span>
+          {v.freeDelivery && <span className={styles.free}>{t('vehicle.freeDelivery')}</span>}
         </div>
         <div className={styles.price}>
-          <div>
-            <b className="t-display">{total}</b>
-            <small>{t.rich('vehicle.perDay', { price: money(ppd), days: f.days(days) })}</small>
-          </div>
-          <span className={styles.see}>
-            {tc('see')}
-            <Icon name="arrowRight" size={16} strokeWidth={2.2} />
-          </span>
+          <b>{total}</b>
+          {t.rich('vehicle.perDay', { price: money(ppd), days: f.days(days) })}
         </div>
       </div>
     </article>

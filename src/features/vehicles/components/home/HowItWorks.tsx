@@ -1,5 +1,4 @@
 import clsx from 'clsx';
-import { Icon } from '@/design-system';
 import { useT } from '@/i18n';
 import { messages } from '../../i18n';
 import styles from './HowItWorks.module.css';
@@ -10,26 +9,17 @@ const STEPS = [
   { title: 'how.3.title', text: 'how.3.text' },
 ] as const;
 
-/** «Comment ça marche»: three steps under an animated route track. */
+/** «Comment ça marche»: three plain numbered steps (Decision 130). */
 export function HowItWorks({ headingClassName }: { headingClassName?: string }) {
   const t = useT(messages);
   return (
     <section className="l-wrap l-section">
-      <div className={styles.intro}>
+      <div>
         <span className="t-eyebrow">{t('how.eyebrow')}</span>
         <h2 className={clsx('t-display t-h2', headingClassName)}>
           {t.rich('how.title', { serif: (c) => <span className="t-serif">{c}</span> })}
         </h2>
-        <p className={clsx('t-lead', styles.lead)}>{t('how.lead')}</p>
-      </div>
-      <div className={styles.track} aria-hidden="true">
-        <span className={styles.ln} />
-        <span className={clsx(styles.stop, styles.at0)} />
-        <span className={clsx(styles.stop, styles.at50)} />
-        <span className={clsx(styles.stop, styles.at100)} />
-        <span className={styles.mover}>
-          <Icon name="car" size={22} strokeWidth={1.9} />
-        </span>
+        <p className="t-lead">{t('how.lead')}</p>
       </div>
       <ol className={styles.steps}>
         {STEPS.map((s, i) => (

@@ -2,8 +2,8 @@
 .over { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.24); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .item { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px; border: 0; background: transparent; color: inherit; font-weight: 600; font-size: 14px; white-space: nowrap; transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
 .item:disabled { opacity: 0.6; cursor: not-allowed; }
-.on { background: #ffffff; color: var(--c-ink); font-weight: 800; box-shadow: 0 4px 14px -6px rgba(14, 26, 20, 0.35); }
-.new { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; background: var(--c-accent); color: var(--c-on-accent); padding: 3px 7px; border-radius: 999px; }
+.on { background: #ffffff; color: var(--c-ink); font-weight: 700; box-shadow: 0 4px 14px -6px rgba(14, 26, 20, 0.35); }
+.new { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; background: var(--c-accent); color: var(--c-on-accent); padding: 3px 7px; border-radius: 999px; }
 
 .compact { padding: 4px; }
 .compact .item { height: 36px; padding: 0 13px; font-size: 13px; gap: 6px; }

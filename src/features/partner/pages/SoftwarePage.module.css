@@ -8,7 +8,7 @@
 .prose { max-width: 760px; font-size: 16px; line-height: 1.7; color: var(--c-body); }
 
 .extras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.extras li { padding: 22px; border-radius: 24px; background: var(--c-soft); display: flex; flex-direction: column; gap: 8px; }
+.extras li { padding: 22px; border-radius: 14px; background: var(--c-soft); display: flex; flex-direction: column; gap: 8px; }
 .extras h3 { font-size: 15.5px; font-weight: 700; }
 .extras p { font-size: 13.5px; line-height: 1.55; color: var(--c-body); }
 .extraIcon { color: var(--c-primary); }
@@ -16,7 +16,7 @@
 .plans { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .plan { padding: 28px; border-radius: var(--r-card); background: #ffffff; border: 1px solid var(--c-line); display: flex; flex-direction: column; gap: 10px; }
 .price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
-.price b { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; }
+.price b { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
 .price span { font-size: 14px; color: var(--c-body); }
 .planFeatures { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .planFeatures li { display: flex; align-items: flex-start; gap: 8px; }

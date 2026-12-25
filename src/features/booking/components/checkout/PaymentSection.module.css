@@ -1,4 +1,4 @@
-.paymode { padding: 18px; border-radius: 20px; border: 2px solid var(--c-primary); background: var(--c-tint-2); }
+.paymode { padding: 18px; border-radius: 12px; border: 2px solid var(--c-primary); background: #ffffff; }
 .modeHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .modeText { min-width: 0; }
 .modeText b { display: block; font-size: 15.5px; }
@@ -6,22 +6,22 @@
 .today { font-size: 18px; }
 
 .tl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
-.tl > div { padding: 14px; border-radius: 18px; background: var(--c-soft); font-size: 12.5px; color: var(--c-ink-2); line-height: 1.45; }
-.tl b { display: block; font-size: 13px; color: var(--c-ink); margin-bottom: 2px; }
+.tl > div { padding: 2px 0 2px 14px; border-left: 2px solid var(--c-line); font-size: 13px; color: var(--c-muted); line-height: 1.45; }
+.tl b { display: block; font-size: 14px; font-weight: 600; color: var(--c-ink); margin-bottom: 2px; }
 
 .card { margin-top: 20px; }
 .cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.cardHead h3 { font-size: 14px; font-weight: 800; }
+.cardHead h3 { font-size: 14px; font-weight: 600; }
 .brands { display: flex; align-items: center; gap: 6px; }
 
-.stripe { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 16px; border: 1.5px dashed var(--c-line-dot); background: var(--c-surface-alt); }
-.stripeIc { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px; background: var(--c-soft); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
+.stripe { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--c-line-strong); background: #ffffff; }
+.stripeIc { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 8px; background: var(--c-soft); color: var(--c-primary); display: flex; align-items: center; justify-content: center; }
 .stripeText { flex: 1; min-width: 0; line-height: 1.35; }
 .stripeText b { display: block; font-size: 14px; }
 .stripeText span { display: block; font-size: 12.5px; color: var(--c-muted); }
 
-.couponLink { display: block; margin-top: 10px; border: 0; background: none; padding: 0; font-weight: 800; color: var(--c-link); text-decoration: underline; text-underline-offset: 3px; }
-.inlineLink { display: inline; border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.couponLink { display: block; margin-top: 10px; border: 0; background: none; padding: 0; font-weight: 600; color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; }
+.inlineLink { display: inline; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .apply { height: 36px; margin: -4px -6px -4px 0; flex: 0 0 auto; }
 .neutral { background: var(--c-soft); color: var(--c-ink-2); }
 .mt10 { margin-top: 10px; }

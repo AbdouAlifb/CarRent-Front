@@ -3,7 +3,7 @@
 .gbtn { height: 54px; border-radius: var(--r-pill); border: 1.5px solid var(--c-line-strong); background: #ffffff; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 15px; font-weight: 700; color: var(--c-ink); transition: border-color 0.2s, box-shadow 0.2s; width: 100%; }
 .gbtn:hover { border-color: var(--c-ink); box-shadow: 0 8px 20px -14px rgba(14, 26, 20, 0.5); }
 .gbtn:disabled { cursor: progress; }
-.g { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--c-line-strong); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+.g { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--c-line-strong); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
 .spin { animation: rv-spin 0.8s linear infinite; }
 /* Google renders its iframe button here (max 400 px wide, 44 px high), centred in the 54 px slot. */
 .gis { width: 100%; display: flex; justify-content: center; }
