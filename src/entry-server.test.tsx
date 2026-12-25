@@ -6,6 +6,9 @@
 import type { DehydratedState } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/services';
+import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
+import { detailPath } from '@/features/experiences/selection';
+import { ALL_CATEGORIES } from '@/services/domain';
 import { isBuildQuery, isJsonSafe, prefetch, render } from './entry-server';
 
 async function html(path: string, locale: 'fr' | 'en' = 'fr', data: DehydratedState | null = null) {
@@ -115,6 +118,15 @@ describe('build-time data (Decision 115)', () => {
     expect(isBuildQuery(['vehicles', 'abc123', 'availability', '2026-12-01', '2026-12-06', '', ''])).toBe(false);
     expect(isBuildQuery(['experiences', 'one', 'pub1', 'slots', '2026-12-01', '2026-12-05'])).toBe(false);
     expect(isBuildQuery(['experiences', { city: 'Marrakech' }])).toBe(false);
+    // A city's experiences without a search, and its category chips (Decision 129); never a searched list.
+    const list = { city: 'Marrakech', date: null, category: ALL_CATEGORIES, duration: '' };
+    expect(isBuildQuery(['experiences', list])).toBe(true);
+    expect(isBuildQuery(['experiences', 'categories', 'Marrakech'])).toBe(true);
+    expect(isBuildQuery(['experiences', { ...list, date: '2026-12-01' }])).toBe(false);
+    expect(isBuildQuery(['experiences', { ...list, category: 'Désert' }])).toBe(false);
+    expect(isBuildQuery(['experiences', { ...list, duration: 'court' }])).toBe(false);
+    expect(isBuildQuery(['experiences', { ...list, city: '' }])).toBe(false);
+    expect(isBuildQuery(['experiences', { ...list, extra: 1 }])).toBe(false);
     expect(isBuildQuery(['refund', '2026-12-01', '10:00'])).toBe(false);
   });
 
@@ -178,6 +190,19 @@ describe('vehicle and experience pages (Decision 118)', () => {
     expect(failed).toEqual(['["vehicles","gone"]']);
     expect((await render(path, 'fr', data)).head).toBeNull();
   }, 30_000);
+
+  it.each(['/activites/marrakech', '/activities'])(
+    'ships crawlable links to every experience of the city on %s (Decision 129)',
+    async (path) => {
+      const list = await api.experiences.list(DEFAULT_EXPERIENCE_FILTERS);
+      expect(list.length).toBeGreaterThan(0);
+      const { data, failed } = await prefetch(path);
+      expect(failed).toEqual([]);
+      const { body } = await html(path, 'fr', data);
+      for (const e of list) expect(body).toContain(`href="${detailPath(e)}"`);
+    },
+    30_000,
+  );
 
   it('fetches the experience only, and renders its programme with its head', async () => {
     const e = await api.experiences.get('agafay');

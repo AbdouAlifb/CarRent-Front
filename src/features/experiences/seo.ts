@@ -59,7 +59,8 @@ export function detailTitle(title: string, city: string | null | undefined): str
 export function detailSeo(e: Experience) {
   const path = detailPath(e);
   const url = `${ORIGIN}${path}`;
-  const description = metaDescription(e.description, `${e.title}, ${e.place}.`);
+  // The short description first: written as a summary, it names no supplier (the long one often does).
+  const description = metaDescription(e.summary || e.description, `${e.title}, ${e.place}.`);
   const images = [e.image, ...e.gallery].filter(Boolean).map(absolute);
   // No offer when the server prices nothing (never a 0 MAD offer).
   const offer =

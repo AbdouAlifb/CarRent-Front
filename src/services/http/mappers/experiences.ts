@@ -670,6 +670,7 @@ export function toExperience(a: ActivityRecord, baseUrl: string): Experience {
     mode: modeLabel(a, summary.category),
     place: a.city ? translate(ns.labels, 'place.departure', { city: a.city }) : '',
     description: (a.descriptionLong || a.descriptionShort || '').trim(),
+    summary: a.descriptionShort?.trim() || undefined,
     included: sentenceList(a.includes),
     excluded: sentenceList(a.excludes),
     bring: sentenceList(a.whatToBring),
