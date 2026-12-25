@@ -3,7 +3,7 @@
 .copy { display: flex; flex-direction: column; gap: 18px; position: relative; z-index: 1; }
 .eyebrow { color: #c6f16d; }
 .title { font-size: clamp(38px, 5vw, 64px); line-height: 0.98; letter-spacing: -0.025em; font-weight: 700; }
-.accent { color: #c6f16d; }
+.accent { color: inherit; }
 .lead { font-size: 17px; line-height: 1.6; color: rgba(255, 255, 255, 0.82); max-width: 540px; }
 .how, .how:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
 .ticks { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; font-size: 13.5px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }

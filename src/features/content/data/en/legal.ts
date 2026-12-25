@@ -10,11 +10,11 @@ export const PRIVACY: LegalDocument = {
   badge: 'Public document · Law 09-08 compliance',
   title: 'Privacy Policy',
   subtitle:
-    'How Cardnd collects, uses and protects your personal data — including your card payments, which are processed by Stripe and never stored on our servers.',
+    'How Cardnd collects, uses and protects your personal data, including your card payments, which are processed by Stripe and never stored on our servers.',
   updated: 'Last updated: 5 August 2026',
   audience: 'Cardnd customers & visitors',
   tocTitle: 'Contents',
-  chip: { label: 'Secure payment — Stripe, PCI-DSS Level 1', href: '#section-7' },
+  chip: { label: 'Secure payment: Stripe, PCI-DSS Level 1', href: '#section-7' },
   parts: [
     {
       sections: [
@@ -40,7 +40,7 @@ export const PRIVACY: LegalDocument = {
                 'Account & profile: name, email, phone, password hash, language, city.',
                 'Identity & driving: national ID/passport number, driver’s license details (provided to Agencies at pickup).',
                 'Booking & rental details: selected car, dates/times, pickup/return locations, options, price, deposit.',
-                'Payments: transaction data (amount, currency, status, Stripe payment identifiers); card details are entered into and handled directly by Stripe — we never store the full card number or the CVC (see section 7).',
+                'Payments: transaction data (amount, currency, status, Stripe payment identifiers); card details are entered into and handled directly by Stripe: we never store the full card number or the CVC (see section 7).',
                 'Communications: messages, support tickets, ratings/reviews.',
                 'Device & analytics: IP address, device/browser, app version, usage events, referring pages (e.g., via Google Analytics, Meta Pixel).',
                 'Location (optional): city selection or approximate IP-based geolocation for search relevance.',
@@ -122,7 +122,7 @@ export const PRIVACY: LegalDocument = {
           blocks: [
             {
               type: 'intro',
-              text: 'Cardnd offers secure online payment by bank card. Payments are processed by Stripe, a payment service provider certified PCI-DSS Level 1 — the highest certification level in the payment card industry. Cardnd never hosts, processes, or stores your full card number.',
+              text: 'Cardnd offers secure online payment by bank card. Payments are processed by Stripe, a payment service provider certified PCI-DSS Level 1, the highest certification level in the payment card industry. Cardnd never hosts, processes, or stores your full card number.',
             },
             {
               type: 'sub',
@@ -147,10 +147,10 @@ export const PRIVACY: LegalDocument = {
                 {
                   type: 'list',
                   items: [
-                    'Your card details (number, expiry date, CVC security code) are entered into an encrypted payment field hosted by Stripe — Stripe Elements on the website, Stripe PaymentSheet in the mobile app.',
+                    'Your card details (number, expiry date, CVC security code) are entered into an encrypted payment field hosted by Stripe: Stripe Elements on the website, Stripe PaymentSheet in the mobile app.',
                     "Those details are transmitted directly to Stripe and never pass through Cardnd's servers.",
                     'Cardnd NEVER stores: the full card number (PAN), the card security code (CVC/CVV), or your PIN.',
-                    'Cardnd stores only: the Stripe transaction identifier (PaymentIntent), the charge identifier, the amount, the currency, the exchange rate applied, the payment status, timestamps and, where applicable, the refund identifier — all linked to your booking.',
+                    'Cardnd stores only: the Stripe transaction identifier (PaymentIntent), the charge identifier, the amount, the currency, the exchange rate applied, the payment status, timestamps and, where applicable, the refund identifier, all linked to your booking.',
                     'All communications are encrypted in transit (TLS/HTTPS).',
                     '3-D Secure strong authentication, when requested, is performed by your bank: Cardnd never has access to your banking credentials.',
                   ],
@@ -226,7 +226,7 @@ export const PRIVACY: LegalDocument = {
                   type: 'list',
                   items: [
                     'Shared with Stripe: the amount, currency, booking reference, your name, your email address, and the technical data required for fraud checks.',
-                    'Shared with the rental agency: confirmation that the booking was paid online and, where applicable, the balance due on site — NEVER your card data.',
+                    'Shared with the rental agency: confirmation that the booking was paid online and, where applicable, the balance due on site, NEVER your card data.',
                     'Payment processing involves transferring data outside Morocco, notably to the European Union, the United States and Canada, under appropriate contractual and technical safeguards (see section 8).',
                   ],
                 },

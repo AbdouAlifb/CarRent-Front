@@ -26,7 +26,7 @@ export const ABOUT: AboutContent = {
     reasons: [
       {
         title: 'Effortless & Transparent Booking',
-        text: 'Book your car effortlessly with a clear, upfront process—no hidden fees or surprises.',
+        text: 'Book your car effortlessly with a clear, upfront process, with no hidden fees or surprises.',
       },
       {
         title: 'Convenient Pickup Locations',

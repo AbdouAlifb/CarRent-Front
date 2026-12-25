@@ -100,9 +100,6 @@ export default function AboutPage() {
       {/* The legacy page's FAQ block, now its own page */}
       <section className="l-section" aria-labelledby="about-faq">
         <Link to={paths.faq} className={clsx(styles.faqLink, 'm-lift')}>
-          <span className={styles.faqIcon}>
-            <Icon name="info" size={22} />
-          </span>
           <span className={styles.faqText}>
             <h2 id="about-faq" className="t-display">
               {about.faq.title}

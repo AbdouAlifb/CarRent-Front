@@ -1,4 +1,4 @@
-/* Decision 130: three plain numbered steps under a rule, no cards and no animated track. */
+/* Decision 130: three numbered step titles in a row, no cards, no body copy and no animated track. */
 .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -8,23 +8,17 @@
   list-style: none;
 }
 .step {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
   padding-top: 20px;
   border-top: 1px solid var(--c-line-strong);
 }
 .n {
-  display: block;
   font-size: 14px;
   font-weight: 600;
   color: var(--c-muted);
-  margin-bottom: 10px;
   font-variant-numeric: tabular-nums;
-}
-.step p {
-  margin-top: 8px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--c-body);
-  max-width: 44ch;
 }
 
 @media (--md) {

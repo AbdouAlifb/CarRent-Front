@@ -84,22 +84,6 @@
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.86);
 }
-.ticks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 22px;
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.92);
-}
-.ticks span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ticks svg {
-  color: var(--c-accent);
-}
 .showcase {
   justify-self: end;
   width: 100%;
@@ -230,10 +214,6 @@
   }
   .lede {
     font-size: 15.5px;
-  }
-  .ticks {
-    font-size: 12.5px;
-    gap: 8px 16px;
   }
   .sbar {
     margin-top: -84px;

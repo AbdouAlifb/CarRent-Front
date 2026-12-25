@@ -92,7 +92,7 @@ export const en = translation<typeof fr>()({
   'promo.payment.full':
     'Pay for your rental online to reserve: your card is only charged once the agency confirms. On arrival, all that is left is to pick up the keys.',
   'promo.payment.label': 'New: online payment',
-  'promo.payment.tag': 'New — online payment',
+  'promo.payment.tag': 'New: online payment',
   'promo.payment.title': 'Your car, held. <serif>Before you even land.</serif>',
   'promo.payment.ok': 'Got it',
   'promo.consent.label': 'Don’t miss any promotions',

@@ -38,25 +38,9 @@ export function ExperiencesHero({ experiences }: { experiences: ExperienceSummar
               {t('hero.tag')}
             </div>
             <h1 className="t-display t-h1 m-rise m-d1">
-              {t('hero.lead')}
-              <br />
-              <span className="t-serif">{t('hero.accent')}</span>
+              {t('hero.lead')} {t('hero.accent')}
             </h1>
             <p className={clsx(styles.lead, 'm-rise m-d2')}>{t('hero.text')}</p>
-            <div className={clsx(styles.ticks, 'm-rise m-d3')}>
-              <span>
-                <Icon name="lock" size={18} strokeWidth={1.8} />
-                {t('hero.securePayment')}
-              </span>
-              <span>
-                <Icon name="qr" size={18} strokeWidth={1.8} />
-                {t('hero.voucher')}
-              </span>
-              <span>
-                <Icon name="pin" size={18} strokeWidth={1.8} />
-                {t.rich('hero.pickup', { city: filters.city })}
-              </span>
-            </div>
           </div>
           {(experiences === undefined || experiences.length > 0) && (
             <div className={clsx(styles.showcase, 'm-rise m-d4')}>

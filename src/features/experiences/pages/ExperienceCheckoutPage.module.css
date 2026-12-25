@@ -13,7 +13,6 @@
 /* `.page-hd` */
 .head { padding: 12px 0 22px; }
 .head h1 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 700; }
-.head h1 :global(.t-serif) { font-size: 1.1em; color: var(--c-serif); }
 
 /* `.co` layout */
 .co { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-areas: 'main sum'; gap: 40px; align-items: start; padding-top: 18px; }

@@ -10,8 +10,6 @@
 .tag { display: inline-flex; align-self: flex-start; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); font-size: 13px; font-weight: 600; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c-saffron); }
 .lead { max-width: 540px; font-size: 18px; line-height: 1.6; color: rgba(255, 255, 255, 0.86); }
-.ticks { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.92); }
-.ticks span { display: flex; align-items: center; gap: 8px; }
 .showcase { justify-self: end; width: 100%; max-width: 400px; }
 
 /* Search bar overlapping the hero bottom. */
@@ -43,7 +41,6 @@
   .grid { padding: 96px 18px 110px; gap: 18px; }
   .copy { gap: 16px; }
   .lead { font-size: 15.5px; }
-  .ticks { font-size: 12.5px; gap: 8px 16px; }
   .sbar { margin-top: -84px; padding: 0 14px; }
   .sbarIn { flex-direction: column; border-radius: 16px; padding: 8px; gap: 0; }
   .sf { padding: 12px 16px; border-radius: 12px; }

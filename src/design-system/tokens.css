@@ -35,8 +35,6 @@
   --c-on-accent: #0e1a14;
   --c-link: #0f4d32;
   --c-eyebrow: #0f4d32;
-  --c-serif: #0f4d32;
-  --c-hero-serif: #c6f16d;
   --c-focus: #0f4d32;
   --c-focus-ring: rgba(15, 77, 50, 0.12);
   --c-chip-on: #1a1a1a;
@@ -119,8 +117,6 @@
   /* Type (the `… Fallback …` families: metric-matched local fonts while the web fonts load, global.css) */
   --f-sans: 'Inter', 'Inter Fallback Arial', 'Inter Fallback Roboto', 'Inter Fallback DejaVu', ui-sans-serif, system-ui,
     -apple-system, 'Segoe UI', sans-serif;
-  --f-serif: 'Instrument Serif', 'Instrument Serif Fallback Times', 'Instrument Serif Fallback DejaVu', Georgia,
-    'Times New Roman', serif;
   --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Motion */
@@ -151,8 +147,6 @@
   --c-on-accent: #1e140a;
   --c-link: #8f4a04;
   --c-eyebrow: #8f4a04;
-  --c-serif: #b8650a;
-  --c-hero-serif: #f2a23a;
   --c-focus: #b8650a;
   --c-focus-ring: rgba(184, 101, 10, 0.14);
   --c-chip-on: #1c1712;

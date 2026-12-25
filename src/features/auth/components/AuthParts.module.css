@@ -1,6 +1,5 @@
 /* Pieces of the auth card. Auth pages are in the vehicles universe; the mockup values are kept. */
 .heading h1 { font-size: clamp(30px, 3.2vw, 40px); line-height: 1.04; letter-spacing: -0.025em; font-weight: 700; }
-.heading h1 :global(.t-serif) { color: var(--c-serif); font-size: 1.1em; }
 .heading p { margin-top: 8px; }
 
 .form { display: flex; flex-direction: column; gap: 18px; }

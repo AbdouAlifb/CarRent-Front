@@ -1,7 +1,7 @@
-.faq { display: flex; flex-direction: column; gap: 10px; }
-.item { border-radius: 14px; background: #ffffff; border: 1px solid var(--c-line); overflow: hidden; }
+.faq { display: flex; flex-direction: column; border-top: 1px solid var(--c-line); max-width: 860px; }
+.item { border-bottom: 1px solid var(--c-line); }
 .item h3 { font: inherit; }
-.item button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; border: 0; background: transparent; text-align: left; font-size: 15.5px; font-weight: 700; color: var(--c-ink); }
+.item button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 4px; border: 0; background: transparent; text-align: left; font-size: 16px; font-weight: 600; color: var(--c-ink); }
 .item button svg { transition: transform 0.3s; }
 .on button svg { transform: rotate(90deg); }
-.answer { padding: 0 20px 18px; font-size: 14.5px; line-height: 1.6; color: var(--c-body); animation: rv-rise 0.35s both; }
+.answer { padding: 0 4px 20px; font-size: 14.5px; line-height: 1.6; color: var(--c-body); animation: rv-rise 0.35s both; }

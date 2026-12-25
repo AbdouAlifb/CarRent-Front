@@ -98,7 +98,7 @@ export const fr = {
   'promo.payment.full':
     'Payez votre location en ligne pour réserver : votre carte n’est débitée qu’à la confirmation de l’agence. À l’arrivée, il ne reste qu’à prendre les clés.',
   'promo.payment.label': 'Nouveau : paiement en ligne',
-  'promo.payment.tag': 'Nouveau — paiement en ligne',
+  'promo.payment.tag': 'Nouveau : paiement en ligne',
   'promo.payment.title': 'Votre voiture, réservée. <serif>Avant même votre arrivée.</serif>',
   'promo.payment.ok': 'J’ai compris',
   'promo.consent.label': 'Ne manquez aucune promotion',
