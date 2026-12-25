@@ -35,3 +35,18 @@ describe('experience page title (audit 2026-12-25)', () => {
     expect(detailTitle('Toubkal en 2 jours', null)).toBe('Toubkal en 2 jours');
   });
 });
+
+describe('experience meta description (Decision 129)', () => {
+  const [base] = EXPERIENCES;
+  if (!base) throw new Error('no experience fixture');
+  it('uses the short description, which names no supplier, before the long one', () => {
+    const long = 'Évadez-vous à Agafay. Le prestataire Marrakech Day Trips confirme votre prise en charge.';
+    const { description } = detailSeo({ ...base, description: long, summary: 'Quad, dromadaire et dîner à Agafay.' });
+    expect(description).toBe('Quad, dromadaire et dîner à Agafay.');
+  });
+
+  it('falls back to the long description when there is no short one', () => {
+    const { description } = detailSeo({ ...base, description: 'Une journée dans l’Atlas.', summary: undefined });
+    expect(description).toBe('Une journée dans l’Atlas.');
+  });
+});

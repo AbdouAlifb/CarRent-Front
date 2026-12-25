@@ -28,12 +28,14 @@ import {
   type StaticHandlerContext,
 } from 'react-router';
 import { hydrateBuildData } from '@/app/buildData';
+import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
 import { createQueryClient } from '@/app/queryClient';
 import { routes } from '@/app/router';
 import type { ShellHandle } from '@/app/shell/shellConfig';
 import { SeoReport, type SeoHeadReport } from '@/components/seo/seoReport';
 import { setPageLocale, type Locale } from '@/i18n';
 import { apiBaseUrl, dataSource } from '@/services';
+import type { ExperienceFilters } from '@/services/domain';
 
 export { staticHeads } from '@/prerender/heads';
 export { homeHead } from '@/prerender/homeHead';
@@ -75,13 +77,32 @@ const ORIGIN = 'https://cardnd.com';
 /**
  * The queries fetched at build time: public, the same for every visitor, keyed without dates or a session (the
  * platform config, the categories and the cars of a city or of the country; one vehicle, its similar models and one
- * experience, Decision 118). Anything else (session, favourites, quotes, availability, departures, searches with
+ * experience, Decision 118; a city's experiences and their categories, Decision 129). Anything else (session, favourites, quotes, availability, departures, searches with
  * dates) stays in its loading state, as before. `prefix`: the key starts with these parts; `shape`: the key is
  * exactly these parts, `ANY` standing for one string (an id).
  */
 const ANY = Symbol('any');
 type Part = string | typeof ANY;
-const BUILD_QUERIES: readonly ({ prefix: readonly Part[] } | { shape: readonly Part[] })[] = [
+/**
+ * A city's experience list with no search (`qk.experiences` with the default date, category and duration): the
+ * list pages ship crawlable links to every experience. A searched list (a date, a category, a duration) is not.
+ */
+const isUndatedList = (value: unknown): boolean => {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const f = value as Partial<ExperienceFilters>;
+  return (
+    typeof f.city === 'string' &&
+    f.city !== '' &&
+    f.date === DEFAULT_EXPERIENCE_FILTERS.date &&
+    f.category === DEFAULT_EXPERIENCE_FILTERS.category &&
+    f.duration === DEFAULT_EXPERIENCE_FILTERS.duration &&
+    Object.keys(f).length === Object.keys(DEFAULT_EXPERIENCE_FILTERS).length
+  );
+};
+
+const BUILD_QUERIES: readonly (
+  { prefix: readonly Part[] } | { shape: readonly Part[] } | { test: (key: readonly unknown[]) => boolean }
+)[] = [
   { prefix: ['config'] },
   { prefix: ['vehicles', 'categories'] },
   { prefix: ['vehicles', 'featured'] },
@@ -90,6 +111,9 @@ const BUILD_QUERIES: readonly ({ prefix: readonly Part[] } | { shape: readonly P
   { shape: ['vehicles', ANY] },
   { shape: ['vehicles', ANY, 'similar'] },
   { shape: ['experiences', 'one', ANY] },
+  // A city's experiences and its category chips (`qk.experiences`, `qk.experienceCategories`), without a search.
+  { test: (key) => key.length === 2 && key[0] === 'experiences' && isUndatedList(key[1]) },
+  { shape: ['experiences', 'categories', ANY] },
 ];
 
 const partMatches = (part: Part, value: unknown) =>
@@ -97,9 +121,11 @@ const partMatches = (part: Part, value: unknown) =>
 
 export const isBuildQuery = (key: readonly unknown[]): boolean =>
   BUILD_QUERIES.some((q) =>
-    'prefix' in q
-      ? q.prefix.every((part, i) => partMatches(part, key[i]))
-      : q.shape.length === key.length && q.shape.every((part, i) => partMatches(part, key[i])),
+    'test' in q
+      ? q.test(key)
+      : 'prefix' in q
+        ? q.prefix.every((part, i) => partMatches(part, key[i]))
+        : q.shape.length === key.length && q.shape.every((part, i) => partMatches(part, key[i])),
   );
 
 /** Plain JSON values only (no Date, Map, class instance, function, NaN…): the browser reads the data from JSON. */
