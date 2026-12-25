@@ -28,5 +28,8 @@ describe('hydrate or render a prerendered page (Decisions 113, 118)', () => {
       expect(canHydrate({ ...fresh, search })).toBe(true);
     expect(canHydrate({ ...fresh, search: '?gad_source=1&adults=2' })).toBe(false);
     expect(canHydrate({ ...fresh, search: '?' })).toBe(true);
+    // Decision 127: an ad's ?currency= is read at boot into the stored choice; `currency` decides alone.
+    expect(canHydrate({ ...fresh, search: '?currency=MAD&utm_source=meta' })).toBe(true);
+    expect(canHydrate({ ...fresh, search: '?devise=EUR', currency: 'EUR' })).toBe(false);
   });
 });

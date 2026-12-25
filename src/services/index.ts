@@ -3,7 +3,7 @@ import { createHttpApi } from './http';
 import { createMockApi } from './mock/mockApi';
 import { createChatLive, type ChatLive } from './realtime/chatSocket';
 import { dropExpiredSession, readToken } from './http/session';
-import { migrateLegacyStorage } from './storage';
+import { applyCurrencyQuery, migrateLegacyStorage } from './storage';
 
 /**
  * The single data source of the app. Pages never import this directly: they use the hooks in
@@ -58,6 +58,8 @@ export const chatToken = (): string | null => (useHttp ? readToken() : null);
  */
 export function bootStorage(): void {
   migrateLegacyStorage();
+  // A link's `?currency=EUR` (Decision 127) beats the carried-over and the stored choice.
+  if (typeof window !== 'undefined') applyCurrencyQuery(window.location.search);
   dropExpiredSession();
 }
 
