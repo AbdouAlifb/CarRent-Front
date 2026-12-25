@@ -450,6 +450,8 @@ export interface Experience extends ExperienceSummary {
   mode: string;
   place: string;
   description: string;
+  /** The listing's short description (no supplier name), for search snippets; absent when it has none. */
+  summary?: string;
   included: string;
   excluded: string;
   bring: string;
