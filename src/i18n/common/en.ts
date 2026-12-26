@@ -11,7 +11,6 @@ export const en = translation<typeof fr>()({
   save: 'Save',
   edit: 'Edit',
   remove: 'Remove',
-  see: 'View',
   seeMore: 'See more',
   signIn: 'Sign in',
   signUp: 'Create an account',

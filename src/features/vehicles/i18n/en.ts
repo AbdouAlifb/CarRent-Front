@@ -32,7 +32,7 @@ export const en = translation<typeof fr>()({
   'calendar.chooseReturn': 'Choose the return',
   'calendar.restart': 'Tap a date to start again',
 
-  'hero.imageAlt': 'Track in the Ourika valley facing the snow-capped peaks of the High Atlas',
+  'hero.imageAlt': 'Winding road of the Tizi n’Tichka pass in the High Atlas',
   'hero.tag': 'Car rental in Morocco, verified agencies',
   'hero.titleLead': 'Your Morocco,',
   'hero.titleAccent': 'keys in hand.',

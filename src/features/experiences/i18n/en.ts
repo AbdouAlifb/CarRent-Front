@@ -16,7 +16,7 @@ export const en = translation<typeof fr>()({
   'gone.text': 'Try again in a moment.',
   seeExperiences: 'See experiences',
 
-  'hero.imageAlt': 'Camp in the Agafay desert',
+  'hero.imageAlt': 'The Koutoubia mosque in Marrakech, with the snow-capped Atlas behind',
   'hero.tag': 'New on Cardnd',
   'hero.lead': 'Morocco,',
   'hero.accent': 'up close.',

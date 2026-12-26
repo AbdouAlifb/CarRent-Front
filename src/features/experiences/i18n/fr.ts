@@ -21,7 +21,7 @@ export const fr = {
   seeExperiences: 'Voir les expériences',
 
   /* Hero (list) */
-  'hero.imageAlt': 'Campement dans le désert d’Agafay',
+  'hero.imageAlt': 'La Koutoubia à Marrakech, devant les sommets enneigés de l’Atlas',
   'hero.tag': 'Nouveau sur Cardnd',
   'hero.lead': 'Le Maroc,',
   'hero.accent': 'vécu de près.',

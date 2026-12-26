@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
-import { Icon, Pill, Skeleton } from '@/design-system';
-import { ns, useT } from '@/i18n';
+import { Icon, Skeleton } from '@/design-system';
 import type { Tone } from '@/services/domain';
 import styles from './HeroShowcase.module.css';
 
@@ -33,7 +32,6 @@ interface Props {
 
 /** Hero card (`.show`) of the vehicles and experiences heroes: rotating slides with progress bars. Hover pauses it. */
 export function HeroShowcase({ live, ariaLabel, slides = [], note, onOpen }: Props) {
-  const tc = useT(ns.common);
   const rotating = slides.length === 3;
   return (
     <button type="button" className={styles.show} onClick={onOpen} aria-label={ariaLabel}>
@@ -70,7 +68,9 @@ export function HeroShowcase({ live, ariaLabel, slides = [], note, onOpen }: Pro
                   <b className={clsx('t-display', styles.name)}>{s.title}</b>
                   <span className="t-small t-muted">{s.subtitle}</span>
                 </span>
-                {s.badge && <Pill tone={s.badge.tone}>{s.badge.label}</Pill>}
+                {s.badge && (
+                  <span className={clsx(styles.badge, s.badge.tone === 'lime' && styles.free)}>{s.badge.label}</span>
+                )}
               </span>
               <span className={styles.bottom}>
                 <span>
@@ -80,19 +80,13 @@ export function HeroShowcase({ live, ariaLabel, slides = [], note, onOpen }: Pro
                   {s.price && <b className={clsx('t-display', styles.price)}>{s.price.amount}</b>}
                   {s.price?.after && <span className="t-small t-muted">{s.price.after}</span>}
                 </span>
-                <span className={styles.see}>
-                  {tc('see')}
-                  <Icon name="arrowRight" size={16} strokeWidth={2.2} />
-                </span>
               </span>
             </span>
           </span>
         ))}
       </span>
       <span className={styles.note}>
-        <span className={styles.noteIc}>
-          <Icon name="lock" size={17} strokeWidth={2} />
-        </span>
+        <Icon name="lock" size={16} strokeWidth={2} className={styles.noteIc} />
         <span className={styles.noteText}>{note}</span>
       </span>
     </button>

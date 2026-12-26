@@ -4,6 +4,9 @@ import { resultsUrl } from '@/app/paths';
 import { useOverlays } from '@/app/state/overlays';
 import { useFormat } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
+import hero1280 from '@/assets/images/hero-route-1280.avif';
+import hero1920 from '@/assets/images/hero-route-1920.avif';
+import hero2560 from '@/assets/images/hero-route-2560.avif';
 import heroImage from '@/assets/images/hero-route.jpg';
 import { Button, Icon } from '@/design-system';
 import { useT } from '@/i18n';
@@ -34,7 +37,15 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
     <section className={styles.hero}>
       <div className={styles.inner}>
         <div className={styles.bg}>
-          <img className={styles.kb} src={heroImage} alt={t('hero.imageAlt')} fetchPriority="high" />
+          {/* Three AVIF widths (a phone shows the photo wider than its screen, hence 150vw); the JPEG is for browsers without AVIF. */}
+          <picture>
+            <source
+              type="image/avif"
+              srcSet={`${hero1280} 1280w, ${hero1920} 1920w, ${hero2560} 2560w`}
+              sizes="(max-width: 767px) 150vw, 100vw"
+            />
+            <img src={heroImage} alt={t('hero.imageAlt')} fetchPriority="high" />
+          </picture>
           <div className={styles.sh1} />
           <div className={styles.sh2} />
         </div>
