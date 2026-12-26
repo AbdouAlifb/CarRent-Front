@@ -516,7 +516,7 @@ async function httpFlowsEn(app, fx) {
       const eyebrow = (await page.getByText(/departing from Essaouira$/).first().textContent()).trim();
       const n = Number(eyebrow.split(' ')[0]);
       assert(eyebrow === `${n} ${n === 1 ? 'experience' : 'experiences'} departing from Essaouira`, `eyebrow: ${eyebrow}`);
-      await text(page, 'Pickup in Essaouira');
+      await text(page, 'Verified providers'); // the hero's trust row (its three ticks were removed, Decision 130)
       await noHorizontalScroll(page, 'list');
       await snap(page, 'http', 'list');
 
