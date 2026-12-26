@@ -45,9 +45,8 @@ export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
       <div className={styles.body}>
         <div>
           <h3 className={clsx('t-display', styles.name)}>{v.name}</h3>
-          <div className={styles.meta}>
-            {v.category} · {v.transmission} · {v.fuel}
-          </div>
+          {/* A vehicle without a category (live data) starts with its gearbox, not with a separator. */}
+          <div className={styles.meta}>{[v.category, v.transmission, v.fuel].filter(Boolean).join(' · ')}</div>
         </div>
         <div className={styles.facts}>
           <span>{t.rich('vehicle.deposit', { amount: money(v.deposit) })}</span>

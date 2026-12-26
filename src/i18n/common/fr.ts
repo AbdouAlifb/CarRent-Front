@@ -13,7 +13,6 @@ export const fr = {
   save: 'Enregistrer',
   edit: 'Modifier',
   remove: 'Retirer',
-  see: 'Voir',
   seeMore: 'Voir plus',
   signIn: 'Se connecter',
   signUp: 'Créer un compte',

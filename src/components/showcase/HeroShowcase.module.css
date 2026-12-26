@@ -9,11 +9,11 @@
   color: var(--c-ink);
   text-align: left;
   overflow: hidden;
-  box-shadow: 0 40px 90px -36px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.55);
   transition: transform 0.45s var(--e-out);
 }
 .show:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
 }
 
 .head {
@@ -28,7 +28,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .dot {
   width: 8px;
@@ -73,7 +73,7 @@
 .slides {
   position: relative;
   display: block;
-  height: 300px;
+  height: 286px;
 }
 .slide {
   position: absolute;
@@ -105,7 +105,7 @@
 .stage {
   margin: 10px 14px 0;
   height: 186px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--g-stage);
   display: flex;
   align-items: center;
@@ -138,8 +138,9 @@
 }
 .name {
   display: block;
-  font-size: 21px;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   /* One line: the slide has a fixed height, a second line pushed the price under the note. */
   white-space: nowrap;
   overflow: hidden;
@@ -152,42 +153,43 @@
   gap: 12px;
 }
 .price {
-  font-size: 26px;
-  letter-spacing: -0.02em;
-}
-.see {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
+  font-size: 20px;
   font-weight: 700;
-  color: var(--c-primary);
+  letter-spacing: -0.015em;
+  margin-right: 4px;
+}
+/* Plain text, as on the vehicle cards (Decision 130): no badge pill, no «Voir» link (the whole card opens the results). */
+.badge {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--c-muted);
+}
+.badge.free {
+  color: var(--c-discount);
 }
 
+/* A line under a rule, not a dark box inside the card (Decision 130). */
 .note {
   display: flex;
   align-items: center;
-  margin: 0 14px 14px;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--c-ink);
-  color: #ffffff;
+  margin: 0 20px;
+  gap: 8px;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--c-line);
+  color: var(--c-muted);
 }
 .noteIc {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  border-radius: 8px;
-  background: var(--c-accent);
-  color: var(--c-ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex: 0 0 auto;
 }
 .noteText {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.4;
+}
+.noteText b {
+  font-weight: 600;
+  color: var(--c-ink);
 }
 
 /* A photo (experiences) fills the stage instead of sitting on the studio gradient (vehicle cut-outs). */
