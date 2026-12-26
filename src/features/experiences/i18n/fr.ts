@@ -27,9 +27,6 @@ export const fr = {
   'hero.accent': 'vécu de près.',
   'hero.text':
     'Désert, montagnes, médinas : des excursions guidées et des transferts réservés en ligne, au prix affiché. Chaque sortie est encadrée par un prestataire vérifié.',
-  'hero.securePayment': 'Paiement en ligne sécurisé',
-  'hero.voucher': 'Bon envoyé par e-mail',
-  'hero.pickup': 'Prise en charge à {city}',
   'hero.trust.providers': 'Prestataires vérifiés',
   'hero.trust.realtime': 'Disponibilités en temps réel',
   'hero.trust.cars': 'Voitures à louer sur place',
@@ -58,8 +55,8 @@ export const fr = {
   /** The «all durations» chip (feminine, like «Toutes» for the categories). */
   'search.allDurations': 'Toutes',
   'duration.court': '< 1h',
-  'duration.moyen': '1 – 3h',
-  'duration.long': '3 – 6h',
+  'duration.moyen': '1 à 3 h',
+  'duration.long': '3 à 6 h',
   'duration.journee': '+ 6h',
 
   /* List */

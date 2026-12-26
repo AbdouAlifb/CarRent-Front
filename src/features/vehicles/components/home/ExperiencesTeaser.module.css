@@ -1,7 +1,7 @@
 /* Fixed experiences colours: the teaser keeps the warm palette inside the vehicles universe. */
 .xs {
   position: relative;
-  border-radius: 36px;
+  border-radius: 16px;
   overflow: hidden;
   background: #1e140a;
   color: #ffffff;
@@ -22,9 +22,6 @@
 .xs .h2 {
   color: #ffffff;
 }
-.xs .h2 :global(.t-serif) {
-  color: #f2a23a;
-}
 .p {
   font-size: 16px;
   line-height: 1.6;
@@ -43,7 +40,7 @@
   text-decoration: none;
   font-size: 13.3333px;
   height: 250px;
-  border-radius: 22px;
+  border-radius: 14px;
   overflow: hidden;
   border: 0;
   padding: 0;
@@ -85,7 +82,7 @@
 @media (--sm) {
   .xs {
     padding: 28px 20px;
-    border-radius: 30px;
+    border-radius: 16px;
     gap: 24px;
   }
   .cards {

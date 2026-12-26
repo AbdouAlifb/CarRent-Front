@@ -1,8 +1,8 @@
 .state { padding-top: 34px; }
 
 /* The mockup keeps the cool grey breadcrumb in both universes; the link is ochre. */
-.crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #5c6962; padding: 24px 0 18px; flex-wrap: wrap; }
-.crumb a { color: var(--c-ochre); font-weight: 700; text-decoration: none; }
+.crumb { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; color: var(--c-muted); padding: 24px 0 18px; flex-wrap: wrap; }
+.crumb a { color: var(--c-ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .ed { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-areas: 'top side' 'rest side'; column-gap: 44px; }
@@ -12,24 +12,25 @@
 
 /* Gallery `.egal`. */
 .gal { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; height: 470px; }
-.galMain { border-radius: 30px; overflow: hidden; position: relative; }
+.galMain { border-radius: 16px; overflow: hidden; position: relative; }
 .gal img { width: 100%; height: 100%; object-fit: cover; }
 .galMain img { animation: rv-kb 16s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
 .galSide { display: grid; grid-template-rows: 1fr 1fr; gap: 10px; min-height: 0; }
-.galSide > div { border-radius: 24px; overflow: hidden; position: relative; }
+.galSide > div { border-radius: 14px; overflow: hidden; position: relative; }
 .fav { position: absolute; top: 18px; right: 18px; z-index: 2; }
 
 /* Title block `.vt` and facts `.emeta`. */
 .vt { padding: 28px 0 6px; display: flex; flex-direction: column; gap: 10px; }
-.vt h1 { font-size: clamp(34px, 4vw, 52px); line-height: 1; letter-spacing: -0.045em; font-weight: 800; }
+.vt h1 { font-size: clamp(28px, 3vw, 36px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 700; }
 .pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.meta span { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--r-pill); background: #ffffff; border: 1px solid var(--c-line); font-size: 13.5px; font-weight: 700; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 10px; }
+/* Decision 130: plain icon + label, no chip. */
+.meta span { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--c-ink-2); }
 
 /* Sections `.esec`. */
 .esec { padding: 32px 0; border-bottom: 1px solid var(--c-line); }
 .esec:last-child { border-bottom: 0; }
-.esec h2 { font-size: 24px; letter-spacing: -0.03em; font-weight: 800; margin-bottom: 16px; }
+.esec h2 { font-size: 24px; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 16px; }
 
 .packs { display: flex; flex-direction: column; gap: 10px; }
 .packText { flex: 1; min-width: 0; }
@@ -41,14 +42,14 @@
 
 .adds { display: flex; flex-wrap: wrap; gap: 8px; }
 .add { height: 42px; padding: 0 16px; border-radius: var(--r-pill); border: 1.5px solid var(--c-line); background: #ffffff; color: var(--c-ink); font-size: 13px; font-weight: 600; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
-.add b { font-weight: 800; }
+.add b { font-weight: 700; }
 .add:hover { border-color: var(--c-ink); }
 .addOn { background: var(--c-ink); border-color: var(--c-ink); color: #ffffff; }
 
 .program { font-size: 15.5px; line-height: 1.7; color: var(--c-body); }
 
 .ie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ie > div { padding: 18px; border-radius: 22px; background: #ffffff; border: 1px solid var(--c-line); font-size: 14px; line-height: 1.6; color: var(--c-body); }
+.ie > div { padding: 18px; border-radius: 14px; background: #ffffff; border: 1px solid var(--c-line); font-size: 14px; line-height: 1.6; color: var(--c-body); }
 .ie b { display: block; color: var(--c-ink); margin-bottom: 6px; }
 
 .reviews > span:first-child { color: var(--c-ochre); }
@@ -56,20 +57,20 @@
 .reviews > div { font-size: 13px; line-height: 1.5; }
 /* Clients' rating (API-ACT-1), as the vehicle page's «Avis». */
 .rated { display: flex; align-items: center; gap: 12px; }
-.rated > b { font-size: 30px; letter-spacing: -0.03em; }
+.rated > b { font-size: 30px; letter-spacing: -0.02em; }
 
 /* «Autres expériences à …» (API-ACT-16): the confirmation page's «Complétez votre séjour» rail. */
 .more { padding-bottom: 12px; }
-.moreTitle .moreSerif { color: #b8650a; }
+.moreTitle .moreSerif { color: inherit; }
 .moreGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
 .moreText { margin-top: 8px; }
 
 /* Booking card `.ebk`. */
 .ebk { padding: 24px; border-radius: var(--r-panel); background: #ffffff; border: 1px solid var(--c-line); box-shadow: var(--s-panel); display: flex; flex-direction: column; gap: 16px; }
-.from { font-size: 30px; letter-spacing: -0.03em; }
+.from { font-size: 30px; letter-spacing: -0.02em; }
 .flush { margin-bottom: 0; }
 .noDay { margin-top: 10px; color: var(--c-warn-fg); }
-.retry { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: var(--c-link); text-decoration: underline; text-underline-offset: 3px; }
+.retry { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--c-link); text-decoration: underline; text-underline-offset: 3px; }
 .ppl { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
 .ppl + .ppl { border-top: 1px solid var(--c-line-soft); }
 .ppl > div:first-child { min-width: 0; }
@@ -91,6 +92,6 @@
   .fav { display: none; }
   .vt { padding-top: 20px; }
   .ie { grid-template-columns: minmax(0, 1fr); }
-  .ebk { padding: 18px; border-radius: 26px; }
+  .ebk { padding: 18px; border-radius: 14px; }
   .ebk .book { display: none; }
 }

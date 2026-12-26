@@ -13,7 +13,7 @@
   padding: 0;
   transition: background-color 0.2s, transform 0.2s, border-color 0.3s, color 0.3s;
 }
-.ib:hover { background: #f2f5f1; }
+.ib:hover { background: var(--c-soft); }
 .ib:active { transform: scale(0.92); }
 .s42 { width: 42px; height: 42px; }
 .over { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.1); color: #ffffff; }
@@ -30,7 +30,7 @@
   background: var(--c-danger);
   color: #ffffff;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;

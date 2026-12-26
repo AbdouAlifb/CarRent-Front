@@ -20,7 +20,7 @@ export const agadir = {
   'city.agadir.faq2.q': 'Est-il facile de se garer près de la plage d’Agadir ?',
   'city.agadir.faq2.a':
     'En journée et hors saison, oui, le front de mer offre de nombreuses places, souvent surveillées par des gardiens. Le soir, le week-end et en été, il devient plus chargé autour du boulevard du 20 Août et de la marina. Garez-vous alors dans une rue parallèle et terminez à pied, ou choisissez un hôtel avec parking.',
-  'city.agadir.faq3.q': 'Peut-on faire Agadir–Marrakech en voiture dans la journée ?',
+  'city.agadir.faq3.q': 'Peut-on faire Agadir-Marrakech en voiture dans la journée ?',
   'city.agadir.faq3.a':
     'Oui. L’autoroute A3 relie les deux villes, à environ 250 km, en environ trois heures. C’est une autoroute à péage, avec des aires de service. Sur Cardnd, la voiture se rend au lieu de prise en charge : prévoyez le retour à Agadir.',
   'airport.agadir.intro':

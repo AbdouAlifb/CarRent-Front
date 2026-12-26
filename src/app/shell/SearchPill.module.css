@@ -1,13 +1,13 @@
-.hp { display: flex; align-items: center; height: 54px; padding: 0 6px 0 22px; border-radius: 999px; border: 1px solid #e4e9e3; background: #ffffff; box-shadow: 0 1px 2px rgba(14, 26, 20, 0.06), 0 10px 24px -14px rgba(14, 26, 20, 0.3); font-size: 14px; font-weight: 700; color: #0e1a14; white-space: nowrap; animation: rv-pop-in 0.3s var(--e-out) both; transition: box-shadow 0.25s; }
+.hp { display: flex; align-items: center; height: 54px; padding: 0 6px 0 22px; border-radius: 999px; border: 1px solid var(--c-line); background: #ffffff; box-shadow: 0 1px 2px rgba(14, 26, 20, 0.06), 0 10px 24px -14px rgba(14, 26, 20, 0.3); font-size: 14px; font-weight: 700; color: #0e1a14; white-space: nowrap; animation: rv-pop-in 0.3s var(--e-out) both; transition: box-shadow 0.25s; }
 .hp:hover { box-shadow: 0 1px 2px rgba(14, 26, 20, 0.06), 0 16px 30px -14px rgba(14, 26, 20, 0.4); }
-.sep { width: 1px; height: 22px; background: #e4e9e3; margin: 0 14px; flex: 0 0 1px; }
-.q { color: #5c6962; font-weight: 600; }
+.sep { width: 1px; height: 22px; background: var(--c-line); margin: 0 14px; flex: 0 0 1px; }
+.q { color: var(--c-muted); font-weight: 600; }
 .go { width: 42px; height: 42px; border-radius: 50%; background: #0f4d32; color: #c6f16d; display: flex; align-items: center; justify-content: center; margin-left: 14px; flex: 0 0 42px; }
 @media (--lg) {
   .dates { display: none; }
 }
 
-.m { flex: 1; min-width: 0; height: 46px; border-radius: 999px; border: 1px solid #e4e9e3; background: #ffffff; display: flex; align-items: center; gap: 10px; padding: 0 16px; text-align: left; box-shadow: 0 6px 18px -12px rgba(14, 26, 20, 0.4); color: #0e1a14; }
+.m { flex: 1; min-width: 0; height: 46px; border-radius: 999px; border: 1px solid var(--c-line); background: #ffffff; display: flex; align-items: center; gap: 10px; padding: 0 16px; text-align: left; box-shadow: 0 6px 18px -12px rgba(14, 26, 20, 0.4); color: #0e1a14; }
 .mText { min-width: 0; }
 .mText b { display: block; font-size: 13.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mText span { display: block; font-size: 11.5px; color: #5c6962; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mText span { display: block; font-size: 11.5px; color: var(--c-muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

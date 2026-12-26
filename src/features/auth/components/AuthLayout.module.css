@@ -6,8 +6,7 @@
 .shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 33, 22, 0.92) 0%, rgba(7, 33, 22, 0.35) 55%, rgba(7, 33, 22, 0.1) 100%); }
 .in { position: relative; display: flex; flex-direction: column; gap: 16px; }
 .brand { align-self: flex-start; }
-.claim { font-size: clamp(30px, 3vw, 44px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 800; }
-.claim :global(.t-serif) { color: #c6f16d; font-size: 1.1em; }
+.claim { font-size: clamp(30px, 3vw, 44px); line-height: 1.02; letter-spacing: -0.025em; font-weight: 700; }
 .ticks { display: flex; flex-direction: column; gap: 10px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.9); list-style: none; margin: 0; padding: 0; }
 .ticks li { display: flex; align-items: center; gap: 10px; }
 

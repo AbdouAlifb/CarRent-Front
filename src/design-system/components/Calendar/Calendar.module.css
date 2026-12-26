@@ -10,7 +10,7 @@
 .mid { background: var(--c-tint); }
 .s0 { background: linear-gradient(90deg, transparent 50%, var(--c-tint) 50%); }
 .e0 { background: linear-gradient(90deg, var(--c-tint) 50%, transparent 50%); }
-.sel span { background: var(--c-primary); color: #ffffff; font-weight: 800; }
+.sel span { background: var(--c-primary); color: #ffffff; font-weight: 700; }
 .off { color: #aeb8b1; cursor: not-allowed; }
 .off span { text-decoration: line-through; }
 .off:hover span { box-shadow: none; }

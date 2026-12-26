@@ -4,4 +4,4 @@
 .inverted .disc { fill: #ffffff; }
 .inverted .glyph { fill: #0f4d32; }
 .logo { display: flex; align-items: center; gap: 10px; }
-.word { font-weight: 700; letter-spacing: -0.03em; }
+.word { font-weight: 700; letter-spacing: -0.02em; }

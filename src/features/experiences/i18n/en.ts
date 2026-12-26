@@ -22,9 +22,6 @@ export const en = translation<typeof fr>()({
   'hero.accent': 'up close.',
   'hero.text':
     'Desert, mountains, medinas: guided excursions and transfers booked online, at the price shown. Every outing is run by a verified provider.',
-  'hero.securePayment': 'Secure online payment',
-  'hero.voucher': 'Voucher sent by email',
-  'hero.pickup': 'Pickup in {city}',
   'hero.trust.providers': 'Verified providers',
   'hero.trust.realtime': 'Real-time availability',
   'hero.trust.cars': 'Cars to rent on site',
@@ -51,8 +48,8 @@ export const en = translation<typeof fr>()({
   'search.show': { one: 'Show {count} experience', other: 'Show {count} experiences' },
   'search.allDurations': 'All',
   'duration.court': '< 1h',
-  'duration.moyen': '1 – 3h',
-  'duration.long': '3 – 6h',
+  'duration.moyen': '1 to 3h',
+  'duration.long': '3 to 6h',
   'duration.journee': '6h +',
 
   'list.count': {

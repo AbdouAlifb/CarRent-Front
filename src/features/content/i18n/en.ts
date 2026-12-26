@@ -61,7 +61,7 @@ export const en = translation<typeof fr>()({
   'contact.form.title': 'Write to <serif>us.</serif>',
   'contact.form.lead': 'Describe your request: we answer by email.',
   'contact.hours.title': 'Support hours',
-  'contact.hours.week': 'Monday – Sunday',
+  'contact.hours.week': 'Monday to Sunday',
   'contact.hours.holidays': 'Public holidays',
   'contact.hours.allDay': 'We answer as soon as we can',
   'contact.faqLink': 'Your question may already be in the <b>FAQ</b>.',

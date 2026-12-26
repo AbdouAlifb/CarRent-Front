@@ -14,9 +14,9 @@
 
 /* P14: server error, sent state. */
 .error { margin-top: 14px; }
-.done { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 26px; border-radius: 26px; background: var(--c-soft); }
-.doneIcon { width: 52px; height: 52px; border-radius: 16px; background: var(--c-accent); color: var(--c-on-accent); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
-.doneTitle { font-size: 24px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 800; outline: none; }
+.done { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 26px; border-radius: 14px; background: var(--c-soft); }
+.doneIcon { width: 52px; height: 52px; border-radius: 10px; background: var(--c-accent); color: var(--c-on-accent); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+.doneTitle { font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; outline: none; }
 .done p { font-size: 15px; line-height: 1.6; color: var(--c-body); }
 .done .doneTo { font-size: 14px; color: var(--c-muted); }
 .done .doneTo b { color: var(--c-ink); overflow-wrap: anywhere; }

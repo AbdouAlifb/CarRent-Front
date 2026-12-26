@@ -12,7 +12,7 @@
   padding: 22px;
   text-align: left;
   color: var(--c-ink);
-  background: var(--dest-bg, #eaf1ec);
+  background: var(--c-soft);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -40,18 +40,18 @@
   inset: 0;
   /* Bottom for the name, a light top band so the airport code stays readable on a bright sky. */
   background:
-    linear-gradient(0deg, rgba(7, 33, 22, 0.82), rgba(7, 33, 22, 0) 60%),
-    linear-gradient(180deg, rgba(7, 33, 22, 0.38), rgba(7, 33, 22, 0) 32%);
+    linear-gradient(0deg, rgba(0, 0, 0, 0.66), rgba(0, 0, 0, 0) 58%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 30%);
   opacity: 0.9;
 }
 .dest b {
   position: relative;
-  font-size: 24px;
-  letter-spacing: -0.03em;
-  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  font-weight: 700;
 }
 .dest.big b {
-  font-size: 34px;
+  font-size: 30px;
 }
 .count {
   position: relative;
@@ -89,7 +89,7 @@
   }
   .dest {
     padding: 16px;
-    border-radius: 22px;
+    border-radius: 14px;
   }
   .dest b {
     font-size: 19px;

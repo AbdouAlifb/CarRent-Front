@@ -2,7 +2,7 @@
 .so { position: fixed; z-index: 80; left: 0; right: 0; top: 96px; margin: 0 auto; width: min(960px, calc(100% - 40px)); max-height: calc(100vh - 120px); overflow: auto; background: #ffffff; color: var(--c-ink); border-radius: var(--r-sheet); box-shadow: var(--s-sheet); animation: rv-pop-in 0.32s var(--e-out) both; display: flex; flex-direction: column; outline: none; }
 .md { width: min(640px, calc(100% - 40px)); }
 .sm { width: min(480px, calc(100% - 40px)); }
-.exp { background: #fffdf9; }
+.exp { background: #ffffff; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 28px 14px; }
 .title { margin-top: 4px; }
 .body { padding: 6px 28px 24px; }

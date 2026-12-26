@@ -46,25 +46,9 @@ export function HomeHero({ featured }: { featured: VehicleSummary[] | undefined 
               {t('hero.tag')}
             </h1>
             <p className="t-display t-h1 m-rise m-d1">
-              {t('hero.titleLead')}
-              <br />
-              <span className="t-serif">{t('hero.titleAccent')}</span>
+              {t('hero.titleLead')} {t('hero.titleAccent')}
             </p>
             <p className={clsx(styles.lede, 'm-rise m-d2')}>{t('hero.lede')}</p>
-            <div className={clsx(styles.ticks, 'm-rise m-d3')}>
-              <span>
-                <Icon name="truck" size={18} strokeWidth={1.8} />
-                {t('hero.tick.delivery')}
-              </span>
-              <span>
-                <Icon name="shieldCheck" size={18} strokeWidth={1.8} />
-                {t('hero.tick.refund')}
-              </span>
-              <span>
-                <Icon name="headset" size={18} strokeWidth={1.8} />
-                {t('hero.tick.support')}
-              </span>
-            </div>
           </div>
           <div className={clsx(styles.showcase, 'm-rise m-d4')}>
             <VehicleShowcase city={city} vehicles={featured} onOpen={goResults} />

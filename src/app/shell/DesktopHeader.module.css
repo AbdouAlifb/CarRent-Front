@@ -3,7 +3,7 @@
 .lifted { box-shadow: 0 12px 30px -22px rgba(14, 26, 20, 0.5); }
 
 .logo { justify-self: start; display: flex; align-items: center; gap: 10px; min-width: 0; border: 0; background: none; padding: 0; color: inherit; text-decoration: none; font-size: 13.3333px; }
-.word { font-size: 25px; font-weight: 700; letter-spacing: -0.03em; }
+.word { font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }
 
 .center { display: flex; justify-content: center; min-width: 0; }
 .secure { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--c-primary); padding: 10px 16px; border-radius: 999px; background: var(--c-tint); }
@@ -17,7 +17,7 @@
 .pref { height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--c-line); background: #ffffff; color: var(--c-ink); font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
 .over .pref { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.1); color: #ffffff; }
 
-.acc { height: 46px; padding: 0 5px 0 14px; border-radius: 999px; border: 1px solid #e4e9e3; background: #ffffff; color: #0e1a14; display: flex; align-items: center; gap: 10px; transition: box-shadow 0.2s; }
+.acc { height: 46px; padding: 0 5px 0 14px; border-radius: 999px; border: 1px solid var(--c-line); background: #ffffff; color: #0e1a14; display: flex; align-items: center; gap: 10px; transition: box-shadow 0.2s; }
 .acc:hover { box-shadow: 0 6px 18px -8px rgba(14, 26, 20, 0.4); }
 .over .acc { border-color: #ffffff; }
 

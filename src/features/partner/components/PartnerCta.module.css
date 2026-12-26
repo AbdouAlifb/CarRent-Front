@@ -2,7 +2,6 @@
 .cta::after { content: ''; position: absolute; left: -100px; bottom: -160px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(closest-side, rgba(198, 241, 109, 0.2), rgba(198, 241, 109, 0)); pointer-events: none; }
 .copy { display: flex; flex-direction: column; gap: 10px; max-width: 640px; position: relative; z-index: 1; }
 .title { color: #ffffff; }
-.title :global(.t-serif) { color: #c6f16d; }
 .text { font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, 0.82); }
 .help { font-size: 14px; color: rgba(255, 255, 255, 0.75); position: relative; z-index: 1; }
 .link { color: #c6f16d; font-weight: 700; }

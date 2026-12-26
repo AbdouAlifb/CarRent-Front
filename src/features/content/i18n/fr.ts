@@ -67,7 +67,7 @@ export const fr = {
   'contact.form.title': 'Écrivez-<serif>nous.</serif>',
   'contact.form.lead': 'Décrivez votre demande : nous vous répondons par e-mail.',
   'contact.hours.title': 'Horaires de l’assistance',
-  'contact.hours.week': 'Lundi – dimanche',
+  'contact.hours.week': 'Du lundi au dimanche',
   'contact.hours.holidays': 'Jours fériés',
   'contact.hours.allDay': 'Réponse dès que possible',
   'contact.faqLink': 'Votre question est peut-être déjà dans les <b>questions fréquentes</b>.',

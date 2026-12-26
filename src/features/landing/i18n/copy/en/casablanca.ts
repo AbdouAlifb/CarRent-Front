@@ -55,7 +55,7 @@ export const casablanca = {
     'A small city car is perfect for Casablanca. It slips through traffic jams, is easier to park in the streets of Maarif, the centre or near the corniche, and uses little fuel in stop-start traffic. For day trips to Mohammedia, Azemmour or El Jadida it is more than enough. It is also the budget choice for a business trip spent mostly between offices and hotels. The mileage included is shown on each car; unless stated otherwise, the car goes back with the same fuel level.',
   'cat.casablanca.economique.lead':
     'City cars and compacts in Casablanca, easy to park in Maarif or on the corniche, and light on fuel on the motorway to Rabat or El Jadida.',
-  'cat.casablanca.economique.faq.q': 'Is a small car enough for Casablanca–Rabat?',
+  'cat.casablanca.economique.faq.q': 'Is a small car enough for Casablanca-Rabat?',
   'cat.casablanca.economique.faq.a':
     'Yes. The A1 motorway links the two cities in about an hour and is tolled. A city car handles it without trouble, as long as it is not too heavily loaded.',
   'cat.casablanca.luxe':

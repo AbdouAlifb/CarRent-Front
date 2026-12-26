@@ -5,7 +5,7 @@
   gap: 30px;
   align-items: center;
   padding: 44px;
-  border-radius: 36px;
+  border-radius: 16px;
   background: #0f4d32;
   color: #ffffff;
   position: relative;
@@ -18,13 +18,10 @@
   position: relative;
 }
 .copy .eb {
-  color: #c6f16d;
+  color: rgba(255, 255, 255, 0.72);
 }
 .copy .h2 {
   color: #ffffff;
-}
-.copy .h2 :global(.t-serif) {
-  color: #c6f16d;
 }
 .p {
   color: rgba(255, 255, 255, 0.82);
@@ -39,15 +36,13 @@
   gap: 12px;
 }
 .stat div {
-  padding: 18px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 4px 0 4px 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
 }
 .stat b {
   display: block;
   font-size: 28px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 .stat sup {
   font-size: 0.5em;
@@ -66,13 +61,13 @@
 @media (--sm) {
   .partner {
     padding: 28px 20px;
-    border-radius: 30px;
+    border-radius: 16px;
   }
   .stat {
     gap: 8px;
   }
   .stat div {
-    padding: 12px;
+    padding: 2px 0 2px 12px;
   }
   .stat b {
     font-size: 20px;

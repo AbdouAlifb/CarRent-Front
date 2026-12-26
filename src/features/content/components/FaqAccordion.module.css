@@ -1,7 +1,6 @@
 /* `.faq` / `.faq-i` from the mockup. */
-.faq { display: flex; flex-direction: column; gap: 10px; }
-.item { border-radius: 22px; background: var(--c-surface); border: 1px solid var(--c-line); overflow: hidden; transition: border-color 0.25s, box-shadow 0.25s; }
-.item.on { border-color: var(--c-line-strong); }
+.faq { display: flex; flex-direction: column; border-top: 1px solid var(--c-line); }
+.item { border-bottom: 1px solid var(--c-line); }
 .q { font: inherit; }
 .q button {
   width: 100%;
@@ -10,23 +9,23 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 20px;
+  padding: 18px 4px;
   border: 0;
   background: transparent;
   text-align: left;
-  font-size: 15.5px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.35;
   color: var(--c-ink);
   transition: background-color 0.15s;
 }
-.q button:hover { background: var(--c-surface-alt); }
-.q button:focus-visible { outline-offset: -3px; border-radius: 22px; }
+.q button:hover { color: var(--c-primary); }
+.q button:focus-visible { outline-offset: -3px; border-radius: 8px; }
 .chev { color: var(--c-muted); transition: transform 0.3s var(--e-out); }
 .on .chev { transform: rotate(90deg); color: var(--c-ink); }
-.a p { padding: 0 20px 18px; font-size: 14.5px; line-height: 1.6; color: var(--c-body); max-width: 78ch; animation: rv-rise 0.35s var(--e-out) both; }
+.a p { padding: 0 4px 20px; font-size: 14.5px; line-height: 1.6; color: var(--c-body); max-width: 78ch; animation: rv-rise 0.35s var(--e-out) both; }
 
 @media (--sm) {
-  .q button { padding: 16px 18px; font-size: 15px; }
-  .a p { padding: 0 18px 16px; font-size: 14px; }
+  .q button { padding: 16px 2px; font-size: 15px; }
+  .a p { padding: 0 2px 16px; font-size: 14px; }
 }

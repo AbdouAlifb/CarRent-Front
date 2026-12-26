@@ -1,11 +1,11 @@
 .btn {
   height: var(--h-btn);
   padding: 0 24px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-btn);
   border: 0;
   background: var(--c-primary);
   color: var(--c-on-primary);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 15px;
   display: inline-flex;
   align-items: center;
@@ -15,17 +15,17 @@
   text-decoration: none;
   transition: transform 0.2s, background-color 0.25s, box-shadow 0.25s;
 }
-.btn:hover { background: var(--c-primary-hover); box-shadow: 0 14px 30px -14px var(--c-primary-shadow); }
-.btn:active { transform: scale(0.97); }
+.btn:hover { background: var(--c-primary-hover); }
+.btn:active { transform: scale(0.98); }
 
 .lime, .lime:hover { color: #0e1a14; }
 .lime { background: #c6f16d; }
 .lime:hover { background: #b8e85a; }
 
 .saffron { background: #f2a23a; color: #1e140a; }
-.saffron:hover { background: #e8952a; box-shadow: 0 14px 30px -14px rgba(242, 162, 58, 0.8); }
+.saffron:hover { background: #e8952a; }
 
-.ghost { background: #ffffff; color: var(--c-ink); border: 1px solid var(--c-line); }
+.ghost { background: #ffffff; color: var(--c-ink); border: 1px solid var(--c-ink); }
 .ghost:hover { background: var(--c-hover); box-shadow: none; }
 
 .white, .white:hover { background: #ffffff; color: var(--c-ink); }

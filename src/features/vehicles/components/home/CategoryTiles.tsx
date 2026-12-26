@@ -58,7 +58,6 @@ export function CategoryTiles({ headingClassName }: { headingClassName?: string 
     <section className="l-wrap l-section">
       <div className="l-section-head">
         <div>
-          <span className="t-eyebrow">{t('categories')}</span>
           <h2 className={clsx('t-display t-h2', headingClassName)}>
             {t.rich('categories.title', { serif: (c) => <span className="t-serif">{c}</span> })}
           </h2>
