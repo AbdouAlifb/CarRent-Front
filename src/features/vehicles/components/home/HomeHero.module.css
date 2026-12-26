@@ -18,14 +18,14 @@
   background: var(--c-hero);
   z-index: -1;
 }
+.bg picture {
+  display: contents;
+}
 .bg img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 58%;
-}
-.kb {
-  animation: rv-kb 16s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  object-position: 50% 55%;
 }
 .sh1 {
   position: absolute;

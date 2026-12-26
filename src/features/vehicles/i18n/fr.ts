@@ -36,7 +36,7 @@ export const fr = {
   'calendar.restart': 'Touchez une date pour recommencer',
 
   /* Home: hero */
-  'hero.imageAlt': "Piste de la vallée de l'Ourika face aux sommets enneigés du Haut Atlas",
+  'hero.imageAlt': "Route en lacets du col du Tizi n'Tichka, dans le Haut Atlas",
   'hero.tag': 'Location de voiture au Maroc, agences vérifiées',
   'hero.titleLead': 'Votre Maroc,',
   'hero.titleAccent': 'clés en main.',

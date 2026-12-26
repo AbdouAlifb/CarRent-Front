@@ -1,4 +1,7 @@
 import clsx from 'clsx';
+import hero1280 from '@/assets/images/hero-experiences-1280.avif';
+import hero1920 from '@/assets/images/hero-experiences-1920.avif';
+import hero2560 from '@/assets/images/hero-experiences-2560.avif';
 import heroImage from '@/assets/images/hero-experiences.jpg';
 import { useExperienceSearch } from '@/app/state/experienceSearch';
 import { useOverlays } from '@/app/state/overlays';
@@ -27,7 +30,15 @@ export function ExperiencesHero({ experiences }: { experiences: ExperienceSummar
     <section className={styles.hero}>
       <div className={styles.inner}>
         <div className={styles.bg}>
-          <img src={heroImage} alt={t('hero.imageAlt')} fetchPriority="high" />
+          {/* Three AVIF widths (a phone shows the photo wider than its screen, hence 150vw); the JPEG is for browsers without AVIF. */}
+          <picture>
+            <source
+              type="image/avif"
+              srcSet={`${hero1280} 1280w, ${hero1920} 1920w, ${hero2560} 2560w`}
+              sizes="(max-width: 767px) 150vw, 100vw"
+            />
+            <img src={heroImage} alt={t('hero.imageAlt')} fetchPriority="high" />
+          </picture>
           <div className={styles.side} />
           <div className={styles.foot} />
         </div>
