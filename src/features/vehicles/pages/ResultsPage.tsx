@@ -19,6 +19,8 @@ import { resultsCountLabel, resultsSeo } from '../components/results/resultsSeo'
 import { activeFilterCount, DEFAULT_FILTERS } from '../components/results/resultsParams';
 import { useResultsParams } from '../components/results/useResultsParams';
 import { messages } from '../i18n';
+import { useBookingOpenUntil } from '../useBookingWindow';
+import { beyondWindow, shortDay } from '@/lib/bookingWindow';
 import styles from './ResultsPage.module.css';
 
 /** Long-stay discount thresholds of the platform (weekly, then monthly rate). */
@@ -45,6 +47,9 @@ export default function ResultsPage() {
   const list = useMemo(() => results.data?.pages.flatMap((p) => p.items), [results.data]);
   // API-VEH-5: a platform blackout on these dates (the search answers `blackout: true` and no vehicle).
   const blackout = results.data?.pages[0]?.blackout === true;
+  // Booking window (2026-12-27): the server returns no vehicle for a pickup past the last bookable day.
+  const openUntil = useBookingOpenUntil();
+  const tooFar = beyondWindow(search.start, openUntil);
   const countLabel = list ? resultsCountLabel(list.length, !!results.hasNextPage, t) : null;
   const seo = resultsSeo({
     search,
@@ -174,6 +179,18 @@ export default function ResultsPage() {
               }
             >
               {t.rich('alt.blackout', { city })}
+            </EmptyState>
+          ) : tooFar && list?.length === 0 ? (
+            <EmptyState
+              icon="calendar"
+              title={t('window.openUntil', { date: shortDay(openUntil) })}
+              actions={
+                <Button size="sm" onClick={() => overlays.open('vehicleSearch')}>
+                  {t('alt.changeDates')}
+                </Button>
+              }
+            >
+              {t('window.searchBeyond', { date: shortDay(openUntil) })}
             </EmptyState>
           ) : list?.length === 0 ? (
             <EmptyState

@@ -34,6 +34,8 @@ import { PaySummary } from '../components/checkout/PaySummary';
 import { TripSection } from '../components/checkout/TripSection';
 import { ResumePayment } from '../components/resume/ResumePayment';
 import { StepsBar } from '../components/StepsBar';
+import { useBookingOpenUntil } from '@/features/vehicles/useBookingWindow';
+import { beyondWindow } from '@/lib/bookingWindow';
 import { messages } from '../i18n';
 import styles from './CheckoutPage.module.css';
 
@@ -129,6 +131,11 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const location = useLocation();
   const f = useFormat();
   const t = useT(messages);
+  // Booking window (2026-12-27): a pickup past the last bookable day (an old link, a stored search) is refused
+  // here with its reason instead of after the server call.
+  const te = useT(ns.errors);
+  const openUntil = useBookingOpenUntil();
+  const tooFar = beyondWindow(search.start, openUntil);
   const tc = useT(ns.common);
   const tp = useT(ns.payment);
   const { currency } = usePreferences();
@@ -169,6 +176,7 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const submit = handleSubmit(
     (v) => {
       // Decision 3: the reservation is made signed in (the amount is the server's, the cart is the client's).
+      if (tooFar) return;
       if (!user) {
         setSignIn(true);
         return;
@@ -210,7 +218,12 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   );
 
   const pageError = !flow.state.sheetOpen ? flow.state.error : null;
-  const payError = pageError && (
+  const windowError = tooFar && (
+    <Alert tone="error" className={styles.payError}>
+      {te('tooFarAhead', { date: `${openUntil.slice(8, 10)}/${openUntil.slice(5, 7)}/${openUntil.slice(0, 4)}` })}
+    </Alert>
+  );
+  const payError = windowError || (pageError && (
     <Alert tone="error" className={styles.payError}>
       {pageError.message}
       {create.error instanceof ApiError && create.error.code === 'unauthorized' && (
@@ -222,7 +235,7 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
         </>
       )}
     </Alert>
-  );
+  ));
 
   const today = quote ? todayCharge(quote, currency, f) : '';
   const reservationId = flow.state.booking?.id;

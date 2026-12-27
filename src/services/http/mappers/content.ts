@@ -9,6 +9,7 @@ import type { Agency, BlogPost, ContactMessage, Currency, PartnerLead, PlatformC
 import { assetUrl } from './media';
 import type { PublicAgency } from './vehicles';
 import { toAgencySummary } from './vehicles';
+import { parseOpenUntil } from '@/lib/bookingWindow';
 
 const n = z.number().nullish();
 const s = z.string().nullish();
@@ -21,6 +22,7 @@ export const PlatformConfigSchema = z
       .nullish(),
     onlinePaymentMode: s,
     minRentalDays: n,
+    bookingOpenUntil: s,
     activitiesEnabled: z.boolean().nullish(),
     popularDestinations: z.array(z.object({ city: z.string(), imageUrl: s }).passthrough()).nullish(),
   })
@@ -65,6 +67,8 @@ export function toPlatformConfig(
     longStay: ls.enabled ? { weeklyPct: ls.weeklyPct, monthlyPct: ls.monthlyPct } : { weeklyPct: 0, monthlyPct: 0 },
     rates: out,
     minRentalDays: Math.max(1, Number(c.minRentalDays) || 1),
+    // Booking window (2026-12-27): the last bookable pickup day, computed by the server in Morocco time.
+    bookingOpenUntil: parseOpenUntil(c.bookingOpenUntil),
   };
 }
 

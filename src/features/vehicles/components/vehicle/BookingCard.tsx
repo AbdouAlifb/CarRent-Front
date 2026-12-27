@@ -13,6 +13,8 @@ import type { Quote, Vehicle, VehicleSearch } from '@/services/domain';
 import { longStayMeter } from './longStay';
 import { PriceLines } from '@/components/pricing/PriceLines';
 import { messages } from '../../i18n';
+import { useBookingOpenUntil } from '../../useBookingWindow';
+import { blockedByWindow, resolveOpenUntil, shortDay } from '@/lib/bookingWindow';
 import styles from './BookingCard.module.css';
 
 interface Props {
@@ -56,7 +58,11 @@ export function BookingCard({
   const start = pendingStart ?? search.start;
   const unavailable = new Set(vehicle.unavailable);
   // The build day until hydrated (a prerendered vehicle page shows the build day's search, Decision 118).
-  const minDay = toISODate(useHydrated() ? today() : prerenderToday());
+  const hydrated = useHydrated();
+  const minDay = toISODate(hydrated ? today() : prerenderToday());
+  // Booking window (2026-12-27): pickup at most N days ahead (the build day's window until hydrated).
+  const liveOpenUntil = useBookingOpenUntil();
+  const openUntil = hydrated ? liveOpenUntil : resolveOpenUntil(undefined, prerenderToday());
 
   const pick = (day: Date) => {
     const iso = toISODate(day);
@@ -114,11 +120,12 @@ export function BookingCard({
         onPick={pick}
         isDisabled={(d) => {
           const iso = toISODate(d);
-          return iso < minDay || unavailable.has(iso);
+          return iso < minDay || unavailable.has(iso) || blockedByWindow(iso, openUntil, pendingStart);
         }}
         hint={pendingStart ? t('calendar.chooseReturn') : t('calendar.restart')}
         legend={
           <>
+            <span>{t('window.openUntil', { date: shortDay(openUntil) })}</span>
             <CalendarLegendItem color="#0F4D32">{t('card.yourDates')}</CalendarLegendItem>
             <CalendarLegendItem color="#EDF3E3">{t('card.period')}</CalendarLegendItem>
             <CalendarLegendItem color="#D2DBD5">{t('card.booked')}</CalendarLegendItem>

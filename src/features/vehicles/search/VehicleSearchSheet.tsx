@@ -15,6 +15,8 @@ import { ALL_CATEGORIES, type VehicleKind, type VehicleSearch } from '@/services
 import { useVehicleCities, useVehicleSearchResults } from '@/services/queries';
 import { useKindOptions } from '../components/labels';
 import { messages } from '../i18n';
+import { useBookingOpenUntil } from '../useBookingWindow';
+import { beyondWindow, blockedByWindow, shortDay } from '@/lib/bookingWindow';
 import styles from './VehicleSearchSheet.module.css';
 
 /**
@@ -50,6 +52,8 @@ function OpenSheet() {
 
   const patch = (p: Partial<VehicleSearch>) => setDraft((d) => ({ ...d, ...p }));
   const minDay = toISODate(today());
+  // Booking window (2026-12-27): a pickup at most N days ahead; a later day can only be the return.
+  const openUntil = useBookingOpenUntil();
 
   const pick = (day: Date) => {
     const iso = toISODate(day);
@@ -64,6 +68,10 @@ function OpenSheet() {
   const submit = () => {
     if (!end) {
       toast.show(t('reserve.chooseReturn'));
+      return;
+    }
+    if (beyondWindow(draft.start, openUntil)) {
+      toast.show(t('window.tooFar', { date: shortDay(openUntil) }));
       return;
     }
     const next = { ...draft, end };
@@ -167,8 +175,12 @@ function OpenSheet() {
           start={parseISO(draft.start)}
           end={end ? parseISO(end) : null}
           onPick={pick}
-          isDisabled={(d) => toISODate(d) < minDay}
+          isDisabled={(d) => {
+            const iso = toISODate(d);
+            return iso < minDay || blockedByWindow(iso, openUntil, end === null ? draft.start : null);
+          }}
           hint={end === null ? t('calendar.chooseReturn') : t('calendar.restart')}
+          legend={<span>{t('window.openUntil', { date: shortDay(openUntil) })}</span>}
         />
       </div>
 

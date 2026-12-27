@@ -64,6 +64,7 @@ export const fr = {
     other: 'Ce véhicule se loue pour {count} jours minimum : allongez la location.',
   },
   returnBeforeStart: 'La date de retour doit être après la date de départ.',
+  tooFarAhead: 'Les réservations sont ouvertes jusqu’au {date}. Choisissez un départ plus proche.',
   'booking.invalid': 'La réservation n’a pas pu être créée. Vérifiez les dates et les informations du conducteur.',
   'booking.taken': 'Ce modèle n’est plus disponible sur ces dates : choisissez d’autres dates.',
   'booking.licence': 'Votre permis doit avoir au moins 2 ans pour réserver.',

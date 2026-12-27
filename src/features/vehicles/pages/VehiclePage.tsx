@@ -40,6 +40,8 @@ import {
   SimilarSection,
 } from '../components/vehicle/VehicleSections';
 import { messages } from '../i18n';
+import { useBookingOpenUntil } from '../useBookingWindow';
+import { beyondWindow, resolveOpenUntil, shortDay } from '@/lib/bookingWindow';
 import styles from './VehiclePage.module.css';
 
 /** Vehicle page (screen 05): gallery, specs, sticky booking card, inclusions, agency, policies, reviews, similar models. */
@@ -126,10 +128,15 @@ function VehicleView({
   const ownCity = cityShort(v.city || search.city);
   const days = quote?.days ?? billableDays(search.start, search.end, search.pickupTime, search.returnTime);
   const minDays = minStayDays(config?.minRentalDays, v.minDays);
-  const minMessage = pendingStart ? null : minStayMessage(days, minDays, t);
   const now = today();
   // The build day until hydrated, as the search (prerendered page, Decision 118).
   const shownToday = hydrated ? now : prerenderToday();
+  // Booking window (2026-12-27): a pickup past the last bookable day blocks « Réserver » with its reason,
+  // through the same message slot as the minimum stay (card, sticky bar, button state).
+  const liveOpenUntil = useBookingOpenUntil();
+  const openUntil = hydrated ? liveOpenUntil : resolveOpenUntil(undefined, prerenderToday());
+  const windowMessage = beyondWindow(search.start, openUntil) ? t('window.tooFar', { date: shortDay(openUntil) }) : null;
+  const minMessage = pendingStart ? null : (windowMessage ?? minStayMessage(days, minDays, t));
   const earliestPickup = search.start === toISODate(shownToday) ? earliestSlotToday(shownToday) : null;
   const checkoutUrl = `${paths.checkout(v.id)}?${searchToParams(search)}`;
 

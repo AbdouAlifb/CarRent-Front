@@ -8,6 +8,7 @@
  * the booking they just made) and the reservation a failed payment left behind (never duplicated).
  */
 import { addDays, parseISO } from 'date-fns';
+import { BOOKING_TOO_FAR_AHEAD, parseOpenUntil } from '@/lib/bookingWindow';
 import { toISODate } from '@/lib/clock';
 import { dailyPrice, PricingError, quoteReservation, type PricingCampaign } from '@/lib/pricing';
 import { billableDays } from '@/lib/rental';
@@ -724,13 +725,18 @@ export function createHttpApi(options: HttpApiOptions): Api {
   } as const;
 
   function bookingError(status: number, body: unknown): ApiError {
-    const b = (body ?? {}) as { message?: unknown; code?: unknown; minRentalDays?: unknown };
+    const b = (body ?? {}) as { message?: unknown; code?: unknown; minRentalDays?: unknown; lastPickupDate?: unknown };
     const serverCode = typeof b.code === 'string' ? b.code : undefined;
     const msg = typeof b.message === 'string' ? b.message : '';
     if (status === 401 || status === 403)
       return new ApiError(MESSAGES.unauthorized, 'unauthorized', { status, serverCode });
     if (typeof b.minRentalDays === 'number')
       return new ApiError(minDaysMessage(b.minRentalDays), 'invalid', { status, serverCode });
+    // Booking window (2026-12-27): the pickup is past the last bookable day the server names.
+    if (serverCode === BOOKING_TOO_FAR_AHEAD) {
+      const last = parseOpenUntil(b.lastPickupDate);
+      return new ApiError(tx('tooFarAhead', { date: last ? `${last.slice(8, 10)}/${last.slice(5, 7)}/${last.slice(0, 4)}` : '' }), 'invalid', { status, serverCode });
+    }
     if (/licen[cs]e/i.test(msg))
       return new ApiError(tx('booking.licence'), 'invalid', { status });
     if (/returnDate must be after/i.test(msg)) return new ApiError(tx('returnBeforeStart'), 'invalid', { status });

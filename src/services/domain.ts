@@ -42,6 +42,8 @@ export interface PlatformConfig {
   rates: Record<Currency, number | null>;
   /** Platform-wide minimum rental length (a floor over each vehicle's own minimum). */
   minRentalDays?: number;
+  /** Last day a client may set as a pickup ('yyyy-MM-dd', Morocco, inclusive). Missing: today + 45. */
+  bookingOpenUntil?: string;
 }
 
 export interface City {

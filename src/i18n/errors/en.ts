@@ -53,6 +53,7 @@ export const en = translation<typeof fr>()({
     other: 'This vehicle is rented for {count} days minimum: extend the rental.',
   },
   returnBeforeStart: 'The return date must be after the pickup date.',
+  tooFarAhead: 'Bookings are open until {date}. Choose an earlier pickup date.',
   'booking.invalid': 'The booking could not be created. Check the dates and the driver details.',
   'booking.taken': 'This model is no longer available on these dates: choose other dates.',
   'booking.licence': 'Your driving licence must be at least 2 years old to book.',
