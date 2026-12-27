@@ -67,6 +67,8 @@ export function BookingCard({
   const pick = (day: Date) => {
     const iso = toISODate(day);
     if (pendingStart === null || iso <= pendingStart) {
+      // A day after the booking window can't start a stay (it stays shown inside a chosen range).
+      if (blockedByWindow(iso, openUntil, null)) return;
       onPendingStart(iso);
       return;
     }
@@ -120,7 +122,8 @@ export function BookingCard({
         onPick={pick}
         isDisabled={(d) => {
           const iso = toISODate(d);
-          return iso < minDay || unavailable.has(iso) || blockedByWindow(iso, openUntil, pendingStart);
+          const inChosenRange = pendingStart === null && iso >= start && iso <= search.end;
+          return iso < minDay || unavailable.has(iso) || (!inChosenRange && blockedByWindow(iso, openUntil, pendingStart));
         }}
         hint={pendingStart ? t('calendar.chooseReturn') : t('calendar.restart')}
         legend={

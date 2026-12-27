@@ -58,6 +58,11 @@ function OpenSheet() {
   const pick = (day: Date) => {
     const iso = toISODate(day);
     if (end !== null || iso <= draft.start) {
+      // A day after the booking window can't start a stay (it stays shown inside a chosen range).
+      if (beyondWindow(iso, openUntil)) {
+        toast.show(t('window.tooFar', { date: shortDay(openUntil) }));
+        return;
+      }
       patch({ start: iso });
       setEnd(null);
       return;
@@ -177,7 +182,8 @@ function OpenSheet() {
           onPick={pick}
           isDisabled={(d) => {
             const iso = toISODate(d);
-            return iso < minDay || blockedByWindow(iso, openUntil, end === null ? draft.start : null);
+            const inChosenRange = end !== null && iso >= draft.start && iso <= end;
+            return iso < minDay || (!inChosenRange && blockedByWindow(iso, openUntil, end === null ? draft.start : null));
           }}
           hint={end === null ? t('calendar.chooseReturn') : t('calendar.restart')}
           legend={<span>{t('window.openUntil', { date: shortDay(openUntil) })}</span>}
