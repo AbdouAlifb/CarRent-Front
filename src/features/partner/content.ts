@@ -63,7 +63,7 @@ export const EXTRAS: { id: 'customers' | 'blacklist' | 'reminders' | 'expenses' 
 
 /**
  * The plans and their monthly price in MAD (no tax added since 2026-12-19: Cardnd is run by VCTRUM INC., Canada), as agreed by the owner and seeded in Stripe:
- * `CarRent-back/domain/billing/agreedPlans.js` (SEED_VERSION 3). Yearly = 10 × monthly; the «Réservations Cardnd»
+ * `CarRent-back/domain/billing/agreedPlans.js` (SEED_VERSION 4, 2026-12-27). Yearly prices are the plan's own; the «Réservations Cardnd»
  * option adds `OPTION_MONTHLY`. If the seed changes, change these numbers, the plan texts and the JSON-LD with it.
  */
 type PlanFeature =
@@ -84,7 +84,7 @@ export const PLANS: { id: 'essentiel' | 'complete'; monthly: number; features: P
     monthly: 149,
     features: ['contracts', 'payments', 'customers', 'blacklist', 'reminders', 'documents', 'exports'],
   },
-  { id: 'complete', monthly: 249, features: ['everything', 'expenses', 'stats'] },
+  { id: 'complete', monthly: 199, features: ['everything', 'expenses', 'stats'] },
 ];
 export const OPTION_MONTHLY = 50;
 

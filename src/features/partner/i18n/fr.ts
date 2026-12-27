@@ -185,7 +185,7 @@ export const fr = {
   'soft.planFeature.stats': 'Statistiques de l’agence',
   'soft.pricing.option':
     'Option Réservations Cardnd : {amount} MAD de plus par mois, pour recevoir aussi les réservations des clients Cardnd.',
-  'soft.pricing.yearly': 'Paiement annuel : 10 mois payés pour 12.',
+  'soft.pricing.yearly': 'Paiement annuel : Gestion Essentiel 990 MAD par an, Gestion Complète 1 499 MAD par an.',
   'soft.pricing.trial':
     '15 jours gratuits. Vous enregistrez une carte à l’inscription (0 MAD) ; le paiement est prélevé automatiquement à la fin de l’essai. Résiliez avant et rien n’est prélevé.',
   'soft.pricing.who':

@@ -180,7 +180,7 @@ export const en = translation<typeof fr>()({
   'soft.planFeature.stats': 'Agency statistics',
   'soft.pricing.option':
     'Réservations Cardnd option: {amount} MAD more a month, to also receive bookings from Cardnd customers.',
-  'soft.pricing.yearly': 'Yearly payment: pay 10 months, get 12.',
+  'soft.pricing.yearly': 'Yearly payment: Gestion Essentiel 990 MAD a year, Gestion Complète 1,499 MAD a year.',
   'soft.pricing.trial':
     '15 days free. You save a card when you sign up (0 MAD); the payment is taken automatically when the trial ends. Cancel before and nothing is charged.',
   'soft.pricing.who':
