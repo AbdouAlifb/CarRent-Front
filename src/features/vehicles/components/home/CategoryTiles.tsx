@@ -1,9 +1,9 @@
 import clsx from 'clsx';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { resultsUrl } from '@/app/paths';
 import { useMoney } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
+import { useSearchLinks } from '../../searchLinks';
 import { Segmented, Skeleton } from '@/design-system';
 import { useT } from '@/i18n';
 import { ALL_CATEGORIES, type CategorySummary, type VehicleKind } from '@/services/domain';
@@ -37,6 +37,7 @@ export function CategoryTiles({ headingClassName }: { headingClassName?: string 
   const t = useT(messages);
   const kindOptions = useKindOptions();
   const { search } = useVehicleSearch();
+  const links = useSearchLinks();
   const [kind, setKind] = useState<VehicleKind>(search.kind);
   const { data, isPending, isError, refetch } = useVehicleCategories(kind, search.city);
   const tiles = data ? toTiles(kind, data, t('categories.allMotos')) : [];
@@ -70,7 +71,7 @@ export function CategoryTiles({ headingClassName }: { headingClassName?: string 
           {tiles.map((tile) => (
             <Link
               key={tile.category}
-              to={resultsUrl({ ...search, kind }, tile.category)}
+              to={links.results({ ...search, kind }, tile.category)}
               className={clsx(styles.tile, 'm-lift')}
             >
               <span className={styles.tl}>

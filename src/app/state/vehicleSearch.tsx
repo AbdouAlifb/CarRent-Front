@@ -12,6 +12,11 @@ interface VehicleSearchState {
   update: (patch: Partial<VehicleSearch>) => void;
   /** Billable days, display only (the quote is the price of record). */
   days: number;
+  /**
+   * False while a prerendered page renders or hydrates with the build day's default search, true once the search is
+   * the visitor's. Links that would carry the search use clean URLs until then (`useSearchLinks`, Decision 133).
+   */
+  settled: boolean;
 }
 
 const Ctx = createContext<VehicleSearchState | null>(null);
@@ -52,7 +57,7 @@ export function VehicleSearchProvider({ children }: { children: ReactNode }) {
     [],
   );
   const days = billableDays(search.start, search.end, search.pickupTime, search.returnTime);
-  const value = useMemo(() => ({ search, update, days }), [search, update, days]);
+  const value = useMemo(() => ({ search, update, days, settled }), [search, update, days, settled]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

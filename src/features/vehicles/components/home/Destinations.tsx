@@ -1,8 +1,8 @@
 import clsx from 'clsx';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { resultsUrl } from '@/app/paths';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
+import { useSearchLinks } from '../../searchLinks';
 import { Skeleton } from '@/design-system';
 import { ns, useT } from '@/i18n';
 import { useDestinations } from '@/services/queries';
@@ -19,6 +19,7 @@ const DEST_BG = ['#EAF1EC', '#F4F0E7', '#EDEFF5', '#EDF3E3', '#F3F1EF', '#E8EEF0
  */
 export function Destinations({ headingClassName }: { headingClassName?: string }) {
   const { search } = useVehicleSearch();
+  const links = useSearchLinks();
   const { data, isPending, isError, refetch } = useDestinations();
   const t = useT(messages);
   const tl = useT(ns.labels);
@@ -46,7 +47,7 @@ export function Destinations({ headingClassName }: { headingClassName?: string }
           {data?.map((d, i) => (
             <Link
               key={d.city}
-              to={resultsUrl({ ...search, city: d.city })}
+              to={links.results({ ...search, city: d.city })}
               className={clsx(styles.dest, 'm-lift', i === 0 && styles.big, d.image && styles.photo)}
               style={d.image ? undefined : ({ '--dest-bg': DEST_BG[i % DEST_BG.length] } as CSSProperties)}
             >

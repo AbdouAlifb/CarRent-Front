@@ -7,8 +7,9 @@ import { ns, useT, zodMessage } from '@/i18n';
 import { prerenderToday, today } from '@/lib/clock';
 import { useHydrated } from '@/lib/hooks/useHydrated';
 import { carCityPath, mainCity, type MainCitySlug } from '@/features/landing/cities';
+import { useSearchLinks } from '@/features/vehicles/searchLinks';
 import { useNewsletterSignup } from '@/services/queries';
-import { paths, resultsUrl } from '../paths';
+import { paths } from '../paths';
 import { useVehicleSearch } from '../state/vehicleSearch';
 import styles from './Footer.module.css';
 
@@ -23,6 +24,7 @@ export function Footer() {
   const t = useT(ns.shell);
   const tc = useT(ns.common);
   const { search } = useVehicleSearch();
+  const links = useSearchLinks();
   // The build's year in a prerendered page until hydrated (a page built in December, read in January).
   const year = (useHydrated() ? today() : prerenderToday()).getFullYear();
   return (
@@ -35,10 +37,10 @@ export function Footer() {
         </div>
         <div>
           <h4>{t('footer.rent')}</h4>
-          <Link to={resultsUrl({ ...search, kind: 'car' })}>
+          <Link to={links.results({ ...search, kind: 'car' })}>
             {tc('cars')}
           </Link>
-          <Link to={resultsUrl({ ...search, kind: 'moto' })}>
+          <Link to={links.results({ ...search, kind: 'moto' })}>
             {tc('motos')}
           </Link>
           <Link to={paths.experiences}>

@@ -18,6 +18,7 @@ import type { Vehicle, VehicleSearch } from '@/services/domain';
 import { useAvailability, usePlatformConfig, useSession, useVehicle, useVehicleQuote } from '@/services/queries';
 import { cityShort, listedCity } from '../components/labels';
 import { BookingCard } from '../components/vehicle/BookingCard';
+import { useSearchLinks } from '../searchLinks';
 import { longStayOffered } from '../components/vehicle/longStay';
 import { AlternativesSheet } from '../components/vehicle/reserve/AlternativesSheet';
 import {
@@ -108,6 +109,8 @@ function VehicleView({
   // Not while a prerendered page hydrates: its search is still the build day's, replaced by the visitor's right
   // after (Decision 118); a quote or availability for those dates would be a wasted call (or a 400 in the past).
   const hydrated = useHydrated();
+  // The breadcrumb links to the canonical city (and category) pages until the search is settled (Decision 133).
+  const links = useSearchLinks();
   // Same key as the checkout's quote (PR-15: one number), the chosen currency included (PR-11).
   const quote = useVehicleQuote(v.id, search, hydrated, currency).data;
   const availabilityQ = useAvailability(
@@ -220,9 +223,9 @@ function VehicleView({
         jsonLd={vehicleJsonLd(v, ownCity, absoluteUrl, t)}
       />
       <nav className={styles.crumb} aria-label={t('vehicle.crumb')}>
-        <Link to={resultsUrl({ ...search, city: carCity })}>{t.rich('vehicle.crumbResults', { city })}</Link>
+        <Link to={links.results({ ...search, city: carCity })}>{t.rich('vehicle.crumbResults', { city })}</Link>
         <span aria-hidden="true">/</span>
-        <Link to={resultsUrl({ ...search, city: carCity }, v.category)}>{v.category}</Link>
+        <Link to={links.results({ ...search, city: carCity }, v.category)}>{v.category}</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{v.name}</span>
       </nav>

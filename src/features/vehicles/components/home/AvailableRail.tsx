@@ -1,6 +1,6 @@
 import clsx from 'clsx';
-import { resultsUrl } from '@/app/paths';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
+import { useSearchLinks } from '../../searchLinks';
 import { VehicleCard } from '@/components/cards/VehicleCard';
 import { useFormat } from '@/app/state/preferences';
 import { ButtonLink, Icon, Rail, Skeleton } from '@/design-system';
@@ -21,6 +21,7 @@ interface Props {
 /** «Disponibles à <ville>.»: a rail of vehicle cards priced for the current search. */
 export function AvailableRail({ vehicles, isError, onRetry, headingClassName }: Props) {
   const { search, days } = useVehicleSearch();
+  const links = useSearchLinks();
   const t = useT(messages);
   const f = useFormat();
   return (
@@ -41,7 +42,7 @@ export function AvailableRail({ vehicles, isError, onRetry, headingClassName }: 
             {t.rich('rail.lead', { days: f.days(days), dates: f.range(search.start, search.end) })}
           </p>
         </div>
-        <ButtonLink variant="ghost" size="sm" to={resultsUrl(search)}>
+        <ButtonLink variant="ghost" size="sm" to={links.results(search)}>
           {t('rail.all')}
           <Icon name="arrowRight" size={16} strokeWidth={2.2} />
         </ButtonLink>

@@ -218,3 +218,33 @@ describe('vehicle and experience pages (Decision 118)', () => {
     expect(([head?.jsonLd].flat() as Record<string, unknown>[])[0]?.['@type']).toBe('TouristTrip');
   }, 30_000);
 });
+
+describe('links in the prerendered HTML (Decision 133)', () => {
+  /** Every internal href of a body, `&amp;` decoded. */
+  const hrefs = (body: string) =>
+    [...body.matchAll(/href="(\/[^"]*)"/g)].map((m) => (m[1] ?? '').replaceAll('&amp;', '&'));
+
+  it('links each car of a city page by its canonical URL, without the build day’s search', async () => {
+    const { data } = await prefetch('/location-voiture/rabat');
+    const { body } = await html('/location-voiture/rabat', 'fr', data);
+    const cars = hrefs(body).filter((h) => h.startsWith('/listings/listing-details/'));
+    expect(cars.length).toBeGreaterThan(0);
+    for (const h of cars) expect(h).not.toContain('?');
+    // No link anywhere on the page (footer included) carries the build day's dates.
+    expect(hrefs(body).filter((h) => /startDate=|returnDate=/.test(h))).toEqual([]);
+  }, 30_000);
+
+  it('points a car page’s breadcrumb to its city’s landing page and links its similar models cleanly', async () => {
+    const path = '/listings/listing-details/clio';
+    const { data } = await prefetch(path);
+    const { prelude } = await render(path, 'fr', data);
+    const chunks: Buffer[] = [];
+    for await (const chunk of prelude) chunks.push(Buffer.from(chunk));
+    const body = Buffer.concat(chunks).toString('utf8').replaceAll('<!-- -->', '');
+    const v = await api.vehicles.get('clio');
+    const crumb = body.match(/<nav[^>]*aria-label="[^"]*"[^>]*>(.*?)<\/nav>/s)?.[1] ?? '';
+    expect(hrefs(crumb)[0]).toBe(`/location-voiture/${v.city.toLowerCase()}`);
+    expect(hrefs(body).filter((h) => /startDate=|returnDate=/.test(h))).toEqual([]);
+    for (const h of hrefs(body).filter((x) => x.startsWith('/listings/listing-details/'))) expect(h).not.toContain('?');
+  }, 30_000);
+});

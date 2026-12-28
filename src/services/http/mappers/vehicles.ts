@@ -203,8 +203,23 @@ export const idOf = (v: unknown): string => {
   return '';
 };
 
+/** Brands written in capitals (an agency's « bmw » is BMW, not « Bmw »). */
+const CAPITAL_BRANDS = new Set(['bmw', 'byd', 'ds', 'gmc', 'kgm', 'mg']);
+
+/**
+ * Pure: a brand as agencies typed it, cased for display (Decision 133). A brand typed all in lower case (« kia »,
+ * « hyundai », « land rover ») gets its capitals (« Kia », « Hyundai », « Land Rover »; « bmw » → « BMW »); any other
+ * casing is the agency's own and kept (« Mercedes-Benz », « SsangYong »).
+ */
+export function brandCase(brand: string): string {
+  const b = brand.trim();
+  if (!b || b !== b.toLowerCase()) return b;
+  if (CAPITAL_BRANDS.has(b)) return b.toUpperCase();
+  return b.replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, c: string) => sep + c.toUpperCase());
+}
+
 export function vehicleName(raw: VehicleRecord): string {
-  const brand = refName(raw.brand);
+  const brand = brandCase(refName(raw.brand));
   const model = refName(raw.subBrand);
   // Raw bike documents (wishlist) only hold ObjectIds: no readable name.
   const parts = [brand, model].filter((p) => p && !isObjectId(p));

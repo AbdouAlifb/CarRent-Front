@@ -1,8 +1,8 @@
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import { vehicleUrl } from '@/app/paths';
 import { useFormat } from '@/app/state/preferences';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
+import { useSearchLinks } from '@/features/vehicles/searchLinks';
 import { Pill } from '@/design-system';
 import { ns, useT } from '@/i18n';
 import type { VehicleSummary } from '@/services/domain';
@@ -22,14 +22,15 @@ export function VehicleCard({ vehicle: v, inRail = false, className }: Props) {
   const t = useT(ns.components);
   const f = useFormat();
   const money = f.money;
-  const { search, days } = useVehicleSearch();
+  const { days } = useVehicleSearch();
+  const links = useSearchLinks();
   const ppd = dailyPrice(v, days);
   const total = money(ppd * days);
   return (
     <article className={clsx(styles.vc, 'm-lift', inRail && styles.rail, className)}>
-      {/* A real link (crawlable, Decision 108), stretched over the card. */}
+      {/* A real link (crawlable, Decision 108), stretched over the card; its canonical URL until the search is settled (Decision 133). */}
       <Link
-        to={vehicleUrl(v.id, search)}
+        to={links.vehicle(v.id)}
         className={styles.hit}
         aria-label={t('vehicle.open', { name: v.name, total, days: f.days(days) })}
       />

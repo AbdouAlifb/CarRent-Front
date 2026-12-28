@@ -4,6 +4,7 @@ import { dailyPrice } from '@/lib/pricing';
 import {
   AvailableBikesSchema,
   AvailableCarsSchema,
+  brandCase,
   tiersOf,
   toDestinations,
   toVehicleSummary,
@@ -118,5 +119,30 @@ describe('destination tiles (home «Partout où vous atterrissez»)', () => {
       'SAL',
       'IFR',
     ]);
+  });
+});
+
+describe('brand casing (Decision 133)', () => {
+  it('capitalises a brand an agency typed in lower case', () => {
+    expect(brandCase('kia')).toBe('Kia');
+    expect(brandCase('hyundai')).toBe('Hyundai');
+    expect(brandCase('land rover')).toBe('Land Rover');
+    expect(brandCase('mercedes-benz')).toBe('Mercedes-Benz');
+    expect(brandCase('bmw')).toBe('BMW');
+  });
+
+  it('keeps any other casing as the agency wrote it', () => {
+    expect(brandCase('SsangYong')).toBe('SsangYong');
+    expect(brandCase('Volkswagen')).toBe('Volkswagen');
+    expect(brandCase(' Dacia ')).toBe('Dacia');
+  });
+
+  it('cases the brand of a car name, never its model', () => {
+    const car = {
+      ...bike,
+      brand: 'seat',
+      subBrand: { _id: 'm', name: 'Ibiza fr', categoryName: 'Sport' },
+    } as VehicleRecord;
+    expect(toVehicleSummary(car, '').name).toBe('Seat Ibiza fr');
   });
 });

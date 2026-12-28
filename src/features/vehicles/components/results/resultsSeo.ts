@@ -43,6 +43,38 @@ interface ResultsSeoInput {
 }
 
 /**
+ * Canonical path of a results search (Decisions 110, 114): a car search of a city with a landing page points to it,
+ * an old category slug to its city × category page when there is one, anything else to the undated results URL.
+ * The results page declares it as its canonical, and prerendered links point to it directly (Decision 133).
+ */
+export function resultsPath(
+  search: Pick<VehicleSearch, 'city' | 'kind'>,
+  category: string = ALL_CATEGORIES,
+  slug?: string,
+): string {
+  const moto = search.kind === 'moto';
+  const query = new URLSearchParams({ city: search.city, ...(search.kind === 'moto' ? { type: 'moto' } : {}) });
+  const cityPage = !moto ? carCityOf(search.city) : undefined;
+  // An old car category URL (`/listings/listing-grid/<slug>`) points to its city × category page when there is one
+  // (Decision 114); any other car slug to the city's own canonical, below.
+  const key = slug && !moto ? legacyCategoryKey(slug) : undefined;
+  const categoryPage =
+    key && cityPage && isMainCity(cityPage) && cityCategories(cityPage).some((c) => c.key === key)
+      ? categoryPath(cityPage, landingCategory(key), 'fr')
+      : undefined;
+  // A city with a landing page (cars, no category) points there (Decision 110); other searches keep the results URL.
+  const landing = !moto && (category === ALL_CATEGORIES || slug) ? cityPage : undefined;
+  return (
+    categoryPage ??
+    (moto && slug
+      ? `${paths.results}/${encodeURIComponent(slug)}`
+      : landing
+        ? paths.carCity(landing.slug)
+        : `${paths.results}?${query}`)
+  );
+}
+
+/**
  * Head of the results page (P15, Decision 19): indexable, title with the city and the category (Decision 95), one
  * canonical per city (and kind) or per category slug, so dated and filtered variants collapse onto it, and an
  * ItemList of the vehicles shown.
@@ -62,24 +94,7 @@ export function resultsSeo({ search, category, slug, list, more, t = getT(messag
   const description = count
     ? t('seo.results.descriptionCount', { models: count, city })
     : t('seo.results.description', { city });
-  const query = new URLSearchParams({ city: search.city, ...(search.kind === 'moto' ? { type: 'moto' } : {}) });
-  const cityPage = !moto ? carCityOf(search.city) : undefined;
-  // An old car category URL (`/listings/listing-grid/<slug>`) points to its city × category page when there is one
-  // (Decision 114); any other car slug to the city's own canonical, below.
-  const key = slug && !moto ? legacyCategoryKey(slug) : undefined;
-  const categoryPage =
-    key && cityPage && isMainCity(cityPage) && cityCategories(cityPage).some((c) => c.key === key)
-      ? categoryPath(cityPage, landingCategory(key), 'fr')
-      : undefined;
-  // A city with a landing page (cars, no category) points there (Decision 110); other searches keep the results URL.
-  const landing = !moto && (category === ALL_CATEGORIES || slug) ? cityPage : undefined;
-  const path =
-    categoryPage ??
-    (moto && slug
-      ? `${paths.results}/${encodeURIComponent(slug)}`
-      : landing
-        ? paths.carCity(landing.slug)
-        : `${paths.results}?${query}`);
+  const path = resultsPath(search, category, slug);
   const jsonLd = list?.length
     ? {
         '@context': 'https://schema.org',
