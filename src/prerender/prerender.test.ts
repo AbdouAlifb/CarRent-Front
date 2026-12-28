@@ -71,6 +71,18 @@ describe('static heads (Decision 109)', () => {
     expect(html).toContain('<div id="root"></div>');
   });
 
+  it('points the canonical of /activities to the experiences hub (Decision 131)', async () => {
+    const { renderPage } = await load();
+    const head = staticHeads().find((h) => h.path === paths.experiences) as StaticHead;
+    expect(head.canonical).toBe('/activites/marrakech');
+    const html = renderPage(TEMPLATE, head);
+    expect(count(html, /rel="canonical"/g)).toBe(1);
+    expect(html).toContain('<link data-static-head rel="canonical" href="https://cardnd.com/activites/marrakech" />');
+    expect(html).toContain('property="og:url" content="https://cardnd.com/activites/marrakech"');
+    // Every other page is its own canonical.
+    expect(staticHeads().filter((h) => h.canonical)).toHaveLength(1);
+  });
+
   it('writes reciprocal hreflang on the landing pages and the English page in English (Decision 112)', async () => {
     const { renderPage } = await load();
     const heads = staticHeads();

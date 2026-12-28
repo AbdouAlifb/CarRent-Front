@@ -23,7 +23,8 @@ interface SitemapModule {
 // heads (`staticHeads()`), as here.
 const SCRIPT = '../../../scripts/generate-sitemap.mjs';
 const load = () => import(/* @vite-ignore */ SCRIPT) as Promise<SitemapModule>;
-const pages = () => staticHeads().map((h) => ({ path: h.path, alternates: h.alternates, activities: h.activities }));
+const pages = () =>
+  staticHeads().map((h) => ({ path: h.path, alternates: h.alternates, activities: h.activities, canonical: h.canonical }));
 
 describe('sitemap builder (P10, Decision 114)', () => {
   it('lists the home, every static head and every landing page in French and English', async () => {
@@ -35,7 +36,8 @@ describe('sitemap builder (P10, Decision 114)', () => {
     // The results page without a query canonicalises to a landing page: not listed.
     expect(locs).not.toContain('https://cardnd.com/listings/listing-grid');
     expect(locs).toContain('https://cardnd.com/pages/faq');
-    expect(locs).toContain('https://cardnd.com/activities');
+    // `/activities` canonicalises to the experiences hub while Marrakech is the only city (Decision 131).
+    expect(locs).not.toContain('https://cardnd.com/activities');
     expect(locs).toContain('https://cardnd.com/activites/marrakech');
     for (const p of LANDING_PAGES) {
       expect(locs).toContain(`https://cardnd.com${landingPath(p, 'fr')}`);

@@ -23,6 +23,12 @@ describe('detailSeo JSON-LD', () => {
     const { jsonLd } = detailSeo({ ...base, fromPrice: null, rating: { average: 4.8, count: 12 } });
     expect(types(jsonLd)).toEqual(['TouristTrip', 'Product', 'BreadcrumbList']);
   });
+
+  it('links the breadcrumb to the experiences hub, the canonical list (Decision 131)', () => {
+    const { jsonLd } = detailSeo({ ...base, fromPrice: 450, rating: undefined });
+    const crumbs = jsonLd[2] as { itemListElement: { item: string }[] };
+    expect(crumbs.itemListElement[1]?.item).toBe('https://cardnd.com/activites/marrakech');
+  });
 });
 
 describe('experience page title (audit 2026-12-25)', () => {

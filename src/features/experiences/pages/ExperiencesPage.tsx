@@ -11,6 +11,7 @@ import { Button, Chip, ChipGroup, EmptyState, Icon, Skeleton } from '@/design-sy
 import { ns, useT } from '@/i18n';
 import { ALL_CATEGORIES } from '@/services/domain';
 import { useExperienceCategories, useExperiences } from '@/services/queries';
+import { experiencesHubPath } from '@/features/landing/cities';
 import { CarsCrossLink } from '../components/CarsCrossLink';
 import { ExperienceCardSkeleton } from '../components/ExperienceCardSkeleton';
 import { ExperiencesHero } from '../components/ExperiencesHero';
@@ -55,9 +56,10 @@ export default function ExperiencesPage() {
     filters.category !== DEFAULT_EXPERIENCE_FILTERS.category ||
     filters.duration !== DEFAULT_EXPERIENCE_FILTERS.duration;
   const showSummary = searched || filtered;
-  // Indexable: one canonical per list (`/activities`, or the category path); the search state is not part of it.
+  // Indexable: one canonical per list (the category path, else the experiences hub, Decision 131); the search
+  // state is not part of it.
   const seo = listSeo(filters.city, slugCategory ?? null, list);
-  const canonical = categorySlug ? `${paths.experiences}/${encodeURIComponent(categorySlug)}` : paths.experiences;
+  const canonical = categorySlug ? `${paths.experiences}/${encodeURIComponent(categorySlug)}` : experiencesHubPath();
 
   return (
     <div className="m-page">

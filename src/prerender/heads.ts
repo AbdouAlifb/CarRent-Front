@@ -13,7 +13,7 @@ import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
 import { getT, LOCALES } from '@/i18n';
 import { messages as content } from '@/features/content/i18n';
 import { listSeo } from '@/features/experiences/seo';
-import { EXPERIENCE_CITIES, LANDING_PAGES, type Alternates } from '@/features/landing/cities';
+import { EXPERIENCE_CITIES, experiencesHubPath, LANDING_PAGES, type Alternates } from '@/features/landing/cities';
 import { messages as landing } from '@/features/landing/i18n';
 import { experienceCitySeo, landingSeo } from '@/features/landing/seo';
 import { partnerSeo, softwareSeo } from '@/features/partner/seo';
@@ -30,6 +30,8 @@ export interface StaticHead {
   alternates?: Alternates;
   /** Pages that exist only while experiences are on. */
   activities?: boolean;
+  /** Canonical URL when it is another page (`/activities` → the experiences hub, Decision 131); not in the sitemap. */
+  canonical?: string;
 }
 
 const full = (title: string) => `${title} · Cardnd`;
@@ -57,7 +59,11 @@ export function staticHeads(): StaticHead[] {
         return { ...h, title: full(h.title), locale, activities: true };
       }),
     ),
-    { ...page(paths.experiences, exp.title, exp.description), activities: true },
+    {
+      ...page(paths.experiences, exp.title, exp.description),
+      activities: true,
+      ...(experiencesHubPath() !== paths.experiences && { canonical: experiencesHubPath() }),
+    },
     // The agency pages (Decisions 125, 126), with their FAQPage / SoftwareApplication markup.
     ...[partnerSeo(), softwareSeo()].map((h) => ({ ...h, title: full(h.title) })),
     page(paths.about, tc('about.seoTitle'), tc('about.seoDescription')),

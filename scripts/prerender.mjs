@@ -59,7 +59,8 @@ const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
  * share image (vehicle and experience pages; a same-site path is made absolute), else the site's.
  */
 export function headTags(head) {
-  const url = `${SITE}${head.path}`;
+  // `head.canonical`: the page points search engines to another URL (Decision 131).
+  const url = `${SITE}${head.canonical ?? head.path}`;
   const image = head.image
     ? head.image.startsWith('/')
       ? `${SITE}${head.image}`

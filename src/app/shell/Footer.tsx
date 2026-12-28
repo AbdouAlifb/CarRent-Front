@@ -6,10 +6,17 @@ import { Button, Logo, TextField } from '@/design-system';
 import { ns, useT, zodMessage } from '@/i18n';
 import { prerenderToday, today } from '@/lib/clock';
 import { useHydrated } from '@/lib/hooks/useHydrated';
+import { carCityPath, mainCity, type MainCitySlug } from '@/features/landing/cities';
 import { useNewsletterSignup } from '@/services/queries';
 import { paths, resultsUrl } from '../paths';
 import { useVehicleSearch } from '../state/vehicleSearch';
 import styles from './Footer.module.css';
+
+/**
+ * The car landing pages linked from every page (Decision 132): the home city tiles open the results (Decision 122),
+ * so without this column the home page, the site's most linked page, would link to no landing page.
+ */
+const FOOTER_CITIES: readonly MainCitySlug[] = ['marrakech', 'casablanca', 'rabat', 'tanger', 'fes', 'agadir'];
 
 /** Site footer (`.foot`), with the newsletter and the content pages (P11). */
 export function Footer() {
@@ -37,6 +44,15 @@ export function Footer() {
           <Link to={paths.experiences}>
             {tc('experiences')}
           </Link>
+        </div>
+        <div>
+          <h4>{t('footer.cities')}</h4>
+          <Link to={paths.carHub}>{t('footer.hub')}</Link>
+          {FOOTER_CITIES.map((slug) => (
+            <Link key={slug} to={carCityPath(mainCity(slug), 'fr')}>
+              {t(`footer.city.${slug}`)}
+            </Link>
+          ))}
         </div>
         <div>
           <h4>{t('footer.account')}</h4>

@@ -3,7 +3,7 @@
  * (crawlers get French, Decision 95), canonical paths, JSON-LD (ItemList on the list; TouristTrip + Product +
  * BreadcrumbList on the detail). Called at render by pages that re-render on a language change.
  */
-import { paths } from '@/app/paths';
+import { experiencesHubPath } from '@/features/landing/cities';
 import { liveT, ns } from '@/i18n';
 import type { Experience, ExperienceSummary } from '@/services/domain';
 import { messages } from './i18n';
@@ -98,7 +98,7 @@ export function detailSeo(e: Experience) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: tx('seo.crumb.home'), item: `${ORIGIN}/` },
-      { '@type': 'ListItem', position: 2, name: tc('experiences'), item: `${ORIGIN}${paths.experiences}` },
+      { '@type': 'ListItem', position: 2, name: tc('experiences'), item: `${ORIGIN}${experiencesHubPath()}` },
       { '@type': 'ListItem', position: 3, name: e.title, item: url },
     ],
   };

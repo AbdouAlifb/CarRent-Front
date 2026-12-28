@@ -245,6 +245,15 @@ export const carCityPath = (c: LandingCity, lang: Locale) =>
 /** URL of a city's experiences page in a language. */
 export const experienceCityPath = (c: LandingCity, lang: Locale) =>
   lang === 'en' ? paths.experienceCityEn(c.en) : paths.experienceCity(c.slug);
+/**
+ * Canonical URL of the experiences list `/activities` (Decision 131): while one city has experiences, its page
+ * `/activites/<slug>` is the one indexed URL for «activités <ville>» (the two pages showed the same catalogue and
+ * competed for the same searches). `/activities` stays reachable (menus, old links), pointing its canonical there.
+ */
+export const experiencesHubPath = (): string => {
+  const [only, ...others] = EXPERIENCE_CITIES;
+  return only && !others.length ? experienceCityPath(only, 'fr') : paths.experiences;
+};
 /** URL of a main city's airport page. */
 export const airportPath = (c: MainCity, lang: Locale) =>
   lang === 'en' ? paths.carCityPageEn(c.en, AIRPORT_EN) : paths.carCityPage(c.slug, c.airportPage);

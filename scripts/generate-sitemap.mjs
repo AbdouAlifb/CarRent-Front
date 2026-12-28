@@ -55,7 +55,7 @@ const xmlEscape = (s) =>
 /**
  * Pure: the URL entries of the sitemap. `lastmod` only from a real date of the record (vehicles, experiences, posts):
  * the static and landing pages have none (a build date on every deploy would make Google ignore `lastmod` site-wide).
- * @param {{ site?: string, pages?: { path: string, alternates?: { fr: string, en: string }, activities?: boolean }[],
+ * @param {{ site?: string, pages?: { path: string, alternates?: { fr: string, en: string }, activities?: boolean, canonical?: string }[],
  *   cars?: object[], bikes?: object[], activities?: object[], blogs?: object[], activitiesEnabled?: boolean }} input
  *   `pages`: the static heads (`staticHeads()`) the build prerendered as indexable.
  */
@@ -79,7 +79,9 @@ export function buildSitemap(input) {
 
   for (const p of STATIC_PAGES) add(p.path, p);
   for (const p of input.pages ?? [])
-    if (!p.activities || activitiesOn) add(p.path, { ...pageWeight(p.path), alternates: p.alternates });
+    // A page whose canonical is another URL is not listed (Decision 131).
+    if ((!p.activities || activitiesOn) && (!p.canonical || p.canonical === p.path))
+      add(p.path, { ...pageWeight(p.path), alternates: p.alternates });
 
   for (const p of detailPages({ ...input, activitiesEnabled: activitiesOn }))
     add(p.path, { lastmod: day(p.updatedAt) ?? day(p.createdAt), changefreq: 'weekly', priority: 0.6 });
@@ -146,7 +148,12 @@ async function loadPages(root) {
   });
   try {
     const { staticHeads } = await vite.ssrLoadModule('/src/prerender/heads.ts');
-    return staticHeads().map((h) => ({ path: h.path, alternates: h.alternates, activities: h.activities }));
+    return staticHeads().map((h) => ({
+      path: h.path,
+      alternates: h.alternates,
+      activities: h.activities,
+      canonical: h.canonical,
+    }));
   } finally {
     await vite.close();
   }
