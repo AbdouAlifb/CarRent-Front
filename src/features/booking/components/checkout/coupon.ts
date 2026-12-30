@@ -11,11 +11,21 @@ import { messages } from '../../i18n';
 
 export const normalizeCoupon = (s: string): string => s.trim().replace(/\s+/g, '').toUpperCase();
 
-/** «Bienvenue · −10 %» (en «Bienvenue · −10%»); the label is the server's. */
-export function couponSummary(c: CouponCheck, locale: Locale = getLocale()): string {
-  const pct = `−${formatPercent(c.pct, locale)}`;
-  return c.label ? `${c.label} · ${pct}` : pct;
+/**
+ * «Bienvenue · −10 %» (en «Bienvenue · −10%»); the label is the server's. A referral code (fixed amount, taken
+ * off Cardnd's commission) reads «Coupon Cardnd · −50 MAD», formatted by `money` when given.
+ */
+export function couponSummary(
+  c: CouponCheck,
+  locale: Locale = getLocale(),
+  money: (mad: number) => string = (mad) => `${mad} MAD`,
+): string {
+  const off = c.kind === 'referral' ? `−${money(c.amountMad ?? 0)}` : `−${formatPercent(c.pct, locale)}`;
+  return c.label ? `${c.label} · ${off}` : off;
 }
+
+export const isReferral = (c: CouponCheck | null | undefined): c is CouponCheck & { kind: 'referral' } =>
+  c?.kind === 'referral';
 
 /** The error of a typed code that was not validated, in the current language. */
 export const notAppliedMessage = (): string => translate(messages, 'coupon.notApplied');

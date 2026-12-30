@@ -16,7 +16,16 @@ import { ns, useT } from '@/i18n';
 import { ApiError } from '@/services';
 import { track } from '@/services/analytics';
 import type { CouponCheck, User, Vehicle, VehicleBookingInput, VehicleSearch } from '@/services/domain';
-import { useCreateVehicleBooking, useRefundPolicy, useSession, useVehicle, useVehicleQuote } from '@/services/queries';
+import {
+  useBestCoupon,
+  useCreateVehicleBooking,
+  usePlatformConfig,
+  useRefundPolicy,
+  useSession,
+  useVehicle,
+  useVehicleQuote,
+} from '@/services/queries';
+import { promoStorage } from '@/app/shell/promos/promoRules';
 import {
   checkoutSchema,
   DRIVER_FIELDS,
@@ -26,7 +35,7 @@ import {
 } from '../components/checkout/checkoutForm';
 import { todayCharge } from '../components/checkout/charge';
 import { CheckoutSummary } from '../components/checkout/CheckoutSummary';
-import { couponToSend } from '../components/checkout/coupon';
+import { couponToSend, isReferral } from '../components/checkout/coupon';
 import { CouponField } from '../components/checkout/CouponField';
 import { DriverSection } from '../components/checkout/DriverSection';
 import { PaymentSection } from '../components/checkout/PaymentSection';
@@ -139,8 +148,14 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const tc = useT(ns.common);
   const tp = useT(ns.payment);
   const { currency } = usePreferences();
-  const quoteQ = useVehicleQuote(vehicle.id, search, true, currency);
+  const [coupon, setCoupon] = useState<CouponCheck | null>(null);
+  // A Cardnd referral code (« 50 MAD offerts ») is priced by the server quote: the total shown already has it.
+  const referralCode = isReferral(coupon) ? coupon.code : '';
+  const quoteQ = useVehicleQuote(vehicle.id, search, true, currency, referralCode);
   const quote = quoteQ.data;
+  const referralOn = usePlatformConfig().data?.referralCoupon?.enabled === true;
+  const [friendCode] = useState(() => promoStorage.friendCode() ?? '');
+  const best = useBestCoupon('vehicle', friendCode, referralOn && !!user).data;
   // PR-09: the delivery option shows the quoted fee (`rentalType=delivery`), also while pickup is chosen; when
   // delivery is chosen this is the page's own quote (same key).
   const deliverySearch = useMemo(() => ({ ...search, delivery: true }), [search]);
@@ -149,7 +164,6 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const create = useCreateVehicleBooking();
   const [editing, setEditing] = useState(false);
   const [signIn, setSignIn] = useState(false);
-  const [coupon, setCoupon] = useState<CouponCheck | null>(null);
   // The city the vehicle page named (`listedCity`, Decision 118).
   const city = cityShort(listedCity(vehicle, search.city));
   const here = location.pathname + location.search;
@@ -163,6 +177,14 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const { register, control, handleSubmit, formState, setError, reset } = form;
   const [licence, terms] = useWatch({ control, name: ['licenceYears', 'terms'] });
   const blocked = licence === 'lt2' || !terms;
+
+  // The server refused the referral code for these dates (minimum, commission): drop it and say why.
+  const refused = referralCode && quote?.coupon && !quote.coupon.ok ? quote.coupon.message : '';
+  useEffect(() => {
+    if (!refused) return;
+    setCoupon(null);
+    setError('coupon', { message: refused });
+  }, [refused, setError]);
 
   // Signed in from the sheet: the account fills what the driver has not typed (H7: typed values stay).
   const userId = user?.id;
@@ -288,7 +310,7 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
           <PaymentSection
             quote={quote}
             refund={refund}
-            couponField={<CouponField form={form} applied={coupon} onApplied={setCoupon} />}
+            couponField={<CouponField form={form} applied={coupon} onApplied={setCoupon} offer={best} />}
             error={payError}
             payButton={
               <Button type="submit" block className={styles.payGo} disabled={blocked || !quote} loading={busy}>

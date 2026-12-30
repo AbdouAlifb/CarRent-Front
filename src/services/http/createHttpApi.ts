@@ -58,6 +58,7 @@ import {
   toCart,
   toQuote,
   toQuoteCharge,
+  toQuoteCoupon,
   toTrip,
   utcDay,
   fallbackRef,
@@ -155,8 +156,16 @@ import { refundTiers } from './mappers/refund';
 import { createAgencyPayApi } from './mappers/agencyPay';
 import { createContractSignApi } from './mappers/contractSign';
 import {
+  BestCouponSchema,
   COUPON_MESSAGES,
   CouponCheckSchema,
+  isReferralCode,
+  MyCouponsSchema,
+  ReferralCheckSchema,
+  referralMessage,
+  toBestCoupon,
+  toMyCoupons,
+  toReferralCheck,
   FinalizeSchema,
   PaymentConfigSchema,
   RESUME_MESSAGES,
@@ -407,6 +416,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
   let pendingExperience: { key: string; reservationId: string; booking?: Booking } | null = null;
   const experienceKey = (i: ExperienceBookingInput) =>
     JSON.stringify([
+      (i.coupon ?? '').trim().toUpperCase(),
       i.selection.experienceId,
       i.selection.packId,
       i.selection.date,
@@ -542,7 +552,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
     return { campaign: null, pricePerDay: Number(raw.originalPricePerDay) || price };
   }
 
-  async function vehicleQuote(vehicleId: string, search: VehicleSearch, currency: Currency = 'MAD') {
+  async function vehicleQuote(vehicleId: string, search: VehicleSearch, currency: Currency = 'MAD', couponCode?: string) {
     const [raw, cfg] = await Promise.all([getVehicleRaw(vehicleId), getConfigRaw()]);
     const kind = vehicleKindOf(raw);
     const mode = cfg.onlinePaymentMode === 'commission_only' ? 'commission_only' : 'full';
@@ -569,6 +579,8 @@ export function createHttpApi(options: HttpApiOptions): Api {
       rentalType: search.delivery ? 'delivery' : 'pickup',
       // PR-11 (Decision 45): the server adds the online charge in this currency, at the PaymentIntent's rate.
       currency,
+      // Referral code: the server applies it to the quote (never computed in the browser).
+      ...(couponCode && isReferralCode(couponCode) ? { couponCode: couponCode.trim().toUpperCase() } : {}),
     };
     if (readToken()) {
       try {
@@ -579,6 +591,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
           messages: { 404: tx('vehicleGone') },
         });
         const converted = toQuoteCharge(q.converted);
+        const coupon = toQuoteCoupon(q.coupon);
         return toQuote(
           {
             days: q.nights,
@@ -587,6 +600,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
             deliveryFee: Number(q.deliveryFee) || 0,
             // Only the currency asked for (a conversion failure leaves MAD only).
             converted: converted?.currency === currency ? converted : undefined,
+            coupon,
           },
           { ...common, isEstimate: false },
         );
@@ -730,6 +744,10 @@ export function createHttpApi(options: HttpApiOptions): Api {
     const msg = typeof b.message === 'string' ? b.message : '';
     if (status === 401 || status === 403)
       return new ApiError(MESSAGES.unauthorized, 'unauthorized', { status, serverCode });
+    if (serverCode === 'COUPON_REJECTED') {
+      const reason = (body as { reason?: unknown }).reason;
+      return new ApiError(referralMessage(typeof reason === 'string' ? reason : '', msg), 'invalid', { status, serverCode });
+    }
     if (typeof b.minRentalDays === 'number')
       return new ApiError(minDaysMessage(b.minRentalDays), 'invalid', { status, serverCode });
     // Booking window (2026-12-27): the pickup is past the last bookable day the server names.
@@ -819,6 +837,11 @@ export function createHttpApi(options: HttpApiOptions): Api {
       typeof b.code === 'string' ? b.code : typeof b.reason === 'string' ? b.reason : undefined;
     if (status === 401 || status === 403)
       return new ApiError(MESSAGES.unauthorized, 'unauthorized', { status, serverCode });
+    if (b.code === 'COUPON_REJECTED')
+      return new ApiError(referralMessage(typeof b.reason === 'string' ? b.reason : '', msg), 'invalid', {
+        status,
+        serverCode: 'COUPON_REJECTED',
+      });
     if (/waiver/i.test(msg))
       return new ApiError(tx('experienceBooking.waiver'), 'invalid', { status, serverCode });
     const code = status === 404 ? 'not_found' : status === 429 || status >= 500 ? 'unavailable' : 'invalid';
@@ -1274,6 +1297,8 @@ export function createHttpApi(options: HttpApiOptions): Api {
             city: a.city ?? '',
             // CUR-01: the card is charged in the chosen currency, converted by the server (Decision 45).
             currency: input.currency,
+            // Referral code (« 50 MAD offerts »): the server checks and applies it.
+            ...(input.coupon?.trim() ? { couponCode: input.coupon.trim().toUpperCase() } : {}),
           },
         });
         if (res.status === 502 || res.status === 503) {
@@ -1940,9 +1965,24 @@ export function createHttpApi(options: HttpApiOptions): Api {
 
     /* ── Coupons (P3) ── */
     coupons: {
-      check: async (code) => {
-        const c = code.trim().toUpperCase();
+      check: async (code, kind = 'vehicle') => {
+        const c = code.trim().toUpperCase().replace(/\s+/g, '');
         if (!c) throw new ApiError(COUPON_MESSAGES.empty, 'invalid');
+        if (isReferralCode(c)) {
+          // Referral code: the full check (owner / new friend / validity) needs the session.
+          if (!readToken()) throw new ApiError(referralMessage('login_required'), 'invalid');
+          const r = await http.get('/api/client-coupons/check', {
+            auth: 'required',
+            query: { code: c, kind },
+            schema: ReferralCheckSchema,
+          });
+          if (r.ok !== true)
+            throw new ApiError(referralMessage(r.reason, r.message, Number(r.minRentalSubtotalMad) || undefined), 'invalid', {
+              status: 400,
+              serverCode: r.reason ?? undefined,
+            });
+          return toReferralCheck(r, translate(ns.labels, 'line.coupon'));
+        }
         try {
           return toCouponCheck(
             await http.get('/api/coupons/check', { auth: 'none', query: { code: c }, schema: CouponCheckSchema }),
@@ -1954,6 +1994,14 @@ export function createHttpApi(options: HttpApiOptions): Api {
             throw new ApiError(COUPON_MESSAGES.limit, 'invalid', e.details);
           throw e;
         }
+      },
+      mine: async () =>
+        toMyCoupons(await http.get('/api/client-coupons/mine', { auth: 'required', schema: MyCouponsSchema })),
+      best: async (kind, friendCode) => {
+        if (!readToken()) return null;
+        const query: Record<string, string> = { kind };
+        if (friendCode && isReferralCode(friendCode)) query.friendCode = friendCode.trim().toUpperCase();
+        return toBestCoupon(await http.get('/api/client-coupons/best', { auth: 'required', query, schema: BestCouponSchema }));
       },
     },
 

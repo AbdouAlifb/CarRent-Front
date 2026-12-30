@@ -12,6 +12,7 @@ import {
   useFavourites,
   useLogout,
   usePartnerStatus,
+  usePlatformConfig,
   useProfileStats,
   useSession,
   useThreads,
@@ -121,6 +122,7 @@ function SignedIn({ user }: { user: User }) {
   const favourites = useFavourites();
   const threads = useThreads();
   const logout = useLogout();
+  const referral = usePlatformConfig().data?.referralCoupon;
   const [sheet, setSheet] = useState<'info' | 'security' | null>(null);
 
   const upcoming = trips.data?.filter((trip) => trip.status === 'pending' || trip.status === 'confirmed').length;
@@ -151,6 +153,14 @@ function SignedIn({ user }: { user: User }) {
             count={unread}
             to={paths.messages}
           />
+          {referral?.enabled && (
+            <ProfileRow
+              icon="ticket"
+              title={t('profile.coupons')}
+              hint={t('profile.couponsHint', { amount: referral.amountMad })}
+              to={paths.coupons}
+            />
+          )}
         </ProfileGroup>
         <ProfileGroup>
           <ProfileRow

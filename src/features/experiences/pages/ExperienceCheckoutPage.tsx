@@ -23,21 +23,28 @@ import {
   useToast,
 } from '@/design-system';
 import { ns, useT } from '@/i18n';
-import type { Experience, ExperiencePickupChoice, ExperienceSelection, User } from '@/services/domain';
+import type { CouponCheck, Experience, ExperiencePickupChoice, ExperienceSelection, User } from '@/services/domain';
 import {
+  useBestCoupon,
   useCreateExperienceBooking,
   useExperience,
   useExperienceQuote,
   useExperienceSlots,
+  usePlatformConfig,
   useSession,
 } from '@/services/queries';
+import { promoStorage } from '@/app/shell/promos/promoRules';
+import { CouponBox } from '@/features/booking/components/checkout/CouponBox';
+import { isReferral } from '@/features/booking/components/checkout/coupon';
 import {
+  belowCouponMinimum,
   checkoutDefaults,
   checkoutSchema,
   detailNeeds,
   driverRange,
   payBlockers,
   pickupChosen,
+  withReferralCoupon,
   toBookingInput,
   type CheckoutValues,
 } from '../checkout';
@@ -149,7 +156,17 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
     grantId: free.grantId ?? undefined,
   };
   const quote = useExperienceQuote(sel, dayOpen && !!sel.packId);
-  const q = quote.data;
+  // Cardnd referral code (« 50 MAD offerts »): a fixed amount off the total shown, applied again by the server.
+  const referral = usePlatformConfig().data?.referralCoupon;
+  const referralOn = referral?.enabled === true;
+  const [friendCode] = useState(() => promoStorage.friendCode() ?? '');
+  const best = useBestCoupon('activity', friendCode, referralOn && !!user).data;
+  const [couponValue, setCouponValue] = useState('');
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [coupon, setCoupon] = useState<CouponCheck | null>(null);
+  const tooSmall = isReferral(coupon) && belowCouponMinimum(quote.data, referral?.minRentalSubtotalMad ?? 0);
+  const couponMad = isReferral(coupon) && !tooSmall ? (coupon.amountMad ?? 0) : 0;
+  const q = quote.data && couponMad ? withReferralCoupon(quote.data, couponMad, coupon?.label ?? '') : quote.data;
   const create = useCreateExperienceBooking();
   const [editing, setEditing] = useState(false);
   const [tried, setTried] = useState(false);
@@ -194,7 +211,7 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
         return;
       }
       if (blockers.length) return;
-      const input = toBookingInput(sel, pack, v, currency);
+      const input = toBookingInput(sel, pack, v, currency, couponMad ? coupon?.code : undefined);
       const key = JSON.stringify(input);
       const action = flow.submit(key);
       if (action !== 'create') return;
@@ -414,6 +431,24 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
                 </div>
                 <Pill tone="sand">{t('checkout.setByCardnd')}</Pill>
               </div>
+              {referralOn && (
+                <CouponBox
+                  kind="activity"
+                  value={couponValue}
+                  onChange={(v) => {
+                    setCouponValue(v);
+                    if (!v) setCouponError(null);
+                  }}
+                  error={
+                    couponError ??
+                    (tooSmall ? t('checkout.couponMin', { min: referral?.minRentalSubtotalMad ?? 0 }) : undefined)
+                  }
+                  onError={setCouponError}
+                  applied={coupon}
+                  onApplied={setCoupon}
+                  offer={best}
+                />
+              )}
               <div className={styles.today}>
                 <span>{t('checkout.today')}</span>
                 {total ? <b className="t-display">{total}</b> : <Skeleton width={110} height={22} radius={6} />}

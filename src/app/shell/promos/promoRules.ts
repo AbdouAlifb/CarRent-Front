@@ -8,7 +8,7 @@
  * - marketing consent (S1 `marketing_modal_shown`, per tab): signed in and `marketingConsent !== true`,
  *   after 4 s; both answers set the flag.
  */
-import { readRaw, readRawSession, writeRaw, writeRawSession } from '@/services/storage';
+import { readRaw, readRawSession, removeRaw, writeRaw, writeRawSession } from '@/services/storage';
 
 export const APP_BANNER_KEY = 'appBannerDismissed';
 export const APP_BANNER_TTL_MS = 24 * 60 * 60 * 1000;
@@ -58,6 +58,35 @@ export function consentDue(user: { marketingConsent?: boolean | null } | null | 
  */
 export const automated = () => typeof navigator !== 'undefined' && navigator.webdriver === true;
 
+/* ── Client referral coupon (« 50 MAD offerts », 2026-12-30) ── */
+export const REFERRAL_POPUP_KEY = 'cardnd_referral_popup_count';
+/** Shown at most twice; «Plus tard» or ✕ closes it for good. */
+export const REFERRAL_POPUP_MAX = 2;
+export const REFERRAL_POPUP_DELAY_MS = 1500;
+/** A friend's code from a shared link (`/?coupon=CDN-XXXXXX`), offered at the next checkout. */
+export const FRIEND_COUPON_KEY = 'cardnd_friend_coupon';
+/** A stored friend code is forgotten after 60 days. */
+export const FRIEND_COUPON_TTL_MS = 60 * 24 * 60 * 60 * 1000;
+
+/** The referral code of a `?coupon=` query value, or null (same shape as the server: CDN- and 6 characters). */
+export function friendCodeFrom(raw: string | null | undefined): string | null {
+  const c = (raw ?? '').trim().toUpperCase().replace(/\s+/g, '');
+  return /^CDN-[A-Z0-9]{6}$/.test(c) ? c : null;
+}
+
+/** The stored friend code when still fresh (`CODE|epochMs`), else null. */
+export function storedFriendCode(raw: string | null, now: number): string | null {
+  if (!raw) return null;
+  const [code, at] = raw.split('|');
+  const t = Number.parseInt(at ?? '', 10);
+  if (!Number.isFinite(t) || now - t > FRIEND_COUPON_TTL_MS) return null;
+  return friendCodeFrom(code);
+}
+
+/** The announcement: enabled by the platform, shown fewer than twice, never after «Plus tard». */
+export const referralPopupDue = (enabled: boolean | undefined, raw: string | null) =>
+  enabled === true && popupCount(raw) < REFERRAL_POPUP_MAX;
+
 /* ── Storage (guarded helpers of services/storage) ── */
 export const promoStorage = {
   bannerDismissedAt: () => readRaw(APP_BANNER_KEY),
@@ -67,4 +96,11 @@ export const promoStorage = {
   countPaymentPopup: () => writeRaw(PAYMENT_POPUP_KEY, String(popupCount(readRaw(PAYMENT_POPUP_KEY)) + 1)),
   consentShown: () => readRawSession(MARKETING_KEY),
   markConsentShown: () => writeRawSession(MARKETING_KEY, 'true'),
+  referralPopupCount: () => readRaw(REFERRAL_POPUP_KEY),
+  countReferralPopup: () => writeRaw(REFERRAL_POPUP_KEY, String(popupCount(readRaw(REFERRAL_POPUP_KEY)) + 1)),
+  /** «Plus tard» / ✕ : never again. */
+  dismissReferralPopup: () => writeRaw(REFERRAL_POPUP_KEY, String(REFERRAL_POPUP_MAX)),
+  friendCode: (now = Date.now()) => storedFriendCode(readRaw(FRIEND_COUPON_KEY), now),
+  saveFriendCode: (code: string, now = Date.now()) => writeRaw(FRIEND_COUPON_KEY, `${code}|${now}`),
+  clearFriendCode: () => removeRaw(FRIEND_COUPON_KEY),
 };

@@ -51,6 +51,7 @@ export const fr = {
   /* Vehicle price lines */
   'line.rental': 'Location',
   'line.rentalDays': 'Location · {days}',
+  'line.coupon': 'Coupon Cardnd',
   'line.longStay': 'Remise longue durée ({pct} %)',
   'line.delivery': 'Livraison à l’adresse',
   'line.agencyPickup': 'Récupération en agence',

@@ -10,6 +10,8 @@ import type {
 /** Query keys in one place, so mutations can invalidate precisely. */
 export const qk = {
   config: ['config'] as const,
+  myCoupons: ['coupons', 'mine'] as const,
+  bestCoupon: (kind: string, friend: string) => ['coupons', 'best', kind, friend] as const,
   session: ['session'] as const,
   cities: (kind: VehicleKind) => ['cities', kind] as const,
   experienceCities: ['cities', 'experiences'] as const,
@@ -20,7 +22,8 @@ export const qk = {
   online: (city: string | null) => ['vehicles', 'online', city ?? ''] as const,
   vehicle: (id: string) => ['vehicles', id] as const,
   similar: (id: string) => ['vehicles', id, 'similar'] as const,
-  quote: (id: string, s: VehicleSearch, currency: Currency = 'MAD') => ['vehicles', id, 'quote', s, currency] as const,
+  quote: (id: string, s: VehicleSearch, currency: Currency = 'MAD', coupon = '') =>
+    ['vehicles', id, 'quote', s, currency, coupon] as const,
   availability: (id: string, start: string, end: string, pickupTime?: string, returnTime?: string) =>
     ['vehicles', id, 'availability', start, end, pickupTime ?? '', returnTime ?? ''] as const,
   refund: (start: string, time: string) => ['refund', start, time] as const,

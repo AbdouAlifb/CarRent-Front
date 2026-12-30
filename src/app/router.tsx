@@ -157,6 +157,18 @@ export const routes: RouteObject[] = [
         }),
       },
 
+      {
+        path: paths.coupons,
+        lazy: page(() => import('@/features/account/pages/CouponsPage')),
+        handle: shell({
+          universe: VEH,
+          center: 'pill',
+          top: { kind: 'inner', title: 'title.coupons' },
+          tab: 'profile',
+          parent: paths.profile,
+        }),
+      },
+
       /* ── Auth ── */
       {
         path: paths.login,

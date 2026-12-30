@@ -112,6 +112,29 @@ const reviews: Review[] = [
 ];
 const PARTNER = DEMO_QUERY.get('partner') === 'approved' ? 'approved' : 'none';
 
+/* Client referral coupon (demo): one own code, 50 MAD off bookings of 400 MAD and more. */
+const DEMO_REFERRAL = 'CDN-K7M4PQ';
+const DEMO_REFERRAL_MIN = 400;
+function withDemoCoupon(q: Quote, code: string): Quote {
+  const c = code.trim().toUpperCase();
+  if (c !== DEMO_REFERRAL) return { ...q, coupon: { ok: false, reason: 'not_found', message: 'Ce code coupon est introuvable.' } };
+  if (q.total < DEMO_REFERRAL_MIN)
+    return {
+      ...q,
+      coupon: { ok: false, reason: 'below_min_subtotal', message: 'Ce coupon s’applique aux réservations de 400 MAD minimum.' },
+    };
+  const total = q.total - 50;
+  const payOnline = Math.max(0, q.payOnline - 50);
+  return {
+    ...q,
+    total,
+    payOnline,
+    payAtPickup: Math.max(0, total - payOnline),
+    lines: [...q.lines, { kind: 'discount', label: 'Coupon Cardnd', amount: 50 }],
+    coupon: { ok: true, code: c, amountMad: 50 },
+  };
+}
+
 const requireUser = (): User => {
   if (!user) throw new ApiError('Connectez-vous pour continuer.', 'unauthorized');
   return user;
@@ -369,6 +392,7 @@ export function createMockApi(): Api {
           activitiesEnabled: import.meta.env.REACT_APP_ACTIVITIES_ENABLED !== 'false',
           longStay: LONG_STAY,
           rates: { MAD: 1, EUR: 0.092, USD: 0.1 },
+          referralCoupon: { enabled: true, amountMad: 50, validityMonths: 6, minRentalSubtotalMad: DEMO_REFERRAL_MIN },
         }),
     },
     cities: {
@@ -423,11 +447,11 @@ export function createMockApi(): Api {
           .map(summary);
         return wait(list);
       },
-      quote: (vehicleId, s) => {
+      quote: (vehicleId, s, _currency, couponCode) => {
         const v = VEHICLES.find((x) => x.id === vehicleId);
-        return v
-          ? wait(vehicleQuote(v, s.start, s.end, s.pickupTime, s.returnTime, s.delivery))
-          : fail(new ApiError('Ce véhicule n’est plus disponible.', 'not_found'));
+        if (!v) return fail(new ApiError('Ce véhicule n’est plus disponible.', 'not_found'));
+        const q = vehicleQuote(v, s.start, s.end, s.pickupTime, s.returnTime, s.delivery);
+        return wait(couponCode ? withDemoCoupon(q, couponCode) : q);
       },
       availability: (vehicleId, start, end) => {
         const conflict = offDates(vehicleId).find((d) => d >= start && d <= end);
@@ -951,10 +975,38 @@ export function createMockApi(): Api {
       check: (code) => {
         const c = code.trim().toUpperCase();
         if (!c) return fail(new ApiError('Saisissez un code promo.', 'invalid'));
+        if (c === DEMO_REFERRAL) {
+          requireUser();
+          return wait({ code: c, label: 'Coupon Cardnd', pct: 0, kind: 'referral' as const, amountMad: 50 });
+        }
         return c === 'BIENVENUE10'
           ? wait({ code: c, label: 'Bienvenue', pct: 10 })
           : fail(new ApiError('Code promo invalide ou expiré.', 'invalid'));
       },
+      mine: () => {
+        requireUser();
+        return wait({
+          enabled: true,
+          amountMad: 50,
+          minRentalSubtotalMad: DEMO_REFERRAL_MIN,
+          coupons: [
+            {
+              id: 'demo-referral',
+              code: DEMO_REFERRAL,
+              amountMad: 50,
+              issuedAt: `${rel(-10)}T10:00:00.000Z`,
+              expiresAt: `${rel(170)}T10:00:00.000Z`,
+              state: 'available' as const,
+              ownerUsed: false,
+              friendsCount: 1,
+              shareable: true,
+              shareUrl: `https://cardnd.com/?coupon=${DEMO_REFERRAL}`,
+            },
+          ],
+        });
+      },
+      best: () =>
+        user ? wait({ code: DEMO_REFERRAL, amountMad: 50, role: 'owner' as const, expiresAt: `${rel(170)}T10:00:00.000Z` }) : wait(null),
     },
 
     /* ── Trip actions (P5): the demo refunds by the vehicle policy tiers, extensions stay «pending» ── */

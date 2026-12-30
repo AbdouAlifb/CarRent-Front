@@ -31,3 +31,16 @@
 @media (--sm) {
   .tl { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Referral coupon offer (« 50 MAD offerts »): one tap to use the client's code. */
+.couponOffer { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: var(--r-card); border: 1px dashed var(--c-primary); background: color-mix(in srgb, var(--c-primary) 6%, #ffffff); animation: rv-pop-in 0.35s var(--e-out) both; }
+.couponOfferAmount { flex: 0 0 auto; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; color: var(--c-primary); font-variant-numeric: tabular-nums; }
+.couponOfferText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.couponOfferActions { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; font-size: 13px; }
+@media (--sm) {
+  .couponOffer { flex-wrap: wrap; }
+  .couponOfferActions { width: 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .couponOffer { animation: none; }
+}

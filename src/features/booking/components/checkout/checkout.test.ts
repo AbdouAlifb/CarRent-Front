@@ -3,7 +3,7 @@ import { setLocale } from '@/i18n';
 import { LICENCE_AGE } from '@/services/http/mappers/bookings';
 import type { User } from '@/services/domain';
 import { checkoutSchema, driverDefaults, toDriver, type CheckoutValues } from './checkoutForm';
-import { couponSummary, couponToSend, normalizeCoupon, notAppliedMessage } from './coupon';
+import { couponSummary, couponToSend, isReferral, normalizeCoupon, notAppliedMessage } from './coupon';
 import { COUNTRIES, countryOfPhone, DIAL_CODES, phoneError, splitPhone, toInternationalPhone } from './phone';
 
 const user: User = {
@@ -106,6 +106,14 @@ describe('coupon (PR-10, F1)', () => {
     expect(normalizeCoupon('  bienvenue 10 ')).toBe('BIENVENUE10');
     expect(couponSummary(applied)).toBe('Bienvenue · −10 %');
     expect(couponSummary({ code: 'X', label: '', pct: 7.5 })).toBe('−7,5 %');
+  });
+  it('a referral code reads as a fixed amount (« 50 MAD offerts »)', () => {
+    const r = { code: 'CDN-K7M4PQ', label: 'Coupon Cardnd', pct: 0, kind: 'referral' as const, amountMad: 50 };
+    expect(isReferral(r)).toBe(true);
+    expect(isReferral(applied)).toBe(false);
+    expect(couponSummary(r)).toBe('Coupon Cardnd · −50 MAD');
+    expect(couponSummary(r, 'fr', (m) => `${m} DH`)).toBe('Coupon Cardnd · −50 DH');
+    expect(couponToSend('cdn-k7m4pq', r)).toEqual({ code: 'CDN-K7M4PQ' });
   });
   it('sends only a code the server validated, never a typed one', () => {
     expect(couponToSend('', null)).toEqual({});

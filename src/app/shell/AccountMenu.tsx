@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { Avatar, Icon, Popover, useToast, type IconName } from '@/design-system';
 import type { ReactNode } from 'react';
 import { LANGUAGE_NAMES, ns, useT } from '@/i18n';
-import { useFavouriteIds, useLogout, usePartnerStatus, useSession, useTrips } from '@/services/queries';
+import { useFavouriteIds, useLogout, usePartnerStatus, usePlatformConfig, useSession, useTrips } from '@/services/queries';
 import { paths } from '../paths';
 import { useOverlays } from '../state/overlays';
 import { usePreferences } from '../state/preferences';
@@ -45,6 +45,8 @@ export function AccountMenu() {
   const { data: partner } = usePartnerStatus(!!user);
   const dashboard = partner?.status === 'approved' ? partner.dashboardUrl : null;
   const unread = useUnreadCount();
+  // « Mes coupons »: only while the referral coupon is on.
+  const coupons = usePlatformConfig().data?.referralCoupon?.enabled === true;
   const logout = useLogout();
   const toast = useToast();
   const go = (to: string) => {
@@ -80,6 +82,11 @@ export function AccountMenu() {
             >
               {tc('favourites')}
             </Item>
+            {coupons && (
+              <Item icon="ticket" onClick={() => go(paths.coupons)}>
+                {t('menu.coupons')}
+              </Item>
+            )}
             <Item
               icon="chat"
               onClick={() => go(paths.messages)}

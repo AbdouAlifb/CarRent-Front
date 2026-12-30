@@ -12,6 +12,7 @@ import { toAgencySummary } from './vehicles';
 import { parseOpenUntil } from '@/lib/bookingWindow';
 
 const n = z.number().nullish();
+const b = z.boolean().nullish();
 const s = z.string().nullish();
 
 export const PlatformConfigSchema = z
@@ -24,6 +25,10 @@ export const PlatformConfigSchema = z
     minRentalDays: n,
     bookingOpenUntil: s,
     activitiesEnabled: z.boolean().nullish(),
+    referralCoupon: z
+      .object({ enabled: b, amountMad: n, validityMonths: n, minRentalSubtotalMad: n })
+      .passthrough()
+      .nullish(),
     popularDestinations: z.array(z.object({ city: z.string(), imageUrl: s }).passthrough()).nullish(),
   })
   .passthrough();
@@ -69,6 +74,12 @@ export function toPlatformConfig(
     minRentalDays: Math.max(1, Number(c.minRentalDays) || 1),
     // Booking window (2026-12-27): the last bookable pickup day, computed by the server in Morocco time.
     bookingOpenUntil: parseOpenUntil(c.bookingOpenUntil),
+    referralCoupon: {
+      enabled: c.referralCoupon?.enabled === true,
+      amountMad: Number(c.referralCoupon?.amountMad) || 50,
+      validityMonths: Number(c.referralCoupon?.validityMonths) || 6,
+      minRentalSubtotalMad: Number(c.referralCoupon?.minRentalSubtotalMad) || 0,
+    },
   };
 }
 

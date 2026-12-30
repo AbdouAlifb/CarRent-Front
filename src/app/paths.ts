@@ -15,6 +15,8 @@ export const paths = {
   profile: '/user/user-profile/profile',
   messages: '/user/user-messages',
   reviews: '/user/user-reviews',
+  /* « Mes coupons » (client referral coupon, 2026-12-30): new URL. */
+  coupons: '/user/coupons',
   login: '/authentication/login',
   register: '/authentication/register',
   forgotPassword: '/authentication/forgot-password',

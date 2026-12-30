@@ -181,6 +181,7 @@ export const fr = {
   'checkout.payFullText':
     'Le total est pré-autorisé sur votre carte à la réservation, puis débité quand le prestataire confirme ; votre bon est alors envoyé par e-mail. Rien à régler sur place.',
   'checkout.setByCardnd': 'Défini par Cardnd',
+  'checkout.couponMin': 'Ce coupon s’applique aux réservations de {min} MAD minimum.',
   'checkout.today': 'Aujourd’hui, pré-autorisé',
   'checkout.card': 'Carte bancaire',
   'checkout.stripe.title': 'Formulaire de carte sécurisé Stripe',

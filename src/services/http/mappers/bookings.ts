@@ -24,6 +24,7 @@ import type {
 } from '../../domain';
 import { firstImage, VEHICLE_PLACEHOLDER } from './media';
 import { slotDay } from './experiences';
+import { referralMessage } from './payments';
 
 /* ── Schemas ────────────────────────────────────────────────────────────── */
 
@@ -144,9 +145,21 @@ export const ServerQuoteSchema = z
       })
       .passthrough()
       .nullish(),
+    /** Asked with a referral `couponCode`: applied (totals include it) or refused (totals without it). */
+    coupon: z
+      .object({ ok: z.boolean(), code: s, amountMad: n, reason: s, message: s })
+      .passthrough()
+      .nullish(),
   })
   .passthrough();
 export type ServerQuote = z.infer<typeof ServerQuoteSchema>;
+
+/** The quote's `coupon` block → `Quote.coupon` (refusals in the current language). */
+export function toQuoteCoupon(c: ServerQuote['coupon']): Quote['coupon'] {
+  if (!c) return undefined;
+  if (c.ok && Number(c.amountMad) > 0) return { ok: true, code: (c.code ?? '').toUpperCase(), amountMad: Number(c.amountMad) };
+  return { ok: false, reason: c.reason ?? '', message: referralMessage(c.reason, c.message) };
+}
 
 /**
  * The quote's `converted` block → `Quote.converted` (PR-11). Its `platformFee` is what the card is charged online
@@ -473,6 +486,8 @@ export interface QuoteFigures {
   deliveryFee: number;
   /** Server quote asked in EUR/USD: the online charge in that currency (PR-11). */
   converted?: QuoteCharge;
+  /** Referral code asked with the server quote: `totalPrice` already has the discount when applied. */
+  coupon?: Quote['coupon'];
 }
 
 /**
@@ -495,7 +510,9 @@ export function toQuote(
 ): Quote {
   const days = Math.max(1, f.days);
   const fee = Math.max(0, f.deliveryFee);
-  const rental = Math.max(0, f.totalPrice - fee);
+  // A referral coupon is taken off the total of record: re-add it to find the rental the lines describe.
+  const couponMad = f.coupon?.ok ? f.coupon.amountMad : 0;
+  const rental = Math.max(0, f.totalPrice - fee + couponMad);
   const pct = pickLongStayDiscount(days, o.longStay);
   const before = pct ? Math.round(rental / (1 - pct / 100)) : rental;
   const discount = Math.max(0, before - rental);
@@ -521,6 +538,7 @@ export function toQuote(
   } else {
     lines.push({ kind: 'info', label: t('line.agencyPickup'), amount: 0, valueText: t('line.included') });
   }
+  if (couponMad > 0) lines.push({ kind: 'discount', label: t('line.coupon'), amount: couponMad });
   const payOnline = o.paymentMode === 'commission_only' ? f.platformFee : f.totalPrice;
   return {
     days,
@@ -537,6 +555,7 @@ export function toQuote(
     // PR-09: the fee of a delivery quote (matrix → agency → 0 on the server); a pickup quote does not price it.
     deliveryFee: o.delivery ? fee : undefined,
     converted: f.converted,
+    coupon: f.coupon,
   };
 }
 

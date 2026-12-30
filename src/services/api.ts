@@ -18,7 +18,9 @@ import type {
   TripExtension,
   TripRatingInput,
   VehicleResultsPage,
+  BestCoupon,
   CouponCheck,
+  MyCoupons,
   ContactMessage,
   Currency,
   Cart,
@@ -85,7 +87,8 @@ export interface Api {
      * `currency` (PR-11): the chosen currency, sent to the server quote, which then adds the online charge in it
      * (`Quote.converted`); default MAD. A guest estimate is always MAD only.
      */
-    quote(vehicleId: string, search: VehicleSearch, currency?: Currency): Promise<Quote>;
+    /** `couponCode`: a referral code (CDN-XXXXXX) the server applies to the quote (`Quote.coupon`). */
+    quote(vehicleId: string, search: VehicleSearch, currency?: Currency, couponCode?: string): Promise<Quote>;
     /** Times are `HH:mm`; without them the whole days are checked. */
     availability(
       vehicleId: string,
@@ -178,8 +181,15 @@ export interface Api {
 
   /* ── Coupons (P3) ── */
   coupons: {
-    /** `GET /api/coupons/check`: the label and percentage, or a French error. */
-    check(code: string): Promise<CouponCheck>;
+    /**
+     * Partner code → `GET /api/coupons/check` (label and percentage); referral code (CDN-XXXXXX) →
+     * `GET /api/client-coupons/check` (fixed MAD, needs a session). A French error when refused.
+     */
+    check(code: string, kind?: 'vehicle' | 'activity'): Promise<CouponCheck>;
+    /** « Mes coupons »: the client's own referral codes. */
+    mine(): Promise<MyCoupons>;
+    /** The code to offer at checkout: an own available code, else `friendCode` (from a shared link) when valid. */
+    best(kind: 'vehicle' | 'activity', friendCode?: string): Promise<BestCoupon | null>;
   };
 
   /* ── Trip actions (P5): cancel with the server preview, extension, rating, voucher, rating prompt ── */

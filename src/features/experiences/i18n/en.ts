@@ -164,6 +164,7 @@ export const en = translation<typeof fr>()({
   'checkout.payFullText':
     'The total is pre-authorised on your card when you book, then charged when the provider confirms; your voucher is then sent by email. Nothing to pay on site.',
   'checkout.setByCardnd': 'Set by Cardnd',
+  'checkout.couponMin': 'This coupon applies to bookings of {min} MAD or more.',
   'checkout.today': 'Today, pre-authorised',
   'checkout.card': 'Bank card',
   'checkout.stripe.title': 'Secure Stripe card form',

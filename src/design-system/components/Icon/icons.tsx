@@ -146,6 +146,12 @@ export const ICONS = {
       <path d="M3.5 10h17M8 3v4M16 3v4" />
     </>
   ),
+  ticket: (
+    <>
+      <path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z" />
+      <path d="M14 6v2M14 11v2M14 16v2" />
+    </>
+  ),
   share: (
     <>
       <path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />

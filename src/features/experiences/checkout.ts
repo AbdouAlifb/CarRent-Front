@@ -175,6 +175,8 @@ export function toBookingInput(
   pack: ExperiencePack | undefined,
   v: CheckoutValues,
   currency: ExperienceBookingInput['currency'],
+  /** Applied Cardnd referral code (the server checks and applies it). */
+  coupon?: string,
 ): ExperienceBookingInput {
   const p: Party = { adults: sel.adults, children: sel.children, infants: sel.infants ?? 0 };
   const needs = detailNeeds(pack, p);
@@ -196,8 +198,25 @@ export function toBookingInput(
     vehicleAllocation:
       needs.allocation && ages ? { driverAges: ages.slice(0, v.drivers), passengerAges: ages.slice(v.drivers) } : undefined,
     currency,
+    ...(coupon ? { coupon } : {}),
   };
 }
+
+/**
+ * The quote with an applied Cardnd referral code (« 50 MAD offerts »): a fixed amount off the total, shown as a
+ * discount line. The server applies the same amount at booking (it is taken off Cardnd's commission).
+ */
+export function withReferralCoupon(q: ExperienceQuote, amountMad: number, label: string): ExperienceQuote {
+  if (!(amountMad > 0)) return q;
+  return {
+    ...q,
+    lines: [...q.lines, { kind: 'discount', label, amount: amountMad }],
+    total: Math.max(0, q.total - amountMad),
+  };
+}
+
+/** Below the coupon's minimum (rental subtotal in MAD before the discount). */
+export const belowCouponMinimum = (q: ExperienceQuote | undefined, minMad: number) => !!q && minMad > 0 && q.total < minMad;
 
 /** Why «Payer» is not available yet (shown above the button, message `blocker.<id>`), in the order the client fixes them. */
 export type PayBlocker =

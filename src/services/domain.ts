@@ -44,6 +44,16 @@ export interface PlatformConfig {
   minRentalDays?: number;
   /** Last day a client may set as a pickup ('yyyy-MM-dd', Morocco, inclusive). Missing: today + 45. */
   bookingOpenUntil?: string;
+  /** Client referral coupon (« 50 MAD offerts »): every surface is hidden while `enabled` is false. */
+  referralCoupon?: ReferralCouponConfig;
+}
+
+export interface ReferralCouponConfig {
+  enabled: boolean;
+  amountMad: number;
+  validityMonths: number;
+  /** Rental subtotal (MAD, delivery excluded) a booking needs for the coupon. */
+  minRentalSubtotalMad: number;
 }
 
 export interface City {
@@ -238,6 +248,11 @@ export interface Quote {
    * currency, at Cardnd's rate. Only for a server quote asked in EUR or USD; MAD stays the reference everywhere else.
    */
   converted?: QuoteCharge;
+  /**
+   * The referral code asked with the quote: applied (`total` already includes it, a `discount` line shows it)
+   * or refused with the server's French reason.
+   */
+  coupon?: { ok: true; code: string; amountMad: number } | { ok: false; message: string; reason: string };
 }
 
 /** The online charge of a quote in the presentment currency (major units, 2 decimals). */
@@ -435,6 +450,8 @@ export interface ExperienceBookingInput {
   vehicleAllocation?: { driverAges: number[]; passengerAges: number[] };
   /** Currency the card is charged in (the server converts at its own rate). */
   currency: Currency;
+  /** Referral code (CDN-XXXXXX) validated with `coupons.check`; the server applies it. */
+  coupon?: string;
 }
 
 /** Tickets the provider issued for a booking (entry tickets), resent on request. */
@@ -811,13 +828,46 @@ export interface PaymentFinalizeResult {
   reservationId?: string;
 }
 
-/** `GET /api/coupons/check`: the coupon as the server validated it. */
+/** `GET /api/coupons/check` (partner, percent) or `/api/client-coupons/check` (referral, fixed MAD). */
 export interface CouponCheck {
   /** Normalised code (upper case), the one to send with the booking. */
   code: string;
   label: string;
-  /** Client discount, in percent. */
+  /** Client discount, in percent (partner codes; 0 for a referral code). */
   pct: number;
+  /** Absent = partner. A referral code takes a fixed `amountMad` off Cardnd's commission. */
+  kind?: 'partner' | 'referral';
+  amountMad?: number;
+}
+
+/** A referral code of « Mes coupons » (`GET /api/client-coupons/mine`). */
+export interface ClientCoupon {
+  id: string;
+  code: string;
+  amountMad: number;
+  expiresAt: string;
+  issuedAt: string;
+  state: 'available' | 'used' | 'expired' | 'void';
+  ownerUsed: boolean;
+  friendsCount: number;
+  /** Friends may still use it (also after the owner did). */
+  shareable: boolean;
+  shareUrl: string;
+}
+
+export interface MyCoupons {
+  enabled: boolean;
+  amountMad: number;
+  minRentalSubtotalMad: number;
+  coupons: ClientCoupon[];
+}
+
+/** The code to offer at checkout (`GET /api/client-coupons/best`). */
+export interface BestCoupon {
+  code: string;
+  amountMad: number;
+  role: 'owner' | 'friend';
+  expiresAt: string;
 }
 
 /* ── Trip actions, reviews, partner status, results paging (P5, P13, P15) ── */

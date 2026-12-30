@@ -17,9 +17,13 @@ import {
   PAYMENT_POPUP_DELAY_MS,
   paymentPopupDue,
   PLAY_STORE_URL,
+  friendCodeFrom,
   promoStorage,
+  REFERRAL_POPUP_DELAY_MS,
+  referralPopupDue,
   storeFor,
 } from './promoRules';
+import { ReferralPromo } from './ReferralPromo';
 import dialog from './PromoDialog.module.css';
 import styles from './Promos.module.css';
 
@@ -29,24 +33,45 @@ import styles from './Promos.module.css';
  * Decided once the page is hydrated (user agent, storage, clock): a prerendered page renders none of them.
  */
 export function Promos({ banner }: { banner: boolean }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const home = pathname === '/';
-  const [open, setOpen] = useState<'payment' | 'consent' | null>(null);
+  const [open, setOpen] = useState<'referral' | 'payment' | 'consent' | null>(null);
+  // A friend's shared link (`?coupon=CDN-XXXXXX`, any page): kept for the next checkout, announced once.
+  const [friendCode, setFriendCode] = useState<string | null>(null);
   const { data: user } = useSession();
   const { data: config } = usePlatformConfig();
   const hydrated = useHydrated();
   // Not decided yet (build time, hydration): counted as automated, nothing shown.
   const bot = !hydrated || automated();
 
-  // Announcement: home, after 1.5 s, at most 3 times (counted when shown).
+  const referral = config?.referralCoupon;
   useEffect(() => {
-    if (bot || !home || !config) return;
+    if (!hydrated) return;
+    const code = friendCodeFrom(new URLSearchParams(search).get('coupon'));
+    if (!code) return;
+    promoStorage.saveFriendCode(code);
+    setFriendCode(code);
+  }, [hydrated, search]);
+
+  // Referral coupon (« 50 MAD offerts »): home, after 1.5 s, twice at most; a friend's link always shows it once.
+  const referralDue = !!referral?.enabled && (!!friendCode || referralPopupDue(true, promoStorage.referralPopupCount()));
+  useEffect(() => {
+    if (bot || !home || !referralDue) return;
+    return whenNoOtherDialog(REFERRAL_POPUP_DELAY_MS, () => {
+      if (!friendCode) promoStorage.countReferralPopup();
+      setOpen((o) => o ?? 'referral');
+    });
+  }, [bot, home, referralDue, friendCode]);
+
+  // Announcement: home, after 1.5 s, at most 3 times (counted when shown). Waits while the referral offer is due.
+  useEffect(() => {
+    if (bot || !home || !config || referralDue) return;
     return whenNoOtherDialog(PAYMENT_POPUP_DELAY_MS, () => {
       if (!paymentPopupDue(promoStorage.paymentPopupCount())) return;
       promoStorage.countPaymentPopup();
       setOpen((o) => o ?? 'payment');
     });
-  }, [bot, home, config]);
+  }, [bot, home, config, referralDue]);
 
   // Consent: home, signed in, not accepted, not asked in this tab, after 4 s (waits for the announcement).
   const askConsent = !bot && home && consentDue(user, promoStorage.consentShown());
@@ -65,6 +90,18 @@ export function Promos({ banner }: { banner: boolean }) {
         <PaymentAnnouncement mode={config.paymentMode} onClose={() => setOpen(null)} />
       )}
       {open === 'consent' && <MarketingConsent onClose={() => setOpen(null)} />}
+      {open === 'referral' && referral && (
+        <ReferralPromo
+          config={referral}
+          friendCode={friendCode}
+          signedIn={!!user}
+          onClose={() => {
+            promoStorage.dismissReferralPopup();
+            setFriendCode(null);
+            setOpen(null);
+          }}
+        />
+      )}
     </>
   );
 }

@@ -138,10 +138,17 @@ export const useSimilarVehicles = (id: string) =>
   useQuery({ queryKey: qk.similar(id), queryFn: () => api.vehicles.similar(id) });
 /** The price of record. `enabled` is false until dates and times are valid. */
 /** `currency`: the chosen one, sent to the server quote for the online charge in it (PR-11, `Quote.converted`). */
-export const useVehicleQuote = (id: string, search: VehicleSearch, enabled = true, currency: Currency = 'MAD') =>
+export const useVehicleQuote = (
+  id: string,
+  search: VehicleSearch,
+  enabled = true,
+  currency: Currency = 'MAD',
+  /** Referral code (CDN-XXXXXX) the server applies to the quote. */
+  couponCode = '',
+) =>
   useQuery({
-    queryKey: qk.quote(id, search, currency),
-    queryFn: () => api.vehicles.quote(id, search, currency),
+    queryKey: qk.quote(id, search, currency, couponCode),
+    queryFn: () => api.vehicles.quote(id, search, currency, couponCode || undefined),
     enabled,
     placeholderData: keepPreviousData,
   });
@@ -385,7 +392,20 @@ export function useResumePayment() {
 /** One read of a reservation, without the confirmation page's polling (cart resume). */
 export const useReservation = (id: string, enabled = true) =>
   useQuery({ queryKey: qk.booking(id), queryFn: () => api.bookings.get(id), enabled });
-export const useCheckCoupon = () => useMutation({ mutationFn: (code: string) => api.coupons.check(code) });
+export const useCheckCoupon = (kind: 'vehicle' | 'activity' = 'vehicle') =>
+  useMutation({ mutationFn: (code: string) => api.coupons.check(code, kind) });
+/** « Mes coupons »: the client's referral codes. */
+export const useMyCoupons = (enabled = true) =>
+  useQuery({ queryKey: qk.myCoupons, queryFn: api.coupons.mine, enabled, staleTime: 30_000 });
+/** The referral code to offer at checkout (own code, else a friend's shared code), or null. */
+export const useBestCoupon = (kind: 'vehicle' | 'activity', friendCode: string, enabled = true) =>
+  useQuery({
+    queryKey: qk.bestCoupon(kind, friendCode),
+    queryFn: () => api.coupons.best(kind, friendCode || undefined),
+    enabled,
+    staleTime: 60_000,
+    retry: false,
+  });
 
 /* ── Trip actions, reviews, partner status, results paging (P5, P13, P15) ── */
 /** What cancelling now would refund (vehicles; read when the cancel sheet opens, never cached long). */
