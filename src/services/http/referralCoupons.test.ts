@@ -174,7 +174,7 @@ describe('referral coupon over http', () => {
     expect(q.coupon).toEqual({ ok: true, code: 'CDN-K7M4PQ', amountMad: 50 });
     expect(q.lines.find((l) => l.label === 'Coupon Cardnd')).toMatchObject({ kind: 'discount', amount: 50 });
     // The rental line still shows the price before the coupon.
-    expect(q.lines[0].amount).toBe(1196);
+    expect(q.lines[0]?.amount).toBe(1196);
 
     const plain = await b.api.vehicles.quote(CAR, search, 'MAD', 'BIENVENUE10');
     expect((b.calls.filter((c) => c.path === '/api/reservations/quote').at(-1)?.json as object)).not.toHaveProperty(
@@ -221,7 +221,7 @@ describe('referral mappers', () => {
   });
 
   it('unknown states read as void; an empty offer is null', () => {
-    expect(toMyCoupons({ coupons: [{ id: 'x', code: 'CDN-AAAAAA', state: 'bogus' }] }).coupons[0].state).toBe('void');
+    expect(toMyCoupons({ coupons: [{ id: 'x', code: 'CDN-AAAAAA', state: 'bogus' }] }).coupons[0]?.state).toBe('void');
     expect(toBestCoupon({ coupon: null })).toBeNull();
   });
 });
