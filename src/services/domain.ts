@@ -54,6 +54,13 @@ export interface ReferralCouponConfig {
   validityMonths: number;
   /** Rental subtotal (MAD, delivery excluded) a booking needs for the coupon. */
   minRentalSubtotalMad: number;
+  /**
+   * v1.1 (2026-12-31): the welcome offer (the amount off a client's FIRST booking) is on. False when the server does
+   * not send it (a v1 backend), so no surface promises an offer the server would refuse.
+   */
+  welcomeEnabled: boolean;
+  /** What a vehicle booking still charges online after the coupon (MAD); the server caps the discount with it. */
+  minOnlineChargeMad: number;
 }
 
 export interface City {
@@ -252,7 +259,9 @@ export interface Quote {
    * The referral code asked with the quote: applied (`total` already includes it, a `discount` line shows it)
    * or refused with the server's French reason.
    */
-  coupon?: { ok: true; code: string; amountMad: number } | { ok: false; message: string; reason: string };
+  coupon?:
+    | { ok: true; code: string; amountMad: number; role?: ReferralRole }
+    | { ok: false; message: string; reason: string };
 }
 
 /** The online charge of a quote in the presentment currency (major units, 2 decimals). */
@@ -838,35 +847,54 @@ export interface CouponCheck {
   /** Absent = partner. A referral code takes a fixed `amountMad` off Cardnd's commission. */
   kind?: 'partner' | 'referral';
   amountMad?: number;
+  /** Referral codes: how it applies (label « Offre de bienvenue » / « Coupon parrainage »). */
+  role?: ReferralRole;
 }
 
-/** A referral code of « Mes coupons » (`GET /api/client-coupons/mine`). */
+/**
+ * How a Cardnd client coupon applies (v1.1): `welcome` = the offer on a first booking (code CDN-BIENVENUE or a
+ * friend's share code), `reward` = the inviter's personal code. `other` = a v1 role (owner, friend) still found on
+ * old data: shown with the generic label, never a crash.
+ */
+export type ReferralRole = 'welcome' | 'reward' | 'other';
+
+/**
+ * A code of « Mes coupons » (`GET /api/client-coupons/mine`, v1.1). `share` is the code to SEND to friends (never a
+ * discount for its owner): state active | expired | void. `reward` is the inviter's personal code, used once:
+ * state available | used | expired | void.
+ */
 export interface ClientCoupon {
   id: string;
+  kind: 'share' | 'reward';
   code: string;
   amountMad: number;
   expiresAt: string;
   issuedAt: string;
-  state: 'available' | 'used' | 'expired' | 'void';
-  ownerUsed: boolean;
+  state: 'active' | 'available' | 'used' | 'expired' | 'void';
+  /** Share code: friends whose booking with it was confirmed. */
   friendsCount: number;
-  /** Friends may still use it (also after the owner did). */
+  /** A live share code (friends may use it). */
   shareable: boolean;
-  shareUrl: string;
+  /** The friend link of a share code; null for a reward. */
+  shareUrl: string | null;
 }
 
 export interface MyCoupons {
   enabled: boolean;
   amountMad: number;
   minRentalSubtotalMad: number;
+  minOnlineChargeMad: number;
+  /** The welcome offer while the client has no booking yet (applied automatically at checkout). */
+  welcome: { eligible: boolean; amountMad: number; code: string };
   coupons: ClientCoupon[];
 }
 
-/** The code to offer at checkout (`GET /api/client-coupons/best`). */
+/** The code to PRE-APPLY at checkout (`GET /api/client-coupons/best`). */
 export interface BestCoupon {
   code: string;
+  /** The full amount; a vehicle quote may take less (the server's figure is the one shown). */
   amountMad: number;
-  role: 'owner' | 'friend';
+  role: ReferralRole;
   expiresAt: string;
 }
 

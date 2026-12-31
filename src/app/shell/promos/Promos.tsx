@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { Button, IconButton, LogoMark, Pill } from '@/design-system';
 import { ns, useT } from '@/i18n';
 import type { PaymentMode } from '@/services/domain';
-import { useAcceptMarketing, usePlatformConfig, useSession } from '@/services/queries';
+import { useAcceptMarketing, useMyCoupons, usePlatformConfig, useSession } from '@/services/queries';
 import { useHydrated } from '@/lib/hooks/useHydrated';
 import { paths } from '../../paths';
 import { PromoDialog } from './PromoDialog';
@@ -21,6 +21,7 @@ import {
   promoStorage,
   REFERRAL_POPUP_DELAY_MS,
   referralPopupDue,
+  referralVariant,
   storeFor,
 } from './promoRules';
 import { ReferralPromo } from './ReferralPromo';
@@ -37,7 +38,7 @@ export function Promos({ banner }: { banner: boolean }) {
   const home = pathname === '/';
   const [open, setOpen] = useState<'referral' | 'payment' | 'consent' | null>(null);
   // A friend's shared link (`?coupon=CDN-XXXXXX`, any page): kept for the next checkout, announced once.
-  const [friendCode, setFriendCode] = useState<string | null>(null);
+  const [friendClosed, setFriendClosed] = useState<string | null>(null);
   const { data: user } = useSession();
   const { data: config } = usePlatformConfig();
   const hydrated = useHydrated();
@@ -45,33 +46,44 @@ export function Promos({ banner }: { banner: boolean }) {
   const bot = !hydrated || automated();
 
   const referral = config?.referralCoupon;
+  const linkCode = hydrated ? friendCodeFrom(new URLSearchParams(search).get('coupon')) : null;
   useEffect(() => {
-    if (!hydrated) return;
-    const code = friendCodeFrom(new URLSearchParams(search).get('coupon'));
-    if (!code) return;
-    promoStorage.saveFriendCode(code);
-    setFriendCode(code);
-  }, [hydrated, search]);
+    if (linkCode) promoStorage.saveFriendCode(linkCode);
+  }, [linkCode]);
+  const friendCode = linkCode && linkCode !== friendClosed ? linkCode : null;
 
-  // Referral coupon (« 50 MAD offerts »): home, after 1.5 s, twice at most; a friend's link always shows it once.
-  const referralDue = !!referral?.enabled && (!!friendCode || referralPopupDue(true, promoStorage.referralPopupCount()));
+  // Client coupons (« 50 MAD offerts », v1.1): home, after 1.5 s, twice at most; a friend's link always shows it
+  // once. Which variant: `referralVariant` (a signed-in client is judged by the server's `/mine.welcome`).
+  const signedIn = !!user;
+  const mine = useMyCoupons(!bot && home && signedIn && !!referral?.enabled && !!referral.welcomeEnabled);
+  const variant = referralVariant({
+    config: referral,
+    signedIn,
+    friendCode,
+    mine: mine.isError ? null : mine.data,
+  });
+  const variantKind = variant?.kind;
+  const referralDue =
+    !!variantKind && (variantKind === 'friend' || referralPopupDue(true, promoStorage.referralPopupCount()));
   useEffect(() => {
     if (bot || !home || !referralDue) return;
     return whenNoOtherDialog(REFERRAL_POPUP_DELAY_MS, () => {
-      if (!friendCode) promoStorage.countReferralPopup();
+      if (variantKind !== 'friend') promoStorage.countReferralPopup();
       setOpen((o) => o ?? 'referral');
     });
-  }, [bot, home, referralDue, friendCode]);
+  }, [bot, home, referralDue, variantKind]);
 
-  // Announcement: home, after 1.5 s, at most 3 times (counted when shown). Waits while the referral offer is due.
+  // Announcement: home, after 1.5 s, at most 3 times (counted when shown). Waits while the coupon offer is due or
+  // not decided yet (signed in, `/mine` loading).
+  const referralWait = referralDue || variant === undefined;
   useEffect(() => {
-    if (bot || !home || !config || referralDue) return;
+    if (bot || !home || !config || referralWait) return;
     return whenNoOtherDialog(PAYMENT_POPUP_DELAY_MS, () => {
       if (!paymentPopupDue(promoStorage.paymentPopupCount())) return;
       promoStorage.countPaymentPopup();
       setOpen((o) => o ?? 'payment');
     });
-  }, [bot, home, config, referralDue]);
+  }, [bot, home, config, referralWait]);
 
   // Consent: home, signed in, not accepted, not asked in this tab, after 4 s (waits for the announcement).
   const askConsent = !bot && home && consentDue(user, promoStorage.consentShown());
@@ -90,14 +102,13 @@ export function Promos({ banner }: { banner: boolean }) {
         <PaymentAnnouncement mode={config.paymentMode} onClose={() => setOpen(null)} />
       )}
       {open === 'consent' && <MarketingConsent onClose={() => setOpen(null)} />}
-      {open === 'referral' && referral && (
+      {open === 'referral' && referral && variant && (
         <ReferralPromo
           config={referral}
-          friendCode={friendCode}
-          signedIn={!!user}
+          variant={variant}
           onClose={() => {
             promoStorage.dismissReferralPopup();
-            setFriendCode(null);
+            setFriendClosed(linkCode);
             setOpen(null);
           }}
         />

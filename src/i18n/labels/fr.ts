@@ -52,6 +52,8 @@ export const fr = {
   'line.rental': 'Location',
   'line.rentalDays': 'Location · {days}',
   'line.coupon': 'Coupon Cardnd',
+  'line.couponWelcome': 'Offre de bienvenue',
+  'line.couponReward': 'Coupon parrainage',
   'line.longStay': 'Remise longue durée ({pct} %)',
   'line.delivery': 'Livraison à l’adresse',
   'line.agencyPickup': 'Récupération en agence',

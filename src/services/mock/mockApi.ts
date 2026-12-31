@@ -112,26 +112,52 @@ const reviews: Review[] = [
 ];
 const PARTNER = DEMO_QUERY.get('partner') === 'approved' ? 'approved' : 'none';
 
-/* Client referral coupon (demo): one own code, 50 MAD off bookings of 400 MAD and more. */
-const DEMO_REFERRAL = 'CDN-K7M4PQ';
+/*
+ * Client coupons (demo, v1.1): the demo client has booked, so the welcome offer is closed; they hold a share code
+ * (to send) and a reward code (pre-applied at checkout). `?welcome=1` plays a new client: the welcome offer is
+ * open and pre-applied instead.
+ */
+const DEMO_SHARE = 'CDN-K7M4PQ';
+const DEMO_REWARD = 'CDN-R8W2ZX';
+const DEMO_WELCOME_CODE = 'CDN-BIENVENUE';
+const DEMO_WELCOME = DEMO_QUERY.get('welcome') === '1';
 const DEMO_REFERRAL_MIN = 400;
-function withDemoCoupon(q: Quote, code: string): Quote {
+const DEMO_REFERRAL_AMOUNT = 50;
+type DemoRefusal = { reason: string; message: string };
+/** The demo server's answer for a Cardnd code: its role, or the refusal. */
+function demoReferral(code: string): { role: 'welcome' | 'reward' } | DemoRefusal {
   const c = code.trim().toUpperCase();
-  if (c !== DEMO_REFERRAL) return { ...q, coupon: { ok: false, reason: 'not_found', message: 'Ce code coupon est introuvable.' } };
+  if (c === DEMO_WELCOME_CODE)
+    return DEMO_WELCOME
+      ? { role: 'welcome' }
+      : { reason: 'not_new_client', message: 'L’offre de bienvenue est réservée à votre première réservation.' };
+  if (c === DEMO_REWARD) return { role: 'reward' };
+  if (c === DEMO_SHARE)
+    return {
+      reason: 'own_code',
+      message:
+        'Ce code est à partager : vos amis ont 50 MAD sur leur première réservation, et vous recevez 50 MAD quand ils réservent.',
+    };
+  return { reason: 'not_found', message: 'Ce code coupon est introuvable.' };
+}
+function withDemoCoupon(q: Quote, code: string): Quote {
+  const r = demoReferral(code);
+  if ('reason' in r) return { ...q, coupon: { ok: false, ...r } };
   if (q.total < DEMO_REFERRAL_MIN)
     return {
       ...q,
       coupon: { ok: false, reason: 'below_min_subtotal', message: 'Ce coupon s’applique aux réservations de 400 MAD minimum.' },
     };
-  const total = q.total - 50;
-  const payOnline = Math.max(0, q.payOnline - 50);
+  const amount = DEMO_REFERRAL_AMOUNT;
+  const total = q.total - amount;
+  const payOnline = Math.max(0, q.payOnline - amount);
   return {
     ...q,
     total,
     payOnline,
     payAtPickup: Math.max(0, total - payOnline),
-    lines: [...q.lines, { kind: 'discount', label: 'Coupon Cardnd', amount: 50 }],
-    coupon: { ok: true, code: c, amountMad: 50 },
+    lines: [...q.lines, { kind: 'discount', label: r.role === 'welcome' ? 'Offre de bienvenue' : 'Coupon parrainage', amount }],
+    coupon: { ok: true, code: code.trim().toUpperCase(), amountMad: amount, role: r.role },
   };
 }
 
@@ -392,7 +418,14 @@ export function createMockApi(): Api {
           activitiesEnabled: import.meta.env.REACT_APP_ACTIVITIES_ENABLED !== 'false',
           longStay: LONG_STAY,
           rates: { MAD: 1, EUR: 0.092, USD: 0.1 },
-          referralCoupon: { enabled: true, amountMad: 50, validityMonths: 6, minRentalSubtotalMad: DEMO_REFERRAL_MIN },
+          referralCoupon: {
+            enabled: true,
+            welcomeEnabled: true,
+            amountMad: DEMO_REFERRAL_AMOUNT,
+            validityMonths: 6,
+            minRentalSubtotalMad: DEMO_REFERRAL_MIN,
+            minOnlineChargeMad: 20,
+          },
         }),
     },
     cities: {
@@ -975,9 +1008,18 @@ export function createMockApi(): Api {
       check: (code) => {
         const c = code.trim().toUpperCase();
         if (!c) return fail(new ApiError('Saisissez un code promo.', 'invalid'));
-        if (c === DEMO_REFERRAL) {
+        if (c === DEMO_WELCOME_CODE || /^CDN-[A-Z0-9]{6}$/.test(c)) {
           requireUser();
-          return wait({ code: c, label: 'Coupon Cardnd', pct: 0, kind: 'referral' as const, amountMad: 50 });
+          const r = demoReferral(c);
+          if ('reason' in r) return fail(new ApiError(r.message, 'invalid'));
+          return wait({
+            code: c,
+            label: r.role === 'welcome' ? 'Offre de bienvenue' : 'Coupon parrainage',
+            pct: 0,
+            kind: 'referral' as const,
+            amountMad: DEMO_REFERRAL_AMOUNT,
+            role: r.role,
+          });
         }
         return c === 'BIENVENUE10'
           ? wait({ code: c, label: 'Bienvenue', pct: 10 })
@@ -987,26 +1029,53 @@ export function createMockApi(): Api {
         requireUser();
         return wait({
           enabled: true,
-          amountMad: 50,
+          amountMad: DEMO_REFERRAL_AMOUNT,
           minRentalSubtotalMad: DEMO_REFERRAL_MIN,
-          coupons: [
-            {
-              id: 'demo-referral',
-              code: DEMO_REFERRAL,
-              amountMad: 50,
-              issuedAt: `${rel(-10)}T10:00:00.000Z`,
-              expiresAt: `${rel(170)}T10:00:00.000Z`,
-              state: 'available' as const,
-              ownerUsed: false,
-              friendsCount: 1,
-              shareable: true,
-              shareUrl: `https://cardnd.com/?coupon=${DEMO_REFERRAL}`,
-            },
-          ],
+          minOnlineChargeMad: 20,
+          welcome: { eligible: DEMO_WELCOME, amountMad: DEMO_REFERRAL_AMOUNT, code: DEMO_WELCOME_CODE },
+          coupons: DEMO_WELCOME
+            ? []
+            : [
+                {
+                  id: 'demo-reward',
+                  kind: 'reward' as const,
+                  code: DEMO_REWARD,
+                  amountMad: DEMO_REFERRAL_AMOUNT,
+                  issuedAt: `${rel(-3)}T10:00:00.000Z`,
+                  expiresAt: `${rel(177)}T10:00:00.000Z`,
+                  state: 'available' as const,
+                  friendsCount: 0,
+                  shareable: false,
+                  shareUrl: null,
+                },
+                {
+                  id: 'demo-share',
+                  kind: 'share' as const,
+                  code: DEMO_SHARE,
+                  amountMad: DEMO_REFERRAL_AMOUNT,
+                  issuedAt: `${rel(-10)}T10:00:00.000Z`,
+                  expiresAt: `${rel(170)}T10:00:00.000Z`,
+                  state: 'active' as const,
+                  friendsCount: 1,
+                  shareable: true,
+                  shareUrl: `https://cardnd.com/?coupon=${DEMO_SHARE}`,
+                },
+              ],
         });
       },
       best: () =>
-        user ? wait({ code: DEMO_REFERRAL, amountMad: 50, role: 'owner' as const, expiresAt: `${rel(170)}T10:00:00.000Z` }) : wait(null),
+        user
+          ? wait(
+              DEMO_WELCOME
+                ? { code: DEMO_WELCOME_CODE, amountMad: DEMO_REFERRAL_AMOUNT, role: 'welcome' as const, expiresAt: '' }
+                : {
+                    code: DEMO_REWARD,
+                    amountMad: DEMO_REFERRAL_AMOUNT,
+                    role: 'reward' as const,
+                    expiresAt: `${rel(177)}T10:00:00.000Z`,
+                  },
+            )
+          : wait(null),
     },
 
     /* ── Trip actions (P5): the demo refunds by the vehicle policy tiers, extensions stay «pending» ── */

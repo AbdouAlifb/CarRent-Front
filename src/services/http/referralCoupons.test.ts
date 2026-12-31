@@ -26,38 +26,61 @@ function backend(over: Record<string, (c: Call) => [number, unknown]> = {}) {
       {
         onlinePaymentMode: 'full',
         minRentalDays: 1,
-        referralCoupon: { enabled: true, amountMad: 50, validityMonths: 6, minRentalSubtotalMad: 400 },
+        referralCoupon: {
+          enabled: true,
+          welcomeEnabled: true,
+          amountMad: 50,
+          validityMonths: 6,
+          minRentalSubtotalMad: 400,
+          minOnlineChargeMad: 20,
+        },
       },
     ],
     'GET /api/client-coupons/check': (c) =>
       c.query.get('code') === 'CDN-K7M4PQ'
-        ? [200, { ok: true, code: 'CDN-K7M4PQ', role: 'friend', amountMad: 50 }]
-        : [200, { ok: false, reason: 'not_new_client', message: 'Ce code est réservé aux nouveaux clients.' }],
+        ? [200, { ok: true, code: 'CDN-K7M4PQ', role: 'welcome', amountMad: 50 }]
+        : c.query.get('code') === 'CDN-BIENVENUE'
+          ? [200, { ok: true, code: 'CDN-BIENVENUE', role: 'welcome', amountMad: 50 }]
+          : [200, { ok: false, reason: 'not_new_client', message: 'L’offre de bienvenue est réservée.' }],
     'GET /api/client-coupons/mine': () => [
       200,
       {
         enabled: true,
         amountMad: 50,
         minRentalSubtotalMad: 400,
+        minOnlineChargeMad: 20,
+        welcome: { eligible: false, amountMad: 50, code: 'CDN-BIENVENUE' },
         coupons: [
           {
             id: 'c1',
+            kind: 'share',
             code: 'CDN-K7M4PQ',
             amountMad: 50,
             expiresAt: '2027-06-30T10:00:00.000Z',
             issuedAt: '2026-12-30T10:00:00.000Z',
-            state: 'available',
-            ownerUsed: true,
+            state: 'active',
             friendsCount: 2,
             shareable: true,
             shareUrl: 'https://cardnd.com/?coupon=CDN-K7M4PQ',
+          },
+          {
+            id: 'c2',
+            kind: 'reward',
+            code: 'CDN-R8W2ZX',
+            amountMad: 50,
+            expiresAt: '2027-07-01T10:00:00.000Z',
+            issuedAt: '2026-12-31T10:00:00.000Z',
+            state: 'available',
+            friendsCount: 0,
+            shareable: false,
+            shareUrl: null,
           },
         ],
       },
     ],
     'GET /api/client-coupons/best': () => [
       200,
-      { coupon: { code: 'cdn-k7m4pq', amountMad: 50, role: 'owner', expiresAt: '2027-06-30T10:00:00.000Z' } },
+      { coupon: { code: 'cdn-bienvenue', amountMad: 50, role: 'welcome', expiresAt: null } },
     ],
     'POST /api/reservations/quote': (c) => {
       const code = (c.json as { couponCode?: string }).couponCode;
@@ -65,12 +88,13 @@ function backend(over: Record<string, (c: Call) => [number, unknown]> = {}) {
         200,
         code
           ? {
-              totalPrice: 1146,
-              platformFee: 106,
+              totalPrice: 1166,
+              platformFee: 126,
               agencyRevenue: 1040,
               deliveryFee: 0,
               nights: 4,
-              coupon: { ok: true, code, role: 'owner', amountMad: 50 },
+              // v1.1: the server caps the discount (here 30, not 50) so the card still holds the minimum.
+              coupon: { ok: true, code, role: 'welcome', amountMad: 30 },
             }
           : { totalPrice: 1196, platformFee: 156, agencyRevenue: 1040, deliveryFee: 0, nights: 4, coupon: null },
       ];
@@ -116,6 +140,7 @@ describe('referral coupon over http', () => {
 
   it('recognises the code shape only (partner codes keep their own endpoint)', () => {
     expect(isReferralCode(' cdn-k7m4pq ')).toBe(true);
+    expect(isReferralCode('cdn-bienvenue')).toBe(true);
     expect(isReferralCode('BIENVENUE10')).toBe(false);
     expect(isReferralCode('CDN-K7M4')).toBe(false);
   });
@@ -131,28 +156,45 @@ describe('referral coupon over http', () => {
     const b = backend();
     await expect(b.api.coupons.check(' cdn-k7m4pq', 'activity')).resolves.toEqual({
       code: 'CDN-K7M4PQ',
-      label: 'Coupon Cardnd',
+      label: 'Offre de bienvenue',
       pct: 0,
       kind: 'referral',
       amountMad: 50,
+      role: 'welcome',
     });
     expect(b.calls.find((c) => c.path === '/api/client-coupons/check')?.query.get('kind')).toBe('activity');
     expect(b.calls.some((c) => c.path === '/api/coupons/check')).toBe(false);
     await expect(b.api.coupons.check('CDN-AAAAAA')).rejects.toMatchObject({
-      message: 'Ce code est réservé aux nouveaux clients. Utilisez votre propre coupon.',
+      message: 'L’offre de bienvenue est réservée à votre première réservation.',
     });
+    // The welcome code goes to the referral endpoint too.
+    await expect(b.api.coupons.check('cdn-bienvenue')).resolves.toMatchObject({ code: 'CDN-BIENVENUE', role: 'welcome' });
   });
 
-  it('« Mes coupons » and the checkout offer', async () => {
+  it('« Mes coupons » (welcome, share, reward) and the code to pre-apply', async () => {
     signIn();
     const b = backend();
     const mine = await b.api.coupons.mine();
-    expect(mine.coupons[0]).toMatchObject({ code: 'CDN-K7M4PQ', state: 'available', ownerUsed: true, friendsCount: 2 });
-    await expect(b.api.coupons.best('vehicle', 'cdn-zzzzzz')).resolves.toEqual({
+    expect(mine.welcome).toEqual({ eligible: false, amountMad: 50, code: 'CDN-BIENVENUE' });
+    expect(mine.minOnlineChargeMad).toBe(20);
+    expect(mine.coupons[0]).toEqual({
+      id: 'c1',
+      kind: 'share',
       code: 'CDN-K7M4PQ',
       amountMad: 50,
-      role: 'owner',
       expiresAt: '2027-06-30T10:00:00.000Z',
+      issuedAt: '2026-12-30T10:00:00.000Z',
+      state: 'active',
+      friendsCount: 2,
+      shareable: true,
+      shareUrl: 'https://cardnd.com/?coupon=CDN-K7M4PQ',
+    });
+    expect(mine.coupons[1]).toMatchObject({ kind: 'reward', state: 'available', shareable: false, shareUrl: null });
+    await expect(b.api.coupons.best('vehicle', 'cdn-zzzzzz')).resolves.toEqual({
+      code: 'CDN-BIENVENUE',
+      amountMad: 50,
+      role: 'welcome',
+      expiresAt: '',
     });
     expect(b.calls.find((c) => c.path === '/api/client-coupons/best')?.query.get('friendCode')).toBe('CDN-ZZZZZZ');
   });
@@ -170,9 +212,10 @@ describe('referral coupon over http', () => {
     expect((b.calls.find((c) => c.path === '/api/reservations/quote')?.json as { couponCode?: string }).couponCode).toBe(
       'CDN-K7M4PQ',
     );
-    expect(q.total).toBe(1146);
-    expect(q.coupon).toEqual({ ok: true, code: 'CDN-K7M4PQ', amountMad: 50 });
-    expect(q.lines.find((l) => l.label === 'Coupon Cardnd')).toMatchObject({ kind: 'discount', amount: 50 });
+    expect(q.total).toBe(1166);
+    // The server's amount (30), never an assumed 50; the line is named by the role.
+    expect(q.coupon).toEqual({ ok: true, code: 'CDN-K7M4PQ', amountMad: 30, role: 'welcome' });
+    expect(q.lines.find((l) => l.label === 'Offre de bienvenue')).toMatchObject({ kind: 'discount', amount: 30 });
     // The rental line still shows the price before the coupon.
     expect(q.lines[0]?.amount).toBe(1196);
 
@@ -186,7 +229,21 @@ describe('referral coupon over http', () => {
   it('the platform config carries the referral switch', async () => {
     const b = backend();
     const cfg = await b.api.config.get();
-    expect(cfg.referralCoupon).toEqual({ enabled: true, amountMad: 50, validityMonths: 6, minRentalSubtotalMad: 400 });
+    expect(cfg.referralCoupon).toEqual({
+      enabled: true,
+      welcomeEnabled: true,
+      amountMad: 50,
+      validityMonths: 6,
+      minRentalSubtotalMad: 400,
+      minOnlineChargeMad: 20,
+    });
+  });
+
+  it('a v1 backend (no welcomeEnabled) promises no welcome offer', async () => {
+    const b = backend({
+      'GET /api/config/platform': () => [200, { referralCoupon: { enabled: true, amountMad: 50 } }],
+    });
+    expect((await b.api.config.get()).referralCoupon).toMatchObject({ enabled: true, welcomeEnabled: false });
   });
 });
 
@@ -222,6 +279,33 @@ describe('referral mappers', () => {
 
   it('unknown states read as void; an empty offer is null', () => {
     expect(toMyCoupons({ coupons: [{ id: 'x', code: 'CDN-AAAAAA', state: 'bogus' }] }).coupons[0]?.state).toBe('void');
+    expect(
+      toMyCoupons({ coupons: [{ id: 'x', kind: 'reward', code: 'CDN-AAAAAA', state: 'active' }] }).coupons[0]?.state,
+    ).toBe('void');
     expect(toBestCoupon({ coupon: null })).toBeNull();
+  });
+
+  it('v1 shapes never crash: roles owner / friend read as « other », a v1 share code stays live', () => {
+    expect(toBestCoupon({ coupon: { code: 'CDN-AAAAAA', amountMad: 50, role: 'owner' } })?.role).toBe('other');
+    expect(toBestCoupon({ coupon: { code: 'CDN-AAAAAA', amountMad: 50, role: 'friend' } })?.role).toBe('other');
+    const v1 = toMyCoupons({
+      enabled: true,
+      coupons: [{ id: 'x', code: 'CDN-AAAAAA', state: 'available', ownerUsed: true, shareable: true, shareUrl: 'u' }],
+    });
+    expect(v1.welcome).toEqual({ eligible: false, amountMad: 50, code: 'CDN-BIENVENUE' });
+    expect(v1.coupons[0]).toMatchObject({ kind: 'share', state: 'active', shareable: true, shareUrl: 'u' });
+    expect(toQuoteCoupon({ ok: true, code: 'cdn-aaaaaa', role: 'owner', amountMad: 50 })).toEqual({
+      ok: true,
+      code: 'CDN-AAAAAA',
+      amountMad: 50,
+      role: 'other',
+    });
+  });
+
+  it('new refusal reasons in our words', () => {
+    expect(referralMessage('own_code')).toMatch(/^Ce code est à partager/);
+    expect(referralMessage('welcome_phone_used')).toBe(
+      'L’offre de bienvenue a déjà été utilisée avec ce numéro de téléphone.',
+    );
   });
 });

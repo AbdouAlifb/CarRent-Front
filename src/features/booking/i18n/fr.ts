@@ -148,12 +148,9 @@ export const fr = {
   'coupon.applied': 'Appliqué',
   'coupon.note':
     'La remise est calculée par Cardnd sur le total de la location : le montant exact s’affiche à la pré-autorisation.',
-  'coupon.referralNote': 'La remise est déjà déduite du total.',
   'coupon.referralOnly': 'Seuls les coupons Cardnd (CDN-…) s’appliquent aux expériences.',
-  'coupon.offer.own': 'Votre coupon Cardnd est disponible',
-  'coupon.offer.friend': 'Un ami vous offre ce coupon',
-  'coupon.offer.use': 'Utiliser',
-  'coupon.offer.later': 'Pas cette fois',
+  'coupon.use.welcome': 'Utiliser l’offre de bienvenue (−{amount})',
+  'coupon.use.mine': 'Utiliser mon coupon (−{amount})',
   'coupon.notApplied': 'Appuyez sur « Appliquer » pour valider ce code, ou videz le champ.',
 
   /* Summary */

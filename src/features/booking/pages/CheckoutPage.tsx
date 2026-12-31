@@ -149,7 +149,9 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const tp = useT(ns.payment);
   const { currency } = usePreferences();
   const [coupon, setCoupon] = useState<CouponCheck | null>(null);
-  // A Cardnd referral code (« 50 MAD offerts ») is priced by the server quote: the total shown already has it.
+  // A Cardnd referral code (« 50 MAD offerts ») is priced by the server quote: the total shown already has it. The
+  // `/best` code (welcome offer or reward, v1.1) is applied by default by `CouponBox`; the friend code of a shared
+  // link goes with it so the friend is rewarded.
   const referralCode = isReferral(coupon) ? coupon.code : '';
   const quoteQ = useVehicleQuote(vehicle.id, search, true, currency, referralCode);
   const quote = quoteQ.data;
@@ -178,12 +180,25 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
   const [licence, terms] = useWatch({ control, name: ['licenceYears', 'terms'] });
   const blocked = licence === 'lt2' || !terms;
 
-  // The server refused the referral code for these dates (minimum, commission): drop it and say why.
-  const refused = referralCode && quote?.coupon && !quote.coupon.ok ? quote.coupon.message : '';
+  // The Cardnd code's amount is the quote's (v1.1: capped so the card still holds the online minimum, may be under
+  // 50): null until the quote asked with this code answers, never an assumed 50.
+  const quoteCoupon = quoteQ.isPlaceholderData ? undefined : quote?.coupon;
+  const couponMad = referralCode && quoteCoupon?.ok && quoteCoupon.code === referralCode ? quoteCoupon.amountMad : null;
+  // The offered code's quote (the same request as the page's while it is applied, so cached): its figure names
+  // « Utiliser … (−X) » once removed.
+  const offerQuote = useVehicleQuote(vehicle.id, search, !!best, currency, best?.code ?? '').data?.coupon;
+  const offerMad = offerQuote?.ok ? offerQuote.amountMad : undefined;
+
+  // The server refused the referral code for these dates (minimum, commission, not a first booking): it is not
+  // applied (nothing sent, the quote has no discount) and the field says why. A pre-applied code the client never
+  // typed leaves the field empty.
+  const refused = referralCode && quoteCoupon && !quoteCoupon.ok ? quoteCoupon.message : '';
+  const applied = refused ? null : coupon;
   useEffect(() => {
     if (!refused) return;
-    setCoupon(null);
+    if (best && referralCode === best.code) form.setValue('coupon', '');
     setError('coupon', { message: refused });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per refusal
   }, [refused, setError]);
 
   // Signed in from the sheet: the account fills what the driver has not typed (H7: typed values stay).
@@ -203,7 +218,7 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
         setSignIn(true);
         return;
       }
-      const c = couponToSend(v.coupon, coupon);
+      const c = couponToSend(v.coupon, applied);
       if (c.error) {
         setError('coupon', { message: c.error }, { shouldFocus: true });
         return;
@@ -310,7 +325,16 @@ function CheckoutView({ vehicle, user, search, apply }: ViewProps) {
           <PaymentSection
             quote={quote}
             refund={refund}
-            couponField={<CouponField form={form} applied={coupon} onApplied={setCoupon} offer={best} />}
+            couponField={
+              <CouponField
+                form={form}
+                applied={applied}
+                onApplied={setCoupon}
+                offer={best}
+                appliedAmountMad={referralCode ? couponMad : undefined}
+                offerAmountMad={offerMad}
+              />
+            }
             error={payError}
             payButton={
               <Button type="submit" block className={styles.payGo} disabled={blocked || !quote} loading={busy}>

@@ -7,12 +7,16 @@ interface Props {
   form: UseFormReturn<CheckoutValues>;
   applied: CouponCheck | null;
   onApplied: (c: CouponCheck | null) => void;
-  /** A referral code to offer in one tap (« 50 MAD offerts »). */
+  /** The Cardnd code to pre-apply (« 50 MAD offerts », v1.1). */
   offer?: BestCoupon | null;
+  /** The quote's amount for the applied Cardnd code (null while the quote has not confirmed it). */
+  appliedAmountMad?: number | null;
+  /** The last quoted amount for the offered code, for « Utiliser … (−X) ». */
+  offerAmountMad?: number;
 }
 
 /** The vehicle checkout's coupon (react-hook-form field `coupon`) on top of `CouponBox`. */
-export function CouponField({ form, applied, onApplied, offer }: Props) {
+export function CouponField({ form, applied, onApplied, offer, appliedAmountMad, offerAmountMad }: Props) {
   const {
     register,
     control,
@@ -32,6 +36,8 @@ export function CouponField({ form, applied, onApplied, offer }: Props) {
       applied={applied}
       onApplied={onApplied}
       offer={offer}
+      appliedAmountMad={appliedAmountMad}
+      offerAmountMad={offerAmountMad}
       inputRef={ref}
       name={name}
       onBlur={(e) => void onBlur(e)}

@@ -139,12 +139,9 @@ export const en = translation<typeof fr>()({
   'coupon.apply': 'Apply',
   'coupon.applied': 'Applied',
   'coupon.note': 'Cardnd calculates the discount on the rental total: the exact amount is shown at pre-authorisation.',
-  'coupon.referralNote': 'The discount is already taken off the total.',
   'coupon.referralOnly': 'Only Cardnd coupons (CDN-…) apply to experiences.',
-  'coupon.offer.own': 'Your Cardnd coupon is available',
-  'coupon.offer.friend': 'A friend is giving you this coupon',
-  'coupon.offer.use': 'Use it',
-  'coupon.offer.later': 'Not this time',
+  'coupon.use.welcome': 'Use the welcome offer (−{amount})',
+  'coupon.use.mine': 'Use my coupon (−{amount})',
   'coupon.notApplied': 'Press “Apply” to validate this code, or clear the field.',
 
   specs: {

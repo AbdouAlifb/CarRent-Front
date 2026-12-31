@@ -44,3 +44,4 @@
 @media (prefers-reduced-motion: reduce) {
   .couponOffer { animation: none; }
 }
+.couponError { margin-top: 8px; color: var(--c-danger-fg); }

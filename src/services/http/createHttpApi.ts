@@ -1981,7 +1981,7 @@ export function createHttpApi(options: HttpApiOptions): Api {
               status: 400,
               serverCode: r.reason ?? undefined,
             });
-          return toReferralCheck(r, translate(ns.labels, 'line.coupon'));
+          return toReferralCheck(r);
         }
         try {
           return toCouponCheck(

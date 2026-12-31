@@ -4,8 +4,16 @@
  * PATCH /api/reservations/:id/resume-payment (codes of PAY-11), GET /api/coupons/check.
  */
 import { z } from 'zod';
-import { getT, messageMap, ns } from '@/i18n';
-import type { BestCoupon, ClientCoupon, CouponCheck, MyCoupons, PaymentConfig, PaymentFinalizeResult } from '../../domain';
+import { getT, messageMap, ns, translate } from '@/i18n';
+import type {
+  BestCoupon,
+  ClientCoupon,
+  CouponCheck,
+  MyCoupons,
+  PaymentConfig,
+  PaymentFinalizeResult,
+  ReferralRole,
+} from '../../domain';
 
 const s = z.string().nullish();
 const n = z.number().nullish();
@@ -67,12 +75,30 @@ export const RESUME_MESSAGES: Readonly<Record<string, string>> = messageMap(ns.e
 
 /* ── Client referral coupon (« 50 MAD offerts », /api/client-coupons) ── */
 
-/** A referral code: CDN- and 6 characters (the server's shape). */
-export const isReferralCode = (raw: string) => /^CDN-[A-Z0-9]{6}$/.test(raw.trim().toUpperCase().replace(/\s+/g, ''));
+/** The welcome offer's code (v1.1): 50 MAD off a client's first booking. */
+export const WELCOME_CODE = 'CDN-BIENVENUE';
+
+/** A Cardnd client code: CDN- and 6 characters, or the welcome code (the server's shapes). */
+export const isReferralCode = (raw: string) => {
+  const c = raw.trim().toUpperCase().replace(/\s+/g, '');
+  return c === WELCOME_CODE || /^CDN-[A-Z0-9]{6}$/.test(c);
+};
+
+/** A server role → ours; v1 roles (owner, friend) and anything unknown read as `other` (generic label). */
+export const toReferralRole = (raw: string | null | undefined): ReferralRole =>
+  raw === 'welcome' || raw === 'reward' ? raw : 'other';
+
+/** The price line / checkout label of a referral code, in the current language. */
+export function referralLabel(role: ReferralRole | undefined): string {
+  if (role === 'welcome') return translate(ns.labels, 'line.couponWelcome');
+  if (role === 'reward') return translate(ns.labels, 'line.couponReward');
+  return translate(ns.labels, 'line.coupon');
+}
 
 const REFERRAL_REASONS = [
   'disabled', 'not_found', 'login_required', 'expired', 'void', 'already_used', 'in_use',
-  'not_new_client', 'same_phone', 'below_min_subtotal', 'commission_too_low', 'budget_reached',
+  'not_new_client', 'own_code', 'same_phone', 'welcome_phone_used', 'below_min_subtotal', 'commission_too_low',
+  'budget_reached',
 ] as const;
 
 /** A refusal reason of the server → our text in the current language (the server's French text as a fallback). */
@@ -99,12 +125,12 @@ export const ReferralCheckSchema = z
 const ClientCouponSchema = z
   .object({
     id: z.string(),
+    kind: s,
     code: z.string(),
     amountMad: n,
     expiresAt: s,
     issuedAt: s,
     state: s,
-    ownerUsed: b,
     friendsCount: n,
     shareable: b,
     shareUrl: s,
@@ -112,7 +138,14 @@ const ClientCouponSchema = z
   .passthrough();
 
 export const MyCouponsSchema = z
-  .object({ enabled: b, amountMad: n, minRentalSubtotalMad: n, coupons: z.array(ClientCouponSchema).nullish() })
+  .object({
+    enabled: b,
+    amountMad: n,
+    minRentalSubtotalMad: n,
+    minOnlineChargeMad: n,
+    welcome: z.object({ eligible: b, amountMad: n, code: s }).passthrough().nullish(),
+    coupons: z.array(ClientCouponSchema).nullish(),
+  })
   .passthrough();
 
 export const BestCouponSchema = z
@@ -121,27 +154,46 @@ export const BestCouponSchema = z
   })
   .passthrough();
 
-const STATES = ['available', 'used', 'expired', 'void'] as const;
+const REWARD_STATES = ['available', 'used', 'expired', 'void'] as const;
+
+/** A share code's state (v1.1 active | expired | void; a v1 'available' or 'used' share code is still live). */
+function shareState(raw: string | null | undefined): ClientCoupon['state'] {
+  if (raw === 'active' || raw === 'available' || raw === 'used') return 'active';
+  return raw === 'expired' ? 'expired' : 'void';
+}
 
 export function toMyCoupons(r: z.infer<typeof MyCouponsSchema>): MyCoupons {
+  const amountMad = Number(r.amountMad) || 50;
   return {
     enabled: r.enabled === true,
-    amountMad: Number(r.amountMad) || 50,
+    amountMad,
     minRentalSubtotalMad: Number(r.minRentalSubtotalMad) || 0,
-    coupons: (r.coupons ?? []).map(
-      (c): ClientCoupon => ({
+    minOnlineChargeMad: Number(r.minOnlineChargeMad) || 0,
+    welcome: {
+      eligible: r.welcome?.eligible === true,
+      amountMad: Number(r.welcome?.amountMad) || amountMad,
+      code: (r.welcome?.code || WELCOME_CODE).toUpperCase(),
+    },
+    coupons: (r.coupons ?? []).map((c): ClientCoupon => {
+      const kind = c.kind === 'reward' ? 'reward' : 'share';
+      return {
         id: c.id,
+        kind,
         code: c.code,
         amountMad: Number(c.amountMad) || 0,
         expiresAt: c.expiresAt ?? '',
         issuedAt: c.issuedAt ?? '',
-        state: (STATES as readonly string[]).includes(c.state ?? '') ? (c.state as ClientCoupon['state']) : 'void',
-        ownerUsed: c.ownerUsed === true,
+        state:
+          kind === 'share'
+            ? shareState(c.state)
+            : (REWARD_STATES as readonly string[]).includes(c.state ?? '')
+              ? (c.state as ClientCoupon['state'])
+              : 'void',
         friendsCount: Number(c.friendsCount) || 0,
-        shareable: c.shareable === true,
-        shareUrl: c.shareUrl ?? '',
-      }),
-    ),
+        shareable: kind === 'share' && c.shareable === true,
+        shareUrl: kind === 'share' && c.shareUrl ? c.shareUrl : null,
+      };
+    }),
   };
 }
 
@@ -151,12 +203,20 @@ export function toBestCoupon(r: z.infer<typeof BestCouponSchema>): BestCoupon | 
   return {
     code: c.code.toUpperCase(),
     amountMad: Number(c.amountMad) || 0,
-    role: c.role === 'friend' ? 'friend' : 'owner',
+    role: toReferralRole(c.role),
     expiresAt: c.expiresAt ?? '',
   };
 }
 
-/** A successful referral check → the checkout's coupon (label from our catalogue, amount in MAD). */
-export function toReferralCheck(r: z.infer<typeof ReferralCheckSchema>, label: string): CouponCheck {
-  return { code: (r.code ?? '').toUpperCase(), label, pct: 0, kind: 'referral', amountMad: Number(r.amountMad) || 0 };
+/** A successful referral check → the checkout's coupon (label by role from our catalogue, amount in MAD). */
+export function toReferralCheck(r: z.infer<typeof ReferralCheckSchema>): CouponCheck {
+  const role = toReferralRole(r.role);
+  return {
+    code: (r.code ?? '').toUpperCase(),
+    label: referralLabel(role),
+    pct: 0,
+    kind: 'referral',
+    amountMad: Number(r.amountMad) || 0,
+    role,
+  };
 }

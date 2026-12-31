@@ -8,6 +8,7 @@
  * - marketing consent (S1 `marketing_modal_shown`, per tab): signed in and `marketingConsent !== true`,
  *   after 4 s; both answers set the flag.
  */
+import type { MyCoupons, ReferralCouponConfig } from '@/services/domain';
 import { readRaw, readRawSession, removeRaw, writeRaw, writeRawSession } from '@/services/storage';
 
 export const APP_BANNER_KEY = 'appBannerDismissed';
@@ -58,8 +59,12 @@ export function consentDue(user: { marketingConsent?: boolean | null } | null | 
  */
 export const automated = () => typeof navigator !== 'undefined' && navigator.webdriver === true;
 
-/* ── Client referral coupon (« 50 MAD offerts », 2026-12-30) ── */
-export const REFERRAL_POPUP_KEY = 'cardnd_referral_popup_count';
+/* ── Client coupons (« 50 MAD offerts », v1 2026-12-30, v1.1 2026-12-31) ── */
+/**
+ * v1.1 counts under a new key: the v1 dialog (« sur votre prochaine location ») said something else, and a client
+ * who closed it must still hear about the welcome offer once. The v1 key `cardnd_referral_popup_count` is unused.
+ */
+export const REFERRAL_POPUP_KEY = 'cardnd_welcome_popup_count';
 /** Shown at most twice; «Plus tard» or ✕ closes it for good. */
 export const REFERRAL_POPUP_MAX = 2;
 export const REFERRAL_POPUP_DELAY_MS = 1500;
@@ -86,6 +91,37 @@ export function storedFriendCode(raw: string | null, now: number): string | null
 /** The announcement: enabled by the platform, shown fewer than twice, never after «Plus tard». */
 export const referralPopupDue = (enabled: boolean | undefined, raw: string | null) =>
   enabled === true && popupCount(raw) < REFERRAL_POPUP_MAX;
+
+/** The welcome code (v1.1), shown on the dialog's ticket. */
+export const WELCOME_CODE = 'CDN-BIENVENUE';
+
+/**
+ * Which home announcement (v1.1), with the code its ticket shows:
+ * - `welcome`: a signed-out visitor, or a signed-in client the server still calls eligible (`/mine.welcome`);
+ * - `friend`: the same people, arrived through a friend's link (`?coupon=`);
+ * - `invite`: a client who already booked and holds a live share code;
+ * - null: nobody else (and nothing while the offer or the welcome is off, or `/mine` failed);
+ * - undefined: not decided yet (signed in, `/mine` still loading).
+ */
+export type ReferralVariant = { kind: 'welcome' | 'friend' | 'invite'; code: string };
+export function referralVariant(o: {
+  config: ReferralCouponConfig | undefined;
+  signedIn: boolean;
+  friendCode: string | null;
+  /** `/mine` for a signed-in client: undefined while loading, null when it failed. */
+  mine: MyCoupons | null | undefined;
+}): ReferralVariant | null | undefined {
+  const { config, signedIn, friendCode, mine } = o;
+  if (!config?.enabled || !config.welcomeEnabled) return null;
+  const newClient = (code: string): ReferralVariant =>
+    friendCode ? { kind: 'friend', code: friendCode } : { kind: 'welcome', code };
+  if (!signedIn) return newClient(WELCOME_CODE);
+  if (mine === undefined) return undefined;
+  if (mine === null || !mine.enabled) return null;
+  if (mine.welcome.eligible) return newClient(mine.welcome.code || WELCOME_CODE);
+  const share = mine.coupons.find((c) => c.kind === 'share' && c.state === 'active');
+  return share ? { kind: 'invite', code: share.code } : null;
+}
 
 /* ── Storage (guarded helpers of services/storage) ── */
 export const promoStorage = {

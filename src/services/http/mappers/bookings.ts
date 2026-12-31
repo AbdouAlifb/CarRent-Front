@@ -24,7 +24,7 @@ import type {
 } from '../../domain';
 import { firstImage, VEHICLE_PLACEHOLDER } from './media';
 import { slotDay } from './experiences';
-import { referralMessage } from './payments';
+import { referralLabel, referralMessage, toReferralRole } from './payments';
 
 /* ── Schemas ────────────────────────────────────────────────────────────── */
 
@@ -147,7 +147,7 @@ export const ServerQuoteSchema = z
       .nullish(),
     /** Asked with a referral `couponCode`: applied (totals include it) or refused (totals without it). */
     coupon: z
-      .object({ ok: z.boolean(), code: s, amountMad: n, reason: s, message: s })
+      .object({ ok: z.boolean(), code: s, role: s, amountMad: n, reason: s, message: s })
       .passthrough()
       .nullish(),
   })
@@ -157,7 +157,14 @@ export type ServerQuote = z.infer<typeof ServerQuoteSchema>;
 /** The quote's `coupon` block → `Quote.coupon` (refusals in the current language). */
 export function toQuoteCoupon(c: ServerQuote['coupon']): Quote['coupon'] {
   if (!c) return undefined;
-  if (c.ok && Number(c.amountMad) > 0) return { ok: true, code: (c.code ?? '').toUpperCase(), amountMad: Number(c.amountMad) };
+  if (c.ok && Number(c.amountMad) > 0)
+    return {
+      ok: true,
+      code: (c.code ?? '').toUpperCase(),
+      // The server's amount for THIS booking (v1.1: capped so the client still pays the minimum online).
+      amountMad: Number(c.amountMad),
+      role: toReferralRole(c.role),
+    };
   return { ok: false, reason: c.reason ?? '', message: referralMessage(c.reason, c.message) };
 }
 
@@ -538,7 +545,7 @@ export function toQuote(
   } else {
     lines.push({ kind: 'info', label: t('line.agencyPickup'), amount: 0, valueText: t('line.included') });
   }
-  if (couponMad > 0) lines.push({ kind: 'discount', label: t('line.coupon'), amount: couponMad });
+  if (couponMad > 0 && f.coupon?.ok) lines.push({ kind: 'discount', label: referralLabel(f.coupon.role), amount: couponMad });
   const payOnline = o.paymentMode === 'commission_only' ? f.platformFee : f.totalPrice;
   return {
     days,

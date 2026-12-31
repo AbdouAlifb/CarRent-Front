@@ -4,9 +4,9 @@
  * discount when the reservation is created, and the card step shows the amount it charges. So a retry can
  * never compound the discount (F1).
  */
-import { getLocale, translate, type Locale } from '@/i18n';
+import { getLocale, ns, translate, type Locale } from '@/i18n';
 import { formatPercent } from '@/lib/format';
-import type { CouponCheck } from '@/services/domain';
+import type { BestCoupon, CouponCheck, ReferralRole } from '@/services/domain';
 import { messages } from '../../i18n';
 
 export const normalizeCoupon = (s: string): string => s.trim().replace(/\s+/g, '').toUpperCase();
@@ -26,6 +26,26 @@ export function couponSummary(
 
 export const isReferral = (c: CouponCheck | null | undefined): c is CouponCheck & { kind: 'referral' } =>
   c?.kind === 'referral';
+
+/** The label of a Cardnd code by role (« Offre de bienvenue », « Coupon parrainage », else « Coupon Cardnd »). */
+export function roleLabel(role: ReferralRole | undefined): string {
+  if (role === 'welcome') return translate(ns.labels, 'line.couponWelcome');
+  if (role === 'reward') return translate(ns.labels, 'line.couponReward');
+  return translate(ns.labels, 'line.coupon');
+}
+
+/**
+ * The code `/best` gave, as an applied coupon (v1.1 pre-apply, no extra check: the server checks it again in the
+ * vehicle quote and at booking). Its amount is the full one; a vehicle page shows the quote's figure instead.
+ */
+export const fromOffer = (offer: BestCoupon): CouponCheck => ({
+  code: normalizeCoupon(offer.code),
+  label: roleLabel(offer.role),
+  pct: 0,
+  kind: 'referral',
+  amountMad: offer.amountMad,
+  role: offer.role,
+});
 
 /** The error of a typed code that was not validated, in the current language. */
 export const notAppliedMessage = (): string => translate(messages, 'coupon.notApplied');

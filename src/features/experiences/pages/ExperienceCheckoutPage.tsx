@@ -35,7 +35,7 @@ import {
 } from '@/services/queries';
 import { promoStorage } from '@/app/shell/promos/promoRules';
 import { CouponBox } from '@/features/booking/components/checkout/CouponBox';
-import { isReferral } from '@/features/booking/components/checkout/coupon';
+import { isReferral, roleLabel } from '@/features/booking/components/checkout/coupon';
 import {
   belowCouponMinimum,
   checkoutDefaults,
@@ -156,7 +156,9 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
     grantId: free.grantId ?? undefined,
   };
   const quote = useExperienceQuote(sel, dayOpen && !!sel.packId);
-  // Cardnd referral code (« 50 MAD offerts »): a fixed amount off the total shown, applied again by the server.
+  // Cardnd referral code (« 50 MAD offerts »): a fixed amount off the total shown, applied again by the server. The
+  // `/best` code (welcome offer or reward, v1.1) is applied by default by `CouponBox` (the whole amount or refused).
+  // The friend code of a shared link goes with it so the friend is rewarded.
   const referral = usePlatformConfig().data?.referralCoupon;
   const referralOn = referral?.enabled === true;
   const [friendCode] = useState(() => promoStorage.friendCode() ?? '');
@@ -166,7 +168,7 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
   const [coupon, setCoupon] = useState<CouponCheck | null>(null);
   const tooSmall = isReferral(coupon) && belowCouponMinimum(quote.data, referral?.minRentalSubtotalMad ?? 0);
   const couponMad = isReferral(coupon) && !tooSmall ? (coupon.amountMad ?? 0) : 0;
-  const q = quote.data && couponMad ? withReferralCoupon(quote.data, couponMad, coupon?.label ?? '') : quote.data;
+  const q = quote.data && couponMad ? withReferralCoupon(quote.data, couponMad, roleLabel(coupon?.role)) : quote.data;
   const create = useCreateExperienceBooking();
   const [editing, setEditing] = useState(false);
   const [tried, setTried] = useState(false);
@@ -447,6 +449,7 @@ function CheckoutView({ experience: e, draft, date, user }: ViewProps) {
                   applied={coupon}
                   onApplied={setCoupon}
                   offer={best}
+                  appliedAmountMad={tooSmall ? 0 : undefined}
                 />
               )}
               <div className={styles.today}>

@@ -1,12 +1,12 @@
 import clsx from 'clsx';
-import { useState, type FocusEvent, type Ref } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type Ref } from 'react';
 import { useFormat } from '@/app/state/preferences';
 import { Alert, Button, TextField } from '@/design-system';
 import { ns, useT } from '@/i18n';
-import type { BestCoupon, CouponCheck } from '@/services/domain';
+import type { BestCoupon, CouponCheck, ReferralRole } from '@/services/domain';
 import { useCheckCoupon } from '@/services/queries';
 import { messages } from '../../i18n';
-import { couponSummary, isReferral, normalizeCoupon } from './coupon';
+import { couponSummary, fromOffer, isReferral, normalizeCoupon } from './coupon';
 import styles from './PaymentSection.module.css';
 
 export interface CouponBoxProps {
@@ -18,17 +18,27 @@ export interface CouponBoxProps {
   onApplied: (c: CouponCheck | null) => void;
   /** Which checkout: experiences take Cardnd referral codes only. */
   kind?: 'vehicle' | 'activity';
-  /** A referral code the client can use here (own code, or a friend's shared link): offered in one tap. */
+  /**
+   * The Cardnd code `/best` gave (v1.1: the welcome offer, or the client's reward code). It is APPLIED when it
+   * arrives (once per code, never over a code the client typed); « Retirer » removes it, « Utiliser … » puts it back.
+   */
   offer?: BestCoupon | null;
+  /**
+   * The amount shown for an applied Cardnd code. `undefined`: the code's own amount (experiences). A number: the
+   * server's figure (vehicles: the quote's, may be under 50). `null` or 0: not known yet / not taken off (hidden).
+   */
+  appliedAmountMad?: number | null;
+  /** The amount in « Utiliser … (−X) » (vehicles: the last quote's figure for that code); default the offer's. */
+  offerAmountMad?: number;
   inputRef?: Ref<HTMLInputElement>;
   name?: string;
   onBlur?: (e: FocusEvent<HTMLInputElement>) => void;
 }
 
 /**
- * «Ajouter un code promo» → the field and «Appliquer» (PR-10): the server validates the code. A partner code shows
- * its label and percentage (the server applies it at booking); a Cardnd referral code (« 50 MAD offerts ») is taken
- * off the total shown. A usable referral code is offered first, in one tap.
+ * The checkout's coupon. A Cardnd code from `/best` is applied by default (« 50 MAD offerts », v1.1) and reads as
+ * one line: « Offre de bienvenue −X MAD · Retirer ». «Ajouter un code promo» opens the field and «Appliquer» (PR-10):
+ * the server validates the code. A partner code shows its label and percentage (the server applies it at booking).
  */
 export function CouponBox({
   value,
@@ -39,6 +49,8 @@ export function CouponBox({
   onApplied,
   kind = 'vehicle',
   offer,
+  appliedAmountMad,
+  offerAmountMad,
   inputRef,
   name = 'coupon',
   onBlur,
@@ -46,10 +58,27 @@ export function CouponBox({
   const check = useCheckCoupon(kind);
   const t = useT(messages);
   const tc = useT(ns.common);
+  const tl = useT(ns.labels);
   const { locale, money } = useFormat();
   const [open, setOpen] = useState(false);
-  const [declined, setDeclined] = useState(false);
   const stale = applied && applied.code !== normalizeCoupon(value);
+
+  const takeOffer = (o: BestCoupon) => {
+    onError(null);
+    onChange(normalizeCoupon(o.code));
+    onApplied(fromOffer(o));
+  };
+
+  // v1.1 pre-apply: once per offered code, and never over a code the client already typed or applied.
+  const offered = useRef('');
+  const offerCode = offer ? normalizeCoupon(offer.code) : '';
+  useEffect(() => {
+    if (!offer || offered.current === offerCode) return;
+    offered.current = offerCode;
+    if (applied || normalizeCoupon(value)) return;
+    takeOffer(offer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per offered code
+  }, [offerCode]);
 
   const apply = (raw = value) => {
     const code = normalizeCoupon(raw);
@@ -71,29 +100,57 @@ export function CouponBox({
     });
   };
 
-  const showOffer = !!offer && !applied && !declined && !value && !check.isPending;
-  const offerCard = showOffer && (
-    <div className={styles.couponOffer} role="status">
-      <span className={styles.couponOfferAmount}>−{money(offer.amountMad)}</span>
-      <span className={styles.couponOfferText}>
-        <b>{offer.role === 'friend' ? t('coupon.offer.friend') : t('coupon.offer.own')}</b>
-        <span className="t-small t-muted">{offer.code}</span>
-      </span>
-      <span className={styles.couponOfferActions}>
-        <Button size="sm" loading={check.isPending} onClick={() => apply(offer.code)}>
-          {t('coupon.offer.use')}
-        </Button>
-        <button type="button" className={styles.inlineLink} onClick={() => setDeclined(true)}>
-          {t('coupon.offer.later')}
-        </button>
-      </span>
-    </div>
+  const remove = () => {
+    onApplied(null);
+    onChange('');
+    onError(null);
+    setOpen(false);
+  };
+
+  const label = (role: ReferralRole | undefined) =>
+    role === 'welcome' ? tl('line.couponWelcome') : role === 'reward' ? tl('line.couponReward') : tl('line.coupon');
+  const errorText = error && (
+    <p role="alert" className={clsx('t-small', styles.couponError)}>
+      {error}
+    </p>
   );
 
-  if (!open && !error && !applied && !value) {
+  // A Cardnd code is applied: one line, the server's amount, « Retirer ».
+  if (isReferral(applied) && !stale) {
+    const amount = appliedAmountMad === undefined ? (applied.amountMad ?? 0) : appliedAmountMad;
     return (
       <>
-        {offerCard}
+        <div className={styles.couponOffer} role="status">
+          {amount ? <span className={styles.couponOfferAmount}>−{money(amount)}</span> : null}
+          <span className={styles.couponOfferText}>
+            <b>{label(applied.role)}</b>
+            <span className="t-small t-muted">{applied.code}</span>
+          </span>
+          <span className={styles.couponOfferActions}>
+            <button type="button" className={styles.inlineLink} onClick={remove}>
+              {tc('remove')}
+            </button>
+          </span>
+        </div>
+        {errorText}
+      </>
+    );
+  }
+
+  const offerAmount = money(offerAmountMad ?? offer?.amountMad ?? 0);
+  const offerLink = offer && !normalizeCoupon(value) && !error && (
+    <button type="button" className={clsx('t-small', styles.couponLink)} onClick={() => takeOffer(offer)}>
+      {offer.role === 'welcome'
+        ? t('coupon.use.welcome', { amount: offerAmount })
+        : t('coupon.use.mine', { amount: offerAmount })}
+    </button>
+  );
+
+  if (!open && !applied && !normalizeCoupon(value)) {
+    return (
+      <>
+        {offerLink}
+        {errorText}
         <button
           type="button"
           className={clsx('t-small', styles.couponLink)}
@@ -107,6 +164,7 @@ export function CouponBox({
   }
   return (
     <div className={styles.mt12}>
+      {offerLink}
       <TextField
         label={t('coupon.label')}
         placeholder={kind === 'activity' ? 'CDN-XXXXXX' : t('coupon.placeholder')}
@@ -143,16 +201,8 @@ export function CouponBox({
           <b>
             {applied.code} · {couponSummary(applied, locale, money)}
           </b>{' '}
-          {isReferral(applied) ? t('coupon.referralNote') : t('coupon.note')}{' '}
-          <button
-            type="button"
-            className={styles.inlineLink}
-            onClick={() => {
-              onApplied(null);
-              onChange('');
-              setOpen(false);
-            }}
-          >
+          {t('coupon.note')}{' '}
+          <button type="button" className={styles.inlineLink} onClick={remove}>
             {tc('remove')}
           </button>
         </Alert>

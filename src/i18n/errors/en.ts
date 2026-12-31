@@ -43,8 +43,11 @@ export const en = translation<typeof fr>()({
   'coupon.referral.void': 'This coupon is no longer valid.',
   'coupon.referral.already_used': 'You have already used this coupon.',
   'coupon.referral.in_use': 'This coupon is already used on another ongoing booking.',
-  'coupon.referral.not_new_client': 'This code is for new customers. Use your own coupon.',
+  'coupon.referral.not_new_client': 'The welcome offer is for your first booking only.',
+  'coupon.referral.own_code':
+    'This code is for sharing: your friends get 50 MAD off their first booking, and you get 50 MAD when they book.',
   'coupon.referral.same_phone': 'This code cannot be used with this phone number.',
+  'coupon.referral.welcome_phone_used': 'The welcome offer has already been used with this phone number.',
   'coupon.referral.below_min_subtotal': 'This coupon applies to bookings of {min} MAD or more.',
   'coupon.referral.commission_too_low': 'This coupon does not apply to this booking.',
   'coupon.referral.budget_reached': 'The coupon offer is temporarily exhausted. Try again later.',

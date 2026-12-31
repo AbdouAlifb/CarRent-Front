@@ -46,6 +46,8 @@ export const en = translation<typeof fr>()({
   'line.rental': 'Rental',
   'line.rentalDays': 'Rental · {days}',
   'line.coupon': 'Cardnd coupon',
+  'line.couponWelcome': 'Welcome offer',
+  'line.couponReward': 'Referral coupon',
   'line.longStay': 'Long-stay discount ({pct}%)',
   'line.delivery': 'Delivery to your address',
   'line.agencyPickup': 'Pickup at the agency',

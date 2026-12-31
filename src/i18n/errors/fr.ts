@@ -52,8 +52,11 @@ export const fr = {
   'coupon.referral.void': 'Ce coupon n’est plus valable.',
   'coupon.referral.already_used': 'Vous avez déjà utilisé ce coupon.',
   'coupon.referral.in_use': 'Ce coupon est déjà utilisé sur une autre réservation en cours.',
-  'coupon.referral.not_new_client': 'Ce code est réservé aux nouveaux clients. Utilisez votre propre coupon.',
+  'coupon.referral.not_new_client': 'L’offre de bienvenue est réservée à votre première réservation.',
+  'coupon.referral.own_code':
+    'Ce code est à partager : vos amis ont 50 MAD sur leur première réservation, et vous recevez 50 MAD quand ils réservent.',
   'coupon.referral.same_phone': 'Ce code ne peut pas être utilisé avec ce numéro de téléphone.',
+  'coupon.referral.welcome_phone_used': 'L’offre de bienvenue a déjà été utilisée avec ce numéro de téléphone.',
   'coupon.referral.below_min_subtotal': 'Ce coupon s’applique aux réservations de {min} MAD minimum.',
   'coupon.referral.commission_too_low': 'Ce coupon ne s’applique pas à cette réservation.',
   'coupon.referral.budget_reached': 'L’offre coupons est momentanément épuisée. Réessayez plus tard.',

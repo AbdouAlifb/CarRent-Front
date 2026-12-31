@@ -182,13 +182,16 @@ export interface Api {
   /* ── Coupons (P3) ── */
   coupons: {
     /**
-     * Partner code → `GET /api/coupons/check` (label and percentage); referral code (CDN-XXXXXX) →
+     * Partner code → `GET /api/coupons/check` (label and percentage); Cardnd code (CDN-XXXXXX, CDN-BIENVENUE) →
      * `GET /api/client-coupons/check` (fixed MAD, needs a session). A French error when refused.
      */
     check(code: string, kind?: 'vehicle' | 'activity'): Promise<CouponCheck>;
-    /** « Mes coupons »: the client's own referral codes. */
+    /** « Mes coupons » (v1.1): the welcome offer while open, the reward codes (to use) and the share code (to send). */
     mine(): Promise<MyCoupons>;
-    /** The code to offer at checkout: an own available code, else `friendCode` (from a shared link) when valid. */
+    /**
+     * The code to PRE-APPLY at checkout (v1.1): the welcome offer on a first booking (through `friendCode`, from a
+     * shared link, so the friend is rewarded), else the client's reward code; null = nothing.
+     */
     best(kind: 'vehicle' | 'activity', friendCode?: string): Promise<BestCoupon | null>;
   };
 

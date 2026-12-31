@@ -26,7 +26,14 @@ export const PlatformConfigSchema = z
     bookingOpenUntil: s,
     activitiesEnabled: z.boolean().nullish(),
     referralCoupon: z
-      .object({ enabled: b, amountMad: n, validityMonths: n, minRentalSubtotalMad: n })
+      .object({
+        enabled: b,
+        welcomeEnabled: b,
+        amountMad: n,
+        validityMonths: n,
+        minRentalSubtotalMad: n,
+        minOnlineChargeMad: n,
+      })
       .passthrough()
       .nullish(),
     popularDestinations: z.array(z.object({ city: z.string(), imageUrl: s }).passthrough()).nullish(),
@@ -79,6 +86,9 @@ export function toPlatformConfig(
       amountMad: Number(c.referralCoupon?.amountMad) || 50,
       validityMonths: Number(c.referralCoupon?.validityMonths) || 6,
       minRentalSubtotalMad: Number(c.referralCoupon?.minRentalSubtotalMad) || 0,
+      // v1.1: only an explicit true (a v1 backend sends nothing and has no welcome offer).
+      welcomeEnabled: c.referralCoupon?.welcomeEnabled === true,
+      minOnlineChargeMad: Number(c.referralCoupon?.minOnlineChargeMad) || 0,
     },
   };
 }
