@@ -51,7 +51,7 @@ describe('CouponBox: the /best code is applied by default (v1.1)', () => {
     const spy = vi.fn();
     show({ offer: welcome, spy });
     expect(status()).toHaveTextContent('Offre de bienvenue');
-    expect(status()).toHaveTextContent('CDN-BIENVENUE');
+    expect(status()).not.toHaveTextContent('CDN-BIENVENUE');
     expect(status()).toHaveTextContent(/−50/);
     expect(spy).toHaveBeenLastCalledWith(
       expect.objectContaining({ code: 'CDN-BIENVENUE', kind: 'referral', role: 'welcome', amountMad: 50 }),

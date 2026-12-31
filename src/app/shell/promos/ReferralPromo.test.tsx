@@ -36,7 +36,8 @@ describe('ReferralPromo (v1.1 variants)', () => {
       screen.getByText('Réservez votre première location sur Cardnd : 50 MAD sont déduits automatiquement.'),
     ).toBeInTheDocument();
     expect(screen.getByText('Dès 400 MAD de location. Une offre par client.')).toBeInTheDocument();
-    expect(screen.getByText('CDN-BIENVENUE')).toBeInTheDocument();
+    expect(screen.getByText('Bienvenue')).toBeInTheDocument();
+    expect(screen.queryByText('CDN-BIENVENUE')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Réserver' }));
     expect(onClose).toHaveBeenCalled();
     expect(screen.queryByText('page coupons')).toBeNull();

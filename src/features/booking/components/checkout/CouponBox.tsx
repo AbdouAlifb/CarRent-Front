@@ -124,7 +124,7 @@ export function CouponBox({
           {amount ? <span className={styles.couponOfferAmount}>−{money(amount)}</span> : null}
           <span className={styles.couponOfferText}>
             <b>{label(applied.role)}</b>
-            <span className="t-small t-muted">{applied.code}</span>
+            {applied.role !== 'welcome' && <span className="t-small t-muted">{applied.code}</span>}
           </span>
           <span className={styles.couponOfferActions}>
             <button type="button" className={styles.inlineLink} onClick={remove}>
@@ -199,7 +199,7 @@ export function CouponBox({
       {applied && !stale && (
         <Alert tone="ok" icon="check" className={styles.mt10}>
           <b>
-            {applied.code} · {couponSummary(applied, locale, money)}
+            {applied.role === 'welcome' ? label(applied.role) : applied.code} · {couponSummary(applied, locale, money)}
           </b>{' '}
           {t('coupon.note')}{' '}
           <button type="button" className={styles.inlineLink} onClick={remove}>

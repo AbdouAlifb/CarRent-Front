@@ -110,6 +110,7 @@ export const en = translation<typeof fr>()({
   'promo.welcome.fine': 'From {min} MAD of rental. One offer per customer.',
   'promo.welcome.fineNoMin': 'One offer per customer.',
   'promo.welcome.book': 'Book',
+  'promo.welcome.ticket': 'Welcome',
   'promo.friend.title': 'Your friend is giving you {amount} MAD',
   'promo.friend.text': 'It is taken off your first booking automatically.',
   'promo.invite.title': 'Invite your friends',

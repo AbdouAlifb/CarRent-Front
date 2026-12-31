@@ -57,7 +57,12 @@ export function ReferralPromo({ config, variant, onClose }: Props) {
           </span>
           <span className={styles.main}>
             <span className={styles.brand}>Cardnd</span>
-            <span className={clsx(styles.code, variant.code.length > 10 && styles.codeLong)}>{variant.code}</span>
+            {/* The welcome offer has no code to remember (CDN-BIENVENUE is internal): show a word instead. */}
+            {variant.kind === 'welcome' ? (
+              <span className={styles.code}>{t('promo.welcome.ticket')}</span>
+            ) : (
+              <span className={clsx(styles.code, variant.code.length > 10 && styles.codeLong)}>{variant.code}</span>
+            )}
           </span>
           <span className={styles.shine} />
         </div>
