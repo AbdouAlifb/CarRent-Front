@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import { cityResultsUrl } from '@/app/paths';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { AppDownloadCard } from '@/components/app/AppDownloadCard';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Seo } from '@/components/seo/Seo';
 import { ButtonLink, Icon } from '@/design-system';
@@ -137,6 +138,8 @@ function AirportView({ c, lang }: { c: MainCity; lang: Locale }) {
           { title: t('airport.prepare.title'), text: t('airport.prepare.text') },
         ]}
       />
+
+      <AppDownloadCard page="landing" className={styles.section} />
 
       <LandingFaq items={airportFaq(c, t)} />
 

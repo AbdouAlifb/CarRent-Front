@@ -1,13 +1,15 @@
 import clsx from 'clsx';
 import { APP_STORE_URL, PLAY_STORE_URL } from '@/app/shell/promos/promoRules';
 import { useT } from '@/i18n';
-import { track } from '@/services/analytics';
+import { track, trackCustom } from '@/services/analytics';
 import { messages } from '../i18n';
 import styles from './StoreBadges.module.css';
 
 type Store = 'appStore' | 'googlePlay';
-/** The page the badge is on, for the Pixel `source`: `join_us_hero`, `agency_software_footer`… */
-export type BadgePage = 'join_us' | 'agency_software';
+/** The page the badge is on, for the Pixel `source`: `join_us_hero`, `agency_software_footer`, `home_card`… */
+export type BadgePage = 'join_us' | 'agency_software' | 'home' | 'landing';
+/** Who the badges speak to: agencies (the partner pages, Pixel `Lead`) or clients (the app card, `AppStoreClick`). */
+export type BadgeAudience = 'agency' | 'client';
 
 /* Logos from the legacy site's store badges (`public/assets/img/icons/app-store.svg`, `google-play.svg`). */
 const APPLE =
@@ -21,16 +23,19 @@ const STORES: { id: Store; href: string; logo: string; viewBox: string }[] = [
 ];
 
 /**
- * «Télécharger dans l'App Store» / «Disponible sur Google Play». A click is the page's conversion: Meta Pixel
- * `Lead` (the agency form that used to send it is gone, Decision 125).
+ * «Télécharger dans l'App Store» / «Disponible sur Google Play». On the agency pages a click is the page's
+ * conversion: Meta Pixel `Lead` (the agency form that used to send it is gone, Decision 125). For clients (the app
+ * card) it is the custom event `AppStoreClick`, so the agency campaign's `Lead` stays agencies only.
  */
 export function StoreBadges({
   page = 'join_us',
   source,
+  audience = 'agency',
   className,
 }: {
   page?: BadgePage;
-  source: 'hero' | 'guide' | 'footer';
+  source: 'hero' | 'guide' | 'footer' | 'card';
+  audience?: BadgeAudience;
   className?: string;
 }) {
   const t = useT(messages);
@@ -45,7 +50,9 @@ export function StoreBadges({
           rel="noopener noreferrer"
           aria-label={t(`store.${s.id}.label`)}
           onClick={() =>
-            track('Lead', { lead_type: 'agency', source: `${page}_${source}`, content_name: s.id })
+            audience === 'client'
+              ? trackCustom('AppStoreClick', { audience, source: `${page}_${source}`, content_name: s.id })
+              : track('Lead', { lead_type: 'agency', source: `${page}_${source}`, content_name: s.id })
           }
         >
           <svg className={styles.logo} viewBox={s.viewBox} aria-hidden="true" focusable="false">

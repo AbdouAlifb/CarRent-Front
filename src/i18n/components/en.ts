@@ -35,4 +35,7 @@ export const en = translation<typeof fr>()({
   'support.emailTo': 'Email: {email}',
   'google.continue': 'Continue with Google',
   'google.busy': 'Signing in with Google…',
+  'appCard.eyebrow': 'The Cardnd app',
+  'appCard.title': 'More than 12,000 downloads',
+  'appCard.text': 'Book cars, motorbikes and experiences from your phone.',
 });

@@ -1,4 +1,5 @@
 import { DEFAULT_EXPERIENCE_FILTERS } from '@/app/state/defaults';
+import { AppDownloadCard } from '@/components/app/AppDownloadCard';
 import { Seo } from '@/components/seo/Seo';
 import { homeDescription, homeJsonLd, homeTitle } from '@/features/content/seo';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
@@ -12,7 +13,7 @@ import { HowItWorks } from '../components/home/HowItWorks';
 import { PartnerBlock } from '../components/home/PartnerBlock';
 import styles from './HomePage.module.css';
 
-/** Vehicles home (screen 01): hero + search bar, categories, available rail, how it works, experiences, destinations, partner. */
+/** Vehicles home (screen 01): hero + search bar, categories, available rail, how it works, app card, experiences, destinations, partner. */
 export default function HomePage() {
   const { search } = useVehicleSearch();
   const featured = useFeaturedVehicles(search.city);
@@ -32,6 +33,7 @@ export default function HomePage() {
         headingClassName={styles.h2}
       />
       <HowItWorks headingClassName={styles.h2} />
+      <AppDownloadCard page="home" className="l-wrap l-section" />
       {activities && !experiences.isError && <ExperiencesTeaser experiences={experiences.data?.slice(0, 3)} />}
       <Destinations headingClassName={styles.h2} />
       <PartnerBlock />

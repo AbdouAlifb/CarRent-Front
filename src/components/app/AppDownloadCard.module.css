@@ -1,0 +1,43 @@
+/* Decision 130 look: flat, the alt surface, a hairline, small radius; the black store badges carry the contrast. */
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: 32px 36px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-panel);
+  background: var(--c-surface-alt);
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.title {
+  margin: 0;
+}
+.text {
+  margin: 0;
+  color: var(--c-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.badges {
+  flex: none;
+}
+
+/* Badges under the text from tablet width down. */
+@media (--md) {
+  .card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (--sm) {
+  .card {
+    padding: 24px 20px;
+  }
+}

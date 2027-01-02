@@ -40,4 +40,8 @@ export const fr = {
   /* Google sign-in */
   'google.continue': 'Continuer avec Google',
   'google.busy': 'Connexion avec Google…',
+  /* App download card (home, car landing pages): the figure is all-time store downloads, owner-approved 2027-01-02. */
+  'appCard.eyebrow': 'L’application Cardnd',
+  'appCard.title': 'Plus de 12\u202f000 téléchargements',
+  'appCard.text': 'Réservez voitures, motos et expériences depuis votre téléphone.',
 } as const;

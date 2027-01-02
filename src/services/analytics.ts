@@ -88,6 +88,15 @@ export function track(event: PixelEvent, params: Record<string, unknown> = {}, e
   else window.fbq('track', event, params);
 }
 
+/**
+ * Sends a custom event (`trackCustom`), for actions that must not count as a standard conversion: the client app
+ * card's store badges send `AppStoreClick`, so they never inflate the agency campaign's `Lead`.
+ */
+export function trackCustom(event: 'AppStoreClick', params: Record<string, unknown> = {}) {
+  if (!started || !window.fbq) return;
+  window.fbq('trackCustom', event, params);
+}
+
 /** The `_fbp` / `_fbc` values to forward to the server with a booking, when present. */
 export function metaCookies(): { fbp?: string; fbc?: string } {
   if (typeof document === 'undefined') return {};

@@ -1,9 +1,10 @@
 /**
- * schema.org data of the pages the platform package owns (P10): home (Organization, WebSite), blog post (Article), agency (AutoRental), breadcrumbs. Canonical URLs are on the
+ * schema.org data of the pages the platform package owns (P10): home (Organization, WebSite, MobileApplication), blog post (Article), agency (AutoRental), breadcrumbs. Canonical URLs are on the
  * production site, like `<Seo>`.
  */
 import { paths } from '@/app/paths';
-import { getLocale, getT } from '@/i18n';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@/app/shell/promos/promoRules';
+import { getLocale, getT, ns } from '@/i18n';
 import type { Agency, BlogPost } from '@/services/domain';
 import { messages } from './i18n';
 
@@ -58,7 +59,31 @@ export function homeJsonLd(): object[] {
       url: `${SITE}/`,
       inLanguage: inLanguage(),
     },
+    mobileApplicationJsonLd(),
   ];
+}
+
+/**
+ * The client app the home page's download card links to. Free, both stores, no `aggregateRating` (the card shows
+ * no rating; a rating must come from real store reviews, never be invented). The agency software page describes
+ * the same binary for agencies (`SoftwareApplication`, its own name and plans), on its own URL.
+ */
+export function mobileApplicationJsonLd(): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'MobileApplication',
+    name: 'Cardnd',
+    operatingSystem: 'iOS, Android',
+    applicationCategory: 'TravelApplication',
+    description: getT(ns.components)('appCard.text'),
+    url: `${SITE}/`,
+    downloadUrl: [APP_STORE_URL, PLAY_STORE_URL],
+    installUrl: [APP_STORE_URL, PLAY_STORE_URL],
+    inLanguage: inLanguage(),
+    image: LOGO,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'MAD' },
+    publisher: { '@type': 'Organization', name: 'Cardnd', url: `${SITE}/` },
+  };
 }
 
 export function breadcrumbJsonLd(items: { name: string; path: string }[]): object {

@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import { cityResultsUrl } from '@/app/paths';
 import { useVehicleSearch } from '@/app/state/vehicleSearch';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { AppDownloadCard } from '@/components/app/AppDownloadCard';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Seo } from '@/components/seo/Seo';
 import { ButtonLink, Icon } from '@/design-system';
@@ -151,6 +152,8 @@ function CarCityView({ c, lang }: { c: LandingCity; lang: Locale }) {
       />
 
       {more.length > 0 && <LandingLinks title={t('car.more.title')} links={more} />}
+
+      <AppDownloadCard page="landing" className={styles.section} />
 
       <LandingFaq items={cityFaq(c, t)} />
 
